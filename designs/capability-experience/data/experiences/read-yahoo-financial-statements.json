@@ -1,0 +1,128 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "read-yahoo-financial-statements",
+ "origin": "derived",
+ "aligns": {
+  "experience": "read-yahoo-financial-statements.v1",
+  "authority": {
+   "id": "read-yahoo-financial-statements.v1",
+   "version": 124444,
+   "digest": "sha256:4c510c7c310d7a54d225e059c9d123ac8cc2c051b817be064ef39999d231ead9"
+  },
+  "scenario": "sha256:7f2770b557884027bb1a4c9065ee07cd4d4531aea2fd14c2b1da288c42fdd2c4",
+  "input": "read-yahoo-financial-statements-request.v1",
+  "output": "financial-statements.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Read yahoo financial statements",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Prepare",
+    "done": "Prepare"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "scrape-balance-sheet",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Scrape balance sheet",
+    "done": "Scrape balance sheet"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "keep-balance-sheet",
+   "beat": "statement",
+   "say": {
+    "doing": "Keep balance sheet",
+    "done": "Keep balance sheet"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "scrape-financials",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Scrape financials",
+    "done": "Scrape financials"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "keep-financials",
+   "beat": "statement",
+   "say": {
+    "doing": "Keep financials",
+    "done": "Keep financials"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "scrape-cash-flow",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Scrape cash flow",
+    "done": "Scrape cash flow"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "return",
+   "beat": "statement",
+   "say": {
+    "doing": "Return",
+    "done": "Return"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "STATEMENTS_READ",
+   "tone": "good",
+   "say": "Statements read",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "PARTIAL",
+   "tone": "bad",
+   "say": "Partial",
+   "glyph": "refused"
+  },
+  {
+   "variant": "NO_STATEMENTS",
+   "tone": "bad",
+   "say": "No statements",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

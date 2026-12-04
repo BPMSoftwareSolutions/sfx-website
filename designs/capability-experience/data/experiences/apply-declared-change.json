@@ -1,0 +1,101 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "apply-declared-change",
+ "origin": "derived",
+ "aligns": {
+  "experience": "apply-declared-change.v1",
+  "authority": {
+   "id": "apply-declared-change.v1",
+   "version": 124621,
+   "digest": "sha256:ec587f80ddbac48fff9f38fb5ac04323b03bd9e73127a9bc308a6debf9d1ff3a"
+  },
+  "scenario": "sha256:c126323dc4c2a19249fe3d80bb77872a73b4fb5a60de3ff5545e40b7ee8005a8",
+  "input": "declared-change.v1",
+  "output": "declared-change-receipt.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Apply declared change",
+  "glyph": "stages",
+  "emblem": "apply-declared-change"
+ },
+ "steps": [
+  {
+   "operation": "request",
+   "beat": "transform",
+   "say": {
+    "doing": "Request",
+    "done": "Request"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "data-source",
+   "beat": "statement",
+   "say": {
+    "doing": "Data source",
+    "done": "Data source"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "credential-request",
+   "beat": "transform",
+   "say": {
+    "doing": "Credential request",
+    "done": "Credential request"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "credential",
+   "beat": "secure",
+   "say": {
+    "doing": "Credential",
+    "done": "Credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "credential-assign",
+   "beat": "statement",
+   "say": {
+    "doing": "Credential assign",
+    "done": "Credential assign"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "execute",
+   "beat": "statement",
+   "say": {
+    "doing": "Execute",
+    "done": "Execute"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "result",
+   "beat": "transform",
+   "say": {
+    "doing": "Result",
+    "done": "Result"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

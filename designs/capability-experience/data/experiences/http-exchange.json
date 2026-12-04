@@ -1,0 +1,89 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "http-exchange",
+ "origin": "derived",
+ "aligns": {
+  "experience": "http-exchange.v1",
+  "authority": {
+   "id": "http-exchange.v1",
+   "version": 124521,
+   "digest": "sha256:35a39a325a292eed567802ac4ced1a35d764103b21802dce7f17d567bd1fdbd4"
+  },
+  "scenario": "sha256:00d08ae0f2ba0647ecccdf50c33af79ccecc780f631416e601d6007ed520e58b",
+  "input": "http-exchange-request.v1",
+  "output": "http-exchange-result.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Http exchange",
+  "glyph": "stages",
+  "emblem": "http-exchange"
+ },
+ "steps": [
+  {
+   "operation": "credential-request",
+   "beat": "transform",
+   "say": {
+    "doing": "Credential request",
+    "done": "Credential request"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "credential",
+   "beat": "secure",
+   "say": {
+    "doing": "Credential",
+    "done": "Credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "assign",
+   "beat": "statement",
+   "say": {
+    "doing": "Assign",
+    "done": "Assign"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "exchange",
+   "beat": "exchange",
+   "say": {
+    "doing": "Exchange",
+    "done": "Exchange"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "return",
+   "beat": "statement",
+   "say": {
+    "doing": "Return",
+    "done": "Return"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "EXCHANGED",
+   "tone": "good",
+   "say": "Exchanged",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "HTTP_ERROR",
+   "tone": "bad",
+   "say": "Http error",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "score-financial-performance",
+ "origin": "derived",
+ "aligns": {
+  "experience": "score-financial-performance.v1",
+  "authority": {
+   "id": "score-financial-performance.v1",
+   "version": 124448,
+   "digest": "sha256:5e0d0200868649a7b04af67c0902e6a797932b6e8f1093d3285045bb16e7e9db"
+  },
+  "scenario": "sha256:865572209c20b88235c1ca413134d0abdb12647ae218b43ab194021128d3d355",
+  "input": "score-financial-performance-request.v1",
+  "output": "fpa-score.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Score financial performance",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Prepare",
+    "done": "Prepare"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "normalize",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Normalize",
+    "done": "Normalize"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "return",
+   "beat": "statement",
+   "say": {
+    "doing": "Return",
+    "done": "Return"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "SCORED",
+   "tone": "good",
+   "say": "Scored",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "PARTIAL",
+   "tone": "bad",
+   "say": "Partial",
+   "glyph": "refused"
+  },
+  {
+   "variant": "NO_EVIDENCE",
+   "tone": "bad",
+   "say": "No evidence",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

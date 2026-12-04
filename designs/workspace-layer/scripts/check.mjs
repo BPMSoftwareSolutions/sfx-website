@@ -32,9 +32,10 @@
  *   import { check } from './check.mjs';   const found = await check(root);   how many findings, each printed
  */
 import fs from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer } from './layer.mjs';
+import { DESIGN, ROOT, loadLayer, held } from './layer.mjs';
 import { problems, renderWorkspace, effective } from './render.mjs';
 import { workspacePageOf, reviewOf, refusedOf, todayPageOf } from './pages.mjs';
 import { todayOf, comparable, compare } from './today.mjs';
@@ -90,8 +91,20 @@ export async function check(root = DESIGN) {
     for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) for (const c of d.candidates ?? []) extremes[`${name} chosen as ${c}`] = { [`choose-${name}`]: c };
     return extremes;
   };
+  // The live documents with an example (layer live example): each, from its reader, held while every workspace is drawn a second time.
+  /** @type {{ file: string, doc: any }[]} */
+  const examples = [];
+  for (const d of /** @type {any[]} */ (L.layer.live ?? []).filter((/** @type {any} */ d) => d.example)) {
+    const reader = await import(pathToFileURL(path.join(ROOT, d.reader)).href);
+    const doc = typeof reader.example === 'function' ? await reader.example(d.file) : null;
+    if (!doc) { report(`live ${d.file}`, [`${d.reader} answers no example(file)`], ''); continue; }
+    const validate = new Ajv2020({ allErrors: true, strict: false }).compile(JSON.parse(read(path.join(ROOT, d.contract))));
+    if (!validate(doc)) { report(`live ${d.file}`, (validate.errors ?? []).map((e) => `its example ${e.instancePath || '/'} ${e.message}`), ''); continue; }
+    examples.push({ file: d.file, doc });
+  }
   for (const id of Object.keys(L.workspaces)) {
     const p = problems(L, id, { figures: F });
+    for (const x of examples) { held.set(x.file, x.doc); for (const f of problems(L, id, { figures: F })) if (!p.includes(f)) p.push(`${f} (with ${x.file}'s example)`); held.delete(x.file); }
     const ws = effective(L, L.workspaces[id]).ws, extremes = extremesOf(ws);
     // Every pick and candidate is in a catalog the workspace reads.
     const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads ?? {})).filter((r) => choiceDirs.some((dir) => r.file?.startsWith(`${dir}/`))).map((r) => L.choices[path.basename(r.file, '.json')]).filter(Boolean);
@@ -112,6 +125,7 @@ export async function check(root = DESIGN) {
       blocks = drawn.blocks; figures = drawn.figures.length;
     }
     for (const [, inputs] of Object.entries(extremes)) { const { html, drawn } = workspacePageOf(L, id, { inputs, figures: F }); pages.push(html); for (const w of drawn.words) words.add(w); }
+    for (const x of examples) { held.set(x.file, x.doc); const { html, drawn } = workspacePageOf(L, id, { figures: F }); pages.push(html); for (const w of drawn.words) words.add(w); held.delete(x.file); }
     wordsOf.set(id, words);
     report(id, [], `${blocks} blocks, ${figures} figures, ${words.size} distinct words, in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}${Object.keys(extremes).length ? `, and at ${Object.keys(extremes).length} extremes of its situation` : ''}`);
   }
@@ -213,9 +227,11 @@ export async function check(root = DESIGN) {
     for (const v of used[key]) if (!declared[key].has(v)) hookFindings.push(`${hooks.script} uses ${key} ${v}, which data/hooks.json does not declare`);
     for (const v of declared[key]) if (!used[key].has(v)) hookFindings.push(`data/hooks.json declares ${key} ${v}, which ${hooks.script} does not use`);
   }
+  // A design whose pages load no runtime (data/layer.json scripts) holds no selector of it; the runtime's own text is held to its hooks all the same.
+  const loadsRuntime = (L.layer.scripts ?? []).some((/** @type {string} */ s) => s === `/${hooks.script}`);
   const targets = pages.map((text) => renderedHookTargets(text));
   const markup = { classes: new Set(targets.flatMap((m) => [...m.classes])), ids: new Set(targets.flatMap((m) => [...m.ids])), attrs: new Set(targets.flatMap((m) => [...m.attrs])), tags: new Set(targets.flatMap((m) => [...m.tags])) };
-  for (const selector of declared.selectors) {
+  for (const selector of loadsRuntime ? declared.selectors : []) {
     const p = selectorParts(selector);
     const ok = p.classes.every((/** @type {string} */ c) => markup.classes.has(c) || declared.toggled.has(c)) && p.ids.every((/** @type {string} */ i) => markup.ids.has(i))
       && p.attrs.every((/** @type {string} */ a) => markup.attrs.has(a) || declared.setAttrs.has(a)) && p.tags.every((/** @type {string} */ t) => markup.tags.has(t));

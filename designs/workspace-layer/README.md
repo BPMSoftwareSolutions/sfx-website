@@ -138,6 +138,18 @@ The [capability console](../capability-maintenance/README.md) is a third design 
 - **The server's own names**: an input may not be named `theme`, `view`, `trace` or any other address member the design server keeps for itself. The workspace contract refuses one, and the server reads the same list.
 - **The theme switch's words** are the layer's `themes` labels, so the words check now counts them as declared.
 
+## What a page reads live: the capability experience
+
+The [capability experience](../capability-experience/README.md) is a fourth design on the layer. It plays a run as the person who asked for it lives it, showing the run's own values, which are never kept in the repository. It added three generic pieces:
+
+- **`live`** in a layer's `data/layer.json`: a document the pages read by name as a file, though nothing is written there.
+  - Each entry names the contract the document is held to, the design's own reader (a module whose `hold(file)` answers it), and the `absent` document the read answers while nothing is held.
+  - `start()` in `scripts/serve.mjs` calls each reader once before it serves, and holds what it answers in memory (`held` in `scripts/layer.mjs`). That covers the design's server and `look.mjs` alike.
+  - The check never reads: it builds every page with the absent document, so a page must draw both.
+  - **An example**, where an entry says `example`: its reader also answers `example(file)`, a document under the contract made from the pages' own data (never read, never served). The check draws every page with it held as well, so what only a read draws (a table, a heading, a run of bold) is held to the stylesheet and words checks too.
+- **A page with no runtime**: when a layer's `scripts` does not load the runtime, the check no longer asks its pages for the runtime's selectors. The runtime's own text is still held to its hooks.
+- **A page on a clock, looked at**: `look.mjs` prints how far a page's SVG clock has run (`clock`, in seconds), and its mouse acts only once the settle is spent, so a look at a page that plays a run shows the moment asked for.
+
 ## A candidate's values reach the formulas
 
 The owner, 2026-11-24: “I also need the ability to change the topology so that I can [have] flexible ways of getting a healthy score.” A candidate in a catalog of choices may carry `values` (a scaling factor, a share, a factor), and the picked candidate's values stand in formulas as `{<decision>-<name>}` over the option's own, so a candidate the person chooses changes the math and the signals as the suggested one would. A topology is then decisions like any other: suggested from the situation, chosen on the right, carried by the address, reaching every level.

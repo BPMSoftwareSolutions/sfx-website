@@ -1,0 +1,164 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "ask-system-one",
+ "origin": "derived",
+ "aligns": {
+  "experience": "ask-system-one.v1",
+  "authority": {
+   "id": "ask-system-one.v1",
+   "version": 124739,
+   "digest": "sha256:2121522ff82b06a56d76c2f70fa3925838e015428616fafdc63b954f0dacfe51"
+  },
+  "scenario": "sha256:31c9176e17356720e00e30607393707579a88d5ed4095a74f2a5d20712d4347d",
+  "input": "system-one-request.v1",
+  "output": "system-one-answers.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Ask system one",
+  "glyph": "stages",
+  "emblem": "ask-system-one"
+ },
+ "steps": [
+  {
+   "operation": "vault",
+   "beat": "secure",
+   "say": {
+    "doing": "Vault",
+    "done": "Vault"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "credential",
+   "beat": "secure",
+   "say": {
+    "doing": "Credential",
+    "done": "Credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "open",
+   "beat": "secure",
+   "say": {
+    "doing": "Open",
+    "done": "Open"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "compose",
+   "beat": "statement",
+   "say": {
+    "doing": "Compose",
+    "done": "Compose"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "exchange",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Exchange",
+    "done": "Exchange"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "answer-vault",
+   "beat": "secure",
+   "say": {
+    "doing": "Answer vault",
+    "done": "Answer vault"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "answer-credential",
+   "beat": "secure",
+   "say": {
+    "doing": "Answer credential",
+    "done": "Answer credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "answer-open",
+   "beat": "secure",
+   "say": {
+    "doing": "Answer open",
+    "done": "Answer open"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "answer",
+   "beat": "statement",
+   "say": {
+    "doing": "Answer",
+    "done": "Answer"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "ANSWERED",
+   "tone": "good",
+   "say": "Answered",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "REFUSED",
+   "tone": "bad",
+   "say": "Refused",
+   "glyph": "refused"
+  },
+  {
+   "variant": "CONTEXT_EXCEEDED",
+   "tone": "bad",
+   "say": "Context exceeded",
+   "glyph": "refused"
+  },
+  {
+   "variant": "UNAUTHORIZED",
+   "tone": "bad",
+   "say": "Unauthorized",
+   "glyph": "refused"
+  },
+  {
+   "variant": "TOO_LARGE",
+   "tone": "bad",
+   "say": "Too large",
+   "glyph": "refused"
+  },
+  {
+   "variant": "RATE_LIMITED",
+   "tone": "bad",
+   "say": "Rate limited",
+   "glyph": "refused"
+  },
+  {
+   "variant": "OVERLOADED",
+   "tone": "bad",
+   "say": "Overloaded",
+   "glyph": "refused"
+  },
+  {
+   "variant": "FAILED",
+   "tone": "bad",
+   "say": "Failed",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

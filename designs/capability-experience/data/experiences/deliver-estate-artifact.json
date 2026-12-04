@@ -1,0 +1,56 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "deliver-estate-artifact",
+ "origin": "derived",
+ "aligns": {
+  "experience": "deliver-estate-artifact.v1",
+  "authority": {
+   "id": "deliver-estate-artifact.v1",
+   "version": 124133,
+   "digest": "sha256:9ef5dea243745b3031b49318a26f944ab3c42e57d963f4d7f0cf4ce95cd84c88"
+  },
+  "scenario": "sha256:250bbff07e07747f01d73069a2bb4c54025ec6036832741df2fe30ec0ab59aad",
+  "input": "artifact-delivery-request.v1",
+  "output": "artifact-delivery-receipt.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Deliver estate artifact",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "build",
+   "beat": "statement",
+   "say": {
+    "doing": "Build",
+    "done": "Build"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "deliver",
+   "beat": "statement",
+   "say": {
+    "doing": "Deliver",
+    "done": "Deliver"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

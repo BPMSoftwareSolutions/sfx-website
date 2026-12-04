@@ -1,0 +1,170 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "normalize-financial-position",
+ "origin": "derived",
+ "aligns": {
+  "experience": "normalize-financial-position.v1",
+  "authority": {
+   "id": "normalize-financial-position.v1",
+   "version": 124446,
+   "digest": "sha256:8f0c2a72ef60f8a52033a0993e3a3422d2c258641aa723c6c643cddf1f8c4ded"
+  },
+  "scenario": "sha256:a410c8312ee902f3b5640aa18456d61db89cb214ec3ad269efe298e78aebd541",
+  "input": "normalize-financial-position-request.v1",
+  "output": "financial-position-inputs.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Normalize financial position",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Prepare",
+    "done": "Prepare"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "fetch-financial-data",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Fetch financial data",
+    "done": "Fetch financial data"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "keep-financial-data",
+   "beat": "statement",
+   "say": {
+    "doing": "Keep financial data",
+    "done": "Keep financial data"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "fetch-statistics",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Fetch statistics",
+    "done": "Fetch statistics"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "keep-statistics",
+   "beat": "statement",
+   "say": {
+    "doing": "Keep statistics",
+    "done": "Keep statistics"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "read-statements",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Read statements",
+    "done": "Read statements"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "keep-statements",
+   "beat": "statement",
+   "say": {
+    "doing": "Keep statements",
+    "done": "Keep statements"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "scrape-price",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Scrape price",
+    "done": "Scrape price"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "keep-price",
+   "beat": "statement",
+   "say": {
+    "doing": "Keep price",
+    "done": "Keep price"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "scrape-key-statistics",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Scrape key statistics",
+    "done": "Scrape key statistics"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "return",
+   "beat": "statement",
+   "say": {
+    "doing": "Return",
+    "done": "Return"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "NORMALIZED",
+   "tone": "good",
+   "say": "Normalized",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "PARTIAL",
+   "tone": "bad",
+   "say": "Partial",
+   "glyph": "refused"
+  },
+  {
+   "variant": "NO_EVIDENCE",
+   "tone": "bad",
+   "say": "No evidence",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

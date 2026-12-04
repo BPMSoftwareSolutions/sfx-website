@@ -1,0 +1,122 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "ask-model",
+ "origin": "derived",
+ "aligns": {
+  "experience": "ask-model.v1",
+  "authority": {
+   "id": "ask-model.v1",
+   "version": 124811,
+   "digest": "sha256:c96a2086a452956012e077e147e5c6d92f73b5ccb8a468db892cfe0bff1f9b14"
+  },
+  "scenario": "sha256:6830faaa9d2e3fbcdadc05977fd9e4a474cdf64dc11996cdb716bc266d6c8418",
+  "input": "model-ask-request.v1",
+  "output": "model-ask-evidence.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Ask model",
+  "glyph": "stages",
+  "emblem": "ask-model"
+ },
+ "steps": [
+  {
+   "operation": "vault",
+   "beat": "secure",
+   "say": {
+    "doing": "Vault",
+    "done": "Vault"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "credential",
+   "beat": "secure",
+   "say": {
+    "doing": "Credential",
+    "done": "Credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "open",
+   "beat": "secure",
+   "say": {
+    "doing": "Open",
+    "done": "Open"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "compose",
+   "beat": "statement",
+   "say": {
+    "doing": "Compose",
+    "done": "Compose"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "exchange",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Exchange",
+    "done": "Exchange"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "answer-vault",
+   "beat": "secure",
+   "say": {
+    "doing": "Answer vault",
+    "done": "Answer vault"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "answer-credential",
+   "beat": "secure",
+   "say": {
+    "doing": "Answer credential",
+    "done": "Answer credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "answer-open",
+   "beat": "secure",
+   "say": {
+    "doing": "Answer open",
+    "done": "Answer open"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "normalize",
+   "beat": "statement",
+   "say": {
+    "doing": "Normalize",
+    "done": "Normalize"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer } from './layer.mjs';
+import { DESIGN, ROOT, loadLayer, held } from './layer.mjs';
 import { problems, renderWorkspace } from './render.mjs';
 import { workspacePageOf, todayPageOf, reviewOf, refusedOf } from './pages.mjs';
 import { todayOf } from './today.mjs';
@@ -143,6 +143,11 @@ async function answer(req, res, origin, root) {
  * @param {number} port @param {string} [root] @returns {Promise<{url: string, close: () => Promise<void>}>}
  */
 export async function start(port, root = DESIGN) {
+  // What the design's pages read live (data/layer.json live), read once with the reader it names and held in memory while the server runs; never written.
+  for (const d of /** @type {{ file: string, reader: string }[]} */ (loadLayer(root).layer.live ?? [])) {
+    const reader = await import(pathToFileURL(path.join(ROOT, d.reader)).href);
+    held.set(d.file, await reader.hold(d.file));
+  }
   const figures = await ig.serve.start(0);
   const origin = new URL(figures.url).origin, base = loadLayer(root).base;
   return new Promise((resolve, reject) => {

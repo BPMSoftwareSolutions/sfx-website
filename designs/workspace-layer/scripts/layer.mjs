@@ -8,6 +8,7 @@
  *   import { loadLayer, readsOf } from './layer.mjs';
  *   const L = loadLayer();     // the layer's settings and words, the block types, the workspaces, the diagrams a figure may name, and what was found
  *   readsOf(L, workspace)      // -> { sources, found }: each read by name, a file or folder as it is, an index as the object it comes to
+ *   held.set(file, document)   // a design's server holds what it read for a live read (data/layer.json live); never written
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +21,12 @@ export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 export const ROOT = path.resolve(DESIGN, '..', '..');
 /** Where the pages and the stylesheet are served. */
 export const BASE = '/designs/workspace-layer/';
+/**
+ * What a design's server holds in memory for its layer's live reads (data/layer.json live), by the name its workspaces read: set by the design's
+ * own server once it has read it, never written. A read of a live name answers what is held here, else its absent document.
+ * @type {Map<string, any>}
+ */
+export const held = new Map();
 const json = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes; the hooks draft reuses the app's own hooks definitions. */
@@ -116,12 +123,19 @@ export function loadLayer(root = DESIGN) {
     const validate = new Ajv2020({ allErrors: true, strict: false }).compile(json(path.join(ROOT, d.contract)));
     for (const [id, doc] of Object.entries(folder(path.join(ROOT, d.folder)))) if (!validate(doc)) found.push(...said(`${d.folder}/${id}.json`, validate.errors));
   }
+  // The documents a design's server reads while it runs and never writes (layer live): what is held, else the absent document, held to its contract.
+  for (const d of /** @type {{ file: string, contract: string, absent: any }[]} */ (layer.live ?? [])) {
+    if (!fs.existsSync(path.join(ROOT, d.contract))) { found.push(`data/layer.json live: there is no contract ${d.contract}`); continue; }
+    if (fs.existsSync(path.join(ROOT, d.file))) found.push(`data/layer.json live: ${d.file} is a file; a live read is never written`);
+    const validate = new Ajv2020({ allErrors: true, strict: false }).compile(json(path.join(ROOT, d.contract)));
+    if (!validate(held.get(d.file) ?? d.absent)) found.push(...said(`${d.file} (${held.has(d.file) ? 'held' : 'absent'})`, validate.errors));
+  }
   const hooks = json(path.join(DESIGN, 'data/hooks.json'));
   if (!validators.hooks(hooks)) found.push(...said('data/hooks.json', validators.hooks.errors));
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
   return {
     root, base: layer.served ?? BASE, layer, words, blocks, workspaces, choices, hooks, diagrams, found,
-    read: (file) => json(path.join(ROOT, file)),
+    read: (file) => { const live = (layer.live ?? []).find((/** @type {any} */ d) => d.file === file); return live ? held.get(file) ?? live.absent : json(path.join(ROOT, file)); },
     readFolder: (dir) => folder(path.join(ROOT, dir)),
     checkWorkspace: (ws, file) => validators.workspace(ws) ? [] : said(file, validators.workspace.errors),
     icon, iconNames, languageById,

@@ -1,0 +1,80 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "analyze-financial-position",
+ "origin": "derived",
+ "aligns": {
+  "experience": "analyze-financial-position.v1",
+  "authority": {
+   "id": "analyze-financial-position.v1",
+   "version": 124449,
+   "digest": "sha256:4882a279cc43e3ebb9c9b0bbae093f16dceaac321b31ddfe33f8540dfa81833a"
+  },
+  "scenario": "sha256:71f5fcb100457f8bbd8c8d2011c576acbfe9c1c45d9c5919e709e3ccc831e5b0",
+  "input": "financial-position-request.v2",
+  "output": "financial-analysis-result.v2"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Analyze financial position",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Prepare",
+    "done": "Prepare"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "score",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Score",
+    "done": "Score"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "analyze",
+   "beat": "statement",
+   "say": {
+    "doing": "Analyze",
+    "done": "Analyze"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "VALIDATED",
+   "tone": "good",
+   "say": "Validated",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "REFUSED",
+   "tone": "bad",
+   "say": "Refused",
+   "glyph": "refused"
+  },
+  {
+   "variant": "NO_EVIDENCE",
+   "tone": "bad",
+   "say": "No evidence",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

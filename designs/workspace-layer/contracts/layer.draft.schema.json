@@ -100,6 +100,45 @@
       },
       "description": "The documents a design's workspaces read that no other file keeps (what an estate read answers, a design's own words), each folder held to a draft contract of the design's own: every JSON document in it validated when the layer loads, and the folder kept beside the block types and workspaces. Nothing in a design's data stands outside a contract."
     },
+    "live": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "contract",
+          "reader",
+          "absent"
+        ],
+        "properties": {
+          "file": {
+            "$ref": "#/$defs/path",
+            "description": "The name its workspaces read it by, as a file: nothing is written there."
+          },
+          "contract": {
+            "$ref": "#/$defs/path",
+            "description": "The draft contract the document is held to, held or absent: one of the design's own contracts/<name>.draft.schema.json."
+          },
+          "reader": {
+            "type": "string",
+            "pattern": "^designs/[A-Za-z0-9_./-]+/scripts/[A-Za-z0-9_.-]+[.]mjs$",
+            "description": "The design's own module that reads it: its hold(file) answers the document, held to the contract, and says in it why when it could not read it. The layer's server (scripts/serve.mjs start) calls it once before it serves; the check never does."
+          },
+          "absent": {
+            "type": "object",
+            "description": "What the read answers while nothing is held: in every check, and on a server that could not read it. A page draws it as what it is (not read, and why)."
+          },
+          "example": {
+            "const": true,
+            "description": "The reader also answers example(file): a document under the contract that draws every state a read can (made from the pages' own data, its words its own, never read from the estate). The check draws each workspace with it held too, so what only a read draws is held to the same checks as the rest."
+          }
+        }
+      },
+      "description": "Documents a design's workspaces read that are never written: what its own server reads for the pages while it runs (a run's own output, read where the estate retains it with the owner's session), held in that server's memory under the name its workspaces read as a file (scripts/layer.mjs held), read once by the reader it names when the server starts. Until one is held, and in every check, the read answers its absent document; the check also draws each workspace with the reader's example held, where the declaration has one; all are held to the named contract. Nothing read this way is kept in the repository."
+    },
     "diagrams": {
       "$ref": "#/$defs/path",
       "description": "Where the Learning Studio keeps its diagrams, which a figure names by id."

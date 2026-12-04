@@ -1,0 +1,68 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "download-artifact",
+ "origin": "derived",
+ "aligns": {
+  "experience": "download-artifact.v1",
+  "authority": {
+   "id": "download-artifact.v1",
+   "version": 124418,
+   "digest": "sha256:970a9a3def8ab57e5af3cca191506c609296de0b591692ba786344aa75023dee"
+  },
+  "scenario": "sha256:552424e420808fd726a70a2cac049cfbecc19f56ac72758b044fbdccffa60fb9",
+  "input": "artifact-download-request.v1",
+  "output": "artifact-download.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Download artifact",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Prepare",
+    "done": "Prepare"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "deliver",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Deliver",
+    "done": "Deliver"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "return",
+   "beat": "statement",
+   "say": {
+    "doing": "Return",
+    "done": "Return"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

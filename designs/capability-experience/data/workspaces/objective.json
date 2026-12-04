@@ -1,0 +1,97 @@
+{
+ "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
+ "id": "objective",
+ "title": "Your objective, as it runs",
+ "about": "Run 321bffd5 as the person who asked for it lives it: the objective's component heads it, each step lights as it works and acts out what it does, the capability it hands the work to opens as its own card with its stages, sources and headline facts, and every end reads in its tone; on the run's own clock, the run's own values read from its output.",
+ "source": {
+  "description": "The run's stage as scripts/stage.mjs lays it out (data/stages/321bffd5.json) from the UI/UX contracts (data/experiences), the capabilities (the capability console design's documents) and the run's kept timeline (data/timelines/321bffd5.json); its values read from the run's output while the server runs (data/layer.json live).",
+  "from": "designs/capability-experience/data/stages/321bffd5.json"
+ },
+ "reads": {
+  "stages": {
+   "folder": "designs/capability-experience/data/stages"
+  },
+  "experiences": {
+   "folder": "designs/capability-experience/data/experiences"
+  },
+  "kinds": {
+   "file": "designs/capability-experience/data/kinds/kinds.json"
+  },
+  "live": {
+   "file": "designs/capability-experience/live/321bffd5.json"
+  }
+ },
+ "top": [
+  {
+   "block": "crumbs",
+   "label": "Where you are",
+   "links": [
+    {
+     "href": "{@app}",
+     "glyph": "home",
+     "label": "The estate"
+    },
+    {
+     "href": "objective",
+     "glyph": "target",
+     "label": "Your objective"
+    }
+   ],
+   "glyph": "play",
+   "title": "Run 321bffd5"
+  }
+ ],
+ "blocks": [
+  {
+   "block": "page-head",
+   "glyph": "target",
+   "kicker": "Run 321bffd5 · as the person lives it",
+   "title": "Your objective, as it runs",
+   "lede": "Each step lights as it works and acts out what it does. The capability your objective hands the work to opens as its own card, the sources it consults fill as they are read, and what it finds appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit."
+  },
+  {
+   "block": "note",
+   "when": "@live/read?",
+   "tone": "quiet",
+   "glyph": "verified",
+   "text": "The values are the run's own, read from its output where the estate retains it at {@live/read/at?}, held in this server's memory and kept nowhere."
+  },
+  {
+   "block": "note",
+   "unless": "@live/read?",
+   "tone": "warn",
+   "glyph": "alert",
+   "text": "@live/because"
+  },
+  {
+   "block": "stage",
+   "label": "@stages/321bffd5/label",
+   "drawing": "@stages/321bffd5",
+   "live": "@live",
+   "words": "@kinds/words"
+  },
+  {
+   "block": "section",
+   "glyph": "route",
+   "title": "Every capability the run invoked",
+   "note": "Each opens its UI/UX contract beside its scenario circuit.",
+   "body": [
+    {
+     "block": "cap-strip",
+     "label": "Every capability the run invoked",
+     "links": {
+      "each": "@experiences",
+      "as": "e",
+      "fields": {
+       "href": "alignment?cap={@key}",
+       "mark": "@e/component/emblem?",
+       "glyph": "@e/component/glyph",
+       "label": "@e/component/title",
+       "about": "@e/capability"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

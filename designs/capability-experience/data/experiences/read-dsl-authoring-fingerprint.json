@@ -1,0 +1,47 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "read-dsl-authoring-fingerprint",
+ "origin": "derived",
+ "aligns": {
+  "experience": "read-dsl-authoring-fingerprint.v1",
+  "authority": {
+   "id": "read-dsl-authoring-fingerprint.v1",
+   "version": 124261,
+   "digest": "sha256:17cce7548e00a9fbcb375e96786ef2e6767c6acd443694e306afa99af73fab38"
+  },
+  "scenario": "sha256:60efbb6e493f9278a4e9d26e940c56330fd34b15b8b50065547711d52bef9aca",
+  "input": "read-dsl-authoring-fingerprint-request.v1",
+  "output": "read-dsl-authoring-fingerprint-result.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Read dsl authoring fingerprint",
+  "glyph": "stages",
+  "emblem": "read-dsl-authoring-fingerprint"
+ },
+ "steps": [
+  {
+   "operation": "read",
+   "beat": "statement",
+   "say": {
+    "doing": "Read",
+    "done": "Read"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "READ",
+   "tone": "good",
+   "say": "Read",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

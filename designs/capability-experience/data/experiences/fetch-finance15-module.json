@@ -1,0 +1,92 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "fetch-finance15-module",
+ "origin": "derived",
+ "aligns": {
+  "experience": "fetch-finance15-module.v1",
+  "authority": {
+   "id": "fetch-finance15-module.v1",
+   "version": 124438,
+   "digest": "sha256:47f9ce813f53b07ee13290640f67a4c033bd6595c55d2e732860e7a7fc115959"
+  },
+  "scenario": "sha256:7e0bd5d3ddd39885b23db610d934fa6ef2fd45c63f6837f4dcda9cf834987047",
+  "input": "fetch-finance15-module-request.v1",
+  "output": "fetch-finance15-module-result.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Fetch finance15 module",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare-credential",
+   "beat": "transform",
+   "say": {
+    "doing": "Prepare credential",
+    "done": "Prepare credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "bind-credential",
+   "beat": "transform",
+   "say": {
+    "doing": "Bind credential",
+    "done": "Bind credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "prepare-request",
+   "beat": "transform",
+   "say": {
+    "doing": "Prepare request",
+    "done": "Prepare request"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "exchange",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Exchange",
+    "done": "Exchange"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "result",
+   "beat": "transform",
+   "say": {
+    "doing": "Result",
+    "done": "Result"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "FETCHED",
+   "tone": "good",
+   "say": "Fetched",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "FAILED",
+   "tone": "bad",
+   "say": "Failed",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}

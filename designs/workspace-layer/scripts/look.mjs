@@ -4,7 +4,7 @@
  * (scripts/serve.mjs, closed when the look ends), opened in Chrome, and a screenshot written to the folder named (throwaway images, never the design's)
  * with what the page shows then printed beside it: its title and theme, how many sections, disclosures (and how many open) and figures it has, how many
  * figures' runtimes are ready, where it is scrolled to, and anything the page threw. A walk, not a check: it shows the page drawing, and the owner's eye
- * judges it. Exit 1 when the page throws.
+ * judges it. A page that plays on a clock (an SVG's animations) also says how far its clock has run (clock, in seconds). Exit 1 when the page throws.
  *
  *   node designs/workspace-layer/scripts/look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]
  *                                                  [--width <px>] [--height <px>]
@@ -24,6 +24,10 @@
  *              the right: a person moving a scene's camera
  *   --read     prints the elements the selector finds (page or figures): their pressed state and words, so a walk sees what a control says
  *   --focus    focuses the first element the selector finds (a tile), so what shows on focus shows (its tooltip of key drivers)
+ *   --hover    once the page has settled, scrolls the first element the selector finds into view and moves the browser's own mouse onto its middle, so what shows on hover
+ *              shows (a part's popup), and prints where the mouse rests
+ *   --press    once the page has settled, presses and lets go of the browser's own mouse on the first element the selector finds, as a person clicks it (an SVG link
+ *              included), waits for the page it opens, and prints its address and title
  *   --change   changes a control (stores=3000, protocol=files, choose-store=spanner) as a person would, waits for the page to redraw and for what
  *              the control reaches to light, and prints what lit
  */
@@ -37,7 +41,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2), root = rootOf(args);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 option('--design');
-const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus'), click = option('--click'), swipe = option('--swipe'), read = option('--read');
+const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus'), click = option('--click'), swipe = option('--swipe'), read = option('--read'), hover = option('--hover'), press = option('--press');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const [id, out] = args;
 if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
@@ -51,7 +55,7 @@ const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)
 const STATE = `(() => {
   const sections = document.querySelectorAll('.wb-page section').length, details = [...document.querySelectorAll('.wb-page details')], frames = [...document.querySelectorAll('iframe.ws-figure-embed, iframe.ws-pane-frame')];
   const ready = frames.filter((f) => { try { return !!(f.contentDocument && (f.contentDocument.querySelector('[data-ig-figure][data-ig-ready]') || f.contentDocument.querySelector('.wb-page'))); } catch { return false; } }).length;
-  return JSON.stringify({ title: document.title, theme: document.documentElement.getAttribute('data-theme'), sections, details: details.length, open: details.filter((d) => d.open).length, figures: frames.length, figuresReady: ready, scrollY: Math.round(scrollY) });
+  return JSON.stringify({ title: document.title, theme: document.documentElement.getAttribute('data-theme'), sections, details: details.length, open: details.filter((d) => d.open).length, figures: frames.length, figuresReady: ready, scrollY: Math.round(scrollY), clock: (() => { const svg = [...document.querySelectorAll('svg')].find((el) => el.querySelector('animate')); return svg ? Math.round(svg.getCurrentTime() * 10) / 10 : null; })() });
 })()`;
 const where = id === 'review' ? '' : `workspaces/${encodeURIComponent(id)}`;
 const query = [theme ? `theme=${encodeURIComponent(theme)}` : '', inputs ?? ''].filter(Boolean).join('&');
@@ -92,6 +96,25 @@ if (focus) {
   const focused = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(focus)}); if (!el) return 'nothing'; el.focus(); const tip = el.querySelector('[role="tooltip"]'); return tip ? tip.textContent.trim().slice(0, 160) : 'focused, no tooltip'; })()`);
   console.log(`  focused ${focused}`);
 }
+// The browser's own mouse on an element: scrolled into view, then moved onto its middle (and pressed, for --press). Never an event fired at it.
+// A page that plays on a clock shows a part only once its moment comes: the mouse acts after the settle, which is then spent.
+let settled = false;
+const settleOnce = async () => { if (!settled) { settled = true; await sleep(settle); } };
+const middleOf = async (/** @type {string} */ sel) => JSON.parse(await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return 'null'; el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return JSON.stringify({ x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }); })()`));
+if (hover) {
+  await settleOnce();
+  const m = await middleOf(hover);
+  if (m) { await page.mouse('mouseMoved', m.x, m.y); await new Promise((done) => setTimeout(done, 600)); }
+  console.log(`  hovered ${m ? `${m.x},${m.y}` : 'nothing'}`);
+}
+if (press) {
+  await settleOnce();
+  const m = await middleOf(press);
+  const was = await page.evaluate('location.href');
+  const under = m ? await page.evaluate(`(() => { const el = document.elementFromPoint(${m.x}, ${m.y}); const a = el && el.closest('a'); return (el ? el.tagName + '.' + (el.getAttribute('class') || '') : 'nothing') + (a ? ' in a link to ' + a.getAttribute('href') : ''); })()`) : 'nothing';
+  if (m) { await page.mouse('mouseMoved', m.x, m.y); await page.mouse('mousePressed', m.x, m.y); await page.mouse('mouseReleased', m.x, m.y); for (let i = 0; i < 50; i++) { await new Promise((done) => setTimeout(done, 300)); const now = await page.evaluate(`location.href + ' ' + document.readyState`).catch(() => ''); if (now && !now.startsWith(was + ' ') && now.endsWith(' complete')) break; } }
+  console.log(`  pressed ${m ? `${m.x},${m.y}` : 'nothing'} on ${under}, landed ${await page.evaluate('JSON.stringify({ at: location.pathname + location.search, title: document.title })')}`);
+}
 if (drag) {
   const [side, px] = drag.split(':');
   const dragged = await page.evaluate(`(() => {
@@ -105,7 +128,7 @@ if (drag) {
   })()`);
   console.log(`  dragged ${dragged}`);
 }
-await sleep(settle);
+await settleOnce();
 if (read) console.log(`  read ${await page.evaluate(`JSON.stringify(${FIND(read)}.map((el) => ({ pressed: el.getAttribute('aria-pressed'), words: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40) })))`)}`);
 const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${drag ? `-drag-${drag.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${change ? `-change-${change.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
 await page.screenshot(file);

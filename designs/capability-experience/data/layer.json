@@ -1,0 +1,86 @@
+{
+ "$schema": "../../workspace-layer/contracts/layer.draft.schema.json",
+ "extends": "designs/workspace-layer/data/layer.json",
+ "served": "/designs/capability-experience/",
+ "blocks": [
+  "designs/workspace-layer/data/blocks",
+  "designs/capability-experience/data/blocks"
+ ],
+ "workspaces": "designs/capability-experience/data/workspaces",
+ "choices": "designs/workspace-layer/data/choices",
+ "documents": [
+  {
+   "folder": "designs/capability-experience/data/kinds",
+   "contract": "designs/capability-experience/contracts/kinds.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/experiences",
+   "contract": "designs/capability-experience/contracts/experience.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/timelines",
+   "contract": "designs/capability-experience/contracts/timeline.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/stages",
+   "contract": "designs/capability-experience/contracts/stage.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-maintenance/data/estate",
+   "contract": "designs/capability-maintenance/contracts/capability.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-maintenance/data/capabilities",
+   "contract": "designs/capability-maintenance/contracts/capability.draft.schema.json"
+  }
+ ],
+ "live": [
+  {
+   "file": "designs/capability-experience/live/321bffd5.json",
+   "contract": "designs/capability-experience/contracts/live.draft.schema.json",
+   "reader": "designs/capability-experience/scripts/live.mjs",
+   "absent": {
+    "read": null,
+    "because": "The design's server reads the run's output when it starts, with the session of the installed SideFX CLI; this page was built without it.",
+    "values": {}
+   },
+   "example": true
+  }
+ ],
+ "styles": [
+  "/public/css/site.css",
+  "/public/css/workbench.css",
+  "/public/css/workbench-machinery.css",
+  "/public/css/workbench-learning.css",
+  "/designs/infographic-layer/styles/infographic.css",
+  "/designs/workspace-layer/styles/workspace.css",
+  "/designs/capability-experience/styles/experience.css"
+ ],
+ "scripts": [],
+ "words": [
+  {
+   "from": "designs/workspace-layer/data/layer.json",
+   "at": "/words/0/set"
+  },
+  {
+   "set": {
+    "title": "The capability experience",
+    "about": "How every capability the estate runs appears to the person who asked for it: each scenario circuit drawn as a UI component under a UI/UX contract that aligns with the capability's own contract and circuit, so every step of a run has something to show while the estate works toward the person's objective. Every page is a workspace and nothing else: JSON under the workspace layer's contracts, drawn from the contracts, a kept run's timeline and the run's own output, read by reference.",
+    "back": "The experience",
+    "workspaces": "Pages",
+    "workspacesAbout": "The run as the person lives it, then each capability's UI/UX contract beside its scenario circuit, and the vocabulary every contract is written in. The two-pages rule's two: the objective that heads every run, and the report it handed the work to; every other capability the run invoked stands under a contract derived from its declaration.",
+    "proves": [
+     "Every scenario circuit is a UI component: a UI/UX contract per capability says what kind of component it is, how each of its operations appears as a beat (or folds into one), how each capability it invokes appears (its own card, a tile, or folded), what each step shows, and how each of its ends reads.",
+     "The contract aligns with the capability: it names the capability's authority, version and digest, its scenario's digest and its input and outcome contracts, a step for every operation of the circuit, and an end for every variant; the alignment check holds every contract to them and to every kept run.",
+     "Every step has a visual experience: a capability with no authored contract has one derived from its declaration, so nothing the estate runs is invisible, and authoring gives it the person's words.",
+     "The run plays on its own clock: each beat lights as it works, acting out what it does, the capability it hands the work to opens as its own card, the capabilities that card invokes stand as tiles filling as their steps run, and every end reads in its tone.",
+     "The person sees the run's own values: what they asked, the capability chosen, the company, its score and grade, and the report delivered, read from the run's output where the estate retains it, held in memory and never kept.",
+     "What the estate says that the contracts do not is drawn as it is: an operation a run executed that the declaration no longer has, and an outcome no variant declares, each noted beside the circuit."
+    ]
+   }
+  }
+ ],
+ "figures": {
+  "derived": "/designs/capability-experience/figures/"
+ }
+}

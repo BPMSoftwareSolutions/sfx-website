@@ -1,0 +1,3276 @@
+{
+ "$schema": "../../contracts/timeline.draft.schema.json",
+ "run": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+ "short": "321bffd5",
+ "read": {
+  "at": "2026-12-04T13:21:12.688Z",
+  "by": "designs/capability-experience/scripts/read-timeline.mjs",
+  "through": "src/sfx-api readRunEvents, reduced by src/lib/run-calls.js",
+  "events": 1919
+ },
+ "ms": 62977,
+ "executions": [
+  {
+   "key": "root",
+   "capability": "request-capability-from-objective-v3",
+   "parent": null,
+   "depth": 0,
+   "by": null,
+   "admitted": 0,
+   "returned": 60284,
+   "disposition": "completed",
+   "variant": "RETURNED",
+   "operations": [
+    {
+     "id": "prepare-catalogue",
+     "role": "step",
+     "runs": [
+      {
+       "from": 2526,
+       "to": 2619,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose",
+     "role": "step",
+     "runs": [
+      {
+       "from": 2620,
+       "to": 2981,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "select",
+     "role": "call",
+     "runs": [
+      {
+       "from": 2982,
+       "to": 7368,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "16"
+     ]
+    },
+    {
+     "id": "prepare-variation",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7368,
+       "to": 7455,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose-model",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7455,
+       "to": 7469,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "model",
+     "role": "call",
+     "runs": [
+      {
+       "from": 7469,
+       "to": 9473,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "84"
+     ]
+    },
+    {
+     "id": "decide",
+     "role": "step",
+     "runs": [
+      {
+       "from": 9473,
+       "to": 9671,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "act",
+     "role": "call",
+     "runs": [
+      {
+       "from": 9672,
+       "to": 58001,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "150"
+     ]
+    },
+    {
+     "id": "observe",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58002,
+       "to": 58047,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "retain",
+     "role": "call",
+     "runs": [
+      {
+       "from": 58049,
+       "to": 58472,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1782"
+     ]
+    },
+    {
+     "id": "route",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58473,
+       "to": 58482,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "remember-prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58482,
+       "to": 58502,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "remember",
+     "role": "call",
+     "runs": [
+      {
+       "from": 58502,
+       "to": 58985,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1840"
+     ]
+    },
+    {
+     "id": "record-prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58985,
+       "to": 59001,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "record",
+     "role": "call",
+     "runs": [
+      {
+       "from": 59002,
+       "to": 59293,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1858"
+     ]
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59294,
+       "to": 59327,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "16",
+   "capability": "ask-system-one",
+   "parent": "root",
+   "depth": 1,
+   "by": "select",
+   "admitted": 2983,
+   "returned": 7384,
+   "disposition": "completed",
+   "variant": "ANSWERED",
+   "operations": [
+    {
+     "id": "vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 4147,
+       "to": 4176,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 4183,
+       "to": 4188,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 4189,
+       "to": 4189,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose",
+     "role": "step",
+     "runs": [
+      {
+       "from": 4240,
+       "to": 6506,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 6507,
+       "to": 7276,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "31"
+     ]
+    },
+    {
+     "id": "answer-vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7277,
+       "to": 7278,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7278,
+       "to": 7279,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7280,
+       "to": 7280,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7281,
+       "to": 7365,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "31",
+   "capability": "http-exchange",
+   "parent": "16",
+   "depth": 2,
+   "by": "exchange",
+   "admitted": 6509,
+   "returned": 7283,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7012,
+       "to": 7014,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7014,
+       "to": 7018,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7036,
+       "to": 7064,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7065,
+       "to": 7243,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7245,
+       "to": 7256,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "84",
+   "capability": "ask-model",
+   "parent": "root",
+   "depth": 1,
+   "by": "model",
+   "admitted": 7472,
+   "returned": 9474,
+   "disposition": "completed",
+   "variant": "MODEL_RESPONSE_OBTAINED",
+   "operations": [
+    {
+     "id": "vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7965,
+       "to": 7965,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7965,
+       "to": 7966,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7966,
+       "to": 7967,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose",
+     "role": "step",
+     "runs": [
+      {
+       "from": 7968,
+       "to": 8022,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 8022,
+       "to": 9405,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "99"
+     ]
+    },
+    {
+     "id": "answer-vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 9405,
+       "to": 9410,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 9410,
+       "to": 9411,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 9411,
+       "to": 9412,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "normalize",
+     "role": "step",
+     "runs": [
+      {
+       "from": 9412,
+       "to": 9471,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "99",
+   "capability": "http-exchange",
+   "parent": "84",
+   "depth": 2,
+   "by": "exchange",
+   "admitted": 8024,
+   "returned": 9406,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 8043,
+       "to": 8044,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 8044,
+       "to": 8048,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 8048,
+       "to": 8067,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 8068,
+       "to": 9392,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 9392,
+       "to": 9404,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "150",
+   "capability": "generate-executive-financial-report",
+   "parent": "root",
+   "depth": 1,
+   "by": "act",
+   "admitted": 9679,
+   "returned": 58003,
+   "disposition": "completed",
+   "variant": "GENERATED",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 10329,
+       "to": 10340,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "analyze",
+     "role": "call",
+     "runs": [
+      {
+       "from": 10341,
+       "to": 31579,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "159"
+     ]
+    },
+    {
+     "id": "identify",
+     "role": "step",
+     "runs": [
+      {
+       "from": 31579,
+       "to": 31590,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "scrape",
+     "role": "call",
+     "runs": [
+      {
+       "from": 31590,
+       "to": 34258,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1355"
+     ]
+    },
+    {
+     "id": "compose",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34258,
+       "to": 34273,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose-model",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34273,
+       "to": 34277,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "model",
+     "role": "call",
+     "runs": [
+      {
+       "from": 34277,
+       "to": 45574,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1529"
+     ]
+    },
+    {
+     "id": "review",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45575,
+       "to": 45636,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "review-compose-model",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45637,
+       "to": 45640,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "review-model",
+     "role": "call",
+     "runs": [
+      {
+       "from": 45641,
+       "to": 56314,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1609"
+     ]
+    },
+    {
+     "id": "render",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56315,
+       "to": 56384,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "validate",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56384,
+       "to": 56400,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "validate-rules",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56400,
+       "to": 56451,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "finish",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56451,
+       "to": 56537,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "retain",
+     "role": "call",
+     "runs": [
+      {
+       "from": 56537,
+       "to": 57089,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1681"
+     ]
+    },
+    {
+     "id": "deliver-prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57089,
+       "to": 57099,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "deliver",
+     "role": "call",
+     "runs": [
+      {
+       "from": 57099,
+       "to": 57979,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1735"
+     ]
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57980,
+       "to": 57997,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "159",
+   "capability": "analyze-financial-position",
+   "parent": "150",
+   "depth": 2,
+   "by": "analyze",
+   "admitted": 10344,
+   "returned": 31581,
+   "disposition": "completed",
+   "variant": "REFUSED",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 10907,
+       "to": 10936,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "score",
+     "role": "call",
+     "runs": [
+      {
+       "from": 10936,
+       "to": 31553,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "168"
+     ]
+    },
+    {
+     "id": "analyze",
+     "role": "step",
+     "runs": [
+      {
+       "from": 31553,
+       "to": 31578,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "168",
+   "capability": "score-financial-performance",
+   "parent": "159",
+   "depth": 3,
+   "by": "score",
+   "admitted": 10939,
+   "returned": 31555,
+   "disposition": "completed",
+   "variant": "PARTIAL",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 11464,
+       "to": 11473,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "normalize",
+     "role": "call",
+     "runs": [
+      {
+       "from": 11473,
+       "to": 31535,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "177"
+     ]
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 31535,
+       "to": 31552,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "177",
+   "capability": "normalize-financial-position",
+   "parent": "168",
+   "depth": 4,
+   "by": "normalize",
+   "admitted": 11477,
+   "returned": 31535,
+   "disposition": "completed",
+   "variant": "PARTIAL",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 11771,
+       "to": 11781,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "fetch-financial-data",
+     "role": "call",
+     "runs": [
+      {
+       "from": 11781,
+       "to": 13085,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "186"
+     ]
+    },
+    {
+     "id": "keep-financial-data",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13085,
+       "to": 13095,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "fetch-statistics",
+     "role": "call",
+     "runs": [
+      {
+       "from": 13096,
+       "to": 14378,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "348"
+     ]
+    },
+    {
+     "id": "keep-statistics",
+     "role": "step",
+     "runs": [
+      {
+       "from": 14378,
+       "to": 14390,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "read-statements",
+     "role": "call",
+     "runs": [
+      {
+       "from": 14391,
+       "to": 27739,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "510"
+     ]
+    },
+    {
+     "id": "keep-statements",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27739,
+       "to": 27748,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "scrape-price",
+     "role": "call",
+     "runs": [
+      {
+       "from": 27748,
+       "to": 28170,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1008"
+     ]
+    },
+    {
+     "id": "keep-price",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28170,
+       "to": 28182,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "scrape-key-statistics",
+     "role": "call",
+     "runs": [
+      {
+       "from": 28182,
+       "to": 31463,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1168"
+     ]
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 31463,
+       "to": 31533,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "186",
+   "capability": "fetch-finance15-module",
+   "parent": "177",
+   "depth": 5,
+   "by": "fetch-financial-data",
+   "admitted": 11789,
+   "returned": 13086,
+   "disposition": "completed",
+   "variant": "FETCHED",
+   "operations": [
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12090,
+       "to": 12092,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12092,
+       "to": 12094,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12094,
+       "to": 12097,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 12097,
+       "to": 13076,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "273"
+     ]
+    },
+    {
+     "id": "result",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13076,
+       "to": 13082,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "273",
+   "capability": "http-exchange",
+   "parent": "186",
+   "depth": 6,
+   "by": "exchange",
+   "admitted": 12107,
+   "returned": 13078,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12139,
+       "to": 12140,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12140,
+       "to": 12143,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12144,
+       "to": 12158,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 12158,
+       "to": 13056,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13057,
+       "to": 13075,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "348",
+   "capability": "fetch-finance15-module",
+   "parent": "177",
+   "depth": 5,
+   "by": "fetch-statistics",
+   "admitted": 13096,
+   "returned": 14378,
+   "disposition": "completed",
+   "variant": "FETCHED",
+   "operations": [
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13111,
+       "to": 13112,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13112,
+       "to": 13113,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13113,
+       "to": 13115,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 13115,
+       "to": 14281,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "435"
+     ]
+    },
+    {
+     "id": "result",
+     "role": "step",
+     "runs": [
+      {
+       "from": 14281,
+       "to": 14283,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "435",
+   "capability": "http-exchange",
+   "parent": "348",
+   "depth": 6,
+   "by": "exchange",
+   "admitted": 13116,
+   "returned": 14286,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13122,
+       "to": 13122,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13122,
+       "to": 13123,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13124,
+       "to": 13138,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 13138,
+       "to": 14257,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 14257,
+       "to": 14280,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "510",
+   "capability": "read-yahoo-financial-statements",
+   "parent": "177",
+   "depth": 5,
+   "by": "read-statements",
+   "admitted": 14394,
+   "returned": 27739,
+   "disposition": "completed",
+   "variant": "NO_STATEMENTS",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 14886,
+       "to": 14896,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "scrape-balance-sheet",
+     "role": "call",
+     "runs": [
+      {
+       "from": 14896,
+       "to": 19258,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "519"
+     ]
+    },
+    {
+     "id": "keep-balance-sheet",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19258,
+       "to": 19328,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "scrape-financials",
+     "role": "call",
+     "runs": [
+      {
+       "from": 19328,
+       "to": 23504,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "679"
+     ]
+    },
+    {
+     "id": "keep-financials",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23504,
+       "to": 23562,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "scrape-cash-flow",
+     "role": "call",
+     "runs": [
+      {
+       "from": 23563,
+       "to": 27684,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "839"
+     ]
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27684,
+       "to": 27738,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "519",
+   "capability": "scrape-web-page",
+   "parent": "510",
+   "depth": 6,
+   "by": "scrape-balance-sheet",
+   "admitted": 14900,
+   "returned": 19259,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15315,
+       "to": 15336,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15336,
+       "to": 15337,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15337,
+       "to": 15341,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15341,
+       "to": 15354,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 15354,
+       "to": 17481,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "634"
+     ]
+    },
+    {
+     "id": "extract",
+     "role": "step",
+     "runs": [
+      {
+       "from": 17547,
+       "to": 19236,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "634",
+   "capability": "http-exchange",
+   "parent": "519",
+   "depth": 7,
+   "by": "exchange",
+   "admitted": 15357,
+   "returned": 17479,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15407,
+       "to": 15408,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15408,
+       "to": 15412,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15413,
+       "to": 15440,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 15440,
+       "to": 16407,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 16461,
+       "to": 17370,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "679",
+   "capability": "scrape-web-page",
+   "parent": "510",
+   "depth": 6,
+   "by": "scrape-financials",
+   "admitted": 19329,
+   "returned": 23504,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19346,
+       "to": 19361,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19361,
+       "to": 19363,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19363,
+       "to": 19472,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19472,
+       "to": 19479,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 19479,
+       "to": 21655,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "794"
+     ]
+    },
+    {
+     "id": "extract",
+     "role": "step",
+     "runs": [
+      {
+       "from": 21681,
+       "to": 23367,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "794",
+   "capability": "http-exchange",
+   "parent": "679",
+   "depth": 7,
+   "by": "exchange",
+   "admitted": 19480,
+   "returned": 21648,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19497,
+       "to": 19498,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19498,
+       "to": 19507,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19507,
+       "to": 19548,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 19549,
+       "to": 20578,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 20593,
+       "to": 21536,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "839",
+   "capability": "scrape-web-page",
+   "parent": "510",
+   "depth": 6,
+   "by": "scrape-cash-flow",
+   "admitted": 23566,
+   "returned": 27687,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23609,
+       "to": 23636,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23636,
+       "to": 23637,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23637,
+       "to": 23638,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23638,
+       "to": 23647,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 23647,
+       "to": 25975,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "954"
+     ]
+    },
+    {
+     "id": "extract",
+     "role": "step",
+     "runs": [
+      {
+       "from": 26083,
+       "to": 27665,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "954",
+   "capability": "http-exchange",
+   "parent": "839",
+   "depth": 7,
+   "by": "exchange",
+   "admitted": 23648,
+   "returned": 25946,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23666,
+       "to": 23667,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23667,
+       "to": 23669,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23669,
+       "to": 23680,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 23680,
+       "to": 24415,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 24443,
+       "to": 25494,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1008",
+   "capability": "scrape-web-page",
+   "parent": "177",
+   "depth": 5,
+   "by": "scrape-price",
+   "admitted": 27752,
+   "returned": 28172,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27769,
+       "to": 27780,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27780,
+       "to": 27781,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27781,
+       "to": 27785,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27785,
+       "to": 27853,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 27854,
+       "to": 28157,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1123"
+     ]
+    },
+    {
+     "id": "extract",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28157,
+       "to": 28166,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1123",
+   "capability": "http-exchange",
+   "parent": "1008",
+   "depth": 6,
+   "by": "exchange",
+   "admitted": 27858,
+   "returned": 28158,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27872,
+       "to": 27873,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27873,
+       "to": 27884,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27884,
+       "to": 27893,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 27893,
+       "to": 28139,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28144,
+       "to": 28156,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1168",
+   "capability": "scrape-web-page",
+   "parent": "177",
+   "depth": 5,
+   "by": "scrape-key-statistics",
+   "admitted": 28186,
+   "returned": 31464,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28255,
+       "to": 28262,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28262,
+       "to": 28264,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28264,
+       "to": 28264,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28265,
+       "to": 28274,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 28274,
+       "to": 29871,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1283"
+     ]
+    },
+    {
+     "id": "extract",
+     "role": "step",
+     "runs": [
+      {
+       "from": 29905,
+       "to": 31408,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1283",
+   "capability": "http-exchange",
+   "parent": "1168",
+   "depth": 6,
+   "by": "exchange",
+   "admitted": 28280,
+   "returned": 29864,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28297,
+       "to": 28298,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28298,
+       "to": 28304,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28305,
+       "to": 28336,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28337,
+       "to": 28867,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 28887,
+       "to": 29747,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1355",
+   "capability": "scrape-web-page",
+   "parent": "150",
+   "depth": 2,
+   "by": "scrape",
+   "admitted": 31590,
+   "returned": 34260,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 33933,
+       "to": 33944,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 33944,
+       "to": 33945,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "bind-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 33945,
+       "to": 33945,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "prepare-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 33945,
+       "to": 33974,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 33975,
+       "to": 34242,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1470"
+     ]
+    },
+    {
+     "id": "extract",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34242,
+       "to": 34256,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1470",
+   "capability": "http-exchange",
+   "parent": "1355",
+   "depth": 3,
+   "by": "exchange",
+   "admitted": 33976,
+   "returned": 34243,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 33991,
+       "to": 33992,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 33993,
+       "to": 34003,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34003,
+       "to": 34037,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34038,
+       "to": 34212,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34213,
+       "to": 34241,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1529",
+   "capability": "ask-model",
+   "parent": "150",
+   "depth": 2,
+   "by": "model",
+   "admitted": 34280,
+   "returned": 45576,
+   "disposition": "completed",
+   "variant": "MODEL_RESPONSE_OBTAINED",
+   "operations": [
+    {
+     "id": "vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34438,
+       "to": 34445,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34446,
+       "to": 34449,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34452,
+       "to": 34453,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34455,
+       "to": 34581,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 34581,
+       "to": 45439,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1544"
+     ]
+    },
+    {
+     "id": "answer-vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45440,
+       "to": 45450,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45450,
+       "to": 45451,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45451,
+       "to": 45456,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "normalize",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45456,
+       "to": 45569,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1544",
+   "capability": "http-exchange",
+   "parent": "1529",
+   "depth": 3,
+   "by": "exchange",
+   "admitted": 34586,
+   "returned": 45440,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34599,
+       "to": 34605,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34605,
+       "to": 34606,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34610,
+       "to": 34639,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 34657,
+       "to": 45396,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45397,
+       "to": 45437,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1609",
+   "capability": "ask-model",
+   "parent": "150",
+   "depth": 2,
+   "by": "review-model",
+   "admitted": 45641,
+   "returned": 56316,
+   "disposition": "completed",
+   "variant": "MODEL_RESPONSE_OBTAINED",
+   "operations": [
+    {
+     "id": "vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45770,
+       "to": 45770,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45777,
+       "to": 45777,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45778,
+       "to": 45779,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "compose",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45784,
+       "to": 45948,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "call",
+     "runs": [
+      {
+       "from": 45948,
+       "to": 56245,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1624"
+     ]
+    },
+    {
+     "id": "answer-vault",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56246,
+       "to": 56252,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56252,
+       "to": 56253,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "answer-open",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56253,
+       "to": 56254,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "normalize",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56254,
+       "to": 56309,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1624",
+   "capability": "http-exchange",
+   "parent": "1609",
+   "depth": 3,
+   "by": "exchange",
+   "admitted": 45952,
+   "returned": 56247,
+   "disposition": "completed",
+   "variant": "completed",
+   "operations": [
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45967,
+       "to": 45980,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45980,
+       "to": 45982,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 45983,
+       "to": 46007,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "exchange",
+     "role": "step",
+     "runs": [
+      {
+       "from": 46009,
+       "to": 56222,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56222,
+       "to": 56243,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1681",
+   "capability": "apply-declared-change",
+   "parent": "150",
+   "depth": 2,
+   "by": "retain",
+   "admitted": 56540,
+   "returned": 57090,
+   "disposition": "completed",
+   "variant": "COMMITTED",
+   "operations": [
+    {
+     "id": "request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56910,
+       "to": 56913,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "data-source",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56913,
+       "to": 56937,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56938,
+       "to": 56940,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56941,
+       "to": 56941,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential-assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56942,
+       "to": 56952,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "execute",
+     "role": "step",
+     "runs": [
+      {
+       "from": 56953,
+       "to": 57087,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "result",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57087,
+       "to": 57087,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1735",
+   "capability": "download-artifact",
+   "parent": "150",
+   "depth": 2,
+   "by": "deliver",
+   "admitted": 57100,
+   "returned": 57982,
+   "disposition": "completed",
+   "variant": "DELIVERED",
+   "operations": [
+    {
+     "id": "prepare",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57459,
+       "to": 57467,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "deliver",
+     "role": "call",
+     "runs": [
+      {
+       "from": 57467,
+       "to": 57968,
+       "disposition": "completed"
+      }
+     ],
+     "calls": [
+      "1744"
+     ]
+    },
+    {
+     "id": "return",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57968,
+       "to": 57977,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1744",
+   "capability": "deliver-estate-artifact",
+   "parent": "1735",
+   "depth": 3,
+   "by": "deliver",
+   "admitted": 57469,
+   "returned": 57969,
+   "disposition": "completed",
+   "variant": "DELIVERED",
+   "operations": [
+    {
+     "id": "build",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57947,
+       "to": 57956,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "deliver",
+     "role": "step",
+     "runs": [
+      {
+       "from": 57956,
+       "to": 57966,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1782",
+   "capability": "apply-declared-change",
+   "parent": "root",
+   "depth": 1,
+   "by": "retain",
+   "admitted": 58052,
+   "returned": 58471,
+   "disposition": "completed",
+   "variant": "COMMITTED",
+   "operations": [
+    {
+     "id": "request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58073,
+       "to": 58081,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "data-source",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58083,
+       "to": 58141,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58146,
+       "to": 58162,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58167,
+       "to": 58178,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential-assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58185,
+       "to": 58237,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "execute",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58244,
+       "to": 58467,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "result",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58470,
+       "to": 58470,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1840",
+   "capability": "read-dsl-authoring-fingerprint",
+   "parent": "root",
+   "depth": 1,
+   "by": "remember",
+   "admitted": 58504,
+   "returned": 58986,
+   "disposition": "completed",
+   "variant": "READ",
+   "operations": [
+    {
+     "id": "read",
+     "role": "step",
+     "runs": [
+      {
+       "from": 58887,
+       "to": 58985,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  },
+  {
+   "key": "1858",
+   "capability": "apply-declared-change",
+   "parent": "root",
+   "depth": 1,
+   "by": "record",
+   "admitted": 59003,
+   "returned": 59294,
+   "disposition": "completed",
+   "variant": "COMMITTED",
+   "operations": [
+    {
+     "id": "request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59039,
+       "to": 59048,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "data-source",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59049,
+       "to": 59066,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential-request",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59067,
+       "to": 59105,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59106,
+       "to": 59112,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "credential-assign",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59113,
+       "to": 59150,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "execute",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59156,
+       "to": 59291,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    },
+    {
+     "id": "result",
+     "role": "step",
+     "runs": [
+      {
+       "from": 59292,
+       "to": 59292,
+       "disposition": "completed"
+      }
+     ],
+     "calls": []
+    }
+   ]
+  }
+ ]
+}

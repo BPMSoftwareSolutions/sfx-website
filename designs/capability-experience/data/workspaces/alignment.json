@@ -1,0 +1,156 @@
+{
+ "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
+ "id": "alignment",
+ "title": "@experiences/{@inputs/cap}/component/title",
+ "about": "A capability's UI/UX contract beside its scenario circuit: every operation the circuit declares (and every one a kept run executed that it no longer has) wired to the beat it stands as, every outcome variant to its end, and what the alignment check notes; then the vocabulary every contract is written in, each beat acting out what it means.",
+ "source": {
+  "description": "The alignment as scripts/stage.mjs lays it out (data/stages/align-<capability>.json) from the capability's UI/UX contract (data/experiences), its document (the capability console design's) and the alignment check (scripts/align.mjs); the vocabulary from data/kinds/kinds.json.",
+  "from": "designs/capability-experience/data/stages"
+ },
+ "reads": {
+  "stages": {
+   "folder": "designs/capability-experience/data/stages"
+  },
+  "experiences": {
+   "folder": "designs/capability-experience/data/experiences"
+  },
+  "kinds": {
+   "file": "designs/capability-experience/data/kinds/kinds.json"
+  }
+ },
+ "inputs": {
+  "cap": {
+   "label": "Capability",
+   "kind": "choice",
+   "default": "request-capability-from-objective-v3",
+   "set": "link",
+   "glyph": "cube",
+   "placement": "inline",
+   "about": "The capability whose UI/UX contract stands beside its circuit: every capability the kept run invoked.",
+   "options": [
+    {
+     "id": "analyze-financial-position",
+     "label": "Analyze financial position"
+    },
+    {
+     "id": "apply-declared-change",
+     "label": "Apply declared change"
+    },
+    {
+     "id": "ask-model",
+     "label": "Ask model"
+    },
+    {
+     "id": "ask-system-one",
+     "label": "Ask system one"
+    },
+    {
+     "id": "deliver-estate-artifact",
+     "label": "Deliver estate artifact"
+    },
+    {
+     "id": "download-artifact",
+     "label": "Download artifact"
+    },
+    {
+     "id": "fetch-finance15-module",
+     "label": "Fetch finance15 module"
+    },
+    {
+     "id": "generate-executive-financial-report",
+     "label": "Executive financial report"
+    },
+    {
+     "id": "http-exchange",
+     "label": "Http exchange"
+    },
+    {
+     "id": "normalize-financial-position",
+     "label": "Normalize financial position"
+    },
+    {
+     "id": "read-dsl-authoring-fingerprint",
+     "label": "Read dsl authoring fingerprint"
+    },
+    {
+     "id": "read-yahoo-financial-statements",
+     "label": "Read yahoo financial statements"
+    },
+    {
+     "id": "request-capability-from-objective-v3",
+     "label": "Your objective"
+    },
+    {
+     "id": "score-financial-performance",
+     "label": "Score financial performance"
+    },
+    {
+     "id": "scrape-web-page",
+     "label": "Scrape web page"
+    }
+   ]
+  }
+ },
+ "top": [
+  {
+   "block": "crumbs",
+   "label": "Where you are",
+   "links": [
+    {
+     "href": "{@app}",
+     "glyph": "home",
+     "label": "The estate"
+    },
+    {
+     "href": "objective",
+     "glyph": "target",
+     "label": "Your objective"
+    }
+   ],
+   "glyph": "connect",
+   "title": "Its UI/UX contract"
+  }
+ ],
+ "blocks": [
+  {
+   "block": "page-head",
+   "glyph": "@experiences/{@inputs/cap}/component/glyph",
+   "kicker": "@experiences/{@inputs/cap}/capability",
+   "title": "@experiences/{@inputs/cap}/component/title",
+   "lede": "Its scenario circuit on the left, its UI/UX contract on the right: each operation wired to the beat it stands as (a dashed wire folds it into another), each outcome variant to its end. Green holds; amber stands for the run as it ran; red has no step."
+  },
+  {
+   "block": "cap-strip",
+   "label": "Every capability the run invoked",
+   "links": {
+    "each": "@experiences",
+    "as": "e",
+    "fields": {
+     "href": "alignment?cap={@key}",
+     "mark": "@e/component/emblem?",
+     "glyph": "@e/component/glyph",
+     "label": "@e/component/title",
+     "about": "@e/capability"
+    }
+   }
+  },
+  {
+   "block": "stage",
+   "label": "@stages/align-{@inputs/cap}/label",
+   "drawing": "@stages/align-{@inputs/cap}"
+  },
+  {
+   "block": "section",
+   "glyph": "catalog",
+   "title": "The vocabulary",
+   "note": "@stages/vocabulary/label",
+   "body": [
+    {
+     "block": "stage",
+     "label": "@stages/vocabulary/label",
+     "drawing": "@stages/vocabulary"
+    }
+   ]
+  }
+ ]
+}

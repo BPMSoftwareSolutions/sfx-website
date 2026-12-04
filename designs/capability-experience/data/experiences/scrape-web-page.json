@@ -1,0 +1,95 @@
+{
+ "$schema": "../../contracts/experience.draft.schema.json",
+ "capability": "scrape-web-page",
+ "origin": "derived",
+ "aligns": {
+  "experience": "scrape-web-page.v1",
+  "authority": {
+   "id": "scrape-web-page.v1",
+   "version": 124442,
+   "digest": "sha256:3ef81beeb5808e878ae530eabfd4d1fe2751e3152641a2c9560c22c32ade44f8"
+  },
+  "scenario": "sha256:8b0d71d9cc1510eba5260bf7c16e0a5bf5fc9f664cb2569f07e545105e84c22f",
+  "input": "scrape-web-page-request.v1",
+  "output": "web-page.v1"
+ },
+ "component": {
+  "kind": "steps",
+  "title": "Scrape web page",
+  "glyph": "stages",
+  "emblem": null
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Prepare",
+    "done": "Prepare"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "prepare-credential",
+   "beat": "transform",
+   "say": {
+    "doing": "Prepare credential",
+    "done": "Prepare credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "bind-credential",
+   "beat": "transform",
+   "say": {
+    "doing": "Bind credential",
+    "done": "Bind credential"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "prepare-request",
+   "beat": "transform",
+   "say": {
+    "doing": "Prepare request",
+    "done": "Prepare request"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "exchange",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Exchange",
+    "done": "Exchange"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "tile"
+   }
+  },
+  {
+   "operation": "extract",
+   "beat": "statement",
+   "say": {
+    "doing": "Extract",
+    "done": "Extract"
+   },
+   "presents": "beat"
+  }
+ ],
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Unmatched",
+   "glyph": "alert"
+  }
+ ]
+}
