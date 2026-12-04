@@ -11,7 +11,7 @@ Read this plan whole before you change anything. It makes every choice the work 
 - no tool pointed at sfx-website;
 - no path or URL to it in any file.
 
-Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. The design's JSON, stylesheet and script logic may be taken as text. From then on those files are sfx-platform's, changed in place. The adoption commit's message names the sfx-website commit they were written from. No file does.
+Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, and its scripts' logic as it stands, changed only where decision 4 says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names the sfx-website commit they were written from. No file does.
 
 ## What the owner asked for
 
