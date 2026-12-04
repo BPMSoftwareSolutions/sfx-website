@@ -303,6 +303,10 @@
        "output": {
         "$ref": "#/$defs/pointer",
         "description": "Where this capability's own output carries the invoked capability's output, so the invoked one's values are read there."
+       },
+       "input": {
+        "$ref": "#/$defs/pointer",
+        "description": "Where this capability's own output carries the input it handed the capability it invokes, so a card shows that capability's own given fields (its component's given) read there. Only for a card."
        }
       },
       "description": "For an operation the run's graph makes a call: how what it invokes stands before the person."

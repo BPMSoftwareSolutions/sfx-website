@@ -219,8 +219,11 @@ export function stages(M) {
       word('cx-variant', ex + 54, ey + eh - 14, 11, fill(W.endVariant, { variant: x.variant ?? W.noOutcome, took: secs(x.returned - x.admitted) }), appear);
     };
 
-    /** A capability as its own card, from where its execution starts; base is the pointer to its output in the run's, or null. @returns {number} its height */
-    const card = (/** @type {any} */ x, /** @type {number} */ cx0, /** @type {number} */ y, /** @type {number} */ w, /** @type {string | null} */ base) => {
+    /**
+     * A capability as its own card, from where its execution starts; base is the pointer to its output in the run's, or null, and input the pointer
+     * to the input its caller handed it, or null: its head shows its given fields from there, beside its headline. @returns {number} its height
+     */
+    const card = (/** @type {any} */ x, /** @type {number} */ cx0, /** @type {number} */ y, /** @type {number} */ w, /** @type {string | null} */ base, /** @type {string | null} */ input) => {
       const E = M.experiences.get(x.capability), cap = M.capabilities.get(x.capability), C = E.component, end = endOf(E, x.variant);
       const appear = from(x.admitted), pad = S.card.pad;
       const frameAt = D.frames.length;
@@ -228,14 +231,19 @@ export function stages(M) {
       const knownAt = (/** @type {string} */ pointer) => bs.find((/** @type {any} */ b) => (b.step.shows ?? []).some((/** @type {any} */ v) => v.value === pointer))?.to ?? x.returned;
       if (C.emblem) D.marks.push({ asset: C.emblem, x: cx0 + pad, y: y + pad, size: 56, ...(appear ? { appear } : {}) });
       else D.glyphs.push({ class: 'cx-card-glyph', name: C.glyph, x: cx0 + pad + 8, y: y + pad + 8, size: 40, ...(appear ? { appear } : {}) });
+      // The head's boxes stand right to left from the end: the headline, then each given field the caller handed it; the promise wraps short of them.
+      const hx = cx0 + w - pad - S.end.w - 16 - S.card.headline;
+      const given = input == null ? [] : (C.given ?? []).map((/** @type {any} */ g, /** @type {number} */ i) => ({ g, gx: hx - (i + 1) * (S.card.given + 16) }));
+      const left = given.length ? given[given.length - 1].gx : hx;
       word('cx-title', cx0 + pad + 72, y + pad + 26, 24, C.title, appear);
-      wrap(C.promise ?? cap?.name ?? '', 96).slice(0, 2).forEach((t, i) => word('cx-promise', cx0 + pad + 72, y + pad + 48 + i * 17, 13, t, appear));
+      wrap(C.promise ?? cap?.name ?? '', Math.min(96, Math.floor((left - 16 - (cx0 + pad + 72)) / 6.6))).slice(0, 2).forEach((t, i) => word('cx-promise', cx0 + pad + 72, y + pad + 48 + i * 17, 13, t, appear));
+      for (const { g, gx } of given) value({ label: g.label, value: `/${g.field}`, glyph: g.glyph, as: 'badge' }, /** @type {string} */ (input), gx, y + pad, S.card.given, 58, appear);
       hitOf(C.title, { x: cx0 + pad, y: y + pad, w: 640, h: 64 }, [
         ['cx-pop-w cx-pop-head', `${C.title} · ${cap?.name ?? x.capability}`],
         ['cx-pop-w', fill(W.cardSays, { capability: x.capability, version: cap?.authority?.version ?? '', steps: bs.length })],
         ['cx-pop-w cx-pop-open', W.opens],
       ], opens(x.capability), appear);
-      if (C.headline && base != null) value(C.headline, base, cx0 + w - pad - S.end.w - 16 - S.card.headline, y + pad, S.card.headline, 58, from(knownAt(C.headline.value)));
+      if (C.headline && base != null) value(C.headline, base, hx, y + pad, S.card.headline, 58, from(knownAt(C.headline.value)));
       endPanel(E, x, cx0 + w - pad - S.end.w, y + pad, S.end.w, 58);
       let cy = y + pad + 58 + 26;
       const regions = C.regions ?? [];
@@ -386,7 +394,7 @@ export function stages(M) {
       for (const c of b.children) {
         if (b.step.child.as === 'card' && M.experiences.has(c.capability)) {
           D.wires.push({ class: 'cx-handoff', d: `M${r1(xs[i])} ${ty + r}V${r1(y)}`, ...(from(c.admitted) ? { appear: from(c.admitted) } : {}), light: light('cx-handoff', c.admitted, c.returned, false) });
-          y += card(c, m, y, width - 2 * m, b.step.child.output ?? null) + S.card.top;
+          y += card(c, m, y, width - 2 * m, b.step.child.output ?? null, b.step.child.input ?? null) + S.card.top;
         } else if (b.step.child.as === 'tile') { tile(c, xs[i] - S.tile.w / 2, y, S.tile.w); y += S.tile.h + S.card.top; }
       }
     });

@@ -462,6 +462,7 @@
       "gap",
       "r",
       "headline",
+      "given",
       "top"
      ],
      "properties": {
@@ -480,6 +481,11 @@
       "headline": {
        "type": "number",
        "minimum": 0
+      },
+      "given": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The width of each given field's box in a card's head, beside its headline."
       },
       "top": {
        "type": "number",

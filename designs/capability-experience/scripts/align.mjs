@@ -125,6 +125,7 @@ export function align(M) {
       }
       if (stages.size && !s.stage) problems.push(`${c} ${s.operation}: its component has stages and it names none`);
       if (s.stage && !stages.has(s.stage)) problems.push(`${c} ${s.operation}: stage ${s.stage} is none of its component's`);
+      if (s.child?.input && s.child.as !== 'card') problems.push(`${c} ${s.operation}: names where its child's input stands, and only a card shows it`);
       if (s.child && runs.length && !calls.has(s.operation)) problems.push(`${c} ${s.operation}: says how its child appears, and no kept run's graph made it a call`);
       if (!s.child && calls.has(s.operation)) problems.push(`${c} ${s.operation}: a kept run's graph made it a call, and it says not how the capability it invokes appears`);
       glyph(c, `${s.operation} beat`, M.kinds.beats.find((/** @type {any} */ b) => b.id === s.beat)?.glyph);

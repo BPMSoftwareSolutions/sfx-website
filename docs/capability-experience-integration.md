@@ -1,0 +1,674 @@
+# The capability experience in sfx-platform: the integration plan
+
+**As of:** 2026-12-04. **For:** sfx-platform's coding agent. **The design:** [`designs/capability-experience/`](../designs/capability-experience/README.md) in sfx-website, at the commit that adds this plan (`git log -1 --format=%H -- docs/capability-experience-integration.md`). **Read against:** sfx-platform at `6bf5e4e` (2026-12-04, “Fit now keeps everything in the window…”), with a clean working tree.
+
+Read this plan whole before you change anything. It makes every choice the work needs and gives each one its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about. Where a document in sfx-platform says otherwise, step 1 corrects that document as written here. Where this plan says nothing, the design is the answer: do what it does.
+
+**sfx-website is not the change surface.** Every change this plan names is made in sfx-platform. Change nothing in sfx-website. Nothing in sfx-platform reads, imports, links or pins sfx-website, during the work or after it:
+
+- no importer;
+- no sync;
+- no tool pointed at sfx-website;
+- no path or URL to it in any file.
+
+Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. The design's JSON, stylesheet and script logic may be taken as text. From then on those files are sfx-platform's, changed in place. The adoption commit's message names the sfx-website commit they were written from. No file does.
+
+## What the owner asked for
+
+The owner, 2026-12-04:
+
+- “we need to write up the integration plan for the sfx-platform to implement this new design.”
+- “The sfx-platform should be warned not to try to retrofit it's current UI to this design. It should not stuff this design into a rigid UI architecture.”
+- “The integration needs to be clean and the experience needs to be consistent with the design.”
+- “We know that the repo agent has a tendency to leave stuff out because there is an existing design.”
+- “The repo agent in sfx-platform should not replace the existing progress that we've made in sfx-platform's live circuit observability surface. All of that functionality must remain and function like it does today.”
+- “this capability experience needs to implemented cleanly through UI/UX contracts, and when the user wants to have this experience, that the user can cleanly switch to this experience.”
+- “this experience must be data-driven and there must be absolutely know hardedcoded stuff about generating financial reports in code.”
+- “The data-driven aspect of the integration must be created using JSON schemas and JSON contracts, and the tests needs to be data-driven as well so that these features can apply to any capability request within the estate.”
+- “there are over 800+ capabilities in the estate and therefore we cannot hardcode specific details about generating financial reports. However, the experience must still be presented visually with absolutely no deviation from the design.”
+- “The request-capability-from-objective-v3 (OV3) is the capability that leverages the AI models to drive the financial performance report generation and therefore must be bound to a UX/UI contract to make this possible.”
+- “the agent repo must implement an export feature of the playback that ties out the UX/UI contract with the capability scenario circuit contract, and evidence runs, similar to how the "in the estate" playback has that export validation capability.”
+- “There should be no ambiguity in the integration plan and documentation that will confuse an agent or make the agent prompt me for questions.”
+
+## What you are building
+
+The capability experience shows a run the way the person who asked for it lives it:
+
+- Each capability the run executes stands as a UI component, under its own **UI/UX contract**. That contract is a JSON document aligned with the capability's contract and its scenario circuit.
+- Its steps light and act out what they do.
+- A capability that a step hands the work to opens as its own card.
+- The sources it consults fill as they return, its values appear as they become known, and every end reads in its tone.
+
+It is a second way to watch a run, beside the live circuit console, on its own page in both clients. A switch takes the person there and back.
+
+It is the design's two pages:
+
+- **the run page:** a run as the person lives it;
+- **the alignment page:** a capability's UI/UX contract beside its scenario circuit, then the vocabulary.
+
+One generic engine draws them from data, for any run of any of the estate's 800+ capabilities. With them comes an export of the playback. The export ties the UI/UX contracts out against the scenario circuits and the run's evidence.
+
+The design's README says what the person sees and how each part is drawn. This plan says how that goes into sfx-platform.
+
+## What stays exactly as it is
+
+The live circuit console keeps every function it has today and behaves exactly as it does now, in both clients:
+
+- the five looks (Scenario circuit blueprint, Circuit in rows, Capability node, SideFX node language, In the estate);
+- the estate home;
+- the trail, the lens and its levels, the Runs level and the catalogue;
+- the run strip: Run this capability, the objective composer, the mode, Replay, Pause, Step, the slider, the speed and Return to live;
+- the panel dock and the status line;
+- Observe, Download evidence, Copy link and Say the summary;
+- the estate playback export and `verify-estate-export.mjs`;
+- the camera and Fit;
+- the theme;
+- every URL it understands.
+
+Its files keep their content. There are three exceptions, all additions:
+
+1. The experience switch is mounted in the console bar (`#cm-bar`).
+2. `web-assets.mjs` (with its desktop counterpart) and `.github/workflows/frontend.yml` gain the experience's files.
+3. The governing documents in step 1 gain the experience.
+
+Every console test that passes today passes after the work, unchanged. A change to any console behaviour is a defect.
+
+## What you must not do
+
+1. **Do not retrofit the console to the design.** Restyle, re-lay out, rename and rewire nothing of the console to look like the experience. The console keeps its own palette, layout and words.
+2. **Do not fit the experience into the console's layout.** It is not:
+   - a sixth look;
+   - a pane, a dock panel, a lens level or a mode of the run strip;
+   - anything drawn inside the console's landmarks.
+
+   It is its own page with its own layout (decision 1).
+3. **Do not leave anything out because the console already has something like it.** These are not substitutes for any part of the experience:
+   - the console's Runs level, objective run panel, evidence panel and estate look;
+   - the estate playback export.
+
+   Build everything in [Everything the design draws](#everything-the-design-draws).
+4. **Write no capability-specific code.** No experience module contains:
+   - a capability's id;
+   - an operation's name;
+   - a port platform's id;
+   - an input field's name;
+   - a pointer into an output;
+   - a figure's name or a document's heading;
+   - a word.
+
+   The financial report's experience is entirely the data of its UI/UX contract: its stages, regions, panels, charts, pointers and kept-outcome reads. The guard test enforces this from the data ([Tests](#tests), 3).
+5. **Put no words in code.** Every word the pages draw is in the experience's words (`data/words.json`), the vocabulary (`data/kinds.json` `words`), a UI/UX contract or a capability document.
+6. **Invent no reads.**
+   - No new API operation or endpoint.
+   - Opening, switching, refreshing or exporting admits no run.
+   - No polling and no reader job.
+7. **Ship nothing synthetic.** The kept evidence and the example values the tests use stay in tests and `docs/`, and neither client serves them.
+8. **Change nothing of the design's look:**
+   - its palette, typography, spacing, radii and motion;
+   - its glyph choices;
+   - its chart forms and their layout;
+   - its words.
+
+   The design is the specification, value for value (decision 3).
+9. **Write no test that restates a schema rule, or types an expected word, value, selector or count.** The contracts and the kept evidence drive the tests.
+10. **Change nothing in sfx-website.**
+
+## Decisions
+
+Each decision is made. Its reason follows it.
+
+### 1. Its own page, in both clients
+
+The experience is `live-circuit/circuit/experience.html`, served at `/circuit/experience`.
+
+- `web-assets.mjs` `CIRCUIT_FILES` gains the page, its modules, its stylesheet, and every file `experience/registry.json` registers to serve. Those files are served at `/circuit/experience/<file>`, the way the console's registry files are served at `/circuit/console/<file>`.
+- `experience` joins `reservedCircuitSlugs`.
+- `desktop/src/server.mjs` serves `/circuit/experience` as `experience.html`, the way it serves `/circuit/explorer` as `explorer.html`. `desktop/scripts/prepare.mjs` already copies exactly `CIRCUIT_FILES`.
+- `.github/workflows/frontend.yml` gains `live-circuit/circuit/experience/**` in its path list. The page and its modules already match its `*.html`, `*.js` and `*.css` entries.
+
+The page answers four addresses:
+
+| Address | Page |
+|---|---|
+| `/circuit/experience?run=<runId>` | The run page: that run, retained or running, as the person lives it |
+| `/circuit/experience?cap=<capability>&run=<runId>` | The alignment page: that capability's UI/UX contract beside its scenario circuit, with the capabilities that run executed in its strip and that run's notes, then the vocabulary |
+| `/circuit/experience?cap=<capability>` | The alignment page with that capability alone in its strip |
+| `/circuit/experience` | The empty state: the page head and a note that no run is open, with a link to the console's estate home, where runs are listed |
+
+Mount the page's chrome before any read: its top row, page head, notes and stage frame. This is sfx-platform's rule: “Mount panes and controls before reading workspace data.” Reads fill what is mounted. The cards, tiles and panels that appear as a run proceeds are parts drawn inside the stage from data. They are not panes, and no read creates, moves or removes one.
+
+The page uses the same session the console uses: the web gateway's sign-in, and the desktop's session.
+
+**Reason:** the experience has its own layout and its own look (decision 3). Its own page keeps the console untouched and the experience whole. Neither is fitted into the other.
+
+### 2. The experience switch
+
+**The control.** One block type, `experience-switch`, kept in the experience's data. It draws two links, and the current one carries `aria-current="page"`:
+
+| Link | Glyph | Why that glyph |
+|---|---|---|
+| **Live circuit** | `route` | the console's glyph for its scenario circuit blueprint |
+| **Experience** | `target` | the objective component's glyph |
+
+Its accessible name is **How to watch it**. Its words are in `data/words.json`.
+
+**Where it stands.** It is drawn with `console-blocks.js` in two places:
+
+- **In the console bar (`#cm-bar`), after the toolbar,** in the console's own control look, the classes its view choice uses.
+- **On the experience page's top row, at the right, before Dark and Light,** in the design's pill look, the `.ws-themes` and `.ws-theme` rules.
+
+**Where the Experience link goes, from the console:**
+
+- When the console has a run open, `/circuit/experience?run=<that run>`.
+- Otherwise, when a capability is selected, `/circuit/experience?cap=<that capability>`.
+- Otherwise, `/circuit/experience`.
+
+**Where the Live circuit link goes, from the experience:**
+
+- On the run page, the console's own link for that run: the link its run list gives that run, made by its `linkFor`.
+- On the alignment page, the console's link for that capability.
+- On the empty state, `/circuit/explorer`.
+
+**How it behaves.**
+
+- These are plain links, so the keyboard, a new tab and the back button work.
+- Switching admits nothing and stops nothing. A live run stays live, and whichever page is open follows it.
+- The choice is not remembered, and nothing routes a person to either page on their behalf.
+
+**Reason:** the owner asked that the person “can cleanly switch to this experience”. A link pair that carries the run or the capability is the cleanest switch: neither page depends on the other's state. sfx-platform's AGENTS.md forbids restoring “view switches”. That rule is about the retired Explorer presentation's switches inside one page (its tree, panes and Paged/Linear switch). This switch moves between two pages, at the owner's decision of 2026-12-04, and step 1 records that.
+
+### 3. The look is the design's, on its own page
+
+The experience page carries the design's computed look in Dark and in Light:
+
+- its colour tokens;
+- its typography (the design's `--font` stack);
+- its spacing, radii, borders and shadows;
+- its motion;
+- its charts' palette, including the warm token for figures below zero (`--cx-warm`, #d9863c dark, #b35c1e light).
+
+The platform's `console-theme.css` differs from the design's tokens. Every one of the 14 colour tokens compared in Dark differs. Some examples:
+
+| Token | Console | Design |
+|---|---|---|
+| `--bg` | #080f1e | #08090a |
+| `--accent-2` | #82aeff | #8b93f0 |
+| `--green` | #52d9ab | #4ec9a0 |
+
+So:
+
+- `experience.css` declares the design's token values on the experience page's root, for Dark and for `[data-theme="light"]`. Take each value as the design's pages compute it in that theme, from its stylesheets.
+- The page loads neither `console-theme.css` nor `console-design.css`.
+- `experience.css` holds the design's `styles/experience.css` whole. It also holds every rule from the design's other stylesheets (`data/layer.json` `styles`: `site.css`, the `workbench*.css` files, `infographic.css`, `workspace.css`) whose selector matches an element the two pages draw, collected once. It holds nothing else.
+- The page loads no other stylesheet.
+
+Some parts of the design page belong to the design surface and are not drawn: the “Design · never ships” eyebrow and “The experience” link at its top.
+
+**The theme control.** It is the design's Dark/Light pill, with the words Dark and Light. It reads and writes the console's `localStorage` key `sfx.console.theme`, and sets `data-theme` on the page root the way the console's `theme()` does, so the theme carries across the switch.
+
+**Glyphs and artwork.**
+
+- **Glyphs** come from the console's sprite (`console/data/glyphs.json`, 184 glyphs, the app's set the design draws with). The page mounts it once with `mountSprite()`.
+- **Artwork** is by reference: the console registry's emblems, through `console-data.js` `marks`. A capability with no emblem draws its glyph, as the design does.
+
+**Reason:** the owner asked for “absolutely no deviation from the design”. The design's palette is the one the owner approved, and the one the charts' colours were validated against. The console keeps its own look. That is also what the owner asked: the console is not retrofitted.
+
+### 4. One engine, the design's, as sfx-platform's own modules
+
+The engine is the design's scripts, taken as sfx-platform modules. They are environment-neutral ES modules (no DOM, no `fetch`, no `fs`), so the page, the Node tests and the export's verifier all run the same code:
+
+| Design (sfx-website) | sfx-platform module | What it does |
+|---|---|---|
+| `scripts/model.mjs` | `experience-data.js` | Loads `experience/registry.json`. Holds every document to its contract at load with `contract-check.js`, as `console-data.js` does for the console. A departure stops the page and is said in full |
+| `scripts/derive.mjs` | `experience-derive.js` | `derive(capability, kinds)`: a capability document becomes a derived UI/UX contract, plus the operations no derive rule names. Writes nothing |
+| `scripts/align.mjs` | `experience-align.js` | `align(...)`: a UI/UX contract against its capability document, the run's timeline and the vocabulary. Returns problems, notes and each step's status |
+| `scripts/read-timeline.mjs` | `experience-timeline.js` | `timelineOf(records, runRead)`: the timeline document. Built from `nested-execution.js` (`runExecutions`, `executionGraph`), the same records `console-documents.js` `executionsOf` reads, plus each operation's runs from the run's cell testimony, by the design's rules. A running run gives executions with `returned: null` and runs with `to: null`, as the timeline contract allows |
+| `scripts/stage.mjs` | `experience-stage.js` | The run's stage, a capability's alignment stage, and the vocabulary's stage |
+| `scripts/document.mjs` | `experience-document.js` | A markdown document as blocks, and a selection's part of it |
+| `scripts/chart.mjs` | `experience-chart.js` | The twelve chart forms laid out from figures |
+| `scripts/live.mjs` | `experience-values.js` | `valuesOf(stage, sources)`: the value at every pointer the stage names. Reads the output, or the kept outcome a panel names, then sets documents and draws charts. The design's `example()` (made-up figures, every status, figures below zero) stays, for the tests only ([Tests](#tests), 3); neither client calls it |
+| the workspace layer's server and `scripts/serve.mjs` | `experience.html`, `experience.js` | The page and its controller: mounts, reads (decision 7), lays out, draws with `console-blocks.js`, follows a live run (decision 8), switches, sets the theme and exports (decision 11) |
+| `scripts/check.mjs`, `derive.mjs --check`, `stage.mjs --check` | the tests | [Tests](#tests) |
+
+Only the boundaries differ from the design's scripts:
+
+- Documents come from the experience registry, not from folders.
+- A capability's document is `console-documents.js` `capabilityDocument`, the console's adapter over the published scenario and details reads, under `console/contracts/capability.schema.json`.
+- A run's records come from the workspace reads.
+- Nothing is written to disk.
+
+The rules, the numbers (all of them from `kinds.json`), the order of everything laid out and the words are the design's.
+
+One addition, required by live runs: an operation run whose `to` is `null`, and an execution whose `returned` is `null`, are laid out as running to the stage's end. The stage's `dur` is the time elapsed so far. Such a part stands in its doing state, with no end.
+
+**Reason:** the design's engine already lays out any capability's contract. Taking it whole is how the experience holds to the design with no deviation. A second implementation written beside it would drift from it, which is what the [live circuit review](live-circuit-implementation-review.md#where-it-departs) found the console's code beside its engine had done.
+
+### 5. Which UI/UX contract draws a capability
+
+**The rule for each capability a run executes:**
+
+- **Authored:** when `experience/registry.json` registers an authored contract for the capability, that contract draws it.
+- **Derived:** otherwise, `experience-derive.js` derives one from the capability's document. A derived contract is held for the page by capability digest, and never stored or written.
+
+**The cases the design shows, drawn the design's way:**
+
+- **No step for an operation the run executed.** When an authored contract has no step for such an operation, the operation stands as derive draws it. The alignment page notes it (the vocabulary's `st-missing`, “no step”).
+- **An outcome no end names.** It is drawn as the `unmatched` end.
+- **A derive refusal.** When no rule of `kinds.json` `derive` names an operation's platform or kind, the step stands as derive returns it: the vocabulary's `derive.call` beat, as the design's `derive.mjs` writes it. The estate sweep fails until a rule names that platform ([Tests](#tests), 5). Closing it is a new entry in `kinds.json` `derive.platforms`, never code.
+
+**At adoption** the registry holds two authored contracts: the design's `request-capability-from-objective-v3.json` and `generate-executive-financial-report.json`. Authoring another is a new data file under the experience contract, held by the alignment test. It is never code.
+
+**Reason:** this is the design's rule: “nothing the estate runs is invisible before anyone writes a contract, and authoring only gives it the person's words.” It reaches all 800+ capabilities without a line of code per capability.
+
+### 6. OV3 is bound to its UI/UX contract
+
+**The contract.** OV3 (`request-capability-from-objective-v3`) heads every objective run. Its UI/UX contract is authored: the design's file, taken verbatim. That gives:
+
+- component kind `objective`;
+- its sixteen steps, with the person's words;
+- its ends for `CONTINUE`, `STOP` and `unmatched`.
+
+**The binding.** The contract's `aligns` names, by identity and digest, everything that binds it to OV3:
+
+- OV3's authority id, version and digest;
+- its scenario's digest;
+- its input and output contracts.
+
+In the design that is version 125006 (authority digest `sha256:7fefdafc…`, scenario `sha256:8d938466…`). The alignment test holds it against OV3's capability document, as `capabilityDocument` builds it from the published reads.
+
+**How it reaches any capability.** OV3's `act` step hands the work to the capability OV3 chose, and presents it as a card:
+
+- `child.output` `/invocationResult/result` is where OV3's output carries the chosen capability's output.
+- `child.input` `/turns/0/input` is where it carries the input OV3 handed that capability.
+
+The card is drawn from the chosen capability's own contract, authored or derived. Its head shows that capability's own `given` fields, read at `child.input`. So OV3's contract names nothing of any one capability, and any of the 800+ capabilities OV3 chooses stands as its card. The executive financial report is one of them. Its card shows its ticker because its own contract declares `given: ticker`, not because OV3's does.
+
+**If OV3's declaration has moved past 125006 when you adopt:**
+
+1. Set `aligns` to the current version's values, from OV3's capability document.
+2. Give every operation the current circuit adds a step as derive draws it: its beat by the derive rules, its words the operation's name, spoken. Never write words of your own for it.
+3. Keep the design's steps, with their words, for the operations that remain.
+4. Keep `ran: true` on each step whose operation the current declaration no longer has. The kept evidence of run 321bffd5 executed those operations ([Tests](#tests), 2).
+
+**Reason:** the owner: OV3 “must be bound to a UX/UI contract to make this possible.” The binding is by identity and digest, and the alignment test proves it. Generality comes from the card being drawn from the chosen capability's own contract.
+
+### 7. What the page reads, and nothing else
+
+| What | Read | When |
+|---|---|---|
+| The run's state | `/workspace/runs/<runId>` | On opening |
+| A retained run's records | The read the console uses to replay a run opened by its ID | Once |
+| A running run's records | `/workspace/runs/<runId>/events/stream?after=<cursor>`, as `observe-panel.js` follows a run | While it runs |
+| The run's output | `/workspace/runs/<runId>/output` | Once, when the run has returned and its output is available |
+| Each capability's document | `capabilityDocument` over the console's own scenario and details reads, through the same cache | Once per capability the run executed, as each first appears |
+| A kept outcome (a region panel's `kept`) | The inline `outcomeShape.payload` of the cell testimony it names, in the records already read | No further read |
+
+There is no other read. A read that fails is drawn as unread, with its reason (decision 10).
+
+**Reason:** these are the reads the console already makes. sfx-platform's only data dependency is the API host, and “opening, refreshing or selecting a view must not admit capability runs, launch reader jobs or poll for those jobs.”
+
+### 8. Retained runs and running runs
+
+**A retained run.** The page lays it out once. It plays from its start on its own clock, holds for the vocabulary's `stage.hold` and plays again, as the design does.
+
+**A running run.**
+
+- Each event that changes the timeline rebuilds the timeline and lays the stage out again.
+- A new layout starts only when the previous one has finished and an event has arrived since.
+- After each layout, the page sets the stage SVG's time to the run's elapsed time (`setCurrentTime`), so every part stands as the run stands now.
+- A part whose end is not yet known holds its doing state (decision 4).
+- The clock does not repeat while the run runs.
+
+**When it returns.** The page lays it out a last time and holds the ended state. It does not replay from the start on that page. Opening the run again later plays it as a retained run.
+
+**Reason:** a running run is the same pipeline as a retained one (records, then timeline, then stage), so the experience and its tests need one code path, not two. Holding the ended state keeps what the person just watched in front of them.
+
+### 9. Values as they become known
+
+- A value read from the run's output fills when the output is read, once the run has returned.
+- A value read from a kept outcome fills when the record that keeps it arrives.
+- Until its value is read, a panel keeps the waiting look it has while its step is doing.
+
+**Reason:** the estate retains each invoked capability's output in the run's output, not in each execution. Only some cells keep a payload inline in the run's events (122 of 1,518 in run 321bffd5). The page fills each value from the first source that holds it. The waiting look is truthful: the value exists and is on its way. “Not read” is reserved for a read that failed.
+
+### 10. Unknown stays unknown
+
+What a read does not carry is drawn as not read, never guessed and never dropped:
+
+- a value with no session;
+- an output that failed to read;
+- a member a capability document lists in `unread`.
+
+The design's states are used: the `warn` note with the reason, `notRead` (“Not read”) and `noValue` (“Not in the output”). The reasons are words in `data/words.json`; the design's `live.mjs` wrote them in code. They are “The run's output could not be read: {why}” and “The run's output answered {kind}.”
+
+**Reason:** this is sfx-platform's rule: “Fail explicitly when an operation is unavailable.” It is also the model's: a missing fact is a page state drawn truthfully.
+
+### 11. The experience playback export
+
+The run page offers an **Export experience playback** action for an ended run. Like the console's “Export estate playback”, it uses the glyph `checklist`. It is the workspace layer's `actions` block, standing on the top row before the switch.
+
+**The file.** The action downloads `experience-playback-<short>.json`, format `sfx-experience-playback-export.v1`, held to `experience/contracts/experience-export.schema.json`. `experience-export.js` builds it, in both clients and in Node, the way `estate-export.js` builds the estate's. It reads, admits and writes nothing: the page already holds every source. The file carries:
+
+- **`exported`:** when the export was made, by what (`live-circuit/circuit/experience-export.js`), and the digests of `kinds.json` and of each authored contract it used.
+- **`run`:** the run in brief: its id, short id, root capability and state.
+- **`sources`:** everything the layers are derived from, each source once, as the page held it:
+  - the run read;
+  - the run's records, without the API event each was made from, as the estate export keeps them;
+  - the output read, or why it was not read;
+  - every scenario and details read of the capabilities the run executed.
+- **`layers`:** each derived again from the sources alone, by the experience's own modules:
+  - `evidence`: the timeline;
+  - `circuits`: each capability's document, its scenario circuit under the console's capability contract;
+  - `contracts`: each UI/UX contract the playback used, with its origin, and an authored one's digest;
+  - `alignment`: each contract's alignment against its circuit and the run;
+  - `playback`: the stage;
+  - `values`: the values document.
+- **`tieOut`:** the rules, with what each checked, each finding with its words, and whether it ties out.
+
+**The tie-out's rules.** Their ids, the layers each ties, and their words (`label`, `about`, `found`) are data, in `experience/data/tie-out.json` under its contract. Each rule's check is in `experience-export.js`, keyed by its id. A rule with no check, or a check with no rule, fails the tests.
+
+| Rule | Ties | Holds |
+|---|---|---|
+| `export-contract` | export | The export holds its contract |
+| `export-reproduces` | export | Every layer, derived again from the sources alone, is the one the export carries |
+| `evidence-run` | evidence | The timeline names every execution the run's records name, the run's own first, each once, with its parent and its invoking operation, and nothing else |
+| `evidence-timing` | evidence | Every admission, return and operation run is at the records' instant on the run clock, within the estate export's tolerance |
+| `circuit-reads` | evidence, circuits | Every capability the evidence executed has its document, built from its scenario read |
+| `contract-chosen` | circuits, contracts | Each capability's UI/UX contract is the registered authored one where there is one, else exactly what derive makes of its document |
+| `contract-aligns` | circuits, contracts | Each contract's `aligns` names its document's authority id, version and digest, its scenario's digest, and its input and output contracts |
+| `contract-steps` | circuits, contracts | Every operation of each circuit has a step. Every step names an operation of its circuit or says `ran`. Every folded step folds into a beat of its own stage |
+| `contract-ends` | circuits, contracts | Each contract has an end for every variant its circuit declares and for `unmatched`, and no other |
+| `contract-vocabulary` | contracts | Every component, beat, kind of value, chart form, status, glyph and emblem a contract names is the vocabulary's and the app's |
+| `evidence-steps` | evidence, contracts | Every operation the evidence shows ran has a step in its capability's contract |
+| `evidence-calls` | evidence, contracts | Every call the evidence shows is made by a step that says how its child appears, and no step says so where no call was made |
+| `evidence-ends` | evidence, contracts | Every variant an execution returned is an end of its contract, or is drawn as `unmatched` |
+| `playback-contract` | playback | The stage holds its contract |
+| `playback-executions` | evidence, contracts, playback | Every execution stands in the stage once, as its caller's step presents it: card, tile, folded, or gathered into a region |
+| `playback-beats` | contracts, playback | Every step stands as its beat or folds into its host, in its stage, in its contract's order |
+| `playback-timing` | evidence, playback | Each part appears at its execution's admission. Each beat is lit over its operation's runs. Each end appears at its return. The clock runs the run's length |
+| `playback-ends` | evidence, contracts, playback | Each execution's end is drawn in the tone, glyph and words its contract gives the variant it returned |
+| `playback-words` | contracts, playback | Every word the stage draws is one the vocabulary, a UI/UX contract or a capability document declares |
+| `values-read` | sources, contracts, values | Every value the stage names is read at its pointer, in the output or in the kept outcome its panel names, and is what that source holds there: a document part is its selection, a chart its figures. Otherwise it carries why it was not read |
+| `values-timing` | evidence, playback, values | Every value appears when the step that shows it is done, or when the execution that keeps it returns |
+
+**The verifier.** `node live-circuit/circuit/verify-experience-export.mjs <export.json>` verifies an export from its sources alone, the way `verify-estate-export.mjs` does:
+
+1. It holds the export to its contract.
+2. It derives every layer again with the checkout's modules and data, and compares each with the layer it carries.
+3. It holds the tie-out again.
+
+It prints one line per rule and each finding, and exits:
+
+| Exit | When |
+|---|---|
+| 0 | It reproduces and ties out |
+| 1 | It reproduces, with findings |
+| 2 | It does not reproduce, departs from its contract, cannot be read, or was made with a vocabulary or an authored contract whose digest is not the checkout's |
+
+**The action's states.** Its words are in `data/words.json`; each shows as the page's note under the read note:
+
+| State | Words |
+|---|---|
+| Still running | “The run is still going: its experience playback exports once it ends.” |
+| Exporting | “Reading the run's circuits and tying out its experience playback…” |
+| Ties out | “Experience playback exported. It ties out: every rule holds across its {rules} rules.” |
+| With findings | “Experience playback exported with {n} findings across {r} of its {rules} rules. The export lists each.” |
+| Failed | “The experience playback could not be exported: {why}” |
+
+**Reason:** the owner asked for an export “that ties out the UX/UI contract with the capability scenario circuit contract, and evidence runs, similar to how the "in the estate" playback has that export validation capability.” The rules tie each pair the owner named: contract to circuit, contract to evidence, and playback to both.
+
+## Step 1: the governing documents, in sfx-platform
+
+In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule there contradicts the work:
+
+1. **`docs/sla/product-contract.md`:**
+   - In the row *One observability surface*, the acceptance “Hosted and desktop routes serve the console only” becomes “Hosted and desktop routes serve the console and the capability experience (`/circuit/experience`) only”. The rest of the row stays.
+   - After that row, add this row, as written:
+
+     ```
+     | The capability experience | A run is also shown as the person who asked for it lives it. Every capability it executed stands as the UI component its UI/UX contract describes: an authored contract where one is registered, otherwise one derived from the capability's declaration, each aligned with the capability's contract and scenario circuit. Its steps light on the run's clock, the capability a step hands the work to opens as its own card, and its values appear as they are read. One data-driven engine draws it for any capability, at `/circuit/experience` in both clients. The experience switch reaches it from the console and leads back. It reads only the run's published reads, admits nothing, and exports its playback tied out against the scenario circuits and the run's evidence | SFX platform build | `/circuit/experience?run=<id>` draws any retained or running run, and `?cap=<id>` any capability's alignment, in both clients. The experience switch moves between the console and the experience on the same run or capability. The console behaves as before. An ended run's experience playback export reproduces from its sources and its tie-out holds (`verify-experience-export.mjs`) |
+     ```
+
+2. **`AGENTS.md`:** after the Explorer bullet, add a bullet:
+
+   > The capability experience (`/circuit/experience`) is the second way to watch a run, beside the console in both clients. The experience switch in the console bar and on its page moves between them. The switch is not a retired view switch. The experience's contracts, data and artwork are its own source in `live-circuit/circuit/experience/`, shared by both clients. Read the capability experience skill before working on it.
+
+3. **`docs/implementation-skills/capability-experience/README.md`:** write it as sfx-platform's own guide, naming no sfx-website path. It holds this plan's decisions, module table, tie-out rules and tests. Add a row for it to `docs/implementation-skills/README.md`.
+4. **`docs/implementation-skills/capability-maintenance/README.md`:** after “No legacy Explorer presentation runs beside it: …”, add: “The capability experience is not one: the experience switch reaches it (see the capability experience skill).”
+5. **`docs/sidefx-circuit-driven-ui-strategy.md`:** under its decision record, mark: “The proposal that UI/UX implementations belong in `sfx-providers` does not apply to the capability experience: the product contract places it in sfx-platform's own source (2026-12-04).”
+
+## Files, in sfx-platform
+
+```
+live-circuit/circuit/
+  experience.html                  the page
+  experience.js                    its controller (decisions 1, 2, 3, 7, 8, 11)
+  experience.css                   the design's look (decision 3)
+  experience-data.js               the registry, held to its contracts at load
+  experience-derive.js             the engine (decision 4)
+  experience-align.js
+  experience-timeline.js
+  experience-stage.js
+  experience-document.js
+  experience-chart.js
+  experience-values.js
+  experience-export.js             the playback export and its tie-out (decision 11)
+  experience-observe.mjs           what a browser check reads of the page shown (Tests, 4)
+  verify-experience-export.mjs     Node: verifies an export from its sources alone
+  experience-sweep.mjs             Node, reads only: derive and align across the estate's catalogue (Tests, 5)
+  experience-contracts.test.mjs
+  experience-export.test.mjs
+  experience-guard.test.mjs
+  experience/
+    registry.json                  every document and contract, and which are served
+    contracts/
+      kinds.schema.json            the design's contracts, as sfx-platform's own
+      experience.schema.json
+      timeline.schema.json
+      stage.schema.json
+      live.schema.json
+      tie-out.schema.json          the export's rules and their words
+      experience-export.schema.json
+    data/
+      kinds.json                   the design's data/kinds/kinds.json
+      words.json                   the pages' words, the switch's, the export's, the empty state's and the reasons'
+      tie-out.json                 the export's rules (decision 11)
+      pages/run.json               the design's data/workspaces/objective.json
+      pages/alignment.json         the design's data/workspaces/alignment.json
+      blocks/                      stage, cap-strip (the design's); crumbs, page-head, note, section, actions
+                                   (the workspace layer's, as the design's pages draw them); experience-switch
+      experiences/
+        request-capability-from-objective-v3.json
+        generate-executive-financial-report.json
+docs/capability-experience/evidence/
+  321bffd5/                        every read decision 7 names, kept, and the export made from them (Tests, 2); never served
+  ebf2933f/                        only the reads the estate export's folder lacks, and the export (Tests, 2); never served
+desktop/test/experience-desktop.mjs   the drawing check, in Electron (Tests, 4)
+```
+
+**How the contracts carry over:**
+
+- The design's five contracts drop `.draft`.
+- Descriptions that name the design's scripts or folders name the platform's modules instead. Every constraint stays as it is.
+- The experience's blocks and pages are held to the console's own `console/contracts/block.schema.json` and `workspace.schema.json`. These hold every block and page the design draws, unchanged (checked 2026-12-04).
+
+**How the pages carry over:**
+
+- The `source` and `reads` of `pages/run.json` and `pages/alignment.json` say what the page reads in sfx-platform, the way `console/data/pages/*.json` say theirs.
+- Their blocks and words are the design's, with five exceptions, all given here so that no word is yours to write:
+  1. **The run page's title** is “{title}, as it runs”, where `{title}` is the root capability's component title. For OV3 this is the design's “Your objective, as it runs”.
+  2. **The crumb to the run page** is that title, with the root component's glyph.
+  3. **The kicker** is “Run {short} · as the person lives it”.
+  4. **The lede.** It is the design's lede when the root component's kind is `objective`. Otherwise it is: “Each step lights as it works and acts out what it does. The capabilities it hands work to open as their own cards, the sources they consult fill as they are read, and what they find appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit.”
+  5. **The read note** says “held in this page's memory” where the design says “held in this server's memory”.
+- “The estate” crumb links to `/circuit/explorer`.
+- A part that opens links to the alignment page through a template in `data/words.json`, `/circuit/experience?cap={capability}&run={run}`, never a literal in the engine.
+- The alignment page's strip lists the capabilities the run executed: data at run time, in place of the design's fixed list.
+
+## Everything the design draws
+
+Build every item. Each is in the design's data and engine, and the design's README describes it.
+
+**The run page**
+
+- The top row:
+  - crumbs: The estate, then the run's root title, then Run {short};
+  - at the right: Export experience playback (ended runs), the experience switch, and Dark and Light.
+- The page head: its glyph, kicker, title and lede.
+- The read note:
+  - when the run's output was read: `quiet`, with the `verified` glyph and the moment it was read;
+  - otherwise: `warn`, with the `alert` glyph and the reason.
+- The stage:
+  - **The root component.** Its emblem or glyph, title and promise. Its headline value (OV3's “You asked”). Its end box with its tone, glyph, words, variant and time, and its result facts (OV3's status and objective).
+  - **The track.** One beat per step that stands as a beat, on one track, wired in order. Each beat:
+    - lights as it works and acts out its beat kind's motion, all 24 kinds;
+    - turns done with its time;
+    - shows its `beside` values (words, number, badge) when done.
+    Folded steps fold into their host beat. A `long` value stands as a band under the track (OV3's “Why”).
+  - **Each card** a step hands the work to:
+    - its hand-off wire;
+    - its emblem or glyph, title and promise;
+    - its given fields (from `child.input`), its headline value and its end box;
+    - its stages side by side, each with its beats and their beside values;
+    - its tiles beside their steps;
+    - its regions (the report's *Sources consulted*), with their tiles and their panels waiting on the capability they gather;
+    - its panels under its stages: `facts`, `sections`, `table`, `chart` and `document` (the report itself, at the end), each shimmering while its step works and filled when its value is read, wide where it says `wide`.
+  - **Each tile:** its name, its ring filling as its steps run, and its end in its tone.
+  - **The charts:** all twelve forms (gauge, radar, meters, bars, dots, bridge, funnel, rings, range, diverge, donut and waffle). Each:
+    - has a mark per figure, with its tip on hover and on keyboard focus;
+    - carries a status's glyph and word with its colour, never colour alone;
+    - stands over its figures as a table, or over the document part it reads, as its form's `under` says;
+    - keeps the 2px gaps, the zero line where the figures put it, and the warm token below zero.
+  - **The run's clock hand,** under the stage.
+  - **A popup on every part,** from the data: what it stands for, its operations, its times, what it invoked and the end it reached. Opening a part goes to its capability's alignment page.
+- The section *Every capability the run invoked*: the strip of every capability the run executed, each linking to its alignment page.
+
+**The alignment page**
+
+- Its crumbs, page head and capability strip.
+- Its stage:
+  - the contract's head: Authored or Derived, its component, and what it aligns with (version, authority, scenario, input, output);
+  - the scenario circuit's operations, each wired to the beat it stands as, with its status (aligned, as it ran, no step);
+  - the outcome contract's variants, each wired to its end, with `unmatched` as “Any other outcome”;
+  - what the alignment check notes.
+- The vocabulary section: every beat kind acting out what it means, with its words; every component kind; and how an invoked capability is presented (card, tile, folded).
+
+**Both pages**
+
+- Dark and Light, with every control obeying the theme it stands in.
+- Every interactive part reachable by keyboard, with its focus visible.
+- The motion as the design's stylesheet plays it.
+- The empty state (decision 1).
+
+## Tests
+
+All of these are driven by the contracts, the data and the kept evidence. None types an expected word, value, selector or count.
+
+1. **`experience-contracts.test.mjs`** does for `experience/registry.json` what `console-contracts.test.mjs` does for the console's:
+   - every file is registered once;
+   - every file registered to serve is served by `CIRCUIT_FILES`, and none of the kept evidence is;
+   - every contract is Schema 2020-12 and fully readable by `contract-check.js`;
+   - every document holds its contract.
+2. **`experience-export.test.mjs`** runs on the kept evidence of two runs, in the format of `docs/estate-playback-export/evidence/` (an index of reads and their bodies, read through `clients/api/workspace.mjs`, as `estate-export.test.mjs` reads its run). Each run's folder also holds the export made from those reads at adoption, `export.json`:
+
+   | Run | Why |
+   |---|---|
+   | **321bffd5** | The design's run: OV3 handing the work to the executive financial report. Its folder holds every read decision 7 names |
+   | **ebf2933f** | Already kept for the estate export, in `docs/estate-playback-export/evidence/ebf2933f/`: OV3 answering “What's MSFT market price today?”, a capability other than the report. The test reads its reads there, unchanged. The experience's own folder for it holds only the reads decision 7 names that the estate export's folder lacks (its output read, and any details read), plus its `export.json` |
+
+   For each run the test:
+   - builds the export from the reads, and requires it to equal the kept `export.json`, except `exported.at`;
+   - verifies the kept `export.json` with `verifyExport`. It must reproduce, and its tie-out must be the one recorded in it. A recorded finding is a fact of that run, such as an outcome its contract does not declare; it is not a failure.
+
+   When the engine or the data changes on purpose, the kept exports are made again by `experience-export.js` from the same reads, and the difference is what is reviewed.
+3. **`experience-guard.test.mjs`** reads, from the vocabulary, the authored contracts and both kept exports:
+   - every capability id, operation name, port platform id, input field name, pointer, region id and stage id;
+   - every word of two or more words.
+
+   It fails when any `experience*.js` module holds one of them as a string literal. It also fails:
+   - when a glyph a contract or the vocabulary names is not in the console's sprite;
+   - when a rule in `tie-out.json` has no check in `experience-export.js`, or a check has no rule;
+   - when a chart form, laid out over `example()`'s figures, does not hold the `live` contract's chart, or draws a class that no rule of `experience.css` styles. The made-up figures cover every status and figures below zero, which the kept runs do not.
+4. **`desktop/test/experience-desktop.mjs`**, run as `verify:experience` beside `verify:maintenance`, serves the kept retained reads to the experience page in Electron. It opens each kept run, in Dark and in Light:
+   - at the end of its clock, it reads what the page shows with `experience-observe.mjs`: each execution's part and state, each beat's state, each end, and each value's words. It holds that to the playback and values the kept export carries: everything there is shown, and nothing else is.
+   - in the middle of the clock, it holds the page to what the stage says for that moment.
+
+   It also holds that the theme carries across the switch both ways.
+5. **`experience-sweep.mjs`** (Node, reads only, with the session the installed SideFX CLI keeps from `sfx login`; the bearer is never printed) reads the estate's catalogue. For every capability, it builds the capability document through `capabilityDocument` and derives its UI/UX contract. It aligns every authored contract against its capability's current document.
+   - It prints every refusal and every alignment problem, and exits 1 when there is any.
+   - Run it at adoption, and whenever `kinds.json` `derive` or an authored contract changes. It never runs in CI and never on a schedule.
+   - Its first run's count of capabilities, its reads and its time go into the skill (step 1), as measurements.
+
+## Order of work
+
+1. **The governing documents** (step 1).
+2. **The experience's own source.** The registry, contracts, vocabulary, words, pages, blocks, authored contracts and stylesheet, served in both clients. Test 1 passes and the console's tests still pass.
+3. **The engine.** The modules in decision 4, and the kept evidence of both runs.
+   - Once, before the page exists, lay out run 321bffd5 from the platform's reads. Compare that stage with the design's `data/stages/321bffd5.json`, read as the specification. Keep no copy of it, and write no tool for the comparison. They are equal, or each difference is a declaration the estate has changed since the design read it, named in the adoption commit.
+   - Make the two kept exports.
+   - Tests 2 and 3 pass.
+4. **The page, for retained runs:**
+   - `/circuit/experience?run=321bffd5-2dc3-7ed3-c468-1eaba69bf3b1`;
+   - the run page for ebf2933f;
+   - the alignment page for OV3 and for the report;
+   - the empty state.
+
+   **This is the first thing the owner sees.** Tell the owner as soon as it can be seen, with those addresses, and carry on.
+
+   Your walk:
+   - open both runs in both themes, in the desktop app and the web app;
+   - watch each play;
+   - open a part's popup and follow it to its alignment page;
+   - hover and focus a mark of each chart form.
+5. **The switch, both ways.** Walk it from the console with a run open, with only a capability selected, and from the estate home. The console's tests and walk show every function as before.
+6. **Running runs** (decision 8). The live check is the owner's ([Live verification](#live-verification)).
+7. **The export and its verifier** (decision 11). Test 2 runs the export's own path, and `verify-experience-export.mjs` runs on an export downloaded from each client.
+8. **The drawing check** (test 4) and **the estate sweep** (test 5). Close every refusal the sweep finds with a `kinds.json` `derive` entry, and record its measurements in the skill.
+9. **The owner's local proof,** then one push, on the owner's word. Everything in this plan is delivered together in that push.
+
+## Live verification
+
+OV3 runs on inference, so live verification is planned before building. It runs at step 6, the first moment the page can follow a running run.
+
+**What:**
+
+1. From the console's objective composer, the owner admits “Generate the executive financial report for AVGO.”, switches to the experience and watches it to its return. The things to see:
+   - OV3's beats light as their testimony arrives;
+   - the report's card opens at its admission, with its ticker;
+   - its tiles fill;
+   - the Finance15 panels fill when their record arrives, and the panels read from the output fill at the return;
+   - every end reads in its tone.
+
+   Then the owner exports the playback. `verify-experience-export.mjs` exits 0, or 1 with findings that are that run's facts, each said.
+2. The owner admits “What's MSFT market price today?” and watches the capability OV3 chooses stand as its card, drawn from its own contract.
+3. The owner switches back and forth during each run. Each page follows the same run, and the console behaves as it does today.
+
+**Who:** the owner, in the desktop app or the local web gateway, as sfx-platform's live-app inspection skill describes. You admit no run. Your own walks (steps 4, 5 and 7) use retained runs and reads only.
+
+## Done
+
+Every item below holds:
+
+- Everything in [Everything the design draws](#everything-the-design-draws) is drawn:
+  - in both clients and both themes;
+  - for retained and running runs;
+  - for any capability, authored or derived.
+- The console behaves as it does today, and its tests pass unchanged.
+- Tests 1 to 4 pass. The sweep finds no refusal, and no problem with an authored contract.
+- Both kept exports reproduce and keep their recorded tie-out. The owner's live run's export verifies.
+- The governing documents say what this plan says.
+- The owner has used it locally and given the word to push.
+
+## What it costs
+
+| What | Cost | Grows with |
+|---|---|---|
+| Opening a retained run | One run read, one records read and one output read. One capability read per capability it executed, through the console's cache (15 for run 321bffd5). One layout | The run's executions |
+| A running run | One event stream. A layout only after the previous one finished and an event has arrived since. One output read at its return | Its events |
+| Values held for run 321bffd5 | 129 KB in memory, 68 KB of it the twelve charts' drawings (measured on the design) | The documents its output carries, and the kept outcomes its panels name |
+| A UI/UX contract | 1 to 6 KB authored. Nothing stored for a derived one | The capability's operations |
+| The kept evidence of a run | ebf2933f's reads are 3.7 MB. 321bffd5's are measured when kept, at step 3, and recorded in the skill | The run's records |
+| An export | Its sources plus its layers, measured at the first export, at step 7, and recorded in the skill | The run's records |
+| The sweep | One capability read per capability in the catalogue, measured at its first run (test 5) | The catalogue |
+
+Opening, switching and exporting admit no run, start no reader job and poll nothing.
