@@ -215,9 +215,9 @@
   }
  },
  "shows": [
-  { "id": "words", "meaning": "One line of words, beside the step that makes it known.", "glyph": "pilcrow", "stands": "beside", "h": 56, "cells": 2 },
-  { "id": "number", "meaning": "A number, large, beside the step that makes it known.", "glyph": "calc", "stands": "beside", "h": 56, "cells": 1 },
-  { "id": "badge", "meaning": "A status as a pill, beside the step that makes it known.", "glyph": "badge", "stands": "beside", "h": 56, "cells": 1 },
+  { "id": "words", "meaning": "One line of words, beside the step that makes it known.", "glyph": "pilcrow", "stands": "beside", "line": 22, "cells": 2 },
+  { "id": "number", "meaning": "A number, large, beside the step that makes it known.", "glyph": "calc", "stands": "beside", "line": 24, "cells": 1 },
+  { "id": "badge", "meaning": "A status as a pill, beside the step that makes it known.", "glyph": "badge", "stands": "beside", "line": 22, "cells": 1 },
   { "id": "long", "meaning": "Several lines, clamped, in a band under the steps; it scrolls within its box.", "glyph": "pilcrow", "stands": "band", "h": 96 },
   { "id": "document", "meaning": "A whole document the capability delivers, set as a document (its headings, paragraphs, lists and tables) in a reading frame of its own.", "glyph": "page", "stands": "reading", "h": 520 },
   { "id": "facts", "meaning": "A panel of facts, each a value with its label and glyph, read from the output or picked from a document's table.", "glyph": "blocks", "stands": "panel", "h": 64 },
@@ -311,6 +311,16 @@
     { "at": 1000000, "suffix": "M" },
     { "at": 1000, "suffix": "K" }
    ]
+  },
+  "value": {
+   "border": 1,
+   "padY": 6,
+   "padX": 10,
+   "label": 16,
+   "gap": 4,
+   "glyph": 14,
+   "glyphGap": 6,
+   "labelChar": 8.4
   },
   "panel": {
    "cols": 2,

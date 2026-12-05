@@ -28,6 +28,7 @@ The server reads run 321bffd5's output once when it starts, with the session you
   - **Company:** the company's profile. Its name and ticker, price, market cap, enterprise value, shares, revenue, net income, free cash flow, EPS, beta, dividend and multiples.
   - **Commentary:** the analyst's commentary as it was written, set in two columns: the report's headline, executive summary, what the numbers do not say, strengths, risks, what to watch, the bottom line and the data's caveats. Then the reviewer's notes, rule by rule.
   - **Finalize:** the deterministic checks by result as a donut, and every check as a cell of a waffle grouped by severity, each cell in its result's tone with its glyph, its tip the check's detail; every check under the chart with its kind, severity, result and detail.
+- **Every value stands whole.** A value beside its step, a fact in a panel and a field in a card's head each stand in a box as tall as its words and as wide as its label. Nothing is cut short with “…” or clipped at the bottom. A number or a badge takes half a stage's row, and its whole row when its label needs it (“Tokens out”, “Validation”). A fact in a panel takes as many cells as its label needs (“Mean rating, 1 a strong buy”). A step's time stands right under the words it follows.
 - **Every chart answers the pointer and the keyboard.** Each bar, dot, ring, slice, cell and vertex shows a tip with its figure as the report writes it (the full number where the bar writes it short, in billions), and each chart's figures stand under it as a table. A pass or a fail is never colour alone: it carries its glyph and its word, and a segment its count.
 - **The report itself** appears at the end, set as a document (its headings, paragraphs, lists and tables), read from the run's output.
 - **Every end reads in its tone.** The report ended *Report ready* (GENERATED). The analysis tile ended *Refused*. The web scrapes and the objective returned outcomes their contracts do not declare, so they read *unmatched* in amber, never as success.
@@ -51,7 +52,7 @@ The vocabulary those contracts are written in is [data/kinds/kinds.json](data/ki
 
 - 3 component kinds;
 - 24 beat kinds, each with the motion it acts out;
-- 9 kinds of value a contract shows, each with where it stands, its height and its glyph;
+- 9 kinds of value a contract shows, each with where it stands, its glyph and how tall it is. A value beside its step declares its value line, and its box is derived around that line (below);
 - 12 charts, each with what it reads (rows of a table, figures, or a count), the columns it needs and what stands under it: gauge, radar and meters (a figure against its maximum or rule), bars and dots (figures on one scale), bridge (a total built from additions and deductions), funnel (each figure a share of the first), rings (percentages as concentric arcs), range (a span with marks and a figure now), diverge (bars either side of zero), donut (a count by category) and waffle (a cell per row, grouped);
 - the statuses a result takes (good, warn, bad);
 - the three ways an invoked capability is presented;
@@ -98,6 +99,11 @@ Every page is a workspace on the [workspace layer](../workspace-layer/README.md)
 - **Laying out.** `scripts/stage.mjs` lays each stage out as data (`data/stages`, under [contracts/stage.draft.schema.json](contracts/stage.draft.schema.json)). The `stage` block draws it as SVG with no code.
 - **The run's clock.** Everything that changes is an SVG animation with values and key times from the data: a part appearing, a beat's state, a ring filling, the clock's hand. These follow the run's kept timeline.
 - **Motion.** Each beat kind's motion is a rule in [styles/experience.css](styles/experience.css), played in its *doing* state.
+- **The value box.** A value beside its step, a fact and a field in a card's head each stand in the vocabulary's value box (`kinds.json` `stage.value`): its border and padding, its label line (glyph and words in capitals), a gap, and its kind's value line (`line`: words 22, a number 24, a badge 22 with its pill).
+  - **Its height** is the sum of those, never a number typed beside them. A row of boxes is as tall as its tallest.
+  - **Its least width** is its label's: the glyph, the gap and each character at `labelChar` (8.4), the widest a label's character measured in the design's font stack. A cell too narrow for the label is never chosen.
+  - **The stylesheet sets every one of those lines exactly** (`line-height`, `height`, `padding`), never a line-height inherited from the page or left to the font. That was what clipped the values: the page's 1.5 made a number's line 27 tall in a box with room for 21.
+  - **`stage.mjs --check` holds it** (`fits`): every value box a stage lays out is at least its kind's height and its label's width, and the stylesheet sets the numbers the vocabulary declares.
 - **No script.** The page has no runtime and works without one.
 
 The run's structure and times are its kept timeline, read once from its events by `scripts/read-timeline.mjs` (`data/timelines`, [its contract](contracts/timeline.draft.schema.json)). That is every execution, who invoked it, when it was admitted and returned, what it returned, and every time each operation ran. It holds no value.

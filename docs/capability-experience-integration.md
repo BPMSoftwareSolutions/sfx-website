@@ -534,6 +534,7 @@ Build every item. Each is in the design's data and engine, and the design's READ
     - its regions (the report's *Sources consulted*), with their tiles and their panels waiting on the capability they gather;
     - its panels under its stages: `facts`, `sections`, `table`, `chart` and `document` (the report itself, at the end), each shimmering while its step works and filled when its value is read, wide where it says `wide`.
   - **Each tile:** its name, its ring filling as its steps run, and its end in its tone.
+  - **Every value whole.** Each beside value, fact and given field stands in the vocabulary's value box (`kinds.json` `stage.value` around its kind's `line`). That box is as tall as its words and as wide as its label, and a value takes the whole row when its label needs it. No value is clipped or cut with “…”. A beat's time stands under the words it follows (its done words once done). The design's README says how, under *The value box*.
   - **The charts:** all twelve forms (gauge, radar, meters, bars, dots, bridge, funnel, rings, range, diverge, donut and waffle). Each:
     - has a mark per figure, with its tip on hover and on keyboard focus;
     - carries a status's glyph and word with its colour, never colour alone;
@@ -589,9 +590,12 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - when a glyph a contract or the vocabulary names is not in the console's sprite;
    - when a rule in `tie-out.json` has no check in `experience-export.js`, or a check has no rule;
    - when a chart form, laid out over `example()`'s figures, does not hold the `live` contract's chart, or draws a class that no rule of `experience.css` styles. The made-up figures cover every status and figures below zero, which the kept runs do not.
+   - when a value box the engine lays out for either kept run is shorter than its kind's box or narrower than its label, or when `experience.css` does not set the value box's lines to `kinds.json` `stage.value` and each kind's `line`. This is the design's `stage.mjs --check` `fits`, as the design's README says under *The value box*. The box is laid out from the vocabulary's numbers and drawn by the stylesheet's, so the two must be the same. When they differ, values are clipped.
 4. **`desktop/test/experience-desktop.mjs`**, run as `verify:experience` beside `verify:maintenance`, serves the kept retained reads to the experience page in Electron. It opens each kept run, in Dark and in Light:
    - at the end of its clock, it reads what the page shows with `experience-observe.mjs`: each execution's part and state, each beat's state, each end, and each value's words. It holds that to the playback and values the kept export carries: everything there is shown, and nothing else is.
    - in the middle of the clock, it holds the page to what the stage says for that moment.
+
+   It also holds that every value stands whole at the end of the clock: no value box clips its label or its value, across or below.
 
    It also holds that the theme carries across the switch both ways.
 5. **`experience-sweep.mjs`** (Node, reads only, with the session the installed SideFX CLI keeps from `sfx login`; the bearer is never printed) reads the estate's catalogue. For every capability, it builds the capability document through `capabilityDocument` and derives its UI/UX contract. It aligns every authored contract against its capability's current document.
