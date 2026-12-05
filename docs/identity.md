@@ -4,7 +4,7 @@ Editors sign in to the lead inbox (`/admin`) and the content-management interfac
 
 Plan and decisions: [sfx-api-integration-plan.md](sfx-api-integration-plan.md) (invariants H1–H12, decisions HD1–HD10). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Checks: [testing.md](testing.md) (G1, G3, G11–G13).
 
-**Off until it is configured.** Identity sign-in is enabled exactly when `SFX_API_ORIGIN` is set. Until then admin uses HTTP Basic with `ADMIN_PASSWORD`, exactly as before, and the site sets no cookies. Production depends on `sfx-api-test`, the only API host (HD2, accepted 2026-11-11: an outage leaves the public site untouched and admin reachable by break-glass), and the privacy page names the admin session cookie (HD3). See [One-time setup](#one-time-setup).
+**Off until it is configured.** Identity sign-in is enabled exactly when `SFX_API_ORIGIN` is set. Until then admin uses HTTP Basic with `ADMIN_PASSWORD`, exactly as before, and the site sets no cookies. Production uses `https://api-staging.sidefx.io` on Google Cloud for SideFX identity. An API outage leaves the public site available and admin reachable by break-glass (HD2, accepted 2026-11-11). The privacy page names the admin session cookie (HD3). See [One-time setup](#one-time-setup).
 
 ## Rings
 
@@ -86,11 +86,11 @@ Every sign-in outcome has its own message (`src/content/identity.json`, contract
 
 Done once, directly in Azure, and recorded here. The deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)). **Prerequisite:** the code with the updated privacy text is live in production.
 
-1. **The access list.** Find your principal id: `sfx-api whoami --json` (the installed CLI), or `GET https://sfx-api-test.azurewebsites.net/sfx/v1/session` with your bearer. Add an entry to `src/policy/access.json` (`principalId` in lower case, `name`, `roles`), commit and deploy. An empty list admits nobody. The owner's entry was added 2026-11-11.
+1. **The access list.** Find your principal id: `sfx-api whoami --json` (the installed CLI), or `GET https://api-staging.sidefx.io/sfx/v1/session` with your bearer. Add an entry to `src/policy/access.json` (`principalId` in lower case, `name`, `roles`), commit and deploy. An empty list admits nobody. The owner's entry was added 2026-11-11.
 2. **The app settings** (production slot). `SESSION_KEY` is 32 random bytes as base64, kept as an app setting like `FORM_SECRET` and `ADMIN_PASSWORD`. Changing an app setting restarts the app; `-o none` keeps the other settings, and the key, out of the output:
    ```powershell
    $key = node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
-   az webapp config appsettings set -g sidefx_group -n sidefx --settings "SFX_API_ORIGIN=https://sfx-api-test.azurewebsites.net" "SESSION_KEY=$key" -o none
+   az webapp config appsettings set -g sidefx_group -n sidefx --settings "SFX_API_ORIGIN=https://api-staging.sidefx.io" "SESSION_KEY=$key" -o none
    ```
 3. **Verify.** Sign in at `https://www.sidefx.io/admin/sign-in`, save a draft, and check that its revision records your principal. `/healthz/ready` then reports `identity.kind: sfx-api`.
 
@@ -104,7 +104,7 @@ Unsetting `SFX_API_ORIGIN` turns identity sign-in off again: admin is Basic only
 
 ```powershell
 $env:ADMIN_PASSWORD = 'change-me'
-$env:SFX_API_ORIGIN = 'https://sfx-api-test.azurewebsites.net'
+$env:SFX_API_ORIGIN = 'https://api-staging.sidefx.io'
 $env:SESSION_KEY = node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 node server.js   # then open http://localhost:3000/admin/sign-in
 ```
@@ -116,4 +116,4 @@ The cookie is `Secure`, so browsers keep it only over https or on `localhost`. T
 - The API projects no display name or grants, so names and roles come from `src/policy/access.json`, and changing an editor needs a commit and deploy until upstream request U3 lands.
 - The success shapes of sign-in, session read and sign-out are from sfx-api's sources and sfx-platform's client as read on 2026-11-11, not yet observed with a real account (plan I0.1).
 - Whether App Service rewrites `X-Client-IP` on the way to the API, which decides whether the API's throttle keys on the visitor or on the website (U4), is unverified.
-- `sfx-api-test` is the only API host (U1); its sign-in has had outages, which `unavailable` and break-glass cover.
+- The site uses one configured API origin (U1). If sign-in is unavailable, use break-glass access.
