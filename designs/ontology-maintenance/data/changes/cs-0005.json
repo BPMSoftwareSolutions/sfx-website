@@ -1,0 +1,54 @@
+{
+ "$schema": "../../contracts/change-set.draft.schema.json",
+ "id": "cs-0005",
+ "title": "Fold two versions into generations",
+ "status": "draft",
+ "finding": "version-suffix",
+ "level": "identity",
+ "subject": {
+  "id": "request-capability-from-objective",
+  "kind": "capability",
+  "to": "generations?family=request-capability-from-objective&a=v2&b=v4"
+ },
+ "targets": [
+  {
+   "key": "family-request-capability-from-objective"
+  }
+ ],
+ "about": "request-capability-from-objective-v4 is named request-capability-from-objective-v2 and states the same intent as v2. The proposal folds them into generations of one identity, the IDs kept as aliases; who calls each is read from the sample only.",
+ "changes": [
+  {
+   "field": "name",
+   "subject": "request-capability-from-objective-v4",
+   "current": "request-capability-from-objective-v2",
+   "proposed": "request-capability-from-objective · generation of v4"
+  },
+  {
+   "field": "name",
+   "subject": "request-capability-from-objective-v2",
+   "current": "request-capability-from-objective-v2",
+   "proposed": "request-capability-from-objective · generation of v2, its ID kept as an alias"
+  }
+ ],
+ "checks": [
+  {
+   "id": "callers-verified",
+   "title": "Callers verified",
+   "line": "Every caller of v2 and v4 is read from the whole estate, not the sample.",
+   "state": "unverified"
+  },
+  {
+   "id": "name-matches",
+   "title": "Name matches ID",
+   "line": "No version is named as another.",
+   "state": "pending"
+  }
+ ],
+ "recurrence": {
+  "rule": "version-suffix",
+  "scope": "catalogue",
+  "on": "warn"
+ },
+ "drafted": "05 Dec 2026",
+ "by": "The design, from the review of 05 Dec 2026"
+}

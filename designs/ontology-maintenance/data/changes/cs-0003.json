@@ -1,0 +1,63 @@
+{
+ "$schema": "../../contracts/change-set.draft.schema.json",
+ "id": "cs-0003",
+ "title": "Replace template text",
+ "status": "awaiting-evidence",
+ "finding": "template-text",
+ "level": "affordance",
+ "subject": {
+  "id": "list-providers",
+  "kind": "capability",
+  "to": "consistency?cap=list-providers&level=affordance"
+ },
+ "targets": [
+  {
+   "key": "list-providers-affordance"
+  }
+ ],
+ "about": "list-providers still says what the hello-world template says, while its scenario returns the declared providers. The proposal takes its words from the scenario’s own Then.",
+ "changes": [
+  {
+   "field": "intent",
+   "current": "write a database-defined message to standard output",
+   "proposed": "List the providers declared in the estate."
+  },
+  {
+   "field": "outcome",
+   "current": "the caller observes the configured message",
+   "proposed": "Each declared provider is returned with its transport, source and binding counts."
+  },
+  {
+   "field": "promise",
+   "current": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+   "proposed": "Return the providers declared in the estate."
+  }
+ ],
+ "checks": [
+  {
+   "id": "template-removed",
+   "title": "Template removed",
+   "line": "The published promise no longer matches the template text.",
+   "state": "passed"
+  },
+  {
+   "id": "scenario-supports",
+   "title": "Scenario supports promise",
+   "line": "A linked scenario must demonstrate that the promise is met.",
+   "state": "pending"
+  },
+  {
+   "id": "execution-unchanged",
+   "title": "Execution unchanged",
+   "line": "No change to execution behaviour is expected.",
+   "state": "unchecked"
+  }
+ ],
+ "recurrence": {
+  "rule": "template-text",
+  "scope": "catalogue",
+  "on": "warn"
+ },
+ "drafted": "05 Dec 2026",
+ "by": "The design, from the review of 05 Dec 2026"
+}

@@ -1,0 +1,49 @@
+{
+ "$schema": "../../contracts/change-set.draft.schema.json",
+ "id": "cs-0004",
+ "title": "Decide what a status means in its scenario",
+ "status": "awaiting-decision",
+ "finding": "status-slip",
+ "level": "scenario",
+ "subject": {
+  "id": "orchestrate-scoped-worker-flights",
+  "kind": "capability",
+  "to": "vocabulary?term=no-route"
+ },
+ "targets": [
+  {
+   "key": "term-no-route"
+  }
+ ],
+ "about": "orchestrate-scoped-worker-flights classifies NO_ROUTE as success. Whether it is depends on what the scenario promises: to find a route, or to determine whether one exists. The reviewer decides from the scenario, not from the word.",
+ "question": "Does the scenario promise to find a route, or to determine whether one exists?",
+ "guidance": "Consider the intent of the scenario: if the expected outcome is that a route is found, NO_ROUTE is a failure to keep that promise, not a success. If the scenario is to check whether a route exists, “no route” can be a valid, successful determination. Judge by the scenario and the capability, not by the word, and do not merge it with other terms (NOT_FOUND) automatically.",
+ "changes": [
+  {
+   "field": "classification",
+   "current": "NO_ROUTE · success",
+   "proposed": null
+  }
+ ],
+ "checks": [
+  {
+   "id": "scenario-read",
+   "title": "Scenario read",
+   "line": "The decision names the scenario it was judged against.",
+   "state": "pending"
+  },
+  {
+   "id": "rationale-given",
+   "title": "Rationale given",
+   "line": "The decision says why, in the scenario’s terms.",
+   "state": "pending"
+  }
+ ],
+ "recurrence": {
+  "rule": "status-slip",
+  "scope": "sample",
+  "on": "warn"
+ },
+ "drafted": "05 Dec 2026",
+ "by": "The design, from the review of 05 Dec 2026"
+}

@@ -1,0 +1,48 @@
+{
+ "$schema": "../../contracts/change-set.draft.schema.json",
+ "id": "cs-0007",
+ "title": "Give a fixture provider its role",
+ "status": "draft",
+ "finding": "provider-role",
+ "level": "physical",
+ "resolution": "fixture",
+ "subject": {
+  "id": "fixture-166-provider",
+  "kind": "provider",
+  "to": "providers?prov=fixture-166-provider"
+ },
+ "targets": [
+  {
+   "key": "provider-fixture-166-provider"
+  }
+ ],
+ "about": "fixture-166-provider is listed through sda-embodiment-plan-port.v1 by 28 sampled capabilities, and no reference says what role it plays. The proposal declares it a fixture, so it never reads the same as a production provider.",
+ "changes": [
+  {
+   "field": "role",
+   "current": null,
+   "proposed": "fixture"
+  }
+ ],
+ "checks": [
+  {
+   "id": "role-declared",
+   "title": "Role declared",
+   "line": "Every reference to it says its role.",
+   "state": "pending"
+  },
+  {
+   "id": "not-production",
+   "title": "Not bound for production",
+   "line": "No production capability binds it.",
+   "state": "unchecked"
+  }
+ ],
+ "recurrence": {
+  "rule": "provider-role",
+  "scope": "sample",
+  "on": "warn"
+ },
+ "drafted": "05 Dec 2026",
+ "by": "The design, from the review of 05 Dec 2026"
+}

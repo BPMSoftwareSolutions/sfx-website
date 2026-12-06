@@ -1,0 +1,401 @@
+{
+ "affordance": {
+  "affordance": "true"
+ },
+ "all": {
+  "all": "true"
+ },
+ "bind": {
+  "bind": "true"
+ },
+ "block": {
+  "block": "true"
+ },
+ "capsule": {
+  "capsule": "true"
+ },
+ "catalogue": {
+  "catalogue": "true"
+ },
+ "changes": {
+  "changes": "true"
+ },
+ "circuit-unavailable": {
+  "circuit-unavailable": "true"
+ },
+ "classification": {
+  "classification": "true"
+ },
+ "complete": {
+  "complete": "true"
+ },
+ "completed": {
+  "completed": "true"
+ },
+ "composition": {
+  "composition": "true"
+ },
+ "consistency": {
+  "consistency": "true"
+ },
+ "cs-0001": {
+  "cs-0001": "true"
+ },
+ "cs-0002": {
+  "cs-0002": "true"
+ },
+ "cs-0003": {
+  "cs-0003": "true"
+ },
+ "cs-0004": {
+  "cs-0004": "true"
+ },
+ "cs-0005": {
+  "cs-0005": "true"
+ },
+ "cs-0006": {
+  "cs-0006": "true"
+ },
+ "cs-0007": {
+  "cs-0007": "true"
+ },
+ "danger": {
+  "danger": "true"
+ },
+ "declarations": {
+  "declarations": "true"
+ },
+ "declare": {
+  "declare": "true"
+ },
+ "demo-unmarked": {
+  "demo-unmarked": "true"
+ },
+ "demonstration": {
+  "demonstration": "true"
+ },
+ "domain-unplaced": {
+  "domain-unplaced": "true"
+ },
+ "estate-analysis": {
+  "estate-analysis": "true"
+ },
+ "evidence": {
+  "evidence": "true"
+ },
+ "execution": {
+  "execution": "true"
+ },
+ "exercise": {
+  "exercise": "true"
+ },
+ "explorer": {
+  "explorer": "true"
+ },
+ "fail": {
+  "fail": "true"
+ },
+ "failed": {
+  "failed": "true"
+ },
+ "failure": {
+  "failure": "true"
+ },
+ "feature-own": {
+  "feature-own": "true"
+ },
+ "financial": {
+  "financial": "true"
+ },
+ "findings": {
+  "findings": "true"
+ },
+ "fit": {
+  "fit": "true"
+ },
+ "fixture": {
+  "fixture": "true"
+ },
+ "fixture-166-provider": {
+  "fixture-166-provider": "true"
+ },
+ "fold": {
+  "fold": "true"
+ },
+ "front-door": {
+  "front-door": "true"
+ },
+ "garbled-text": {
+  "garbled-text": "true"
+ },
+ "generate-executive-financial-report": {
+  "generate-executive-financial-report": "true"
+ },
+ "generations": {
+  "generations": "true"
+ },
+ "generic-capability-invocation": {
+  "generic-capability-invocation": "true"
+ },
+ "hops-1": {
+  "hops-1": "true"
+ },
+ "hops-2": {
+  "hops-2": "true"
+ },
+ "identity": {
+  "identity": "true"
+ },
+ "in": {
+  "in": "true"
+ },
+ "info": {
+  "info": "true"
+ },
+ "infrastructure": {
+  "infrastructure": "true"
+ },
+ "keep": {
+  "keep": "true"
+ },
+ "kernel": {
+  "kernel": "true"
+ },
+ "last-2": {
+  "last-2": "true"
+ },
+ "last-3": {
+  "last-3": "true"
+ },
+ "last-4": {
+  "last-4": "true"
+ },
+ "last-5": {
+  "last-5": "true"
+ },
+ "last-6": {
+  "last-6": "true"
+ },
+ "leave": {
+  "leave": "true"
+ },
+ "list-providers": {
+  "list-providers": "true"
+ },
+ "mechanic-undeclared": {
+  "mechanic-undeclared": "true"
+ },
+ "migration": {
+  "migration": "true"
+ },
+ "mode-missing": {
+  "mode-missing": "true"
+ },
+ "model-editing": {
+  "model-editing": "true"
+ },
+ "name-differs": {
+  "name-differs": "true"
+ },
+ "no-route": {
+  "no-route": "true"
+ },
+ "none": {
+  "none": "true"
+ },
+ "not-admitted": {
+  "not-admitted": "true"
+ },
+ "objective": {
+  "objective": "true"
+ },
+ "pass": {
+  "pass": "true"
+ },
+ "passed": {
+  "passed": "true"
+ },
+ "physical": {
+  "physical": "true"
+ },
+ "placeholder-promise": {
+  "placeholder-promise": "true"
+ },
+ "presentation": {
+  "presentation": "true"
+ },
+ "product": {
+  "product": "true"
+ },
+ "production": {
+  "production": "true"
+ },
+ "projected": {
+  "projected": "true"
+ },
+ "promise-missing": {
+  "promise-missing": "true"
+ },
+ "provider-identity": {
+  "provider-identity": "true"
+ },
+ "provider-named": {
+  "provider-named": "true"
+ },
+ "provider-role": {
+  "provider-role": "true"
+ },
+ "providers": {
+  "providers": "true"
+ },
+ "publication": {
+  "publication": "true"
+ },
+ "read-capability-meaning": {
+  "read-capability-meaning": "true"
+ },
+ "refused": {
+  "refused": "true"
+ },
+ "rejected": {
+  "rejected": "true"
+ },
+ "relations": {
+  "relations": "true"
+ },
+ "relationships": {
+  "relationships": "true"
+ },
+ "relationships-unpublished": {
+  "relationships-unpublished": "true"
+ },
+ "request-capability-from-objective": {
+  "request-capability-from-objective": "true"
+ },
+ "request-capability-from-objective-v3": {
+  "request-capability-from-objective-v3": "true"
+ },
+ "retire": {
+  "retire": "true"
+ },
+ "sample": {
+  "sample": "true"
+ },
+ "scenario": {
+  "scenario": "true"
+ },
+ "scenario-named-apart": {
+  "scenario-named-apart": "true"
+ },
+ "sda-embodiment-plan-port-v1": {
+  "sda-embodiment-plan-port-v1": "true"
+ },
+ "semantic": {
+  "semantic": "true"
+ },
+ "serve-api-request": {
+  "serve-api-request": "true"
+ },
+ "simulator": {
+  "simulator": "true"
+ },
+ "sla": {
+  "sla": "true"
+ },
+ "source": {
+  "source": "true"
+ },
+ "sql-database-reader": {
+  "sql-database-reader": "true"
+ },
+ "status-slip": {
+  "status-slip": "true"
+ },
+ "statuses-unclassified": {
+  "statuses-unclassified": "true"
+ },
+ "success": {
+  "success": "true"
+ },
+ "template-text": {
+  "template-text": "true"
+ },
+ "topology": {
+  "topology": "true"
+ },
+ "trends": {
+  "trends": "true"
+ },
+ "unassigned": {
+  "unassigned": "true"
+ },
+ "v1": {
+  "v1": "true"
+ },
+ "v10": {
+  "v10": "true"
+ },
+ "v11": {
+  "v11": "true"
+ },
+ "v12": {
+  "v12": "true"
+ },
+ "v13": {
+  "v13": "true"
+ },
+ "v14": {
+  "v14": "true"
+ },
+ "v15": {
+  "v15": "true"
+ },
+ "v16": {
+  "v16": "true"
+ },
+ "v17": {
+  "v17": "true"
+ },
+ "v2": {
+  "v2": "true"
+ },
+ "v3": {
+  "v3": "true"
+ },
+ "v4": {
+  "v4": "true"
+ },
+ "v5": {
+  "v5": "true"
+ },
+ "v6": {
+  "v6": "true"
+ },
+ "v7": {
+  "v7": "true"
+ },
+ "v8": {
+  "v8": "true"
+ },
+ "v9": {
+  "v9": "true"
+ },
+ "verified": {
+  "verified": "true"
+ },
+ "version-suffix": {
+  "version-suffix": "true"
+ },
+ "vocabulary": {
+  "vocabulary": "true"
+ },
+ "vocabulary-uncontrolled": {
+  "vocabulary-uncontrolled": "true"
+ },
+ "warn": {
+  "warn": "true"
+ },
+ "wildlife": {
+  "wildlife": "true"
+ }
+}

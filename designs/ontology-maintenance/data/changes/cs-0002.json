@@ -1,0 +1,51 @@
+{
+ "$schema": "../../contracts/change-set.draft.schema.json",
+ "id": "cs-0002",
+ "title": "Declare a provider identity two capabilities name",
+ "status": "awaiting-evidence",
+ "finding": "provider-identity",
+ "level": "physical",
+ "resolution": "bind",
+ "subject": {
+  "id": "generic-capability-invocation",
+  "kind": "provider",
+  "to": "providers?prov=generic-capability-invocation"
+ },
+ "targets": [
+  {
+   "key": "provider-generic-capability-invocation"
+  },
+  {
+   "key": "serve-api-request-physical"
+  }
+ ],
+ "about": "serve-api-request and open-api-run-stream name the provider generic-capability-invocation, which no provider identity declares, so the estate refuses both (TOPOLOGY_PROVIDER_NOT_DECLARED). A mechanic of a similar name, generic-capability-invocation.v1, is declared: the repair binds them once the reviewer verifies they are the same.",
+ "changes": [
+  {
+   "field": "provider",
+   "current": "generic-capability-invocation · no declared identity",
+   "proposed": "generic-capability-invocation · a declared provider of generic-capability-invocation.v1"
+  }
+ ],
+ "checks": [
+  {
+   "id": "identity-resolves",
+   "title": "Identity resolves",
+   "line": "generic-capability-invocation names a declared provider.",
+   "state": "pending"
+  },
+  {
+   "id": "callers-conform",
+   "title": "Both callers conform",
+   "line": "serve-api-request and open-api-run-stream are no longer refused.",
+   "state": "pending"
+  }
+ ],
+ "recurrence": {
+  "rule": "provider-identity",
+  "scope": "sample",
+  "on": "block"
+ },
+ "drafted": "05 Dec 2026",
+ "by": "The design, from the review of 05 Dec 2026"
+}
