@@ -114,9 +114,9 @@
       "description": "Brand metadata"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/footer/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/footer/v3.json",
       "file": "src/content/footer.json",
-      "description": "Footer features (Toptal badge); every feature URL must be an allowed outbound link"
+      "description": "Footer features; every feature URL must be an allowed outbound link"
     },
     {
       "schema": "https://www.sidefx.io/contracts/content/form-copy/v2.json",

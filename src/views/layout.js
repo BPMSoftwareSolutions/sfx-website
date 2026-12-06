@@ -3,7 +3,6 @@ import { html, raw, cx } from '../lib/html.js';
 import { site, mainNav, footerNav, legalNav, footerFeatures } from '../content/site.js';
 import { endpoints } from '../policy/endpoints.js';
 import { brandMark } from './primitives.js';
-import { toptalBadge } from './features/toptal-badge.js';
 import { articlesCopy } from '../content/articles.js';
 import { loadContent } from '../content/load.js';
 
@@ -16,9 +15,7 @@ const signInLabel = loadContent('identity.json').header.signIn;
  * content fails every page render (and CI) instead of silently dropping the feature.
  * @type {Record<string, (props: Record<string, string>) => unknown>}
  */
-const FOOTER_FEATURES = {
-  'toptal-badge': (props) => toptalBadge({ url: required(props, 'url', 'toptal-badge'), name: required(props, 'name', 'toptal-badge') }),
-};
+const FOOTER_FEATURES = {};
 
 /** Names of the footer features this layout can render (feeds the generated footer-features enum). */
 export const footerFeatureNames = Object.keys(FOOTER_FEATURES);

@@ -1,7 +1,6 @@
 {
   "$schema": "../../contracts/editor/content/outbound-links.schema.json",
   "links": [
-    "https://www.toptal.com/developers/resume/sidney-jones#DaJrkD",
     "https://creativecommons.org/licenses/by/4.0/"
   ]
 }

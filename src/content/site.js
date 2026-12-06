@@ -5,7 +5,7 @@
  *   site.json            brand metadata                 contracts/content/site.schema.json
  *   routes.json          page registry + error pages    contracts/content/routes.schema.json
  *   navigation.json      header, footer and legal nav   contracts/content/navigation.schema.json
- *   footer.json          footer features (Toptal badge) contracts/content/footer.schema.json
+ *   footer.json          footer features                contracts/content/footer.schema.json
  *   outbound-links.json  external-link allowlist        contracts/content/outbound-links.schema.json
  * This module only loads that data and DERIVES what is computed: confirmation pages, lookups.
  * The server builds its routes and sitemap from `pages`; each page's view lives at

@@ -525,28 +525,6 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
 .footer-legal{display:flex;gap:20px;flex-wrap:wrap}
 .footer-legal a{color:var(--muted-2);text-decoration:none}
 
-/* Toptal badge (footer). Recreates Toptal's embed without inline styles or external fonts.
- * Its colors are Toptal's brand (third-party identity), kept as literals on purpose: not SideFX design tokens. */
-.tt-badge{--tt-hex:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);margin-top:24px;font-family:proxima-nova,Arial,sans-serif;letter-spacing:normal;line-height:1.2}
-.tt-hex{display:inline-block;background:#25a9ef;padding:6px;clip-path:var(--tt-hex)}
-.tt-face{
-  width:200px;padding:24px 0 40px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#204ecf;text-align:center;
-  background:radial-gradient(circle at 20% -10%,#00c3ff -80%,#fff 30%),radial-gradient(circle at -20% 20%,#00c3ff -80%,#fff 30%),radial-gradient(circle at 70% 100%,#00c3ff -80%,#fff 30%),radial-gradient(circle at 120% 80%,#00c3ff -80%,#fff 30%);
-  background-blend-mode:multiply;clip-path:var(--tt-hex);
-}
-.tt-stars{width:64px;height:auto}
-.tt-title{margin:0;font-size:19px;font-weight:700;line-height:1;color:#204ecf}
-.tt-rule{width:120px;height:1px;background:#25a9ef}
-.tt-vetted{font-size:16px;margin-bottom:-6px;color:#204ecf}
-.tt-wordmark{width:100px;height:auto}
-.site-footer .cols .tt-badge a.tt-cta{
-  display:inline-flex;align-items:center;justify-content:center;padding:4px 20px;border-radius:6px;
-  background:#296bff;color:#fff;font-size:16px;font-weight:500;
-  text-decoration:underline;text-decoration-thickness:.5px;text-underline-offset:2px;transition:background .2s;
-}
-.site-footer .cols .tt-badge a.tt-cta:hover{background:#204ecf;color:#fff}
-.site-footer .cols .tt-badge a.tt-cta:focus-visible{outline:2px solid #204ecf;outline-offset:2px}
-
 /* ----------------------------------------------------------------- reveal */
 /* Hero elements: load-time animation (visible by default if animations are disabled). */
 .reveal{animation:reveal .9s var(--ease) both}

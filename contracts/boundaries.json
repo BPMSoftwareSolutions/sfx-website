@@ -1302,7 +1302,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/footer/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/footer/v3.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

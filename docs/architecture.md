@@ -131,7 +131,7 @@ flowchart LR
   subgraph R2["Ring 2 · Variability (changes weekly)"]
     copy[page copy · SEO text · nav · footer]
     data[changelog · careers · integrations · demo · stages · testimonials]
-    feat[one-off features · Toptal badge · product mocks]
+    feat[one-off features · product mocks]
     pcss[page stylesheets]
     msgs[labels · notices · validation messages]
     stored[articles · videos · authors · categories · media<br/>stored content, edited at /admin/content]
@@ -204,7 +204,7 @@ flowchart LR
 | Field labels, option labels, notices, validation messages | 2 | Copy, which also needs to be localizable |
 | Demo data, stages, page composition (which blocks, in what order) | 2 | Content |
 | **Facts:** releases, open roles, integrations, customers, quotes, numbers | 2 | They record the state of the world. Their count and status change with reality, not with design (below) |
-| Toptal badge, product mocks, page sections | 2 | Features come and go |
+| Footer features, product mocks, page sections | 2 | Features come and go |
 | Page stylesheets | 2 | Visual iteration |
 | Articles, blog posts, videos, authors, categories, media, publishing settings | 2 | Stored content: edited at `/admin/content`, with no commit and no deploy |
 | Outcome view declarations | 2 | Stored content edited on the OV3 network's Views tab. Publishing changes the presentation of retained outcomes without a deploy. [Outcome views plan](outcome-views-plan.md) |
@@ -676,7 +676,7 @@ src/
     primitives.js  icons.js       stable building blocks; icon() throws on unknown names
     components.js                 barrel re-exporting primitives, icons and shared features
     blocks/                       block renderer, safe rich-text renderer, renderContentPage()
-    features/                     named bespoke visuals (mocks, charts, forms, stage nav, Toptal badge); registry.js
+    features/                     named bespoke visuals (mocks, charts, forms, stage nav); registry.js
     forms.js                      form fields rendered from the lead-form contracts + form copy
     pages/                        page modules only where behavior blocks can't express: admin, the editor
                                   (admin-content*), the CMS views (articles, article, videos), the workbench views
