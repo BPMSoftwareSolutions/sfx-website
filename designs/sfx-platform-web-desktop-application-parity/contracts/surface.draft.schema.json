@@ -1,0 +1,477 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/sfx-platform-web-desktop-application-parity/surface.draft.json",
+ "title": "The parity design's own words, its identity map and the desktop's menu as drawn (designs/sfx-platform-web-desktop-application-parity, draft)",
+ "description": "Four documents. The surface: every word this design's screens say that is neither the navigation's nor a shell's (the frames, the design's own controls, the example session the shell draws, the parity check's words, the navigation screen's parts), each with its glyph, the workspace that draws the one shell and the pages the parity check observes in it. The page each place and section stands as in that shell (its body, title, address, trail and head). The identity map the pages light their current part by (select/<a>/<b> is \"true\" where a is b). The desktop's application menu as its frame draws it, each item resolved to its command's or role's words and keys. The last three are written by scripts/parity.mjs from the others and checked by it.",
+ "oneOf": [
+  {
+   "$ref": "#/$defs/surface"
+  },
+  {
+   "$ref": "#/$defs/pages"
+  },
+  {
+   "$ref": "#/$defs/select"
+  },
+  {
+   "$ref": "#/$defs/menus"
+  }
+ ],
+ "$defs": {
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 48
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 32,
+   "description": "One of the app's glyphs (src/views/workbench/icons.js)."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 500
+  },
+  "said": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "glyph"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "tone": {
+     "enum": [
+      "good",
+      "warn",
+      "danger",
+      "quiet",
+      "info"
+     ]
+    }
+   }
+  },
+  "dict": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/words"
+   }
+  },
+  "saids": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/said"
+   }
+  },
+  "surface": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "$schema",
+    "about",
+    "workspace",
+    "views",
+    "clients",
+    "states",
+    "frame",
+    "example",
+    "words",
+    "observe",
+    "modes",
+    "cells",
+    "groups",
+    "kinds"
+   ],
+   "properties": {
+    "$schema": {
+     "const": "../../contracts/surface.draft.schema.json"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "workspace": {
+     "$ref": "#/$defs/name",
+     "description": "The workspace that draws the one shell, on every place."
+    },
+    "views": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "both",
+      "web",
+      "desktop",
+      "phone"
+     ],
+     "properties": {
+      "both": {
+       "$ref": "#/$defs/frames"
+      },
+      "web": {
+       "$ref": "#/$defs/frames"
+      },
+      "desktop": {
+       "$ref": "#/$defs/frames"
+      },
+      "phone": {
+       "$ref": "#/$defs/frames"
+      }
+     },
+     "description": "The frames each choice of App draws, in order."
+    },
+    "clients": {
+     "$ref": "#/$defs/saids"
+    },
+    "states": {
+     "$ref": "#/$defs/saids"
+    },
+    "frame": {
+     "$ref": "#/$defs/dict"
+    },
+    "example": {
+     "$ref": "#/$defs/dict",
+     "description": "The session the shell draws as its example: a design reads no session."
+    },
+    "words": {
+     "$ref": "#/$defs/dict"
+    },
+    "cells": {
+     "$ref": "#/$defs/saids",
+     "description": "What a cell of the parity check says: holds, drifts, missing, or not on this page."
+    },
+    "kinds": {
+     "$ref": "#/$defs/saids",
+     "description": "The kinds of navigation fact the check holds, each with its glyph and rule (about)."
+    },
+    "groups": {
+     "$ref": "#/$defs/saids",
+     "description": "The groups the check lists its facts in, in order."
+    },
+    "modes": {
+     "$ref": "#/$defs/saids",
+     "description": "Today or as designed."
+    },
+    "parts": {
+     "$ref": "#/$defs/saids",
+     "description": "The parts of the shell's anatomy the navigation screen opens."
+    },
+    "observe": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "place",
+       "body",
+       "query",
+       "subject",
+       "label",
+       "glyph"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/name"
+       },
+       "place": {
+        "$ref": "#/$defs/name"
+       },
+       "section": {
+        "$ref": "#/$defs/name"
+       },
+       "body": {
+        "$ref": "#/$defs/name",
+        "description": "Which page the shell draws there: its blocks stand when the page's body is this."
+       },
+       "query": {
+        "type": "string",
+        "pattern": "^(\\?[a-z]+=\\{[a-z]+\\}(&[a-z]+=\\{[a-z]+\\})*)?$",
+        "maxLength": 120,
+        "description": "The address's query after the place's address, each value a {name} the shell fills from its inputs."
+       },
+       "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "The page's subject in its title as a template the shell fills, where it is not its section's or place's title."
+       },
+       "subject": {
+        "$ref": "#/$defs/words",
+        "description": "The subject the title names at the page's defaults, as the parity check expects it."
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       }
+      }
+     },
+     "description": "The pages the parity check observes in each app's frame: their place and section, the body the shell draws there, the address's query and the subject its title names."
+    }
+   }
+  },
+  "frames": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 2,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "client",
+     "kind",
+     "layout"
+    ],
+    "properties": {
+     "client": {
+      "enum": [
+       "web",
+       "desktop"
+      ]
+     },
+     "kind": {
+      "enum": [
+       "browser",
+       "window",
+       "phone"
+      ]
+     },
+     "layout": {
+      "enum": [
+       "wide",
+       "phone"
+      ]
+     }
+    }
+   }
+  },
+  "select": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "propertyNames": {
+     "$ref": "#/$defs/name"
+    },
+    "additionalProperties": {
+     "const": "true"
+    },
+    "minProperties": 1,
+    "maxProperties": 1
+   },
+   "minProperties": 1
+  },
+  "menus": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "$schema",
+    "about",
+    "desktop"
+   ],
+   "properties": {
+    "$schema": {
+     "const": "../../contracts/surface.draft.schema.json"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "desktop": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "items"
+      ],
+      "properties": {
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 48
+       },
+       "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "kind",
+          "label"
+         ],
+         "properties": {
+          "kind": {
+           "enum": [
+            "command",
+            "role",
+            "place",
+            "add"
+           ]
+          },
+          "id": {
+           "$ref": "#/$defs/name"
+          },
+          "label": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          },
+          "glyph": {
+           "$ref": "#/$defs/glyph"
+          },
+          "keys": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 16
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "pages": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "$schema",
+    "about",
+    "pages"
+   ],
+   "properties": {
+    "$schema": {
+     "const": "../../contracts/surface.draft.schema.json"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "pages": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 64
+     },
+     "minProperties": 1,
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "place",
+       "section",
+       "body",
+       "subject",
+       "path",
+       "href",
+       "steps",
+       "head"
+      ],
+      "properties": {
+       "place": {
+        "$ref": "#/$defs/name"
+       },
+       "section": {
+        "$ref": "#/$defs/name"
+       },
+       "body": {
+        "$ref": "#/$defs/name"
+       },
+       "subject": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       },
+       "path": {
+        "type": "string",
+        "pattern": "^circuit/[a-z/{}=?&-]*$",
+        "maxLength": 160
+       },
+       "href": {
+        "type": "string",
+        "maxLength": 120
+       },
+       "steps": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2,
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "label",
+          "glyph",
+          "href"
+         ],
+         "properties": {
+          "label": {
+           "$ref": "#/$defs/words"
+          },
+          "glyph": {
+           "$ref": "#/$defs/glyph"
+          },
+          "href": {
+           "type": "string",
+           "maxLength": 120
+          }
+         }
+        }
+       },
+       "head": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "eyebrow",
+         "glyph",
+         "title",
+         "about"
+        ],
+        "properties": {
+         "eyebrow": {
+          "$ref": "#/$defs/words"
+         },
+         "glyph": {
+          "$ref": "#/$defs/glyph"
+         },
+         "title": {
+          "$ref": "#/$defs/words"
+         },
+         "about": {
+          "$ref": "#/$defs/words"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

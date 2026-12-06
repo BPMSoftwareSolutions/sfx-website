@@ -1,0 +1,183 @@
+{
+ "$schema": "../../contracts/surface.draft.schema.json",
+ "about": "The desktop's application menu as its frame draws it, laid out by scripts/parity.mjs from data/shells/desktop.json: each item one of the navigation's commands, a role of the operating system, a place, or the desktop's own add.",
+ "desktop": [
+  {
+   "label": "File",
+   "items": [
+    {
+     "kind": "command",
+     "id": "change-workspace",
+     "label": "Change workspace",
+     "glyph": "cloud"
+    },
+    {
+     "kind": "command",
+     "id": "sign-out",
+     "label": "Sign out",
+     "glyph": "logout"
+    },
+    {
+     "kind": "role",
+     "id": "close",
+     "label": "Close tab",
+     "keys": "Ctrl W"
+    },
+    {
+     "kind": "role",
+     "id": "quit",
+     "label": "Quit SideFX",
+     "keys": "Alt F4"
+    }
+   ]
+  },
+  {
+   "label": "Edit",
+   "items": [
+    {
+     "kind": "role",
+     "id": "edit",
+     "label": "Undo, Redo, Cut, Copy, Paste, Select all"
+    }
+   ]
+  },
+  {
+   "label": "View",
+   "items": [
+    {
+     "kind": "command",
+     "id": "reload",
+     "label": "Reload",
+     "glyph": "refresh",
+     "keys": "Ctrl R"
+    },
+    {
+     "kind": "command",
+     "id": "theme",
+     "label": "Dark or light",
+     "glyph": "eye"
+    },
+    {
+     "kind": "command",
+     "id": "rail",
+     "label": "Collapse the rail",
+     "glyph": "sidebar",
+     "keys": "Ctrl \\"
+    },
+    {
+     "kind": "role",
+     "id": "zoom",
+     "label": "Zoom in, Zoom out, Actual size"
+    },
+    {
+     "kind": "role",
+     "id": "fullscreen",
+     "label": "Full screen",
+     "keys": "F11"
+    }
+   ]
+  },
+  {
+   "label": "Go",
+   "items": [
+    {
+     "kind": "command",
+     "id": "palette",
+     "label": "Search or jump to…",
+     "glyph": "search",
+     "keys": "Ctrl K"
+    },
+    {
+     "kind": "command",
+     "id": "back",
+     "label": "Back",
+     "glyph": "step-back",
+     "keys": "Alt ←"
+    },
+    {
+     "kind": "command",
+     "id": "forward",
+     "label": "Forward",
+     "glyph": "step-fwd",
+     "keys": "Alt →"
+    },
+    {
+     "kind": "place",
+     "id": "explorer",
+     "label": "Explorer",
+     "glyph": "route"
+    },
+    {
+     "kind": "place",
+     "id": "ontology",
+     "label": "Ontology",
+     "glyph": "meaning"
+    },
+    {
+     "kind": "place",
+     "id": "projects",
+     "label": "Projects",
+     "glyph": "timeline"
+    },
+    {
+     "kind": "place",
+     "id": "providers",
+     "label": "Providers",
+     "glyph": "plug"
+    },
+    {
+     "kind": "place",
+     "id": "build",
+     "label": "Build",
+     "glyph": "assembly"
+    },
+    {
+     "kind": "place",
+     "id": "services",
+     "label": "Services",
+     "glyph": "checklist"
+    },
+    {
+     "kind": "place",
+     "id": "workspace",
+     "label": "Workspace",
+     "glyph": "cloud"
+    }
+   ]
+  },
+  {
+   "label": "Window",
+   "items": [
+    {
+     "kind": "role",
+     "id": "window",
+     "label": "Minimize, Zoom, Bring all to front"
+    }
+   ]
+  },
+  {
+   "label": "Help",
+   "items": [
+    {
+     "kind": "command",
+     "id": "shortcuts",
+     "label": "Keyboard shortcuts",
+     "glyph": "keyboard",
+     "keys": "?"
+    },
+    {
+     "kind": "command",
+     "id": "status",
+     "label": "Platform status",
+     "glyph": "signal"
+    },
+    {
+     "kind": "add",
+     "id": "updates",
+     "label": "Check for updates",
+     "glyph": "download"
+    }
+   ]
+  }
+ ]
+}

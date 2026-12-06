@@ -1,0 +1,102 @@
+{
+ "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
+ "id": "parity",
+ "title": "@surface/words/parity",
+ "about": "The parity check as a page: how many of the observed cells hold, then every navigation fact a row by its group, each app's observed page a column, each cell holds, drifts or missing, today or as designed, with what the navigation says, what the page shows and where it was found on hover.",
+ "source": {
+  "description": "The matrix scripts/parity.mjs lays out (data/drift/drift.json) from the navigation, today's two records and this design's own pages; its words from data/surface/surface.json.",
+  "from": "designs/sfx-platform-web-desktop-application-parity/data/drift/drift.json"
+ },
+ "reads": {
+  "drift": { "file": "designs/sfx-platform-web-desktop-application-parity/data/drift/drift.json" },
+  "surface": { "file": "designs/sfx-platform-web-desktop-application-parity/data/surface/surface.json" },
+  "select": { "file": "designs/sfx-platform-web-desktop-application-parity/data/surface/select.json" }
+ },
+ "inputs": {
+  "mode": {
+   "label": "@surface/words/mode",
+   "kind": "choice",
+   "default": "today",
+   "set": "link",
+   "placement": "inline",
+   "glyph": "history",
+   "about": "Which apps the check holds: sfx-platform's two apps today, or this design's shell in each app's frame.",
+   "options": [
+    { "id": "today", "label": "Today" },
+    { "id": "designed", "label": "As designed" }
+   ]
+  }
+ },
+ "top": [
+  {
+   "block": "pp-controls",
+   "label": "@surface/words/parity",
+   "title": "@surface/words/parity",
+   "about": "@surface/words/parity-about",
+   "groups": [
+    {
+     "label": "@surface/words/mode",
+     "items": { "each": "@surface/modes", "as": "m", "fields": { "href": "?mode={@key}", "label": "@m/label", "glyph": "@m/glyph", "current": "@select/{@inputs/mode}/{@key}?" } }
+    }
+   ]
+  }
+ ],
+ "blocks": [
+  {
+   "block": "om-tiles",
+   "label": "@surface/words/parity",
+   "items": [
+    { "value": "@drift/counts/{@inputs/mode}/holds", "of": "/ {@drift/counts/{@inputs/mode}/cells}", "label": "@surface/cells/holds/label", "about": "@surface/words/cells-about", "href": "?mode={@inputs/mode}" },
+    { "value": "@drift/counts/{@inputs/mode}/drifts", "label": "@surface/cells/drifts/label", "about": "@surface/cells/drifts/about", "href": "?mode={@inputs/mode}" },
+    { "value": "@drift/counts/{@inputs/mode}/missing", "label": "@surface/cells/missing/label", "about": "@surface/cells/missing/about", "href": "?mode={@inputs/mode}" },
+    { "value": "@drift/counts/{@inputs/mode}/web", "label": "@surface/words/web-off", "about": "@surface/words/web-off-about", "href": "?mode={@inputs/mode}" },
+    { "value": "@drift/counts/{@inputs/mode}/desktop", "label": "@surface/words/desktop-off", "about": "@surface/words/desktop-off-about", "href": "?mode={@inputs/mode}" }
+   ]
+  },
+  {
+   "block": "pp-matrix",
+   "label": "@surface/words/parity",
+   "fact": "@surface/words/fact",
+   "says": "@surface/words/says",
+   "shows": "@surface/words/shows",
+   "found": "@surface/words/found",
+   "columns": { "each": "@drift/columns", "as": "c", "fields": { "label": "@c/label", "glyph": "@c/glyph" } },
+   "groups": {
+    "each": "@drift/groups",
+    "as": "g",
+    "fields": {
+     "label": "@surface/groups/{@g/id}/label",
+     "glyph": "@surface/groups/{@g/id}/glyph",
+     "rows": {
+      "each": "@g/facts",
+      "as": "fid",
+      "fields": {
+       "label": "@drift/facts/{@fid}/label",
+       "glyph": "@drift/facts/{@fid}/glyph",
+       "about": "@surface/kinds/{@drift/facts/{@fid}/kind}/about",
+       "cells": {
+        "each": "@drift/columns",
+        "as": "col",
+        "fields": {
+         "state": "@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/state",
+         "word": "@surface/cells/{@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/state}/label",
+         "glyph": "@surface/cells/{@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/state}/glyph",
+         "tone": "@surface/cells/{@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/state}/tone",
+         "column": "@col/label",
+         "expected": "@drift/facts/{@fid}/expected/{@col/page}",
+         "value": "@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/value",
+         "where": "@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/where?",
+         "note": "@drift/facts/{@fid}/{@inputs/mode}/{@col/id}/note?"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "block": "om-foot",
+   "items": [{ "text": "@surface/words/foot-two" }, { "text": "@surface/words/foot-data" }]
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-frame",
+ "label": "App frame",
+ "meaning": "One app's frame around the shell, with which app it is above it: the browser's tab and address bar for the web, the window's title bar with its tab, window controls and application menu for the desktop, a phone's screen for the web on a phone. Its title and app are drawn as data for the parity check.",
+ "slots": {
+  "client": { "kind": "value", "required": true },
+  "kind": { "kind": "value", "required": true, "about": "browser, window or phone." },
+  "browser": { "kind": "flag" },
+  "window": { "kind": "flag" },
+  "phone": { "kind": "flag" },
+  "label": { "kind": "text", "required": true },
+  "glyph": { "kind": "value", "required": true },
+  "about": { "kind": "text", "required": true },
+  "title": { "kind": "text", "required": true, "about": "The page's title, which the tab or the window carries." },
+  "address": { "kind": "text", "required": true },
+  "secure": { "kind": "text", "required": true },
+  "back": { "kind": "text", "required": true },
+  "forward": { "kind": "text", "required": true },
+  "reload": { "kind": "text", "required": true },
+  "minimize": { "kind": "text", "required": true },
+  "maximize": { "kind": "text", "required": true },
+  "close": { "kind": "text", "required": true },
+  "menu-label": { "kind": "text", "required": true },
+  "menu": { "kind": "list", "fields": { "label": "text", "items": "list" }, "about": "The application menu: each menu's label and its items (label, glyph, keys)." },
+  "body": { "kind": "content", "required": true }
+ },
+ "parts": [
+  { "tag": "section", "class": "pp-frame pp-frame-{@kind}", "attrs": { "aria-label": "@label", "data-pp-client": "@client", "data-pp-title": "@title" }, "children": [
+   { "tag": "p", "class": "pp-frame-caption", "attrs": { "tabindex": 0 }, "children": [
+    { "icon": "@glyph", "size": "sm" }, { "tag": "strong", "text": "@label" }, { "tag": "span", "class": "pp-pop", "attrs": { "role": "tooltip" }, "text": "@about" }
+   ] },
+   { "tag": "div", "class": "pp-chrome", "children": [
+    { "when": "@browser", "children": [
+     { "tag": "div", "class": "pp-tabstrip", "children": [
+      { "tag": "span", "class": "pp-tab pp-tab-on", "children": [{ "icon": "brand", "size": "xs" }, { "tag": "span", "class": "pp-tab-title", "text": "@title" }, { "icon": "x", "size": "xs" }] }
+     ] },
+     { "tag": "div", "class": "pp-toolbar", "children": [
+      { "tag": "span", "class": "pp-tool", "attrs": { "role": "img", "aria-label": "@back" }, "children": [{ "icon": "step-back", "size": "sm" }] },
+      { "tag": "span", "class": "pp-tool", "attrs": { "role": "img", "aria-label": "@forward" }, "children": [{ "icon": "step-fwd", "size": "sm" }] },
+      { "tag": "span", "class": "pp-tool", "attrs": { "role": "img", "aria-label": "@reload" }, "children": [{ "icon": "refresh", "size": "sm" }] },
+      { "tag": "span", "class": "pp-url", "attrs": { "tabindex": 0 }, "children": [{ "icon": "lock", "size": "xs" }, { "tag": "span", "class": "pp-url-text", "text": "@address" }, { "tag": "span", "class": "pp-pop", "attrs": { "role": "tooltip" }, "text": "@secure" }] }
+     ] }
+    ] },
+    { "when": "@window", "children": [
+     { "tag": "div", "class": "pp-titlebar", "children": [
+      { "tag": "span", "class": "pp-appmark", "attrs": { "tabindex": 0 }, "children": [{ "icon": "brand", "size": "sm" }, { "tag": "span", "class": "pp-pop", "attrs": { "role": "tooltip" }, "text": "@secure" }] },
+      { "tag": "span", "class": "pp-tab pp-tab-on", "children": [{ "icon": "brand", "size": "xs" }, { "tag": "span", "class": "pp-tab-title", "text": "@title" }, { "icon": "x", "size": "xs" }] },
+      { "tag": "span", "class": "pp-winctl", "children": [
+       { "tag": "span", "attrs": { "role": "img", "aria-label": "@minimize" }, "children": [{ "icon": "minus", "size": "xs" }] },
+       { "tag": "span", "attrs": { "role": "img", "aria-label": "@maximize" }, "children": [{ "icon": "expand", "size": "xs" }] },
+       { "tag": "span", "class": "pp-winctl-close", "attrs": { "role": "img", "aria-label": "@close" }, "children": [{ "icon": "x", "size": "xs" }] }
+      ] }
+     ] },
+     { "tag": "nav", "class": "pp-menubar", "attrs": { "aria-label": "@menu-label" }, "children": [
+      { "tag": "details", "each": "@menu", "as": "m", "class": "pp-menu", "children": [
+       { "tag": "summary", "class": "pp-menu-name", "text": "@m/label" },
+       { "tag": "ul", "class": "pp-menu-pop", "children": [
+        { "tag": "li", "each": "@m/items", "as": "it", "class": "pp-menu-item pp-menu-{@it/kind}", "children": [
+         { "icon": "@it/glyph?", "size": "sm", "when": "@it/glyph?" }, { "tag": "span", "class": "pp-menu-label", "text": "@it/label" }, { "tag": "span", "class": "pp-kbd", "when": "@it/keys?", "text": "@it/keys?" }
+        ] }
+       ] }
+      ] }
+     ] }
+    ] },
+    { "when": "@phone", "children": [
+     { "tag": "div", "class": "pp-phonebar", "children": [
+      { "tag": "span", "class": "pp-url", "attrs": { "tabindex": 0 }, "children": [{ "icon": "lock", "size": "xs" }, { "tag": "span", "class": "pp-url-text", "text": "@address" }, { "tag": "span", "class": "pp-pop", "attrs": { "role": "tooltip" }, "text": "@secure" }] }
+     ] }
+    ] }
+   ] },
+   { "tag": "div", "class": "pp-viewport", "slot": "@body" }
+  ] }
+ ]
+}

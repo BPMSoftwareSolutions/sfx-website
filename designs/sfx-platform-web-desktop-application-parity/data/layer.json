@@ -1,0 +1,82 @@
+{
+ "$schema": "../../workspace-layer/contracts/layer.draft.schema.json",
+ "extends": "designs/workspace-layer/data/layer.json",
+ "served": "/designs/sfx-platform-web-desktop-application-parity/",
+ "blocks": [
+  "designs/workspace-layer/data/blocks",
+  "designs/ontology-maintenance/data/blocks",
+  "designs/capability-maintenance/data/blocks",
+  "designs/sfx-platform-web-desktop-application-parity/data/blocks"
+ ],
+ "workspaces": "designs/sfx-platform-web-desktop-application-parity/data/workspaces",
+ "choices": "designs/workspace-layer/data/choices",
+ "documents": [
+  {
+   "folder": "designs/sfx-platform-web-desktop-application-parity/data/navigation",
+   "contract": "designs/sfx-platform-web-desktop-application-parity/contracts/navigation.draft.schema.json"
+  },
+  {
+   "folder": "designs/sfx-platform-web-desktop-application-parity/data/shells",
+   "contract": "designs/sfx-platform-web-desktop-application-parity/contracts/shell.draft.schema.json"
+  },
+  {
+   "folder": "designs/sfx-platform-web-desktop-application-parity/data/today",
+   "contract": "designs/sfx-platform-web-desktop-application-parity/contracts/observed.draft.schema.json"
+  },
+  {
+   "folder": "designs/sfx-platform-web-desktop-application-parity/data/drift",
+   "contract": "designs/sfx-platform-web-desktop-application-parity/contracts/drift.draft.schema.json"
+  },
+  {
+   "folder": "designs/sfx-platform-web-desktop-application-parity/data/surface",
+   "contract": "designs/sfx-platform-web-desktop-application-parity/contracts/surface.draft.schema.json"
+  }
+ ],
+ "styles": [
+  "/public/css/site.css",
+  "/public/css/workbench.css",
+  "/public/css/workbench-learning.css",
+  "/designs/workspace-layer/styles/workspace.css",
+  "/designs/ontology-maintenance/styles/ontology.css",
+  "/designs/capability-maintenance/styles/console.css",
+  "/designs/sfx-platform-web-desktop-application-parity/styles/parity.css"
+ ],
+ "scripts": [],
+ "themes": {
+  "default": "dark",
+  "cookie": "pp-theme",
+  "list": [
+   {
+    "id": "dark",
+    "label": "Dark"
+   },
+   {
+    "id": "light",
+    "label": "Light"
+   }
+  ]
+ },
+ "words": [
+  {
+   "from": "designs/workspace-layer/data/layer.json",
+   "at": "/words/0/set"
+  },
+  {
+   "set": {
+    "title": "One navigation, two apps",
+    "about": "How sfx-platform's web and desktop apps navigate as one: a single navigation document both draw their shell from (the bar, the rail of places, the sections, the trail, the status bar, the command palette, every command and key, the session and the theme), a shell document for each app that adds only its frame and its carriers, and a parity check that observes both apps' pages and holds them to that document, so they cannot drift. The shell is drawn on two pages first, Explorer at a capability's circuit and Ontology's findings, in both frames. sfx-platform builds it in its own source from this design.",
+    "back": "One navigation, two apps",
+    "workspaces": "Pages",
+    "workspacesAbout": "The one shell on every place (Explorer at a capability's circuit and Ontology at its findings drawn whole, every other place and section as its head), in the web's frame, the desktop's, both side by side or a phone's, with the palette, the account menu, the shortcuts and the sign-in sheet open; and the parity check, today and as designed.",
+    "proves": [
+     "One navigation, said once: every place, section, address, label, glyph, command and key is in data/navigation/navigation.json, and both apps' pages are drawn from it. Flip a page between Web and Desktop and only the frame changes.",
+     "The desktop's shell leads: the bar with its command box (Ctrl K), the rail of seven places, the status bar and the sign-in sheet over the shell are the desktop's today, and the web takes them. The web's addresses, Back and deep links come the other way, so the desktop gains Back, Forward, Copy link and sfx:// links.",
+     "Nothing is nested: the ontology draws no bar or section panel of its own inside the shell, so the second brand bar the desktop shows today is gone, and every place is one click from every other in both apps.",
+     "A client adds only its frame and its carriers: data/shells says, for each app, how it carries the address, session, workspace, theme, tabs, menu, keys, files and layout, and the one account-menu item only it offers. The desktop's application menu holds the navigation's commands and the system's roles, nothing else.",
+     "Drift is a red check: scripts/parity.mjs observes the facts every page shows (its title, bar, places, sections, trail, commands with their keys, theme, account, status and sign-in sheet) from data attributes the shell draws, and holds the web's and the desktop's to what the navigation says. Today's two apps, read from sfx-platform's source, fail it; this design's pages pass it in both frames.",
+     "Icons are the guides: every place, section, command and status wears one of the app's glyphs, named on hover and keyboard focus, and no two places or sections share a name or a glyph."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,605 @@
+{
+ "$schema": "../../contracts/surface.draft.schema.json",
+ "about": "The page each place and section stands as in the one shell, laid out by scripts/parity.mjs from the navigation and the pages the parity check observes: its body, its subject for the title, its address after the origin, the link that opens it here, the trail from its place and its head.",
+ "pages": {
+  "explorer": {
+   "place": "explorer",
+   "section": "none",
+   "body": "console",
+   "subject": "{cap}",
+   "path": "circuit/explorer?capability={cap}&look={look}&at={at}",
+   "href": "shell?page=explorer&",
+   "steps": [
+    {
+     "label": "Explorer",
+     "glyph": "route",
+     "href": "shell?page=explorer&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Explorer",
+    "glyph": "route",
+    "title": "The estate",
+    "about": "The estate's runs and every capability's scenario circuit: the estate home, the catalogue, a capability's console, and a run, live or as its experience."
+   }
+  },
+  "ontology": {
+   "place": "ontology",
+   "section": "findings",
+   "body": "findings",
+   "subject": "Ontology review",
+   "path": "circuit/ontology/findings?f={f}",
+   "href": "shell?page=ontology-findings&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Findings",
+     "glyph": "finding",
+     "href": "shell?page=ontology-findings&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "finding",
+    "title": "Ontology review",
+    "about": "The ontology review: every check of the estate's declarations, the repair queue first."
+   }
+  },
+  "ontology-findings": {
+   "place": "ontology",
+   "section": "findings",
+   "body": "findings",
+   "subject": "Ontology review",
+   "path": "circuit/ontology/findings?f={f}",
+   "href": "shell?page=ontology-findings&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Findings",
+     "glyph": "finding",
+     "href": "shell?page=ontology-findings&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "finding",
+    "title": "Ontology review",
+    "about": "The ontology review: every check of the estate's declarations, the repair queue first."
+   }
+  },
+  "ontology-explorer": {
+   "place": "ontology",
+   "section": "explorer",
+   "body": "head",
+   "subject": "Semantic graph",
+   "path": "circuit/ontology/explorer",
+   "href": "shell?page=ontology-explorer&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Semantic graph",
+     "glyph": "relations",
+     "href": "shell?page=ontology-explorer&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "relations",
+    "title": "Semantic graph",
+    "about": "A declaration and what it references, one hop or two, drawn as a graph."
+   }
+  },
+  "ontology-declarations": {
+   "place": "ontology",
+   "section": "declarations",
+   "body": "head",
+   "subject": "Repair declaration",
+   "path": "circuit/ontology/declarations",
+   "href": "shell?page=ontology-declarations&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Declarations",
+     "glyph": "file",
+     "href": "shell?page=ontology-declarations&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "file",
+    "title": "Repair declaration",
+    "about": "A declaration through its five semantic levels, repaired one level at a time."
+   }
+  },
+  "ontology-classification": {
+   "place": "ontology",
+   "section": "classification",
+   "body": "head",
+   "subject": "Classification manager",
+   "path": "circuit/ontology/classification",
+   "href": "shell?page=ontology-classification&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Classification",
+     "glyph": "folders",
+     "href": "shell?page=ontology-classification&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "folders",
+    "title": "Classification manager",
+    "about": "Every product capability in a proposed domain tree."
+   }
+  },
+  "ontology-providers": {
+   "place": "ontology",
+   "section": "providers",
+   "body": "head",
+   "subject": "Provider identity",
+   "path": "circuit/ontology/providers",
+   "href": "shell?page=ontology-providers&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Provider identity",
+     "glyph": "layers",
+     "href": "shell?page=ontology-providers&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "layers",
+    "title": "Provider identity",
+    "about": "A provider the estate refuses or cannot place, and how it is resolved."
+   }
+  },
+  "ontology-relationships": {
+   "place": "ontology",
+   "section": "relationships",
+   "body": "head",
+   "subject": "Relationships",
+   "path": "circuit/ontology/relationships",
+   "href": "shell?page=ontology-relationships&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Relationships",
+     "glyph": "network",
+     "href": "shell?page=ontology-relationships&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "network",
+    "title": "Relationships",
+    "about": "What depends on a capability, read from inside every sampled declaration."
+   }
+  },
+  "ontology-vocabulary": {
+   "place": "ontology",
+   "section": "vocabulary",
+   "body": "head",
+   "subject": "Outcome vocabulary",
+   "path": "circuit/ontology/vocabulary",
+   "href": "shell?page=ontology-vocabulary&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Vocabulary",
+     "glyph": "ledger",
+     "href": "shell?page=ontology-vocabulary&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "ledger",
+    "title": "Outcome vocabulary",
+    "about": "The status words outcomes use, in sets of near-synonyms, each with its review."
+   }
+  },
+  "ontology-generations": {
+   "place": "ontology",
+   "section": "generations",
+   "body": "head",
+   "subject": "Reconcile capability versions",
+   "path": "circuit/ontology/generations",
+   "href": "shell?page=ontology-generations&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Generations",
+     "glyph": "revision",
+     "href": "shell?page=ontology-generations&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "revision",
+    "title": "Reconcile capability versions",
+    "about": "A capability made again as -vN IDs, compared and reconciled into generations."
+   }
+  },
+  "ontology-consistency": {
+   "place": "ontology",
+   "section": "consistency",
+   "body": "head",
+   "subject": "Semantic consistency",
+   "path": "circuit/ontology/consistency",
+   "href": "shell?page=ontology-consistency&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Consistency",
+     "glyph": "shield",
+     "href": "shell?page=ontology-consistency&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "shield",
+    "title": "Semantic consistency",
+    "about": "A promise traced through the five semantic levels."
+   }
+  },
+  "ontology-trends": {
+   "place": "ontology",
+   "section": "trends",
+   "body": "head",
+   "subject": "Ontology quality trends",
+   "path": "circuit/ontology/trends",
+   "href": "shell?page=ontology-trends&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Quality trends",
+     "glyph": "trend",
+     "href": "shell?page=ontology-trends&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "trend",
+    "title": "Ontology quality trends",
+    "about": "Each check's count over the reviews, the measured and the illustrative apart."
+   }
+  },
+  "ontology-changes": {
+   "place": "ontology",
+   "section": "changes",
+   "body": "head",
+   "subject": "Review change set",
+   "path": "circuit/ontology/changes",
+   "href": "shell?page=ontology-changes&",
+   "steps": [
+    {
+     "label": "Ontology",
+     "glyph": "meaning",
+     "href": "shell?page=ontology&"
+    },
+    {
+     "label": "Change sets",
+     "glyph": "difference",
+     "href": "shell?page=ontology-changes&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Ontology",
+    "glyph": "difference",
+    "title": "Review change set",
+    "about": "Every proposed repair, reviewed and validated before it is declared."
+   }
+  },
+  "projects": {
+   "place": "projects",
+   "section": "portfolio",
+   "body": "head",
+   "subject": "Projects",
+   "path": "circuit/projects/portfolio",
+   "href": "shell?page=projects-portfolio&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Portfolio",
+     "glyph": "catalog",
+     "href": "shell?page=projects-portfolio&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "catalog",
+    "title": "Projects",
+    "about": "Every project, with where it stands."
+   }
+  },
+  "projects-portfolio": {
+   "place": "projects",
+   "section": "portfolio",
+   "body": "head",
+   "subject": "Projects",
+   "path": "circuit/projects/portfolio",
+   "href": "shell?page=projects-portfolio&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Portfolio",
+     "glyph": "catalog",
+     "href": "shell?page=projects-portfolio&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "catalog",
+    "title": "Projects",
+    "about": "Every project, with where it stands."
+   }
+  },
+  "projects-overview": {
+   "place": "projects",
+   "section": "overview",
+   "body": "head",
+   "subject": "Overview",
+   "path": "circuit/projects/overview",
+   "href": "shell?page=projects-overview&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Overview",
+     "glyph": "eye",
+     "href": "shell?page=projects-overview&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "eye",
+    "title": "Overview",
+    "about": "One project at a glance: its goal, its state and what blocks it."
+   }
+  },
+  "projects-tasks": {
+   "place": "projects",
+   "section": "tasks",
+   "body": "head",
+   "subject": "Tasks & blockers",
+   "path": "circuit/projects/tasks",
+   "href": "shell?page=projects-tasks&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Tasks & blockers",
+     "glyph": "list",
+     "href": "shell?page=projects-tasks&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "list",
+    "title": "Tasks & blockers",
+    "about": "The project's tasks, the open ones first, each with what blocks it."
+   }
+  },
+  "projects-plan": {
+   "place": "projects",
+   "section": "plan",
+   "body": "head",
+   "subject": "Plan",
+   "path": "circuit/projects/plan",
+   "href": "shell?page=projects-plan&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Plan",
+     "glyph": "calendar",
+     "href": "shell?page=projects-plan&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "calendar",
+    "title": "Plan",
+    "about": "The project's plan, step by step, with each step's acceptance."
+   }
+  },
+  "projects-review": {
+   "place": "projects",
+   "section": "review",
+   "body": "head",
+   "subject": "Completion review",
+   "path": "circuit/projects/review",
+   "href": "shell?page=projects-review&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Completion review",
+     "glyph": "verified",
+     "href": "shell?page=projects-review&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "verified",
+    "title": "Completion review",
+    "about": "What the project landed against what it planned."
+   }
+  },
+  "projects-evidence": {
+   "place": "projects",
+   "section": "evidence",
+   "body": "head",
+   "subject": "Evidence",
+   "path": "circuit/projects/evidence",
+   "href": "shell?page=projects-evidence&",
+   "steps": [
+    {
+     "label": "Projects",
+     "glyph": "timeline",
+     "href": "shell?page=projects&"
+    },
+    {
+     "label": "Evidence",
+     "glyph": "receipt",
+     "href": "shell?page=projects-evidence&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Projects",
+    "glyph": "receipt",
+    "title": "Evidence",
+    "about": "The runs and artifacts the project's acceptance rests on, by identity and digest."
+   }
+  },
+  "providers": {
+   "place": "providers",
+   "section": "none",
+   "body": "head",
+   "subject": "Provider workspace",
+   "path": "circuit/providers",
+   "href": "shell?page=providers&",
+   "steps": [
+    {
+     "label": "Providers",
+     "glyph": "plug",
+     "href": "shell?page=providers&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Providers",
+    "glyph": "plug",
+    "title": "Provider workspace",
+    "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out."
+   }
+  },
+  "build": {
+   "place": "build",
+   "section": "none",
+   "body": "head",
+   "subject": "Build a circuit",
+   "path": "circuit/build",
+   "href": "shell?page=build&",
+   "steps": [
+    {
+     "label": "Build",
+     "glyph": "assembly",
+     "href": "shell?page=build&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Build",
+    "glyph": "assembly",
+    "title": "Build a circuit",
+    "about": "Build a circuit from its given, its operations and its then, kept as a draft until it is declared."
+   }
+  },
+  "services": {
+   "place": "services",
+   "section": "none",
+   "body": "head",
+   "subject": "Screens & service coverage",
+   "path": "circuit/services",
+   "href": "shell?page=services&",
+   "steps": [
+    {
+     "label": "Services",
+     "glyph": "checklist",
+     "href": "shell?page=services&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Services",
+    "glyph": "checklist",
+    "title": "Screens & service coverage",
+    "about": "Every screen and the workspace services each one reads, with what is built and what is planned."
+   }
+  },
+  "workspace": {
+   "place": "workspace",
+   "section": "none",
+   "body": "head",
+   "subject": "Your workspace",
+   "path": "circuit/workspace",
+   "href": "shell?page=workspace&",
+   "steps": [
+    {
+     "label": "Workspace",
+     "glyph": "cloud",
+     "href": "shell?page=workspace&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Workspace",
+    "glyph": "cloud",
+    "title": "Your workspace",
+    "about": "The workspace API you are connected to, your session and when it expires, and signing in and out."
+   }
+  }
+ }
+}

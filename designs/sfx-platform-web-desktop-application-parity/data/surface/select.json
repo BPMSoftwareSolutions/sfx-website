@@ -1,0 +1,314 @@
+{
+ "account": {
+  "account": "true"
+ },
+ "back": {
+  "back": "true"
+ },
+ "bar": {
+  "bar": "true"
+ },
+ "both": {
+  "both": "true"
+ },
+ "browser": {
+  "browser": "true"
+ },
+ "build": {
+  "build": "true"
+ },
+ "change-workspace": {
+  "change-workspace": "true"
+ },
+ "changes": {
+  "changes": "true"
+ },
+ "classification": {
+  "classification": "true"
+ },
+ "command-back": {
+  "command-back": "true"
+ },
+ "command-change-workspace": {
+  "command-change-workspace": "true"
+ },
+ "command-copy-link": {
+  "command-copy-link": "true"
+ },
+ "command-forward": {
+  "command-forward": "true"
+ },
+ "command-new-tab": {
+  "command-new-tab": "true"
+ },
+ "command-palette": {
+  "command-palette": "true"
+ },
+ "command-rail": {
+  "command-rail": "true"
+ },
+ "command-reload": {
+  "command-reload": "true"
+ },
+ "command-shortcuts": {
+  "command-shortcuts": "true"
+ },
+ "command-sign-in": {
+  "command-sign-in": "true"
+ },
+ "command-sign-out": {
+  "command-sign-out": "true"
+ },
+ "command-status": {
+  "command-status": "true"
+ },
+ "command-theme": {
+  "command-theme": "true"
+ },
+ "commands": {
+  "commands": "true"
+ },
+ "consistency": {
+  "consistency": "true"
+ },
+ "console": {
+  "console": "true"
+ },
+ "copy-link": {
+  "copy-link": "true"
+ },
+ "current": {
+  "current": "true"
+ },
+ "dark": {
+  "dark": "true"
+ },
+ "declarations": {
+  "declarations": "true"
+ },
+ "designed": {
+  "designed": "true"
+ },
+ "desktop": {
+  "desktop": "true"
+ },
+ "desktop-explorer": {
+  "desktop-explorer": "true"
+ },
+ "desktop-ontology": {
+  "desktop-ontology": "true"
+ },
+ "drifts": {
+  "drifts": "true"
+ },
+ "evidence": {
+  "evidence": "true"
+ },
+ "explorer": {
+  "explorer": "true"
+ },
+ "findings": {
+  "findings": "true"
+ },
+ "foot": {
+  "foot": "true"
+ },
+ "forward": {
+  "forward": "true"
+ },
+ "frame": {
+  "frame": "true"
+ },
+ "generations": {
+  "generations": "true"
+ },
+ "head": {
+  "head": "true"
+ },
+ "holds": {
+  "holds": "true"
+ },
+ "in": {
+  "in": "true"
+ },
+ "keys": {
+  "keys": "true"
+ },
+ "light": {
+  "light": "true"
+ },
+ "main": {
+  "main": "true"
+ },
+ "missing": {
+  "missing": "true"
+ },
+ "na": {
+  "na": "true"
+ },
+ "new-tab": {
+  "new-tab": "true"
+ },
+ "none": {
+  "none": "true"
+ },
+ "ontology": {
+  "ontology": "true"
+ },
+ "overview": {
+  "overview": "true"
+ },
+ "palette": {
+  "palette": "true"
+ },
+ "phone": {
+  "phone": "true"
+ },
+ "place-build": {
+  "place-build": "true"
+ },
+ "place-explorer": {
+  "place-explorer": "true"
+ },
+ "place-ontology": {
+  "place-ontology": "true"
+ },
+ "place-projects": {
+  "place-projects": "true"
+ },
+ "place-providers": {
+  "place-providers": "true"
+ },
+ "place-services": {
+  "place-services": "true"
+ },
+ "place-workspace": {
+  "place-workspace": "true"
+ },
+ "places": {
+  "places": "true"
+ },
+ "plan": {
+  "plan": "true"
+ },
+ "portfolio": {
+  "portfolio": "true"
+ },
+ "projects": {
+  "projects": "true"
+ },
+ "providers": {
+  "providers": "true"
+ },
+ "rail": {
+  "rail": "true"
+ },
+ "relationships": {
+  "relationships": "true"
+ },
+ "reload": {
+  "reload": "true"
+ },
+ "review": {
+  "review": "true"
+ },
+ "section-changes": {
+  "section-changes": "true"
+ },
+ "section-classification": {
+  "section-classification": "true"
+ },
+ "section-consistency": {
+  "section-consistency": "true"
+ },
+ "section-declarations": {
+  "section-declarations": "true"
+ },
+ "section-explorer": {
+  "section-explorer": "true"
+ },
+ "section-findings": {
+  "section-findings": "true"
+ },
+ "section-generations": {
+  "section-generations": "true"
+ },
+ "section-providers": {
+  "section-providers": "true"
+ },
+ "section-relationships": {
+  "section-relationships": "true"
+ },
+ "section-trends": {
+  "section-trends": "true"
+ },
+ "section-vocabulary": {
+  "section-vocabulary": "true"
+ },
+ "sections": {
+  "sections": "true"
+ },
+ "services": {
+  "services": "true"
+ },
+ "session": {
+  "session": "true"
+ },
+ "sheet": {
+  "sheet": "true"
+ },
+ "shortcuts": {
+  "shortcuts": "true"
+ },
+ "sign-in": {
+  "sign-in": "true"
+ },
+ "sign-out": {
+  "sign-out": "true"
+ },
+ "signed-out": {
+  "signed-out": "true"
+ },
+ "status": {
+  "status": "true"
+ },
+ "tasks": {
+  "tasks": "true"
+ },
+ "theme": {
+  "theme": "true"
+ },
+ "title": {
+  "title": "true"
+ },
+ "today": {
+  "today": "true"
+ },
+ "trail": {
+  "trail": "true"
+ },
+ "trends": {
+  "trends": "true"
+ },
+ "vocabulary": {
+  "vocabulary": "true"
+ },
+ "web": {
+  "web": "true"
+ },
+ "web-explorer": {
+  "web-explorer": "true"
+ },
+ "web-ontology": {
+  "web-ontology": "true"
+ },
+ "wide": {
+  "wide": "true"
+ },
+ "window": {
+  "window": "true"
+ },
+ "workspace": {
+  "workspace": "true"
+ }
+}

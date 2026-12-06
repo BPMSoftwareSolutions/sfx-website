@@ -1,0 +1,2172 @@
+{
+ "$schema": "../../contracts/drift.draft.schema.json",
+ "about": "The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its findings), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform's source) and as this design draws it (observed from its own pages in each app's frame).",
+ "read": "sfx-platform at 3c86b5b, read on 06 Dec 2026 from its source as reference: never linked, imported or run.",
+ "columns": [
+  {
+   "id": "web-explorer",
+   "client": "web",
+   "page": "explorer",
+   "label": "Web · Explorer",
+   "glyph": "globe"
+  },
+  {
+   "id": "web-ontology",
+   "client": "web",
+   "page": "ontology",
+   "label": "Web · Ontology",
+   "glyph": "globe"
+  },
+  {
+   "id": "desktop-explorer",
+   "client": "desktop",
+   "page": "explorer",
+   "label": "Desktop · Explorer",
+   "glyph": "desktop"
+  },
+  {
+   "id": "desktop-ontology",
+   "client": "desktop",
+   "page": "ontology",
+   "label": "Desktop · Ontology",
+   "glyph": "desktop"
+  }
+ ],
+ "counts": {
+  "today": {
+   "cells": 138,
+   "holds": 28,
+   "drifts": 66,
+   "missing": 44,
+   "web": 58,
+   "desktop": 52
+  },
+  "designed": {
+   "cells": 138,
+   "holds": 138,
+   "drifts": 0,
+   "missing": 0,
+   "web": 0,
+   "desktop": 0
+  }
+ },
+ "groups": [
+  {
+   "id": "frame",
+   "facts": [
+    "title",
+    "bar"
+   ]
+  },
+  {
+   "id": "places",
+   "facts": [
+    "places",
+    "current",
+    "place-explorer",
+    "place-ontology",
+    "place-projects",
+    "place-providers",
+    "place-build",
+    "place-services",
+    "place-workspace"
+   ]
+  },
+  {
+   "id": "sections",
+   "facts": [
+    "section-findings",
+    "section-explorer",
+    "section-declarations",
+    "section-classification",
+    "section-providers",
+    "section-relationships",
+    "section-vocabulary",
+    "section-generations",
+    "section-consistency",
+    "section-trends",
+    "section-changes"
+   ]
+  },
+  {
+   "id": "trail",
+   "facts": [
+    "trail"
+   ]
+  },
+  {
+   "id": "commands",
+   "facts": [
+    "command-palette",
+    "command-back",
+    "command-forward",
+    "command-reload",
+    "command-copy-link",
+    "command-new-tab",
+    "command-rail",
+    "command-theme",
+    "command-shortcuts",
+    "command-status",
+    "command-change-workspace",
+    "command-sign-in",
+    "command-sign-out"
+   ]
+  },
+  {
+   "id": "session",
+   "facts": [
+    "theme",
+    "account",
+    "sheet"
+   ]
+  },
+  {
+   "id": "status",
+   "facts": [
+    "status"
+   ]
+  }
+ ],
+ "first": {
+  "today": "title",
+  "designed": "title"
+ },
+ "facts": {
+  "title": {
+   "kind": "title",
+   "group": "frame",
+   "label": "Title of the window or tab",
+   "glyph": "page",
+   "expected": {
+    "explorer": "generate-executive-financial-report · Explorer · SideFX",
+    "ontology": "Ontology review · Ontology · SideFX"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "Capability console · SFX",
+     "where": "live-circuit/circuit/explorer.html",
+     "note": "The same title on every console page, whatever is open."
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Ontology review · Ontology · SideFX",
+     "where": "ontology.js",
+     "note": "Already the shape every page's title takes."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "SideFX · Agent IDE",
+     "where": "desktop/src/main.mjs BrowserWindow",
+     "note": "The window's title never changes. The page bar under it says Capability console, and the first tab Workspace circuit."
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "SideFX · Agent IDE",
+     "where": "desktop/src/main.mjs BrowserWindow"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "generate-executive-financial-report · Explorer · SideFX"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Ontology review · Ontology · SideFX"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "generate-executive-financial-report · Explorer · SideFX"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Ontology review · Ontology · SideFX"
+    }
+   }
+  },
+  "bar": {
+   "kind": "bar",
+   "group": "frame",
+   "label": "The bar",
+   "glyph": "panel-right",
+   "expected": {
+    "explorer": "SideFX · Search or jump to… · Staging · Dark or light · Account",
+    "ontology": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "SFX Live Circuit Platform · Home, Explorer, Ontology · environment · Signed in as …, Sign out",
+     "where": "explorer-shell.js headerSlots",
+     "note": "A header of text links with no search, no theme and no account menu. It is hidden on the desktop."
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "SideFX · Ontology · SideFX API · Search ontology (capability, provider, term) · a person",
+     "where": "ontology/data/blocks/om-bar.json",
+     "note": "A second bar of its own: its search opens the ontology's graph screen, not a search."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host",
+     "where": "desktop/src/ui/index.html header",
+     "note": "No theme and no account in the bar; the page bar under it adds Refresh Explorer."
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host, then the page's own: SideFX · Ontology · SideFX API · Search ontology (capability, provider, term) · a person",
+     "where": "desktop/src/ui/index.html, ontology/data/blocks/om-bar.json",
+     "note": "Two brand bars, one inside the other."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    }
+   }
+  },
+  "places": {
+   "kind": "places",
+   "group": "places",
+   "label": "The places, in order",
+   "glyph": "list",
+   "expected": {
+    "explorer": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+    "ontology": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "header · Home, Explorer, Ontology",
+     "where": "explorer-shell.js headerSlots",
+     "note": "Home is the public site's home. Projects, Providers, Build, Services and Workspace are not reachable. Below 900 px the links are hidden, and Ontology with them."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data, ontology.js",
+     "note": "No link to Explorer or any other place: only the browser's Back leaves the ontology."
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "Hard-coded in the window's HTML."
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "desktop/src/ui/index.html nav.rail"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    }
+   }
+  },
+  "current": {
+   "kind": "current",
+   "group": "places",
+   "label": "The open place, lit",
+   "glyph": "pin",
+   "expected": {
+    "explorer": "Explorer",
+    "ontology": "Ontology"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "Explorer",
+     "where": "explorer-shell.js headerSlots",
+     "note": "aria-current is written into the header by hand, on every console page."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "Explorer",
+     "where": "desktop/src/ui/app.mjs show"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Ontology",
+     "where": "desktop/src/ui/app.mjs show"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "Explorer"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Ontology"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "Explorer"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Ontology"
+    }
+   }
+  },
+  "place-explorer": {
+   "kind": "place",
+   "group": "places",
+   "label": "Explorer in the rail",
+   "glyph": "route",
+   "expected": {
+    "explorer": "rail · Explorer · route",
+    "ontology": "rail · Explorer · route"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "header · Explorer · no glyph",
+     "where": "explorer-shell.js headerSlots",
+     "note": "Also called Live Circuit in the footer and Capability console in the title."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "searched ontology/ for circuit/explorer"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Explorer · ⌘",
+     "where": "desktop/src/ui/index.html",
+     "note": "A character, not one of the app's glyphs."
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail · Explorer · ⌘",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    }
+   }
+  },
+  "place-ontology": {
+   "kind": "place",
+   "group": "places",
+   "label": "Ontology in the rail",
+   "glyph": "meaning",
+   "expected": {
+    "explorer": "rail · Ontology · meaning",
+    "ontology": "rail · Ontology · meaning"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "header · Ontology · no glyph",
+     "where": "explorer-shell.js headerSlots"
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/blocks/om-bar.json",
+     "note": "The bar names the product Ontology, but nothing navigates by it."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Ontology · ◈",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail · Ontology · ◈",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Ontology · meaning"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Ontology · meaning"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Ontology · meaning"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Ontology · meaning"
+    }
+   }
+  },
+  "place-projects": {
+   "kind": "place",
+   "group": "places",
+   "label": "Projects in the rail",
+   "glyph": "timeline",
+   "expected": {
+    "explorer": "rail · Projects · timeline",
+    "ontology": "rail · Projects · timeline"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Projects · ▱",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail · Projects · ▱",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    }
+   }
+  },
+  "place-providers": {
+   "kind": "place",
+   "group": "places",
+   "label": "Providers in the rail",
+   "glyph": "plug",
+   "expected": {
+    "explorer": "rail · Providers · plug",
+    "ontology": "rail · Providers · plug"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Providers · ◇",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail · Providers · ◇",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    }
+   }
+  },
+  "place-build": {
+   "kind": "place",
+   "group": "places",
+   "label": "Build in the rail",
+   "glyph": "assembly",
+   "expected": {
+    "explorer": "rail · Build · assembly",
+    "ontology": "rail · Build · assembly"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Build · ⊞",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail · Build · ⊞",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    }
+   }
+  },
+  "place-services": {
+   "kind": "place",
+   "group": "places",
+   "label": "Services in the rail",
+   "glyph": "checklist",
+   "expected": {
+    "explorer": "rail · Services · checklist",
+    "ontology": "rail · Services · checklist"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Services · ≡",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail · Services · ≡",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    }
+   }
+  },
+  "place-workspace": {
+   "kind": "place",
+   "group": "places",
+   "label": "Workspace in the rail",
+   "glyph": "cloud",
+   "expected": {
+    "explorer": "rail foot · Workspace · cloud",
+    "ontology": "rail foot · Workspace · cloud"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "deploy/frontend/gateway.mjs",
+     "note": "The gateway fixes the workspace API; no page shows the session or its expiry."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail foot · Workspace · ⚙",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "rail foot · Workspace · ⚙",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    }
+   }
+  },
+  "section-findings": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Findings in Ontology's sections",
+   "glyph": "finding",
+   "expected": {
+    "explorer": null,
+    "ontology": "Findings · finding"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Findings · finding",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Findings · finding",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Findings · finding"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Findings · finding"
+    }
+   }
+  },
+  "section-explorer": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Semantic graph in Ontology's sections",
+   "glyph": "relations",
+   "expected": {
+    "explorer": null,
+    "ontology": "Semantic graph · relations"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "Explorer · relations",
+     "where": "ontology/data/surface.json nav",
+     "note": "The same name as the Explorer place."
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "Explorer · relations",
+     "where": "ontology/data/surface.json nav",
+     "note": "The same name as the rail's Explorer, one column to its left."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Semantic graph · relations"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Semantic graph · relations"
+    }
+   }
+  },
+  "section-declarations": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Declarations in Ontology's sections",
+   "glyph": "file",
+   "expected": {
+    "explorer": null,
+    "ontology": "Declarations · file"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Declarations · file",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Declarations · file",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Declarations · file"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Declarations · file"
+    }
+   }
+  },
+  "section-classification": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Classification in Ontology's sections",
+   "glyph": "folders",
+   "expected": {
+    "explorer": null,
+    "ontology": "Classification · folders"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Classification · folders",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Classification · folders",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Classification · folders"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Classification · folders"
+    }
+   }
+  },
+  "section-providers": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Provider identity in Ontology's sections",
+   "glyph": "layers",
+   "expected": {
+    "explorer": null,
+    "ontology": "Provider identity · layers"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "Providers · layers",
+     "where": "ontology/data/surface.json nav",
+     "note": "The same name as the Providers place."
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "Providers · layers",
+     "where": "ontology/data/surface.json nav",
+     "note": "The same name as the rail's Providers."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Provider identity · layers"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Provider identity · layers"
+    }
+   }
+  },
+  "section-relationships": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Relationships in Ontology's sections",
+   "glyph": "network",
+   "expected": {
+    "explorer": null,
+    "ontology": "Relationships · network"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Relationships · network",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Relationships · network",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Relationships · network"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Relationships · network"
+    }
+   }
+  },
+  "section-vocabulary": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Vocabulary in Ontology's sections",
+   "glyph": "ledger",
+   "expected": {
+    "explorer": null,
+    "ontology": "Vocabulary · ledger"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Vocabulary · ledger",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Vocabulary · ledger",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Vocabulary · ledger"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Vocabulary · ledger"
+    }
+   }
+  },
+  "section-generations": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Generations in Ontology's sections",
+   "glyph": "revision",
+   "expected": {
+    "explorer": null,
+    "ontology": "Generations · revision"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Generations · revision",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Generations · revision",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Generations · revision"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Generations · revision"
+    }
+   }
+  },
+  "section-consistency": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Consistency in Ontology's sections",
+   "glyph": "shield",
+   "expected": {
+    "explorer": null,
+    "ontology": "Consistency · shield"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Consistency · shield",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Consistency · shield",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Consistency · shield"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Consistency · shield"
+    }
+   }
+  },
+  "section-trends": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Quality trends in Ontology's sections",
+   "glyph": "trend",
+   "expected": {
+    "explorer": null,
+    "ontology": "Quality trends · trend"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Quality trends · trend",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Quality trends · trend",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Quality trends · trend"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Quality trends · trend"
+    }
+   }
+  },
+  "section-changes": {
+   "kind": "section",
+   "group": "sections",
+   "label": "Change sets in Ontology's sections",
+   "glyph": "difference",
+   "expected": {
+    "explorer": null,
+    "ontology": "Change sets · difference"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Change sets · difference",
+     "where": "ontology/data/surface.json nav"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Change sets · difference",
+     "where": "ontology/data/surface.json nav"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "Change sets · difference"
+    },
+    "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "Change sets · difference"
+    }
+   }
+  },
+  "trail": {
+   "kind": "trail",
+   "group": "trail",
+   "label": "The trail",
+   "glyph": "step-fwd",
+   "expected": {
+    "explorer": "from Explorer · Back, Forward, Reload, Copy link",
+    "ontology": "from Ontology · Back, Forward, Reload, Copy link"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "from Estate · no actions",
+     "where": "console/data/pages/capability.json top (block trail)",
+     "note": "Inside the console's bar. Back is the browser's; the experience's crumbs start at The estate instead."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/pages",
+     "note": "No trail: the open section is lit in the left nav only."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "from Estate · no actions",
+     "where": "console/data/pages/capability.json top, inside the frame",
+     "note": "Inside the console's frame. The window has no Back, and its tab strip does not move the frame."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/pages"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "from Explorer · Back, Forward, Reload, Copy link"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "from Ontology · Back, Forward, Reload, Copy link"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "from Explorer · Back, Forward, Reload, Copy link"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "from Ontology · Back, Forward, Reload, Copy link"
+    }
+   }
+  },
+  "command-palette": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Search or jump to…",
+   "glyph": "search",
+   "expected": {
+    "explorer": "bar · Ctrl K",
+    "ontology": "bar · Ctrl K"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit",
+     "note": "No command palette and no search on the console."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/blocks/om-bar.json",
+     "note": "The search box is a link to the graph screen."
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Ctrl K",
+     "where": "desktop/src/ui/app.mjs",
+     "note": "Ctrl K focuses the box; Enter opens the first view whose ID holds the words. There is no list, and no capability, run or section is found."
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Ctrl K",
+     "where": "desktop/src/ui/app.mjs",
+     "note": "Finds a view by its ID only; under it, the page's own search box opens the graph screen."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    }
+   }
+  },
+  "command-back": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Back",
+   "glyph": "step-back",
+   "expected": {
+    "explorer": "trail · Alt ←",
+    "ontology": "trail · Alt ←"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "explorer.js popstate"
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "ontology.js popstate"
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched desktop/src for a back control",
+     "note": "Only the frame's own history, which nothing in the window reaches."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    }
+   }
+  },
+  "command-forward": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Forward",
+   "glyph": "step-fwd",
+   "expected": {
+    "explorer": "trail · Alt →",
+    "ontology": "trail · Alt →"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "explorer.js popstate"
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "ontology.js popstate"
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched desktop/src"
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    }
+   }
+  },
+  "command-reload": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Reload",
+   "glyph": "refresh",
+   "expected": {
+    "explorer": "trail · Ctrl R",
+    "ontology": "trail · Ctrl R"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "explorer.js"
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "ontology.js"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "page bar · Refresh Explorer · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html",
+     "note": "Refresh is offered for Explorer only."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    }
+   }
+  },
+  "command-copy-link": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Copy link",
+   "glyph": "link",
+   "expected": {
+    "explorer": "trail · no key",
+    "ontology": "trail · no key"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "the browser's address bar only",
+     "where": "explorer.js syncUrl"
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "the browser's address bar only",
+     "where": "ontology.js"
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src",
+     "note": "No address is shown or copied, and no link opens the app."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · no key"
+    }
+   }
+  },
+  "command-new-tab": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Open in a new tab",
+   "glyph": "external",
+   "expected": {
+    "explorer": "palette · Ctrl Click",
+    "ontology": "palette · Ctrl Click"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "the browser's own",
+     "where": "explorer.js",
+     "note": "No palette lists it."
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "the browser's own",
+     "where": "ontology.js"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "circuit tabs · from Projects only",
+     "where": "desktop/src/ui/app.mjs openProjectCircuit"
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/app.mjs"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    }
+   }
+  },
+  "command-rail": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Collapse the rail",
+   "glyph": "sidebar",
+   "expected": {
+    "explorer": "rail · Ctrl \\",
+    "ontology": "rail · Ctrl \\"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js",
+     "note": "No rail."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.css",
+     "note": "The left nav cannot be collapsed."
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/shell.css",
+     "note": "The rail has one width."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/shell.css"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    }
+   }
+  },
+  "command-theme": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Dark or light",
+   "glyph": "eye",
+   "expected": {
+    "explorer": "bar · no key",
+    "ontology": "bar · no key"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "run strip · no key",
+     "where": "console/data/pages/run-strip.json, maintenance.js theme",
+     "note": "Light or dark, in the run strip, beside the live channel's state."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "searched ontology/ and ontology.css",
+     "note": "No control: the theme is changed on the console."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "run strip, in the frame · no key",
+     "where": "console/data/pages/run-strip.json",
+     "note": "The window itself is dark only."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.js, desktop/src/ui/shell.css",
+     "note": "No control: a light page inside a dark window."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · no key"
+    }
+   }
+  },
+  "command-shortcuts": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Keyboard shortcuts",
+   "glyph": "keyboard",
+   "expected": {
+    "explorer": "account · ?",
+    "ontology": "account · ?"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit",
+     "note": "The camera's keys are said only in a hint under the circuit."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.js"
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "account · ?"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "account · ?"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "account · ?"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "account · ?"
+    }
+   }
+  },
+  "command-status": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Platform status",
+   "glyph": "signal",
+   "expected": {
+    "explorer": "status · no key",
+    "ontology": "status · no key"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "footer",
+     "where": "footer.js FOOTER_NAVIGATION",
+     "note": "Status links to /healthz, which the web gateway does not serve."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.html"
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "status · no key"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "status · no key"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "status · no key"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "status · no key"
+    }
+   }
+  },
+  "command-change-workspace": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Change workspace",
+   "glyph": "cloud",
+   "expected": {
+    "explorer": "account · no key",
+    "ontology": "account · no key"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "deploy/frontend/gateway.mjs apiOrigin",
+     "note": "The workspace is fixed in code and shown only as the environment's label."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.html"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "Workspace view · Sign in / Change workspace",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "Workspace view · Sign in / Change workspace",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "account · no key"
+    }
+   }
+  },
+  "command-sign-in": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Sign in",
+   "glyph": "user",
+   "expected": {
+    "explorer": "bar · no key",
+    "ontology": "bar · no key"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "header · a page at /circuit/login",
+     "where": "explorer.js identity, login.html"
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "a redirect to the page at /circuit/login",
+     "where": "deploy/frontend/gateway.mjs loginLocation"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
+     "where": "desktop/src/ui/index.html, sign-in.mjs",
+     "note": "Nothing in the bar: the dialog opens itself when the session is missing."
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
+     "where": "desktop/src/ui/index.html, sign-in.mjs",
+     "note": "Nothing in the bar: the dialog opens itself when the session is missing."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · no key"
+    }
+   }
+  },
+  "command-sign-out": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Sign out",
+   "glyph": "logout",
+   "expected": {
+    "explorer": "account · no key",
+    "ontology": "account · no key"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "header · no key",
+     "where": "explorer.js identity",
+     "note": "A button beside Signed in as … in the header."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "searched ontology/ for Sign out"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "Workspace view · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "Workspace view · no key",
+     "where": "desktop/src/ui/index.html"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "account · no key"
+    }
+   }
+  },
+  "theme": {
+   "kind": "theme",
+   "group": "session",
+   "label": "Dark and Light",
+   "glyph": "eye",
+   "expected": {
+    "explorer": "bar · Dark, Light",
+    "ontology": "bar · Dark, Light"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "run strip · Light or dark",
+     "where": "maintenance.js theme",
+     "note": "Kept under sfx.console.theme; dark unless set. The ontology reads the same key but is light unless set."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.js, ontology.html",
+     "note": "No control. Light unless the console set dark."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "run strip, in the frame · Light or dark",
+     "where": "maintenance.js theme, desktop/src/ui/shell.css",
+     "note": "The window is dark only, and the frame's choice is not kept across launches."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology.js, desktop/src/ui/shell.css",
+     "note": "None: the window is dark only and the ontology's frame light."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    }
+   }
+  },
+  "account": {
+   "kind": "account",
+   "group": "session",
+   "label": "The account menu",
+   "glyph": "user",
+   "expected": {
+    "explorer": "bar · Keyboard shortcuts, Change workspace, Sign out",
+    "ontology": "bar · Keyboard shortcuts, Change workspace, Sign out"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "header · Signed in as …, Sign out",
+     "where": "explorer.js identity",
+     "note": "No workspace, no expiry, no shortcuts."
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "bar · a person, no menu",
+     "where": "ontology/data/blocks/om-bar.json",
+     "note": "Its tip says Signed in to SideFX in every state."
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "Workspace view · endpoint, state, principal, expires, Sign out",
+     "where": "desktop/src/ui/index.html",
+     "note": "Not in the bar: the bar's chip shows the host and opens the Workspace view."
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "Workspace view · endpoint, state, principal, expires, Sign out",
+     "where": "desktop/src/ui/index.html",
+     "note": "And in the page's own bar, a person with no menu."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    }
+   }
+  },
+  "status": {
+   "kind": "status",
+   "group": "status",
+   "label": "The status bar",
+   "glyph": "signal",
+   "expected": {
+    "explorer": "status bar · Session, Workspace, Live channel, App, Platform status",
+    "ontology": "status bar · Session, Workspace, Live channel, App, Platform status"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "footer · SideFX a BPM Intelligence product, Home, Live Circuit, Status, release",
+     "where": "footer.js mountFooter",
+     "note": "The console's own status line sits above it."
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "a foot line · Ontology maintenance, Review",
+     "where": "ontology.html"
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
+     "where": "desktop/src/ui/index.html footer"
+    },
+    "desktop-ontology": {
+     "state": "drifts",
+     "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
+     "where": "desktop/src/ui/index.html footer"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    }
+   }
+  },
+  "sheet": {
+   "kind": "sheet",
+   "group": "session",
+   "label": "The sign-in sheet",
+   "glyph": "lock",
+   "expected": {
+    "explorer": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+    "ontology": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "a page · Username, Password, Sign in to Explorer",
+     "where": "login.html, login.js",
+     "note": "No workspace is shown or chosen, and there is no local drafts mode."
+    },
+    "web-ontology": {
+     "state": "drifts",
+     "value": "a page · Username, Password, Sign in to Explorer",
+     "where": "login.html, login.js"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "desktop/src/ui/sign-in.mjs",
+     "note": "The modal dialog the shell takes for both apps."
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "desktop/src/ui/sign-in.mjs"
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    }
+   }
+  }
+ }
+}

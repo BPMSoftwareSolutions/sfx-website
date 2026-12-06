@@ -1,0 +1,316 @@
+{
+ "$schema": "../../contracts/observed.draft.schema.json",
+ "client": "desktop",
+ "read": "sfx-platform at 3c86b5b, read on 06 Dec 2026 from its source as reference: never linked, imported or run.",
+ "pages": {
+  "explorer": {
+   "address": "/circuit/explorer?capability=generate-executive-financial-report&look=wide&at=circuit",
+   "facts": {
+    "title": {
+     "value": "SideFX · Agent IDE",
+     "where": "desktop/src/main.mjs BrowserWindow",
+     "note": "The window's title never changes. The page bar under it says Capability console, and the first tab Workspace circuit."
+    },
+    "bar": {
+     "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host",
+     "where": "desktop/src/ui/index.html header",
+     "note": "No theme and no account in the bar; the page bar under it adds Refresh Explorer."
+    },
+    "places": {
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "Hard-coded in the window's HTML."
+    },
+    "place-explorer": {
+     "value": "rail · Explorer · ⌘",
+     "where": "desktop/src/ui/index.html",
+     "note": "A character, not one of the app's glyphs."
+    },
+    "place-ontology": {
+     "value": "rail · Ontology · ◈",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-projects": {
+     "value": "rail · Projects · ▱",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-providers": {
+     "value": "rail · Providers · ◇",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-build": {
+     "value": "rail · Build · ⊞",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-services": {
+     "value": "rail · Services · ≡",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-workspace": {
+     "value": "rail foot · Workspace · ⚙",
+     "where": "desktop/src/ui/index.html"
+    },
+    "current": {
+     "value": "Explorer",
+     "where": "desktop/src/ui/app.mjs show"
+    },
+    "trail": {
+     "value": "from Estate · no actions",
+     "where": "console/data/pages/capability.json top, inside the frame",
+     "note": "Inside the console's frame. The window has no Back, and its tab strip does not move the frame."
+    },
+    "command-palette": {
+     "value": "bar · Ctrl K",
+     "where": "desktop/src/ui/app.mjs",
+     "note": "Ctrl K focuses the box; Enter opens the first view whose ID holds the words. There is no list, and no capability, run or section is found."
+    },
+    "command-back": {
+     "value": null,
+     "where": "searched desktop/src for a back control",
+     "note": "Only the frame's own history, which nothing in the window reaches."
+    },
+    "command-forward": {
+     "value": null,
+     "where": "searched desktop/src"
+    },
+    "command-reload": {
+     "value": "page bar · Refresh Explorer · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "command-copy-link": {
+     "value": null,
+     "where": "desktop/src",
+     "note": "No address is shown or copied, and no link opens the app."
+    },
+    "command-new-tab": {
+     "value": "circuit tabs · from Projects only",
+     "where": "desktop/src/ui/app.mjs openProjectCircuit"
+    },
+    "command-rail": {
+     "value": null,
+     "where": "desktop/src/ui/shell.css",
+     "note": "The rail has one width."
+    },
+    "command-theme": {
+     "value": "run strip, in the frame · no key",
+     "where": "console/data/pages/run-strip.json",
+     "note": "The window itself is dark only."
+    },
+    "command-shortcuts": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-status": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-change-workspace": {
+     "value": "Workspace view · Sign in / Change workspace",
+     "where": "desktop/src/ui/index.html"
+    },
+    "command-sign-out": {
+     "value": "Workspace view · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "command-sign-in": {
+     "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
+     "where": "desktop/src/ui/index.html, sign-in.mjs",
+     "note": "Nothing in the bar: the dialog opens itself when the session is missing."
+    },
+    "theme": {
+     "value": "run strip, in the frame · Light or dark",
+     "where": "maintenance.js theme, desktop/src/ui/shell.css",
+     "note": "The window is dark only, and the frame's choice is not kept across launches."
+    },
+    "account": {
+     "value": "Workspace view · endpoint, state, principal, expires, Sign out",
+     "where": "desktop/src/ui/index.html",
+     "note": "Not in the bar: the bar's chip shows the host and opens the Workspace view."
+    },
+    "status": {
+     "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
+     "where": "desktop/src/ui/index.html footer"
+    },
+    "sheet": {
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "desktop/src/ui/sign-in.mjs",
+     "note": "The modal dialog the shell takes for both apps."
+    }
+   }
+  },
+  "ontology": {
+   "address": "/circuit/ontology/findings",
+   "facts": {
+    "title": {
+     "value": "SideFX · Agent IDE",
+     "where": "desktop/src/main.mjs BrowserWindow"
+    },
+    "bar": {
+     "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host, then the page's own: SideFX · Ontology · SideFX API · Search ontology (capability, provider, term) · a person",
+     "where": "desktop/src/ui/index.html, ontology/data/blocks/om-bar.json",
+     "note": "Two brand bars, one inside the other."
+    },
+    "places": {
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "desktop/src/ui/index.html nav.rail"
+    },
+    "place-explorer": {
+     "value": "rail · Explorer · ⌘",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-ontology": {
+     "value": "rail · Ontology · ◈",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-projects": {
+     "value": "rail · Projects · ▱",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-providers": {
+     "value": "rail · Providers · ◇",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-build": {
+     "value": "rail · Build · ⊞",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-services": {
+     "value": "rail · Services · ≡",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-workspace": {
+     "value": "rail foot · Workspace · ⚙",
+     "where": "desktop/src/ui/index.html"
+    },
+    "current": {
+     "value": "Ontology",
+     "where": "desktop/src/ui/app.mjs show"
+    },
+    "section-findings": {
+     "value": "Findings · finding",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-explorer": {
+     "value": "Explorer · relations",
+     "where": "ontology/data/surface.json nav",
+     "note": "The same name as the rail's Explorer, one column to its left."
+    },
+    "section-declarations": {
+     "value": "Declarations · file",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-classification": {
+     "value": "Classification · folders",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-providers": {
+     "value": "Providers · layers",
+     "where": "ontology/data/surface.json nav",
+     "note": "The same name as the rail's Providers."
+    },
+    "section-relationships": {
+     "value": "Relationships · network",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-vocabulary": {
+     "value": "Vocabulary · ledger",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-generations": {
+     "value": "Generations · revision",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-consistency": {
+     "value": "Consistency · shield",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-trends": {
+     "value": "Quality trends · trend",
+     "where": "ontology/data/surface.json nav"
+    },
+    "section-changes": {
+     "value": "Change sets · difference",
+     "where": "ontology/data/surface.json nav"
+    },
+    "trail": {
+     "value": null,
+     "where": "ontology/data/pages"
+    },
+    "command-palette": {
+     "value": "bar · Ctrl K",
+     "where": "desktop/src/ui/app.mjs",
+     "note": "Finds a view by its ID only; under it, the page's own search box opens the graph screen."
+    },
+    "command-back": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-forward": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-reload": {
+     "value": null,
+     "where": "desktop/src/ui/index.html",
+     "note": "Refresh is offered for Explorer only."
+    },
+    "command-copy-link": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-new-tab": {
+     "value": null,
+     "where": "desktop/src/ui/app.mjs"
+    },
+    "command-rail": {
+     "value": null,
+     "where": "desktop/src/ui/shell.css"
+    },
+    "command-theme": {
+     "value": null,
+     "where": "ontology.js, desktop/src/ui/shell.css",
+     "note": "No control: a light page inside a dark window."
+    },
+    "command-shortcuts": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-status": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-change-workspace": {
+     "value": "Workspace view · Sign in / Change workspace",
+     "where": "desktop/src/ui/index.html"
+    },
+    "command-sign-out": {
+     "value": "Workspace view · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "command-sign-in": {
+     "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
+     "where": "desktop/src/ui/index.html, sign-in.mjs",
+     "note": "Nothing in the bar: the dialog opens itself when the session is missing."
+    },
+    "theme": {
+     "value": null,
+     "where": "ontology.js, desktop/src/ui/shell.css",
+     "note": "None: the window is dark only and the ontology's frame light."
+    },
+    "account": {
+     "value": "Workspace view · endpoint, state, principal, expires, Sign out",
+     "where": "desktop/src/ui/index.html",
+     "note": "And in the page's own bar, a person with no menu."
+    },
+    "status": {
+     "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
+     "where": "desktop/src/ui/index.html footer"
+    },
+    "sheet": {
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "desktop/src/ui/sign-in.mjs"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-head",
+ "label": "Place head",
+ "meaning": "The head of a place's page under the shell: the place's glyph and name, the page's title and what it holds, and, in a design, what stands there once the two pages are confirmed, or why it is not drawn.",
+ "slots": {
+  "eyebrow": { "kind": "text", "required": true },
+  "glyph": { "kind": "value", "required": true },
+  "title": { "kind": "text", "required": true },
+  "about": { "kind": "text", "required": true },
+  "note": { "kind": "text" },
+  "note-glyph": { "kind": "value" }
+ },
+ "parts": [
+  { "tag": "section", "class": "pp-head", "children": [
+   { "tag": "p", "class": "pp-eyebrow", "children": [{ "icon": "@glyph", "size": "sm" }, { "tag": "span", "text": "@eyebrow" }] },
+   { "tag": "h1", "class": "pp-title", "text": "@title" },
+   { "tag": "p", "class": "pp-lede", "text": "@about" },
+   { "tag": "p", "class": "pp-note", "when": "@note", "children": [{ "icon": "@note-glyph", "size": "sm" }, { "tag": "span", "text": "@note" }] }
+  ] }
+ ]
+}

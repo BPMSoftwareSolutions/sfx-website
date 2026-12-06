@@ -1,0 +1,282 @@
+{
+ "$schema": "../../contracts/surface.draft.schema.json",
+ "about": "Every word this design's screens say that is neither the navigation's nor a shell's: the frames, the design's own controls, the example session the shell draws, the parity check's words and the navigation screen's parts, each with its glyph. Beside them, the workspace that draws the one shell, and the pages the parity check observes in it.",
+ "workspace": "shell",
+ "views": {
+  "both": [
+   {
+    "client": "web",
+    "kind": "browser",
+    "layout": "wide"
+   },
+   {
+    "client": "desktop",
+    "kind": "window",
+    "layout": "wide"
+   }
+  ],
+  "web": [
+   {
+    "client": "web",
+    "kind": "browser",
+    "layout": "wide"
+   }
+  ],
+  "desktop": [
+   {
+    "client": "desktop",
+    "kind": "window",
+    "layout": "wide"
+   }
+  ],
+  "phone": [
+   {
+    "client": "web",
+    "kind": "phone",
+    "layout": "phone"
+   }
+  ]
+ },
+ "clients": {
+  "both": {
+   "label": "Side by side",
+   "glyph": "comparison"
+  },
+  "web": {
+   "label": "Web",
+   "glyph": "globe"
+  },
+  "desktop": {
+   "label": "Desktop",
+   "glyph": "desktop"
+  },
+  "phone": {
+   "label": "Phone",
+   "glyph": "phone"
+  }
+ },
+ "states": {
+  "in": {
+   "label": "Signed in",
+   "glyph": "verified"
+  },
+  "palette": {
+   "label": "Palette",
+   "glyph": "search"
+  },
+  "account": {
+   "label": "Account",
+   "glyph": "user"
+  },
+  "keys": {
+   "label": "Shortcuts",
+   "glyph": "keyboard"
+  },
+  "signed-out": {
+   "label": "Signed out",
+   "glyph": "lock"
+  }
+ },
+ "frame": {
+  "frames": "The apps this page is drawn in",
+  "back": "Back",
+  "forward": "Forward",
+  "reload": "Reload",
+  "minimize": "Minimize",
+  "maximize": "Maximize",
+  "close": "Close",
+  "menu": "Application menu"
+ },
+ "example": {
+  "who": "Signed in as the session your sfx login keeps",
+  "workspace": "api-staging.sidefx.io",
+  "workspace-url": "https://api-staging.sidefx.io",
+  "expires": "Session expires 18:40",
+  "session": "Session verified",
+  "channel": "Live channel open · 3 runs seen",
+  "web-note": "Chosen by this site.",
+  "desktop-note": "Any HTTPS workspace API, or the one sfx login named.",
+  "return": "After you sign in, this page opens again: {place}."
+ },
+ "words": {
+  "app": "App",
+  "state": "State",
+  "foot-two": "The two pages: the shell is drawn on Explorer and Ontology first, in both frames, and nothing more is built until you confirm them.",
+  "foot-data": "Every word, glyph, place, key and command in the shell is data/navigation/navigation.json; each frame is data/shells.",
+  "keys-command": "Command",
+  "keys-pc": "Windows and Linux",
+  "keys-mac": "macOS",
+  "keys-note": "These keys are the same in both apps, and the desktop's menu shows each one beside its item. Explorer's circuit keeps its own camera keys (F, +, −, 0 and the arrows), in both apps alike.",
+  "places-note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps.",
+  "places-design": "This place's page is drawn after the two pages are confirmed.",
+  "signed-out-title": "Sign in to open this page",
+  "shell": "The shell, on every place",
+  "shell-about": "sfx-platform's shell as both apps draw it from the one navigation: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it. Explorer stands open on a capability's scenario circuit and Ontology on its findings, each drawn by its own design's block types from its own documents; every other place stands as its head until those two are confirmed.",
+  "status-bar": "Status bar",
+  "parity": "The parity check",
+  "parity-about": "Every navigation fact the two observed pages show, held in both apps to what the navigation says. Today is sfx-platform as its source draws it on 06 Dec 2026; as designed is this design's own shell, observed from what it draws in each app's frame. The build in sfx-platform records the same facts from each app's pages, so a page that drifts turns the check red.",
+  "mode": "Show",
+  "fact": "What the navigation says must stand",
+  "says": "The navigation says",
+  "shows": "The page shows",
+  "found": "Found in sfx-platform at",
+  "cells": "Cells checked",
+  "cells-about": "Every fact on every observed page, in both apps: a fact that belongs to another page is not counted.",
+  "web-off": "Web cells off",
+  "web-off-about": "The web's cells that drift or are missing.",
+  "desktop-off": "Desktop cells off",
+  "desktop-off-about": "The desktop's cells that drift or are missing."
+ },
+ "observe": [
+  {
+   "id": "explorer",
+   "place": "explorer",
+   "body": "console",
+   "query": "?capability={cap}&look={look}&at={at}",
+   "title": "{cap}",
+   "subject": "generate-executive-financial-report",
+   "label": "Explorer",
+   "glyph": "route"
+  },
+  {
+   "id": "ontology",
+   "place": "ontology",
+   "section": "findings",
+   "body": "findings",
+   "query": "?f={f}",
+   "subject": "Ontology review",
+   "label": "Ontology",
+   "glyph": "meaning"
+  }
+ ],
+ "modes": {
+  "today": {
+   "label": "Today",
+   "glyph": "history",
+   "about": "The two apps as sfx-platform's source draws them on 06 Dec 2026."
+  },
+  "designed": {
+   "label": "As designed",
+   "glyph": "verified",
+   "about": "This design's pages, observed from what they draw in each app's frame."
+  }
+ },
+ "cells": {
+  "holds": {
+   "label": "Holds",
+   "glyph": "check-circle",
+   "tone": "good",
+   "about": "What the page shows is what the navigation says."
+  },
+  "drifts": {
+   "label": "Drifts",
+   "glyph": "alert",
+   "tone": "warn",
+   "about": "The page shows it, but not as the navigation says."
+  },
+  "missing": {
+   "label": "Missing",
+   "glyph": "x",
+   "tone": "danger",
+   "about": "The navigation asks for it, and the page does not show it."
+  },
+  "na": {
+   "label": "Not on this page",
+   "glyph": "minus",
+   "tone": "quiet",
+   "about": "The fact belongs to another page."
+  }
+ },
+ "groups": {
+  "frame": {
+   "label": "Title and bar",
+   "glyph": "panel-right"
+  },
+  "places": {
+   "label": "Places",
+   "glyph": "list"
+  },
+  "sections": {
+   "label": "Sections",
+   "glyph": "rows"
+  },
+  "trail": {
+   "label": "Trail",
+   "glyph": "step-fwd"
+  },
+  "commands": {
+   "label": "Commands and keys",
+   "glyph": "keyboard"
+  },
+  "session": {
+   "label": "Theme, account and sign-in",
+   "glyph": "user"
+  },
+  "status": {
+   "label": "Status bar",
+   "glyph": "signal"
+  }
+ },
+ "kinds": {
+  "title": {
+   "label": "Title of the window or tab",
+   "glyph": "page",
+   "about": "Every window and tab is titled by the page's subject, then its place, then SideFX: the navigation's product title, filled."
+  },
+  "bar": {
+   "label": "The bar",
+   "glyph": "panel-right",
+   "about": "Both apps' bars hold the navigation's five slots, in its order, with its names: SideFX, the command box, the environment, Dark or light, the account."
+  },
+  "places": {
+   "label": "The places, in order",
+   "glyph": "list",
+   "about": "Both apps list the navigation's places in the rail, in its order, the foot's at the foot, on every page."
+  },
+  "current": {
+   "label": "The open place, lit",
+   "glyph": "pin",
+   "about": "The place the page is in is lit in the rail."
+  },
+  "place": {
+   "label": "{label} in the rail",
+   "glyph": "place",
+   "about": "Each place has one name and one of the app's glyphs, the same in both apps, and no other place or section shares either."
+  },
+  "section": {
+   "label": "{label} in {place}'s sections",
+   "glyph": "rows",
+   "about": "The open place's sections stand beside the rail, each with its one name and glyph. The shell draws them, never the page, so no page brings a bar or a section panel of its own."
+  },
+  "trail": {
+   "label": "The trail",
+   "glyph": "step-fwd",
+   "about": "Every page's trail starts at its place, with Back and Forward before it and Reload and Copy link after it."
+  },
+  "command": {
+   "label": "{label}",
+   "glyph": "bolt",
+   "about": "Each command stands where the navigation homes it, with the navigation's keys, and in the palette too."
+  },
+  "theme": {
+   "label": "Dark and Light",
+   "glyph": "eye",
+   "about": "Dark and Light stand in the bar on every page, one key for every page in both apps."
+  },
+  "account": {
+   "label": "The account menu",
+   "glyph": "user",
+   "about": "The account menu in the bar holds Keyboard shortcuts, Change workspace and Sign out on every page."
+  },
+  "status": {
+   "label": "The status bar",
+   "glyph": "signal",
+   "about": "The status bar holds the session, the workspace, the live channel, the app and the platform's status, on every page."
+  },
+  "sheet": {
+   "label": "The sign-in sheet",
+   "glyph": "lock",
+   "about": "Signed out, a sheet over the shell names the workspace, asks for the sign-in, and offers local drafts, in both apps."
+  }
+ }
+}

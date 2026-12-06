@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-frames",
+ "label": "App frames",
+ "meaning": "The apps a page is drawn in: one frame at the page's width, or the web's and the desktop's side by side, the same shell in each.",
+ "slots": {
+  "label": { "kind": "text", "required": true },
+  "look": { "kind": "value", "required": true, "about": "both, web, desktop or phone: how many frames stand, and how wide." },
+  "frames": { "kind": "content", "required": true }
+ },
+ "parts": [
+  { "tag": "div", "class": "pp-frames pp-frames-{@look}", "attrs": { "role": "group", "aria-label": "@label" }, "slot": "@frames" }
+ ]
+}

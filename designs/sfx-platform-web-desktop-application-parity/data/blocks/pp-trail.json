@@ -1,0 +1,302 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-trail",
+ "label": "Trail",
+ "meaning": "Where the page stands, the same in both apps: Back and Forward, then the place and each level down to the page (the place's steps, the page's own levels where it has them, and the item open in it), the last one where it stands, then Reload and Copy link. Each step and command is drawn as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "start": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "command": "value",
+    "label": "text",
+    "glyph": "value",
+    "keys": "text"
+   }
+  },
+  "steps": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value"
+   },
+   "about": "The place, then its section where it has sections."
+  },
+  "levels": {
+   "kind": "list",
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value"
+   },
+   "about": "The page's own levels under the section, where it has them (a circuit's component trail)."
+  },
+  "levels-on": {
+   "kind": "value",
+   "about": "Whether the page has levels of its own."
+  },
+  "item": {
+   "kind": "list",
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value"
+   },
+   "about": "The item open in the page, where one is."
+  },
+  "item-on": {
+   "kind": "value",
+   "about": "Whether an item is open in the page."
+  },
+  "end": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "command": "value",
+    "label": "text",
+    "glyph": "value",
+    "keys": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "pp-trail",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "span",
+     "class": "pp-trail-acts",
+     "children": [
+      {
+       "tag": "button",
+       "each": "@start",
+       "as": "a",
+       "class": "pp-act",
+       "attrs": {
+        "type": "button",
+        "aria-label": "@a/label",
+        "data-pp-command": "@a/command",
+        "data-pp-where": "trail",
+        "data-pp-label": "@a/label",
+        "data-pp-keys": "@a/keys"
+       },
+       "children": [
+        {
+         "icon": "@a/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "class": "pp-pop",
+         "attrs": {
+          "role": "tooltip"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "text": "@a/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "when": "@a/keys",
+           "text": "@a/keys"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "ol",
+     "class": "pp-steps",
+     "children": [
+      {
+       "tag": "li",
+       "each": "@steps",
+       "as": "s",
+       "class": "pp-step-item",
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-step-sep",
+         "attrs": {
+          "aria-hidden": "true"
+         },
+         "children": [
+          {
+           "icon": "chev-right",
+           "size": "xs"
+          }
+         ]
+        },
+        {
+         "tag": "a",
+         "class": "pp-step",
+         "attrs": {
+          "href": "@s/href",
+          "data-pp-step": "@s/label"
+         },
+         "children": [
+          {
+           "icon": "@s/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@s/label"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "when": "@levels-on",
+       "children": [
+        {
+         "tag": "li",
+         "each": "@levels",
+         "as": "l",
+         "class": "pp-step-item",
+         "children": [
+          {
+           "tag": "span",
+           "class": "pp-step-sep",
+           "attrs": {
+            "aria-hidden": "true"
+           },
+           "children": [
+            {
+             "icon": "chev-right",
+             "size": "xs"
+            }
+           ]
+          },
+          {
+           "tag": "a",
+           "class": "pp-step",
+           "attrs": {
+            "href": "@l/href",
+            "data-pp-step": "@l/label"
+           },
+           "children": [
+            {
+             "icon": "@l/glyph",
+             "size": "sm"
+            },
+            {
+             "tag": "span",
+             "text": "@l/label"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "when": "@item-on",
+       "children": [
+        {
+         "tag": "li",
+         "each": "@item",
+         "as": "i",
+         "class": "pp-step-item",
+         "children": [
+          {
+           "tag": "span",
+           "class": "pp-step-sep",
+           "attrs": {
+            "aria-hidden": "true"
+           },
+           "children": [
+            {
+             "icon": "chev-right",
+             "size": "xs"
+            }
+           ]
+          },
+          {
+           "tag": "a",
+           "class": "pp-step",
+           "attrs": {
+            "href": "@i/href",
+            "data-pp-step": "@i/label"
+           },
+           "children": [
+            {
+             "icon": "@i/glyph",
+             "size": "sm"
+            },
+            {
+             "tag": "span",
+             "text": "@i/label"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "span",
+     "class": "pp-trail-acts pp-trail-end",
+     "children": [
+      {
+       "tag": "button",
+       "each": "@end",
+       "as": "a",
+       "class": "pp-act",
+       "attrs": {
+        "type": "button",
+        "aria-label": "@a/label",
+        "data-pp-command": "@a/command",
+        "data-pp-where": "trail",
+        "data-pp-label": "@a/label",
+        "data-pp-keys": "@a/keys"
+       },
+       "children": [
+        {
+         "icon": "@a/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "class": "pp-pop pp-pop-end",
+         "attrs": {
+          "role": "tooltip"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "text": "@a/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "when": "@a/keys",
+           "text": "@a/keys"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

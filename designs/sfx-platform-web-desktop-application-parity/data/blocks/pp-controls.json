@@ -1,0 +1,28 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-controls",
+ "label": "Design controls",
+ "meaning": "The design's own controls over the frames: which page this is and what it shows, then each choice the page offers (which app's frame, what stands over the shell, today or as designed) as a row of joined pills, the one picked lit.",
+ "slots": {
+  "label": { "kind": "text", "required": true },
+  "title": { "kind": "text", "required": true },
+  "about": { "kind": "text", "required": true },
+  "groups": { "kind": "list", "required": true, "fields": { "label": "text", "items": "list" } }
+ },
+ "parts": [
+  { "tag": "div", "class": "pp-controls", "attrs": { "role": "group", "aria-label": "@label" }, "children": [
+   { "tag": "div", "class": "pp-controls-head", "children": [
+    { "tag": "h1", "class": "pp-controls-title", "text": "@title" },
+    { "tag": "p", "class": "pp-controls-about", "text": "@about" }
+   ] },
+   { "tag": "div", "class": "pp-controls-groups", "children": [
+    { "tag": "nav", "each": "@groups", "as": "g", "class": "pp-seg", "attrs": { "aria-label": "@g/label" }, "children": [
+     { "tag": "span", "class": "pp-seg-label", "text": "@g/label" },
+     { "tag": "a", "each": "@g/items", "as": "i", "class": "pp-seg-item", "attrs": { "href": "@i/href", "aria-current": "@i/current" }, "children": [
+      { "icon": "@i/glyph", "size": "sm" }, { "tag": "span", "text": "@i/label" }
+     ] }
+    ] }
+   ] }
+  ] }
+ ]
+}
