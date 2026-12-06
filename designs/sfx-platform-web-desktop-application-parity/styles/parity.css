@@ -168,7 +168,12 @@ html[data-theme="dark"] .pp-theme-dark, html[data-theme="light"] .pp-theme-light
 /* the trail: Back and Forward, the steps from the place, Reload and Copy link */
 .pp-trail { display: flex; align-items: center; gap: .6rem; min-height: 2.6rem; padding: .3rem 1rem; border-bottom: 1px solid var(--pp-line); }
 .pp-trail-acts { display: inline-flex; gap: .15rem; }
-.pp-trail-end { margin-left: auto; }
+.pp-trail-end { margin-left: .2rem; }
+.pp-views { display: inline-flex; margin-left: auto; padding: .15rem; border: 1px solid var(--pp-line); border-radius: .5rem; }
+.pp-view { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: .35rem; color: var(--pp-muted); font-size: .8rem; font-weight: 600; text-decoration: none; }
+.pp-view:hover { color: var(--pp-ink); }
+.pp-view[aria-current] { background: var(--pp-accent-soft); color: var(--pp-accent); }
+.pp-steps + .pp-trail-end { margin-left: auto; }
 .pp-act { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 0; border-radius: .4rem; background: none; color: var(--pp-muted); cursor: pointer; }
 .pp-act:hover, .pp-act:focus-visible { background: var(--pp-accent-soft); color: var(--pp-ink); }
 .pp-act .pp-pop { display: flex; align-items: center; gap: .45rem; }
@@ -261,7 +266,8 @@ html[data-theme="dark"] .pp-theme-dark, html[data-theme="light"] .pp-theme-light
 }
 
 /* ---------------------------------------------------------------------------------------------------------- the parity check */
-.pp-matrix { display: grid; grid-template-columns: minmax(15rem, 1.5fr) repeat(4, minmax(8rem, 1fr)); margin: 0 1.4rem 1.6rem; border: 1px solid var(--pp-line); border-radius: .7rem; background: var(--pp-panel); }
+.pp-matrix { display: grid; margin: 0 1.4rem 1.6rem; border: 1px solid var(--pp-line); border-radius: .7rem; background: var(--pp-panel); }
+.pp-matrix-6 { grid-template-columns: minmax(14rem, 1.4fr) repeat(6, minmax(7rem, 1fr)); }
 .pp-matrix-row { display: contents; }
 .pp-matrix-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .4rem; padding: .6rem .7rem; border-bottom: 1px solid var(--pp-line); background: var(--pp-panel); color: var(--pp-muted); font-size: .8rem; font-weight: 700; }
 .pp-matrix-heads > .pp-matrix-head:first-child { border-top-left-radius: .7rem; }

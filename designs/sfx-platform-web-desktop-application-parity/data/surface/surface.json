@@ -96,12 +96,14 @@
   "channel": "Live channel open · 3 runs seen",
   "web-note": "Chosen by this site.",
   "desktop-note": "Any HTTPS workspace API, or the one sfx login named.",
-  "return": "After you sign in, this page opens again: {place}."
+  "return": "After you sign in, this page opens again: {place}.",
+  "run": "321bffd5",
+  "run-label": "The run"
  },
  "words": {
   "app": "App",
   "state": "State",
-  "foot-two": "The two pages: the shell is drawn on Explorer and Ontology first, in both frames, and nothing more is built until you confirm them.",
+  "foot-two": "The pages first: the shell is drawn on Explorer (its live circuit and its experience) and Ontology's findings, in both frames, and nothing more is built until you confirm them.",
   "foot-data": "Every word, glyph, place, key and command in the shell is data/navigation/navigation.json; each frame is data/shells.",
   "keys-command": "Command",
   "keys-pc": "Windows and Linux",
@@ -111,7 +113,7 @@
   "places-design": "This place's page is drawn after the two pages are confirmed.",
   "signed-out-title": "Sign in to open this page",
   "shell": "The shell, on every place",
-  "shell-about": "sfx-platform's shell as both apps draw it from the one navigation: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it. Explorer stands open on a capability's scenario circuit and Ontology on its findings, each drawn by its own design's block types from its own documents; every other place stands as its head until those two are confirmed.",
+  "shell-about": "sfx-platform's shell as both apps draw it from the one navigation: the bar, the rail, the open place's sections, the trail with the switch between a place's views, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it. Explorer opens on a capability's circuit, its experience one switch away; Ontology on its findings. Every other page stands as its head.",
   "status-bar": "Status bar",
   "parity": "The parity check",
   "parity-about": "Every navigation fact the two observed pages show, held in both apps to what the navigation says. Today is sfx-platform as its source draws it on 06 Dec 2026; as designed is this design's own shell, observed from what it draws in each app's frame. The build in sfx-platform records the same facts from each app's pages, so a page that drifts turns the check red.",
@@ -125,18 +127,32 @@
   "web-off": "Web cells off",
   "web-off-about": "The web's cells that drift or are missing.",
   "desktop-off": "Desktop cells off",
-  "desktop-off-about": "The desktop's cells that drift or are missing."
+  "desktop-off-about": "The desktop's cells that drift or are missing.",
+  "experience-note": "The capability experience stands here whole, its run and each capability's UI/UX contract drawn by its own design's block types, once this design may read a fifth folder of block types: the workspace layer allows four. Its address is {address} in both apps."
  },
  "observe": [
   {
    "id": "explorer",
    "place": "explorer",
+   "view": "circuit",
    "body": "console",
    "query": "?capability={cap}&look={look}&at={at}",
    "title": "{cap}",
    "subject": "generate-executive-financial-report",
    "label": "Explorer",
    "glyph": "route"
+  },
+  {
+   "id": "experience",
+   "place": "explorer",
+   "view": "experience",
+   "body": "head",
+   "query": "?{watch}",
+   "title": "{watching}",
+   "subject": "Run 321bffd5",
+   "label": "Experience",
+   "glyph": "target",
+   "note": "experience-note"
   },
   {
    "id": "ontology",
@@ -252,6 +268,11 @@
    "label": "The trail",
    "glyph": "step-fwd",
    "about": "Every page's trail starts at its place, with Back and Forward before it and Reload and Copy link after it."
+  },
+  "switch": {
+   "label": "How to watch it",
+   "glyph": "comparison",
+   "about": "A place watched more than one way offers each way as a link in its trail row, the open one lit, on each of its pages in both apps: Explorer's Live circuit and Experience, each its own page with its own address."
   },
   "command": {
    "label": "{label}",

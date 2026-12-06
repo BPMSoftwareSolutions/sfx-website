@@ -15,10 +15,17 @@
    "glyph": "route",
    "group": "main",
    "address": "/circuit/explorer",
-   "also": ["/circuit/experience"],
    "title": "The estate",
    "about": "The estate's runs and every capability's scenario circuit: the estate home, the catalogue, a capability's console, and a run, live or as its experience.",
-   "needs": "session"
+   "needs": "session",
+   "view": "circuit",
+   "views": {
+    "label": "How to watch it",
+    "items": [
+     { "id": "circuit", "label": "Live circuit", "glyph": "route", "address": "/circuit/explorer", "title": "Capability console", "about": "The capability's scenario circuit as the console draws it, every part one level deeper, and a run on it live." },
+     { "id": "experience", "label": "Experience", "glyph": "target", "address": "/circuit/experience", "title": "The capability experience", "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit." }
+    ]
+   }
   },
   {
    "id": "ontology",

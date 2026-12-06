@@ -25,7 +25,7 @@
     "address": { "type": "string", "pattern": "^/circuit/", "maxLength": 160 },
     "facts": {
      "type": "object",
-     "propertyNames": { "pattern": "^(title|bar|places|current|trail|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$" },
+     "propertyNames": { "pattern": "^(title|bar|places|current|trail|switch|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$" },
      "additionalProperties": { "$ref": "#/$defs/fact" },
      "minProperties": 1
     }
@@ -39,8 +39,8 @@
   "pages": {
    "type": "object",
    "additionalProperties": false,
-   "required": ["explorer", "ontology"],
-   "properties": { "explorer": { "$ref": "#/$defs/page" }, "ontology": { "$ref": "#/$defs/page" } }
+   "required": ["explorer", "experience", "ontology"],
+   "properties": { "explorer": { "$ref": "#/$defs/page" }, "experience": { "$ref": "#/$defs/page" }, "ontology": { "$ref": "#/$defs/page" } }
   }
  }
 }

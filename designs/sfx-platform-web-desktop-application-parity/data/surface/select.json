@@ -2,6 +2,18 @@
  "account": {
   "account": "true"
  },
+ "analyze-financial-position": {
+  "analyze-financial-position": "true"
+ },
+ "apply-declared-change": {
+  "apply-declared-change": "true"
+ },
+ "ask-model": {
+  "ask-model": "true"
+ },
+ "ask-system-one": {
+  "ask-system-one": "true"
+ },
  "back": {
   "back": "true"
  },
@@ -22,6 +34,9 @@
  },
  "changes": {
   "changes": "true"
+ },
+ "circuit": {
+  "circuit": "true"
  },
  "classification": {
   "classification": "true"
@@ -86,11 +101,17 @@
  "declarations": {
   "declarations": "true"
  },
+ "deliver-estate-artifact": {
+  "deliver-estate-artifact": "true"
+ },
  "designed": {
   "designed": "true"
  },
  "desktop": {
   "desktop": "true"
+ },
+ "desktop-experience": {
+  "desktop-experience": "true"
  },
  "desktop-explorer": {
   "desktop-explorer": "true"
@@ -98,14 +119,23 @@
  "desktop-ontology": {
   "desktop-ontology": "true"
  },
+ "download-artifact": {
+  "download-artifact": "true"
+ },
  "drifts": {
   "drifts": "true"
  },
  "evidence": {
   "evidence": "true"
  },
+ "experience": {
+  "experience": "true"
+ },
  "explorer": {
   "explorer": "true"
+ },
+ "fetch-finance15-module": {
+  "fetch-finance15-module": "true"
  },
  "findings": {
   "findings": "true"
@@ -119,6 +149,9 @@
  "frame": {
   "frame": "true"
  },
+ "generate-executive-financial-report": {
+  "generate-executive-financial-report": "true"
+ },
  "generations": {
   "generations": "true"
  },
@@ -127,6 +160,9 @@
  },
  "holds": {
   "holds": "true"
+ },
+ "http-exchange": {
+  "http-exchange": "true"
  },
  "in": {
   "in": "true"
@@ -151,6 +187,9 @@
  },
  "none": {
   "none": "true"
+ },
+ "normalize-financial-position": {
+  "normalize-financial-position": "true"
  },
  "ontology": {
   "ontology": "true"
@@ -203,14 +242,29 @@
  "rail": {
   "rail": "true"
  },
+ "read-dsl-authoring-fingerprint": {
+  "read-dsl-authoring-fingerprint": "true"
+ },
+ "read-yahoo-financial-statements": {
+  "read-yahoo-financial-statements": "true"
+ },
  "relationships": {
   "relationships": "true"
  },
  "reload": {
   "reload": "true"
  },
+ "request-capability-from-objective-v3": {
+  "request-capability-from-objective-v3": "true"
+ },
  "review": {
   "review": "true"
+ },
+ "score-financial-performance": {
+  "score-financial-performance": "true"
+ },
+ "scrape-web-page": {
+  "scrape-web-page": "true"
  },
  "section-changes": {
   "section-changes": "true"
@@ -272,6 +326,9 @@
  "status": {
   "status": "true"
  },
+ "switch": {
+  "switch": "true"
+ },
  "tasks": {
   "tasks": "true"
  },
@@ -295,6 +352,9 @@
  },
  "web": {
   "web": "true"
+ },
+ "web-experience": {
+  "web-experience": "true"
  },
  "web-explorer": {
   "web-explorer": "true"

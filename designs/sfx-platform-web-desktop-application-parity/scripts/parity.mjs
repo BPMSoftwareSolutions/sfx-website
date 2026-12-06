@@ -56,6 +56,7 @@ export function rulesOf(S) {
     if (glyphs.has(m.glyph)) found.push(`navigation: ${m.what} wears the glyph ${m.glyph}, as ${glyphs.get(m.glyph)} does`); else glyphs.set(m.glyph, m.what);
   }
   for (const p of nav.places) if (p.sections && !p.sections.some((/** @type {any} */ s) => s.id === p.section)) found.push(`navigation: place ${p.id} opens on ${p.section}, which is none of its sections`);
+  for (const p of nav.places) if (p.views && p.views.items[0].id !== p.view) found.push(`navigation: place ${p.id} opens on ${p.view}, which is not its first view`);
   if (!places.has(nav.product.home)) found.push(`navigation: the brand opens ${nav.product.home}, which is no place`);
   for (const t of nav.phone.tabs) if (!places.has(t)) found.push(`navigation: the phone's tab ${t} is no place`);
   for (const a of nav.trail.actions) if (commands.get(a)?.home !== 'trail') found.push(`navigation: the trail's action ${a} is no command the trail homes`);
@@ -75,6 +76,9 @@ export function rulesOf(S) {
   // The one shell's pages are the navigation's places and sections, in its order: a place added there is a page the shell draws.
   const have = (S.shell.inputs?.page?.options ?? []).map((/** @type {any} */ o) => o.id).join(', '), want = Object.keys(pagesOf(S).pages).join(', ');
   if (have !== want) found.push(`workspaces/${S.surface.workspace}.json: its page choices are ${have || 'none'}, the navigation's places and sections are ${want}`);
+  // What the experience watches is the run, or each capability the experience design holds a UI/UX contract for.
+  const watching = (S.shell.inputs?.xcap?.options ?? []).map((/** @type {any} */ o) => o.id).join(', '), watched = Object.keys(pagesOf(S).watch).join(', ');
+  if (watching !== watched) found.push(`workspaces/${S.surface.workspace}.json: its xcap choices are ${watching || 'none'}, the experience's are ${watched}`);
   return found;
 }
 
@@ -92,6 +96,7 @@ export function expectedOf(S, page) {
   for (const p of nav.places) f[`place-${p.id}`] = placeWords(p.group, p.label, p.glyph);
   for (const p of nav.places) for (const s of p.sections ?? []) f[`section-${s.id}`] = p.id === place.id ? `${s.label} · ${s.glyph}` : null;
   f.trail = `from ${place.label} · ${nav.trail.actions.map((/** @type {string} */ a) => cmd(a).label).join(', ')}`;
+  f.switch = place.views ? `trail · ${place.views.items.map((/** @type {any} */ v) => v.label).join(', ')}` : null;
   for (const c of nav.commands) f[`command-${c.id}`] = `${c.home} · ${c.keys?.pc ?? 'no key'}`;
   f.theme = `bar · ${nav.theme.options.map((/** @type {any} */ o) => o.label).join(', ')}`;
   f.account = `bar · ${nav.commands.filter((/** @type {any} */ c) => c.home === 'account').map((/** @type {any} */ c) => c.label).join(', ')}`;
@@ -130,6 +135,8 @@ export function observedOf(S, page, html) {
   for (const p of nav.places) for (const s of p.sections ?? []) { const a = sections.find((x) => x['data-pp-section'] === s.id); f[`section-${s.id}`] = a ? `${a['data-pp-label']} · ${a['data-pp-glyph']}` : null; }
   const steps = on.filter((a) => a['data-pp-step']), acts = on.filter((a) => a['data-pp-command'] && a['data-pp-where'] === 'trail');
   f.trail = steps.length ? `from ${steps[0]['data-pp-step']} · ${acts.map((a) => a['data-pp-label']).join(', ')}` : null;
+  const views = on.filter((a) => a['data-pp-view']);
+  f.switch = views.length ? `${views[0]['data-pp-where']} · ${views.map((a) => a['data-pp-view']).join(', ')}` : null;
   const reached = [...on, ...pal, ...out].filter((a) => a['data-pp-command']);
   for (const c of nav.commands) {
     const all = reached.filter((a) => a['data-pp-command'] === c.id);
@@ -158,7 +165,7 @@ export async function designedOf(S) {
   for (const page of S.surface.observe) for (const client of CLIENTS) {
     if (!L.workspaces[ws]) { found.push(`surface workspace: there is no workspace ${ws}`); (out[page.id] ??= {})[client] = {}; continue; }
     const draw = (/** @type {string} */ state) => {
-      const d = renderWorkspace(L, ws, { theme, inputs: { client, state, page: keyOf(page.place, page.section) }, figures });
+      const d = renderWorkspace(L, ws, { theme, inputs: { client, state, page: keyOf(page.place, page.section ?? page.view) }, figures });
       for (const f of d.findings) found.push(`${ws} at ${page.id} (${client}, ${state}): ${f}`);
       return d.html;
     };
@@ -189,7 +196,7 @@ export function matrixOf(S, designed) {
     if (kind === 'section') { for (const p of nav.places) { const s = (p.sections ?? []).find((/** @type {any} */ x) => x.id === key); if (s) return { ...s, place: p.label }; } }
     return null;
   };
-  const groupOf = { title: 'frame', bar: 'frame', places: 'places', current: 'places', place: 'places', section: 'sections', trail: 'trail', command: 'commands', theme: 'session', account: 'session', sheet: 'session', status: 'status' };
+  const groupOf = { title: 'frame', bar: 'frame', places: 'places', current: 'places', place: 'places', section: 'sections', trail: 'trail', switch: 'trail', command: 'commands', theme: 'session', account: 'session', sheet: 'session', status: 'status' };
   /** @type {Record<string, any>} */ const facts = {};
   const counts = { today: { cells: 0, holds: 0, drifts: 0, missing: 0, web: 0, desktop: 0 }, designed: { cells: 0, holds: 0, drifts: 0, missing: 0, web: 0, desktop: 0 } };
   for (const id of ids) {
@@ -219,7 +226,7 @@ export function matrixOf(S, designed) {
     $schema: '../../contracts/drift.draft.schema.json',
     about: 'The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its findings), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform\'s source) and as this design draws it (observed from its own pages in each app\'s frame).',
     read: today.web.read,
-    columns, counts, groups, first, facts,
+    span: columns.length, columns, counts, groups, first, facts,
   };
 }
 
@@ -238,24 +245,34 @@ export function pagesOf(S) {
   /** @type {Record<string, any>} */ const out = {};
   const link = (/** @type {string} */ place, /** @type {string|undefined} */ section) => `${surface.workspace}?page=${keyOf(place, section)}&`;
   for (const p of nav.places) {
-    const sections = p.sections ?? [];
-    for (const s of [null, ...sections]) {
-      const open = s ?? sections.find((/** @type {any} */ x) => x.id === p.section) ?? null;
-      const seen = surface.observe.find((/** @type {any} */ o) => o.place === p.id && (o.section ?? null) === (open?.id ?? null));
+    // A place's pages are its sections, or its views (each its own address), or the place alone; on its own it stands as the one it opens on.
+    const sections = p.sections ?? [], views = p.views?.items ?? [], subs = sections.length ? sections : views;
+    for (const s of [null, ...subs]) {
+      const open = s ?? subs.find((/** @type {any} */ x) => x.id === (p.section ?? p.view)) ?? null;
+      const seen = surface.observe.find((/** @type {any} */ o) => o.place === p.id && (o.section ?? o.view ?? null) === (open?.id ?? null));
       out[keyOf(p.id, s?.id)] = {
-        place: p.id, section: open?.id ?? 'none', body: seen?.body ?? 'head',
+        place: p.id, section: sections.length ? open.id : 'none', view: views.length ? open.id : 'none', body: seen?.body ?? 'head',
         subject: seen?.title ?? open?.title ?? p.title,
-        path: `${fill(p.address, { section: open?.id ?? '' }).slice(1)}${seen?.query ?? ''}`,
+        path: `${views.length ? open.address.slice(1) : fill(p.address, { section: open?.id ?? '' }).slice(1)}${seen?.query ?? ''}`,
         href: link(p.id, open?.id),
         steps: [{ label: p.label, glyph: p.glyph, href: link(p.id, undefined) }, ...(open ? [{ label: open.label, glyph: open.glyph, href: link(p.id, open.id) }] : [])],
-        head: { eyebrow: p.label, glyph: open?.glyph ?? p.glyph, title: open?.title ?? p.title, about: open?.about ?? p.about },
+        head: { eyebrow: p.label, glyph: open?.glyph ?? p.glyph, title: open?.title ?? p.title, about: open?.about ?? p.about, note: surface.words[seen?.note ?? 'places-note'] },
       };
     }
   }
+  // What the experience watches, read where the capability experience design keeps it (the shell's own reads name the files): the run its
+  // objective page plays, and each capability it holds a UI/UX contract for.
+  const ROOT = path.resolve(DESIGN, '..', '..'), read = (/** @type {string} */ rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const run = read(S.shell.reads.objective.file).top[0], dir = path.join(ROOT, S.shell.reads.experiences.folder);
+  /** @type {Record<string, any>} */ const watch = { none: { query: `run=${surface.example.run}`, subject: run.title, label: run.title, glyph: run.glyph } };
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+    const id = path.basename(f, '.json'), c = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).component;
+    watch[id] = { query: `cap=${id}`, subject: c.title, label: c.title, glyph: c.glyph };
+  }
   return {
     $schema: '../../contracts/surface.draft.schema.json',
-    about: 'The page each place and section stands as in the one shell, laid out by scripts/parity.mjs from the navigation and the pages the parity check observes: its body, its subject for the title, its address after the origin, the link that opens it here, the trail from its place and its head.',
-    pages: out,
+    about: 'The page each place, section and view stands as in the one shell, laid out by scripts/parity.mjs from the navigation and the pages the parity check observes: its body, its subject for the title, its address after the origin, the link that opens it here, the trail from its place and its head; and what the experience watches, from the capability experience design.',
+    pages: out, watch,
   };
 }
 
@@ -265,10 +282,10 @@ export function selectOf(S, matrix) {
   const names = new Set([
     ...Object.keys(surface.views), ...Object.keys(surface.states), 'browser', 'window', 'phone', 'wide', 'main', 'foot', 'head', ...CLIENTS,
     ...surface.observe.map((/** @type {any} */ o) => o.body),
-    ...nav.places.flatMap((/** @type {any} */ p) => [p.id, ...(p.sections ?? []).map((/** @type {any} */ s) => s.id)]),
+    ...nav.places.flatMap((/** @type {any} */ p) => [p.id, ...(p.sections ?? []).map((/** @type {any} */ s) => s.id), ...(p.views?.items ?? []).map((/** @type {any} */ v) => v.id)]),
     ...nav.commands.map((/** @type {any} */ c) => c.id), ...nav.theme.options.map((/** @type {any} */ o) => o.id),
     ...Object.keys(surface.modes), ...Object.keys(surface.cells), ...Object.keys(surface.groups), ...Object.keys(surface.parts ?? {}),
-    ...Object.keys(matrix.facts), ...matrix.columns.map((/** @type {any} */ c) => c.id), 'none',
+    ...Object.keys(matrix.facts), ...matrix.columns.map((/** @type {any} */ c) => c.id), 'none', ...Object.keys(pagesOf(S).watch),
   ]);
   return Object.fromEntries([...names].sort().map((n) => [n, { [n]: 'true' }]));
 }

@@ -5,41 +5,132 @@
  "description": "Laid out by scripts/parity.mjs and never written by hand: every navigation fact the observed pages show, what the navigation says each must be on each page, and each app's page's cell (holds, drifts, missing, or not on this page) today and as this design draws it, with the counts the check screen's tiles draw and the groups its rows stand in.",
  "type": "object",
  "additionalProperties": false,
- "required": ["$schema", "about", "read", "columns", "counts", "groups", "first", "facts"],
+ "required": [
+  "$schema",
+  "about",
+  "read",
+  "span",
+  "columns",
+  "counts",
+  "groups",
+  "first",
+  "facts"
+ ],
  "$defs": {
-  "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 48 },
-  "words": { "type": ["string", "null"], "maxLength": 400 },
-  "state": { "enum": ["holds", "drifts", "missing", "na"] },
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 48
+  },
+  "words": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 400
+  },
+  "state": {
+   "enum": [
+    "holds",
+    "drifts",
+    "missing",
+    "na"
+   ]
+  },
   "count": {
    "type": "object",
    "additionalProperties": false,
-   "required": ["cells", "holds", "drifts", "missing", "web", "desktop"],
+   "required": [
+    "cells",
+    "holds",
+    "drifts",
+    "missing",
+    "web",
+    "desktop"
+   ],
    "properties": {
-    "cells": { "type": "integer", "minimum": 0, "description": "Cells a fact belongs to, across the four columns." },
-    "holds": { "type": "integer", "minimum": 0 },
-    "drifts": { "type": "integer", "minimum": 0 },
-    "missing": { "type": "integer", "minimum": 0 },
-    "web": { "type": "integer", "minimum": 0, "description": "The web's cells that do not hold." },
-    "desktop": { "type": "integer", "minimum": 0, "description": "The desktop's cells that do not hold." }
+    "cells": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Cells a fact belongs to, across the four columns."
+    },
+    "holds": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "drifts": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "missing": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "web": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "The web's cells that do not hold."
+    },
+    "desktop": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "The desktop's cells that do not hold."
+    }
    }
   },
   "cell": {
    "type": "object",
    "additionalProperties": false,
-   "required": ["state", "value"],
+   "required": [
+    "state",
+    "value"
+   ],
    "properties": {
-    "state": { "$ref": "#/$defs/state" },
-    "value": { "$ref": "#/$defs/words" },
-    "where": { "type": "string", "maxLength": 160, "description": "Where today's value was found in sfx-platform, named as text." },
-    "note": { "type": "string", "maxLength": 300 }
+    "state": {
+     "$ref": "#/$defs/state"
+    },
+    "value": {
+     "$ref": "#/$defs/words"
+    },
+    "where": {
+     "type": "string",
+     "maxLength": 160,
+     "description": "Where today's value was found in sfx-platform, named as text."
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 300
+    }
    }
   },
-  "cells": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/cell" } }
+  "cells": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/cell"
+   }
+  }
  },
  "properties": {
-  "$schema": { "const": "../../contracts/drift.draft.schema.json" },
-  "about": { "type": "string", "maxLength": 600 },
-  "read": { "type": "string", "maxLength": 200 },
+  "$schema": {
+   "const": "../../contracts/drift.draft.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "maxLength": 600
+  },
+  "read": {
+   "type": "string",
+   "maxLength": 200
+  },
+  "span": {
+   "type": "integer",
+   "minimum": 2,
+   "maximum": 8,
+   "description": "How many columns the matrix draws: its stylesheet sizes the grid by it."
+  },
   "columns": {
    "type": "array",
    "minItems": 2,
@@ -47,33 +138,140 @@
    "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "client", "page", "label", "glyph"],
-    "properties": { "id": { "$ref": "#/$defs/name" }, "client": { "enum": ["web", "desktop"] }, "page": { "$ref": "#/$defs/name" }, "label": { "type": "string", "maxLength": 60 }, "glyph": { "$ref": "#/$defs/name" } }
+    "required": [
+     "id",
+     "client",
+     "page",
+     "label",
+     "glyph"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "client": {
+      "enum": [
+       "web",
+       "desktop"
+      ]
+     },
+     "page": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     }
+    }
    }
   },
-  "counts": { "type": "object", "additionalProperties": false, "required": ["today", "designed"], "properties": { "today": { "$ref": "#/$defs/count" }, "designed": { "$ref": "#/$defs/count" } } },
+  "counts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "today",
+    "designed"
+   ],
+   "properties": {
+    "today": {
+     "$ref": "#/$defs/count"
+    },
+    "designed": {
+     "$ref": "#/$defs/count"
+    }
+   }
+  },
   "groups": {
    "type": "array",
    "minItems": 1,
    "maxItems": 12,
-   "items": { "type": "object", "additionalProperties": false, "required": ["id", "facts"], "properties": { "id": { "$ref": "#/$defs/name" }, "facts": { "type": "array", "items": { "$ref": "#/$defs/name" } } } }
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "facts"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "facts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/name"
+      }
+     }
+    }
+   }
   },
-  "first": { "type": "object", "additionalProperties": false, "required": ["today", "designed"], "properties": { "today": { "$ref": "#/$defs/name" }, "designed": { "$ref": "#/$defs/name" } }, "description": "The fact each mode opens on: its first that does not hold, else the first." },
+  "first": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "today",
+    "designed"
+   ],
+   "properties": {
+    "today": {
+     "$ref": "#/$defs/name"
+    },
+    "designed": {
+     "$ref": "#/$defs/name"
+    }
+   },
+   "description": "The fact each mode opens on: its first that does not hold, else the first."
+  },
   "facts": {
    "type": "object",
-   "propertyNames": { "$ref": "#/$defs/name" },
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
    "additionalProperties": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["kind", "group", "label", "glyph", "expected", "today", "designed"],
+    "required": [
+     "kind",
+     "group",
+     "label",
+     "glyph",
+     "expected",
+     "today",
+     "designed"
+    ],
     "properties": {
-     "kind": { "$ref": "#/$defs/name" },
-     "group": { "$ref": "#/$defs/name" },
-     "label": { "type": "string", "minLength": 1, "maxLength": 80 },
-     "glyph": { "$ref": "#/$defs/name" },
-     "expected": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/words" } },
-     "today": { "$ref": "#/$defs/cells" },
-     "designed": { "$ref": "#/$defs/cells" }
+     "kind": {
+      "$ref": "#/$defs/name"
+     },
+     "group": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "expected": {
+      "type": "object",
+      "propertyNames": {
+       "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+       "$ref": "#/$defs/words"
+      }
+     },
+     "today": {
+      "$ref": "#/$defs/cells"
+     },
+     "designed": {
+      "$ref": "#/$defs/cells"
+     }
     }
    }
   }

@@ -203,7 +203,7 @@
        },
        "query": {
         "type": "string",
-        "pattern": "^(\\?[a-z]+=\\{[a-z]+\\}(&[a-z]+=\\{[a-z]+\\})*)?$",
+        "pattern": "^(\\?(\\{[a-z]+\\}|[a-z]+=\\{[a-z]+\\})(&[a-z]+=\\{[a-z]+\\})*)?$",
         "maxLength": 120,
         "description": "The address's query after the place's address, each value a {name} the shell fills from its inputs."
        },
@@ -211,7 +211,7 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 60,
-        "description": "The page's subject in its title as a template the shell fills, where it is not its section's or place's title."
+        "description": "The page's subject in its title as a template the shell fills ({cap}, {watching}), where it is not its section's or place's title."
        },
        "subject": {
         "$ref": "#/$defs/words",
@@ -222,6 +222,13 @@
        },
        "glyph": {
         "$ref": "#/$defs/glyph"
+       },
+       "view": {
+        "$ref": "#/$defs/name"
+       },
+       "note": {
+        "$ref": "#/$defs/name",
+        "description": "The word (words/<name>) its head's note says, where the page stands as its head for a reason of its own."
        }
       }
      },
@@ -364,7 +371,8 @@
    "required": [
     "$schema",
     "about",
-    "pages"
+    "pages",
+    "watch"
    ],
    "properties": {
     "$schema": {
@@ -387,6 +395,7 @@
       "required": [
        "place",
        "section",
+       "view",
        "body",
        "subject",
        "path",
@@ -451,7 +460,8 @@
          "eyebrow",
          "glyph",
          "title",
-         "about"
+         "about",
+         "note"
         ],
         "properties": {
          "eyebrow": {
@@ -465,8 +475,49 @@
          },
          "about": {
           "$ref": "#/$defs/words"
+         },
+         "note": {
+          "$ref": "#/$defs/words",
+          "description": "What the head's note says, {address} filled by the shell."
          }
         }
+       },
+       "view": {
+        "$ref": "#/$defs/name"
+       }
+      }
+     }
+    },
+    "watch": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "minProperties": 1,
+     "description": "What the experience watches, by its choice: the run (none), or a capability's UI/UX contract beside its circuit; its address's query and how its title and trail name it.",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "query",
+       "subject",
+       "label",
+       "glyph"
+      ],
+      "properties": {
+       "query": {
+        "type": "string",
+        "pattern": "^[a-z]+=[a-z0-9-]+$",
+        "maxLength": 100
+       },
+       "subject": {
+        "$ref": "#/$defs/words"
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
        }
       }
      }

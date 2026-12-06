@@ -4,41 +4,251 @@
  "label": "Parity matrix",
  "meaning": "The parity check at a glance: every navigation fact a row, in its group, each app's observed page a column, each cell lit as it holds, drifts or is missing, with what the navigation says, what the page shows and where it was found on hover or keyboard focus.",
  "slots": {
-  "label": { "kind": "text", "required": true },
-  "fact": { "kind": "text", "required": true, "about": "The head of the facts' column." },
-  "says": { "kind": "text", "required": true },
-  "shows": { "kind": "text", "required": true },
-  "found": { "kind": "text", "required": true },
-  "columns": { "kind": "list", "required": true, "fields": { "label": "text", "glyph": "value" } },
-  "groups": { "kind": "list", "required": true, "fields": { "label": "text", "glyph": "value", "rows": "list" } }
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "span": {
+   "kind": "value",
+   "required": true,
+   "about": "How many columns: the stylesheet sizes the grid by it."
+  },
+  "fact": {
+   "kind": "text",
+   "required": true,
+   "about": "The head of the facts' column."
+  },
+  "says": {
+   "kind": "text",
+   "required": true
+  },
+  "shows": {
+   "kind": "text",
+   "required": true
+  },
+  "found": {
+   "kind": "text",
+   "required": true
+  },
+  "columns": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "glyph": "value"
+   }
+  },
+  "groups": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "glyph": "value",
+    "rows": "list"
+   }
+  }
  },
  "parts": [
-  { "tag": "div", "class": "pp-matrix", "attrs": { "role": "table", "aria-label": "@label" }, "children": [
-   { "tag": "div", "class": "pp-matrix-row pp-matrix-heads", "attrs": { "role": "row" }, "children": [
-    { "tag": "span", "class": "pp-matrix-head", "attrs": { "role": "columnheader" }, "text": "@fact" },
-    { "tag": "span", "each": "@columns", "as": "c", "class": "pp-matrix-head", "attrs": { "role": "columnheader" }, "children": [{ "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "text": "@c/label" }] }
-   ] },
-   { "each": "@groups", "as": "g", "children": [
-    { "tag": "div", "class": "pp-matrix-row pp-matrix-group", "attrs": { "role": "row" }, "children": [
-     { "tag": "span", "class": "pp-matrix-group-name", "attrs": { "role": "rowheader" }, "children": [{ "icon": "@g/glyph", "size": "sm" }, { "tag": "span", "text": "@g/label" }] }
-    ] },
-    { "tag": "div", "each": "@g/rows", "as": "r", "class": "pp-matrix-row", "attrs": { "role": "row" }, "children": [
-     { "tag": "span", "class": "pp-matrix-fact", "attrs": { "role": "rowheader", "tabindex": 0 }, "children": [
-      { "icon": "@r/glyph", "size": "sm" }, { "tag": "span", "text": "@r/label" },
-      { "tag": "span", "class": "pp-pop pp-pop-side", "attrs": { "role": "tooltip" }, "text": "@r/about" }
-     ] },
-     { "tag": "span", "each": "@r/cells", "as": "x", "class": "pp-cell pp-cell-{@x/state} pp-tone-{@x/tone}", "attrs": { "role": "cell", "tabindex": 0, "aria-label": "{@x/column}: {@x/word}" }, "children": [
-      { "icon": "@x/glyph", "size": "sm" }, { "tag": "span", "class": "pp-cell-word", "text": "@x/word" },
-      { "tag": "span", "class": "pp-pop pp-cell-pop", "attrs": { "role": "tooltip" }, "children": [
-       { "tag": "strong", "text": "@x/column" },
-       { "tag": "span", "class": "pp-cell-line", "when": "@x/expected", "children": [{ "tag": "small", "text": "@says" }, { "tag": "span", "text": "@x/expected" }] },
-       { "tag": "span", "class": "pp-cell-line", "when": "@x/value", "children": [{ "tag": "small", "text": "@shows" }, { "tag": "span", "text": "@x/value" }] },
-       { "tag": "span", "class": "pp-cell-line", "when": "@x/where", "children": [{ "tag": "small", "text": "@found" }, { "tag": "code", "text": "@x/where" }] },
-       { "tag": "span", "class": "pp-cell-note", "when": "@x/note", "text": "@x/note" }
-      ] }
-     ] }
-    ] }
-   ] }
-  ] }
+  {
+   "tag": "div",
+   "class": "pp-matrix pp-matrix-{@span}",
+   "attrs": {
+    "role": "table",
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "class": "pp-matrix-row pp-matrix-heads",
+     "attrs": {
+      "role": "row"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "class": "pp-matrix-head",
+       "attrs": {
+        "role": "columnheader"
+       },
+       "text": "@fact"
+      },
+      {
+       "tag": "span",
+       "each": "@columns",
+       "as": "c",
+       "class": "pp-matrix-head",
+       "attrs": {
+        "role": "columnheader"
+       },
+       "children": [
+        {
+         "icon": "@c/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@c/label"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "each": "@groups",
+     "as": "g",
+     "children": [
+      {
+       "tag": "div",
+       "class": "pp-matrix-row pp-matrix-group",
+       "attrs": {
+        "role": "row"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-matrix-group-name",
+         "attrs": {
+          "role": "rowheader"
+         },
+         "children": [
+          {
+           "icon": "@g/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@g/label"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "div",
+       "each": "@g/rows",
+       "as": "r",
+       "class": "pp-matrix-row",
+       "attrs": {
+        "role": "row"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-matrix-fact",
+         "attrs": {
+          "role": "rowheader",
+          "tabindex": 0
+         },
+         "children": [
+          {
+           "icon": "@r/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@r/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-pop pp-pop-side",
+           "attrs": {
+            "role": "tooltip"
+           },
+           "text": "@r/about"
+          }
+         ]
+        },
+        {
+         "tag": "span",
+         "each": "@r/cells",
+         "as": "x",
+         "class": "pp-cell pp-cell-{@x/state} pp-tone-{@x/tone}",
+         "attrs": {
+          "role": "cell",
+          "tabindex": 0,
+          "aria-label": "{@x/column}: {@x/word}"
+         },
+         "children": [
+          {
+           "icon": "@x/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "class": "pp-cell-word",
+           "text": "@x/word"
+          },
+          {
+           "tag": "span",
+           "class": "pp-pop pp-cell-pop",
+           "attrs": {
+            "role": "tooltip"
+           },
+           "children": [
+            {
+             "tag": "strong",
+             "text": "@x/column"
+            },
+            {
+             "tag": "span",
+             "class": "pp-cell-line",
+             "when": "@x/expected",
+             "children": [
+              {
+               "tag": "small",
+               "text": "@says"
+              },
+              {
+               "tag": "span",
+               "text": "@x/expected"
+              }
+             ]
+            },
+            {
+             "tag": "span",
+             "class": "pp-cell-line",
+             "when": "@x/value",
+             "children": [
+              {
+               "tag": "small",
+               "text": "@shows"
+              },
+              {
+               "tag": "span",
+               "text": "@x/value"
+              }
+             ]
+            },
+            {
+             "tag": "span",
+             "class": "pp-cell-line",
+             "when": "@x/where",
+             "children": [
+              {
+               "tag": "small",
+               "text": "@found"
+              },
+              {
+               "tag": "code",
+               "text": "@x/where"
+              }
+             ]
+            },
+            {
+             "tag": "span",
+             "class": "pp-cell-note",
+             "when": "@x/note",
+             "text": "@x/note"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
  ]
 }

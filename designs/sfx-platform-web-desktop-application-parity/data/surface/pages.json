@@ -1,31 +1,95 @@
 {
  "$schema": "../../contracts/surface.draft.schema.json",
- "about": "The page each place and section stands as in the one shell, laid out by scripts/parity.mjs from the navigation and the pages the parity check observes: its body, its subject for the title, its address after the origin, the link that opens it here, the trail from its place and its head.",
+ "about": "The page each place, section and view stands as in the one shell, laid out by scripts/parity.mjs from the navigation and the pages the parity check observes: its body, its subject for the title, its address after the origin, the link that opens it here, the trail from its place and its head; and what the experience watches, from the capability experience design.",
  "pages": {
   "explorer": {
    "place": "explorer",
    "section": "none",
+   "view": "circuit",
    "body": "console",
    "subject": "{cap}",
    "path": "circuit/explorer?capability={cap}&look={look}&at={at}",
-   "href": "shell?page=explorer&",
+   "href": "shell?page=explorer-circuit&",
    "steps": [
     {
      "label": "Explorer",
      "glyph": "route",
      "href": "shell?page=explorer&"
+    },
+    {
+     "label": "Live circuit",
+     "glyph": "route",
+     "href": "shell?page=explorer-circuit&"
     }
    ],
    "head": {
     "eyebrow": "Explorer",
     "glyph": "route",
-    "title": "The estate",
-    "about": "The estate's runs and every capability's scenario circuit: the estate home, the catalogue, a capability's console, and a run, live or as its experience."
+    "title": "Capability console",
+    "about": "The capability's scenario circuit as the console draws it, every part one level deeper, and a run on it live.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+   }
+  },
+  "explorer-circuit": {
+   "place": "explorer",
+   "section": "none",
+   "view": "circuit",
+   "body": "console",
+   "subject": "{cap}",
+   "path": "circuit/explorer?capability={cap}&look={look}&at={at}",
+   "href": "shell?page=explorer-circuit&",
+   "steps": [
+    {
+     "label": "Explorer",
+     "glyph": "route",
+     "href": "shell?page=explorer&"
+    },
+    {
+     "label": "Live circuit",
+     "glyph": "route",
+     "href": "shell?page=explorer-circuit&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Explorer",
+    "glyph": "route",
+    "title": "Capability console",
+    "about": "The capability's scenario circuit as the console draws it, every part one level deeper, and a run on it live.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+   }
+  },
+  "explorer-experience": {
+   "place": "explorer",
+   "section": "none",
+   "view": "experience",
+   "body": "head",
+   "subject": "{watching}",
+   "path": "circuit/experience?{watch}",
+   "href": "shell?page=explorer-experience&",
+   "steps": [
+    {
+     "label": "Explorer",
+     "glyph": "route",
+     "href": "shell?page=explorer&"
+    },
+    {
+     "label": "Experience",
+     "glyph": "target",
+     "href": "shell?page=explorer-experience&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Explorer",
+    "glyph": "target",
+    "title": "The capability experience",
+    "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit.",
+    "note": "The capability experience stands here whole, its run and each capability's UI/UX contract drawn by its own design's block types, once this design may read a fifth folder of block types: the workspace layer allows four. Its address is {address} in both apps."
    }
   },
   "ontology": {
    "place": "ontology",
    "section": "findings",
+   "view": "none",
    "body": "findings",
    "subject": "Ontology review",
    "path": "circuit/ontology/findings?f={f}",
@@ -46,12 +110,14 @@
     "eyebrow": "Ontology",
     "glyph": "finding",
     "title": "Ontology review",
-    "about": "The ontology review: every check of the estate's declarations, the repair queue first."
+    "about": "The ontology review: every check of the estate's declarations, the repair queue first.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-findings": {
    "place": "ontology",
    "section": "findings",
+   "view": "none",
    "body": "findings",
    "subject": "Ontology review",
    "path": "circuit/ontology/findings?f={f}",
@@ -72,12 +138,14 @@
     "eyebrow": "Ontology",
     "glyph": "finding",
     "title": "Ontology review",
-    "about": "The ontology review: every check of the estate's declarations, the repair queue first."
+    "about": "The ontology review: every check of the estate's declarations, the repair queue first.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-explorer": {
    "place": "ontology",
    "section": "explorer",
+   "view": "none",
    "body": "head",
    "subject": "Semantic graph",
    "path": "circuit/ontology/explorer",
@@ -98,12 +166,14 @@
     "eyebrow": "Ontology",
     "glyph": "relations",
     "title": "Semantic graph",
-    "about": "A declaration and what it references, one hop or two, drawn as a graph."
+    "about": "A declaration and what it references, one hop or two, drawn as a graph.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-declarations": {
    "place": "ontology",
    "section": "declarations",
+   "view": "none",
    "body": "head",
    "subject": "Repair declaration",
    "path": "circuit/ontology/declarations",
@@ -124,12 +194,14 @@
     "eyebrow": "Ontology",
     "glyph": "file",
     "title": "Repair declaration",
-    "about": "A declaration through its five semantic levels, repaired one level at a time."
+    "about": "A declaration through its five semantic levels, repaired one level at a time.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-classification": {
    "place": "ontology",
    "section": "classification",
+   "view": "none",
    "body": "head",
    "subject": "Classification manager",
    "path": "circuit/ontology/classification",
@@ -150,12 +222,14 @@
     "eyebrow": "Ontology",
     "glyph": "folders",
     "title": "Classification manager",
-    "about": "Every product capability in a proposed domain tree."
+    "about": "Every product capability in a proposed domain tree.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-providers": {
    "place": "ontology",
    "section": "providers",
+   "view": "none",
    "body": "head",
    "subject": "Provider identity",
    "path": "circuit/ontology/providers",
@@ -176,12 +250,14 @@
     "eyebrow": "Ontology",
     "glyph": "layers",
     "title": "Provider identity",
-    "about": "A provider the estate refuses or cannot place, and how it is resolved."
+    "about": "A provider the estate refuses or cannot place, and how it is resolved.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-relationships": {
    "place": "ontology",
    "section": "relationships",
+   "view": "none",
    "body": "head",
    "subject": "Relationships",
    "path": "circuit/ontology/relationships",
@@ -202,12 +278,14 @@
     "eyebrow": "Ontology",
     "glyph": "network",
     "title": "Relationships",
-    "about": "What depends on a capability, read from inside every sampled declaration."
+    "about": "What depends on a capability, read from inside every sampled declaration.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-vocabulary": {
    "place": "ontology",
    "section": "vocabulary",
+   "view": "none",
    "body": "head",
    "subject": "Outcome vocabulary",
    "path": "circuit/ontology/vocabulary",
@@ -228,12 +306,14 @@
     "eyebrow": "Ontology",
     "glyph": "ledger",
     "title": "Outcome vocabulary",
-    "about": "The status words outcomes use, in sets of near-synonyms, each with its review."
+    "about": "The status words outcomes use, in sets of near-synonyms, each with its review.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-generations": {
    "place": "ontology",
    "section": "generations",
+   "view": "none",
    "body": "head",
    "subject": "Reconcile capability versions",
    "path": "circuit/ontology/generations",
@@ -254,12 +334,14 @@
     "eyebrow": "Ontology",
     "glyph": "revision",
     "title": "Reconcile capability versions",
-    "about": "A capability made again as -vN IDs, compared and reconciled into generations."
+    "about": "A capability made again as -vN IDs, compared and reconciled into generations.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-consistency": {
    "place": "ontology",
    "section": "consistency",
+   "view": "none",
    "body": "head",
    "subject": "Semantic consistency",
    "path": "circuit/ontology/consistency",
@@ -280,12 +362,14 @@
     "eyebrow": "Ontology",
     "glyph": "shield",
     "title": "Semantic consistency",
-    "about": "A promise traced through the five semantic levels."
+    "about": "A promise traced through the five semantic levels.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-trends": {
    "place": "ontology",
    "section": "trends",
+   "view": "none",
    "body": "head",
    "subject": "Ontology quality trends",
    "path": "circuit/ontology/trends",
@@ -306,12 +390,14 @@
     "eyebrow": "Ontology",
     "glyph": "trend",
     "title": "Ontology quality trends",
-    "about": "Each check's count over the reviews, the measured and the illustrative apart."
+    "about": "Each check's count over the reviews, the measured and the illustrative apart.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology-changes": {
    "place": "ontology",
    "section": "changes",
+   "view": "none",
    "body": "head",
    "subject": "Review change set",
    "path": "circuit/ontology/changes",
@@ -332,12 +418,14 @@
     "eyebrow": "Ontology",
     "glyph": "difference",
     "title": "Review change set",
-    "about": "Every proposed repair, reviewed and validated before it is declared."
+    "about": "Every proposed repair, reviewed and validated before it is declared.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects": {
    "place": "projects",
    "section": "portfolio",
+   "view": "none",
    "body": "head",
    "subject": "Projects",
    "path": "circuit/projects/portfolio",
@@ -358,12 +446,14 @@
     "eyebrow": "Projects",
     "glyph": "catalog",
     "title": "Projects",
-    "about": "Every project, with where it stands."
+    "about": "Every project, with where it stands.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects-portfolio": {
    "place": "projects",
    "section": "portfolio",
+   "view": "none",
    "body": "head",
    "subject": "Projects",
    "path": "circuit/projects/portfolio",
@@ -384,12 +474,14 @@
     "eyebrow": "Projects",
     "glyph": "catalog",
     "title": "Projects",
-    "about": "Every project, with where it stands."
+    "about": "Every project, with where it stands.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects-overview": {
    "place": "projects",
    "section": "overview",
+   "view": "none",
    "body": "head",
    "subject": "Overview",
    "path": "circuit/projects/overview",
@@ -410,12 +502,14 @@
     "eyebrow": "Projects",
     "glyph": "eye",
     "title": "Overview",
-    "about": "One project at a glance: its goal, its state and what blocks it."
+    "about": "One project at a glance: its goal, its state and what blocks it.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects-tasks": {
    "place": "projects",
    "section": "tasks",
+   "view": "none",
    "body": "head",
    "subject": "Tasks & blockers",
    "path": "circuit/projects/tasks",
@@ -436,12 +530,14 @@
     "eyebrow": "Projects",
     "glyph": "list",
     "title": "Tasks & blockers",
-    "about": "The project's tasks, the open ones first, each with what blocks it."
+    "about": "The project's tasks, the open ones first, each with what blocks it.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects-plan": {
    "place": "projects",
    "section": "plan",
+   "view": "none",
    "body": "head",
    "subject": "Plan",
    "path": "circuit/projects/plan",
@@ -462,12 +558,14 @@
     "eyebrow": "Projects",
     "glyph": "calendar",
     "title": "Plan",
-    "about": "The project's plan, step by step, with each step's acceptance."
+    "about": "The project's plan, step by step, with each step's acceptance.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects-review": {
    "place": "projects",
    "section": "review",
+   "view": "none",
    "body": "head",
    "subject": "Completion review",
    "path": "circuit/projects/review",
@@ -488,12 +586,14 @@
     "eyebrow": "Projects",
     "glyph": "verified",
     "title": "Completion review",
-    "about": "What the project landed against what it planned."
+    "about": "What the project landed against what it planned.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "projects-evidence": {
    "place": "projects",
    "section": "evidence",
+   "view": "none",
    "body": "head",
    "subject": "Evidence",
    "path": "circuit/projects/evidence",
@@ -514,12 +614,14 @@
     "eyebrow": "Projects",
     "glyph": "receipt",
     "title": "Evidence",
-    "about": "The runs and artifacts the project's acceptance rests on, by identity and digest."
+    "about": "The runs and artifacts the project's acceptance rests on, by identity and digest.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "providers": {
    "place": "providers",
    "section": "none",
+   "view": "none",
    "body": "head",
    "subject": "Provider workspace",
    "path": "circuit/providers",
@@ -535,12 +637,14 @@
     "eyebrow": "Providers",
     "glyph": "plug",
     "title": "Provider workspace",
-    "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out."
+    "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "build": {
    "place": "build",
    "section": "none",
+   "view": "none",
    "body": "head",
    "subject": "Build a circuit",
    "path": "circuit/build",
@@ -556,12 +660,14 @@
     "eyebrow": "Build",
     "glyph": "assembly",
     "title": "Build a circuit",
-    "about": "Build a circuit from its given, its operations and its then, kept as a draft until it is declared."
+    "about": "Build a circuit from its given, its operations and its then, kept as a draft until it is declared.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "services": {
    "place": "services",
    "section": "none",
+   "view": "none",
    "body": "head",
    "subject": "Screens & service coverage",
    "path": "circuit/services",
@@ -577,12 +683,14 @@
     "eyebrow": "Services",
     "glyph": "checklist",
     "title": "Screens & service coverage",
-    "about": "Every screen and the workspace services each one reads, with what is built and what is planned."
+    "about": "Every screen and the workspace services each one reads, with what is built and what is planned.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "workspace": {
    "place": "workspace",
    "section": "none",
+   "view": "none",
    "body": "head",
    "subject": "Your workspace",
    "path": "circuit/workspace",
@@ -598,8 +706,107 @@
     "eyebrow": "Workspace",
     "glyph": "cloud",
     "title": "Your workspace",
-    "about": "The workspace API you are connected to, your session and when it expires, and signing in and out."
+    "about": "The workspace API you are connected to, your session and when it expires, and signing in and out.",
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
+  }
+ },
+ "watch": {
+  "none": {
+   "query": "run=321bffd5",
+   "subject": "Run 321bffd5",
+   "label": "Run 321bffd5",
+   "glyph": "play"
+  },
+  "analyze-financial-position": {
+   "query": "cap=analyze-financial-position",
+   "subject": "Analyze financial position",
+   "label": "Analyze financial position",
+   "glyph": "stages"
+  },
+  "apply-declared-change": {
+   "query": "cap=apply-declared-change",
+   "subject": "Apply declared change",
+   "label": "Apply declared change",
+   "glyph": "stages"
+  },
+  "ask-model": {
+   "query": "cap=ask-model",
+   "subject": "Ask model",
+   "label": "Ask model",
+   "glyph": "stages"
+  },
+  "ask-system-one": {
+   "query": "cap=ask-system-one",
+   "subject": "Ask system one",
+   "label": "Ask system one",
+   "glyph": "stages"
+  },
+  "deliver-estate-artifact": {
+   "query": "cap=deliver-estate-artifact",
+   "subject": "Deliver estate artifact",
+   "label": "Deliver estate artifact",
+   "glyph": "stages"
+  },
+  "download-artifact": {
+   "query": "cap=download-artifact",
+   "subject": "Download artifact",
+   "label": "Download artifact",
+   "glyph": "stages"
+  },
+  "fetch-finance15-module": {
+   "query": "cap=fetch-finance15-module",
+   "subject": "Fetch finance15 module",
+   "label": "Fetch finance15 module",
+   "glyph": "stages"
+  },
+  "generate-executive-financial-report": {
+   "query": "cap=generate-executive-financial-report",
+   "subject": "Executive financial report",
+   "label": "Executive financial report",
+   "glyph": "page"
+  },
+  "http-exchange": {
+   "query": "cap=http-exchange",
+   "subject": "Http exchange",
+   "label": "Http exchange",
+   "glyph": "stages"
+  },
+  "normalize-financial-position": {
+   "query": "cap=normalize-financial-position",
+   "subject": "Normalize financial position",
+   "label": "Normalize financial position",
+   "glyph": "stages"
+  },
+  "read-dsl-authoring-fingerprint": {
+   "query": "cap=read-dsl-authoring-fingerprint",
+   "subject": "Read dsl authoring fingerprint",
+   "label": "Read dsl authoring fingerprint",
+   "glyph": "stages"
+  },
+  "read-yahoo-financial-statements": {
+   "query": "cap=read-yahoo-financial-statements",
+   "subject": "Read yahoo financial statements",
+   "label": "Read yahoo financial statements",
+   "glyph": "stages"
+  },
+  "request-capability-from-objective-v3": {
+   "query": "cap=request-capability-from-objective-v3",
+   "subject": "Your objective",
+   "label": "Your objective",
+   "glyph": "target"
+  },
+  "score-financial-performance": {
+   "query": "cap=score-financial-performance",
+   "subject": "Score financial performance",
+   "label": "Score financial performance",
+   "glyph": "stages"
+  },
+  "scrape-web-page": {
+   "query": "cap=scrape-web-page",
+   "subject": "Scrape web page",
+   "label": "Scrape web page",
+   "glyph": "stages"
   }
  }
 }

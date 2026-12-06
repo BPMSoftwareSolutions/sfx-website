@@ -59,6 +59,11 @@
      "where": "console/data/pages/capability.json top, inside the frame",
      "note": "Inside the console's frame. The window has no Back, and its tab strip does not move the frame."
     },
+    "switch": {
+     "value": "console bar · Live circuit, Live experience",
+     "where": "live-circuit/circuit/maintenance.js experienceSwitch, in desktop frame #explorer-frame",
+     "note": "The same nav named How to watch it in the console bar inside the frame; no desktop code for it. Live circuit is current. The link reads Live experience, not Experience."
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "desktop/src/ui/app.mjs",
@@ -135,6 +140,150 @@
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
      "where": "desktop/src/ui/sign-in.mjs",
      "note": "The modal dialog the shell takes for both apps."
+    }
+   }
+  },
+  "experience": {
+   "address": "/circuit/experience?run=321bffd5",
+   "facts": {
+    "title": {
+     "value": "SideFX · Agent IDE",
+     "where": "desktop/src/main.mjs BrowserWindow",
+     "note": "The window title never changes. The experience sets its own document.title only inside the frame, as `{capability title} · The capability experience`, or `Live experience` with no run."
+    },
+    "bar": {
+     "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host",
+     "where": "desktop/src/ui/index.html header",
+     "note": "Same as the explorer page. The experience adds its own top row inside the frame."
+    },
+    "places": {
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "Same as the explorer page. The experience is not a rail place: it is drawn in the Explorer frame (iframe #explorer-frame) over explorer.html."
+    },
+    "current": {
+     "value": "Explorer",
+     "where": "desktop/src/ui/app.mjs show",
+     "note": "The rail keeps Explorer current while the experience is open in its frame."
+    },
+    "place-explorer": {
+     "value": "rail · Explorer · ⌘",
+     "where": "desktop/src/ui/index.html",
+     "note": "Same as the explorer page."
+    },
+    "place-ontology": {
+     "value": "rail · Ontology · ◈",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-projects": {
+     "value": "rail · Projects · ▱",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-providers": {
+     "value": "rail · Providers · ◇",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-build": {
+     "value": "rail · Build · ⊞",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-services": {
+     "value": "rail · Services · ≡",
+     "where": "desktop/src/ui/index.html"
+    },
+    "place-workspace": {
+     "value": "rail foot · Workspace · ⚙",
+     "where": "desktop/src/ui/index.html"
+    },
+    "trail": {
+     "value": "crumbs · The estate, Run {short}",
+     "where": "experience/data/pages/run.json top, experience/data/words.json page.estate and runCrumb",
+     "note": "Inside the frame. The crumb The estate links to /circuit/explorer in the frame. {short} is the run's short id."
+    },
+    "command-palette": {
+     "value": "bar · Ctrl K",
+     "where": "desktop/src/ui/app.mjs",
+     "note": "Same as the explorer page: finds a view by its ID only, never a run or capability."
+    },
+    "command-back": {
+     "value": null,
+     "where": "searched desktop/src for a back control",
+     "note": "The window has no Back. The frame's own history, which the switch pushes to, is not reached by the window."
+    },
+    "command-forward": {
+     "value": null,
+     "where": "searched desktop/src"
+    },
+    "command-reload": {
+     "value": "page bar · Refresh Explorer · no key",
+     "where": "desktop/src/ui/index.html, app.mjs reload-explorer",
+     "note": "Reloads the frame's src attribute if one is set; otherwise sets it to /circuit/explorer. The frame is navigated by the switch in-page, so it may return to the console."
+    },
+    "command-copy-link": {
+     "value": null,
+     "where": "desktop/src",
+     "note": "No address is shown or copied."
+    },
+    "command-new-tab": {
+     "value": "circuit tabs · from Projects only",
+     "where": "desktop/src/ui/app.mjs openProjectCircuit",
+     "note": "Same as the explorer page."
+    },
+    "command-rail": {
+     "value": null,
+     "where": "desktop/src/ui/shell.css",
+     "note": "The rail has one width."
+    },
+    "command-theme": {
+     "value": "top row, in the frame · Dark, Light · no key",
+     "where": "live-circuit/circuit/experience.js topRow; desktop/src/ui/shell.css",
+     "note": "The frame's own Theme control. The window is dark only."
+    },
+    "command-shortcuts": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-status": {
+     "value": null,
+     "where": "desktop/src"
+    },
+    "command-change-workspace": {
+     "value": "Workspace view · Sign in / Change workspace",
+     "where": "desktop/src/ui/index.html"
+    },
+    "command-sign-in": {
+     "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
+     "where": "desktop/src/ui/index.html, sign-in.mjs",
+     "note": "Same as the explorer page."
+    },
+    "command-sign-out": {
+     "value": "Workspace view · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "theme": {
+     "value": "top row, in the frame · Dark, Light",
+     "where": "live-circuit/circuit/experience.js topRow, maintenance.js theme",
+     "note": "The window is dark only; the frame's choice is the console's, via sfx.console.theme."
+    },
+    "account": {
+     "value": "Workspace view · endpoint, state, principal, expires, Sign out",
+     "where": "desktop/src/ui/index.html",
+     "note": "Same as the explorer page."
+    },
+    "status": {
+     "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
+     "where": "desktop/src/ui/index.html footer",
+     "note": "Same as the explorer page."
+    },
+    "sheet": {
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "desktop/src/ui/sign-in.mjs",
+     "note": "Same as the explorer page."
+    },
+    "switch": {
+     "value": "top row · Live circuit, Live experience",
+     "where": "live-circuit/circuit/experience.js topRow; experience/data/blocks/experience-switch.json",
+     "note": "Drawn in the Explorer frame's top row (pill look). Nothing in desktop/src names the experience. Live experience is current. The link reads Live experience, not Experience."
     }
    }
   },

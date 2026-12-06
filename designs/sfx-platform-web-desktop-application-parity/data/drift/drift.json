@@ -2,12 +2,20 @@
  "$schema": "../../contracts/drift.draft.schema.json",
  "about": "The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its findings), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform's source) and as this design draws it (observed from its own pages in each app's frame).",
  "read": "sfx-platform at 3c86b5b, read on 06 Dec 2026 from its source as reference: never linked, imported or run.",
+ "span": 6,
  "columns": [
   {
    "id": "web-explorer",
    "client": "web",
    "page": "explorer",
    "label": "Web · Explorer",
+   "glyph": "globe"
+  },
+  {
+   "id": "web-experience",
+   "client": "web",
+   "page": "experience",
+   "label": "Web · Experience",
    "glyph": "globe"
   },
   {
@@ -25,6 +33,13 @@
    "glyph": "desktop"
   },
   {
+   "id": "desktop-experience",
+   "client": "desktop",
+   "page": "experience",
+   "label": "Desktop · Experience",
+   "glyph": "desktop"
+  },
+  {
    "id": "desktop-ontology",
    "client": "desktop",
    "page": "ontology",
@@ -34,16 +49,16 @@
  ],
  "counts": {
   "today": {
-   "cells": 138,
-   "holds": 28,
-   "drifts": 66,
-   "missing": 44,
-   "web": 58,
-   "desktop": 52
+   "cells": 200,
+   "holds": 33,
+   "drifts": 108,
+   "missing": 59,
+   "web": 88,
+   "desktop": 79
   },
   "designed": {
-   "cells": 138,
-   "holds": 138,
+   "cells": 200,
+   "holds": 200,
    "drifts": 0,
    "missing": 0,
    "web": 0,
@@ -91,7 +106,8 @@
   {
    "id": "trail",
    "facts": [
-    "trail"
+    "trail",
+    "switch"
    ]
   },
   {
@@ -139,6 +155,7 @@
    "glyph": "page",
    "expected": {
     "explorer": "generate-executive-financial-report · Explorer · SideFX",
+    "experience": "Run 321bffd5 · Explorer · SideFX",
     "ontology": "Ontology review · Ontology · SideFX"
    },
    "today": {
@@ -147,6 +164,12 @@
      "value": "Capability console · SFX",
      "where": "live-circuit/circuit/explorer.html",
      "note": "The same title on every console page, whatever is open."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "{capability title} · The capability experience",
+     "where": "live-circuit/circuit/experience.js draw, experience/data/words.json page.title",
+     "note": "Set by the experience engine over explorer.html. With no run open it is `Live experience`. The capability title was not resolved for run 321bffd5, only the pattern."
     },
     "web-ontology": {
      "state": "holds",
@@ -160,6 +183,12 @@
      "where": "desktop/src/main.mjs BrowserWindow",
      "note": "The window's title never changes. The page bar under it says Capability console, and the first tab Workspace circuit."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "SideFX · Agent IDE",
+     "where": "desktop/src/main.mjs BrowserWindow",
+     "note": "The window title never changes. The experience sets its own document.title only inside the frame, as `{capability title} · The capability experience`, or `Live experience` with no run."
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "SideFX · Agent IDE",
@@ -171,6 +200,10 @@
      "state": "holds",
      "value": "generate-executive-financial-report · Explorer · SideFX"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "Run 321bffd5 · Explorer · SideFX"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Ontology review · Ontology · SideFX"
@@ -178,6 +211,10 @@
     "desktop-explorer": {
      "state": "holds",
      "value": "generate-executive-financial-report · Explorer · SideFX"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "Run 321bffd5 · Explorer · SideFX"
     },
     "desktop-ontology": {
      "state": "holds",
@@ -192,6 +229,7 @@
    "glyph": "panel-right",
    "expected": {
     "explorer": "SideFX · Search or jump to… · Staging · Dark or light · Account",
+    "experience": "SideFX · Search or jump to… · Staging · Dark or light · Account",
     "ontology": "SideFX · Search or jump to… · Staging · Dark or light · Account"
    },
    "today": {
@@ -200,6 +238,12 @@
      "value": "SFX Live Circuit Platform · Home, Explorer, Ontology · environment · Signed in as …, Sign out",
      "where": "explorer-shell.js headerSlots",
      "note": "A header of text links with no search, no theme and no account menu. It is hidden on the desktop."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "SFX Live Circuit Platform · Home, Explorer, Ontology · environment · Signed in as …, Sign out",
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots; explorer.html",
+     "note": "Same as the explorer page: the experience is drawn inside explorer.html and the header region is not hidden. The experience adds its own top row beneath it."
     },
     "web-ontology": {
      "state": "drifts",
@@ -213,6 +257,12 @@
      "where": "desktop/src/ui/index.html header",
      "note": "No theme and no account in the bar; the page bar under it adds Refresh Explorer."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host",
+     "where": "desktop/src/ui/index.html header",
+     "note": "Same as the explorer page. The experience adds its own top row inside the frame."
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host, then the page's own: SideFX · Ontology · SideFX API · Search ontology (capability, provider, term) · a person",
@@ -225,11 +275,19 @@
      "state": "holds",
      "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
     },
@@ -246,6 +304,7 @@
    "glyph": "list",
    "expected": {
     "explorer": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+    "experience": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
     "ontology": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
    },
    "today": {
@@ -254,6 +313,12 @@
      "value": "header · Home, Explorer, Ontology",
      "where": "explorer-shell.js headerSlots",
      "note": "Home is the public site's home. Projects, Providers, Build, Services and Workspace are not reachable. Below 900 px the links are hidden, and Ontology with them."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "header · Home, Explorer, Ontology",
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots",
+     "note": "Same as the explorer page. The page's own links are the top row's Live circuit and Live experience, and the crumb The estate."
     },
     "web-ontology": {
      "state": "missing",
@@ -267,6 +332,12 @@
      "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
      "note": "Hard-coded in the window's HTML."
     },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "Same as the explorer page. The experience is not a rail place: it is drawn in the Explorer frame (iframe #explorer-frame) over explorer.html."
+    },
     "desktop-ontology": {
      "state": "holds",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
@@ -278,11 +349,19 @@
      "state": "holds",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
     },
@@ -299,6 +378,7 @@
    "glyph": "pin",
    "expected": {
     "explorer": "Explorer",
+    "experience": "Explorer",
     "ontology": "Ontology"
    },
    "today": {
@@ -307,6 +387,12 @@
      "value": "Explorer",
      "where": "explorer-shell.js headerSlots",
      "note": "aria-current is written into the header by hand, on every console page."
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "Explorer",
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots",
+     "note": "The header still marks Explorer as current on the experience page; nothing marks the experience."
     },
     "web-ontology": {
      "state": "missing",
@@ -317,6 +403,12 @@
      "state": "holds",
      "value": "Explorer",
      "where": "desktop/src/ui/app.mjs show"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "Explorer",
+     "where": "desktop/src/ui/app.mjs show",
+     "note": "The rail keeps Explorer current while the experience is open in its frame."
     },
     "desktop-ontology": {
      "state": "holds",
@@ -329,11 +421,19 @@
      "state": "holds",
      "value": "Explorer"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "Explorer"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Ontology"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "Explorer"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "Explorer"
     },
@@ -350,6 +450,7 @@
    "glyph": "route",
    "expected": {
     "explorer": "rail · Explorer · route",
+    "experience": "rail · Explorer · route",
     "ontology": "rail · Explorer · route"
    },
    "today": {
@@ -358,6 +459,12 @@
      "value": "header · Explorer · no glyph",
      "where": "explorer-shell.js headerSlots",
      "note": "Also called Live Circuit in the footer and Capability console in the title."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "header · Explorer · no glyph",
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots",
+     "note": "Same as the explorer page."
     },
     "web-ontology": {
      "state": "missing",
@@ -370,6 +477,12 @@
      "where": "desktop/src/ui/index.html",
      "note": "A character, not one of the app's glyphs."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "rail · Explorer · ⌘",
+     "where": "desktop/src/ui/index.html",
+     "note": "Same as the explorer page."
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail · Explorer · ⌘",
@@ -381,11 +494,19 @@
      "state": "holds",
      "value": "rail · Explorer · route"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Explorer · route"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Explorer · route"
     },
@@ -402,6 +523,7 @@
    "glyph": "meaning",
    "expected": {
     "explorer": "rail · Ontology · meaning",
+    "experience": "rail · Ontology · meaning",
     "ontology": "rail · Ontology · meaning"
    },
    "today": {
@@ -410,6 +532,12 @@
      "value": "header · Ontology · no glyph",
      "where": "explorer-shell.js headerSlots"
     },
+    "web-experience": {
+     "state": "drifts",
+     "value": "header · Ontology · no glyph",
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots",
+     "note": "Same as the explorer page."
+    },
     "web-ontology": {
      "state": "missing",
      "value": null,
@@ -417,6 +545,11 @@
      "note": "The bar names the product Ontology, but nothing navigates by it."
     },
     "desktop-explorer": {
+     "state": "drifts",
+     "value": "rail · Ontology · ◈",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-experience": {
      "state": "drifts",
      "value": "rail · Ontology · ◈",
      "where": "desktop/src/ui/index.html"
@@ -432,11 +565,19 @@
      "state": "holds",
      "value": "rail · Ontology · meaning"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Ontology · meaning"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Ontology · meaning"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Ontology · meaning"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Ontology · meaning"
     },
@@ -453,10 +594,17 @@
    "glyph": "timeline",
    "expected": {
     "explorer": "rail · Projects · timeline",
+    "experience": "rail · Projects · timeline",
     "ontology": "rail · Projects · timeline"
    },
    "today": {
     "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-experience": {
      "state": "missing",
      "value": null,
      "where": "searched live-circuit/circuit and deploy/frontend",
@@ -472,6 +620,11 @@
      "value": "rail · Projects · ▱",
      "where": "desktop/src/ui/index.html"
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "rail · Projects · ▱",
+     "where": "desktop/src/ui/index.html"
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail · Projects · ▱",
@@ -483,11 +636,19 @@
      "state": "holds",
      "value": "rail · Projects · timeline"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Projects · timeline"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Projects · timeline"
     },
@@ -504,10 +665,17 @@
    "glyph": "plug",
    "expected": {
     "explorer": "rail · Providers · plug",
+    "experience": "rail · Providers · plug",
     "ontology": "rail · Providers · plug"
    },
    "today": {
     "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-experience": {
      "state": "missing",
      "value": null,
      "where": "searched live-circuit/circuit and deploy/frontend",
@@ -523,6 +691,11 @@
      "value": "rail · Providers · ◇",
      "where": "desktop/src/ui/index.html"
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "rail · Providers · ◇",
+     "where": "desktop/src/ui/index.html"
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail · Providers · ◇",
@@ -534,11 +707,19 @@
      "state": "holds",
      "value": "rail · Providers · plug"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Providers · plug"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Providers · plug"
     },
@@ -555,10 +736,17 @@
    "glyph": "assembly",
    "expected": {
     "explorer": "rail · Build · assembly",
+    "experience": "rail · Build · assembly",
     "ontology": "rail · Build · assembly"
    },
    "today": {
     "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-experience": {
      "state": "missing",
      "value": null,
      "where": "searched live-circuit/circuit and deploy/frontend",
@@ -574,6 +762,11 @@
      "value": "rail · Build · ⊞",
      "where": "desktop/src/ui/index.html"
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "rail · Build · ⊞",
+     "where": "desktop/src/ui/index.html"
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail · Build · ⊞",
@@ -585,11 +778,19 @@
      "state": "holds",
      "value": "rail · Build · assembly"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Build · assembly"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Build · assembly"
     },
@@ -606,10 +807,17 @@
    "glyph": "checklist",
    "expected": {
     "explorer": "rail · Services · checklist",
+    "experience": "rail · Services · checklist",
     "ontology": "rail · Services · checklist"
    },
    "today": {
     "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit and deploy/frontend",
+     "note": "Desktop only."
+    },
+    "web-experience": {
      "state": "missing",
      "value": null,
      "where": "searched live-circuit/circuit and deploy/frontend",
@@ -625,6 +833,11 @@
      "value": "rail · Services · ≡",
      "where": "desktop/src/ui/index.html"
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "rail · Services · ≡",
+     "where": "desktop/src/ui/index.html"
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail · Services · ≡",
@@ -636,11 +849,19 @@
      "state": "holds",
      "value": "rail · Services · checklist"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Services · checklist"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Services · checklist"
     },
@@ -657,10 +878,17 @@
    "glyph": "cloud",
    "expected": {
     "explorer": "rail foot · Workspace · cloud",
+    "experience": "rail foot · Workspace · cloud",
     "ontology": "rail foot · Workspace · cloud"
    },
    "today": {
     "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "deploy/frontend/gateway.mjs",
+     "note": "The gateway fixes the workspace API; no page shows the session or its expiry."
+    },
+    "web-experience": {
      "state": "missing",
      "value": null,
      "where": "deploy/frontend/gateway.mjs",
@@ -676,6 +904,11 @@
      "value": "rail foot · Workspace · ⚙",
      "where": "desktop/src/ui/index.html"
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "rail foot · Workspace · ⚙",
+     "where": "desktop/src/ui/index.html"
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail foot · Workspace · ⚙",
@@ -687,11 +920,19 @@
      "state": "holds",
      "value": "rail foot · Workspace · cloud"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail foot · Workspace · cloud"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail foot · Workspace · cloud"
     },
@@ -708,10 +949,15 @@
    "glyph": "finding",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Findings · finding"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -721,6 +967,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -735,11 +985,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Findings · finding"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -756,10 +1014,15 @@
    "glyph": "relations",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Semantic graph · relations"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -770,6 +1033,10 @@
      "note": "The same name as the Explorer place."
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -785,11 +1052,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Semantic graph · relations"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -806,10 +1081,15 @@
    "glyph": "file",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Declarations · file"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -819,6 +1099,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -833,11 +1117,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Declarations · file"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -854,10 +1146,15 @@
    "glyph": "folders",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Classification · folders"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -867,6 +1164,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -881,11 +1182,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Classification · folders"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -902,10 +1211,15 @@
    "glyph": "layers",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Provider identity · layers"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -916,6 +1230,10 @@
      "note": "The same name as the Providers place."
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -931,11 +1249,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Provider identity · layers"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -952,10 +1278,15 @@
    "glyph": "network",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Relationships · network"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -965,6 +1296,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -979,11 +1314,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Relationships · network"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1000,10 +1343,15 @@
    "glyph": "ledger",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Vocabulary · ledger"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -1013,6 +1361,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1027,11 +1379,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Vocabulary · ledger"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1048,10 +1408,15 @@
    "glyph": "revision",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Generations · revision"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -1061,6 +1426,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1075,11 +1444,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Generations · revision"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1096,10 +1473,15 @@
    "glyph": "shield",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Consistency · shield"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -1109,6 +1491,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1123,11 +1509,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Consistency · shield"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1144,10 +1538,15 @@
    "glyph": "trend",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Quality trends · trend"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -1157,6 +1556,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1171,11 +1574,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Quality trends · trend"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1192,10 +1603,15 @@
    "glyph": "difference",
    "expected": {
     "explorer": null,
+    "experience": null,
     "ontology": "Change sets · difference"
    },
    "today": {
     "web-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "web-experience": {
      "state": "na",
      "value": null
     },
@@ -1205,6 +1621,10 @@
      "where": "ontology/data/surface.json nav"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1219,11 +1639,19 @@
      "state": "na",
      "value": null
     },
+    "web-experience": {
+     "state": "na",
+     "value": null
+    },
     "web-ontology": {
      "state": "holds",
      "value": "Change sets · difference"
     },
     "desktop-explorer": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-experience": {
      "state": "na",
      "value": null
     },
@@ -1240,6 +1668,7 @@
    "glyph": "step-fwd",
    "expected": {
     "explorer": "from Explorer · Back, Forward, Reload, Copy link",
+    "experience": "from Explorer · Back, Forward, Reload, Copy link",
     "ontology": "from Ontology · Back, Forward, Reload, Copy link"
    },
    "today": {
@@ -1248,6 +1677,12 @@
      "value": "from Estate · no actions",
      "where": "console/data/pages/capability.json top (block trail)",
      "note": "Inside the console's bar. Back is the browser's; the experience's crumbs start at The estate instead."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "crumbs · The estate, Run {short}",
+     "where": "experience/data/pages/run.json top, experience/data/words.json page.estate and runCrumb",
+     "note": "The crumb The estate links to /circuit/explorer. In the console the trail starts from Estate. {short} is the run's short id, for example 321bffd5."
     },
     "web-ontology": {
      "state": "missing",
@@ -1261,6 +1696,12 @@
      "where": "console/data/pages/capability.json top, inside the frame",
      "note": "Inside the console's frame. The window has no Back, and its tab strip does not move the frame."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "crumbs · The estate, Run {short}",
+     "where": "experience/data/pages/run.json top, experience/data/words.json page.estate and runCrumb",
+     "note": "Inside the frame. The crumb The estate links to /circuit/explorer in the frame. {short} is the run's short id."
+    },
     "desktop-ontology": {
      "state": "missing",
      "value": null,
@@ -1272,6 +1713,10 @@
      "state": "holds",
      "value": "from Explorer · Back, Forward, Reload, Copy link"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "from Explorer · Back, Forward, Reload, Copy link"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "from Ontology · Back, Forward, Reload, Copy link"
@@ -1280,9 +1725,84 @@
      "state": "holds",
      "value": "from Explorer · Back, Forward, Reload, Copy link"
     },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "from Explorer · Back, Forward, Reload, Copy link"
+    },
     "desktop-ontology": {
      "state": "holds",
      "value": "from Ontology · Back, Forward, Reload, Copy link"
+    }
+   }
+  },
+  "switch": {
+   "kind": "switch",
+   "group": "trail",
+   "label": "How to watch it",
+   "glyph": "comparison",
+   "expected": {
+    "explorer": "trail · Live circuit, Experience",
+    "experience": "trail · Live circuit, Experience",
+    "ontology": null
+   },
+   "today": {
+    "web-explorer": {
+     "state": "drifts",
+     "value": "console bar · Live circuit, Live experience",
+     "where": "live-circuit/circuit/maintenance.js experienceSwitch; experience/data/blocks/experience-switch.json",
+     "note": "A nav named How to watch it after the console toolbar in #cm-bar (view-choice look, large glyphs). Live circuit is current. The link reads Live experience, not Experience."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "top row · Live circuit, Live experience",
+     "where": "live-circuit/circuit/experience.js topRow; experience/data/blocks/experience-switch.json",
+     "note": "A nav named How to watch it in the experience's top row (pill look, small glyphs). Live experience is current, and Live circuit links back to the console with its run. The link reads Live experience, not Experience."
+    },
+    "web-ontology": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-explorer": {
+     "state": "drifts",
+     "value": "console bar · Live circuit, Live experience",
+     "where": "live-circuit/circuit/maintenance.js experienceSwitch, in desktop frame #explorer-frame",
+     "note": "The same nav named How to watch it in the console bar inside the frame; no desktop code for it. Live circuit is current. The link reads Live experience, not Experience."
+    },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "top row · Live circuit, Live experience",
+     "where": "live-circuit/circuit/experience.js topRow; experience/data/blocks/experience-switch.json",
+     "note": "Drawn in the Explorer frame's top row (pill look). Nothing in desktop/src names the experience. Live experience is current. The link reads Live experience, not Experience."
+    },
+    "desktop-ontology": {
+     "state": "na",
+     "value": null
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "trail · Live circuit, Experience"
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "trail · Live circuit, Experience"
+    },
+    "web-ontology": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Live circuit, Experience"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "trail · Live circuit, Experience"
+    },
+    "desktop-ontology": {
+     "state": "na",
+     "value": null
     }
    }
   },
@@ -1293,6 +1813,7 @@
    "glyph": "search",
    "expected": {
     "explorer": "bar · Ctrl K",
+    "experience": "bar · Ctrl K",
     "ontology": "bar · Ctrl K"
    },
    "today": {
@@ -1301,6 +1822,12 @@
      "value": null,
      "where": "searched live-circuit/circuit",
      "note": "No command palette and no search on the console."
+    },
+    "web-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit",
+     "note": "No command palette and no search."
     },
     "web-ontology": {
      "state": "missing",
@@ -1314,6 +1841,12 @@
      "where": "desktop/src/ui/app.mjs",
      "note": "Ctrl K focuses the box; Enter opens the first view whose ID holds the words. There is no list, and no capability, run or section is found."
     },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "bar · Ctrl K",
+     "where": "desktop/src/ui/app.mjs",
+     "note": "Same as the explorer page: finds a view by its ID only, never a run or capability."
+    },
     "desktop-ontology": {
      "state": "holds",
      "value": "bar · Ctrl K",
@@ -1326,11 +1859,19 @@
      "state": "holds",
      "value": "bar · Ctrl K"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "bar · Ctrl K"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "bar · Ctrl K"
     },
@@ -1347,6 +1888,7 @@
    "glyph": "step-back",
    "expected": {
     "explorer": "trail · Alt ←",
+    "experience": "trail · Alt ←",
     "ontology": "trail · Alt ←"
    },
    "today": {
@@ -1354,6 +1896,12 @@
      "state": "drifts",
      "value": "the browser's only",
      "where": "explorer.js popstate"
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "live-circuit/circuit/live-watch.js address, explorer.js popstate",
+     "note": "Switching pushes a history entry, so the browser's Back returns to the console."
     },
     "web-ontology": {
      "state": "drifts",
@@ -1366,6 +1914,12 @@
      "where": "searched desktop/src for a back control",
      "note": "Only the frame's own history, which nothing in the window reaches."
     },
+    "desktop-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "searched desktop/src for a back control",
+     "note": "The window has no Back. The frame's own history, which the switch pushes to, is not reached by the window."
+    },
     "desktop-ontology": {
      "state": "missing",
      "value": null,
@@ -1377,11 +1931,19 @@
      "state": "holds",
      "value": "trail · Alt ←"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "trail · Alt ←"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "trail · Alt ←"
     },
@@ -1398,6 +1960,7 @@
    "glyph": "step-fwd",
    "expected": {
     "explorer": "trail · Alt →",
+    "experience": "trail · Alt →",
     "ontology": "trail · Alt →"
    },
    "today": {
@@ -1406,12 +1969,22 @@
      "value": "the browser's only",
      "where": "explorer.js popstate"
     },
+    "web-experience": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "live-circuit/circuit/live-watch.js switchTo"
+    },
     "web-ontology": {
      "state": "drifts",
      "value": "the browser's only",
      "where": "ontology.js popstate"
     },
     "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "searched desktop/src"
+    },
+    "desktop-experience": {
      "state": "missing",
      "value": null,
      "where": "searched desktop/src"
@@ -1427,11 +2000,19 @@
      "state": "holds",
      "value": "trail · Alt →"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "trail · Alt →"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "trail · Alt →"
     },
@@ -1448,6 +2029,7 @@
    "glyph": "refresh",
    "expected": {
     "explorer": "trail · Ctrl R",
+    "experience": "trail · Ctrl R",
     "ontology": "trail · Ctrl R"
    },
    "today": {
@@ -1455,6 +2037,12 @@
      "state": "drifts",
      "value": "the browser's only",
      "where": "explorer.js"
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "the browser's only",
+     "where": "deploy/frontend/gateway.mjs, web-assets.mjs",
+     "note": "The gateway serves explorer.html for /circuit/experience, so reload reopens the page."
     },
     "web-ontology": {
      "state": "drifts",
@@ -1465,6 +2053,12 @@
      "state": "drifts",
      "value": "page bar · Refresh Explorer · no key",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "page bar · Refresh Explorer · no key",
+     "where": "desktop/src/ui/index.html, app.mjs reload-explorer",
+     "note": "Reloads the frame's src attribute if one is set; otherwise sets it to /circuit/explorer. The frame is navigated by the switch in-page, so it may return to the console."
     },
     "desktop-ontology": {
      "state": "missing",
@@ -1478,11 +2072,19 @@
      "state": "holds",
      "value": "trail · Ctrl R"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "trail · Ctrl R"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "trail · Ctrl R"
     },
@@ -1499,6 +2101,7 @@
    "glyph": "link",
    "expected": {
     "explorer": "trail · no key",
+    "experience": "trail · no key",
     "ontology": "trail · no key"
    },
    "today": {
@@ -1506,6 +2109,12 @@
      "state": "drifts",
      "value": "the browser's address bar only",
      "where": "explorer.js syncUrl"
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "the browser's address bar only",
+     "where": "live-circuit/circuit/live-watch.js address",
+     "note": "Links keep real hrefs, so copy and modifier-click work."
     },
     "web-ontology": {
      "state": "drifts",
@@ -1518,6 +2127,12 @@
      "where": "desktop/src",
      "note": "No address is shown or copied, and no link opens the app."
     },
+    "desktop-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src",
+     "note": "No address is shown or copied."
+    },
     "desktop-ontology": {
      "state": "missing",
      "value": null,
@@ -1529,11 +2144,19 @@
      "state": "holds",
      "value": "trail · no key"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "trail · no key"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "trail · no key"
     },
@@ -1550,6 +2173,7 @@
    "glyph": "external",
    "expected": {
     "explorer": "palette · Ctrl Click",
+    "experience": "palette · Ctrl Click",
     "ontology": "palette · Ctrl Click"
    },
    "today": {
@@ -1558,6 +2182,12 @@
      "value": "the browser's own",
      "where": "explorer.js",
      "note": "No palette lists it."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "the browser's own",
+     "where": "live-circuit/circuit/live-watch.js click handler",
+     "note": "Modifier-click on the switch is left to the browser."
     },
     "web-ontology": {
      "state": "drifts",
@@ -1568,6 +2198,12 @@
      "state": "drifts",
      "value": "circuit tabs · from Projects only",
      "where": "desktop/src/ui/app.mjs openProjectCircuit"
+    },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "circuit tabs · from Projects only",
+     "where": "desktop/src/ui/app.mjs openProjectCircuit",
+     "note": "Same as the explorer page."
     },
     "desktop-ontology": {
      "state": "missing",
@@ -1580,11 +2216,19 @@
      "state": "holds",
      "value": "palette · Ctrl Click"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "palette · Ctrl Click"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "palette · Ctrl Click"
     },
@@ -1601,6 +2245,7 @@
    "glyph": "sidebar",
    "expected": {
     "explorer": "rail · Ctrl \\",
+    "experience": "rail · Ctrl \\",
     "ontology": "rail · Ctrl \\"
    },
    "today": {
@@ -1610,6 +2255,12 @@
      "where": "explorer-shell.js",
      "note": "No rail."
     },
+    "web-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "live-circuit/circuit/explorer-shell.js",
+     "note": "No rail."
+    },
     "web-ontology": {
      "state": "missing",
      "value": null,
@@ -1617,6 +2268,12 @@
      "note": "The left nav cannot be collapsed."
     },
     "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/shell.css",
+     "note": "The rail has one width."
+    },
+    "desktop-experience": {
      "state": "missing",
      "value": null,
      "where": "desktop/src/ui/shell.css",
@@ -1633,11 +2290,19 @@
      "state": "holds",
      "value": "rail · Ctrl \\"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "rail · Ctrl \\"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "rail · Ctrl \\"
     },
@@ -1654,6 +2319,7 @@
    "glyph": "eye",
    "expected": {
     "explorer": "bar · no key",
+    "experience": "bar · no key",
     "ontology": "bar · no key"
    },
    "today": {
@@ -1662,6 +2328,12 @@
      "value": "run strip · no key",
      "where": "console/data/pages/run-strip.json, maintenance.js theme",
      "note": "Light or dark, in the run strip, beside the live channel's state."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "top row · Dark, Light · no key",
+     "where": "live-circuit/circuit/experience.js topRow, experience/data/blocks/themes.json",
+     "note": "A Theme control in the top row beside the switch. It sets the same sfx.console.theme the console uses. The run strip's own theme control stays on the page too."
     },
     "web-ontology": {
      "state": "missing",
@@ -1675,6 +2347,12 @@
      "where": "console/data/pages/run-strip.json",
      "note": "The window itself is dark only."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "top row, in the frame · Dark, Light · no key",
+     "where": "live-circuit/circuit/experience.js topRow; desktop/src/ui/shell.css",
+     "note": "The frame's own Theme control. The window is dark only."
+    },
     "desktop-ontology": {
      "state": "missing",
      "value": null,
@@ -1687,11 +2365,19 @@
      "state": "holds",
      "value": "bar · no key"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "bar · no key"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "bar · no key"
     },
@@ -1708,6 +2394,7 @@
    "glyph": "keyboard",
    "expected": {
     "explorer": "account · ?",
+    "experience": "account · ?",
     "ontology": "account · ?"
    },
    "today": {
@@ -1717,12 +2404,22 @@
      "where": "searched live-circuit/circuit",
      "note": "The camera's keys are said only in a hint under the circuit."
     },
+    "web-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "searched live-circuit/circuit"
+    },
     "web-ontology": {
      "state": "missing",
      "value": null,
      "where": "ontology.js"
     },
     "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    },
+    "desktop-experience": {
      "state": "missing",
      "value": null,
      "where": "desktop/src"
@@ -1738,11 +2435,19 @@
      "state": "holds",
      "value": "account · ?"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "account · ?"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "account · ?"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "account · ?"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "account · ?"
     },
@@ -1759,6 +2464,7 @@
    "glyph": "signal",
    "expected": {
     "explorer": "status · no key",
+    "experience": "status · no key",
     "ontology": "status · no key"
    },
    "today": {
@@ -1768,12 +2474,23 @@
      "where": "footer.js FOOTER_NAVIGATION",
      "note": "Status links to /healthz, which the web gateway does not serve."
     },
+    "web-experience": {
+     "state": "drifts",
+     "value": "footer",
+     "where": "live-circuit/circuit/footer.js FOOTER_NAVIGATION",
+     "note": "Same footer as the explorer page."
+    },
     "web-ontology": {
      "state": "missing",
      "value": null,
      "where": "ontology.html"
     },
     "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src"
+    },
+    "desktop-experience": {
      "state": "missing",
      "value": null,
      "where": "desktop/src"
@@ -1789,11 +2506,19 @@
      "state": "holds",
      "value": "status · no key"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "status · no key"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "status · no key"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "status · no key"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "status · no key"
     },
@@ -1810,6 +2535,7 @@
    "glyph": "cloud",
    "expected": {
     "explorer": "account · no key",
+    "experience": "account · no key",
     "ontology": "account · no key"
    },
    "today": {
@@ -1819,12 +2545,23 @@
      "where": "deploy/frontend/gateway.mjs apiOrigin",
      "note": "The workspace is fixed in code and shown only as the environment's label."
     },
+    "web-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "deploy/frontend/gateway.mjs apiOrigin",
+     "note": "The workspace is fixed in code."
+    },
     "web-ontology": {
      "state": "missing",
      "value": null,
      "where": "ontology.html"
     },
     "desktop-explorer": {
+     "state": "drifts",
+     "value": "Workspace view · Sign in / Change workspace",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-experience": {
      "state": "drifts",
      "value": "Workspace view · Sign in / Change workspace",
      "where": "desktop/src/ui/index.html"
@@ -1840,11 +2577,19 @@
      "state": "holds",
      "value": "account · no key"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "account · no key"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "account · no key"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "account · no key"
     },
@@ -1861,6 +2606,7 @@
    "glyph": "user",
    "expected": {
     "explorer": "bar · no key",
+    "experience": "bar · no key",
     "ontology": "bar · no key"
    },
    "today": {
@@ -1868,6 +2614,12 @@
      "state": "drifts",
      "value": "header · a page at /circuit/login",
      "where": "explorer.js identity, login.html"
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "header · a page at /circuit/login",
+     "where": "live-circuit/circuit/explorer.js identity, login.html",
+     "note": "Same as the explorer page."
     },
     "web-ontology": {
      "state": "drifts",
@@ -1879,6 +2631,12 @@
      "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
      "where": "desktop/src/ui/index.html, sign-in.mjs",
      "note": "Nothing in the bar: the dialog opens itself when the session is missing."
+    },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
+     "where": "desktop/src/ui/index.html, sign-in.mjs",
+     "note": "Same as the explorer page."
     },
     "desktop-ontology": {
      "state": "drifts",
@@ -1892,11 +2650,19 @@
      "state": "holds",
      "value": "bar · no key"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "bar · no key"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "bar · no key"
     },
@@ -1913,6 +2679,7 @@
    "glyph": "logout",
    "expected": {
     "explorer": "account · no key",
+    "experience": "account · no key",
     "ontology": "account · no key"
    },
    "today": {
@@ -1922,12 +2689,23 @@
      "where": "explorer.js identity",
      "note": "A button beside Signed in as … in the header."
     },
+    "web-experience": {
+     "state": "drifts",
+     "value": "header · no key",
+     "where": "live-circuit/circuit/explorer.js identity",
+     "note": "Same as the explorer page."
+    },
     "web-ontology": {
      "state": "missing",
      "value": null,
      "where": "searched ontology/ for Sign out"
     },
     "desktop-explorer": {
+     "state": "drifts",
+     "value": "Workspace view · no key",
+     "where": "desktop/src/ui/index.html"
+    },
+    "desktop-experience": {
      "state": "drifts",
      "value": "Workspace view · no key",
      "where": "desktop/src/ui/index.html"
@@ -1943,11 +2721,19 @@
      "state": "holds",
      "value": "account · no key"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "account · no key"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "account · no key"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "account · no key"
     },
@@ -1964,6 +2750,7 @@
    "glyph": "eye",
    "expected": {
     "explorer": "bar · Dark, Light",
+    "experience": "bar · Dark, Light",
     "ontology": "bar · Dark, Light"
    },
    "today": {
@@ -1972,6 +2759,12 @@
      "value": "run strip · Light or dark",
      "where": "maintenance.js theme",
      "note": "Kept under sfx.console.theme; dark unless set. The ontology reads the same key but is light unless set."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "top row · Dark, Light",
+     "where": "live-circuit/circuit/experience.js topRow, maintenance.js theme",
+     "note": "The page follows the console's theme, kept under sfx.console.theme. The control sits in the top row."
     },
     "web-ontology": {
      "state": "missing",
@@ -1985,6 +2778,12 @@
      "where": "maintenance.js theme, desktop/src/ui/shell.css",
      "note": "The window is dark only, and the frame's choice is not kept across launches."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "top row, in the frame · Dark, Light",
+     "where": "live-circuit/circuit/experience.js topRow, maintenance.js theme",
+     "note": "The window is dark only; the frame's choice is the console's, via sfx.console.theme."
+    },
     "desktop-ontology": {
      "state": "missing",
      "value": null,
@@ -1997,11 +2796,19 @@
      "state": "holds",
      "value": "bar · Dark, Light"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "bar · Dark, Light"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "bar · Dark, Light"
     },
@@ -2018,6 +2825,7 @@
    "glyph": "user",
    "expected": {
     "explorer": "bar · Keyboard shortcuts, Change workspace, Sign out",
+    "experience": "bar · Keyboard shortcuts, Change workspace, Sign out",
     "ontology": "bar · Keyboard shortcuts, Change workspace, Sign out"
    },
    "today": {
@@ -2026,6 +2834,12 @@
      "value": "header · Signed in as …, Sign out",
      "where": "explorer.js identity",
      "note": "No workspace, no expiry, no shortcuts."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "header · Signed in as …, Sign out",
+     "where": "live-circuit/circuit/explorer.js identity",
+     "note": "Same as the explorer page."
     },
     "web-ontology": {
      "state": "drifts",
@@ -2039,6 +2853,12 @@
      "where": "desktop/src/ui/index.html",
      "note": "Not in the bar: the bar's chip shows the host and opens the Workspace view."
     },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "Workspace view · endpoint, state, principal, expires, Sign out",
+     "where": "desktop/src/ui/index.html",
+     "note": "Same as the explorer page."
+    },
     "desktop-ontology": {
      "state": "drifts",
      "value": "Workspace view · endpoint, state, principal, expires, Sign out",
@@ -2051,11 +2871,19 @@
      "state": "holds",
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
     },
@@ -2072,6 +2900,7 @@
    "glyph": "signal",
    "expected": {
     "explorer": "status bar · Session, Workspace, Live channel, App, Platform status",
+    "experience": "status bar · Session, Workspace, Live channel, App, Platform status",
     "ontology": "status bar · Session, Workspace, Live channel, App, Platform status"
    },
    "today": {
@@ -2080,6 +2909,12 @@
      "value": "footer · SideFX a BPM Intelligence product, Home, Live Circuit, Status, release",
      "where": "footer.js mountFooter",
      "note": "The console's own status line sits above it."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "footer · SideFX a BPM Intelligence product, Home, Live Circuit, Status, release",
+     "where": "live-circuit/circuit/footer.js mountFooter",
+     "note": "Same as the explorer page."
     },
     "web-ontology": {
      "state": "drifts",
@@ -2090,6 +2925,12 @@
      "state": "drifts",
      "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
      "where": "desktop/src/ui/index.html footer"
+    },
+    "desktop-experience": {
+     "state": "drifts",
+     "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
+     "where": "desktop/src/ui/index.html footer",
+     "note": "Same as the explorer page."
     },
     "desktop-ontology": {
      "state": "drifts",
@@ -2102,11 +2943,19 @@
      "state": "holds",
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
     },
@@ -2123,6 +2972,7 @@
    "glyph": "lock",
    "expected": {
     "explorer": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+    "experience": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
     "ontology": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
    },
    "today": {
@@ -2131,6 +2981,12 @@
      "value": "a page · Username, Password, Sign in to Explorer",
      "where": "login.html, login.js",
      "note": "No workspace is shown or chosen, and there is no local drafts mode."
+    },
+    "web-experience": {
+     "state": "drifts",
+     "value": "a page · Username, Password, Sign in to Explorer",
+     "where": "live-circuit/circuit/login.html, login.js",
+     "note": "Same as the explorer page."
     },
     "web-ontology": {
      "state": "drifts",
@@ -2143,6 +2999,12 @@
      "where": "desktop/src/ui/sign-in.mjs",
      "note": "The modal dialog the shell takes for both apps."
     },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "desktop/src/ui/sign-in.mjs",
+     "note": "Same as the explorer page."
+    },
     "desktop-ontology": {
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
@@ -2154,11 +3016,19 @@
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
     },
+    "web-experience": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
     "web-ontology": {
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
     },
     "desktop-explorer": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
+    "desktop-experience": {
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
     },

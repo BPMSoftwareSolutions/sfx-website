@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-step",
+ "label": "Trail step",
+ "meaning": "One level of the trail below the place, as a page has its own: a component of the circuit, the finding open, what the experience watches. Drawn as data for the parity check.",
+ "slots": {
+  "href": { "kind": "text", "required": true },
+  "label": { "kind": "text", "required": true },
+  "glyph": { "kind": "value", "required": true }
+ },
+ "parts": [
+  { "tag": "li", "class": "pp-step-item", "children": [
+   { "tag": "span", "class": "pp-step-sep", "attrs": { "aria-hidden": "true" }, "children": [{ "icon": "chev-right", "size": "xs" }] },
+   { "tag": "a", "class": "pp-step", "attrs": { "href": "@href", "data-pp-step": "@label" }, "children": [{ "icon": "@glyph", "size": "sm" }, { "tag": "span", "text": "@label" }] }
+  ] }
+ ]
+}
