@@ -6,8 +6,9 @@
  *      sections; every trail action, bar command and phone tab names something the navigation declares; every command's group is one of its groups.
  *   2. Each shell adds only its frame and carriers: every item of its application menu is one of the navigation's commands, one of its own roles or
  *      adds, or the places; every add stands in the account slot.
- *   3. What each observed page must show, from the navigation alone (expectedOf): its title, bar, places, sections, trail, every command where the
- *      navigation homes it with its keys, the theme, the account, the status bar and the sign-in sheet, as facts in words.
+ *   3. What each observed page must show, from the navigation alone (expectedOf): its title, bar, places, sections, trail, the switch between a
+ *      place's views and the run strip over them, every command where the navigation homes it with its keys, the theme, the account, the status
+ *      bar and the sign-in sheet, as facts in words.
  *   4. What this design's own pages show (observedOf): each page drawn in each app's frame by the workspace layer's renderer, signed in, with the
  *      palette open and signed out, and its facts read back from the data-pp-* attributes the shell's block types draw. The same facts the build's
  *      one observation helper records from each app's page in sfx-platform, under contracts/observed.draft.schema.json.
@@ -15,7 +16,8 @@
  *
  * It lays out what the screens draw: the parity check's matrix (data/drift/drift.json), the page each place and section stands as in the one shell
  * (data/surface/pages.json: its body, title, address, trail and head, from the navigation), the identity map the pages light their current part by
- * (data/surface/select.json) and the desktop's application menu with each item's words and keys (data/surface/menus.json). With --check it writes
+ * (data/surface/select.json), the desktop's application menu with each item's words and keys (data/surface/menus.json), and the run strip each
+ * view of a place holds, from the run's own timeline as the capability experience design keeps it (data/surface/strip.json). With --check it writes
  * nothing, says which differs from what is kept, and fails when a rule is broken or a page of this design drifts in either app.
  *
  *   node designs/sfx-platform-web-desktop-application-parity/scripts/parity.mjs [--check]
@@ -97,6 +99,7 @@ export function expectedOf(S, page) {
   for (const p of nav.places) for (const s of p.sections ?? []) f[`section-${s.id}`] = p.id === place.id ? `${s.label} · ${s.glyph}` : null;
   f.trail = `from ${place.label} · ${nav.trail.actions.map((/** @type {string} */ a) => cmd(a).label).join(', ')}`;
   f.switch = place.views ? `trail · ${place.views.items.map((/** @type {any} */ v) => v.label).join(', ')}` : null;
+  f.strip = place.strip ? `${place.strip.label} · ${place.strip.controls.map((/** @type {any} */ c) => c.label).join(', ')}` : null;
   for (const c of nav.commands) f[`command-${c.id}`] = `${c.home} · ${c.keys?.pc ?? 'no key'}`;
   f.theme = `bar · ${nav.theme.options.map((/** @type {any} */ o) => o.label).join(', ')}`;
   f.account = `bar · ${nav.commands.filter((/** @type {any} */ c) => c.home === 'account').map((/** @type {any} */ c) => c.label).join(', ')}`;
@@ -137,6 +140,8 @@ export function observedOf(S, page, html) {
   f.trail = steps.length ? `from ${steps[0]['data-pp-step']} · ${acts.map((a) => a['data-pp-label']).join(', ')}` : null;
   const views = on.filter((a) => a['data-pp-view']);
   f.switch = views.length ? `${views[0]['data-pp-where']} · ${views.map((a) => a['data-pp-view']).join(', ')}` : null;
+  const strip = on.find((a) => a['data-pp-strip']);
+  f.strip = strip ? `${strip['data-pp-strip']} · ${on.filter((a) => a['data-pp-control']).map((a) => a['data-pp-control']).join(', ')}` : null;
   const reached = [...on, ...pal, ...out].filter((a) => a['data-pp-command']);
   for (const c of nav.commands) {
     const all = reached.filter((a) => a['data-pp-command'] === c.id);
@@ -196,7 +201,7 @@ export function matrixOf(S, designed) {
     if (kind === 'section') { for (const p of nav.places) { const s = (p.sections ?? []).find((/** @type {any} */ x) => x.id === key); if (s) return { ...s, place: p.label }; } }
     return null;
   };
-  const groupOf = { title: 'frame', bar: 'frame', places: 'places', current: 'places', place: 'places', section: 'sections', trail: 'trail', switch: 'trail', command: 'commands', theme: 'session', account: 'session', sheet: 'session', status: 'status' };
+  const groupOf = { title: 'frame', bar: 'frame', places: 'places', current: 'places', place: 'places', section: 'sections', trail: 'trail', switch: 'trail', strip: 'strip', command: 'commands', theme: 'session', account: 'session', sheet: 'session', status: 'status' };
   /** @type {Record<string, any>} */ const facts = {};
   const counts = { today: { cells: 0, holds: 0, drifts: 0, missing: 0, web: 0, desktop: 0 }, designed: { cells: 0, holds: 0, drifts: 0, missing: 0, web: 0, desktop: 0 } };
   for (const id of ids) {
@@ -276,6 +281,45 @@ export function pagesOf(S) {
   };
 }
 
+/**
+ * The run strip each view of a place holds (data/surface/strip.json), keyed by the view and the input it follows: the console by its capability,
+ * the experience by what it watches. The run is the example's, read from its timeline as the capability experience design keeps it: the clock
+ * plays the steps of the capability's first execution in it, each a mark where the step began, out of 1000 across that execution, opening the
+ * console at that step where this design holds the capability's circuit. A capability the run never executed holds no run. @param {ReturnType<typeof sources>} S
+ */
+export function stripsOf(S) {
+  const { surface } = S, W = surface.strip, ROOT = path.resolve(DESIGN, '..', '..'), read = (/** @type {string} */ rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+  const run = read(`${path.dirname(S.shell.reads.experiences.folder)}/timelines/${surface.example.run}.json`);
+  const circuits = Object.fromEntries(S.shell.inputs.cap.options.map((/** @type {any} */ o) => [o.id, read(`${S.shell.reads.circuits.folder}/${o.id}.json`)]));
+  const one = (/** @type {string} */ cap, /** @type {boolean} */ open) => {
+    const e = run.executions.find((/** @type {any} */ x) => x.capability === cap), drawn = cap in circuits;
+    if (!e) return { capability: cap, mode: 'live', blocked: { run: open ? null : 'no-capability', replay: 'no-run', pause: 'no-run', step: 'no-run', seek: 'no-run', live: 'following' }, x: null, at: null, marks: [] };
+    const span = e.returned - e.admitted, steps = e.operations.map((/** @type {any} */ o, /** @type {number} */ i) => ({ o, n: i + 1, r: o.runs[0] })).filter((/** @type {any} */ s) => s.r);
+    const marks = steps.map((/** @type {any} */ s) => ({
+      n: s.n,
+      label: fill(W.words.mark, { label: circuits[cap]?.components[`operation-${s.n}`]?.trail.at(-1).label ?? `${s.n} · ${s.o.id}`, state: W.states[s.r.disposition]?.label ?? s.r.disposition }),
+      state: s.r.disposition, x: Math.round(((s.r.from - e.admitted) / span) * 1000), to: drawn ? `page=explorer-circuit&cap=${cap}&at=operation&n=${s.n}` : null,
+    }));
+    const mid = steps[Math.floor(steps.length / 2)];
+    return {
+      capability: cap, mode: 'replay',
+      run: { short: run.short, state: e.disposition, about: fill(W.words['held-about'], { id: run.short }), to: drawn ? `page=explorer-circuit&cap=${cap}&at=observe` : null },
+      blocked: { run: open ? null : 'no-capability', replay: null, pause: null, step: null, seek: null, live: null },
+      x: marks[Math.floor(steps.length / 2)].x, at: fill(W.words.at, { at: ((mid.r.from - e.admitted) / 1000).toFixed(1), length: (span / 1000).toFixed(1) }), marks,
+    };
+  };
+  const root = run.executions.find((/** @type {any} */ x) => x.parent === null).capability;
+  return {
+    $schema: '../../contracts/surface.draft.schema.json',
+    about: `The run strip each view of a place holds, laid out by scripts/parity.mjs from run ${run.short}'s timeline as the capability experience design keeps it: the console's by its capability, the experience's by what it watches (none: the run itself, on its own capability).`,
+    by: { circuit: 'cap', experience: 'xcap' },
+    strips: {
+      circuit: Object.fromEntries(Object.keys(circuits).map((cap) => [cap, one(cap, true)])),
+      experience: Object.fromEntries(Object.keys(pagesOf(S).watch).map((k) => [k, k === 'none' ? one(root, false) : one(k, true)])),
+    },
+  };
+}
+
 /** The identity map the pages light their current part by: select/<a>/<b> is "true" where a is b. @param {ReturnType<typeof sources>} S @param {any} matrix */
 export function selectOf(S, matrix) {
   const { nav, surface } = S;
@@ -286,6 +330,7 @@ export function selectOf(S, matrix) {
     ...nav.commands.map((/** @type {any} */ c) => c.id), ...nav.theme.options.map((/** @type {any} */ o) => o.id),
     ...Object.keys(surface.modes), ...Object.keys(surface.cells), ...Object.keys(surface.groups), ...Object.keys(surface.parts ?? {}),
     ...Object.keys(matrix.facts), ...matrix.columns.map((/** @type {any} */ c) => c.id), 'none', ...Object.keys(pagesOf(S).watch),
+    ...Object.keys(surface.strip.modes), ...surface.strip.speeds.map((/** @type {any} */ v) => v.id),
   ]);
   return Object.fromEntries([...names].sort().map((n) => [n, { [n]: 'true' }]));
 }
@@ -319,7 +364,7 @@ if (isMain) {
   const menus = menusOf(S), pages = pagesOf(S);
   const placeholder = matrixOf(S, Object.fromEntries(S.surface.observe.map((/** @type {any} */ p) => [p.id, { web: {}, desktop: {} }])));
   const select = selectOf(S, placeholder);
-  const laid = /** @type {[string, unknown][]} */ ([['surface/menus.json', menus], ['surface/pages.json', pages], ['surface/select.json', select]]);
+  const laid = /** @type {[string, unknown][]} */ ([['surface/menus.json', menus], ['surface/pages.json', pages], ['surface/select.json', select], ['surface/strip.json', stripsOf(S)]]);
   if (!check) for (const [rel, doc] of laid) fs.writeFileSync(path.join(DESIGN, 'data', rel), text(doc));
   if (!check && !fs.existsSync(path.join(DESIGN, 'data/drift/drift.json'))) { fs.mkdirSync(path.join(DESIGN, 'data/drift'), { recursive: true }); fs.writeFileSync(path.join(DESIGN, 'data/drift/drift.json'), text(placeholder)); }
   const { observed, found: drawn } = await designedOf(S);

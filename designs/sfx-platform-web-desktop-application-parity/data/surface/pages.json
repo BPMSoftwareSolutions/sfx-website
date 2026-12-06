@@ -62,7 +62,7 @@
    "place": "explorer",
    "section": "none",
    "view": "experience",
-   "body": "head",
+   "body": "experience",
    "subject": "{watching}",
    "path": "circuit/experience?{watch}",
    "href": "shell?page=explorer-experience&",
@@ -83,7 +83,7 @@
     "glyph": "target",
     "title": "The capability experience",
     "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit.",
-    "note": "The capability experience stands here whole, its run and each capability's UI/UX contract drawn by its own design's block types, once this design may read a fifth folder of block types: the workspace layer allows four. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
    }
   },
   "ontology": {

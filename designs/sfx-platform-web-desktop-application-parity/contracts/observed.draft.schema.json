@@ -25,7 +25,7 @@
     "address": { "type": "string", "pattern": "^/circuit/", "maxLength": 160 },
     "facts": {
      "type": "object",
-     "propertyNames": { "pattern": "^(title|bar|places|current|trail|switch|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$" },
+     "propertyNames": { "pattern": "^(title|bar|places|current|trail|switch|strip|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$" },
      "additionalProperties": { "$ref": "#/$defs/fact" },
      "minProperties": 1
     }

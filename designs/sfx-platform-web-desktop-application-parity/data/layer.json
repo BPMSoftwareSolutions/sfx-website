@@ -6,6 +6,7 @@
   "designs/workspace-layer/data/blocks",
   "designs/ontology-maintenance/data/blocks",
   "designs/capability-maintenance/data/blocks",
+  "designs/capability-experience/data/blocks",
   "designs/sfx-platform-web-desktop-application-parity/data/blocks"
  ],
  "workspaces": "designs/sfx-platform-web-desktop-application-parity/data/workspaces",
@@ -30,6 +31,31 @@
   {
    "folder": "designs/sfx-platform-web-desktop-application-parity/data/surface",
    "contract": "designs/sfx-platform-web-desktop-application-parity/contracts/surface.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/kinds",
+   "contract": "designs/capability-experience/contracts/kinds.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/experiences",
+   "contract": "designs/capability-experience/contracts/experience.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/stages",
+   "contract": "designs/capability-experience/contracts/stage.draft.schema.json"
+  }
+ ],
+ "live": [
+  {
+   "file": "designs/capability-experience/live/321bffd5.json",
+   "contract": "designs/capability-experience/contracts/live.draft.schema.json",
+   "reader": "designs/capability-experience/scripts/live.mjs",
+   "absent": {
+    "read": null,
+    "because": "The design's server reads the run's output when it starts, with the session of the installed SideFX CLI; this page was built without it.",
+    "values": {}
+   },
+   "example": true
   }
  ],
  "styles": [
@@ -39,6 +65,7 @@
   "/designs/workspace-layer/styles/workspace.css",
   "/designs/ontology-maintenance/styles/ontology.css",
   "/designs/capability-maintenance/styles/console.css",
+  "/designs/capability-experience/styles/experience.css",
   "/designs/sfx-platform-web-desktop-application-parity/styles/parity.css"
  ],
  "scripts": [],

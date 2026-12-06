@@ -1,0 +1,1376 @@
+{
+ "$schema": "../../contracts/surface.draft.schema.json",
+ "about": "The run strip each view of a place holds, laid out by scripts/parity.mjs from run 321bffd5's timeline as the capability experience design keeps it: the console's by its capability, the experience's by what it watches (none: the run itself, on its own capability).",
+ "by": {
+  "circuit": "cap",
+  "experience": "xcap"
+ },
+ "strips": {
+  "circuit": {
+   "generate-executive-financial-report": {
+    "capability": "generate-executive-financial-report",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=observe"
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 744,
+    "at": "36.0 s of 48.3 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 13,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=1"
+     },
+     {
+      "n": 2,
+      "label": "2 · analyze · completed",
+      "state": "completed",
+      "x": 14,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=2"
+     },
+     {
+      "n": 3,
+      "label": "3 · identify · completed",
+      "state": "completed",
+      "x": 453,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=3"
+     },
+     {
+      "n": 4,
+      "label": "4 · scrape · completed",
+      "state": "completed",
+      "x": 453,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=4"
+     },
+     {
+      "n": 5,
+      "label": "5 · compose · completed",
+      "state": "completed",
+      "x": 509,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=5"
+     },
+     {
+      "n": 6,
+      "label": "6 · compose-model · completed",
+      "state": "completed",
+      "x": 509,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=6"
+     },
+     {
+      "n": 7,
+      "label": "7 · model · completed",
+      "state": "completed",
+      "x": 509,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=7"
+     },
+     {
+      "n": 8,
+      "label": "8 · review · completed",
+      "state": "completed",
+      "x": 743,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=8"
+     },
+     {
+      "n": 9,
+      "label": "9 · review-compose-model · completed",
+      "state": "completed",
+      "x": 744,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=9"
+     },
+     {
+      "n": 10,
+      "label": "10 · review-model · completed",
+      "state": "completed",
+      "x": 744,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=10"
+     },
+     {
+      "n": 11,
+      "label": "11 · render · completed",
+      "state": "completed",
+      "x": 965,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=11"
+     },
+     {
+      "n": 12,
+      "label": "12 · validate · completed",
+      "state": "completed",
+      "x": 966,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=12"
+     },
+     {
+      "n": 13,
+      "label": "13 · validate-rules · completed",
+      "state": "completed",
+      "x": 967,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=13"
+     },
+     {
+      "n": 14,
+      "label": "14 · finish · completed",
+      "state": "completed",
+      "x": 968,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=14"
+     },
+     {
+      "n": 15,
+      "label": "15 · retain · completed",
+      "state": "completed",
+      "x": 970,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=15"
+     },
+     {
+      "n": 16,
+      "label": "16 · deliver-prepare · completed",
+      "state": "completed",
+      "x": 981,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=16"
+     },
+     {
+      "n": 17,
+      "label": "17 · deliver · completed",
+      "state": "completed",
+      "x": 981,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=17"
+     },
+     {
+      "n": 18,
+      "label": "18 · return · completed",
+      "state": "completed",
+      "x": 1000,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=18"
+     }
+    ]
+   },
+   "generate-executive-financial-report-v12": {
+    "capability": "generate-executive-financial-report-v12",
+    "mode": "live",
+    "blocked": {
+     "run": null,
+     "replay": "no-run",
+     "pause": "no-run",
+     "step": "no-run",
+     "seek": "no-run",
+     "live": "following"
+    },
+    "x": null,
+    "at": null,
+    "marks": []
+   }
+  },
+  "experience": {
+   "none": {
+    "capability": "request-capability-from-objective-v3",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": "no-capability",
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 962,
+    "at": "58.0 s of 60.3 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare-catalogue · completed",
+      "state": "completed",
+      "x": 42,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · compose · completed",
+      "state": "completed",
+      "x": 43,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · select · completed",
+      "state": "completed",
+      "x": 49,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · prepare-variation · completed",
+      "state": "completed",
+      "x": 122,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · compose-model · completed",
+      "state": "completed",
+      "x": 124,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · model · completed",
+      "state": "completed",
+      "x": 124,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · decide · completed",
+      "state": "completed",
+      "x": 157,
+      "to": null
+     },
+     {
+      "n": 8,
+      "label": "8 · act · completed",
+      "state": "completed",
+      "x": 160,
+      "to": null
+     },
+     {
+      "n": 9,
+      "label": "9 · observe · completed",
+      "state": "completed",
+      "x": 962,
+      "to": null
+     },
+     {
+      "n": 10,
+      "label": "10 · retain · completed",
+      "state": "completed",
+      "x": 963,
+      "to": null
+     },
+     {
+      "n": 11,
+      "label": "11 · route · completed",
+      "state": "completed",
+      "x": 970,
+      "to": null
+     },
+     {
+      "n": 12,
+      "label": "12 · remember-prepare · completed",
+      "state": "completed",
+      "x": 970,
+      "to": null
+     },
+     {
+      "n": 13,
+      "label": "13 · remember · completed",
+      "state": "completed",
+      "x": 970,
+      "to": null
+     },
+     {
+      "n": 14,
+      "label": "14 · record-prepare · completed",
+      "state": "completed",
+      "x": 978,
+      "to": null
+     },
+     {
+      "n": 15,
+      "label": "15 · record · completed",
+      "state": "completed",
+      "x": 979,
+      "to": null
+     },
+     {
+      "n": 16,
+      "label": "16 · return · completed",
+      "state": "completed",
+      "x": 984,
+      "to": null
+     }
+    ]
+   },
+   "analyze-financial-position": {
+    "capability": "analyze-financial-position",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 28,
+    "at": "0.6 s of 21.2 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 27,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · score · completed",
+      "state": "completed",
+      "x": 28,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · analyze · completed",
+      "state": "completed",
+      "x": 999,
+      "to": null
+     }
+    ]
+   },
+   "apply-declared-change": {
+    "capability": "apply-declared-change",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 729,
+    "at": "0.4 s of 0.6 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · request · completed",
+      "state": "completed",
+      "x": 673,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · data-source · completed",
+      "state": "completed",
+      "x": 678,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · credential-request · completed",
+      "state": "completed",
+      "x": 724,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · credential · completed",
+      "state": "completed",
+      "x": 729,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · credential-assign · completed",
+      "state": "completed",
+      "x": 731,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · execute · completed",
+      "state": "completed",
+      "x": 751,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · result · completed",
+      "state": "completed",
+      "x": 995,
+      "to": null
+     }
+    ]
+   },
+   "ask-model": {
+    "capability": "ask-model",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 275,
+    "at": "0.6 s of 2.0 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · vault · completed",
+      "state": "completed",
+      "x": 246,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · credential · completed",
+      "state": "completed",
+      "x": 246,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · open · completed",
+      "state": "completed",
+      "x": 247,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · compose · completed",
+      "state": "completed",
+      "x": 248,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · exchange · completed",
+      "state": "completed",
+      "x": 275,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · answer-vault · completed",
+      "state": "completed",
+      "x": 966,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · answer-credential · completed",
+      "state": "completed",
+      "x": 968,
+      "to": null
+     },
+     {
+      "n": 8,
+      "label": "8 · answer-open · completed",
+      "state": "completed",
+      "x": 969,
+      "to": null
+     },
+     {
+      "n": 9,
+      "label": "9 · normalize · completed",
+      "state": "completed",
+      "x": 969,
+      "to": null
+     }
+    ]
+   },
+   "ask-system-one": {
+    "capability": "ask-system-one",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 801,
+    "at": "3.5 s of 4.4 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · vault · completed",
+      "state": "completed",
+      "x": 264,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · credential · completed",
+      "state": "completed",
+      "x": 273,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · open · completed",
+      "state": "completed",
+      "x": 274,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · compose · completed",
+      "state": "completed",
+      "x": 286,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · exchange · completed",
+      "state": "completed",
+      "x": 801,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · answer-vault · completed",
+      "state": "completed",
+      "x": 976,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · answer-credential · completed",
+      "state": "completed",
+      "x": 976,
+      "to": null
+     },
+     {
+      "n": 8,
+      "label": "8 · answer-open · completed",
+      "state": "completed",
+      "x": 976,
+      "to": null
+     },
+     {
+      "n": 9,
+      "label": "9 · answer · completed",
+      "state": "completed",
+      "x": 977,
+      "to": null
+     }
+    ]
+   },
+   "deliver-estate-artifact": {
+    "capability": "deliver-estate-artifact",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 974,
+    "at": "0.5 s of 0.5 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · build · completed",
+      "state": "completed",
+      "x": 956,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · deliver · completed",
+      "state": "completed",
+      "x": 974,
+      "to": null
+     }
+    ]
+   },
+   "download-artifact": {
+    "capability": "download-artifact",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 416,
+    "at": "0.4 s of 0.9 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 407,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · deliver · completed",
+      "state": "completed",
+      "x": 416,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · return · completed",
+      "state": "completed",
+      "x": 984,
+      "to": null
+     }
+    ]
+   },
+   "fetch-finance15-module": {
+    "capability": "fetch-finance15-module",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 235,
+    "at": "0.3 s of 1.3 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare-credential · completed",
+      "state": "completed",
+      "x": 232,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · bind-credential · completed",
+      "state": "completed",
+      "x": 234,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · prepare-request · completed",
+      "state": "completed",
+      "x": 235,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · exchange · completed",
+      "state": "completed",
+      "x": 237,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · result · completed",
+      "state": "completed",
+      "x": 992,
+      "to": null
+     }
+    ]
+   },
+   "generate-executive-financial-report": {
+    "capability": "generate-executive-financial-report",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=observe"
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 744,
+    "at": "36.0 s of 48.3 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 13,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=1"
+     },
+     {
+      "n": 2,
+      "label": "2 · analyze · completed",
+      "state": "completed",
+      "x": 14,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=2"
+     },
+     {
+      "n": 3,
+      "label": "3 · identify · completed",
+      "state": "completed",
+      "x": 453,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=3"
+     },
+     {
+      "n": 4,
+      "label": "4 · scrape · completed",
+      "state": "completed",
+      "x": 453,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=4"
+     },
+     {
+      "n": 5,
+      "label": "5 · compose · completed",
+      "state": "completed",
+      "x": 509,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=5"
+     },
+     {
+      "n": 6,
+      "label": "6 · compose-model · completed",
+      "state": "completed",
+      "x": 509,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=6"
+     },
+     {
+      "n": 7,
+      "label": "7 · model · completed",
+      "state": "completed",
+      "x": 509,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=7"
+     },
+     {
+      "n": 8,
+      "label": "8 · review · completed",
+      "state": "completed",
+      "x": 743,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=8"
+     },
+     {
+      "n": 9,
+      "label": "9 · review-compose-model · completed",
+      "state": "completed",
+      "x": 744,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=9"
+     },
+     {
+      "n": 10,
+      "label": "10 · review-model · completed",
+      "state": "completed",
+      "x": 744,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=10"
+     },
+     {
+      "n": 11,
+      "label": "11 · render · completed",
+      "state": "completed",
+      "x": 965,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=11"
+     },
+     {
+      "n": 12,
+      "label": "12 · validate · completed",
+      "state": "completed",
+      "x": 966,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=12"
+     },
+     {
+      "n": 13,
+      "label": "13 · validate-rules · completed",
+      "state": "completed",
+      "x": 967,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=13"
+     },
+     {
+      "n": 14,
+      "label": "14 · finish · completed",
+      "state": "completed",
+      "x": 968,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=14"
+     },
+     {
+      "n": 15,
+      "label": "15 · retain · completed",
+      "state": "completed",
+      "x": 970,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=15"
+     },
+     {
+      "n": 16,
+      "label": "16 · deliver-prepare · completed",
+      "state": "completed",
+      "x": 981,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=16"
+     },
+     {
+      "n": 17,
+      "label": "17 · deliver · completed",
+      "state": "completed",
+      "x": 981,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=17"
+     },
+     {
+      "n": 18,
+      "label": "18 · return · completed",
+      "state": "completed",
+      "x": 1000,
+      "to": "page=explorer-circuit&cap=generate-executive-financial-report&at=operation&n=18"
+     }
+    ]
+   },
+   "http-exchange": {
+    "capability": "http-exchange",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 681,
+    "at": "0.5 s of 0.8 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · credential-request · completed",
+      "state": "completed",
+      "x": 650,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · credential · completed",
+      "state": "completed",
+      "x": 652,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · assign · completed",
+      "state": "completed",
+      "x": 681,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · exchange · completed",
+      "state": "completed",
+      "x": 718,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · return · completed",
+      "state": "completed",
+      "x": 951,
+      "to": null
+     }
+    ]
+   },
+   "normalize-financial-position": {
+    "capability": "normalize-financial-position",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 145,
+    "at": "2.9 s of 20.1 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 15,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · fetch-financial-data · completed",
+      "state": "completed",
+      "x": 15,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · keep-financial-data · completed",
+      "state": "completed",
+      "x": 80,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · fetch-statistics · completed",
+      "state": "completed",
+      "x": 81,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · keep-statistics · completed",
+      "state": "completed",
+      "x": 145,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · read-statements · completed",
+      "state": "completed",
+      "x": 145,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · keep-statements · completed",
+      "state": "completed",
+      "x": 811,
+      "to": null
+     },
+     {
+      "n": 8,
+      "label": "8 · scrape-price · completed",
+      "state": "completed",
+      "x": 811,
+      "to": null
+     },
+     {
+      "n": 9,
+      "label": "9 · keep-price · completed",
+      "state": "completed",
+      "x": 832,
+      "to": null
+     },
+     {
+      "n": 10,
+      "label": "10 · scrape-key-statistics · completed",
+      "state": "completed",
+      "x": 833,
+      "to": null
+     },
+     {
+      "n": 11,
+      "label": "11 · return · completed",
+      "state": "completed",
+      "x": 996,
+      "to": null
+     }
+    ]
+   },
+   "read-dsl-authoring-fingerprint": {
+    "capability": "read-dsl-authoring-fingerprint",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 795,
+    "at": "0.4 s of 0.5 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · read · completed",
+      "state": "completed",
+      "x": 795,
+      "to": null
+     }
+    ]
+   },
+   "read-yahoo-financial-statements": {
+    "capability": "read-yahoo-financial-statements",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 370,
+    "at": "4.9 s of 13.3 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 37,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · scrape-balance-sheet · completed",
+      "state": "completed",
+      "x": 38,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · keep-balance-sheet · completed",
+      "state": "completed",
+      "x": 364,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · scrape-financials · completed",
+      "state": "completed",
+      "x": 370,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · keep-financials · completed",
+      "state": "completed",
+      "x": 683,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · scrape-cash-flow · completed",
+      "state": "completed",
+      "x": 687,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · return · completed",
+      "state": "completed",
+      "x": 996,
+      "to": null
+     }
+    ]
+   },
+   "request-capability-from-objective-v3": {
+    "capability": "request-capability-from-objective-v3",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 962,
+    "at": "58.0 s of 60.3 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare-catalogue · completed",
+      "state": "completed",
+      "x": 42,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · compose · completed",
+      "state": "completed",
+      "x": 43,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · select · completed",
+      "state": "completed",
+      "x": 49,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · prepare-variation · completed",
+      "state": "completed",
+      "x": 122,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · compose-model · completed",
+      "state": "completed",
+      "x": 124,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · model · completed",
+      "state": "completed",
+      "x": 124,
+      "to": null
+     },
+     {
+      "n": 7,
+      "label": "7 · decide · completed",
+      "state": "completed",
+      "x": 157,
+      "to": null
+     },
+     {
+      "n": 8,
+      "label": "8 · act · completed",
+      "state": "completed",
+      "x": 160,
+      "to": null
+     },
+     {
+      "n": 9,
+      "label": "9 · observe · completed",
+      "state": "completed",
+      "x": 962,
+      "to": null
+     },
+     {
+      "n": 10,
+      "label": "10 · retain · completed",
+      "state": "completed",
+      "x": 963,
+      "to": null
+     },
+     {
+      "n": 11,
+      "label": "11 · route · completed",
+      "state": "completed",
+      "x": 970,
+      "to": null
+     },
+     {
+      "n": 12,
+      "label": "12 · remember-prepare · completed",
+      "state": "completed",
+      "x": 970,
+      "to": null
+     },
+     {
+      "n": 13,
+      "label": "13 · remember · completed",
+      "state": "completed",
+      "x": 970,
+      "to": null
+     },
+     {
+      "n": 14,
+      "label": "14 · record-prepare · completed",
+      "state": "completed",
+      "x": 978,
+      "to": null
+     },
+     {
+      "n": 15,
+      "label": "15 · record · completed",
+      "state": "completed",
+      "x": 979,
+      "to": null
+     },
+     {
+      "n": 16,
+      "label": "16 · return · completed",
+      "state": "completed",
+      "x": 984,
+      "to": null
+     }
+    ]
+   },
+   "score-financial-performance": {
+    "capability": "score-financial-performance",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 26,
+    "at": "0.5 s of 20.6 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 25,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · normalize · completed",
+      "state": "completed",
+      "x": 26,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · return · completed",
+      "state": "completed",
+      "x": 999,
+      "to": null
+     }
+    ]
+   },
+   "scrape-web-page": {
+    "capability": "scrape-web-page",
+    "mode": "replay",
+    "run": {
+     "short": "321bffd5",
+     "state": "completed",
+     "about": "Open run 321bffd5: what it returned, what it took and where its time went.",
+     "to": null
+    },
+    "blocked": {
+     "run": null,
+     "replay": null,
+     "pause": null,
+     "step": null,
+     "seek": null,
+     "live": null
+    },
+    "x": 101,
+    "at": "0.4 s of 4.4 s",
+    "marks": [
+     {
+      "n": 1,
+      "label": "1 · prepare · completed",
+      "state": "completed",
+      "x": 95,
+      "to": null
+     },
+     {
+      "n": 2,
+      "label": "2 · prepare-credential · completed",
+      "state": "completed",
+      "x": 100,
+      "to": null
+     },
+     {
+      "n": 3,
+      "label": "3 · bind-credential · completed",
+      "state": "completed",
+      "x": 100,
+      "to": null
+     },
+     {
+      "n": 4,
+      "label": "4 · prepare-request · completed",
+      "state": "completed",
+      "x": 101,
+      "to": null
+     },
+     {
+      "n": 5,
+      "label": "5 · exchange · completed",
+      "state": "completed",
+      "x": 104,
+      "to": null
+     },
+     {
+      "n": 6,
+      "label": "6 · extract · completed",
+      "state": "completed",
+      "x": 607,
+      "to": null
+     }
+    ]
+   }
+  }
+ }
+}

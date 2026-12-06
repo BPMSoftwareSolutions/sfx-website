@@ -125,6 +125,9 @@
  "drifts": {
   "drifts": "true"
  },
+ "ended": {
+  "ended": "true"
+ },
  "evidence": {
   "evidence": "true"
  },
@@ -133,6 +136,12 @@
  },
  "explorer": {
   "explorer": "true"
+ },
+ "fast": {
+  "fast": "true"
+ },
+ "fastest": {
+  "fastest": "true"
  },
  "fetch-finance15-module": {
   "fetch-finance15-module": "true"
@@ -173,6 +182,9 @@
  "light": {
   "light": "true"
  },
+ "live": {
+  "live": "true"
+ },
  "main": {
   "main": "true"
  },
@@ -188,6 +200,9 @@
  "none": {
   "none": "true"
  },
+ "normal": {
+  "normal": "true"
+ },
  "normalize-financial-position": {
   "normalize-financial-position": "true"
  },
@@ -199,6 +214,9 @@
  },
  "palette": {
   "palette": "true"
+ },
+ "paused": {
+  "paused": "true"
  },
  "phone": {
   "phone": "true"
@@ -253,6 +271,9 @@
  },
  "reload": {
   "reload": "true"
+ },
+ "replay": {
+  "replay": "true"
  },
  "request-capability-from-objective-v3": {
   "request-capability-from-objective-v3": "true"
@@ -323,8 +344,14 @@
  "signed-out": {
   "signed-out": "true"
  },
+ "slow": {
+  "slow": "true"
+ },
  "status": {
   "status": "true"
+ },
+ "strip": {
+  "strip": "true"
  },
  "switch": {
   "switch": "true"

@@ -2,7 +2,7 @@
  "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
  "id": "shell",
  "title": "@surface/words/shell",
- "about": "sfx-platform's one shell, on every place, in the web's frame, the desktop's, both side by side or a phone's: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it, every word, glyph, key and link from the one navigation. Explorer stands open on a capability's scenario circuit, drawn by the capability console design's own block types from its own documents, or, through the switch in the trail row, on the capability experience, which stands as its head here; Ontology stands on its findings, drawn by the ontology maintenance design's; every other place and section stands as its head.",
+ "about": "sfx-platform's one shell, on every place, in the web's frame, the desktop's, both side by side or a phone's: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it, every word, glyph, key and link from the one navigation. Explorer stands open on a capability's scenario circuit, drawn by the capability console design's own block types from its own documents, or, through the switch in the trail row, on the capability experience, drawn by its design's, the run strip over both; Ontology stands on its findings, drawn by the ontology maintenance design's; every other place and section stands as its head.",
  "source": {
   "description": "The shell from data/navigation/navigation.json and data/shells, each place's page from data/surface/pages.json (laid out from the navigation by scripts/parity.mjs); Explorer's pages from the capability console design's circuits and the capability experience design's run and UI/UX contracts, and Ontology's from the ontology maintenance design's review of 05 Dec 2026, both by reference.",
   "from": "designs/sfx-platform-web-desktop-application-parity/data/navigation/navigation.json"
@@ -71,6 +71,18 @@
   },
   "objective": {
    "file": "designs/capability-experience/data/workspaces/objective.json"
+  },
+  "strips": {
+   "file": "designs/sfx-platform-web-desktop-application-parity/data/surface/strip.json"
+  },
+  "stages": {
+   "folder": "designs/capability-experience/data/stages"
+  },
+  "kinds": {
+   "file": "designs/capability-experience/data/kinds/kinds.json"
+  },
+  "live": {
+   "file": "designs/capability-experience/live/321bffd5.json"
   }
  },
  "inputs": {
@@ -899,6 +911,123 @@
           }
          },
          {
+          "block": "pp-strip",
+          "when": "@place/{@pages/pages/{@inputs/page}/place}/item/strip?",
+          "unless": "@select/{@inputs/state}/signed-out?",
+          "label": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/label",
+          "start": "@surface/strip/words/start",
+          "run": [
+           {
+            "name": "run",
+            "glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/0/glyph",
+            "text": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/0/label",
+            "about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/0/about",
+            "why": "@surface/strip/why/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/blocked/run}?"
+           }
+          ],
+          "objective": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/1/label",
+          "objective-about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/1/about",
+          "objective-glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/1/glyph",
+          "hint": "@surface/strip/words/objective-hint",
+          "voice": "@surface/strip/words/voice",
+          "dictate": "@surface/strip/words/objective-dictate",
+          "go": "@surface/strip/words/objective-go",
+          "mode": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/mode",
+          "mode-word": "@surface/strip/modes/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/mode}/label",
+          "mode-about": "@surface/strip/modes/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/mode}/about",
+          "held": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/short?",
+          "held-short": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/short?",
+          "held-cap": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/capability",
+          "held-state": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/state?",
+          "held-word": "@surface/strip/states/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/state?}?/label?",
+          "held-about": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/about?",
+          "held-to": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/to?",
+          "held-href": "?client={@inputs/client}&look={@inputs/look}&{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/to?}",
+          "none": "@surface/strip/words/none",
+          "none-about": "@surface/strip/words/none-about",
+          "controls": [
+           {
+            "name": "replay",
+            "glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/2/glyph",
+            "text": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/2/label",
+            "about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/2/about",
+            "why": "@surface/strip/why/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/blocked/replay}?"
+           },
+           {
+            "name": "pause",
+            "glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/3/glyph",
+            "text": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/3/label",
+            "about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/3/about",
+            "why": "@surface/strip/why/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/blocked/pause}?",
+            "pressed": "@select/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/mode}/paused?"
+           },
+           {
+            "name": "step",
+            "glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/4/glyph",
+            "text": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/4/label",
+            "about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/4/about",
+            "why": "@surface/strip/why/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/blocked/step}?"
+           }
+          ],
+          "seek": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/5/label",
+          "seek-about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/5/about",
+          "seek-why": "@surface/strip/why/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/blocked/seek}?",
+          "x": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/x?",
+          "at": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/at?",
+          "marks": {
+           "each": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/marks",
+           "as": "m",
+           "fields": {
+            "label": "@m/label",
+            "state": "@m/state",
+            "x": "@m/x",
+            "to": "@m/to?",
+            "href": "?client={@inputs/client}&look={@inputs/look}&{@m/to?}"
+           }
+          },
+          "speed": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/6/label",
+          "speed-glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/6/glyph",
+          "speeds": {
+           "each": "@surface/strip/speeds",
+           "as": "v",
+           "fields": {
+            "value": "@v/rate",
+            "label": {
+             "fill": "@surface/strip/words/speed-option",
+             "with": {
+              "name": "@v/id",
+              "v": "@v/rate"
+             }
+            },
+            "selected": "@select/{@v/id}/{@surface/strip/speed}?"
+           }
+          },
+          "return": [
+           {
+            "name": "live",
+            "glyph": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/7/glyph",
+            "text": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/7/label",
+            "about": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/7/about",
+            "why": "@surface/strip/why/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/blocked/live}?"
+           }
+          ],
+          "observer": {
+           "fill": "@surface/strip/words/observer",
+           "with": {
+            "n": "@surface/strip/example/seen"
+           }
+          },
+          "lag": "@surface/strip/example/lag",
+          "lag-word": {
+           "fill": "@surface/strip/lag/{@surface/strip/example/lag}/label",
+           "with": {
+            "span": "@surface/strip/example/span",
+            "time": "@surface/strip/example/time"
+           }
+          },
+          "lag-about": "@surface/strip/lag/{@surface/strip/example/lag}/about"
+         },
+         {
           "block": "stack",
           "when": "@select/{@pages/pages/{@inputs/page}/body}/console?",
           "unless": "@select/{@inputs/state}/signed-out?",
@@ -1228,6 +1357,132 @@
                   }
                  }
                 ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "block": "stack",
+          "when": "@select/{@pages/pages/{@inputs/page}/body}/experience?",
+          "unless": "@select/{@inputs/state}/signed-out?",
+          "body": [
+           {
+            "block": "stack",
+            "when": "@select/{@inputs/xcap}/none?",
+            "body": [
+             {
+              "block": "actions",
+              "label": "@surface/words/export-label",
+              "links": [
+               {
+                "href": "#export",
+                "text": "@surface/words/export-action",
+                "kind": "ghost"
+               },
+               {
+                "href": "#export-pdf",
+                "text": "@surface/words/export-pdf",
+                "kind": "ghost"
+               }
+              ]
+             },
+             {
+              "block": "page-head",
+              "glyph": "target",
+              "kicker": "Run 321bffd5 · as the person lives it",
+              "title": "Your objective, as it runs",
+              "lede": "Each step lights as it works and acts out what it does. The capability your objective hands the work to opens as its own card, the sources it consults fill as they are read, and what it finds appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit."
+             },
+             {
+              "block": "note",
+              "when": "@live/read?",
+              "tone": "quiet",
+              "glyph": "verified",
+              "text": "The values are the run's own, read from its output where the estate retains it at {@live/read/at?}, held in this server's memory and kept nowhere."
+             },
+             {
+              "block": "note",
+              "unless": "@live/read?",
+              "tone": "warn",
+              "glyph": "alert",
+              "text": "@live/because"
+             },
+             {
+              "block": "stage",
+              "label": "@stages/321bffd5/label",
+              "drawing": "@stages/321bffd5",
+              "live": "@live",
+              "words": "@kinds/words"
+             },
+             {
+              "block": "section",
+              "glyph": "route",
+              "title": "Every capability the run invoked",
+              "note": "Each opens its UI/UX contract beside its scenario circuit.",
+              "body": [
+               {
+                "block": "cap-strip",
+                "label": "Every capability the run invoked",
+                "links": {
+                 "each": "@experiences",
+                 "as": "e",
+                 "fields": {
+                  "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&xcap={@key}",
+                  "mark": "@e/component/emblem?",
+                  "glyph": "@e/component/glyph",
+                  "label": "@e/component/title",
+                  "about": "@e/capability"
+                 }
+                }
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "block": "stack",
+            "unless": "@select/{@inputs/xcap}/none?",
+            "body": [
+             {
+              "block": "page-head",
+              "glyph": "@experiences/{@inputs/xcap}/component/glyph",
+              "kicker": "@experiences/{@inputs/xcap}/capability",
+              "title": "@experiences/{@inputs/xcap}/component/title",
+              "lede": "Its scenario circuit on the left, its UI/UX contract on the right: each operation wired to the beat it stands as (a dashed wire folds it into another), each outcome variant to its end. Green holds; amber stands for the run as it ran; red has no step."
+             },
+             {
+              "block": "cap-strip",
+              "label": "Every capability the run invoked",
+              "links": {
+               "each": "@experiences",
+               "as": "e",
+               "fields": {
+                "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/xcap}&xcap={@key}",
+                "mark": "@e/component/emblem?",
+                "glyph": "@e/component/glyph",
+                "label": "@e/component/title",
+                "about": "@e/capability"
+               }
+              }
+             },
+             {
+              "block": "stage",
+              "label": "@stages/align-{@inputs/xcap}/label",
+              "drawing": "@stages/align-{@inputs/xcap}"
+             },
+             {
+              "block": "section",
+              "glyph": "catalog",
+              "title": "The vocabulary",
+              "note": "@stages/vocabulary/label",
+              "body": [
+               {
+                "block": "stage",
+                "label": "@stages/vocabulary/label",
+                "drawing": "@stages/vocabulary"
                }
               ]
              }

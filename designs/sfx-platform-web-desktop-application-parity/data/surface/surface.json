@@ -128,7 +128,9 @@
   "web-off-about": "The web's cells that drift or are missing.",
   "desktop-off": "Desktop cells off",
   "desktop-off-about": "The desktop's cells that drift or are missing.",
-  "experience-note": "The capability experience stands here whole, its run and each capability's UI/UX contract drawn by its own design's block types, once this design may read a fifth folder of block types: the workspace layer allows four. Its address is {address} in both apps."
+  "export-label": "Its playback",
+  "export-action": "Export experience playback",
+  "export-pdf": "Export PDF"
  },
  "observe": [
   {
@@ -146,13 +148,12 @@
    "id": "experience",
    "place": "explorer",
    "view": "experience",
-   "body": "head",
+   "body": "experience",
    "query": "?{watch}",
    "title": "{watching}",
    "subject": "Run 321bffd5",
    "label": "Experience",
-   "glyph": "target",
-   "note": "experience-note"
+   "glyph": "target"
   },
   {
    "id": "ontology",
@@ -219,6 +220,10 @@
   "trail": {
    "label": "Trail",
    "glyph": "step-fwd"
+  },
+  "strip": {
+   "label": "Run strip",
+   "glyph": "replay"
   },
   "commands": {
    "label": "Commands and keys",
@@ -298,6 +303,110 @@
    "label": "The sign-in sheet",
    "glyph": "lock",
    "about": "Signed out, a sheet over the shell names the workspace, asks for the sign-in, and offers local drafts, in both apps."
+  },
+  "strip": {
+   "label": "Run strip",
+   "glyph": "replay",
+   "about": "A place watched over a run keeps one run strip over each of its views, under the trail row, with every control in the same order in both apps: Run it, the objective, Replay, Pause, Step, the seek track of the run's steps, Speed and Live."
+  }
+ },
+ "strip": {
+  "words": {
+   "start": "Start a run",
+   "none": "No run yet",
+   "none-about": "A run appears here as it starts, from any client.",
+   "held-about": "Open run {id}: what it returned, what it took and where its time went.",
+   "at": "{at} s of {length} s",
+   "mark": "{label} · {state}",
+   "speed-option": "{name} · {v}×",
+   "objective-hint": "Describe an objective: the universal capability picks a capability and runs it",
+   "objective-go": "Run",
+   "objective-dictate": "Dictate",
+   "voice": "Voice ready",
+   "observer": "Live channel open · {n} runs seen since this page opened"
+  },
+  "modes": {
+   "live": {
+    "label": "Live",
+    "glyph": "signal",
+    "tone": "good",
+    "about": "Following the newest run the API host publishes, of any capability, as it happens."
+   },
+   "replay": {
+    "label": "Replay",
+    "glyph": "replay",
+    "tone": "info",
+    "about": "Playing the held run’s records on its own clock."
+   },
+   "paused": {
+    "label": "Paused",
+    "glyph": "pause",
+    "tone": "quiet",
+    "about": "The clock is stopped where the run stood. Step, seek or play on."
+   },
+   "ended": {
+    "label": "Ended",
+    "glyph": "check-circle",
+    "tone": "quiet",
+    "about": "The replay reached the end of its run."
+   }
+  },
+  "states": {
+   "running": {
+    "label": "running",
+    "glyph": "hourglass",
+    "tone": "info"
+   },
+   "completed": {
+    "label": "completed",
+    "glyph": "check-circle",
+    "tone": "good"
+   },
+   "failed": {
+    "label": "failed",
+    "glyph": "alert",
+    "tone": "danger"
+   }
+  },
+  "why": {
+   "no-capability": "Open a capability first: its circuit and input contract say what to run.",
+   "no-run": "No run yet. A run appears here as it starts.",
+   "not-playing": "The clock is not playing.",
+   "at-end": "The clock is at the end of the run.",
+   "following": "Already following the newest run."
+  },
+  "lag": {
+   "current": {
+    "label": "Channel {span} behind · {time}",
+    "glyph": "signal",
+    "tone": "good",
+    "about": "How long the newest record the live channel delivered took from the API host receiving it to reaching this page, and when it arrived."
+   }
+  },
+  "speeds": [
+   {
+    "id": "slow",
+    "rate": "0.5"
+   },
+   {
+    "id": "normal",
+    "rate": "1"
+   },
+   {
+    "id": "fast",
+    "rate": "2"
+   },
+   {
+    "id": "fastest",
+    "rate": "4"
+   }
+  ],
+  "speed": "normal",
+  "example": {
+   "seen": "3",
+   "lag": "current",
+   "span": "1 s",
+   "time": "13:21:12"
   }
  }
 }

@@ -70,6 +70,11 @@
      "where": "live-circuit/circuit/maintenance.js experienceSwitch; experience/data/blocks/experience-switch.json",
      "note": "A nav named How to watch it after the console toolbar in #cm-bar (view-choice look, large glyphs). Live circuit is current. The link reads Live experience, not Experience."
     },
+    "strip": {
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/console/data/pages/run-strip.json, console/data/blocks/run-strip.json and objective.json; maintenance.js drawStrip",
+     "note": "Over every console, the estate home's included, in its own landmark under the console's bar. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
+    },
     "command-palette": {
      "value": null,
      "where": "searched live-circuit/circuit",
@@ -302,6 +307,11 @@
      "value": "top row · Live circuit, Live experience",
      "where": "live-circuit/circuit/experience.js topRow; experience/data/blocks/experience-switch.json",
      "note": "A nav named How to watch it in the experience's top row (pill look, small glyphs). Live experience is current, and Live circuit links back to the console with its run. The link reads Live experience, not Experience."
+    },
+    "strip": {
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/live-watch.js (the strip stands between the experience's top row and its body); experience.js follows its clock",
+     "note": "The same strip as the console's: the experience is drawn over the Explorer session, whose run and clock it keeps. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
     }
    }
   },

@@ -49,16 +49,16 @@
  ],
  "counts": {
   "today": {
-   "cells": 200,
-   "holds": 33,
+   "cells": 204,
+   "holds": 37,
    "drifts": 108,
    "missing": 59,
    "web": 88,
    "desktop": 79
   },
   "designed": {
-   "cells": 200,
-   "holds": 200,
+   "cells": 204,
+   "holds": 204,
    "drifts": 0,
    "missing": 0,
    "web": 0,
@@ -108,6 +108,12 @@
    "facts": [
     "trail",
     "switch"
+   ]
+  },
+  {
+   "id": "strip",
+   "facts": [
+    "strip"
    ]
   },
   {
@@ -1799,6 +1805,77 @@
     "desktop-experience": {
      "state": "holds",
      "value": "trail · Live circuit, Experience"
+    },
+    "desktop-ontology": {
+     "state": "na",
+     "value": null
+    }
+   }
+  },
+  "strip": {
+   "kind": "strip",
+   "group": "strip",
+   "label": "Run strip",
+   "glyph": "replay",
+   "expected": {
+    "explorer": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+    "experience": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+    "ontology": null
+   },
+   "today": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/console/data/pages/run-strip.json, console/data/blocks/run-strip.json and objective.json; maintenance.js drawStrip",
+     "note": "Over every console, the estate home's included, in its own landmark under the console's bar. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/live-watch.js (the strip stands between the experience's top row and its body); experience.js follows its clock",
+     "note": "The same strip as the console's: the experience is drawn over the Explorer session, whose run and clock it keeps. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
+    },
+    "web-ontology": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/maintenance.js drawStrip, in the Explorer frame (#explorer-frame)",
+     "note": "The web's strip inside the desktop's frame; nothing in desktop/src draws it. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/live-watch.js, in the Explorer frame (#explorer-frame)",
+     "note": "The same strip between the experience's top row and its body, inside the frame. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
+    },
+    "desktop-ontology": {
+     "state": "na",
+     "value": null
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live"
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live"
+    },
+    "web-ontology": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live"
     },
     "desktop-ontology": {
      "state": "na",

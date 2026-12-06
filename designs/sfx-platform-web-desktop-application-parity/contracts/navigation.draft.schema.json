@@ -223,6 +223,102 @@
        }
       }
      }
+    },
+    "strip": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "controls"
+     ],
+     "description": "The run strip a place watched over a run keeps over each of its views, under the trail row, the same on every view and in both apps: its controls in the order they stand. Explorer's, from the run strip both apps draw today over the console and the experience.",
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/label",
+       "description": "The strip's accessible name."
+      },
+      "glyph": {
+       "$ref": "#/$defs/glyph"
+      },
+      "about": {
+       "$ref": "#/$defs/words"
+      },
+      "controls": {
+       "type": "array",
+       "minItems": 8,
+       "maxItems": 8,
+       "description": "Every control the strip draws, once each, in the order it stands.",
+       "prefixItems": [
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "run"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "objective"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "replay"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "pause"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "step"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "seek"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "speed"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "live"
+          }
+         }
+        }
+       ],
+       "items": false
+      }
+     }
     }
    },
    "dependentRequired": {
@@ -236,6 +332,9 @@
      "view"
     ],
     "view": [
+     "views"
+    ],
+    "strip": [
      "views"
     ]
    },
@@ -351,6 +450,40 @@
       "danger",
       "quiet"
      ]
+    }
+   }
+  },
+  "strip-control": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "about"
+   ],
+   "properties": {
+    "id": {
+     "enum": [
+      "run",
+      "objective",
+      "replay",
+      "pause",
+      "step",
+      "seek",
+      "speed",
+      "live"
+     ],
+     "description": "run: run the open capability from its input contract; objective: the objective composer; replay, pause, step: the clock; seek: the track of the run's steps; speed: the flow policy's rates; live: back to the newest run."
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
     }
    }
   }

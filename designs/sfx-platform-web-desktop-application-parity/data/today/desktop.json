@@ -64,6 +64,11 @@
      "where": "live-circuit/circuit/maintenance.js experienceSwitch, in desktop frame #explorer-frame",
      "note": "The same nav named How to watch it in the console bar inside the frame; no desktop code for it. Live circuit is current. The link reads Live experience, not Experience."
     },
+    "strip": {
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/maintenance.js drawStrip, in the Explorer frame (#explorer-frame)",
+     "note": "The web's strip inside the desktop's frame; nothing in desktop/src draws it. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "desktop/src/ui/app.mjs",
@@ -284,6 +289,11 @@
      "value": "top row · Live circuit, Live experience",
      "where": "live-circuit/circuit/experience.js topRow; experience/data/blocks/experience-switch.json",
      "note": "Drawn in the Explorer frame's top row (pill look). Nothing in desktop/src names the experience. Live experience is current. The link reads Live experience, not Experience."
+    },
+    "strip": {
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "live-circuit/circuit/live-watch.js, in the Explorer frame (#explorer-frame)",
+     "note": "The same strip between the experience's top row and its body, inside the frame. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
     }
    }
   },

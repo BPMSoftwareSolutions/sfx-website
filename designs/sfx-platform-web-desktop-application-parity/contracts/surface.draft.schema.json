@@ -15,6 +15,9 @@
   },
   {
    "$ref": "#/$defs/menus"
+  },
+  {
+   "$ref": "#/$defs/strips"
   }
  ],
  "$defs": {
@@ -97,7 +100,8 @@
     "modes",
     "cells",
     "groups",
-    "kinds"
+    "kinds",
+    "strip"
    ],
    "properties": {
     "$schema": {
@@ -233,6 +237,73 @@
       }
      },
      "description": "The pages the parity check observes in each app's frame: their place and section, the body the shell draws there, the address's query and the subject its title names."
+    },
+    "strip": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "words",
+      "modes",
+      "states",
+      "why",
+      "lag",
+      "speeds",
+      "speed",
+      "example"
+     ],
+     "description": "The run strip's own words, as the console says them today: how it follows runs (modes), a run's states, why a control cannot act, the channel's lag, and the flow policy's replay rates and the session the strip draws as its example.",
+     "properties": {
+      "words": {
+       "$ref": "#/$defs/dict"
+      },
+      "modes": {
+       "$ref": "#/$defs/saids",
+       "description": "live, replay, paused and ended."
+      },
+      "states": {
+       "$ref": "#/$defs/saids",
+       "description": "A held run's state."
+      },
+      "why": {
+       "$ref": "#/$defs/dict",
+       "description": "Why a control cannot act now, by reason."
+      },
+      "lag": {
+       "$ref": "#/$defs/saids",
+       "description": "How far behind the live channel delivers."
+      },
+      "speeds": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 12,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "rate"
+        ],
+        "properties": {
+         "id": {
+          "$ref": "#/$defs/name"
+         },
+         "rate": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+         }
+        }
+       },
+       "description": "The flow policy's replay rates, by its own names: an example, since a design reads no policy."
+      },
+      "speed": {
+       "$ref": "#/$defs/name",
+       "description": "The rate the clock plays at until the reader chooses another."
+      },
+      "example": {
+       "$ref": "#/$defs/dict",
+       "description": "What the live channel says on the example's page: runs seen, its lag, how far behind and when."
+      }
+     }
     }
    }
   },
@@ -518,6 +589,225 @@
        },
        "glyph": {
         "$ref": "#/$defs/glyph"
+       }
+      }
+     }
+    }
+   }
+  },
+  "strips": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "$schema",
+    "about",
+    "by",
+    "strips"
+   ],
+   "properties": {
+    "$schema": {
+     "const": "../../contracts/surface.draft.schema.json"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "by": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/name"
+     },
+     "description": "Each view's input the strip is keyed by: the console's capability, or what the experience watches."
+    },
+    "strips": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "propertyNames": {
+       "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "capability",
+        "mode",
+        "blocked",
+        "x",
+        "at",
+        "marks"
+       ],
+       "properties": {
+        "capability": {
+         "$ref": "#/$defs/name",
+         "description": "The capability whose steps the clock plays: the open one, or the run's own."
+        },
+        "mode": {
+         "enum": [
+          "live",
+          "replay",
+          "paused",
+          "ended"
+         ]
+        },
+        "run": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "short",
+          "state",
+          "about",
+          "to"
+         ],
+         "properties": {
+          "short": {
+           "type": "string",
+           "pattern": "^[a-z0-9]{8}$"
+          },
+          "state": {
+           "$ref": "#/$defs/name"
+          },
+          "about": {
+           "$ref": "#/$defs/words"
+          },
+          "to": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "pattern": "^[a-z]+=[a-z0-9-]+(&[a-z]+=[a-z0-9-]+)*$"
+          }
+         },
+         "description": "The run the strip holds; absent before any run on the page."
+        },
+        "blocked": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "run",
+          "replay",
+          "pause",
+          "step",
+          "seek",
+          "live"
+         ],
+         "properties": {
+          "run": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 48,
+           "description": "The reason (strip/why) the control cannot act now, or null."
+          },
+          "replay": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 48,
+           "description": "The reason (strip/why) the control cannot act now, or null."
+          },
+          "pause": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 48,
+           "description": "The reason (strip/why) the control cannot act now, or null."
+          },
+          "step": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 48,
+           "description": "The reason (strip/why) the control cannot act now, or null."
+          },
+          "seek": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 48,
+           "description": "The reason (strip/why) the control cannot act now, or null."
+          },
+          "live": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 48,
+           "description": "The reason (strip/why) the control cannot act now, or null."
+          }
+         }
+        },
+        "x": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "Where the clock stands across the track, out of 1000."
+        },
+        "at": {
+         "oneOf": [
+          {
+           "type": "null"
+          },
+          {
+           "$ref": "#/$defs/words"
+          }
+         ],
+         "description": "Where the clock stands, in words."
+        },
+        "marks": {
+         "type": "array",
+         "maxItems": 64,
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "n",
+           "label",
+           "state",
+           "x",
+           "to"
+          ],
+          "properties": {
+           "n": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "label": {
+            "$ref": "#/$defs/words"
+           },
+           "state": {
+            "$ref": "#/$defs/name"
+           },
+           "x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "to": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "pattern": "^[a-z]+=[a-z0-9-]+(&[a-z]+=[a-z0-9-]+)*$",
+            "description": "The page and level the mark opens: the console at that step, where this design holds the capability's circuit; null where it does not."
+           }
+          }
+         },
+         "description": "The run's steps of the capability, across its clock."
+        }
        }
       }
      }

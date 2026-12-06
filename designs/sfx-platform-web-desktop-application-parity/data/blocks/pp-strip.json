@@ -1,0 +1,152 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-strip",
+ "label": "Run strip",
+ "meaning": "The run strip over each of a place's views, under the trail row, the same in both apps: Run it and the objective, how it follows runs and the run it holds, the clock's controls (each saying why where it cannot act), the track of the run's steps, each mark opening its step, the speed, Live and the live channel. Each control is drawn as data for the parity check.",
+ "slots": {
+  "label": { "kind": "text", "required": true },
+  "start": { "kind": "text", "required": true },
+  "run": {
+   "kind": "list", "required": true,
+   "fields": { "name": "value", "glyph": "value", "text": "text", "about": "text", "why": "text" },
+   "about": "Run it: its words, what it does, and why it cannot act now where it cannot."
+  },
+  "objective": { "kind": "text", "required": true, "about": "The objective composer's name." },
+  "objective-about": { "kind": "text", "required": true },
+  "objective-glyph": { "kind": "value", "required": true },
+  "hint": { "kind": "text", "required": true },
+  "voice": { "kind": "text", "required": true, "about": "Dictation's state, in words." },
+  "dictate": { "kind": "text", "required": true },
+  "go": { "kind": "text", "required": true },
+  "mode": { "kind": "value", "required": true },
+  "mode-word": { "kind": "text", "required": true },
+  "mode-about": { "kind": "text", "required": true },
+  "held": { "kind": "flag", "about": "Whether the strip holds a run." },
+  "held-short": { "kind": "text" },
+  "held-cap": { "kind": "text" },
+  "held-state": { "kind": "value" },
+  "held-word": { "kind": "text" },
+  "held-about": { "kind": "text" },
+  "held-to": { "kind": "value", "about": "The run's level in the console, where this design holds the capability's circuit." },
+  "held-href": { "kind": "text", "about": "Where the run opens: its runs level in the console, where this design holds the capability's circuit." },
+  "none": { "kind": "text", "required": true },
+  "none-about": { "kind": "text", "required": true },
+  "controls": {
+   "kind": "list", "required": true,
+   "fields": { "name": "value", "glyph": "value", "text": "text", "about": "text", "why": "text", "pressed": "flag" },
+   "about": "The clock's controls before the track: Replay, Pause and Step."
+  },
+  "seek": { "kind": "text", "required": true },
+  "seek-about": { "kind": "text", "required": true },
+  "seek-why": { "kind": "text" },
+  "x": { "kind": "value", "about": "Where the clock stands across the track, out of 1000." },
+  "at": { "kind": "text", "about": "Where the clock stands, in words." },
+  "marks": {
+   "kind": "list",
+   "fields": { "label": "text", "state": "value", "x": "value", "to": "value", "href": "text" },
+   "about": "The run's steps across its clock; a mark links to its step where the console holds it."
+  },
+  "speed": { "kind": "text", "required": true },
+  "speed-glyph": { "kind": "value", "required": true },
+  "speeds": {
+   "kind": "list", "required": true,
+   "fields": { "value": "value", "label": "text", "selected": "flag" }
+  },
+  "return": {
+   "kind": "list", "required": true,
+   "fields": { "name": "value", "glyph": "value", "text": "text", "about": "text", "why": "text" },
+   "about": "The control after the track: Live."
+  },
+  "observer": { "kind": "text", "required": true, "about": "The live channel, in words." },
+  "lag": { "kind": "value" },
+  "lag-word": { "kind": "text" },
+  "lag-about": { "kind": "text" }
+ },
+ "parts": [
+  { "tag": "section", "class": "pp-strip", "attrs": { "aria-label": "@label", "data-pp-strip": "@label" }, "children": [
+   { "tag": "div", "class": "pp-strip-start", "attrs": { "role": "group", "aria-label": "@start" }, "children": [
+    { "each": "@run", "as": "c", "children": [
+     { "tag": "button", "when": "@c/why", "class": "pp-strip-run", "attrs": { "type": "button", "disabled": true, "title": "@c/why", "aria-description": "@c/why", "data-pp-control": "@c/text" }, "children": [
+      { "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "text": "@c/text" }
+     ] },
+     { "tag": "button", "unless": "@c/why", "class": "pp-strip-run", "attrs": { "type": "button", "title": "@c/about", "data-pp-control": "@c/text" }, "children": [
+      { "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "text": "@c/text" }
+     ] }
+    ] },
+    { "tag": "form", "class": "pp-objective", "attrs": { "aria-label": "@objective", "title": "@objective-about", "data-pp-control": "@objective" }, "children": [
+     { "tag": "span", "class": "pp-objective-glyph", "attrs": { "aria-hidden": "true" }, "children": [{ "icon": "@objective-glyph", "size": "sm" }] },
+     { "tag": "input", "class": "pp-objective-field", "attrs": { "type": "text", "placeholder": "@hint", "aria-label": "@objective" } },
+     { "tag": "small", "class": "pp-objective-voice", "attrs": { "role": "status" }, "text": "@voice" },
+     { "tag": "button", "class": "pp-strip-act", "attrs": { "type": "button", "title": "@dictate", "aria-label": "@dictate" }, "children": [{ "icon": "mic", "size": "sm" }] },
+     { "tag": "button", "class": "pp-objective-go", "attrs": { "type": "submit" }, "text": "@go" }
+    ] }
+   ] },
+   { "tag": "div", "class": "pp-strip-play", "attrs": { "role": "group", "aria-label": "@label" }, "children": [
+    { "tag": "strong", "class": "pp-strip-mode pp-strip-mode-{@mode}", "attrs": { "title": "@mode-about", "tabindex": 0 }, "children": [
+     { "tag": "span", "class": "pp-strip-pulse", "attrs": { "aria-hidden": "true" } },
+     { "tag": "span", "text": "@mode-word" }
+    ] },
+    { "when": "@held", "children": [
+     { "tag": "a", "when": "@held-to", "class": "pp-strip-chip pp-strip-chip-{@held-state}", "attrs": { "href": "@held-href", "title": "@held-about" }, "children": [
+      { "tag": "span", "class": "pp-strip-chip-dot", "attrs": { "aria-hidden": "true" } },
+      { "tag": "code", "text": "@held-short" },
+      { "tag": "span", "class": "pp-strip-chip-cap", "text": "@held-cap" },
+      { "tag": "small", "text": "@held-word" }
+     ] },
+     { "tag": "span", "unless": "@held-to", "class": "pp-strip-chip pp-strip-chip-{@held-state}", "attrs": { "title": "@held-about", "tabindex": 0 }, "children": [
+      { "tag": "span", "class": "pp-strip-chip-dot", "attrs": { "aria-hidden": "true" } },
+      { "tag": "code", "text": "@held-short" },
+      { "tag": "span", "class": "pp-strip-chip-cap", "text": "@held-cap" },
+      { "tag": "small", "text": "@held-word" }
+     ] }
+    ] },
+    { "tag": "span", "unless": "@held", "class": "pp-strip-chip pp-strip-chip-none", "attrs": { "title": "@none-about", "tabindex": 0 }, "text": "@none" },
+    { "each": "@controls", "as": "c", "children": [
+     { "tag": "button", "when": "@c/why", "class": "pp-strip-act", "attrs": { "type": "button", "disabled": true, "title": "@c/why", "aria-label": "@c/text", "aria-description": "@c/why", "data-pp-control": "@c/text" }, "children": [
+      { "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "class": "pp-strip-act-label", "text": "@c/text" }
+     ] },
+     { "tag": "button", "unless": "@c/why", "class": "pp-strip-act", "attrs": { "type": "button", "title": "@c/about", "aria-label": "@c/text", "aria-pressed": "@c/pressed", "data-pp-control": "@c/text" }, "children": [
+      { "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "class": "pp-strip-act-label", "text": "@c/text" }
+     ] }
+    ] },
+    { "tag": "div", "class": "pp-strip-track", "attrs": { "title": "@seek-about" }, "children": [
+     { "tag": "svg", "class": "pp-strip-route", "attrs": { "viewBox": "0 0 1000 28", "preserveAspectRatio": "none", "role": "group", "aria-label": "@seek", "focusable": "false" }, "children": [
+      { "tag": "line", "class": "pp-strip-rail", "attrs": { "x1": 0, "y1": 14, "x2": 1000, "y2": 14 } },
+      { "tag": "line", "class": "pp-strip-done", "when": "@x", "attrs": { "x1": 0, "y1": 14, "x2": "@x", "y2": 14 } },
+      { "each": "@marks", "as": "m", "children": [
+       { "tag": "a", "when": "@m/to", "class": "pp-strip-mark pp-strip-mark-{@m/state}", "attrs": { "href": "@m/href", "aria-label": "@m/label" }, "children": [
+        { "tag": "rect", "class": "pp-strip-hit", "attrs": { "x": "@m/x", "y": 0, "width": 12, "height": 28 } },
+        { "tag": "line", "class": "pp-strip-tick", "attrs": { "x1": "@m/x", "y1": 4, "x2": "@m/x", "y2": 24 } }
+       ] },
+       { "tag": "g", "unless": "@m/to", "class": "pp-strip-mark pp-strip-mark-{@m/state}", "attrs": { "role": "img", "aria-label": "@m/label" }, "children": [
+        { "tag": "line", "class": "pp-strip-tick", "attrs": { "x1": "@m/x", "y1": 4, "x2": "@m/x", "y2": 24 } }
+       ] }
+      ] },
+      { "tag": "line", "class": "pp-strip-at", "when": "@x", "attrs": { "x1": "@x", "y1": 0, "x2": "@x", "y2": 28 } }
+     ] },
+     { "tag": "input", "class": "pp-strip-seek", "attrs": { "type": "range", "min": 0, "max": 1000, "step": 1, "value": "@x", "aria-label": "@seek", "disabled": "@seek-why", "title": "@seek-why", "data-pp-control": "@seek" } }
+    ] },
+    { "tag": "output", "class": "pp-strip-at-word", "when": "@x", "text": "@at" },
+    { "tag": "label", "class": "pp-strip-speed", "attrs": { "data-pp-control": "@speed" }, "children": [
+     { "icon": "@speed-glyph", "size": "sm" },
+     { "tag": "span", "class": "pp-hidden", "text": "@speed" },
+     { "tag": "select", "attrs": { "aria-label": "@speed" }, "children": [
+      { "tag": "option", "each": "@speeds", "as": "o", "attrs": { "value": "@o/value", "selected": "@o/selected" }, "text": "@o/label" }
+     ] }
+    ] },
+    { "each": "@return", "as": "c", "children": [
+     { "tag": "button", "when": "@c/why", "class": "pp-strip-act", "attrs": { "type": "button", "disabled": true, "title": "@c/why", "aria-label": "@c/text", "aria-description": "@c/why", "data-pp-control": "@c/text" }, "children": [
+      { "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "class": "pp-strip-act-label", "text": "@c/text" }
+     ] },
+     { "tag": "button", "unless": "@c/why", "class": "pp-strip-act", "attrs": { "type": "button", "title": "@c/about", "aria-label": "@c/text", "data-pp-control": "@c/text" }, "children": [
+      { "icon": "@c/glyph", "size": "sm" }, { "tag": "span", "class": "pp-strip-act-label", "text": "@c/text" }
+     ] }
+    ] },
+    { "tag": "span", "class": "pp-strip-observer", "attrs": { "role": "status" }, "children": [
+     { "icon": "signal", "size": "sm" }, { "tag": "span", "text": "@observer" }
+    ] },
+    { "tag": "span", "class": "pp-strip-lag pp-strip-lag-{@lag}", "when": "@lag", "attrs": { "role": "status", "title": "@lag-about" }, "text": "@lag-word" }
+   ] }
+  ] }
+ ]
+}
