@@ -25,35 +25,35 @@
         "lines": [
           {
             "start": 1,
-            "say": "AI techniques. Six ways to reason about a delayed bag."
+            "say": "A yellow bag is still on the belt after its connection closed. Here are six ways AI can help."
           },
           {
             "start": 9,
-            "say": "Search. Find a route to the gate."
+            "say": "First, search finds a route along the belts to the gate that's still open."
           },
           {
             "start": 17,
-            "say": "Logic. Check which routing rules apply."
+            "say": "Then logic checks the routing rules, and rules out the gate that's already closed."
           },
           {
             "start": 31,
-            "say": "Probability. Update the likely location after a scan."
+            "say": "When the tag reader confirms the bag, probability updates where it most likely is now."
           },
           {
             "start": 39,
-            "say": "Classification. Label the scan as normal or delayed."
+            "say": "Classification compares the scan time with the connection cutoff. This bag is three minutes late, so it's flagged as delayed."
           },
           {
             "start": 53,
-            "say": "Neural networks. Recognize the bag in a camera frame."
+            "say": "A neural network finds the yellow suitcase in the camera frame, though color alone can't say whose it is."
           },
           {
             "start": 61,
-            "say": "Language models. Draft a reply from the tracking record."
+            "say": "Finally, a language model drafts the passenger's update straight from the tracking record."
           },
           {
             "start": 70,
-            "say": "Six ways to reason about a delayed bag."
+            "say": "That's six ways AI reasons about one delayed bag, and now its passenger knows where it was last seen."
           }
         ]
       },

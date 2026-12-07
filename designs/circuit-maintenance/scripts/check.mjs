@@ -19,7 +19,7 @@
  *     views and outcome views among them, each in line with its circuit), every review
  *     finding the ontology scene keeps from coming back is one its change set cleared, and the MCP scene's objective leads with the tool that
  *     calls a server, its role reaches tools the objective names, and its call answers;
- *   - every scene's narration reads as speech: each step's line holds the language structure data/speech.json keeps (scripts/speech.mjs);
+ *   - every scene's narration reads as speech: each step's line holds the speech rules of the production policy (src/policy/video-production.json) (scripts/speech.mjs);
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
  */
 import fs from 'node:fs';
@@ -206,7 +206,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 }
 
 // ------------------------------------------------------------------ the narration, as it is heard
-for (const id of D.story.scenes) report(`scene ${id}: its narration reads as speech (data/speech.json)`, heardFindingsOf(id));
+for (const id of D.story.scenes) report(`scene ${id}: its narration reads as speech (the production policy's speech rules)`, heardFindingsOf(id));
 
 // ------------------------------------------------------------------ the seed
 {

@@ -64,7 +64,7 @@
     {
       "id": "governed-response", "profile": "youtube-1440p", "range": { "from": 74, "to": 90.85 },
       "choices": { "execution": "governed" },
-      "narration": { "mode": "spoken", "lines": [{ "start": 86, "say": "The contactor stays open. The station records the refused request." }] },
+      "narration": { "mode": "spoken", "lines": [{ "start": 86, "say": "The contactor stays open, and the station records the refused request." }] },
       "captions": "srt"
     }
   ]

@@ -33,11 +33,11 @@ Start from the [station production](productions/architectural-sovereignty.json).
 | Story path | Use `range.from` and `range.to` on the source clock. The interval includes its start. In `choices`, map a choice ID to its option ID. Each unspecified choice shows all alternatives in authored order. Chapters, visuals, speech and subtitles use the resulting cut. |
 | Direction | Inherit the authored shots or supply the edition's shot track. Each timed shot names its objects and camera view. Set `zoom` and `endZoom` for a continuous move (an even rate of magnification, so a push from 0.36 to 1.08 neither rushes nor crawls) and `orbit` for degrees per second. Shots cut at their start and the scene's direction handles uncovered time. |
 | Scene | Select the source by ID. An edition can give it a title and exposure, or change an identified object's mount, position, facing and scale. Overrides apply to that export in memory. |
-| Narration | Choose `spoken` or `silent`. Spoken editions inherit the scene's dialogue and cast. An edition can override voice, pace and pitch, or supply its own timestamped `lines`. A line that starts within the selected footage plays in full. |
+| Narration | Choose `spoken` or `silent`. Spoken editions inherit the scene's dialogue and cast. An edition can override voice, pace and pitch, or supply its own timestamped `lines`. A line that starts within the selected footage plays in full. Every line a spoken edition says is written to be heard ([below](#narration-is-written-to-be-heard)). |
 | Scene sound | The scene's `effects` bind recordings to rig actions and link arrivals. A station's `passages` can start an action as an object crosses its way. The exporter places the sound on the same footage and narration-adjusted clock as that action and lowers the effects under speech. Editions with silent narration can carry scene sound. |
 | Captions | Choose a timed SRT sidecar or `none`. Speech timing, subtitle cues and camera timing share the edit. |
 | Title card | Set `titleCard` with a `title`, an optional `subtitle`, and `start`, `fadeIn`, `hold` and `fadeOut` in seconds of the finished film. The card is laid over each frame as it is captured, so it fades on the frame clock and caches with the picture. Its house style is in the production policy: its place in the frame (`at`, in the open sky of the opening shot), sizes as shares of the frame height, the backing shade, and the site's own mark, typeface and name (`public/favicon.svg`, Inter, `src/content/site.json`). A scout reads the authored second as the film's second, so `scout --at 2` shows the card. |
-| Audio and checkpoints | The [production policy](../../src/policy/video-production.json) holds checkpoint length, peak level, loudness range and caption segmentation. The existing [film settings](../../src/content/learning-world-film.json) supply the default narrator, voice gap, sample rate and target loudness. |
+| Audio and checkpoints | The [production policy](../../src/policy/video-production.json) holds checkpoint length, peak level, loudness range, the voice's dynamics, caption segmentation and the speech rules. The existing [film settings](../../src/content/learning-world-film.json) supply the default narrator, voice gap, sample rate and target loudness. The narration is compressed (`audio.dynamics`), measured, then lifted by one gain for the whole track to the target loudness, its true peak within the policy's; the scene's sounds are mixed under it after. |
 
 ### A film shows its world wide as well as close
 
@@ -52,6 +52,22 @@ Each chapter opens wide or pushes in from wide (`zoom` about 0.36 to `endZoom` a
 A world in space shows its sky. The scene declares `sky.stars`, a seeded starfield, and `sky.sun`, which always stands where the scene's key light comes from, so the light on the station and Mars always matches the sun. To reveal the sun, the scene raises `camera.tiltMax` past 90 so a view can look up from below the station toward the light. The station's closing shot (`sunward`) orbits so that the sun moves out from behind the station's silhouette.
 
 The editorial regression checks run with `node --test scripts/video/production.test.mjs`. They exercise the scene clock across removed branches and both directions of a camera move.
+
+## Narration is written to be heard
+
+A narrator says what an edition's lines say, so a line is written the way an engineer talks a teammate through what is on screen ([the writing standard](../../designs/learning-studio/WRITING.md)), never as a caption to be read. The owner, 2026-12-07, on a narrated video whose lines were captions: “Why does the narration sound like a computer?? The language is choppy and doesn't read like a human being would speak it. We need governance contracts on the language structure of the narration.” And then, of the delayed bag film, whose lines read “Search. Find a route to the gate.”: “We need to do the same for the delayed bag video. That audio is a mess too.”
+
+The language structure is part of the production policy (`speech` in [video-production.json](../../src/policy/video-production.json), its contract `video/settings/v4`). Each rule is one measure of a small fixed set, with its bounds, its words and why a listener hears the line as a machine:
+
+- every line starts a sentence and ends one;
+- no mark written only for the eye (colon, semicolon, bracket, slash, ellipsis), no character a voice can't say, and no shortened form (05 Dec, v14, etc.);
+- no id, code or digest read out, and no capitals the voice can't say (a word it says rightly as written, such as AI, is listed under `except`);
+- contractions where people use them (it's, doesn't, let's);
+- at most two commas in a sentence, and sentences of 4 to 24 words, never two short ones in a row;
+- no word but the small ones said three times in a sentence;
+- at most four sentences or 60 words in a line, and never three lines in a row opening the same way.
+
+[speech.mjs](speech.mjs) measures them. `check`, `scout` and `render` refuse a spoken edition whose lines break one, naming each finding, and the production tests hold every production in this folder to them. `node scripts/video/speech.mjs [<production>]` prints the findings. A rule is added or tuned in the policy, never in code. The measures hold the structure; whether a film sounds like a person is the owner's listening, so the narration goes to the owner first, as the track it will be.
 
 ## Reuse, retake and delivery
 

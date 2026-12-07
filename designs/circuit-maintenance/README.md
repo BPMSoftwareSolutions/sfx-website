@@ -13,7 +13,7 @@ node designs/circuit-maintenance/scripts/evidence.mjs                 read the k
 node designs/circuit-maintenance/scripts/seed.mjs [--check]           read the circuits and the run again from the captured declarations
 node designs/circuit-maintenance/scripts/look.mjs <out-dir> [--only review,workbench,beats-<scene>,play-<scene>] [--theme dark|light|both] [--beats 24,33] [--do 'click <part>;hover <part>'] [--down <selector>,…]
 node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology,mcp] [--theme dark|light] [--width 1440] [--height 900] [--voice <dir>]   each scene played by its own Play, pressed with the mouse, as one MP4 and a log of its steps; with --voice, each step held for its spoken line, narrated, and its captions as an .srt; exits 1 if one stops short
-node designs/circuit-maintenance/scripts/speech.mjs [--only compose]   measure every step's line as it is heard (data/speech.json); exits 1 on a finding
+node designs/circuit-maintenance/scripts/speech.mjs [--only compose]   measure every step's line as it is heard (the production policy's speech rules); exits 1 on a finding
 node designs/circuit-maintenance/scripts/voice.mjs <dir> [--only compose] [--reel <file.wav> --steps 1-13]   speak each step's line into <dir> (kept by its words, so only new lines are spoken again); --reel lays them end to end to listen to
 node designs/circuit-maintenance/scripts/review-read.mjs --into <dir> [--all]   read the estate's ontology again (GET only, your `sfx login` session), kept outside the repository
 node designs/circuit-maintenance/scripts/review.mjs --read <dir> [--check]       lay the review's documents (data/review) out of a kept read
@@ -171,7 +171,7 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 
 A step's line (its `say`) is what the narrator speaks and what the caption shows, so it is written for the ear first: the way an engineer talks a teammate through the screen, as the repository's [writing standard](../learning-studio/WRITING.md) asks. The owner, 2026-12-07, on the first narrated video: “Why does the narration sound like a computer?? The language is choppy and doesn't read like a human being would speak it. We need governance contracts on the language structure of the narration.” Its lines had been written as captions to be read: colons, lists of four and five things, two-word fragments, ids and codes read out, a sentence split across two steps.
 
-The language structure is a contract now (`contracts/speech.draft.schema.json`), and its rules are data (`data/speech.json`), each one measure of a small fixed set with its bounds, its words and why a listener hears it as a machine:
+The language structure is the repository's, for every narration it speaks: the speech rules of the production policy (`speech` in `src/policy/video-production.json`, contract `video/settings/v4`), owned by [the video producer](../../scripts/video/README.md#narration-is-written-to-be-heard), each one measure of a small fixed set with its bounds, its words and why a listener hears it as a machine:
 
 - every line starts a sentence and ends one;
 - no mark written only for the eye (colon, semicolon, bracket, slash, ellipsis), no character a voice can't say, and no shortened form (05 Dec, v14, etc.);
@@ -181,7 +181,7 @@ The language structure is a contract now (`contracts/speech.draft.schema.json`),
 - no word but the small ones said three times in a sentence ("its boundary, its event, its outcome");
 - a line no longer than its step can show while it's heard (four sentences, 60 words), and never three lines in a row opening the same way.
 
-`scripts/speech.mjs` measures every scene's lines as they are heard. `scripts/check.mjs` fails on any finding, and `scripts/voice.mjs` refuses to speak a scene that has one. A new scene, or a changed line, is held the same way, and a rule is added or tuned in `data/speech.json`, never in code. The measures hold the structure; whether it sounds like a person is your listening, so a scene's narration comes to you as a short reel first (`voice.mjs --reel`).
+`scripts/speech.mjs` measures every scene's lines as they are heard, with the producer's own measure (`scripts/video/speech.mjs`). `scripts/check.mjs` fails on any finding, and `scripts/voice.mjs` refuses to speak a scene that has one. A new scene, or a changed line, is held the same way, and a rule is added or tuned in the policy, never in code. The measures hold the structure; whether it sounds like a person is your listening, so a scene's narration comes to you as a short reel first (`voice.mjs --reel`).
 
 ## What is the estate's, and what is the design's
 
@@ -195,7 +195,7 @@ The language structure is a contract now (`contracts/speech.draft.schema.json`),
 - **A role's tool choice** (`tools` in `data/models.json`) is the design's. Today the page size is a literal in the procedure, and the model is offered estate capabilities, not the servers' own tools. Naming servers' verified tools to the model and setting the page per role is what the build adds, in the role's model-selection data.
 - **The UI/UX contracts** composed here are the design's. The vocabulary, engines and kept contracts they use are the capability experience's, read where that design keeps them.
 - **The preview's figures** are run 2fc04e79's (McDonald's), read live when the server starts (`scripts/evidence.mjs`: the run's output, its calls and the outcomes its events keep), held in memory and never written.
-- **The narration** is the films' narrator: FilmCraft's `kokoro-heart` voice at its pace, gap, sample rate and loudness, read from `src/content/learning-world-film.json` (`data/voice.json` names it). FilmCraft runs on macOS only, so on Windows `scripts/speak.py` runs the same Kokoro model (`kokoro-onnx`, through `uv run`, the model kept in `~/.cache/sidefx/kokoro`). Each line is the step's own `say`, written to be heard (above); `data/voice.json` says how a written form is spoken ("UI/UX", "MCD"). The track is compressed (the voice's peaks sit about 22 dB over its average) and then lifted by one gain to the film's loudness, measured first, its true peak and loudness range within the production policy's (`src/policy/video-production.json`); the log says what it measured.
+- **The narration** is the films' narrator: FilmCraft's `kokoro-heart` voice at its pace, gap, sample rate and loudness, read from `src/content/learning-world-film.json` (`data/voice.json` names it). This design speaks that Kokoro voice directly: `scripts/speak.py` runs `kokoro-onnx` through `uv run`, the model kept in `~/.cache/sidefx/kokoro`. (FilmCraft has a Windows release too, the one the producer and the scene layer speak with through `FILMCRAFT_CLI`.) Each line is the step's own `say`, written to be heard (above); `data/voice.json` says how a written form is spoken ("UI/UX", "MCD"). The track is compressed (the voice's peaks sit about 22 dB over its average, `audio.dynamics` in the production policy) and then lifted by one gain to the film's loudness, measured first, its true peak within the policy's, as the producer masters a film; the log says what it measured.
 - **Submit** makes one authoring request for the estate's declarations: the estate's authoring, or the consumer's deterministic authoring as its backup. A UI/UX contract goes to the API's catalogue, published by its digest.
 
 ## How it is built
@@ -209,7 +209,7 @@ The language structure is a contract now (`contracts/speech.draft.schema.json`),
 | `data/models.json` | The four model providers and the circuits' model roles |
 | `data/experience.json` | The extension a UI/UX contract is composed with: its controls, value kinds, panels, offers, derive rules, the request envelope, the run calls, where changes go, and the kept run it is previewed with (its binds, and the kept contracts whose panels it reuses). It names the capability experience's vocabulary, stylesheet and engines, which it uses by reference |
 | `data/surface.json`, `data/look.json` | Every word, and every size, pace and timing |
-| `data/speech.json`, `scripts/speech.mjs` | The language structure every step's line holds, and its measure |
+| `scripts/speech.mjs` | Every step's line measured against the production policy's speech rules |
 | `data/voice.json`, `scripts/voice.mjs`, `scripts/speak.py` | The narrator a recording speaks its lines with, and the tools that speak them |
 | `data/circuits/`, `data/run.json` | What `seed.mjs` reads from the captured declarations and run |
 | `data/scenes/`, `data/story.json` | The scenes, and the review page |

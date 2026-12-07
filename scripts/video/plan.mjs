@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validators } from './generated/video.js';
+import { narrationFindings } from './speech.mjs';
 import { loadLayer, problems } from '../../designs/scene-layer/scripts/layer.mjs';
 
 import { withCues } from '../../designs/scene-cues/scripts/compile.mjs';
@@ -57,6 +58,10 @@ export function resolveEdition(production, edition, layer = loadLayer()) {
     if (!ranges.some((r) => r.from <= line.start && line.start < r.to))
       throw new Error('Script line outside the selected footage at ' + line.start);
   }
+  // A spoken edition says only lines that read as speech (the policy's speech rules).
+  const unspoken = narrationFindings(edition, scene, settings.speech.rules);
+  if (unspoken.length)
+    throw new Error('The narration does not read as speech (src/policy/video-production.json speech):\n  ' + unspoken.join('\n  '));
   const custom = edition.scene ?? {};
   if (custom.title) scene.title = custom.title;
   if (custom.exposure !== undefined) {

@@ -2,7 +2,7 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
-      "schema": "https://www.sidefx.io/contracts/video/settings/v3.json",
+      "schema": "https://www.sidefx.io/contracts/video/settings/v4.json",
       "file": "src/policy/video-production.json",
       "description": "Audio mastering, subtitle timing and checkpoint policy for the local film producer."
     },

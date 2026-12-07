@@ -7,7 +7,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { loadLayer, soundBytes, timeOf } from '../../designs/scene-layer/scripts/layer.mjs';
 import { availableTiming, mixSceneEffects } from './narration.mjs';
-import { readProduction, resolveEdition, filmTime, chaptersFor } from './plan.mjs';
+import { readProduction, resolveEdition, filmTime, chaptersFor, here, settings } from './plan.mjs';
+import { narrationFindings } from './speech.mjs';
 import { descriptionOf } from './youtube.mjs';
 
 const layer = loadLayer();
@@ -164,4 +165,13 @@ test('a YouTube description carries the edition, the scene source and the delive
   // YouTube makes no chapters of a list it would refuse, so none is written.
   assert.ok(!descriptionOf(youtube, source, chapters.slice(0, 2), limits).includes('0:00'));
   assert.ok(!descriptionOf(youtube, source, [{ ...chapters[0], end: 9000 }, ...chapters.slice(1)], limits).includes('0:00'));
+});
+
+test('every spoken edition says only lines that read as speech, and a line written as a caption is found', () => {
+  for (const file of fs.readdirSync(path.join(here, 'productions')).filter((f) => f.endsWith('.json'))) {
+    const p = readProduction(file.slice(0, -5));
+    for (const e of p.editions) assert.deepEqual(narrationFindings(e, layer.scenes[p.scene], settings.speech.rules), [], p.id + ' ' + e.id);
+  }
+  const caption = { narration: { mode: 'spoken', lines: [{ start: 9, say: 'Search. Find a route to the gate.' }] } };
+  assert.ok(narrationFindings(caption, source, settings.speech.rules).some((f) => f.includes('"Search."')));
 });

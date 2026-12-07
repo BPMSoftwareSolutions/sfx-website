@@ -2048,7 +2048,7 @@
    "seconds": 8
   },
   {
-   "say": "The infeed sees the bag. Follow the line on the monitor to the open gate.",
+   "say": "As the infeed sees the bag, follow the line on the monitor to the open gate.",
    "by": "Baggage operations",
    "seconds": 8,
    "on": {
@@ -2072,7 +2072,7 @@
    "seconds": 6
   },
   {
-   "say": "The reader confirms tag four seventeen. This lane is now the most probable location.",
+   "say": "Now the reader confirms tag four seventeen, so this lane is the most probable location.",
    "by": "Baggage operations",
    "seconds": 8,
    "on": {
@@ -2087,7 +2087,7 @@
    "seconds": 4
   },
   {
-   "say": "The scan is three minutes late. This bag missed its connection.",
+   "say": "The scan is three minutes late, so this bag missed its connection.",
    "by": "Baggage operations",
    "on": {
     "cross": "class-scanner",
@@ -2102,7 +2102,7 @@
    "seconds": 6
   },
   {
-   "say": "A neural network detects the suitcase in the image. Its color alone cannot identify the passenger.",
+   "say": "A neural network detects the suitcase in the image. Its color alone can't identify the passenger.",
    "by": "Baggage operations",
    "seconds": 8,
    "on": {
@@ -2111,7 +2111,7 @@
    }
   },
   {
-   "say": "A language model drafts the update from the tracking record. The transfer scan is confirmed. Loading is still pending.",
+   "say": "A language model drafts the update from the tracking record. It says the transfer scan is confirmed, but loading is still pending.",
    "by": "Baggage operations",
    "seconds": 8,
    "on": {

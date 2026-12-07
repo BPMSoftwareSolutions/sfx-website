@@ -235,8 +235,23 @@ export function prepareNarration(scene, dir, options = {}) {
       fs.closeSync(fd);
     }
     try {
+      // The voice is compressed, measured, then lifted by one gain for the whole track, its true peak within the policy's.
+      const d = settings.audio.dynamics;
+      const squeeze =
+        'acompressor=threshold=' + (10 ** (d.thresholdDb / 20)).toFixed(4) + ':ratio=' + d.ratio + ':attack=' + d.attackMs + ':release=' + d.releaseMs;
+      const target = 'I=' + film.export.loudnessLufs + ':TP=' + settings.audio.peakDb + ':LRA=' + settings.audio.rangeLu;
+      const raw = ['-f', 's32le', '-ar', String(rate), '-ac', '1', '-i', pcm];
+      const probe = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...raw, '-af', squeeze + ',loudnorm=' + target + ':print_format=json', '-f', 'null', '-'], {
+        encoding: 'utf8',
+        maxBuffer: 32 * 1024 * 1024
+      });
+      const m = JSON.parse(/\{[^{}]*"input_i"[^{}]*\}/.exec(probe.stderr)?.[0] ?? 'null');
+      if (probe.status !== 0 || !m) throw new Error('Could not measure the narration loudness.');
       const normalize =
-        'loudnorm=I=' + film.export.loudnessLufs + ':TP=' + settings.audio.peakDb + ':LRA=' + settings.audio.rangeLu;
+        squeeze +
+        ',loudnorm=' + target +
+        ':measured_I=' + m.input_i + ':measured_TP=' + m.input_tp + ':measured_LRA=' + m.input_lra +
+        ':measured_thresh=' + m.input_thresh + ':offset=' + m.target_offset + ':linear=true';
       command('ffmpeg', [
         '-v',
         'error',

@@ -1,8 +1,9 @@
 // @ts-check
 /**
- * A scene's narration measured as it is heard: every step's line held to data/speech.json, the language structure narration keeps (whole
- * sentences, nothing written for the eye, no ids read out, contractions, a breath's worth of commas, no clipped runs). A written form
- * data/voice.json says another way is measured as it is said. scripts/check.mjs fails on any finding; scripts/voice.mjs speaks no line with one.
+ * A scene's narration measured as it is heard: every step's line held to the speech rules of the repository's production policy (data/voice.json
+ * names it: src/policy/video-production.json speech), by the producer's own measure (scripts/video/speech.mjs), so a recording's narration
+ * and a film's are held to one language structure. A written form data/voice.json says another way is measured as it is said. scripts/check.mjs
+ * fails on any finding; scripts/voice.mjs speaks no line with one.
  *
  *   node designs/circuit-maintenance/scripts/speech.mjs [--only compose,…]   every finding, one a line; exits 1 if there is one
  *   import { findingsOf, said } from './speech.mjs';   findingsOf('compose')   // ['compose 3 lacks · A mark written only for the eye: ":"', …]
@@ -10,10 +11,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, readJson } from './bundle.mjs';
+import { DESIGN, ROOT, readJson } from './bundle.mjs';
 
-const S = readJson('data/speech.json');
 const V = readJson('data/voice.json');
+const rules = JSON.parse(fs.readFileSync(path.join(ROOT, V.policy), 'utf8')).speech.rules;
+const { measure } = await import(pathToFileURL(path.join(ROOT, 'scripts/video/speech.mjs')).href);
 const escaped = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 /**
@@ -26,62 +28,11 @@ export function said(s, o = {}) {
   return t;
 }
 
-const sentencesOf = (/** @type {string} */ t) => t.split(/(?<=[.?!])\s+/).filter((x) => x.trim());
-const wordsOf = (/** @type {string} */ t) => t.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w));
-const bare = (/** @type {string} */ w) => w.toLowerCase().replace(/[^a-z0-9']/g, '');
-
-/** What one rule finds on one heard line. @param {any} r @param {string} t @returns {string[]} */
-function measured(r, t) {
-  const sentences = sentencesOf(t);
-  if (r.measure === 'pattern') {
-    const re = new RegExp(r.pattern, `g${r.flags ?? ''}`);
-    const parts = r.per === 'line' ? [t] : sentences;
-    return parts.flatMap((p) => { const m = p.match(re) ?? []; return m.length > r.max ? [`${r.finding}: ${r.per === 'line' ? m.map((x) => JSON.stringify(x)).join(', ') : `"${p}"`}`] : []; });
-  }
-  if (r.measure === 'words') return sentences.flatMap((p) => { const n = wordsOf(p).length; return n < r.min || n > r.max ? [`${r.finding} (${n} words): "${p}"`] : []; });
-  if (r.measure === 'short') {
-    let run = [];
-    for (const p of sentences) {
-      run = wordsOf(p).length < r.under ? [...run, p] : [];
-      if (run.length > r.most) return [`${r.finding}: ${run.map((x) => `"${x}"`).join(' ')}`];
-    }
-    return [];
-  }
-  if (r.measure === 'repeats') return sentences.flatMap((p) => {
-    /** @type {Map<string, number>} */ const n = new Map();
-    for (const w of wordsOf(p).map(bare)) if (!r.keep.includes(w)) n.set(w, (n.get(w) ?? 0) + 1);
-    const over = [...n].filter(([, k]) => k > r.max);
-    return over.length ? [`${r.finding} (${over.map(([w, k]) => `${w} ×${k}`).join(', ')}): "${p}"`] : [];
-  });
-  if (r.measure === 'size') {
-    const w = wordsOf(t).length;
-    return sentences.length > r.sentences || w > r.words ? [`${r.finding} (${sentences.length} sentences, ${w} words)`] : [];
-  }
-  return [];
-}
-
-/** Every finding on a list of lines, in order. @param {{ id: string, say: string }[]} lines @returns {{ k: number, id: string, finding: string }[]} */
-export function measure(lines) {
-  /** @type {{ k: number, id: string, finding: string }[]} */
-  const found = [];
-  const heard = lines.map((l) => said(l.say, { measured: true }).trim());
-  heard.forEach((t, k) => { for (const r of S.rules) for (const f of measured(r, t)) found.push({ k, id: lines[k].id, finding: f }); });
-  for (const r of S.rules.filter((/** @type {any} */ x) => x.measure === 'opens')) {
-    let run = 0;
-    heard.forEach((t, k) => {
-      const first = bare(wordsOf(t)[0] ?? '');
-      run = k > 0 && first === bare(wordsOf(heard[k - 1])[0] ?? '') ? run + 1 : 1;
-      if (run > r.most) found.push({ k, id: lines[k].id, finding: `${r.finding}: ${run} in a row open with "${first}"` });
-    });
-  }
-  return found.sort((a, b) => a.k - b.k);
-}
-
 /** Every step of a scene, in order. @param {string} id */
 export const stepsOf = (id) => JSON.parse(fs.readFileSync(path.join(DESIGN, `data/scenes/${id}.json`), 'utf8')).chapters.flatMap((/** @type {any} */ c) => c.beats);
 
 /** A scene's findings, each naming its step. @param {string} id @returns {string[]} */
-export const findingsOf = (id) => measure(stepsOf(id)).map((f) => `${id} ${f.k + 1} ${f.id} · ${f.finding}`);
+export const findingsOf = (id) => measure(stepsOf(id), rules, (/** @type {string} */ s) => said(s, { measured: true })).map((/** @type {any} */ f) => `${id} ${f.k + 1} ${f.id} · ${f.finding}`);
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2);

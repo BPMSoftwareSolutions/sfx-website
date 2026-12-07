@@ -3,7 +3,7 @@
  * A scene's narration: every step's line spoken by the narrator the repository's films use (data/voice.json names the film settings, read
  * where they are kept), one WAV for each distinct line, kept in the folder named (throwaway, never the design's) under a name made of its words,
  * voice and pace, so a line is spoken once. The speaking is scripts/speak.py (Kokoro, through uv). scripts/record.mjs --voice paces each step
- * to its line and lays the lines under the picture. A line is spoken only once it reads as speech (scripts/speech.mjs, data/speech.json): a
+ * to its line and lays the lines under the picture. A line is spoken only once it reads as speech (scripts/speech.mjs, the production policy's speech rules): a
  * scene with a finding is refused, with its findings.
  *
  *   node designs/circuit-maintenance/scripts/voice.mjs <dir> [--only compose,…]   speak each step's line not spoken yet; print each line's seconds
@@ -26,8 +26,8 @@ const film = JSON.parse(fs.readFileSync(path.join(ROOT, V.film), 'utf8'));
 const who = film.voices[V.narrator];
 const policy = JSON.parse(fs.readFileSync(path.join(ROOT, V.policy), 'utf8'));
 
-/** The film settings and production policy the narration uses, and how its voice is compressed. */
-export const narration = { voice: V.voices[who.natural], pace: who.pace ?? 1, gap: film.dialogue.gapSeconds, rate: film.sequence.sampleRate, lufs: film.export.loudnessLufs, peak: policy.audio.peakDb, range: policy.audio.rangeLu, dynamics: V.dynamics, lead: V.lead };
+/** The film settings and production policy the narration uses, its voice's dynamics among them. */
+export const narration = { voice: V.voices[who.natural], pace: who.pace ?? 1, gap: film.dialogue.gapSeconds, rate: film.sequence.sampleRate, lufs: film.export.loudnessLufs, peak: policy.audio.peakDb, range: policy.audio.rangeLu, dynamics: policy.audio.dynamics, lead: V.lead };
 if (!narration.voice) throw new Error(`data/voice.json: no Kokoro voice for ${who.natural}`);
 
 /** A WAV's length in seconds. @param {string} file */
@@ -39,7 +39,7 @@ const secondsOf = (file) => Number(execFileSync('ffprobe', ['-v', 'error', '-sho
  */
 export function voiced(id, dir) {
   const found = findingsOf(id);
-  if (found.length) throw new Error(`${id}: its narration does not read as speech yet (data/speech.json)\n  ${found.join('\n  ')}`);
+  if (found.length) throw new Error(`${id}: its narration does not read as speech yet (the production policy's speech rules)\n  ${found.join('\n  ')}`);
   fs.mkdirSync(dir, { recursive: true });
   const lines = stepsOf(id).map((/** @type {any} */ b) => {
     const spoken = said(b.say);
