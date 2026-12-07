@@ -10,10 +10,11 @@
  *   node designs/circuit-maintenance/scripts/voice.mjs <dir> --only compose --reel <file.wav> [--steps 1-9]   and lay those lines end to end,
  *     spaced as the recording spaces them, into one file to listen to
  *   import { voiced } from './voice.mjs';   const lines = voiced('compose', dir);   // [{ id, say, spoken, file, seconds }], one per step, in order
- *   import { narration } from './voice.mjs'; // the film settings the narration uses: { voice, pace, gap, rate, lufs, lead }
+ *   import { narration } from './voice.mjs'; // what the narration uses: { voice, pace, gap, rate, lufs, peak, range, dynamics, lead }
+ *   import { mastered } from './voice.mjs';  mastered(rawWav, outWav)   // the track at the film's loudness: { lufs, peak, range } after
  */
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -23,9 +24,10 @@ import { findingsOf, said, stepsOf } from './speech.mjs';
 const V = readJson('data/voice.json');
 const film = JSON.parse(fs.readFileSync(path.join(ROOT, V.film), 'utf8'));
 const who = film.voices[V.narrator];
+const policy = JSON.parse(fs.readFileSync(path.join(ROOT, V.policy), 'utf8'));
 
-/** The film settings the narration uses. */
-export const narration = { voice: V.voices[who.natural], pace: who.pace ?? 1, gap: film.dialogue.gapSeconds, rate: film.sequence.sampleRate, lufs: film.export.loudnessLufs, lead: V.lead };
+/** The film settings and production policy the narration uses, and how its voice is compressed. */
+export const narration = { voice: V.voices[who.natural], pace: who.pace ?? 1, gap: film.dialogue.gapSeconds, rate: film.sequence.sampleRate, lufs: film.export.loudnessLufs, peak: policy.audio.peakDb, range: policy.audio.rangeLu, dynamics: V.dynamics, lead: V.lead };
 if (!narration.voice) throw new Error(`data/voice.json: no Kokoro voice for ${who.natural}`);
 
 /** A WAV's length in seconds. @param {string} file */
@@ -59,6 +61,23 @@ export function voiced(id, dir) {
 }
 
 /**
+ * A narration track brought to the film's loudness: the voice compressed (data/voice.json dynamics), measured, then lifted by one gain for the
+ * whole track, its peaks within the production policy's. Returns what the track measures after.
+ * @param {string} raw a WAV of the lines in place @param {string} out the WAV written
+ * @returns {{ lufs: number, peak: number, range: number }}
+ */
+export function mastered(raw, out) {
+  const d = narration.dynamics;
+  const squeeze = `acompressor=threshold=${(10 ** (d.thresholdDb / 20)).toFixed(4)}:ratio=${d.ratio}:attack=${d.attackMs}:release=${d.releaseMs}`;
+  const target = `I=${narration.lufs}:TP=${narration.peak}:LRA=${narration.range}`;
+  const json = (/** @type {string[]} */ args) => JSON.parse(/\{[^{}]*"input_i"[^{}]*\}/.exec(spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).stderr)?.[0] ?? '{}');
+  const m = json(['-i', raw, '-af', `${squeeze},loudnorm=${target}:print_format=json`, '-f', 'null', '-']);
+  if (m.input_i === undefined) throw new Error(`could not measure ${raw}`);
+  const a = json(['-y', '-i', raw, '-af', `${squeeze},loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true:print_format=json,aresample=${narration.rate}`, '-c:a', 'pcm_s24le', out]);
+  return { lufs: Number(a.output_i), peak: Number(a.output_tp), range: Number(a.output_lra) };
+}
+
+/**
  * Lines end to end, each after the lead and before the gap a recording holds its step for, at the film's loudness, into one WAV.
  * @param {{ file: string }[]} lines @param {string} file
  */
@@ -68,7 +87,9 @@ function reelOf(lines, file) {
   const n = lines.length * 3;
   const each = Array.from({ length: n }, (_, i) => `[${i}:a]aresample=${narration.rate},aformat=channel_layouts=mono[a${i}]`).join(';');
   const all = Array.from({ length: n }, (_, i) => `[a${i}]`).join('');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', `${each};${all}concat=n=${n}:v=0:a=1,loudnorm=I=${narration.lufs}:TP=-1.5:LRA=11,aresample=${narration.rate}[out]`, '-map', '[out]', file]);
+  const raw = `${file}.raw.wav`;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', `${each};${all}concat=n=${n}:v=0:a=1[out]`, '-map', '[out]', '-c:a', 'pcm_s24le', raw]);
+  try { return mastered(raw, file); } finally { fs.rmSync(raw, { force: true }); }
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
@@ -88,8 +109,8 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     for (const l of lines) console.log(`  ${l.seconds.toFixed(1).padStart(5)} s  ${l.id}`);
     if (reel) {
       const picked = lines.slice(from - 1, to);
-      reelOf(picked, path.resolve(reel));
-      console.log(`${reel}: steps ${from} to ${from + picked.length - 1}, end to end`);
+      const after = reelOf(picked, path.resolve(reel));
+      console.log(`${reel}: steps ${from} to ${from + picked.length - 1}, end to end, ${after.lufs} LUFS, peak ${after.peak} dBTP, range ${after.range} LU`);
     }
   }
 }

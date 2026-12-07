@@ -5,12 +5,25 @@
   "description": "The narrator a recording speaks its captions with, by reference to the repository's film settings, the Kokoro voice each of FilmCraft's voices is, when a line starts after its step does, and the written forms spoken otherwise (data/voice.json, read by scripts/voice.mjs).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "film", "narrator", "voices", "lead", "says"],
+  "required": ["$schema", "about", "film", "policy", "narrator", "dynamics", "voices", "lead", "says"],
   "properties": {
     "$schema": { "const": "../contracts/voice.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 1200 },
     "film": { "type": "string", "pattern": "^src/content/[a-z0-9-]+\\.json$", "description": "The film settings whose voices, voice gap, sample rate and loudness the narration uses, from the repository's root." },
+    "policy": { "type": "string", "pattern": "^src/policy/[a-z0-9-]+\\.json$", "description": "The production policy whose peak level and loudness range the narration's track holds, from the repository's root." },
     "narrator": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The voice of the film settings that narrates." },
+    "dynamics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["thresholdDb", "ratio", "attackMs", "releaseMs"],
+      "description": "How the voice is compressed before the track is brought to the film's loudness, so one gain reaches it within the policy's peak: the narrator's syllable peaks sit about 22 dB above its average, which no single gain can lift to the target without clipping.",
+      "properties": {
+        "thresholdDb": { "type": "number", "minimum": -40, "maximum": 0 },
+        "ratio": { "type": "number", "minimum": 1, "maximum": 10 },
+        "attackMs": { "type": "number", "minimum": 0.1, "maximum": 200 },
+        "releaseMs": { "type": "number", "minimum": 5, "maximum": 2000 }
+      }
+    },
     "voices": {
       "type": "object",
       "minProperties": 1,

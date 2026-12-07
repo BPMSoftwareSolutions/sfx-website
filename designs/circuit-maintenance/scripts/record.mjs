@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DESIGN, start } from './serve.mjs';
-import { narration, voiced } from './voice.mjs';
+import { mastered, narration, voiced } from './voice.mjs';
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
@@ -162,14 +162,18 @@ async function record(server, id) {
     // Each step's line where the step starts in the picture (the picture's own clock starts at its first frame), mixed, at the film's loudness.
     const t0v = shots[0].t;
     const placed = starts.filter((s) => lines[s.k]).map((s, i, all) => ({ line: lines[s.k], at: Math.max(0, s.at - t0v + narration.lead), next: (all[i + 1]?.at ?? s.at + 60) - t0v }));
+    for (let i = 1; i < placed.length; i += 1) if (placed[i - 1].at + placed[i - 1].line.seconds > placed[i].at) throw new Error(`${id}: two lines overlap at ${placed[i].at.toFixed(2)} s`);
     const script = path.join(frames, 'mix.txt');
-    fs.writeFileSync(script, `${placed.map((p, i) => `[${i + 1}:a]aresample=${narration.rate},adelay=${Math.round(p.at * 1000)}:all=1[a${i}]`).join(';\n')};\n${placed.map((_, i) => `[a${i}]`).join('')}amix=inputs=${placed.length}:normalize=0:dropout_transition=0,loudnorm=I=${narration.lufs}:TP=-1.5:LRA=11,aresample=${narration.rate},apad[voice]`);
+    fs.writeFileSync(script, `${placed.map((p, i) => `[${i}:a]aresample=${narration.rate},adelay=${Math.round(p.at * 1000)}:all=1[a${i}]`).join(';\n')};\n${placed.map((_, i) => `[a${i}]`).join('')}amix=inputs=${placed.length}:normalize=0:dropout_transition=0[voice]`);
+    const raw = path.join(frames, 'voice-raw.wav'), track = path.join(frames, 'voice.wav');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...placed.flatMap((p) => ['-i', p.line.file]), '-filter_complex_script', script, '-map', '[voice]', '-c:a', 'pcm_s24le', raw]);
+    const level = mastered(raw, track);
     const voicedMp4 = path.join(frames, 'voiced.mp4');
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, ...placed.flatMap((p) => ['-i', p.line.file]), '-filter_complex_script', script, '-map', '0:v', '-map', '[voice]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', String(narration.rate), '-shortest', '-movflags', '+faststart', voicedMp4]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-i', track, '-filter_complex', '[1:a]apad[voice]', '-map', '0:v', '-map', '[voice]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', String(narration.rate), '-shortest', '-movflags', '+faststart', voicedMp4]);
     fs.copyFileSync(voicedMp4, mp4);
     const stamp = (/** @type {number} */ t) => { const ms = Math.round(t * 1000); return `${String(Math.floor(ms / 3600000)).padStart(2, '0')}:${String(Math.floor(ms / 60000) % 60).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
     fs.writeFileSync(path.join(out, `${id}-${theme}.srt`), placed.map((p, i) => `${i + 1}\n${stamp(p.at)} --> ${stamp(Math.min(p.next, p.at + p.line.seconds + 0.4))}\n${p.line.say}\n`).join('\n'));
-    log.push(`narrated: ${placed.length} lines (${narration.voice}, pace ${narration.pace}), ${narration.lufs} LUFS, captions in ${id}-${theme}.srt`);
+    log.push(`narrated: ${placed.length} lines (${narration.voice}, pace ${narration.pace}), ${level.lufs} LUFS, peak ${level.peak} dBTP, range ${level.range} LU, captions in ${id}-${theme}.srt`);
   }
   log.push(`${mp4}: ${secs.toFixed(1)} s, ${shots.length} frames painted, ${(fs.statSync(mp4).size / 1e6).toFixed(1)} MB`);
   fs.writeFileSync(path.join(out, `${id}-${theme}.txt`), `${log.join('\n')}\n`);
