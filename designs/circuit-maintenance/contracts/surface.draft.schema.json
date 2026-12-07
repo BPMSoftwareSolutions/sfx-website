@@ -291,6 +291,10 @@
     "providers": {
       "$ref": "#/$defs/words",
       "description": "The Providers view's words: its view, rows and cards, its lens and tiles, its editors and popups."
+    },
+    "source": {
+      "$ref": "#/$defs/words",
+      "description": "The words of a capability's source as the kernels compile it: its panel, its scenario graph, each member, the raw editors and what the kernels refuse or bound."
     }
   },
   "$defs": {

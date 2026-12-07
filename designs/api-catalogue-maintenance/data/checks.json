@@ -96,32 +96,20 @@
       }
     },
     {
-      "id": "writes-outside-governed-lane",
+      "id": "authors-through-estate-writers",
       "kind": "command",
       "severity": "danger",
-      "title": "It commits declared changes outside the governed lane",
-      "short": "Writes ungoverned",
-      "about": "A command that calls a writer of declared changes runs on the governed lane, or its writers commit on an ordinary worker. That is how generation 20 set sql-database-reader's provider role to platform, and why it was rolled back.",
+      "title": "It authors through the estate's own writers",
+      "short": "Estate alters itself",
+      "about": "The owner decided on 2026-12-07 that the API catalogue authors and the estate only stores. A command that calls apply-declared-change or an estate writer has the estate alter itself, the recursive pattern that decision ends, governed lane or not. Generation 20 set sql-database-reader's provider role that way, and was rolled back.",
       "test": {
-        "all": [
-          {
-            "in": {
-              "field": "calls",
-              "of": "governed"
-            }
-          },
-          {
-            "not": {
-              "is": {
-                "field": "governed",
-                "value": true
-              }
-            }
-          }
-        ]
+        "in": {
+          "field": "calls",
+          "of": "governed"
+        }
       },
       "repair": {
-        "word": "A release of the host names it in the governed lane",
+        "word": "Author it in the catalogue, and have the estate store it through its persistence contract",
         "editor": null
       }
     },

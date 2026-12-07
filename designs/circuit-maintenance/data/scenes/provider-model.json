@@ -21,13 +21,13 @@
         { "id": "vault", "say": "The exchange sends that key as a bearer token, so the secret never enters a run's input or its result.", "do": [{ "click": "opt:store:vault" }, { "type": "input:ref", "text": "MISTRAL_API_KEY" }, { "type": "input:header", "text": "Authorization: Bearer" }, { "click": "ok" }] },
         { "id": "port", "say": "Now its port has a finding of its own. Nothing has called it yet, so nothing shows that it works.", "do": [{ "click": "port:mistral-chat-completions" }] },
         { "id": "scenario", "say": "We declare a scenario that asks it a short question and expects the answer to name Paris.", "do": [{ "click": "finding:pv-port-no-scenario" }, { "type": "input:title", "text": "Answers a short question" }, { "type": "input:args", "text": "{\"modelRequest\":{\"messages\":[{\"role\":\"user\",\"content\":\"Name the capital of France.\"}]}}" }, { "type": "input:then", "text": "The answer names Paris" }, { "click": "ok" }] },
-        { "id": "verify", "say": "Verifying runs that scenario through the estate's own verification, and it passes. The verdict is kept as evidence, so it isn't a change to submit.", "do": [{ "click": "finding:pv-port-unverified" }, { "click": "ok" }] },
+        { "id": "verify", "say": "Verifying runs that scenario through the catalogue's verify, and it passes. The verdict is kept as evidence, so it isn't a change to submit.", "do": [{ "click": "finding:pv-port-unverified" }, { "click": "ok" }] },
         { "id": "circuit", "say": "A model provider doesn't get a circuit of its own. Every model call goes through ask model, and Mistral is now one of the providers it can answer with.", "do": [{ "click": "act:pv-open" }] },
         { "id": "roles", "say": "Back on its card, the roles that ask a model through that circuit are listed. Each of them can choose Mistral now.", "do": [{ "click": "crumb:providers" }, { "click": "dependency:mistral" }] },
         { "id": "role", "say": "Let's open the objective turn, the role that reads what someone asked for. It opens on its own circuit, still answered by DeepSeek.", "do": [{ "click": "tile:role:objective-turn" }] },
         { "id": "swap", "say": "We swap its model to Mistral. That's a change to the circuit, so it's staged beside the provider's own changes.", "do": [{ "click": "act:swap-model" }, { "click": "use:mistral" }, { "click": "ok" }] },
         { "id": "run", "say": "Then we run it. The turn's step goes out through ask model to Mistral and comes back answered. The rest of the run ends where its kept run did.", "do": [{ "click": "top:run" }, { "click": "run:go" }] },
-        { "id": "submit", "say": "Last, we submit the change set. The provider, its port and the swapped role go to the estate in one authoring request.", "do": [{ "click": "top:changes" }, { "click": "changes:submit" }] }
+        { "id": "submit", "say": "Last, we submit the change set. The provider, its port and the swapped role go to the API's catalogue. It pins the provider's whole chain in order, and the estate only stores what it composed.", "do": [{ "click": "top:changes" }, { "click": "changes:submit" }] }
       ]
     },
     {
@@ -40,7 +40,7 @@
         { "id": "pin", "say": "Then we pin the newer model, Large 2512. Changing what it's pinned to sets its port's verdict aside until it's verified again.", "do": [{ "click": "finding:pv-release-newer" }, { "click": "ok" }] },
         { "id": "reverify", "say": "We verify the port once more, and the scenario passes on the new model.", "do": [{ "click": "port:mistral-chat-completions" }, { "click": "finding:pv-port-unverified" }, { "click": "ok" }] },
         { "id": "answers", "say": "We run the objective turn again, and its step comes back answered through the rotated key and the newer model.", "do": [{ "click": "dependency:mistral" }, { "click": "tile:role:objective-turn" }, { "click": "top:run" }, { "click": "run:go" }] },
-        { "id": "done", "say": "Both changes go in one change set, the rotation and the newer model. Mistral's card is clean again, with one verified port.", "do": [{ "click": "top:changes" }, { "click": "changes:submit" }] }
+        { "id": "done", "say": "Both changes go in one change set, the rotation and the newer model. The catalogue re-pins each level of the chain they move. Mistral's card is clean again, with one verified port.", "do": [{ "click": "top:changes" }, { "click": "changes:submit" }] }
       ]
     }
   ]

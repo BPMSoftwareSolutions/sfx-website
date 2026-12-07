@@ -63,7 +63,7 @@
       "beats": [
         {
           "id": "ticker",
-          "say": "We add its first input, the ticker, and make it a required string.",
+          "say": "We add its first input, the ticker, and make it a required string. Its schema says the pattern a ticker matches and what it means to a caller.",
           "do": [
             {
               "click": "add:field"
@@ -76,13 +76,21 @@
               "click": "opt:required:yes"
             },
             {
+              "type": "input:f-pattern",
+              "text": "^[A-Z][A-Z.]{0,9}$"
+            },
+            {
+              "type": "input:description",
+              "text": "The company, as its exchange lists it"
+            },
+            {
               "click": "ok"
             }
           ]
         },
         {
           "id": "horizon",
-          "say": "Then we add a horizon, so you can ask for a quarter or a year.",
+          "say": "Then we add a horizon, so you can ask for a quarter or a year. It's a choice, so we list its two values right in its schema.",
           "do": [
             {
               "click": "add:field"
@@ -93,6 +101,10 @@
             },
             {
               "click": "opt:type:enum"
+            },
+            {
+              "type": "input:f-enum",
+              "text": "quarter, year"
             },
             {
               "click": "ok"
@@ -116,17 +128,24 @@
       "beats": [
         {
           "id": "prepare",
-          "say": "We'll begin the way most of the estate's capabilities do, with a prepare statement.",
+          "say": "We'll begin by reading the database, through the estate's own reader on a declared data source. We write the whole statement right here, so nothing is left for later.",
           "do": [
             {
               "click": "add:operation"
             },
             {
-              "click": "opt:step:statement"
+              "click": "opt:step:read"
             },
             {
               "type": "input:name",
               "text": "prepare"
+            },
+            {
+              "click": "opt:source:sfx-estate-database"
+            },
+            {
+              "type": "input:statement",
+              "text": "SELECT UPPER(JSON_VALUE(@input, N'$.ticker')) AS ticker, SYSUTCDATETIME() AS askedAt FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;"
             },
             {
               "click": "ok"
@@ -135,7 +154,7 @@
         },
         {
           "id": "analyze",
-          "say": "Next we call a capability that's already in the estate, the one that analyzes a financial position. It takes a ticker and ends validated, refused or with no evidence.",
+          "say": "Next we call a capability that's already in the estate, the one that analyzes a financial position. It takes a ticker and ends validated, refused or with no evidence. A step before it composes that request from our own ticker.",
           "do": [
             {
               "click": "add:operation"
@@ -157,7 +176,7 @@
         },
         {
           "id": "binding",
-          "say": "It's bound through the dispatch slot to the node platform, and that's what actually invokes the analysis. You can read it right there in its binding.",
+          "say": "It's bound through its own slot to the node platform, and that's what actually invokes the analysis. Its whole binding is right there to read.",
           "do": [
             {
               "hover": "tile:op-binding"
@@ -255,7 +274,7 @@
       "beats": [
         {
           "id": "explained",
-          "say": "Next we declare how it ends. When the judge holds the explanation grounded, the capability ends as Explained.",
+          "say": "Next we declare how it ends. When the judge holds the explanation grounded, the capability ends as Explained. Each outcome names what selects it, so this one is the judge answering true.",
           "do": [
             {
               "click": "add:variant"
@@ -265,13 +284,20 @@
               "text": "EXPLAINED"
             },
             {
+              "click": "opt:wstep:grounding-check"
+            },
+            {
+              "type": "input:wis",
+              "text": "true"
+            },
+            {
               "click": "ok"
             }
           ]
         },
         {
           "id": "failures",
-          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded.",
+          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded. That's the judge answering false.",
           "do": [
             {
               "click": "add:variant"
@@ -282,6 +308,13 @@
             },
             {
               "click": "opt:classification:failure"
+            },
+            {
+              "click": "opt:wstep:grounding-check"
+            },
+            {
+              "type": "input:wis",
+              "text": "false"
             },
             {
               "click": "ok"
@@ -296,7 +329,7 @@
       "beats": [
         {
           "id": "promise",
-          "say": "A product capability says what it promises. We write that promise from what the circuit does, along with its intent and its outcome.",
+          "say": "A product capability says what it promises. We write that promise from what the circuit does, along with its intent and its outcome. We add the three ways a person would ask for it, and we offer it to models as a tool.",
           "do": [
             {
               "click": "capability"
@@ -315,6 +348,21 @@
             {
               "type": "input:outcome",
               "text": "EXPLAINED with the explanation; NOT_GROUNDED or NO_EVIDENCE when it cannot be grounded."
+            },
+            {
+              "type": "input:inquiry-1",
+              "text": "Explain the financial position of McDonald's in plain words"
+            },
+            {
+              "type": "input:inquiry-2",
+              "text": "How healthy are a company's finances, and where do the figures come from?"
+            },
+            {
+              "type": "input:inquiry-3",
+              "text": "Give me a grounded explanation of a ticker's financial position"
+            },
+            {
+              "click": "opt:mcp:yes"
             },
             {
               "click": "ok"
@@ -798,7 +846,7 @@
         },
         {
           "id": "no-evidence",
-          "say": "Its words also promise a No evidence outcome, which the circuit doesn't declare yet. Once we declare it, the capability can end in a way its page has no view for, and the check says so.",
+          "say": "Its words also promise a No evidence outcome, which the circuit doesn't declare yet. It's selected when the analysis itself finds no evidence. Once we declare it, the capability can end in a way its page has no view for, and the check says so.",
           "do": [
             {
               "click": "add:variant"
@@ -809,6 +857,13 @@
             },
             {
               "click": "opt:classification:failure"
+            },
+            {
+              "click": "opt:wstep:analyze"
+            },
+            {
+              "type": "input:wis",
+              "text": "NO_EVIDENCE"
             },
             {
               "click": "ok"
@@ -828,6 +883,27 @@
             {
               "type": "input:say",
               "text": "No evidence for {ticker}"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "carried",
+          "say": "The outcome contract has a red badge now. The page reads values that the result doesn't return yet, and the backend has to serve its frontend. One click carries each value from the step whose view reads it.",
+          "do": [
+            {
+              "click": "then"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "finding:result-uncarried"
+            },
+            {
+              "wait": 1200
             },
             {
               "click": "ok"
@@ -884,7 +960,7 @@
         },
         {
           "id": "prepare-goes",
-          "say": "The analysis capability prepares its own evidence, so we don't need the prepare step either. Removing it takes its event view along, but leaves its slot and provider unused.",
+          "say": "The analysis capability prepares its own evidence, so we don't need the prepare step either. Removing it takes the step that composed its request along, with its event view. Its two slots and its provider are left unused.",
           "do": [
             {
               "click": "operation:prepare"
@@ -902,7 +978,7 @@
         },
         {
           "id": "tidy",
-          "say": "Clean up finds both of those leftovers, and we fix them together in one go.",
+          "say": "Clean up finds what's left over, and we fix all of it in one go.",
           "do": [
             {
               "click": "top:cleanup"
@@ -923,7 +999,7 @@
       "beats": [
         {
           "id": "go",
-          "say": "Let's run it through its own page, where the form posts the request and the events stream back. The dot travels out to the analysis, then to OpenAI and System One. Each stage lights while its step runs, and its panels fill in once it's done. It finishes on the Explained view.",
+          "say": "Let's try it under a candidate, through its own page, so nothing is stored yet. The dot travels out to the analysis, then to OpenAI and System One. Each stage lights while its step runs, and its panels fill in once it's done. It finishes on the Explained view.",
           "do": [
             {
               "click": "top:run"
@@ -963,7 +1039,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set goes to two places. The new capability's declaration goes to the estate, and its UI/UX contract goes to the API's catalogue.",
+          "say": "The change set goes to the API's catalogue. Its author capability composes the declaration whole, checks it's complete and mints its digest. The UI/UX contract is published there too.",
           "do": [
             {
               "click": "top:changes"
@@ -977,11 +1053,38 @@
           ]
         },
         {
-          "id": "submitted",
-          "say": "When you submit it, the estate takes the declaration as one authoring request. The API's catalogue publishes the UI/UX contract by its digest. The platform draws it with the components it already has, so nothing needs deploying.",
+          "id": "declaration",
+          "say": "Here's the declaration it hands over, whole. Each contract has its schema, every step holds its binding, and each outcome says what selects it.",
           "do": [
             {
+              "click": "cs-declaration:explain-financial-position"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "declaration:explain-financial-position"
+            }
+          ]
+        },
+        {
+          "id": "submitted",
+          "say": "When you submit, the catalogue authors the capability and the estate only stores what it composed. It's read back by its digest to prove it landed as written. The UI/UX contract is published there by its digest, so nothing needs deploying.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
               "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rc-stage:readback"
             }
           ]
         }

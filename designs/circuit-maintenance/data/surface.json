@@ -432,6 +432,41 @@
         "word": "Its view",
         "glyph": "card",
         "about": "How the experience ends here: its tone, its words, what it shows and what it offers the person next."
+      },
+      "cap-declaration": {
+        "word": "Declaration",
+        "glyph": "file",
+        "about": "What author-capability composes, or what the estate keeps it as and every change is authored against."
+      },
+      "cap-inquiries": {
+        "word": "Inquiries",
+        "glyph": "chat",
+        "about": "Three example inquiries, the way a person would ask for it, and whether models are offered it as an MCP tool."
+      },
+      "field-schema": {
+        "word": "Schema",
+        "glyph": "braces",
+        "about": "The field's own schema: an enum's values, an object's members, an array's items, its bounds and its description."
+      },
+      "op-composes": {
+        "word": "Composes",
+        "glyph": "connect",
+        "about": "The request this step composes, and where each of its fields comes from."
+      },
+      "op-request": {
+        "word": "Request",
+        "glyph": "connect",
+        "about": "The step that composes the request this step sends."
+      },
+      "then-members": {
+        "word": "Returns",
+        "glyph": "layers",
+        "about": "What the result carries besides its status, and where each member comes from. The backend serves the frontend."
+      },
+      "variant-when": {
+        "word": "Selected when",
+        "glyph": "target",
+        "about": "The step whose answer decides this outcome, the member of the answer, and the value that selects it."
       }
     },
     "actions": {
@@ -704,6 +739,52 @@
         "glyph": "difference",
         "editor": "pv-api",
         "view": "providers"
+      },
+      "compose-request": {
+        "word": "Compose its request",
+        "glyph": "connect",
+        "editor": "compose-request"
+      },
+      "selected-when": {
+        "word": "What selects it",
+        "glyph": "target",
+        "editor": "selected-when"
+      },
+      "result": {
+        "word": "What it returns",
+        "glyph": "layers",
+        "editor": "result",
+        "sel": "then"
+      },
+      "declaration": {
+        "word": "Its declaration",
+        "glyph": "file",
+        "panel": "declaration"
+      },
+      "rebind": {
+        "word": "Rebind it",
+        "glyph": "connect",
+        "editor": "rebind"
+      },
+      "configure": {
+        "word": "Its configuration",
+        "glyph": "braces",
+        "editor": "configure"
+      },
+      "reread": {
+        "word": "Read through the SQL provider",
+        "glyph": "database",
+        "editor": "reread"
+      },
+      "raw": {
+        "word": "Edit as JSON",
+        "glyph": "braces",
+        "editor": "raw"
+      },
+      "source": {
+        "word": "Its source",
+        "glyph": "layers",
+        "panel": "source"
       }
     },
     "values": {
@@ -786,7 +867,25 @@
       "uncontrolled": "Not in the vocabulary",
       "ofDistinct": "one of {distinct} distinct words",
       "uncontrolledAbout": "The catalogue's status words are grouped by what they say; this one is in none of the groups.",
-      "shape": "{p} providers · {s} slots · {i} in · {o} out"
+      "shape": "{p} providers · {s} slots · {i} in · {o} out",
+      "composedHere": "Composed here",
+      "wholeHere": "whole, new",
+      "composedAbout": "A new capability, composed here part by part. Submit hands author-capability its whole declaration; it's shown under Its declaration.",
+      "inquiries": "{n} of 3",
+      "mcpUndecided": "MCP not decided",
+      "mcpYes": "offered to models",
+      "mcpNo": "not offered to models",
+      "noInquiries": "No example inquiries yet",
+      "typeOnly": "its type only",
+      "asDeclared": "as declared",
+      "asDeclaredAbout": "Read whole with its declaration when it is opened for change, by the digest it was read from.",
+      "wholeInput": "the whole input",
+      "noRequest": "Nothing composes it",
+      "carriesNothing": "nothing yet",
+      "fromInput": "the input",
+      "selectedBy": "{step} answers {path} = {is}",
+      "unselected": "Nothing selects it",
+      "unselectedAbout": "No step's answer decides it, so a run can never end here."
     }
   },
   "editor": {
@@ -801,7 +900,43 @@
       "hint": "camelCase, as the contract names it",
       "type": "Type",
       "required": "Required",
-      "ok": "Add field"
+      "ok": "Add field",
+      "description": "Description",
+      "descriptionHint": "What the field is, as a caller reads it",
+      "facets": {
+        "pattern": {
+          "word": "Pattern",
+          "hint": "A regular expression the value matches"
+        },
+        "maxLength": {
+          "word": "Longest",
+          "hint": "The most characters it takes"
+        },
+        "minimum": {
+          "word": "At least",
+          "hint": "The smallest value"
+        },
+        "maximum": {
+          "word": "At most",
+          "hint": "The largest value"
+        },
+        "enum": {
+          "word": "Values",
+          "hint": "Each value it takes, separated by commas"
+        },
+        "properties": {
+          "word": "Members",
+          "hint": "Each member it holds, separated by commas"
+        },
+        "items": {
+          "word": "Each item",
+          "hint": ""
+        },
+        "const": {
+          "word": "Value",
+          "hint": "The one value it holds"
+        }
+      }
     },
     "rename": {
       "title": "Rename the event",
@@ -817,7 +952,10 @@
       "name": "Step name",
       "role": "Model role",
       "roleHint": "what the model is asked to do",
-      "ok": "Add step"
+      "ok": "Add step",
+      "source": "Data source",
+      "statement": "Statement",
+      "statementHint": "The whole statement, run with the input as @input"
     },
     "model": {
       "swap": "Swap the model for {role}",
@@ -887,7 +1025,12 @@
         "promise": "What a caller can rely on, in one sentence",
         "intent": "What it does, from the actor's side",
         "outcome": "What the caller observes when it ends"
-      }
+      },
+      "inquiry": "Inquiry {i}",
+      "inquiryHint": "As a person would ask for it",
+      "mcp": "Offered to models as an MCP tool",
+      "mcpYes": "Yes",
+      "mcpNo": "No"
     },
     "domain": {
       "title": "Place it in a domain",
@@ -916,6 +1059,49 @@
     "outcomeWord": {
       "title": "The word for {id}",
       "note": "Use a word the catalogue already uses for this: {distinct} distinct words, {single} used once."
+    },
+    "selected": {
+      "title": "What selects {id}",
+      "note": "The step whose answer decides it, and the value that selects it. The result's status is set from it.",
+      "step": "Decided by",
+      "path": "Member of its answer",
+      "pathHint": "Pick the step first",
+      "is": "Is",
+      "isHint": "true, false, a number or a word"
+    },
+    "result": {
+      "title": "What {contract} returns",
+      "note": "What the result carries besides its status. Each member the page reads is offered, from the step whose view reads it.",
+      "fromInput": "from the input",
+      "fromStep": "from {step}, {path}",
+      "whole": "its whole answer",
+      "fromNone": "no step reads it yet",
+      "ok": "Carry these"
+    },
+    "compose": {
+      "title": "The request to {target}",
+      "note": "Each field of the request, from an input field of this capability.",
+      "fromInput": "{name}",
+      "none": "not sent",
+      "ok": "Compose it"
+    },
+    "rebind": {
+      "title": "Rebind {id}",
+      "note": "Every step through this slot is bound to the provider you pick. A provider the circuit doesn't list yet is added to it.",
+      "ok": "Rebind it"
+    },
+    "configure": {
+      "title": "The configuration of {op}",
+      "note": "Its configuration, whole, as the declaration will hold it.",
+      "text": "Configuration",
+      "bad": "This is not a JSON object yet.",
+      "ok": "Save it"
+    },
+    "reread": {
+      "title": "Move {op} to the SQL provider",
+      "note": "Its statement moves as it was declared, by its digest, into a request for sql-database-reader on the data source you pick. A step before it composes that request, and the step sends it through the generic invocation port.",
+      "source": "Data source",
+      "ok": "Move it"
     }
   },
   "panels": {
@@ -936,9 +1122,9 @@
       "count": "{n} changes",
       "blocking": "{n} findings block a run",
       "noBlocking": "No finding blocks a run",
-      "ran": "Trial run ended {id}",
-      "notRan": "No trial run since these changes",
-      "how": "Submitted as one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added for it.",
+      "ran": "Tried under a candidate: it ended {id}",
+      "notRan": "Not tried under a candidate since these changes",
+      "how": "Submit admits the API catalogue's author-capability for each capability through {admit}. The catalogue composes the whole declaration, and the estate only stores it.",
       "submit": "Submit for approval",
       "cleared": "Clears {n} of the review's findings ({day})",
       "keep": "Keep it from coming back",
@@ -946,7 +1132,60 @@
         "warn": "Warn",
         "block": "Block"
       },
-      "clears": "Clears {title} on {id}"
+      "clears": "Clears {title} on {id}",
+      "whole": "new and whole, {digest}",
+      "against": {
+        "dsl": "{n} changes against its DSL source, {digest}",
+        "document": "{n} changes against its document, {digest}",
+        "rows": "{n} changes, re-expressed from its rows first",
+        "unknown": "{n} changes against its declaration, read whole by its digest"
+      },
+      "composedBy": "Written by author-capability itself",
+      "holds": "Holds",
+      "show": "Its declaration",
+      "stage": {
+        "compile": {
+          "whole": "{contracts} contracts, {ops} operations",
+          "changes": "{n} changes read against {retained}"
+        },
+        "compose": {
+          "whole": "{outcomes} outcomes, each selected",
+          "changes": "Applied to the declaration read whole"
+        },
+        "digest": {
+          "whole": "{digest}",
+          "changes": "Minted over what it composed"
+        },
+        "complete": {
+          "whole": "{checks} checks hold",
+          "changes": "{checks} checks hold"
+        },
+        "store": {
+          "whole": "{store}, new",
+          "changes": "{store}, against {expected}"
+        },
+        "readback": {
+          "whole": "Read back as {digest}",
+          "changes": "Read back by its new digest"
+        }
+      },
+      "run": "admitted through {admit}",
+      "submittedTitle": "Change set cs-{id} submitted",
+      "submittedSub": "Authored by the API catalogue, and stored through {store}",
+      "provider": {
+        "new": "new: its chain of {n} levels, each pinned in order",
+        "repin": "re-pins {m} of its {n} levels, each against its expected digest",
+        "connection": "its registry connection, authored as the provider it is",
+        "missing": "It lacks its {what}, so this level is not whole yet",
+        "pinned": "pinned as {digest}",
+        "repinned": "against {expected}, now {digest}",
+        "kept": "unchanged, {digest}",
+        "stage": {
+          "verify": "conformance and each port's scenarios",
+          "store": "{store}, level by level",
+          "readback": "each level by its digest"
+        }
+      }
     },
     "run": {
       "title": "Run it",
@@ -977,13 +1216,28 @@
         "execution": "{o} steps · {s} slots",
         "physical": "{p} providers"
       }
+    },
+    "declaration": {
+      "title": "Its declaration",
+      "crumb": "Its declaration",
+      "title2": "The declaration of {id}",
+      "whole": "{document}, {bytes} bytes, {digest}",
+      "note": "Composed here, whole. Submit hands this to author-capability, which checks it, mints its digests and has the estate store it as given.",
+      "source": "DSL source {digest}, {bytes} bytes, {kind}, {at}",
+      "document": "Authority document {digest}",
+      "staged": "{n} changes staged against it. author-capability reads it whole by this digest, applies them and stores the result.",
+      "none": "Nothing staged against it.",
+      "read": "As the estate kept it in model {model}, read by scripts/declarations.mjs."
+    },
+    "source": {
+      "crumb": "Its source"
     }
   },
   "toasts": {
     "fixed": "{n} repaired; each is in the change set",
-    "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request",
-    "submittedKept": "Change set cs-{id} submitted for approval: {n} changes, one authoring request; {k} findings kept from coming back",
-    "submittedSplit": "Change set cs-{id} submitted for approval: {e} changes to the estate in one authoring request, and {a} to the UI/UX contract, published to the API catalogue",
+    "submitted": "Change set cs-{id} submitted: {n} changes, authored by the API catalogue",
+    "submittedKept": "Change set cs-{id} submitted: {n} changes, authored by the API catalogue; {k} findings kept from coming back",
+    "submittedSplit": "Change set cs-{id} submitted: {e} changes authored by the API catalogue, and {a} to the UI/UX contract, published there",
     "submittedApi": "Change set cs-{id}: {a} changes to the UI/UX contract, published to the API catalogue; the estate is unchanged",
     "checked": "Checked {name}: {n} found since it was declared",
     "checkedNone": "Checked {name}: nothing new since it was declared",
@@ -1767,8 +2021,8 @@
     },
     "surfaces": {
       "estate": {
-        "word": "The estate's declarations",
-        "how": "One authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup."
+        "word": "The declaration, through author-capability",
+        "how": "The API catalogue's author-capability composes the whole declaration, and the estate only stores it."
       },
       "api": {
         "word": "The API catalogue · UI/UX contract",
@@ -2009,6 +2263,14 @@
       "observed": {
         "word": "Found when checked",
         "glyph": "inspect"
+      },
+      "chain": {
+        "word": "Its pin chain",
+        "glyph": "layers",
+        "value": "{n} of {of} levels whole",
+        "sub": "authored by author-provider",
+        "moved": "{n} levels move in this change set",
+        "lacks": "lacks its {what}"
       }
     },
     "editors": {
@@ -2141,6 +2403,132 @@
       "open": "Click to open it",
       "openCircuit": "Click to open its circuit",
       "add": "Click to create one"
+    }
+  },
+  "source": {
+    "title": "Its source",
+    "title2": "The source of {id}, as the kernels compile it",
+    "sub": "{n} scenarios, {t} transitions · checked against the kernels at {commit}",
+    "count": "{n}",
+    "found": "{n} found",
+    "findings": "The kernels would refuse or bound {n} of what is here. Hover a member to see each.",
+    "holds": "Every member holds what the kernels admit.",
+    "ceilings": "at most {activeBranches} active branches and {inFlightEffects} effects in flight",
+    "shown": "The kernels declare these but run none of them, so they're shown, never offered: {list}.",
+    "members": {
+      "scenarios": {
+        "word": "Scenarios",
+        "glyph": "stages",
+        "about": "Every scenario beyond the root, each with its input contract, the authority its event runs, its outcome contract and whether it ends the capability. The root scenario is the lane above."
+      },
+      "scenarioOutcomes": {
+        "word": "Their outcomes",
+        "glyph": "target",
+        "about": "The outcome variants of each scenario beyond the root, each an id or a variant with its classification, success or failure."
+      },
+      "executionAuthorities": {
+        "word": "Their operations",
+        "glyph": "stages",
+        "about": "The operations of each scenario beyond the root, in order: invoke-port, invoke-scenario, for-each with its collection, element, body and bound, or project-state, each with its own contracts and outcome variants."
+      },
+      "portBindings": {
+        "word": "Port bindings",
+        "glyph": "binding",
+        "about": "Each port beyond the lane's, with its platform capability and its configuration: an SEJ expression, a named transformation, or an effect's invocation."
+      },
+      "transitions": {
+        "word": "Transitions",
+        "glyph": "connect",
+        "about": "Each move from one scenario to another: its topology kind (sequence, selection, broadcast, join, recurrence, return, failure, cancellation), the variant it selects, its group, binding and recurrence, and its semantic progress."
+      },
+      "edgeGroups": {
+        "word": "Edge groups",
+        "glyph": "layers",
+        "about": "The transitions that go together, with their kind and policy (exactly-one, all, all-required, first-admitted, bounded, first-match, priority), whether exhaustive or exclusive, a default edge, a join cell, the required slots and a dispatch authority."
+      },
+      "recurrenceAuthorities": {
+        "word": "Recurrence",
+        "glyph": "reconcile",
+        "about": "A loop between scenarios: the variants that continue and stop it, its most iterations, a budget contract and path, and how it is cancelled."
+      },
+      "dispatchAuthorities": {
+        "word": "Dispatch",
+        "glyph": "network",
+        "about": "How branches run: serial or concurrent, how many legs, and the most active branches and effects in flight."
+      },
+      "executionBudget": {
+        "word": "Budget",
+        "glyph": "clock",
+        "about": "The bounds a run is held to: effects in flight, pending activations, retained bytes, buffered events, a deadline and a cancellation grace."
+      },
+      "requiredExecutionFeatures": {
+        "word": "Required features",
+        "glyph": "pin",
+        "about": "The execution features a host must have to run it, such as declared concurrent dispatch."
+      },
+      "semanticTransformations": {
+        "word": "Named transformations",
+        "glyph": "derive",
+        "about": "SEJ expressions with an id, which a port binding names and which call one another."
+      },
+      "eventPorts": {
+        "word": "Event ports",
+        "glyph": "plug",
+        "about": "Effects the capability declares: an HTTP exchange, filesystem output, a credential vault or an external credential binding, each a platform capability and its invocation."
+      },
+      "contracts": {
+        "word": "Contracts",
+        "glyph": "braces",
+        "about": "Every contract beyond the lane's, by id, each a JSON Schema in the 44 keywords the kernels admit: nested, with $defs and $ref, combinators and conditionals."
+      }
+    },
+    "raw": {
+      "json": "JSON",
+      "member": "{member}, as the kernels read it",
+      "part": "{part}, as the kernels read it",
+      "holds": "It holds what the kernels admit.",
+      "unreadable": "It isn't JSON yet: {why}",
+      "keyword": "uses {keyword}, a keyword no kernel admits",
+      "notObject": "is not a schema",
+      "notList": "is not a list",
+      "noContract": "names no contract",
+      "badId": "is not an upper-case outcome",
+      "badClass": "is neither success nor failure",
+      "more": "and {n} more",
+      "ok": "Save it",
+      "notes": {
+        "field": "The field's whole JSON Schema, in the 44 keywords the kernels admit: nested objects and arrays, $defs and $ref, allOf, anyOf, oneOf and not, if, then and else, and every bound.",
+        "operation": "The operation as the kernels read it, and its port binding. Its kind may be invoke-port, invoke-scenario, for-each or project-state, with its own contracts and outcome variants. The binding carries an SEJ expression, a named transformation, or an effect's invocation.",
+        "event": "The event's contract and its schema: what the event carries when it starts the scenario.",
+        "variant": "The outcome, its classification, what selects it, and the schema of what it carries.",
+        "then": "The result contract's own schema, merged over what the lane composes, and the members it carries."
+      },
+      "badVariant": "is neither an outcome id nor a variant with its classification",
+      "noOperations": "has no operations; a scenario runs at least one"
+    },
+    "graph": {
+      "aria": "The scenarios of the capability and the transitions between them",
+      "root": "root",
+      "terminal": "ends it",
+      "ops": "{n} operations",
+      "kinds": {
+        "sequence": "then",
+        "selection": "selects",
+        "broadcast": "broadcasts",
+        "join": "joins",
+        "recurrence": "repeats",
+        "return": "returns",
+        "failure": "fails to",
+        "cancellation": "cancels to"
+      }
+    },
+    "kernel": {
+      "noScenario": "names a scenario the capability does not declare",
+      "selection": "a selection names the variant it selects and its edge group",
+      "join": "a join needs a joinSlotId, which scenario-transition.v2 does not admit, so no kernel can compile it yet",
+      "serial": "serial dispatch runs exactly one branch at a time",
+      "concurrent": "concurrent dispatch runs more than one branch",
+      "ceiling": "is over the host's ceiling of 8 active branches or 8 effects in flight"
     }
   }
 }

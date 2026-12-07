@@ -1,0 +1,111 @@
+// @ts-check
+/**
+ * Reads what the four language kernels (csharp, node, python, java) compile, so the design's document can hold every part of it and its editors
+ * can check what is typed the way the kernels do: the members of the source bundle the compiler reads, the operation kinds and their fields, the
+ * transition kinds, the edge-group kinds and policies, recurrence, dispatch and budget, the 48 SEJ operators (each with its members where the pure
+ * profile declares them, and whether it is pure), the profile's limits, the 44 JSON Schema keywords contract admission accepts, and the kernel
+ * schemas the raw editor checks a member against, each kept here under its own name with its SHA-256. Also, as the kernels' code shows them, where
+ * the four differ and what is declared but run by no kernel: each such fact names the file and the text that shows it, and the tool refuses to
+ * write a fact whose evidence it cannot find. Read only; nothing in the kernels' repository changes.
+ *
+ *   node designs/circuit-maintenance/scripts/kernel-read.mjs [--sda <folder>]            write data/kernel.json and data/kernel/*.schema.json
+ *   node designs/circuit-maintenance/scripts/kernel-read.mjs [--sda <folder>] --check    write nothing; exit 1 when what is kept differs
+ *
+ * --sda defaults to ../scenario-driven-architecture beside this repository.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { DESIGN, ROOT } from './circuit-of.mjs';
+
+const argv = process.argv.slice(2);
+const check = argv.includes('--check');
+const at = argv.indexOf('--sda');
+const SDA = path.resolve(at >= 0 ? argv[at + 1] : path.join(ROOT, '..', 'scenario-driven-architecture'));
+const text = (/** @type {string} */ p) => fs.readFileSync(path.join(SDA, p), 'utf8');
+const json = (/** @type {string} */ p) => JSON.parse(text(p));
+const sha = (/** @type {string} */ s) => `sha256:${crypto.createHash('sha256').update(s).digest('hex')}`;
+const commit = spawnSync('git', ['-C', SDA, 'rev-parse', '--short=8', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+if (!commit) { console.error(`no kernels' repository at ${SDA}`); process.exit(2); }
+
+const NODE = 'languages/typescript/runtimes/node';
+const SCHEMAS = 'kernel/schemas';
+
+// The source bundle's members, as the compiler reads them.
+const compiler = text(`${NODE}/semantic-execution-graph/compiler.js`);
+const members = JSON.parse(`[${/AUTHORITY_SOURCE_MEMBERS = Object\.freeze\(\[([^\]]*)\]/.exec(compiler)?.[1] ?? ''}]`);
+// The JSON Schema keywords contract admission judges; any other fails closed.
+const admission = text(`${NODE}/schema-contract-admission-provider.mjs`);
+const keywords = JSON.parse(`[${/SUPPORTED_SCHEMA_KEYWORDS = new Set\(\[([^\]]*)\]/.exec(admission)?.[1] ?? ''}]`);
+// SEJ: every operator the authority admits, its members where the pure profile declares them, and the profile's limits.
+const sejAuthority = json(`${SCHEMAS}/semantic-transformation-authority.schema.json`);
+const pure = json('kernel/semantic-authority/consumer/sej-pure-profile.v2.json');
+const opNames = sejAuthority.$defs.expression.properties.op.enum;
+const opMembers = Object.keys(sejAuthority.$defs.expression.properties).filter((k) => k !== 'op');
+const collectionCap = Number(/compile\([^)]*sha256\(transformation\), ([\d_]+),/.exec(compiler)?.[1]?.replace(/_/g, '') ?? 0);
+// Topology, groups, recurrence, dispatch and budget, and the operations.
+const transition = json(`${SCHEMAS}/scenario-transition.v2.schema.json`);
+const graph2 = json(`${SCHEMAS}/semantic-execution-graph.v2.schema.json`);
+const graph1 = json(`${SCHEMAS}/semantic-execution-graph.schema.json`);
+const execution = json(`${SCHEMAS}/consumer-execution-authorities.v2.schema.json`);
+const op = execution.$defs.operation;
+
+/** Where the four kernels differ, and what no kernel runs: each fact with the file and the text that shows it. */
+const facts = {
+  languages: {
+    node: { entry: ['module', 'export'], factory: true },
+    python: { entry: ['module', 'export'], factory: true },
+    csharp: { entry: ['type', 'method', 'assembly'], factory: true },
+    java: { entry: ['type', 'method', 'export'], factory: true, also: 'a .java type or a .jar' },
+  },
+  differences: [
+    { id: 'bare-provider-name', word: 'A provider called by its bare name', resolves: ['node', 'python', 'java'], evidence: { file: 'languages/csharp/src/ScenarioKernel.Adapters/Graph/DeclaredProviderResolver.cs', contains: 'provider' } },
+    { id: 'static-method', word: 'A static Class.method call', resolves: ['java'], evidence: { file: 'languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java', contains: 'static' } },
+    { id: 'new-any-type', word: 'new of any type', resolves: ['csharp', 'java'], evidence: { file: 'languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java', contains: 'new' } },
+    { id: 'missing-release', word: 'A release method the provider lacks', resolves: ['node', 'python', 'java'], evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'release' } },
+    { id: 'module-root', word: 'providerModuleRoot', resolves: ['node', 'java'], evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'providerModuleRoot' } },
+  ],
+  unread: [
+    { id: 'depends-on', word: "An operation's dependsOnOperationIds and bodyConfiguration", evidence: { file: `${SCHEMAS}/consumer-execution-authorities.v2.schema.json`, contains: 'dependsOnOperationIds' } },
+    { id: 'first-operation', word: "Only a provider's first operation runs", evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'operations' } },
+    { id: 'join-slot', word: 'A join needs a joinSlotId, which scenario-transition.v2 does not admit', evidence: { file: `${SCHEMAS}/scenario-transition.v2.schema.json`, contains: '"additionalProperties":false' } },
+  ],
+  ceilings: { activeBranches: 8, inFlightEffects: 8 },
+};
+const missing = [...facts.differences, ...facts.unread].filter((f) => { try { return !text(f.evidence.file).replace(/\s+/g, '').includes(f.evidence.contains.replace(/\s+/g, '')); } catch { return true; } });
+if (missing.length) { for (const f of missing) console.error(`no evidence for ${f.id}: ${f.evidence.file} holds no ${f.evidence.contains}`); process.exit(1); }
+
+// The kernel schemas the raw editor checks members against, kept under their own names.
+const KEEP = ['consumer-execution-authorities.v2', 'consumer-interface-authority', 'semantic-transformation-authority', 'scenario-transition.v2', 'scenario-transition', 'semantic-execution-graph.v2', 'semantic-execution-graph', 'semantic-primitives'];
+/** @type {Record<string, string>} */
+const files = {};
+/** @type {Record<string, string>} */
+const schemas = {};
+for (const n of KEEP) { const t = text(`${SCHEMAS}/${n}.schema.json`); files[`data/kernel/${n}.schema.json`] = t.endsWith('\n') ? t : `${t}\n`; schemas[n] = sha(t); }
+
+const out = {
+  $schema: '../contracts/kernel.draft.schema.json',
+  read: { repository: 'scenario-driven-architecture', commit, by: 'scripts/kernel-read.mjs' },
+  members,
+  operations: { kinds: op.properties.kind.enum, fields: Object.keys(op.properties), required: op.required },
+  transitions: { kinds: transition.properties.topologyKind.enum, progress: transition.properties.semanticProgress.enum, fields: Object.keys(transition.properties) },
+  edgeGroups: { kinds: graph2.properties.edgeGroups.items.properties.kind.enum, policies: graph2.properties.edgeGroups.items.properties.policy.enum, fields: Object.keys(graph2.properties.edgeGroups.items.properties) },
+  recurrence: { fields: Object.keys(graph1.properties.recurrenceAuthorities?.items?.properties ?? {}) },
+  dispatch: { fields: Object.keys(graph2.properties.dispatchAuthorities?.items?.properties ?? {}) },
+  budget: { fields: Object.keys(graph2.properties.executionBudget?.properties ?? {}) },
+  sej: { operators: opNames.map((/** @type {string} */ n) => ({ op: n, pure: !!pure.operations[n], shape: pure.operations[n] ?? null })), members: opMembers, limits: pure.limits, collectionCap },
+  keywords,
+  ...facts,
+  schemas,
+};
+files['data/kernel.json'] = `${JSON.stringify(out, null, 1)}\n`;
+
+let differs = 0;
+for (const [rel, t] of Object.entries(files)) {
+  const p = path.join(DESIGN, rel);
+  if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== t) { differs += 1; console.error(`${rel} differs from the kernels at ${commit}`); } }
+  else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); }
+}
+if (check) { if (differs) process.exit(1); console.log(`data/kernel.json and ${KEEP.length} kernel schemas hold (scenario-driven-architecture ${commit})`); }
+else console.log(`wrote data/kernel.json (${members.length} members, ${opNames.length} SEJ operators, ${keywords.length} keywords) and ${KEEP.length} kernel schemas, from ${commit}`);

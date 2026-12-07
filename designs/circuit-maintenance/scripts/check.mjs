@@ -38,6 +38,7 @@ const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.j
 const { estateFindingsOf, findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
+const { declarationOf, profileOf, providerRequestOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declaration.js')).href);
 const { loadEngine } = await import(pathToFileURL(path.join(DESIGN, 'js/panels.js')).href);
 
 let failed = 0;
@@ -129,7 +130,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   }
   for (const r of D.checks.rules) {
     if (!K.kinds[r.kind]) found.push(`check ${r.id}: no kind ${r.kind}`);
-    if (r.repair.editor && !Object.values(actions).some((/** @type {any} */ a) => a.editor === r.repair.editor)) found.push(`check ${r.id}: no action opens the ${r.repair.editor} editor`);
+    if (r.repair.editor && !Object.values(actions).some((/** @type {any} */ a) => a.editor === r.repair.editor || a.panel === r.repair.editor)) found.push(`check ${r.id}: no action opens the ${r.repair.editor} editor`);
   }
   for (const x of D.run.executions) if (!caps[x.capability]) found.push(`run: execution ${x.key} of ${x.capability}, which is no circuit`);
   if (!caps[D.run.root]) found.push(`run: its root ${D.run.root} is no circuit`);
@@ -230,6 +231,26 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         ...made.flatMap((c) => findingsOf(S.E, c, D).filter((/** @type {any} */ f) => f.rule.severity !== 'info').map((/** @type {any} */ f) => `${f.rule.id} is left on ${c}`)),
         ...(S.changes.length === 0 && S.serial !== D.surface.serial ? [] : ['its change set was not submitted']),
       ]);
+    }
+    if (!found.length && beats.some((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'changes:submit'))) {
+      // Every capability it composes, as it is about to be submitted, is a whole declaration: the authority document's contract holds, every
+      // check of the completeness profile holds, and no step binds SDA's built-in SQL reader.
+      const at = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'changes:submit'));
+      let s = initial(D, scene.start);
+      for (const b of beats.slice(0, at)) for (const a of b.do) s = act(s, a, D);
+      const made = Object.keys(s.E.circuits).filter((c) => !D.circuits[c] && s.E.circuits[c]._state === 'added');
+      const v = validators.get(path.join(CONTRACTS, 'authority.draft.schema.json'));
+      const problems = made.flatMap((c) => {
+        const d = declarationOf(s.E, D, c);
+        return [
+          ...(v(d) ? [] : (v.errors ?? []).map((/** @type {any} */ e) => `${c}${e.instancePath}: ${e.message}`)),
+          ...profileOf(s.E, D, c).filter((/** @type {any} */ p) => !p.ok).map((/** @type {any} */ p) => `${c}: ${p.word} does not hold (${p.against.map((/** @type {any} */ x) => x.rule.id).join(', ')})`),
+        ];
+      });
+      if (made.length) report(`scene ${id}: what it composes is declared whole before Submit (${made.join(', ')}: the authority document's contract and the completeness profile)`, problems);
+      // Every provider it changes goes to author-provider with every level of its pin chain whole.
+      const pvs = [...new Set(s.changes.filter((/** @type {any} */ ch) => ch.kind === 'dependency' || ch.kind === 'port').map((/** @type {any} */ ch) => ch.cap))];
+      if (pvs.length) report(`scene ${id}: every provider it changes is authored with its whole pin chain (${pvs.join(', ')})`, pvs.flatMap((p) => providerRequestOf(s.E, D, p, s.changes).levels.filter((/** @type {any} */ l) => l.missing.length).map((/** @type {any} */ l) => `${p}: level ${l.n}, ${l.word}, lacks its ${l.missing.join(', ')}`)));
     }
     if (!found.length && id === 'compose') {
       const cap = Object.keys(S.E.circuits).find((c) => !D.circuits[c]);

@@ -139,7 +139,7 @@
         },
         {
           "id": "verify",
-          "say": "Verifying runs it through the estate's own verification, and the headline is there.",
+          "say": "Verifying runs it through the catalogue's verify, and the headline is there.",
           "do": [
             {
               "click": "finding:pv-port-unverified"
@@ -179,7 +179,7 @@
         },
         {
           "id": "submit",
-          "say": "Last, the provider, its port and its new circuit go to the estate in one authoring request.",
+          "say": "Last, the provider, its port and its new circuit go to the API's catalogue. It pins the provider's whole chain in order and composes the circuit whole. The estate only stores what it composed.",
           "do": [
             {
               "click": "top:changes"
@@ -261,7 +261,7 @@
         },
         {
           "id": "done",
-          "say": "The longer wait and the newer release go in one change set. The headless browser's card is clean again.",
+          "say": "The longer wait and the newer release go in one change set. The catalogue re-pins each level of the chain they move. The headless browser's card is clean again.",
           "do": [
             {
               "click": "top:changes"

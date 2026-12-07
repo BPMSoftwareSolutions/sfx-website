@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers'];
+export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */
@@ -28,6 +28,8 @@ export function bundle(opts = {}) {
   const D = {};
   for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
   D.circuits = folder('data/circuits');
+  // The kernel schemas the raw editors check a member against, by file name (scripts/kernel-read.mjs keeps them).
+  D.kernelSchemas = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/kernel')).filter((f) => f.endsWith('.schema.json')).sort().map((f) => [f, readJson(`data/kernel/${f}`)]));
   // The MCP catalogue as the estate declares it (data/mcp, read by scripts/mcp-read.mjs).
   D.mcp = readJson('data/mcp/catalogue.json');
   D.scenes = folder('data/scenes');

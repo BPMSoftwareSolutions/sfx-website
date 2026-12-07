@@ -8,8 +8,10 @@ import { drawCircuit, esc, cut } from './draw.js';
 import { drawEstate, estateRunOf } from './estate.js';
 import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
-import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
-import { btn, catalogueOf, changesOf, cleanupOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
+import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
+import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
+import { profileOf, providerRequestOf, requestOf } from './declaration.js';
+import { rawCommit, rawFormOf, sourcePanelOf } from './raw.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
@@ -28,7 +30,7 @@ export function initial(D, start = {}) {
   E = settle(E);
   const estate = estateRunOf(E, D);
   /** @type {any} */
-  const S = { view: 'estate', cap: null, trail: [], sel: null, editor: null, panel: null, form: {}, E, changes: [], run: null, toast: null, serial: D.surface.serial, history: { estate }, last: lastOf(estate), n: 0, check: null, compare: [], level: null, keep: {}, from: 'estate', framed: !!start.framed };
+  const S = { view: 'estate', cap: null, trail: [], sel: null, editor: null, panel: null, form: {}, E, changes: [], receipt: null, run: null, toast: null, serial: D.surface.serial, history: { estate }, last: lastOf(estate), n: 0, check: null, compare: [], level: null, keep: {}, from: 'estate', framed: !!start.framed };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; S.trail = [start.cap]; }
   if (start.view === 'review') { S.view = 'review'; S.check = start.check ?? null; S.from = 'review'; }
   if (start.view === 'mcp') { S.view = 'mcp'; S.from = 'mcp'; }
@@ -42,12 +44,29 @@ export function initial(D, start = {}) {
 function formOf(S, D, id, kind, key) {
   const E = S.E, cap = S.cap, c = E.circuits[cap];
   if (isXpEditor(id)) return xpFormOf(S, D, id, kind, key);
-  if (id === 'field') { const f = key ? itemOf(E, cap, 'field', key, D) : null; return { type: f?.type ?? 'string', required: f ? (f.required ? 'yes' : 'no') : 'no' }; }
+  if (id === 'raw' || id === 'raw-member') return rawFormOf(S, D, id, kind, key);
+  if (id === 'field') {
+    const f = key ? itemOf(E, cap, 'field', key, D) : null;
+    /** @type {Record<string, any>} */
+    const form = { type: f?.type ?? 'string', required: f ? (f.required ? 'yes' : 'no') : 'no', description: f?.schema?.description ?? '' };
+    for (const fc of D.kinds.types[form.type]?.facets ?? []) { const v = f?.schema?.[fc.id]; if (v != null) form[`f-${fc.id}`] = Array.isArray(v) ? v.join(', ') : fc.id === 'properties' ? Object.keys(v).join(', ') : fc.id === 'items' ? Object.entries(D.kinds.types).find(([, x]) => /** @type {any} */ (x).json === v.type)?.[0] ?? '' : String(v); }
+    return form;
+  }
+  if (id === 'selected-when') { const v = itemOf(E, cap, 'variant', key, D); return v?.when ? { wstep: v.when.step, wpath: v.when.path, wis: typeof v.when.is === 'string' ? v.when.is : JSON.stringify(v.when.is) } : {}; }
+  if (id === 'result') return {};
+  if (id === 'rebind') return {};
+  if (id === 'configure') { const op = itemOf(E, cap, 'operation', key, D); return { config: JSON.stringify(op?.configuration ?? {}, null, 2) }; }
+  if (id === 'reread') return { source: D.kinds.steps.find((/** @type {any} */ x) => x.needs.includes('source'))?.sources?.[0] ?? '' };
+  if (id === 'compose-request') {
+    const op = itemOf(E, cap, 'operation', key, D);
+    const composer = op?.compose ? op : itemOf(E, cap, 'operation', op?.request ?? '', D);
+    return Object.fromEntries(Object.entries(composer?.compose?.fields ?? {}).filter(([, v]) => 'input' in /** @type {any} */ (v)).map(([k, v]) => [`rq-${k}`, /** @type {any} */ (v).input]));
+  }
   if (id === 'rename') return { id: c.event?.id ?? '' };
   if (id === 'swap-model' || id === 'instructions') { const r = roleOfSel(S, D); return { model: r.selection, instructions: r.instructions ?? '', schema: r.schema ?? '' }; }
   if (id === 'variant') return { classification: 'success' };
   if (id === 'classify') return { classification: itemOf(E, cap, 'variant', key, D)?.classification };
-  if (id === 'words') return { intent: c.words?.intent ?? '', outcome: c.words?.outcome ?? '', promise: c.words?.promise ?? '' };
+  if (id === 'words') return { intent: c.words?.intent ?? '', outcome: c.words?.outcome ?? '', promise: c.words?.promise ?? '', ...Object.fromEntries([1, 2, 3].map((i) => [`inquiry-${i}`, (c.inquiries ?? [])[i - 1] ?? ''])), mcp: c.mcp == null ? '' : c.mcp ? 'yes' : 'no' };
   if (id === 'domain') return { domain: c.identity?.domain ?? c.identity?.proposed ?? '' };
   if (id === 'reconcile') return { disposition: c.identity?.disposition ?? '' };
   if (id === 'provider-role') return { role: itemOf(E, cap, 'provider', key, D)?.role ?? '' };
@@ -56,6 +75,29 @@ function formOf(S, D, id, kind, key) {
   if (id === 'declare-named') { /** @type {Record<string, string>} */ const f = {}; for (const n of c.then.named ?? []) f[`cls-${n}`] = D.checks.vocabulary.success.some((/** @type {string} */ w) => n.endsWith(w)) ? 'success' : 'failure'; return f; }
   return {};
 }
+
+/** A field's schema from its editor: its type's facets, each as its kind reads, and its description. @param {any} f the form @param {any} D */
+function schemaFrom(f, D) {
+  /** @type {Record<string, any>} */
+  const s = {};
+  const list = (/** @type {string} */ v) => String(v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  for (const fc of D.kinds.types[f.type]?.facets ?? []) {
+    const v = f[`f-${fc.id}`];
+    if (v == null || String(v).trim() === '') continue;
+    if (fc.kind === 'list') s[fc.id] = fc.id === 'properties' ? Object.fromEntries(list(v).map((n) => [n, {}])) : list(v);
+    else if (fc.kind === 'number') s[fc.id] = Number(v);
+    else if (fc.kind === 'type') s[fc.id] = { type: D.kinds.types[v]?.json ?? 'string' };
+    else s[fc.id] = String(v).trim();
+  }
+  if (String(f.description ?? '').trim()) s.description = String(f.description).trim();
+  return s;
+}
+
+/** A value as a person types it: true, false, a number, or the text. @param {string} v */
+const typed = (v) => { const x = String(v ?? '').trim(); return x === 'true' ? true : x === 'false' ? false : x !== '' && !Number.isNaN(Number(x)) ? Number(x) : x; };
+
+/** What selects an outcome, from its editor. @param {any} S @param {any} D */
+const whenFrom = (S, D) => ({ step: S.form.wstep, path: String(S.form.wpath ?? '').trim() || answerPathOf(S, D, S.form.wstep), is: typed(S.form.wis) });
 
 /** Open an editor on the open part. @param {any} S @param {any} D @param {string} id @param {any} [o] */
 function openEditor(S, D, id, o = {}) {
@@ -83,8 +125,13 @@ function stepEdits(S, D) {
   const st = D.kinds.steps.find((/** @type {any} */ s) => s.id === S.form.step);
   const cap = S.cap, c = S.E.circuits[cap];
   const target = S.form.target ?? null;
-  const v = { cap, name: S.form.name ?? (target ? target.split('-')[0] : ''), role: S.form.role ?? '', model: S.form.model ?? '', target };
+  const v = { cap, name: S.form.name ?? (target ? target.split('-')[0] : ''), role: S.form.role ?? '', model: S.form.model ?? '', target, source: S.form.source ?? '', statement: String(S.form.statement ?? '').trim() };
   const t = fillAll(st, v);
+  const ins = (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => f.name);
+  for (const op of t.ops) {
+    if (op.compose?.match === 'input') { const tf = (S.E.circuits[op.compose.target]?.given?.fields ?? []).filter(live); op.compose = { target: op.compose.target, fields: Object.fromEntries(tf.filter((/** @type {any} */ f) => ins.includes(f.name)).map((/** @type {any} */ f) => [f.name, { input: f.name }])) }; }
+    op.binding = op.configuration ? JSON.stringify(op.configuration) : '';
+  }
   /** @type {any[]} */
   const edits = [];
   for (const s of t.slots ?? []) if (!(c.slots ?? []).some((/** @type {any} */ x) => x.id === s.id && live(x))) edits.push({ verb: 'add', cap, kind: 'slot', value: s });
@@ -109,14 +156,75 @@ function commit(S, D) {
     return { ...next, editor: null, form: {}, sel: r.sel, toast: r.toast ?? null };
   }
   if (isXpEditor(ed.id)) { const r = xpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel }; }
+  if (ed.id === 'raw' || ed.id === 'raw-member') { const r = rawCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: ed.id === 'raw-member' ? S.sel : r.sel }; }
   /** @type {any[]} */
   let edits = [];
   let sel = S.sel;
   switch (ed.id) {
-    case 'field':
-      if (ed.key) { const was = itemOf(S.E, cap, 'field', ed.key, D); if (was.type !== f.type) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'type', value: f.type }); if (was.required !== (f.required === 'yes')) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'required', value: f.required === 'yes' }); }
-      else { edits.push({ verb: 'add', cap, kind: 'field', value: { name: f.name, type: f.type, required: f.required === 'yes' } }); sel = `field:${f.name}`; }
+    case 'field': {
+      const schema = schemaFrom(f, D);
+      if (ed.key) {
+        const was = itemOf(S.E, cap, 'field', ed.key, D);
+        if (was.type !== f.type) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'type', value: f.type });
+        if (was.required !== (f.required === 'yes')) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'required', value: f.required === 'yes' });
+        if (JSON.stringify(was.schema ?? null) !== JSON.stringify(schema) && (was.schema || Object.keys(schema).length)) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'schema', value: schema });
+      } else { edits.push({ verb: 'add', cap, kind: 'field', value: { name: f.name, type: f.type, required: f.required === 'yes', schema } }); sel = `field:${f.name}`; }
       break;
+    }
+    case 'selected-when': edits.push({ verb: 'set', cap, kind: 'variant', key: ed.key, field: 'when', value: whenFrom(S, D) }); sel = `variant:${ed.key}`; break;
+    case 'result': {
+      const members = carriedOf(S, D).filter((m) => m.from && f[`carry-${m.name}`] !== 'no').map((m) => ({ name: m.name, from: m.from, ...(m.path ? { path: m.path } : {}) }));
+      edits.push({ verb: 'set', cap, kind: 'then', field: 'members', value: members });
+      sel = 'then';
+      break;
+    }
+    case 'rebind': {
+      const c = S.E.circuits[cap];
+      for (const o of (c.operations ?? []).filter(live).filter((/** @type {any} */ x) => x.slot === ed.key && x.provider !== f.provider)) edits.push({ verb: 'set', cap, kind: 'operation', key: o.name, field: 'provider', value: f.provider });
+      if (!(c.providers ?? []).some((/** @type {any} */ p) => p.id === f.provider && live(p))) edits.push({ verb: 'add', cap, kind: 'provider', value: providerFrom(S, f.provider) });
+      sel = `slot:${ed.key}`;
+      break;
+    }
+    case 'configure': {
+      const v = JSON.parse(f.config);
+      edits.push({ verb: 'set', cap, kind: 'operation', key: ed.key, field: 'configuration', value: v });
+      edits.push({ verb: 'set', cap, kind: 'operation', key: ed.key, field: 'binding', value: JSON.stringify(v) });
+      sel = `operation:${ed.key}`;
+      break;
+    }
+    case 'reread': {
+      // The statement moves as declared (by its binding's digest) into a request for the estate's SQL provider; the step then sends that request.
+      const c = S.E.circuits[cap], op = itemOf(S.E, cap, 'operation', ed.key, D);
+      const read = D.kinds.steps.find((/** @type {any} */ x) => x.needs.includes('source'));
+      const [composer, sender] = read.ops, P = D.authoring.ports;
+      const name = `${op.name}-request`, reqSlot = `${cap}-${op.name}-request-port`, sendSlot = `${cap}-${op.name}-reader-port`;
+      for (const [id, platform] of [[reqSlot, P.compose], [sendSlot, P.invoke]]) if (!(c.slots ?? []).some((/** @type {any} */ x) => x.id === id && live(x))) edits.push({ verb: 'add', cap, kind: 'slot', value: { id, platform } });
+      for (const id of [sender.provider, sender.calls]) if (!(c.providers ?? []).some((/** @type {any} */ x) => x.id === id && live(x))) edits.push({ verb: 'add', cap, kind: 'provider', value: providerFrom(S, id) });
+      const before = (c.operations ?? []).filter(live), i = before.findIndex((/** @type {any} */ x) => x.name === op.name);
+      const statement = op.digest ? { declared: op.digest } : { value: op.binding };
+      edits.push({ verb: 'add', cap, kind: 'operation', value: { ...composer, name, slot: reqSlot, for: op.name, compose: { target: composer.compose.target, fields: { ...composer.compose.fields, dataSource: { value: f.source }, statement } }, binding: '' }, after: i > 0 ? before[i - 1].name : '^' });
+      for (const [field, value] of /** @type {[string, any][]} */ ([['kind', sender.kind], ['slot', sendSlot], ['provider', sender.provider], ['calls', sender.calls], ['dispatch', true], ['request', name], ['configuration', sender.configuration], ['binding', JSON.stringify(sender.configuration)]])) edits.push({ verb: 'set', cap, kind: 'operation', key: op.name, field, value });
+      sel = `operation:${op.name}`;
+      break;
+    }
+    case 'compose-request': {
+      const op = itemOf(S.E, cap, 'operation', ed.key, D);
+      const composer = op.compose ? op : itemOf(S.E, cap, 'operation', op.request ?? '', D);
+      const target = composer?.compose?.target ?? op.calls;
+      const fields = { ...Object.fromEntries(Object.entries(composer?.compose?.fields ?? {}).filter(([, v]) => !('input' in /** @type {any} */ (v)))), ...Object.fromEntries(Object.entries(f).filter(([k, v]) => k.startsWith('rq-') && v).map(([k, v]) => [k.slice(3), { input: v }])) };
+      if (composer && live(composer)) edits.push({ verb: 'set', cap, kind: 'operation', key: composer.name, field: 'compose', value: { target, fields } });
+      else {
+        // No step composes it: one is added before it, on the transformation port, and the step sends what it composes.
+        const name = `${op.name}-request`, slot = `${cap}-${op.name}-request-port`;
+        if (!(S.E.circuits[cap].slots ?? []).some((/** @type {any} */ x) => x.id === slot && live(x))) edits.push({ verb: 'add', cap, kind: 'slot', value: { id: slot, platform: D.authoring.ports.compose } });
+        const before = (S.E.circuits[cap].operations ?? []).filter(live);
+        const i = before.findIndex((/** @type {any} */ x) => x.name === op.name);
+        edits.push({ verb: 'add', cap, kind: 'operation', value: { name, kind: 'transformation', slot, provider: null, calls: null, dispatch: false, language: 'plain', request: null, for: op.name, compose: { target, fields }, binding: '', digest: null }, after: i > 0 ? before[i - 1].name : '^' });
+        edits.push({ verb: 'set', cap, kind: 'operation', key: op.name, field: 'request', value: name });
+      }
+      sel = `operation:${ed.key}`;
+      break;
+    }
     case 'rename': {
       const was = S.E.circuits[cap].event?.id;
       edits.push({ verb: 'set', cap, kind: 'event', field: 'id', value: f.id });
@@ -134,16 +242,25 @@ function commit(S, D) {
       sel = `model:${r.id}`;
       break;
     }
-    case 'variant': edits.push({ verb: 'add', cap, kind: 'variant', value: { id: f.id, classification: f.classification } }); sel = `variant:${f.id}`; break;
+    case 'variant': edits.push({ verb: 'add', cap, kind: 'variant', value: { id: f.id, classification: f.classification, when: whenFrom(S, D) } }); sel = `variant:${f.id}`; break;
     case 'declare-named': {
       const named = S.E.circuits[cap].then.named ?? [];
-      for (const n of named) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: n, classification: f[`cls-${n}`] ?? 'failure' } });
+      const last = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => !o.for).slice(-1)[0]?.name ?? null;
+      for (const n of named) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: n, classification: f[`cls-${n}`] ?? 'failure', ...(last ? { when: { step: last, path: D.authoring.answers.default, is: n } } : {}) } });
       edits.push({ verb: 'set', cap, kind: 'then', field: 'named', value: [] });
       sel = 'then';
       break;
     }
     case 'classify': edits.push({ verb: 'set', cap, kind: 'variant', key: ed.key, field: 'classification', value: f.classification }); break;
-    case 'words': { const c = S.E.circuits[cap]; for (const k of ['intent', 'outcome', 'promise']) if ((f[k] ?? '') !== (c.words?.[k] ?? '')) edits.push({ verb: 'set', cap, kind: 'capability', field: `words.${k}`, value: f[k] || null }); sel = null; break; }
+    case 'words': {
+      const c = S.E.circuits[cap];
+      for (const k of ['intent', 'outcome', 'promise']) if ((f[k] ?? '') !== (c.words?.[k] ?? '')) edits.push({ verb: 'set', cap, kind: 'capability', field: `words.${k}`, value: f[k] || null });
+      const asked = [1, 2, 3].map((i) => String(f[`inquiry-${i}`] ?? '').trim()).filter(Boolean);
+      if (JSON.stringify(asked) !== JSON.stringify(c.inquiries ?? [])) edits.push({ verb: 'set', cap, kind: 'capability', field: 'inquiries', value: asked });
+      if (f.mcp && f.mcp !== (c.mcp == null ? '' : c.mcp ? 'yes' : 'no')) edits.push({ verb: 'set', cap, kind: 'capability', field: 'mcp', value: f.mcp === 'yes' });
+      sel = null;
+      break;
+    }
     case 'domain': edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.domain', value: f.domain }); sel = null; break;
     case 'reconcile': edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.disposition', value: f.disposition }); sel = S.view === 'versions' ? S.sel : null; break;
     case 'provider-role': edits.push({ verb: 'set', cap, kind: 'provider', key: ed.key, field: 'role', value: f.role }); break;
@@ -165,6 +282,36 @@ function commit(S, D) {
   }
   const next = edit(S, edits, D);
   return { ...next, editor: null, form: {}, sel };
+}
+
+/**
+ * What Submit admits, for the receipt: author-capability for each capability whose declaration changed (whole and its digest when it is new, else
+ * its changes against the digest it was read from), each with the figures its stages show.
+ * @param {any} S @param {any} D
+ */
+function authoredOf(S, D) {
+  const K = D.kinds.kinds;
+  const estate = S.changes.filter((/** @type {any} */ ch) => (K[ch.kind]?.surface ?? 'estate') === 'estate');
+  const pv = [...new Set(estate.filter((/** @type {any} */ ch) => K[ch.kind]?.author === 'author-provider').map((/** @type {any} */ ch) => ch.cap))];
+  const providers = pv.map((id) => {
+    const d = (S.E.providers?.list ?? []).find((/** @type {any} */ x) => x.id === id);
+    if (!d) { const s = (S.E.mcp?.servers ?? []).find((/** @type {any} */ x) => x.id === id); return { by: 'author-provider', subject: s?.server?.title ?? s?.name ?? id, whole: false, levels: [], n: estate.filter((/** @type {any} */ ch) => ch.cap === id).length, store: D.authoring.store.contract, m: 0, checks: 0 }; }
+    const rq = providerRequestOf(S.E, D, id, S.changes);
+    const levels = rq.levels.filter((/** @type {any} */ l) => l.moved);
+    return { by: 'author-provider', subject: d.name, whole: rq.isNew, levels, m: levels.length, n: rq.levels.length, ports: (S.E.providers.ports ?? []).filter((/** @type {any} */ p) => live(p) && p.dependency === id).length, store: D.authoring.store.contract, checks: 0 };
+  });
+  const caps = [...new Set(estate.filter((/** @type {any} */ ch) => K[ch.kind]?.author !== 'author-provider' && (!outside(K[ch.kind]) || K[ch.kind].scope || ch.kind === 'entry')).map((/** @type {any} */ ch) => ch.cap))].filter((cap) => cap && (S.E.circuits[cap] || estate.some((/** @type {any} */ ch) => ch.cap === cap && ch.kind === 'entry')));
+  return [...providers, ...caps.map((cap) => {
+    const rq = requestOf(S.E, D, cap, S.changes);
+    const d = rq.declaration;
+    const prof = S.E.circuits[cap] ? profileOf(S.E, D, cap) : [];
+    return {
+      by: 'author-capability', subject: cap, whole: !!d,
+      digest: rq.digest ?? '', expected: rq.expectedDigest ?? '', retained: D.authoring.retained[rq.retained ?? 'rows']?.word ?? '',
+      n: rq.changes?.length ?? 0, contracts: d ? d.contracts.length : 0, ops: d ? d.scenarios[0].operations.length : 0, outcomes: d ? d.scenarios[0].variants.length : 0,
+      checks: prof.length, store: D.authoring.store.contract,
+    };
+  })];
 }
 
 /** What the catalogue keeps of a form as its editors open and close: the objective being tried. @param {any} S */
@@ -250,6 +397,7 @@ export function step(S, c, D) {
     const list = c.fix === 'all' ? all.filter((f) => f.rule.repair.edit) : all.filter((f) => f.rule.id === c.fix.rule && (f.key ?? null) === (c.fix.key ?? null));
     if (!list.length) return T;
     if (c.fix !== 'all' && D.surface.mcp.editors[list[0].rule.repair.editor]) return step(S, { mcp: list[0].t, ed: list[0].rule.repair.editor }, D);
+    if (c.fix !== 'all' && !list[0].rule.repair.edit && Object.values(D.surface.lens.actions).some((/** @type {any} */ a) => a.panel === list[0].rule.repair.editor && !a.editor)) return { ...T, panel: list[0].rule.repair.editor, editor: null, form: {} };
     if (c.fix !== 'all' && !list[0].rule.repair.edit) return openEditor({ ...T, sel: list[0].t }, D, list[0].rule.repair.editor);
     const next = edit(T, list.map((f) => ({ cap: S.cap, ...fillAll(f.rule.repair.edit, { key: f.key, cap: S.cap }) })), D);
     return { ...next, toast: fill(D.surface.toasts.fixed, { n: list.length }), panel: c.fix === 'all' ? 'cleanup' : S.panel };
@@ -259,13 +407,16 @@ export function step(S, c, D) {
     const result = runOf(S.E, D, S.cap, key);
     return { ...T, panel: 'run', run: { cap: S.cap, result, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
   }
+  if (c.raw) return { ...T, panel: 'source', editor: { id: 'raw-member', kind: null, key: c.raw, after: null }, form: rawFormOf(S, D, 'raw-member', null, c.raw) };
+  if (c.declaration) return { ...T, view: 'circuit', cap: c.declaration, trail: S.trail.includes(c.declaration) ? S.trail.slice(0, S.trail.indexOf(c.declaration) + 1) : [c.declaration], sel: null, editor: null, panel: 'declaration', form: {} };
   if (c.submit) {
     const E = settle(S.E);
+    const receipt = { serial: S.serial, items: authoredOf(S, D), api: S.changes.filter((/** @type {any} */ ch) => D.kinds.kinds[ch.kind]?.surface === 'api').length };
     const kept = Object.keys(S.keep).length;
     // Each change goes to the surface its kind is published to: the estate's declarations, or the API catalogue (a UI/UX contract).
     const api = S.changes.filter((/** @type {any} */ ch) => D.kinds.kinds[ch.kind]?.surface === 'api').length;
     const word = kept ? D.surface.toasts.submittedKept : api ? (api === S.changes.length ? D.surface.toasts.submittedApi : D.surface.toasts.submittedSplit) : D.surface.toasts.submitted;
-    return { ...T, E, changes: [], panel: null, editor: null, run: null, keep: {}, serial: S.serial + 1, toast: fill(word, { id: String(S.serial).padStart(4, '0'), n: S.changes.length, k: kept, e: S.changes.length - api, a: api }) };
+    return { ...T, E, changes: [], panel: receipt.items.length || receipt.api ? 'changes' : null, receipt, editor: null, run: null, keep: {}, serial: S.serial + 1, toast: fill(word, { id: String(S.serial).padStart(4, '0'), n: S.changes.length, k: kept, e: S.changes.length - api, a: api }) };
   }
   return T;
 }
@@ -375,7 +526,7 @@ export function view(S, D, cache = {}) {
   let canvas = '', below = '';
   if (ofCap) {
     canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'around' ? drawAround(S, D).svg : drawVersions(S, D).svg;
-    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
+    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'declaration' ? declarationPanelOf(S, D) : S.panel === 'source' ? sourcePanelOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
   } else if (S.view === 'review') {
     canvas = drawReview(S, D).svg;
     below = over || reviewLensOf(S, D);

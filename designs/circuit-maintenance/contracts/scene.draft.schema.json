@@ -72,7 +72,8 @@
           "entry",
           "providers",
           "dependency",
-          "port"
+          "port",
+          "source"
         ]
       }
     },

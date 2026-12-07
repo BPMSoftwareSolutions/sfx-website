@@ -18,7 +18,8 @@
     "review",
     "mcp",
     "xp",
-    "providers"
+    "providers",
+    "source"
   ],
   "properties": {
     "$schema": {
@@ -392,6 +393,45 @@
               "type": "number"
             }
           }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "w",
+        "h",
+        "gap",
+        "vgap"
+      ],
+      "description": "The scenario graph of a capability's source: its margin, each scenario's box and the gaps between columns and rows.",
+      "properties": {
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "w": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "vgap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
         }
       }
     }

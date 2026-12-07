@@ -76,6 +76,10 @@
         },
         "required": {
           "type": "boolean"
+        },
+        "schema": {
+          "type": "object",
+          "description": "The field's own schema where its type needs more than its name: an array's items, an object's members."
         }
       }
     },
@@ -312,7 +316,9 @@
         "answers",
         "ends",
         "refusals",
-        "contract"
+        "contract",
+        "inquiries",
+        "mcp"
       ],
       "properties": {
         "id": {
@@ -371,6 +377,21 @@
           "items": {
             "$ref": "#/$defs/code"
           }
+        },
+        "inquiries": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "description": "Three example inquiries the circuit it scaffolds is found by."
+        },
+        "mcp": {
+          "type": "boolean",
+          "description": "Whether models are offered the circuit it scaffolds as an MCP tool."
         }
       }
     },
@@ -497,19 +518,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "list",
-        "author",
-        "verify"
+        "list"
       ],
-      "description": "The estate capabilities the view stands on: the one that lists the providers, the one a provider change is authored through (every edit here is staged under it), and the one each scenario of a port is verified through.",
+      "description": "The estate capability the view reads its providers through. A provider change is authored by the API catalogue's author-provider and verified by its verify (data/authoring.json), never by an estate capability.",
       "properties": {
         "list": {
-          "$ref": "#/$defs/id"
-        },
-        "author": {
-          "$ref": "#/$defs/id"
-        },
-        "verify": {
           "$ref": "#/$defs/id"
         }
       }

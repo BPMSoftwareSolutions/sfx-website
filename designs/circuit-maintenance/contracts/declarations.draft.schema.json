@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/declarations.draft.json",
+  "title": "How the estate keeps each circuit's whole declaration",
+  "description": "data/declarations.json, read by scripts/declarations.mjs (SELECTs only): for each circuit, whether the estate retains the DSL source it was last authored from (its digest, size, kind and date), the authority document it was installed from (its digest), or neither, so it is declared by rows. Only digests, sizes and dates: never a source or a document copied. A change is authored against the digest named here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "read",
+    "capabilities"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/declarations.draft.schema.json"
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "by"
+      ],
+      "properties": {
+        "model": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "form",
+          "source",
+          "document"
+        ],
+        "properties": {
+          "form": {
+            "enum": [
+              "dsl",
+              "document",
+              "rows"
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "digest",
+                  "bytes",
+                  "kind",
+                  "at"
+                ],
+                "properties": {
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "kind": {
+                    "enum": [
+                      "original",
+                      "re-expression"
+                    ]
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "digest"
+                ],
+                "properties": {
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

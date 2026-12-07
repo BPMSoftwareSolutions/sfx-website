@@ -35,8 +35,9 @@ export function deriveOf(E, D, cap) {
   if (c.event?.id) events.push({ on: c.event.id, say: { doing: spoken(c.name && c.name !== c.id ? c.name : c.id) }, echo: fields.filter((/** @type {any} */ f) => f.required).map((/** @type {any} */ f) => f.name) });
   const ops = (c.operations ?? []).filter(live);
   // Each step's beat; a model role's other steps fold into the step that asks it, and a step whose beat folds (a statement) into the next that stands.
-  const beatOf = (/** @type {any} */ op) => { const platform = (c.slots ?? []).find((/** @type {any} */ s) => s.id === op.slot)?.platform; return roleAt(E, cap, op.name) ? X.derive.model : op.calls && op.kind === 'invocation' ? V.derive.call : V.derive.platforms[platform] ?? V.derive.kinds[op.kind] ?? V.derive.call; };
-  const role = (/** @type {any} */ op) => { const part = roleOf(E, cap, op.name); return part && !roleAt(E, cap, op.name) ? part.ops[part.ops.length - 1] : null; };
+  const beatOf = (/** @type {any} */ op) => { const platform = (c.slots ?? []).find((/** @type {any} */ s) => s.id === op.slot)?.platform; return roleAt(E, cap, op.name) ? X.derive.model : X.derive.targets?.[op.calls] ?? (op.calls && op.kind === 'invocation' ? V.derive.call : V.derive.platforms[platform] ?? V.derive.kinds[op.kind] ?? V.derive.call); };
+  // A step that composes another's request folds into that step, as a role's other steps fold into the step that asks it.
+  const role = (/** @type {any} */ op) => { if (op.for && ops.some((/** @type {any} */ o) => o.name === op.for)) return op.for; const part = roleOf(E, cap, op.name); return part && !roleAt(E, cap, op.name) ? part.ops[part.ops.length - 1] : null; };
   const stands = ops.filter((/** @type {any} */ op) => !role(op) && !X.derive.folds.includes(beatOf(op)));
   const next = (/** @type {number} */ i) => stands.find((/** @type {any} */ o) => ops.indexOf(o) > i)?.name ?? null;
   /** @type {any[]} */

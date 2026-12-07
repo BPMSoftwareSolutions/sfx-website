@@ -282,7 +282,7 @@
         },
         {
           "id": "submitted",
-          "say": "Submit it as one authoring request.",
+          "say": "We submit it, and the API's catalogue authors each capability it changes.",
           "do": [
             {
               "click": "changes:submit"

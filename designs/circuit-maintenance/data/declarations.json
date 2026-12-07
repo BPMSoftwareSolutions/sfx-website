@@ -1,0 +1,525 @@
+{
+ "$schema": "../contracts/declarations.draft.schema.json",
+ "read": {
+  "model": 34,
+  "by": "scripts/declarations.mjs"
+ },
+ "capabilities": {
+  "accept-worker-handoff": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:c6cfac1ac8513dc80a09c158a64d9ae56084394dbd97ad51759f2fcb8b3b4f40",
+    "bytes": 3529,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:b774c26fd4de7663ff562c440a9eb3ca8ea69cf34093c4d336ee7e29762886ca"
+   }
+  },
+  "admit-capability-authority": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "advance-sidefx-current-corpus-pointer": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "analysis-draw-seeded-range": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:8c6ce4c73a462d290ca8447cd7b9bc9c0082c7bfa64efd914a12e1a9d449e5a7",
+    "bytes": 3969,
+    "kind": "re-expression",
+    "at": "2026-10-29"
+   },
+   "document": {
+    "digest": "sha256:c210431017c741a102443a93ec66f5b526eb8d65372d0906466da1574ae69fe8"
+   }
+  },
+  "analyze-financial-position": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:282e97a2eab3d6639eaae9c35152f58b4842efc857de6b4021cbb7ffe321145b",
+    "bytes": 2991,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:1741c80a15d35f729c657b0f87c7e7c7b9168efeae38a56267b89961a6a15d23"
+   }
+  },
+  "apply-declared-change": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:891a6937de7f4b6ce3c943f1f286c4ca299deb59d110a22056ff4edad11e582e",
+    "bytes": 6151,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:b4d36fc0c7b2807829bc46ae94825ff326fe2ac6c2a591b69b04c913850cb6b4"
+   }
+  },
+  "argv-provider": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "ask-model": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:c9fd6ca43f0a2e2b41261cc19760b066e3f748d9344d7e1726155a46e3f3d8e0",
+    "bytes": 18764,
+    "kind": "original",
+    "at": "2026-11-01"
+   },
+   "document": {
+    "digest": "sha256:025cee2f2a509d35bae9165699c31742ac64b305747e938c06562a1611deb13b"
+   }
+  },
+  "ask-system-one": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:b2fdfa1d24d09a057649c937b9e2d8033e3271c207e33d824ae8f605e1e2d4e2",
+    "bytes": 10021,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:1d47f236b97259bd7d9bec3822f15dfd0bc7ce8c3640fe72b267eca057291aec"
+   }
+  },
+  "author-provider-configuration-change": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "authoring-sla-assess-fulfillment-v1": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:23929d44a50543f83be2769838ea561e3fd8b1098c4e444ca798acbaa7d5adc1"
+   }
+  },
+  "authority-read-provider": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "call-mcp-tool": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:5d160b245e32f94611727001fd1ba69836c0ccb449338da6a74d3f28150a064e",
+    "bytes": 6339,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:cc4e7a495ffbc20a891eee15ed1d59b8b1f17a6f1eacc19bf9a1deacf86e3f78"
+   }
+  },
+  "connect-mcp-server": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:1f223a00cf589fa319347db4e1a86858fb3e049aa6b58fec7c5e0c33b7f1a281",
+    "bytes": 8457,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:b4f349b1bfd65e0271674921be06b7f6af6b2fea2ef86056e25b8d7ae0e31631"
+   }
+  },
+  "deliver-estate-artifact": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:5daa1ea3d7a9f6d15416c7a42c4f65a952b0362a525bb980780130ebc8844237",
+    "bytes": 2244,
+    "kind": "original",
+    "at": "2026-10-16"
+   },
+   "document": {
+    "digest": "sha256:e27cf962dc9deee7d2fad7be7c2c0b5eb2c48f946eee52d8468317faf52fc023"
+   }
+  },
+  "download-artifact": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:b5ff783deab7c26e12c9c2f8856ea7a72248e81e0ce59a628a6d917f3f205a77",
+    "bytes": 2336,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:7bad4afbdbb521cd71b3957ce79f4c63484647b466c0f361e35006f98129f56e"
+   }
+  },
+  "fetch-finance15-module": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:9440138f3ba61ea6fa46278eeac3e2ec63ebd4a04f537a9060af3f4ec05676a5",
+    "bytes": 6782,
+    "kind": "re-expression",
+    "at": "2026-11-16"
+   },
+   "document": {
+    "digest": "sha256:0008d50b0c69e5e63831ddf436fee03a9f98bcc3ab0f00140ba5298ffc882f40"
+   }
+  },
+  "generate-executive-financial-report": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:447b92aabfe083e4a05914853000469f133088c2edf0a8127d7e7f9704c4d7e6",
+    "bytes": 9577,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:7c6a08a70188c35c56169a7a330432acaa0f4a754156ff8e2a8226b9d51178c8"
+   }
+  },
+  "generate-executive-financial-report-v10": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:8b3b98cb8f280a8038c6aaeb743e4ef0a60e71426308303f39e214eb4f5e1d00"
+   }
+  },
+  "generate-executive-financial-report-v11": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:a9160356761a4f61d128b2132fa3fbbec202f84078d84a116916a69877ca7d88"
+   }
+  },
+  "generate-executive-financial-report-v12": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:1c9dc8149357a2491dd17f96c97d7e62cbc1410822d721981637ff1a4dcb92e0"
+   }
+  },
+  "generate-executive-financial-report-v13": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:63c727106de0d1fc4a9aa0c19c78db7479a06e80fdea8ab3f503025bd72dd97e"
+   }
+  },
+  "generate-executive-financial-report-v14": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:91b056049b0c87df40ab7595662b9e0a81e85fb5b044b95049b9f5b1e84266de"
+   }
+  },
+  "generate-executive-financial-report-v15": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:78cff8fb834289e1c2d84238a725d880bb9f6002f0957908a52a9b6793e22330"
+   }
+  },
+  "generate-executive-financial-report-v17": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:58f3eda7bb4a98b58b8bae676b73ec31520e37cbe78f3d9eb9d748c8d636f362"
+   }
+  },
+  "generate-executive-financial-report-v2": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:99cb78896c8255be1ec935fca3f94f459c11d5c63548e4b9b3d5ed95a054b1ee",
+    "bytes": 9730,
+    "kind": "original",
+    "at": "2026-11-16"
+   },
+   "document": {
+    "digest": "sha256:01d9ebdc9387e3d20e9e1f48c3f40e9329192ae7614fac7644d39b24998938c8"
+   }
+  },
+  "generate-executive-financial-report-v3": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:01ce8c33c985283a8a59e89dd290cd3c575646ec33254923c5669760f62e1d75",
+    "bytes": 3322,
+    "kind": "original",
+    "at": "2026-11-17"
+   },
+   "document": {
+    "digest": "sha256:286db4edb9be342bf68c87410c7e7adf5d407ea5c700a328851d6749060c8c70"
+   }
+  },
+  "generate-executive-financial-report-v4": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:b4be1a3aa19e6d1b73ddf9e6cb35222ae65758e1a6b97d3b1459e5db4c8198f8",
+    "bytes": 3324,
+    "kind": "original",
+    "at": "2026-11-17"
+   },
+   "document": {
+    "digest": "sha256:00b9d06aa9e82a511109583c95e166a827a5be7ac5bc1c12cd23c8dcc00de35a"
+   }
+  },
+  "generate-executive-financial-report-v5": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:072c400d80be70750d7841e3be1664a99f290a3ff4bfa32a10fd62db1c71754c",
+    "bytes": 3539,
+    "kind": "original",
+    "at": "2026-11-17"
+   },
+   "document": {
+    "digest": "sha256:480b86b27006efd2efa7aed2048c4f8b040f623f168412fc96140ca6804bf08d"
+   }
+  },
+  "generate-executive-financial-report-v6": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:32dabb2f540b9ef93b42a2cfe9d79371491f50e004289eccc29003b2457c382f",
+    "bytes": 5065,
+    "kind": "re-expression",
+    "at": "2026-11-17"
+   },
+   "document": {
+    "digest": "sha256:9e647e14735f3c39fbe4e823e721ae531a20a96a7cee3868b319df00658ca73c"
+   }
+  },
+  "generate-executive-financial-report-v7": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:cee6033fc736311ec4b2b6a3a283b800ab61d3b952ef6404884fa25a106d694e",
+    "bytes": 5091,
+    "kind": "original",
+    "at": "2026-11-17"
+   },
+   "document": {
+    "digest": "sha256:74307d1ac5b03662243bff4bc24970b1ac58b056af91f9e8ebd62e6905e85355"
+   }
+  },
+  "generate-executive-financial-report-v8": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:57185b258fa14bb030f0fb0e9734c8db9689c0558e7cccfee77f868db28cdb66"
+   }
+  },
+  "generate-executive-financial-report-v9": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:21e38a474901a75238dca44da3c6dda1a6758c63b5dad7af427962784eb23660"
+   }
+  },
+  "generic-capability-invocation.v1": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "http-exchange": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:354475f1401bc7f761838e9ebb2a67dee8714fa10482485ada19385effd7e57e",
+    "bytes": 8220,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:9bfec75ee2431e011d9e295a607a633ea9d013bdc09e06576f7fdd6ec51bb895"
+   }
+  },
+  "list-providers": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "normalize-financial-position": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:556dad9df5b7d77bc258712fe567967a78a1cab188779adc77df989af3af19c0",
+    "bytes": 3928,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:4edb60d56d6cdb96b650676c908b38e3c4ca3998e9a2c480d7ffe58634a2992a"
+   }
+  },
+  "open-api-run-stream": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:fba5b3071025eda07668c216af5d85e2a8ada912bd75950de4fe16ba9cdfcf8d",
+    "bytes": 6488,
+    "kind": "re-expression",
+    "at": "2026-10-31"
+   },
+   "document": {
+    "digest": "sha256:fba46aa02bf188e0eeab25a5fa4b4cf2f0d62e0b3e50a5e9ef9fdaafa6cc887e"
+   }
+  },
+  "orchestrate-scoped-worker-flights": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:ff010122c862f60dfafed7d373f371be476267964865d375beba6953f59843d9",
+    "bytes": 4373,
+    "kind": "original",
+    "at": "2026-10-25"
+   },
+   "document": {
+    "digest": "sha256:ae90efa93bf4508e498aa45c4975e10ed896955ce84c86cc1bc923701f1447b7"
+   }
+  },
+  "project-flow-composition": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "read-capability-meaning": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "read-dsl-authoring-fingerprint": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:7c56917e509fef43c1b1c5c7d925751782c5e65f32d67d5341e2866ed9a02c7d",
+    "bytes": 1708,
+    "kind": "original",
+    "at": "2026-10-19"
+   },
+   "document": {
+    "digest": "sha256:83104d9f00d15adf23a46dfc0f3c8e43d81addfe5f9380647490f33ed4302135"
+   }
+  },
+  "read-mcp-catalog": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:81cca5a8002e34ad735088ed90996b2ea47bccb175eb1c061399967ed783a9ef",
+    "bytes": 3169,
+    "kind": "re-expression",
+    "at": "2026-10-28"
+   },
+   "document": {
+    "digest": "sha256:b8c300151f47b0ba69aa72a20e01594d226f3b3a6499ccfbeb77170e6333ca52"
+   }
+  },
+  "read-yahoo-financial-statements": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:72a5949d192fbb7dbfd4796239c1fd3b7fb47d3f029d182bb7664569bc981aa1",
+    "bytes": 3315,
+    "kind": "original",
+    "at": "2026-10-23"
+   },
+   "document": {
+    "digest": "sha256:7b364989af93340861d31357e81526a3e2aefebb573388f574b9a2cbf7ca1df7"
+   }
+  },
+  "request-capability-from-objective": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "request-capability-from-objective-v2": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:1f377998feb35d98b5c830883ee6ee1fdca382b7f4255a23f14a5633372a8322"
+   }
+  },
+  "request-capability-from-objective-v3": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:5b02ffaeb47a7f814485fb82718227d09939b25940350b9efe640d7929b1397b",
+    "bytes": 23107,
+    "kind": "re-expression",
+    "at": "2026-10-30"
+   },
+   "document": {
+    "digest": "sha256:6844340f944ec1a630c5dcd42d2a62392da11e1f7efbad9e34c3566eeb250e9d"
+   }
+  },
+  "request-capability-from-objective-v4": {
+   "form": "document",
+   "source": null,
+   "document": {
+    "digest": "sha256:4bb24dad8654b2730975626c6020b6a6c84ad92c46725dbc2a6f400a9c88e646"
+   }
+  },
+  "request-capability-from-objective-v5": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:6545212d34e995425445c738891e0ad29e71a73bd7619a5456b5d23ecc25d591",
+    "bytes": 8357,
+    "kind": "re-expression",
+    "at": "2026-10-22"
+   },
+   "document": {
+    "digest": "sha256:d05863b4dca3c27881f8d40851119fa141eab37b0728c591e66629ac8a7cf3ab"
+   }
+  },
+  "score-financial-performance": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:594e4d1d4e9c500673ccb39ec60d29724a2d899d41e53448585f3df538247f9a",
+    "bytes": 2668,
+    "kind": "original",
+    "at": "2026-10-23"
+   },
+   "document": {
+    "digest": "sha256:f8992c5893ca67100318cd7923977675ceedfd65cd95e2eb1f30a730c5102383"
+   }
+  },
+  "scrape-web-page": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:ad690b73ad4f9a78ea70f5468ba10929312901c693a142521c55204b59a5cde7",
+    "bytes": 5225,
+    "kind": "re-expression",
+    "at": "2026-10-22"
+   },
+   "document": {
+    "digest": "sha256:9b10bc716c2cdbe6b7e91fa3d466e3be82898690ede7906d0e24ab3f19f666a3"
+   }
+  },
+  "sda-embodiment-plan-port.v1": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  },
+  "serve-api-request": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:96ea7c82ad03c992139ea04b9cff99e2af7fe2ab38691640f874bd5a0917cfbd",
+    "bytes": 4098,
+    "kind": "re-expression",
+    "at": "2026-10-31"
+   },
+   "document": {
+    "digest": "sha256:6a7eb130c600e2d87a730a4b7ffefcb55124d16591e57a4462574af082db9e90"
+   }
+  },
+  "sql-database-reader": {
+   "form": "dsl",
+   "source": {
+    "digest": "sha256:af214ea10df6f403cf9760c49aadbada4d5fb3d199aeb6d2a86df1ca77c6be14",
+    "bytes": 3708,
+    "kind": "re-expression",
+    "at": "2026-10-28"
+   },
+   "document": {
+    "digest": "sha256:852690566e09e7fc101ed1e50ff916528b46ad1fadb475213778c524c80b32fc"
+   }
+  },
+  "write-binary-artifact": {
+   "form": "rows",
+   "source": null,
+   "document": null
+  }
+ }
+}

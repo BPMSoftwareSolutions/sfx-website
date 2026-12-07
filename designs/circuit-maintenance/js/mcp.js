@@ -516,29 +516,30 @@ export function mcpEditorOf(S, D) {
 
 /** The edits an editor's commit makes, and what stays open. @param {any} S @param {any} D @returns {{ edits: any[], sel: string | null }} */
 export function mcpCommit(S, D) {
-  const ed = S.editor, f = S.form ?? {}, home = homeOf(D);
+  // Each change is staged under what it changes: a server's connection and its tools under the server, an estate tool under its capability.
+  const ed = S.editor, f = S.form ?? {};
   /** @type {any[]} */
   const edits = [];
   if (ed.id === 'mcp-reread') {
     const table = D.checks.decodings.cp1252, s = itemOf(S.E, null, 'server', ed.key, D);
     const back = (/** @type {string | null} */ x) => (x ? redecode(x, table) : null);
-    if (s.instructions && back(s.instructions) && back(s.instructions) !== s.instructions) edits.push({ verb: 'set', cap: home, kind: 'server', key: s.id, field: 'instructions', value: back(s.instructions) });
-    for (const t of partsOf(S, D).tools.filter((/** @type {any} */ x) => x.server === s.id)) if (t.description && back(t.description) && back(t.description) !== t.description) edits.push({ verb: 'set', cap: home, kind: 'tool', key: t.id, field: 'description', value: back(t.description) });
+    if (s.instructions && back(s.instructions) && back(s.instructions) !== s.instructions) edits.push({ verb: 'set', cap: s.id, kind: 'server', key: s.id, field: 'instructions', value: back(s.instructions) });
+    for (const t of partsOf(S, D).tools.filter((/** @type {any} */ x) => x.server === s.id)) if (t.description && back(t.description) && back(t.description) !== t.description) edits.push({ verb: 'set', cap: s.id, kind: 'tool', key: t.id, field: 'description', value: back(t.description) });
     return { edits, sel: S.sel };
   }
   if (ed.id === 'mcp-scenario') {
     const t = itemOf(S.E, null, 'tool', ed.key, D), s = itemOf(S.E, null, 'server', t.server, D), V = D.surface.mcp.editors['mcp-scenario'];
     const args = argsIn(f.args) ?? {};
     const sc = { id: `${s.listing}/${slug(f.title)}`, title: String(f.title).trim(), arguments: args, given: fill(V.given, { name: s.server.title ?? s.server.name ?? s.id, transport: s.endpoint.transport }), when: fill(V.when, { tool: t.name, args: JSON.stringify(args) }), then: String(f.then).trim(), expect: 0, verdict: null, held: 0, status: null, framing: null };
-    edits.push({ verb: 'set', cap: home, kind: 'tool', key: t.id, field: 'scenarios', value: [...t.scenarios, sc] });
+    edits.push({ verb: 'set', cap: t.server, kind: 'tool', key: t.id, field: 'scenarios', value: [...t.scenarios, sc] });
     return { edits, sel: `tool:${t.id}` };
   }
   if (ed.id === 'mcp-examples') {
-    edits.push({ verb: 'set', cap: home, kind: 'entry', key: ed.key, field: 'inquiries', value: ['q1', 'q2', 'q3'].map((n) => String(f[n] ?? '').trim()).filter(Boolean) });
+    edits.push({ verb: 'set', cap: ed.key, kind: 'entry', key: ed.key, field: 'inquiries', value: ['q1', 'q2', 'q3'].map((n) => String(f[n] ?? '').trim()).filter(Boolean) });
     return { edits, sel: `entry:${ed.key}` };
   }
   if (ed.id === 'mcp-keywords') {
-    edits.push({ verb: 'set', cap: home, kind: 'entry', key: ed.key, field: 'keywords', value: keywordsIn(f.keywords) });
+    edits.push({ verb: 'set', cap: ed.key, kind: 'entry', key: ed.key, field: 'keywords', value: keywordsIn(f.keywords) });
     return { edits, sel: `entry:${ed.key}` };
   }
   if (ed.id === 'mcp-tools') {

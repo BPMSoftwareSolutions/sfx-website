@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/authority.draft.json",
+  "title": "A capability declared whole, as the API catalogue's author-capability takes it",
+  "description": "The sidefx-capability-authority.v1 document js/declaration.js composes from a circuit composed on the workbench, in the shape the estate's installed documents have (read-declared-capability-document): its meaning, CLI, three inquiries, its request and result contracts with their schemas, and its scenario with every operation, every port binding with its whole configuration, the step that maps the answers onto the result, and each outcome with what selects it. scripts/check.mjs holds every capability a scene composes to it before the scene submits, so the design cannot hand the catalogue less than a whole declaration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document",
+    "capabilityId",
+    "meaning",
+    "cli",
+    "inquiries",
+    "contracts",
+    "scenarios",
+    "models"
+  ],
+  "properties": {
+    "document": {
+      "const": "sidefx-capability-authority.v1"
+    },
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 200
+    },
+    "meaning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "outcome"
+      ],
+      "properties": {
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "cli": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "display"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "contract"
+          ],
+          "properties": {
+            "type": {
+              "const": "json"
+            },
+            "contract": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9.-]*$",
+              "maxLength": 200
+            }
+          }
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "select",
+            "as"
+          ],
+          "properties": {
+            "select": {
+              "const": "outcome"
+            },
+            "as": {
+              "const": "json"
+            }
+          }
+        }
+      }
+    },
+    "inquiries": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "schema"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "schema": {
+            "type": "object",
+            "required": [
+              "type",
+              "properties"
+            ],
+            "properties": {
+              "type": {
+                "const": "object"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "anyOf": [
+                    {
+                      "required": [
+                        "type"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "enum"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "const"
+                      ]
+                    },
+                    {
+                      "maxProperties": 0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenarioId",
+          "name",
+          "inputId",
+          "inputContract",
+          "eventId",
+          "eventAuthority",
+          "outcomeId",
+          "outcomeContract",
+          "root",
+          "terminal",
+          "given",
+          "when",
+          "then",
+          "operations",
+          "portBindings",
+          "variants"
+        ],
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "inputId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "inputContract": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "eventId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "eventAuthority": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "outcomeId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "outcomeContract": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 200
+          },
+          "root": {
+            "type": "boolean"
+          },
+          "terminal": {
+            "type": "boolean"
+          },
+          "given": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "then": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "operations": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operationId",
+                "kind",
+                "portId"
+              ],
+              "properties": {
+                "operationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "kind": {
+                  "const": "invoke-port"
+                },
+                "portId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9.-]*$",
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "portBindings": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "portId",
+                "platformCapabilityId",
+                "configuration"
+              ],
+              "properties": {
+                "portId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9.-]*$",
+                  "maxLength": 200
+                },
+                "platformCapabilityId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9.-]*$",
+                  "maxLength": 200,
+                  "not": {
+                    "const": "sda-declared-read-graph-provider.v1"
+                  }
+                },
+                "configuration": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "not": {
+                    "required": [
+                      "providerId"
+                    ],
+                    "properties": {
+                      "providerId": {
+                        "const": "sda-declared-read-graph-provider.v1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "classification",
+                "when"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]*$"
+                },
+                "classification": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                },
+                "when": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "step",
+                    "path",
+                    "is"
+                  ],
+                  "properties": {
+                    "step": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "is": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

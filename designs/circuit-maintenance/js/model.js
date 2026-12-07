@@ -5,6 +5,8 @@
  * the design's data: the pages and scripts/check.mjs run the same code. Nothing here names a capability; every kind, path, rule and word is data.
  */
 
+import { kernelFindingsOf } from './source.js';
+
 /** @param {any} v */
 export const clone = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
 /** @param {any} o @param {string} p */
@@ -191,7 +193,41 @@ function holds(t, item, E, cap, D) {
   if (t.below) { const a = get(item, t.below.field), b = get(item, t.below.than); return a != null && b != null && a !== '' && Number(a) < Number(b); }
   if (t.covers) { const by = get(item, t.covers.by); if (!by || typeof by !== 'object') return true; const has = get(item, t.covers.field) ?? {}; return Object.entries(by).every(([k, v]) => has[k] === v); }
   if (t.in) { const list = get(item, t.in.list); return Array.isArray(list) && list.includes(get(item, t.in.field)); }
+  if (t.gone) { const v = get(item, t.gone.field); if (v == null || v === '') return false; return [].concat(v).some((k) => { const p = itemOf(E, cap, t.gone.kind, k, D); return !p || !live(p); }); }
+  if (t.fewer) { const v = get(item, t.fewer.of); return (Array.isArray(v) ? v.filter(live).length : 0) < t.fewer.than; }
+  if (t.unsupplied) {
+    const target = E.circuits[get(item, t.unsupplied.target) ?? ''];
+    if (!target) return false;
+    const has = Object.keys(get(item, t.unsupplied.has) ?? {});
+    return (target.given?.fields ?? []).filter(live).some((/** @type {any} */ x) => x.required && !has.includes(x.name));
+  }
+  if (t.dangling) {
+    const names = (E.circuits[cap]?.given?.fields ?? []).filter(live).map((/** @type {any} */ x) => x.name);
+    return Object.values(get(item, t.dangling.map) ?? {}).some((v) => v && typeof v === 'object' && t.dangling.from in v && v[t.dangling.from] !== '' && !names.includes(String(v[t.dangling.from]).split('.')[0]));
+  }
+  if (t.kernel) return kernelFindingsOf(E, D, cap).some((f) => t.kernel.kinds.includes(f.kind));
+  if (t.carries) {
+    // Paths of the capability's own circuit: what its page reads, against what its result carries.
+    const c = E.circuits[cap], page = c?.experience;
+    if (!page || typeof page !== 'object' || page.source === 'declared' || !live(page)) return false;
+    const names = new Set([...(get(c, t.carries.members) ?? []).filter(live).map((/** @type {any} */ m) => m.name), ...t.carries.base]);
+    return pointersIn(t.carries.pointers.map((/** @type {string} */ p) => get(c, p))).some((p) => !names.has(p.split('/')[1]));
+  }
   throw new Error(`no test ${Object.keys(t)}`);
+}
+
+/** Every pointer a page reads (a value or pointer that starts at the result's root), in the order it reads them. @param {any} x @returns {string[]} */
+export function pointersIn(x) {
+  /** @type {string[]} */
+  const out = [];
+  /** @param {any} v @param {string} k */
+  const walk = (v, k) => {
+    if (typeof v === 'string') { if ((k === 'value' || k === 'pointer') && /^\/[A-Za-z]/.test(v) && !out.includes(v)) out.push(v); return; }
+    if (Array.isArray(v)) { for (const y of v) if (live(y)) walk(y, k); return; }
+    if (v && typeof v === 'object') for (const [kk, y] of Object.entries(v)) walk(y, kk);
+  };
+  walk(x, '');
+  return out;
 }
 
 /** Every finding the checks make on one circuit, each on the part it is repaired at. @param {any} E @param {string} cap @param {any} D */
@@ -272,7 +308,8 @@ export const roleOf = (E, cap, op) => E.roles.find((/** @type {any} */ r) => r.c
 
 /** The outcome a circuit ends at: its first declared variant of that classification, else unmatched with the code. @param {any} c @param {string} cls @param {string} code */
 function endOf(c, cls, code) {
-  const v = (c?.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.classification === cls);
+  // An outcome declared on the workbench is reached only when something selects it; one read from the estate is selected as its declaration says.
+  const v = (c?.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.classification === cls && (x._state !== 'added' || !!x.when));
   return v ? { id: v.id, classification: cls } : { id: code, classification: 'unmatched' };
 }
 

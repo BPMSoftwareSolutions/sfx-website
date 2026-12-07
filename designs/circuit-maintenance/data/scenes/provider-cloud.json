@@ -194,7 +194,7 @@
         },
         {
           "id": "submit",
-          "say": "The provider, its port and its circuit go to the estate in one authoring request.",
+          "say": "The provider, its port and its circuit go to the API's catalogue. It pins the provider's whole chain in order and composes the circuit whole. The estate only stores what it composed.",
           "do": [
             {
               "click": "top:changes"
@@ -266,7 +266,7 @@
         },
         {
           "id": "done",
-          "say": "Production's bucket and the newer client go in one change set. Cloud Storage's card is clean again.",
+          "say": "Production's bucket and the newer client go in one change set. The catalogue re-pins each level of the chain they move. Cloud Storage's card is clean again.",
           "do": [
             {
               "click": "top:changes"

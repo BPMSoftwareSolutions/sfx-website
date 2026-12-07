@@ -151,7 +151,7 @@
         },
         {
           "id": "submitted",
-          "say": "Now we submit it all as one authoring request.",
+          "say": "Now we submit it all, and the API's catalogue authors each change.",
           "do": [{ "click": "changes:submit" }]
         }
       ]

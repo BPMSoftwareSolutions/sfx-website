@@ -201,7 +201,7 @@ export function formOf(S, D, id, key) {
   const who = Object.fromEntries(Object.keys(D.kinds.callers).map((k) => [`who:${k}`, c ? (c.callers.includes(k) ? 'yes' : 'no') : k === 'user' ? 'yes' : 'no']));
   if (id === 'fixture') { const v = S.E.circuits[key ?? '']?.then?.variants ?? []; return { input: '{}', outcome: v.find((/** @type {any} */ x) => x.classification === 'success')?.id ?? v[0]?.id ?? '' }; }
   if (id === 'route') return { method: c?.route?.method ?? D.kinds.methods[0], path: c?.route?.path ?? '', ...who };
-  if (id === 'new') return { id: '', target: '', domain: Object.keys(D.kinds.domains)[0], method: D.kinds.methods[0], path: '', ...who };
+  if (id === 'new') return { template: D.kinds.templates[0].id, id: '', target: '', domain: Object.keys(D.kinds.domains)[0], method: D.kinds.methods[0], path: '', ...who };
   return {};
 }
 
@@ -210,7 +210,7 @@ const objectIn = (s) => { try { const v = JSON.parse(String(s ?? '')); return v 
 /** The callers a form names. @param {any} D @param {any} f */
 const callersIn = (D, f) => Object.keys(D.kinds.callers).filter((k) => f[`who:${k}`] === 'yes');
 /** The new command a form stands for, as it would be published. @param {any} D @param {any} f */
-export const draftOf = (D, f) => newCommandOf(D, { id: String(f.id ?? '').trim(), target: String(f.target ?? '').trim(), domain: f.domain, method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f) });
+export const draftOf = (D, f) => newCommandOf(D, { template: f.template, id: String(f.id ?? '').trim(), target: String(f.target ?? '').trim(), domain: f.domain, method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f) });
 
 /** The findings a command would have with an edit's values, before it is staged. @param {any} S @param {any} D @param {any} record @param {any} [circuit] */
 function wouldOf(S, D, record, circuit) {
@@ -252,11 +252,13 @@ export function editorOf(S, D) {
     const pick = q && !D.estate.includes(q) ? D.estate.filter((/** @type {string} */ x) => x.includes(q)).slice(0, D.look.lens.most) : [];
     const id = String(f.id ?? '').trim();
     const okId = /^[a-z][a-z0-9-]*$/.test(id) && !S.E.commands.some((/** @type {any} */ c) => c.id === id) && !S.E.circuits[id];
-    const draft = okId && q ? draftOf(D, f) : null;
+    const tpl = K.templates.find((/** @type {any} */ x) => x.id === f.template) ?? K.templates[0], named = String(tpl.calls).includes('{target}');
+    const draft = okId && (q || !named) ? draftOf(D, f) : null;
     body.push(h(W.new.title, 'plus'), `<p class="ed-note">${esc(W.new.note)}</p>`);
+    body.push(`<div class="fld"><span>${esc(W.new.template)}</span>${choices(S, 'template', K.templates.map((/** @type {any} */ x) => ({ value: x.id, word: x.word, glyph: x.glyph })))}</div>`, `<p class="ed-note">${esc(tpl.about)}</p>`);
     body.push(input(S, 'id', W.new.id, { mono: true, hint: W.new.idHint }));
-    body.push(input(S, 'target', W.new.target, { mono: true, hint: W.new.targetHint }));
-    if (pick.length) body.push(`<div class="opts ac-pick">${pick.map((/** @type {string} */ x) => btn(`opt:target:${x}`, { opt: { name: 'target', value: x } }, `${icon('cube')}<span>${esc(x)}</span>`, 'opt')).join('')}</div>`);
+    if (named) body.push(input(S, 'target', W.new.target, { mono: true, hint: W.new.targetHint }));
+    if (named && pick.length) body.push(`<div class="opts ac-pick">${pick.map((/** @type {string} */ x) => btn(`opt:target:${x}`, { opt: { name: 'target', value: x } }, `${icon('cube')}<span>${esc(x)}</span>`, 'opt')).join('')}</div>`);
     body.push(`<div class="fld"><span>${esc(W.new.domain)}</span>${choices(S, 'domain', Object.entries(K.domains).map(([value, v]) => ({ value, word: /** @type {any} */ (v).word, glyph: /** @type {any} */ (v).glyph })))}</div>`);
     body.push(method, input(S, 'path', W.new.path, { mono: true, hint: W.new.pathHint }), who(W.new.callers));
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
@@ -282,7 +284,7 @@ export function commitOf(S, D) {
     return { edits, add: null, sel: S.sel };
   }
   if (ed.id === 'retire') return { edits: [{ verb: 'remove', cap: ed.key, kind: 'command', key: ed.key }], add: null, sel: S.sel };
-  if (ed.id === 'new') { const id = String(f.id).trim(); return { edits: [], add: { id, target: String(f.target).trim(), domain: f.domain, method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f) }, sel: `command:${id}` }; }
+  if (ed.id === 'new') { const id = String(f.id).trim(); return { edits: [], add: { template: f.template, id, target: String(f.target ?? '').trim(), domain: f.domain, method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f) }, sel: `command:${id}` }; }
   return { edits: [], add: null, sel: S.sel };
 }
 

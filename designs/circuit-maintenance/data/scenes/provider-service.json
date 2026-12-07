@@ -173,7 +173,7 @@
         },
         {
           "id": "submit",
-          "say": "The service, its port and its circuit go to the estate in one authoring request.",
+          "say": "The service, its port and its circuit go to the API's catalogue. It pins the provider's whole chain in order and composes the circuit whole. The estate only stores what it composed.",
           "do": [
             {
               "click": "top:changes"
@@ -239,7 +239,7 @@
         },
         {
           "id": "done",
-          "say": "Last, the newer release and its new field go in one change set. The market calendar's card is clean again.",
+          "say": "Last, the newer release and its new field go in one change set. The catalogue re-pins each level of the chain they move. The market calendar's card is clean again.",
           "do": [
             {
               "click": "top:changes"

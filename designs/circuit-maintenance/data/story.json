@@ -58,7 +58,8 @@
     "provider-scraper",
     "provider-library",
     "provider-service",
-    "provider-cloud"
+    "provider-cloud",
+    "source"
   ],
   "screens": [
     {
@@ -294,6 +295,18 @@
       "after": "check",
       "title": "Kept up at the cutover",
       "note": "Production's bucket to read, and a newer client release."
+    },
+    {
+      "scene": "source",
+      "after": "select",
+      "title": "Its source, as the kernels compile it",
+      "note": "Two scenarios and the selection between them, every member of the bundle with what the kernels refuse marked on it."
+    },
+    {
+      "scene": "source",
+      "after": "keyword",
+      "title": "A raw editor for every part",
+      "note": "A field's whole schema in the 44 keywords the kernels admit, refused until it holds."
     }
   ],
   "parts": [
@@ -807,6 +820,48 @@
           "refusal"
         ]
       ]
+    },
+    {
+      "kind": "capability",
+      "word": "Its source",
+      "does": "Author every member the kernels compile: more scenarios and their operations, transitions, edge groups, recurrence, dispatch, budget, named transformations, event ports and contracts, each checked as the kernels check it",
+      "beats": [
+        [
+          "source",
+          "source"
+        ],
+        [
+          "source",
+          "scenario"
+        ],
+        [
+          "source",
+          "contracts"
+        ],
+        [
+          "source",
+          "each"
+        ],
+        [
+          "source",
+          "select"
+        ],
+        [
+          "source",
+          "group"
+        ]
+      ]
+    },
+    {
+      "kind": "operation",
+      "word": "A step as the kernels read it",
+      "does": "Edit any step and its binding as JSON: its kind, its own contracts and outcome variants, an SEJ expression or a named transformation",
+      "beats": [
+        [
+          "source",
+          "step-ends"
+        ]
+      ]
     }
   ],
   "next": [
@@ -819,11 +874,6 @@
       "glyph": "cluster",
       "title": "Retire a provider",
       "text": "Open a provider and see every circuit that binds it; rebind each step, then remove it."
-    },
-    {
-      "glyph": "plug",
-      "title": "Rebind a slot",
-      "text": "A slot moved to another platform; every step that calls through it shown before it moves."
     },
     {
       "glyph": "bolt",

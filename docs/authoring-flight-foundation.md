@@ -1,4 +1,22 @@
-# Estate-primary authoring, autonomous OV3 and generic consumer DR
+# Authoring in the API capability catalogue, autonomous OV3, and an estate that only stores
+
+## The API capability catalogue authors; the estate only stores
+
+**Owner decision, 2026-12-07. It supersedes every statement below that puts authoring in the estate or in the consumer.** The owner: “the objective is not to rely on 'estate writers' to do the authoring. The objective is to rely on the API's capability catalogue to do the authoring. We want to move away from depending on the consumer's estate to do authoring on its own surface (high-change surface).” And: “We no longer want the consumer application to use the consumer's estate capabilities to alter its own estate. That creates a recursive pattern in a high change surface, which is risky. It causes a risk of breaking the engineering process. The engineering process belongs in a stable surface (API capability catalogue).” Asked where an authored declaration lands: “Option (a): the estate only stores, the catalogue composes.”
+
+- **The engineering process is the catalogue's.** These are all capabilities in the API's capability catalogue:
+  - compiling and validating a declaration;
+  - composing it whole: contract schemas, scenarios, port bindings, outcomes and what selects each, envelope, topology, interface, feature, MCP flag, inquiries, label and debt classification;
+  - minting its digests and checking its completeness;
+  - trying it under a candidate, verifying it, retiring it, and re-pinning what depends on it.
+
+  Each is published by its digest, proven by its fixtures before it is activated, and admitted through `POST /sfx/v1/runs` like any capability. No route is added, so the [Host API boundary](sfx-api-foundation-boundary.md) holds.
+- **The estate only stores.** It keeps one narrow, versioned persistence contract. That contract stores a finished declaration as given, against its expected digest, and returns it by its digest. It holds no authoring logic. The estate database still owns declarations, and runs still read them there.
+- **Nothing alters the estate through the estate.** No one authors through the estate's own writers, declared-change kinds or DSL builder: not OV3, not a person, and not the consumer. Those leave the authoring path as the catalogue's capabilities replace them. Until then they are migration debt, never the pattern a design, plan or build reaches for.
+- **The consumer's direct declaration leaves with them.** It was built on 2026-11-17 (below) and ran the estate's own compiler and writer, which is the same recursion. The requirement it met, authoring without depending on the estate, is now the catalogue's: the catalogue composes without the estate and only lands the result there. The consumer admits the catalogue's authoring capabilities like any client, and authors nothing itself.
+- **OV3 still authors autonomously**, through the catalogue's authoring capabilities, under the same qualified contracts. The sections below keep their rules on stages, plans, acceptance and evidence. Where they name the estate or the consumer as the author, read the catalogue.
+
+The review that measured the gap is sfx-embody's `docs/research/maintenance-authoring-review` (commit `790261f`). It lists every authoring service the estate's lineage ran, level by level, for a capability and for a provider's pin chain. That list is the specification of the services the catalogue takes over.
 
 **Owner decisions: 2026-11-14, 2026-11-15 and 2026-11-17. Status: governing product requirement; flight-foundation implementation and qualification are open.** This is the authoritative decision for authoring-flight ownership, composition, execution semantics and autonomous operation. Read it before changing authoring, flight planning, OV3 integration, composition profiles or their acceptance contracts.
 
@@ -253,6 +271,6 @@ Completion evidence must identify the consumer release, contract/recipe/profile 
 
 Before proposing an authoring change, establish whether it changes the stable process or only permitted data. A design that permits a prompt, provider default, mutable recipe or external agent to bypass qualified contracts violates this decision. A consumer implementation that becomes the primary authoring runtime or contains repair-specific behavior also violates it.
 
-**OV3 and the estate are primary. The consumer is generic DR for repairs and outages OV3 cannot yet fulfill. Both use qualified contracts and existing execution mechanisms. Frontier assistance is not a normal authoring dependency.**
+**The API capability catalogue authors and the estate only stores (2026-12-07, at the top). OV3 authors through the catalogue's capabilities, under qualified contracts. Nothing alters the estate through the estate's own writers. Frontier assistance is not a normal authoring dependency.**
 
-A capability a change needs that the estate does not declare yet is exactly what OV3 cannot yet fulfill, so it is never handed back as OV3's work, a blocker or a reason to wait: the consumer's deterministic authoring ([estate-authoring.js](../src/server/workbench/estate-authoring.js)) declares it in the estate database, or the change goes ahead without it and draws its absence truthfully. The owner, 2026-11-20, on a plan that called a missing shelf writer “OV3's and the estate's to declare, not the consumer's”: “We have deterministic estate authoring here in the consumer. Is there some confusion on what to do?”
+A capability a change needs that the estate does not declare yet is never handed back as OV3's work, a blocker or a reason to wait. The catalogue's authoring declares it, and the estate stores it, or the change goes ahead without it and draws its absence truthfully. Until 2026-12-07 the consumer's deterministic authoring ([estate-authoring.js](../src/server/workbench/estate-authoring.js)) declared it, through the estate's own writer; that path leaves with the estate's writers. The owner, 2026-11-20, on a plan that called a missing shelf writer “OV3's and the estate's to declare, not the consumer's”: “We have deterministic estate authoring here in the consumer. Is there some confusion on what to do?”

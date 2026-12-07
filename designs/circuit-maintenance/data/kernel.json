@@ -1,0 +1,952 @@
+{
+ "$schema": "../contracts/kernel.draft.schema.json",
+ "read": {
+  "repository": "scenario-driven-architecture",
+  "commit": "d7727c36",
+  "by": "scripts/kernel-read.mjs"
+ },
+ "members": [
+  "scenarios",
+  "transitions",
+  "executionAuthorities",
+  "interfaceAuthority",
+  "semanticTransformations",
+  "scenarioOutcomes",
+  "edgeGroups",
+  "recurrenceAuthorities",
+  "graphType",
+  "dispatchAuthorities",
+  "executionBudget",
+  "requiredExecutionFeatures",
+  "readyArbitration",
+  "sourceRefs",
+  "eventPorts",
+  "mechanicRegistry"
+ ],
+ "operations": {
+  "kinds": [
+   "invoke-port",
+   "invoke-scenario",
+   "project-state",
+   "for-each"
+  ],
+  "fields": [
+   "operationId",
+   "cellId",
+   "kind",
+   "portId",
+   "scenarioId",
+   "projectionId",
+   "providerSlotId",
+   "inputContractId",
+   "outcomeContractId",
+   "dependsOnOperationIds",
+   "sourcePointer",
+   "collectionContractId",
+   "collectionValuePath",
+   "elementContractId",
+   "bodyCapabilityId",
+   "bodyProviderSlotId",
+   "bodyConfiguration",
+   "maximumIterations"
+  ],
+  "required": [
+   "operationId",
+   "cellId",
+   "kind",
+   "inputContractId",
+   "outcomeContractId",
+   "dependsOnOperationIds",
+   "sourcePointer"
+  ]
+ },
+ "transitions": {
+  "kinds": [
+   "sequence",
+   "selection",
+   "broadcast",
+   "join",
+   "recurrence",
+   "return",
+   "failure",
+   "cancellation"
+  ],
+  "progress": [
+   "preserving",
+   "narrowing",
+   "expanding",
+   "converging",
+   "recurring",
+   "terminating"
+  ],
+  "fields": [
+   "transitionType",
+   "transitionId",
+   "topologyKind",
+   "from",
+   "to",
+   "selectsVariant",
+   "edgeGroupId",
+   "bindingAuthorityId",
+   "recurrenceAuthorityId",
+   "semanticProgress"
+  ]
+ },
+ "edgeGroups": {
+  "kinds": [
+   "selection",
+   "broadcast",
+   "join",
+   "recurrence",
+   "failure",
+   "cancellation"
+  ],
+  "policies": [
+   "exactly-one",
+   "all",
+   "all-required",
+   "first-admitted",
+   "bounded",
+   "first-match",
+   "priority"
+  ],
+  "fields": [
+   "groupId",
+   "kind",
+   "edgeIds",
+   "policy",
+   "exhaustive",
+   "exclusive",
+   "defaultEdgeId",
+   "joinCellId",
+   "requiredSlotIds",
+   "dispatchAuthorityId",
+   "completionJoinGroupId"
+  ]
+ },
+ "recurrence": {
+  "fields": [
+   "recurrenceAuthorityId",
+   "continuationVariant",
+   "continuationVariants",
+   "stopVariant",
+   "maximumIterations",
+   "budgetContractId",
+   "budgetValuePath",
+   "cancellationPolicy",
+   "authorityDigest"
+  ]
+ },
+ "dispatch": {
+  "fields": [
+   "dispatchAuthorityId",
+   "mode",
+   "legCount",
+   "maximumActiveBranches",
+   "maximumInFlightEffects",
+   "readyOrder",
+   "branchFailure",
+   "ownership"
+  ]
+ },
+ "budget": {
+  "fields": [
+   "maximumInFlightEffects",
+   "maximumPendingActivations",
+   "maximumRetainedCompletionBytes",
+   "maximumBufferedObservationEvents",
+   "deadlineMs",
+   "cancellationGraceMs"
+  ]
+ },
+ "sej": {
+  "operators": [
+   {
+    "op": "literal",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "bind-path",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "path",
+    "pure": true,
+    "shape": {
+     "required": [
+      "path"
+     ],
+     "optional": [
+      "from"
+     ],
+     "strings": [
+      "path",
+      "from"
+     ]
+    }
+   },
+   {
+    "op": "object",
+    "pure": true,
+    "shape": {
+     "required": [
+      "fields"
+     ],
+     "maps": [
+      "fields"
+     ]
+    }
+   },
+   {
+    "op": "array",
+    "pure": true,
+    "shape": {
+     "required": [
+      "items"
+     ],
+     "lists": [
+      "items"
+     ]
+    }
+   },
+   {
+    "op": "object-values",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "merge",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "map",
+    "pure": true,
+    "shape": {
+     "required": [
+      "from",
+      "as",
+      "value"
+     ],
+     "strings": [
+      "as"
+     ],
+     "expressions": [
+      "from",
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "flat-map",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "filter",
+    "pure": true,
+    "shape": {
+     "required": [
+      "from",
+      "as",
+      "where"
+     ],
+     "strings": [
+      "as"
+     ],
+     "expressions": [
+      "from",
+      "where"
+     ]
+    }
+   },
+   {
+    "op": "find",
+    "pure": true,
+    "shape": {
+     "required": [
+      "from",
+      "as",
+      "where"
+     ],
+     "strings": [
+      "as"
+     ],
+     "expressions": [
+      "from",
+      "where"
+     ]
+    }
+   },
+   {
+    "op": "some",
+    "pure": true,
+    "shape": {
+     "required": [
+      "from",
+      "as",
+      "where"
+     ],
+     "strings": [
+      "as"
+     ],
+     "expressions": [
+      "from",
+      "where"
+     ]
+    }
+   },
+   {
+    "op": "every",
+    "pure": true,
+    "shape": {
+     "required": [
+      "from",
+      "as",
+      "where"
+     ],
+     "strings": [
+      "as"
+     ],
+     "expressions": [
+      "from",
+      "where"
+     ]
+    }
+   },
+   {
+    "op": "includes",
+    "pure": true,
+    "shape": {
+     "required": [
+      "in",
+      "value"
+     ],
+     "expressions": [
+      "in",
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "intersects",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "equals",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "length",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "greater-than",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "add",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "subtract",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "multiply",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "divide",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "modulo",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "if",
+    "pure": true,
+    "shape": {
+     "required": [
+      "when",
+      "then",
+      "else"
+     ],
+     "expressions": [
+      "when",
+      "then",
+      "else"
+     ]
+    }
+   },
+   {
+    "op": "unique",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "join",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "optional": [
+      "separator"
+     ],
+     "strings": [
+      "separator"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "format",
+    "pure": true,
+    "shape": {
+     "required": [
+      "template",
+      "values"
+     ],
+     "strings": [
+      "template"
+     ],
+     "maps": [
+      "values"
+     ]
+    }
+   },
+   {
+    "op": "trim",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "lower-case",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "escape-html",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "sha256",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "base64-decode-utf8",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "json-stringify",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "canonicalize",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "directed-graph-closure",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "parse-json",
+    "pure": false,
+    "shape": null
+   },
+   {
+    "op": "try-parse-json",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "optional": [
+      "stripBom"
+     ],
+     "booleans": [
+      "stripBom"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "let",
+    "pure": true,
+    "shape": {
+     "required": [
+      "bindings",
+      "value"
+     ],
+     "maps": [
+      "bindings"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "structural-equals",
+    "pure": true,
+    "shape": {
+     "required": [
+      "left",
+      "right"
+     ],
+     "expressions": [
+      "left",
+      "right"
+     ]
+    }
+   },
+   {
+    "op": "lookup",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value",
+      "path"
+     ],
+     "expressions": [
+      "value",
+      "path"
+     ]
+    }
+   },
+   {
+    "op": "call",
+    "pure": true,
+    "shape": {
+     "required": [
+      "target",
+      "value"
+     ],
+     "strings": [
+      "target"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "refuse",
+    "pure": true,
+    "shape": {
+     "required": [
+      "code"
+     ],
+     "strings": [
+      "code"
+     ]
+    }
+   },
+   {
+    "op": "matches",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value",
+      "pattern"
+     ],
+     "strings": [
+      "pattern"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "type",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "object-entries",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "object-from-entries",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "json-canonical",
+    "pure": true,
+    "shape": {
+     "required": [
+      "value"
+     ],
+     "expressions": [
+      "value"
+     ]
+    }
+   },
+   {
+    "op": "document-select",
+    "pure": true,
+    "shape": {
+     "required": [
+      "document",
+      "selections"
+     ],
+     "optional": [
+      "stripBom"
+     ],
+     "strings": [
+      "document"
+     ],
+     "booleans": [
+      "stripBom"
+     ],
+     "expressions": [
+      "selections"
+     ]
+    }
+   }
+  ],
+  "members": [
+   "from",
+   "path",
+   "value",
+   "values",
+   "fields",
+   "items",
+   "as",
+   "where",
+   "in",
+   "left",
+   "right",
+   "when",
+   "then",
+   "else",
+   "separator",
+   "template",
+   "bindings",
+   "target",
+   "code",
+   "pattern",
+   "stripBom",
+   "document",
+   "selections"
+  ],
+  "limits": {
+   "steps": 200000,
+   "depth": 64,
+   "nodes": 20000,
+   "stringLength": 262144,
+   "documentBytes": 16777216
+  },
+  "collectionCap": 10000
+ },
+ "keywords": [
+  "$schema",
+  "$id",
+  "title",
+  "description",
+  "default",
+  "examples",
+  "$comment",
+  "$defs",
+  "$anchor",
+  "$dynamicAnchor",
+  "$vocabulary",
+  "format",
+  "contentEncoding",
+  "contentMediaType",
+  "contentSchema",
+  "deprecated",
+  "readOnly",
+  "writeOnly",
+  "type",
+  "const",
+  "enum",
+  "minLength",
+  "maxLength",
+  "pattern",
+  "minimum",
+  "maximum",
+  "minItems",
+  "maxItems",
+  "uniqueItems",
+  "items",
+  "contains",
+  "required",
+  "properties",
+  "additionalProperties",
+  "minProperties",
+  "maxProperties",
+  "allOf",
+  "anyOf",
+  "oneOf",
+  "not",
+  "if",
+  "then",
+  "else",
+  "$ref"
+ ],
+ "languages": {
+  "node": {
+   "entry": [
+    "module",
+    "export"
+   ],
+   "factory": true
+  },
+  "python": {
+   "entry": [
+    "module",
+    "export"
+   ],
+   "factory": true
+  },
+  "csharp": {
+   "entry": [
+    "type",
+    "method",
+    "assembly"
+   ],
+   "factory": true
+  },
+  "java": {
+   "entry": [
+    "type",
+    "method",
+    "export"
+   ],
+   "factory": true,
+   "also": "a .java type or a .jar"
+  }
+ },
+ "differences": [
+  {
+   "id": "bare-provider-name",
+   "word": "A provider called by its bare name",
+   "resolves": [
+    "node",
+    "python",
+    "java"
+   ],
+   "evidence": {
+    "file": "languages/csharp/src/ScenarioKernel.Adapters/Graph/DeclaredProviderResolver.cs",
+    "contains": "provider"
+   }
+  },
+  {
+   "id": "static-method",
+   "word": "A static Class.method call",
+   "resolves": [
+    "java"
+   ],
+   "evidence": {
+    "file": "languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java",
+    "contains": "static"
+   }
+  },
+  {
+   "id": "new-any-type",
+   "word": "new of any type",
+   "resolves": [
+    "csharp",
+    "java"
+   ],
+   "evidence": {
+    "file": "languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java",
+    "contains": "new"
+   }
+  },
+  {
+   "id": "missing-release",
+   "word": "A release method the provider lacks",
+   "resolves": [
+    "node",
+    "python",
+    "java"
+   ],
+   "evidence": {
+    "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
+    "contains": "release"
+   }
+  },
+  {
+   "id": "module-root",
+   "word": "providerModuleRoot",
+   "resolves": [
+    "node",
+    "java"
+   ],
+   "evidence": {
+    "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
+    "contains": "providerModuleRoot"
+   }
+  }
+ ],
+ "unread": [
+  {
+   "id": "depends-on",
+   "word": "An operation's dependsOnOperationIds and bodyConfiguration",
+   "evidence": {
+    "file": "kernel/schemas/consumer-execution-authorities.v2.schema.json",
+    "contains": "dependsOnOperationIds"
+   }
+  },
+  {
+   "id": "first-operation",
+   "word": "Only a provider's first operation runs",
+   "evidence": {
+    "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
+    "contains": "operations"
+   }
+  },
+  {
+   "id": "join-slot",
+   "word": "A join needs a joinSlotId, which scenario-transition.v2 does not admit",
+   "evidence": {
+    "file": "kernel/schemas/scenario-transition.v2.schema.json",
+    "contains": "\"additionalProperties\":false"
+   }
+  }
+ ],
+ "ceilings": {
+  "activeBranches": 8,
+  "inFlightEffects": 8
+ },
+ "schemas": {
+  "consumer-execution-authorities.v2": "sha256:7dc439dcb5eee0e06762d75b1e3b80118e5605cf37fcb7845511457b9dc027fe",
+  "consumer-interface-authority": "sha256:83433b7b9043ab51943ac44a1b8379161b1a7fbedabf96c375f402591772f65f",
+  "semantic-transformation-authority": "sha256:5b9b8e9c5efff30176a2fd8d256a8492474c12eb5313ab9ad0d3a3bdf26a05e9",
+  "scenario-transition.v2": "sha256:c335c413c6188297e339f6a3cdc9dc1d9e45cc4faf62f9902ac0b7bd155edbef",
+  "scenario-transition": "sha256:3ec25f448a769e3032ad65cef0e1aa58bd2cbbf2e218171f381a80ee10837707",
+  "semantic-execution-graph.v2": "sha256:d776451df01d14ed2f539991d8f5b8464e93fc47c5e7a7aba2754d2042fda958",
+  "semantic-execution-graph": "sha256:2dc41a672e3649e7a1fb1e56b30968bb81d0320847c5e555bf5bda738585c64b",
+  "semantic-primitives": "sha256:6bb1bfc17690e3258dae6bf7cf3d9178cbc911c2a095ecb6d33960cb66455476"
+ }
+}

@@ -38,8 +38,8 @@
       "id": "clean", "title": "Clean up",
       "beats": [
         { "id": "back", "say": "Now we go back to the report by the trail.", "do": [{ "click": "crumb:0" }] },
-        { "id": "cleanup", "say": "Clean up shows what else is off on that circuit. The version label is behind the newest definition, and the words live only in the definition.", "do": [{ "click": "top:cleanup" }] },
-        { "id": "fix", "say": "Neither one needs a choice, so we fix both and each joins the change set.", "do": [{ "click": "fix:all" }] }
+        { "id": "cleanup", "say": "Clean up shows what else is off on that circuit. The version label is behind the newest definition, and the words live only in the definition. Ten of its steps still run on the platform's own reader, which the estate's ledger holds as debt to move.", "do": [{ "click": "top:cleanup" }] },
+        { "id": "fix", "say": "The first two need no choice, so we fix both and each joins the change set. Moving the ten steps is a change of its own, for another day.", "do": [{ "click": "fix:all" }] }
       ]
     },
     {
@@ -53,7 +53,7 @@
       "id": "submit", "title": "Submit",
       "beats": [
         { "id": "changes", "say": "The change set holds every edit across both circuits, along with what each one was before.", "do": [{ "click": "top:changes" }] },
-        { "id": "submitted", "say": "Nothing blocks a run and the trial ended with the Generated outcome, so we submit it for approval as one authoring request.", "do": [{ "click": "changes:submit" }] }
+        { "id": "submitted", "say": "Nothing blocks a run and the trial ended with the Generated outcome. So we submit it, and the API's catalogue authors each capability it changes.", "do": [{ "click": "changes:submit" }] }
       ]
     }
   ]

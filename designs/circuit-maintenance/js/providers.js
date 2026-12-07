@@ -15,6 +15,7 @@ import { esc, cut, glyph } from './draw.js';
 import { estateFindingsOf, fill, get, itemOf, itemsOf, live } from './model.js';
 import { btn, choices, foot, icon, input, partOf } from './lens.js';
 import { chipBox } from './ontology.js';
+import { providerRequestOf } from './declaration.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -31,8 +32,6 @@ export function partsOf(S, D) {
   return { deps: itemsOf(S.E, null, 'dependency', D).filter(live), ports: itemsOf(S.E, null, 'port', D).filter(live) };
 }
 
-/** The capability every provider change is authored through, the change set's home for them. @param {any} D */
-export const homeOf = (D) => D.providers.circuits.author;
 
 /** Every finding on the providers and their ports. @param {any} S @param {any} D */
 export const providerFindingsOf = (S, D) => estateFindingsOf(S.E, D, VIEW);
@@ -210,6 +209,9 @@ export function providersLensOf(S, D) {
     for (const l of d.listed ?? []) tiles.push(tile(`pv-listed:${l.id}`, { ...T.listed, value: l.word, sub: l.id, pop: `${l.id}\n${l.digest ?? ''}` }));
     for (const id of d.exposedBy ?? []) tiles.push(tile(`pv-exposed:${id}`, { ...T.exposed, value: id, go: S.E.circuits[id] ? { open: id, from: VIEW } : undefined }));
     for (const r of rolesOf(S, k)) tiles.push(tile(`role:${r.id}`, { ...T.role, value: r.id, sub: fill(T.role.sub, { cap: r.capability, model: r.selection }), tone: r.selection === d.id ? 'ok' : 'plain', go: { open: r.capability, sel: `model:${r.id}`, from: VIEW }, pop: r.instructions ?? r.id }));
+    // Its pin chain: every level author-provider composes, whole or what it lacks, and what the staged changes move.
+    { const rq = providerRequestOf(S.E, D, d.id, S.changes), whole = rq.levels.filter((/** @type {any} */ l) => !l.missing.length).length, moved = rq.levels.filter((/** @type {any} */ l) => l.moved && (S.changes ?? []).some((/** @type {any} */ ch) => ch.cap === d.id)).length;
+      tiles.push(tile('pv-chain', { ...T.chain, value: fill(T.chain.value, { n: whole, of: rq.levels.length }), sub: moved ? fill(T.chain.moved, { n: moved }) : T.chain.sub, tone: whole === rq.levels.length ? 'ok' : 'warn', pop: rq.levels.map((/** @type {any} */ l) => `${l.n} · ${l.word} · ${l.missing.length ? fill(T.chain.lacks, { what: l.missing.join(', ') }) : `${l.digest.slice(0, 19)}…`}`).join('\n') })); }
     const obs = d.observed;
     tiles.push(tile('pv-checked', { ...T.checked, value: obs ? fill(T.checked.value, obs) : T.checked.none, sub: obs ? fill(T.checked.sub, { n: fs.length }) : '', tone: obs ? toneOf(fs) : 'plain', pop: obs?.why ?? T.checked.none }));
     if (k.source.length) acts.push(act(S, D, 'pv-source'));
@@ -409,7 +411,8 @@ export function pvEditorOf(S, D) {
  * @param {any} S @param {any} D @returns {{ edits: any[], direct: { kind: string, key: string, patch: any }[], sel: string | null, open?: string, toast?: string }}
  */
 export function pvCommit(S, D) {
-  const ed = S.editor, f = S.form ?? {}, home = homeOf(D), PV = D.providers, W = D.surface.providers.editors;
+  // Each change is staged under the provider it changes: author-provider composes its chain from them, level by level.
+  const ed = S.editor, f = S.form ?? {}, PV = D.providers, W = D.surface.providers.editors;
   const d = ed.kind === 'dependency' ? itemOf(S.E, null, 'dependency', ed.key, D) : null;
   const p = ed.kind === 'port' ? itemOf(S.E, null, 'port', ed.key, D) : null;
   /** @type {any[]} */
@@ -427,7 +430,7 @@ export function pvCommit(S, D) {
   };
   if (ed.id === 'pv-new') {
     const k = PV.kinds[f.kind];
-    edits.push({ verb: 'add', cap: home, kind: 'dependency', value: { id: f.id, kind: f.kind, name: String(f.name).trim(), source: null, credential: k.credentials.length === 1 && k.credentials[0] === 'none' ? { store: 'none' } : null, settings: {}, about: k.about, listed: [], exposedBy: [], observed: null } });
+    edits.push({ verb: 'add', cap: f.id, kind: 'dependency', value: { id: f.id, kind: f.kind, name: String(f.name).trim(), source: null, credential: k.credentials.length === 1 && k.credentials[0] === 'none' ? { store: 'none' } : null, settings: {}, about: k.about, listed: [], exposedBy: [], observed: null } });
     return { edits, direct, sel: `dependency:${f.id}` };
   }
   if (ed.id === 'pv-source' && d) {
@@ -436,38 +439,38 @@ export function pvCommit(S, D) {
     const source = { ...(d.source ?? {}), ...Object.fromEntries(names.map((/** @type {string} */ n) => [n, String(f[n] ?? '').trim()])) };
     const src = readOf(D, d.kind, source);
     if (src?.lock && !source.lock) source.lock = src.lock;
-    edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'source', value: source });
+    edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'source', value: source });
     // A source with settings starts with their defaults; a dialect names the one port the provider implements.
-    if (!d.source && src?.settings.length) edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'settings', value: Object.fromEntries(src.settings.map((/** @type {any} */ s) => [s.name, s.default ?? ''])) });
-    if (k.ports === 'dialect' && source.dialect && !P.ports.some((/** @type {any} */ q) => q.dependency === d.id)) edits.push({ verb: 'add', cap: home, kind: 'port', value: portOf(PV.dialects[source.dialect].port, d, null) });
+    if (!d.source && src?.settings.length) edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'settings', value: Object.fromEntries(src.settings.map((/** @type {any} */ s) => [s.name, s.default ?? ''])) });
+    if (k.ports === 'dialect' && source.dialect && !P.ports.some((/** @type {any} */ q) => q.dependency === d.id)) edits.push({ verb: 'add', cap: d.id, kind: 'port', value: portOf(PV.dialects[source.dialect].port, d, null) });
     unverify(d.id);
     return { edits, direct, sel: `dependency:${d.id}` };
   }
   if (ed.id === 'pv-port' && d) {
     const o = readOf(D, d.kind, d.source)?.offers.find((/** @type {any} */ x) => x.id === f.offer);
     const v = portOf(o, d, o.id);
-    edits.push({ verb: 'add', cap: home, kind: 'port', value: v });
+    edits.push({ verb: 'add', cap: d.id, kind: 'port', value: v });
     return { edits, direct, sel: `port:${v.id}` };
   }
   if (ed.id === 'pv-credential' && d) {
     const refused = findingOn(S, D, `dependency:${d.id}`, 'pv-credential');
-    if (refused && refused.rule.severity === 'danger' && d.credential) edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'credential', value: { ...d.credential, rotated: d.observed.at } });
+    if (refused && refused.rule.severity === 'danger' && d.credential) edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'credential', value: { ...d.credential, rotated: d.observed.at } });
     else {
       const c = /** @type {any} */ ({ store: f.store });
       if (f.store === 'vault') { c.ref = String(f.ref).trim(); if (String(f.header ?? '').trim()) c.header = String(f.header).trim(); }
       if (f.store === 'workload') { c.account = String(f.account).trim(); c.role = String(f.role).trim(); }
-      edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'credential', value: c });
+      edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'credential', value: c });
     }
     return { edits, direct, sel: `dependency:${d.id}` };
   }
   if (ed.id === 'pv-settings' && d) {
-    edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'settings', value: Object.fromEntries(settingsOf(D, d).map((s) => [s.name, String(f[s.name]).trim()])) });
+    edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'settings', value: Object.fromEntries(settingsOf(D, d).map((s) => [s.name, String(f[s.name]).trim()])) });
     return { edits, direct, sel: `dependency:${d.id}` };
   }
   if (ed.id === 'pv-scenario' && p) {
     const V = W['pv-scenario'], dep = itemOf(S.E, null, 'dependency', p.dependency, D), args = argsIn(f.args) ?? {};
     const sc = { id: `${p.id}/${slug(f.title)}`, title: String(f.title).trim(), arguments: args, given: fill(V.given, { name: dep?.name ?? p.dependency }), when: fill(V.when, { op: p.op, args: JSON.stringify(args) }), then: String(f.then).trim() };
-    edits.push({ verb: 'set', cap: home, kind: 'port', key: p.id, field: 'scenarios', value: [...(p.scenarios ?? []), sc] });
+    edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'scenarios', value: [...(p.scenarios ?? []), sc] });
     return { edits, direct, sel: `port:${p.id}` };
   }
   if (ed.id === 'pv-verify') {
@@ -483,26 +486,32 @@ export function pvCommit(S, D) {
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'words.actor', value: 'caller' });
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.domain', value: p.domain ?? o.domain });
     edits.push({ verb: 'set', cap, kind: 'then', field: 'contract', value: p.contract ?? o.contract });
-    for (const x of p.given) edits.push({ verb: 'add', cap, kind: 'field', value: { name: x.name, type: x.type, required: x.required } });
+    for (const x of p.given) edits.push({ verb: 'add', cap, kind: 'field', value: { name: x.name, type: x.type, required: x.required, schema: { ...(x.schema ?? {}), description: `${x.name}, as ${p.word.toLowerCase()} takes it` } } });
     edits.push({ verb: 'add', cap, kind: 'slot', value: { id: slot, platform: p.id } });
     edits.push({ verb: 'add', cap, kind: 'provider', value: { id: p.provider, name: `${dep.name} · ${p.word}`, role: 'platform', declared: true, fixture: false, via: null, emblem: null } });
-    edits.push({ verb: 'add', cap, kind: 'operation', value: { name: p.op, kind: 'other', slot, provider: p.provider, calls: null, dispatch: false, language: 'plain', binding: JSON.stringify({ providerId: p.provider, port: p.id, dependency: dep.id, authoritySource: 'DATABASE', requestPath: 'input', resultPath: 'result' }, null, 2), digest: null } });
-    for (const e of p.ends) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: e.id, classification: e.classification } });
-    for (const r of p.refusals) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: r, classification: 'failure' } });
-    edits.push({ verb: 'set', cap: home, kind: 'port', key: p.id, field: 'circuit', value: cap });
+    // Its one step is the provider's port, bound by a typed reference to the provider's dependency; the request it sends is the capability's input.
+    const configuration = { providerId: p.provider, platformPort: p.id, dependency: { objectKind: 'DEPENDENCY', namespace: 'sidefx:dependencies', id: dep.id }, authoritySource: 'DATABASE', requestPath: 'input', resultPath: 'result' };
+    edits.push({ verb: 'add', cap, kind: 'operation', value: { name: p.op, kind: 'other', slot, provider: p.provider, calls: null, dispatch: false, language: 'plain', configuration, binding: JSON.stringify(configuration), digest: null } });
+    // Each way it ends is selected by the status the port answers; the result carries every member of its answer.
+    for (const e of p.ends) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: e.id, classification: e.classification, when: { step: p.op, path: D.authoring.answers.default, is: e.id } } });
+    for (const r of p.refusals) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: r, classification: 'failure', when: { step: p.op, path: D.authoring.answers.default, is: r } } });
+    edits.push({ verb: 'set', cap, kind: 'then', field: 'members', value: p.answers.map((/** @type {any} */ a) => ({ name: a.name, from: p.op, path: a.name })) });
+    edits.push({ verb: 'set', cap, kind: 'capability', field: 'inquiries', value: [...(o.inquiries ?? [])] });
+    edits.push({ verb: 'set', cap, kind: 'capability', field: 'mcp', value: o.mcp ?? false });
+    edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'circuit', value: cap });
     return { edits, direct, sel: null, open: cap };
   }
   if (ed.id === 'pv-refusal' && p) {
     const code = String(f.code).trim();
-    edits.push({ verb: 'set', cap: home, kind: 'port', key: p.id, field: 'refusals', value: [...p.refusals, code] });
-    if (p.circuit && S.E.circuits[p.circuit]) edits.push({ verb: 'add', cap: p.circuit, kind: 'variant', value: { id: code, classification: 'failure' } });
+    edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'refusals', value: [...p.refusals, code] });
+    if (p.circuit && S.E.circuits[p.circuit]) edits.push({ verb: 'add', cap: p.circuit, kind: 'variant', value: { id: code, classification: 'failure', when: { step: p.op, path: D.authoring.answers.default, is: code } } });
     direct.push({ kind: 'port', key: p.id, patch: { verdict: null } });
     return { edits, direct, sel: `port:${p.id}` };
   }
   if (ed.id === 'pv-api' && d) {
     const obs = d.observed ?? {};
-    edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'source', value: { ...d.source, ...(obs.api ?? {}) } });
-    for (const x of obs.adds ?? []) { const q = P.ports.find((/** @type {any} */ y) => y.id === x.port); if (q && !q.answers.some((/** @type {any} */ a) => a.name === x.name)) edits.push({ verb: 'set', cap: home, kind: 'port', key: q.id, field: 'answers', value: [...q.answers, { name: x.name, type: x.type }] }); }
+    edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'source', value: { ...d.source, ...(obs.api ?? {}) } });
+    for (const x of obs.adds ?? []) { const q = P.ports.find((/** @type {any} */ y) => y.id === x.port); if (q && !q.answers.some((/** @type {any} */ a) => a.name === x.name)) edits.push({ verb: 'set', cap: q.dependency, kind: 'port', key: q.id, field: 'answers', value: [...q.answers, { name: x.name, type: x.type }] }); }
     unverify(d.id);
     return { edits, direct, sel: `dependency:${d.id}` };
   }

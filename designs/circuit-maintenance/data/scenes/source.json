@@ -1,0 +1,251 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "source",
+  "short": "Source",
+  "title": "A capability's whole source authored: scenarios, transitions, a for-each and what the kernels admit",
+  "about": "The analysis capability opened on its source, the whole bundle the four kernels compile, beyond its one lane. A second scenario that analyzes a company's peers, its contracts in the kernels' own keywords, its one operation a for-each over the peers' tickers, bound to at most 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A field's schema with a keyword no kernel admits, refused, then written with one that is. A step's own outcomes. The change set, against the capability's retained source, submitted to the catalogue's author-capability with the whole source.",
+  "covers": [
+    "capability",
+    "field",
+    "operation",
+    "source",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "open",
+      "title": "Its source",
+      "beats": [
+        {
+          "id": "open",
+          "say": "We open the capability that analyzes a financial position. Its lane is one scenario, and the kernels can run far more than one.",
+          "do": [
+            {
+              "click": "chip:analyze-financial-position"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "Its source is the whole bundle the kernels compile, and the graph shows its scenarios. So far there's just the one, with nothing leading on from it.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:source"
+            },
+            {
+              "wait": 1200
+            }
+          ]
+        },
+        {
+          "id": "scenario",
+          "say": "We add a second scenario that analyzes the company's peers. The editor checks every member against the kernels' own schema as we type.",
+          "do": [
+            {
+              "click": "src-edit:scenarios"
+            },
+            {
+              "type": "input:json",
+              "text": "[{\"scenarioId\":\"analyze-peers\",\"input\":{\"contract\":{\"contractId\":\"peer-tickers-request.v1\"}},\"event\":{\"executionAuthorityId\":\"analyze-peers.v1\"},\"outcome\":{\"contract\":{\"contractId\":\"peer-analyses-result.v1\"},\"terminal\":true}}]"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "contracts",
+          "say": "Its request and its result are contracts in the kernels' own keywords. The request is a list of up to twenty five tickers, and the result lists an analysis for each one.",
+          "do": [
+            {
+              "click": "src-edit:contracts"
+            },
+            {
+              "type": "input:json",
+              "text": "{\"peer-tickers-request.v1\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"tickers\"],\"properties\":{\"tickers\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":25,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"}}}},\"peer-analyses-result.v1\":{\"type\":\"object\",\"required\":[\"status\",\"analyses\"],\"properties\":{\"status\":{\"enum\":[\"ANALYZED\",\"NO_EVIDENCE\"]},\"analyses\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/analysis\"}}},\"$defs\":{\"analysis\":{\"type\":\"object\",\"required\":[\"ticker\"],\"properties\":{\"ticker\":{\"type\":\"string\"},\"grade\":{\"type\":\"string\"}}}}}}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "topology",
+      "title": "Its topology",
+      "beats": [
+        {
+          "id": "each",
+          "say": "Its one operation is a for each. It runs the analysis once for every ticker in the list, and never more than twenty five times.",
+          "do": [
+            {
+              "click": "src-edit:executionAuthorities"
+            },
+            {
+              "type": "input:json",
+              "text": "[{\"id\":\"analyze-peers.v1\",\"owningScenarioId\":\"analyze-peers\",\"operations\":[{\"operationId\":\"analyze-peers.each\",\"kind\":\"for-each\",\"collectionContractId\":\"peer-tickers-request.v1\",\"collectionValuePath\":\"tickers\",\"elementContractId\":\"financial-position-request.v2\",\"bodyCapabilityId\":\"analyze-financial-position\",\"maximumIterations\":25}]}]"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "select",
+          "say": "Next, a transition carries a validated analysis on to the peers. The kernels refuse a selection that names no edge group, so its source marks the transition.",
+          "do": [
+            {
+              "click": "src-edit:transitions"
+            },
+            {
+              "type": "input:json",
+              "text": "[{\"transitionId\":\"peers-after-validated\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"analyze-financial-position\",\"outcomeId\":\"analyze-financial-position-outcome\",\"contractId\":\"financial-analysis-result.v2\"},\"to\":{\"scenarioId\":\"analyze-peers\",\"inputId\":\"analyze-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"VALIDATED\",\"semanticProgress\":\"expanding\"}]"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "src-edit:transitions"
+            }
+          ]
+        },
+        {
+          "id": "group",
+          "say": "We give it an edge group whose policy is first match, and name that group on the transition. Now every member of the source holds.",
+          "do": [
+            {
+              "click": "src-edit:edgeGroups"
+            },
+            {
+              "type": "input:json",
+              "text": "[{\"groupId\":\"after-analysis\",\"kind\":\"selection\",\"edgeIds\":[\"edge:peers-after-validated\"],\"policy\":\"first-match\",\"exhaustive\":false}]"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "src-edit:transitions"
+            },
+            {
+              "type": "input:json",
+              "text": "[{\"transitionId\":\"peers-after-validated\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-analysis\",\"from\":{\"scenarioId\":\"analyze-financial-position\",\"outcomeId\":\"analyze-financial-position-outcome\",\"contractId\":\"financial-analysis-result.v2\"},\"to\":{\"scenarioId\":\"analyze-peers\",\"inputId\":\"analyze-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"VALIDATED\",\"semanticProgress\":\"expanding\"}]"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 1200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "title": "Its parts",
+      "beats": [
+        {
+          "id": "keyword",
+          "say": "A field's schema takes every keyword the kernels admit. Exclusive maximum isn't one of them, so the editor won't save it until we write a plain maximum instead.",
+          "do": [
+            {
+              "click": "field:scenarioCount"
+            },
+            {
+              "click": "act:raw"
+            },
+            {
+              "type": "input:json",
+              "text": "{\"type\":\"integer\",\"minimum\":1,\"exclusiveMaximum\":1001}"
+            },
+            {
+              "wait": 1800
+            },
+            {
+              "type": "input:json",
+              "text": "{\"type\":\"integer\",\"minimum\":1,\"maximum\":1000,\"description\":\"How many price scenarios to simulate\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "step-ends",
+          "say": "A step can name its own outcomes as well. The analysis step now says it ends validated or with no evidence.",
+          "do": [
+            {
+              "click": "operation:analyze"
+            },
+            {
+              "click": "act:raw"
+            },
+            {
+              "type": "input:json",
+              "text": "{\"operation\":{\"operationId\":\"analyze-financial-position.analyze\",\"kind\":\"invoke-port\",\"portId\":\"analyze-financial-position-analyze-port\",\"outcomeVariants\":[{\"variantId\":\"VALIDATED\",\"classification\":\"success\"},{\"variantId\":\"NO_EVIDENCE\",\"classification\":\"failure\"}]}}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "title": "Submit",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds every member we wrote, against the source the estate keeps for it. The catalogue's author capability reads that source whole by its digest, then applies them.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 1500
+            }
+          ]
+        },
+        {
+          "id": "submitted",
+          "say": "We submit, and the catalogue authors the capability with its whole source. The estate only stores what it composed.",
+          "do": [
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rc-stage:readback"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

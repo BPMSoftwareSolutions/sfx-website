@@ -2,6 +2,8 @@
 
 **Decision: 2026-11-14.** The owner explicitly requires the consumer to keep sfx-api unchanged while estate declarations supply new reads and behaviors. This strengthens H1 from “API only” to “API only, with a stable Host boundary.” It applies to plans, policy schemas, production adapters, answer contracts and test fakes.
 
+**2026-12-07:** authoring is the API capability catalogue's capabilities, admitted through the established admission operation like any other capability. No route is added for it, so this boundary holds ([the decision](authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores)).
+
 The website consumes the established Host API. A feature does not authorize it to propose a new HTTP operation, invent its answer shape, implement an optional client, then ask sfx-api to make that invention real. Marking the operation “not published,” omitting it from shipped policy, or bumping the website policy schema version does not change that rule.
 
 ## What changes and what stays stable
