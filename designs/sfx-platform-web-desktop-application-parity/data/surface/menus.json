@@ -109,9 +109,15 @@
     },
     {
      "kind": "place",
-     "id": "ontology",
-     "label": "Ontology",
-     "glyph": "meaning"
+     "id": "maintenance",
+     "label": "Maintenance",
+     "glyph": "wand"
+    },
+    {
+     "kind": "place",
+     "id": "api-catalogue",
+     "label": "API catalogue",
+     "glyph": "publish"
     },
     {
      "kind": "place",

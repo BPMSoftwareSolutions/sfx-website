@@ -26,9 +26,15 @@
      "where": "explorer-shell.js headerSlots",
      "note": "Also called Live Circuit in the footer and Capability console in the title."
     },
-    "place-ontology": {
+    "place-maintenance": {
      "value": "header · Ontology · no glyph",
-     "where": "explorer-shell.js headerSlots"
+     "where": "explorer-shell.js headerSlots",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
     },
     "place-projects": {
      "value": null,
@@ -185,10 +191,15 @@
      "where": "live-circuit/circuit/explorer-shell.js headerSlots",
      "note": "Same as the explorer page."
     },
-    "place-ontology": {
+    "place-maintenance": {
      "value": "header · Ontology · no glyph",
      "where": "live-circuit/circuit/explorer-shell.js headerSlots",
-     "note": "Same as the explorer page."
+     "note": "Same as the explorer page. Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
     },
     "place-projects": {
      "value": null,
@@ -337,10 +348,15 @@
      "value": null,
      "where": "searched ontology/ for circuit/explorer"
     },
-    "place-ontology": {
+    "place-maintenance": {
      "value": null,
      "where": "ontology/data/blocks/om-bar.json",
-     "note": "The bar names the product Ontology, but nothing navigates by it."
+     "note": "The bar names the product Ontology, but nothing navigates by it. Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "ontology/data, ontology.js",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
     },
     "place-projects": {
      "value": null,
@@ -417,6 +433,11 @@
      "where": "ontology/data/pages",
      "note": "No trail: the open section is lit in the left nav only."
     },
+    "switch": {
+     "value": null,
+     "where": "ontology/data/surface.json nav",
+     "note": "Nothing switches between the estate's circuits, the review and the MCP catalogue: the left nav holds the review's eleven sections, and no page keeps the MCP catalogue."
+    },
     "command-palette": {
      "value": null,
      "where": "ontology/data/blocks/om-bar.json",
@@ -489,6 +510,31 @@
     "sheet": {
      "value": "a page · Username, Password, Sign in to Explorer",
      "where": "login.html, login.js"
+    }
+   }
+  },
+  "api-catalogue": {
+   "address": "/circuit/api-catalogue",
+   "facts": {
+    "title": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "places": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "current": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
     }
    }
   }

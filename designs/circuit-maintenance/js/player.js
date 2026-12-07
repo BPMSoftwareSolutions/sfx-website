@@ -26,6 +26,8 @@ export function mount(cm, q) {
   let playing = false, guided = q.get('guided') === '1', tok = 0, busy = -1;
   let speedIx = 0;
   let captions = localStorage.getItem('cm-captions') !== 'off';
+  // A narrated recording (scripts/record.mjs --voice) holds each step at least as long as its spoken line: milliseconds, one for each step.
+  const holds = (q.get('hold') ?? '').split(',').map(Number);
   document.body.classList.add('has-player');
   document.body.style.setProperty('--player-h', `${P.height}px`);
 
@@ -161,7 +163,7 @@ export function mount(cm, q) {
       await sleep(P.gap / speed(), t);
     }
     const words = String(b.say).split(/\s+/).length;
-    const rest = Math.max(P.hold, words * P.perWord) - (performance.now() - t0) * speed();
+    const rest = Math.max(P.hold, words * P.perWord, holds[k] || 0) - (performance.now() - t0) * speed();
     if (playing) await sleep(Math.max(P.gap, rest) / speed(), t);
     busy = -1;
   }

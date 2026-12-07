@@ -1,8 +1,8 @@
 {
  "$schema": "../../contracts/drift.draft.schema.json",
- "about": "The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its review on the circuits), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform's source) and as this design draws it (observed from its own pages in each app's frame).",
+ "about": "The parity check, laid out by scripts/parity.mjs: every navigation fact the observed pages show (Explorer, Experience, Ontology review, API catalogue), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform's source) and as this design draws it (observed from its own pages in each app's frame).",
  "read": "sfx-platform at 3c86b5b, read on 06 Dec 2026 from its source as reference: never linked, imported or run.",
- "span": 6,
+ "span": 8,
  "columns": [
   {
    "id": "web-explorer",
@@ -22,7 +22,14 @@
    "id": "web-ontology",
    "client": "web",
    "page": "ontology",
-   "label": "Web · Ontology",
+   "label": "Web · Ontology review",
+   "glyph": "globe"
+  },
+  {
+   "id": "web-api-catalogue",
+   "client": "web",
+   "page": "api-catalogue",
+   "label": "Web · API catalogue",
    "glyph": "globe"
   },
   {
@@ -43,22 +50,29 @@
    "id": "desktop-ontology",
    "client": "desktop",
    "page": "ontology",
-   "label": "Desktop · Ontology",
+   "label": "Desktop · Ontology review",
+   "glyph": "desktop"
+  },
+  {
+   "id": "desktop-api-catalogue",
+   "client": "desktop",
+   "page": "api-catalogue",
+   "label": "Desktop · API catalogue",
    "glyph": "desktop"
   }
  ],
  "counts": {
   "today": {
-   "cells": 182,
-   "holds": 19,
-   "drifts": 104,
-   "missing": 59,
-   "web": 86,
-   "desktop": 77
+   "cells": 250,
+   "holds": 14,
+   "drifts": 109,
+   "missing": 127,
+   "web": 121,
+   "desktop": 115
   },
   "designed": {
-   "cells": 182,
-   "holds": 182,
+   "cells": 250,
+   "holds": 250,
    "drifts": 0,
    "missing": 0,
    "web": 0,
@@ -79,7 +93,8 @@
     "places",
     "current",
     "place-explorer",
-    "place-ontology",
+    "place-maintenance",
+    "place-api-catalogue",
     "place-projects",
     "place-providers",
     "place-build",
@@ -150,7 +165,8 @@
    "expected": {
     "explorer": "generate-executive-financial-report · Explorer · SideFX",
     "experience": "Run 321bffd5 · Explorer · SideFX",
-    "ontology": "Ontology review · Ontology · SideFX"
+    "ontology": "Ontology review · Maintenance · SideFX",
+    "api-catalogue": "API capability catalogue · API catalogue · SideFX"
    },
    "today": {
     "web-explorer": {
@@ -166,10 +182,16 @@
      "note": "Set by the experience engine over explorer.html. With no run open it is `Live experience`. The capability title was not resolved for run 321bffd5, only the pattern."
     },
     "web-ontology": {
-     "state": "holds",
+     "state": "drifts",
      "value": "Ontology review · Ontology · SideFX",
      "where": "ontology.js",
      "note": "Already the shape every page's title takes."
+    },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
     },
     "desktop-explorer": {
      "state": "drifts",
@@ -187,6 +209,12 @@
      "state": "drifts",
      "value": "SideFX · Agent IDE",
      "where": "desktop/src/main.mjs BrowserWindow"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     }
    },
    "designed": {
@@ -200,7 +228,11 @@
     },
     "web-ontology": {
      "state": "holds",
-     "value": "Ontology review · Ontology · SideFX"
+     "value": "Ontology review · Maintenance · SideFX"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "API capability catalogue · API catalogue · SideFX"
     },
     "desktop-explorer": {
      "state": "holds",
@@ -212,7 +244,11 @@
     },
     "desktop-ontology": {
      "state": "holds",
-     "value": "Ontology review · Ontology · SideFX"
+     "value": "Ontology review · Maintenance · SideFX"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "API capability catalogue · API catalogue · SideFX"
     }
    }
   },
@@ -224,7 +260,8 @@
    "expected": {
     "explorer": "SideFX · Search or jump to… · Staging · Dark or light · Account",
     "experience": "SideFX · Search or jump to… · Staging · Dark or light · Account",
-    "ontology": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    "ontology": "SideFX · Search or jump to… · Staging · Dark or light · Account",
+    "api-catalogue": "SideFX · Search or jump to… · Staging · Dark or light · Account"
    },
    "today": {
     "web-explorer": {
@@ -245,6 +282,10 @@
      "where": "ontology/data/blocks/om-bar.json",
      "note": "A second bar of its own: its search opens the ontology's graph screen, not a search."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host",
@@ -262,6 +303,10 @@
      "value": "SideFX Agent IDE · Find a workspace action (Ctrl K) · workspace host, then the page's own: SideFX · Ontology · SideFX API · Search ontology (capability, provider, term) · a person",
      "where": "desktop/src/ui/index.html, ontology/data/blocks/om-bar.json",
      "note": "Two brand bars, one inside the other."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -277,6 +322,10 @@
      "state": "holds",
      "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
@@ -288,6 +337,10 @@
     "desktop-ontology": {
      "state": "holds",
      "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
     }
    }
   },
@@ -297,9 +350,10 @@
    "label": "The places, in order",
    "glyph": "list",
    "expected": {
-    "explorer": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
-    "experience": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
-    "ontology": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+    "explorer": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace",
+    "experience": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace",
+    "ontology": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace",
+    "api-catalogue": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
    },
    "today": {
     "web-explorer": {
@@ -320,48 +374,68 @@
      "where": "ontology/data, ontology.js",
      "note": "No link to Explorer or any other place: only the browser's Back leaves the ontology."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
     "desktop-explorer": {
-     "state": "holds",
+     "state": "drifts",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
      "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
      "note": "Hard-coded in the window's HTML."
     },
     "desktop-experience": {
-     "state": "holds",
+     "state": "drifts",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
      "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
      "note": "Same as the explorer page. The experience is not a rail place: it is drawn in the Explorer frame (iframe #explorer-frame) over explorer.html."
     },
     "desktop-ontology": {
-     "state": "holds",
+     "state": "drifts",
      "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
      "where": "desktop/src/ui/index.html nav.rail"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     }
    },
    "designed": {
     "web-explorer": {
      "state": "holds",
-     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
     },
     "web-experience": {
      "state": "holds",
-     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
     },
     "web-ontology": {
      "state": "holds",
-     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
     },
     "desktop-explorer": {
      "state": "holds",
-     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
     },
     "desktop-experience": {
      "state": "holds",
-     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
     },
     "desktop-ontology": {
      "state": "holds",
-     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace"
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Explorer, Maintenance, API catalogue, Projects, Providers, Build, Services · foot: Workspace"
     }
    }
   },
@@ -373,7 +447,8 @@
    "expected": {
     "explorer": "Explorer",
     "experience": "Explorer",
-    "ontology": "Ontology"
+    "ontology": "Maintenance",
+    "api-catalogue": "API catalogue"
    },
    "today": {
     "web-explorer": {
@@ -393,6 +468,12 @@
      "value": null,
      "where": "ontology/data"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "Explorer",
@@ -405,9 +486,15 @@
      "note": "The rail keeps Explorer current while the experience is open in its frame."
     },
     "desktop-ontology": {
-     "state": "holds",
+     "state": "drifts",
      "value": "Ontology",
      "where": "desktop/src/ui/app.mjs show"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     }
    },
    "designed": {
@@ -421,7 +508,11 @@
     },
     "web-ontology": {
      "state": "holds",
-     "value": "Ontology"
+     "value": "Maintenance"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "API catalogue"
     },
     "desktop-explorer": {
      "state": "holds",
@@ -433,7 +524,11 @@
     },
     "desktop-ontology": {
      "state": "holds",
-     "value": "Ontology"
+     "value": "Maintenance"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "API catalogue"
     }
    }
   },
@@ -445,7 +540,8 @@
    "expected": {
     "explorer": "rail · Explorer · route",
     "experience": "rail · Explorer · route",
-    "ontology": "rail · Explorer · route"
+    "ontology": "rail · Explorer · route",
+    "api-catalogue": "rail · Explorer · route"
    },
    "today": {
     "web-explorer": {
@@ -465,6 +561,10 @@
      "value": null,
      "where": "searched ontology/ for circuit/explorer"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail · Explorer · ⌘",
@@ -481,6 +581,10 @@
      "state": "drifts",
      "value": "rail · Explorer · ⌘",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -496,6 +600,10 @@
      "state": "holds",
      "value": "rail · Explorer · route"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail · Explorer · route"
@@ -505,79 +613,200 @@
      "value": "rail · Explorer · route"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Explorer · route"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail · Explorer · route"
     }
    }
   },
-  "place-ontology": {
+  "place-maintenance": {
    "kind": "place",
    "group": "places",
-   "label": "Ontology in the rail",
-   "glyph": "meaning",
+   "label": "Maintenance in the rail",
+   "glyph": "wand",
    "expected": {
-    "explorer": "rail · Ontology · meaning",
-    "experience": "rail · Ontology · meaning",
-    "ontology": "rail · Ontology · meaning"
+    "explorer": "rail · Maintenance · wand",
+    "experience": "rail · Maintenance · wand",
+    "ontology": "rail · Maintenance · wand",
+    "api-catalogue": "rail · Maintenance · wand"
    },
    "today": {
     "web-explorer": {
      "state": "drifts",
      "value": "header · Ontology · no glyph",
-     "where": "explorer-shell.js headerSlots"
+     "where": "explorer-shell.js headerSlots",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
     },
     "web-experience": {
      "state": "drifts",
      "value": "header · Ontology · no glyph",
      "where": "live-circuit/circuit/explorer-shell.js headerSlots",
-     "note": "Same as the explorer page."
+     "note": "Same as the explorer page. Named Ontology: its page is the review alone, one of Maintenance's three views."
     },
     "web-ontology": {
      "state": "missing",
      "value": null,
      "where": "ontology/data/blocks/om-bar.json",
-     "note": "The bar names the product Ontology, but nothing navigates by it."
+     "note": "The bar names the product Ontology, but nothing navigates by it. Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
     },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail · Ontology · ◈",
-     "where": "desktop/src/ui/index.html"
+     "where": "desktop/src/ui/index.html",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
     },
     "desktop-experience": {
      "state": "drifts",
      "value": "rail · Ontology · ◈",
-     "where": "desktop/src/ui/index.html"
+     "where": "desktop/src/ui/index.html",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
     },
     "desktop-ontology": {
      "state": "drifts",
      "value": "rail · Ontology · ◈",
-     "where": "desktop/src/ui/index.html"
+     "where": "desktop/src/ui/index.html",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
     "web-explorer": {
      "state": "holds",
-     "value": "rail · Ontology · meaning"
+     "value": "rail · Maintenance · wand"
     },
     "web-experience": {
      "state": "holds",
-     "value": "rail · Ontology · meaning"
+     "value": "rail · Maintenance · wand"
     },
     "web-ontology": {
      "state": "holds",
-     "value": "rail · Ontology · meaning"
+     "value": "rail · Maintenance · wand"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Maintenance · wand"
     },
     "desktop-explorer": {
      "state": "holds",
-     "value": "rail · Ontology · meaning"
+     "value": "rail · Maintenance · wand"
     },
     "desktop-experience": {
      "state": "holds",
-     "value": "rail · Ontology · meaning"
+     "value": "rail · Maintenance · wand"
     },
     "desktop-ontology": {
      "state": "holds",
-     "value": "rail · Ontology · meaning"
+     "value": "rail · Maintenance · wand"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Maintenance · wand"
+    }
+   }
+  },
+  "place-api-catalogue": {
+   "kind": "place",
+   "group": "places",
+   "label": "API catalogue in the rail",
+   "glyph": "publish",
+   "expected": {
+    "explorer": "rail · API catalogue · publish",
+    "experience": "rail · API catalogue · publish",
+    "ontology": "rail · API catalogue · publish",
+    "api-catalogue": "rail · API catalogue · publish"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "web-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data, ontology.js",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots",
+     "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "desktop-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "rail · API catalogue · publish"
     }
    }
   },
@@ -589,7 +818,8 @@
    "expected": {
     "explorer": "rail · Projects · timeline",
     "experience": "rail · Projects · timeline",
-    "ontology": "rail · Projects · timeline"
+    "ontology": "rail · Projects · timeline",
+    "api-catalogue": "rail · Projects · timeline"
    },
    "today": {
     "web-explorer": {
@@ -609,6 +839,10 @@
      "value": null,
      "where": "ontology/data"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail · Projects · ▱",
@@ -623,6 +857,10 @@
      "state": "drifts",
      "value": "rail · Projects · ▱",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -638,6 +876,10 @@
      "state": "holds",
      "value": "rail · Projects · timeline"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail · Projects · timeline"
@@ -647,6 +889,10 @@
      "value": "rail · Projects · timeline"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Projects · timeline"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail · Projects · timeline"
     }
@@ -660,7 +906,8 @@
    "expected": {
     "explorer": "rail · Providers · plug",
     "experience": "rail · Providers · plug",
-    "ontology": "rail · Providers · plug"
+    "ontology": "rail · Providers · plug",
+    "api-catalogue": "rail · Providers · plug"
    },
    "today": {
     "web-explorer": {
@@ -680,6 +927,10 @@
      "value": null,
      "where": "ontology/data"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail · Providers · ◇",
@@ -694,6 +945,10 @@
      "state": "drifts",
      "value": "rail · Providers · ◇",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -709,6 +964,10 @@
      "state": "holds",
      "value": "rail · Providers · plug"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail · Providers · plug"
@@ -718,6 +977,10 @@
      "value": "rail · Providers · plug"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Providers · plug"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail · Providers · plug"
     }
@@ -731,7 +994,8 @@
    "expected": {
     "explorer": "rail · Build · assembly",
     "experience": "rail · Build · assembly",
-    "ontology": "rail · Build · assembly"
+    "ontology": "rail · Build · assembly",
+    "api-catalogue": "rail · Build · assembly"
    },
    "today": {
     "web-explorer": {
@@ -751,6 +1015,10 @@
      "value": null,
      "where": "ontology/data"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail · Build · ⊞",
@@ -765,6 +1033,10 @@
      "state": "drifts",
      "value": "rail · Build · ⊞",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -780,6 +1052,10 @@
      "state": "holds",
      "value": "rail · Build · assembly"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail · Build · assembly"
@@ -789,6 +1065,10 @@
      "value": "rail · Build · assembly"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Build · assembly"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail · Build · assembly"
     }
@@ -802,7 +1082,8 @@
    "expected": {
     "explorer": "rail · Services · checklist",
     "experience": "rail · Services · checklist",
-    "ontology": "rail · Services · checklist"
+    "ontology": "rail · Services · checklist",
+    "api-catalogue": "rail · Services · checklist"
    },
    "today": {
     "web-explorer": {
@@ -822,6 +1103,10 @@
      "value": null,
      "where": "ontology/data"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail · Services · ≡",
@@ -836,6 +1121,10 @@
      "state": "drifts",
      "value": "rail · Services · ≡",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -851,6 +1140,10 @@
      "state": "holds",
      "value": "rail · Services · checklist"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail · Services · checklist"
@@ -860,6 +1153,10 @@
      "value": "rail · Services · checklist"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Services · checklist"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail · Services · checklist"
     }
@@ -873,7 +1170,8 @@
    "expected": {
     "explorer": "rail foot · Workspace · cloud",
     "experience": "rail foot · Workspace · cloud",
-    "ontology": "rail foot · Workspace · cloud"
+    "ontology": "rail foot · Workspace · cloud",
+    "api-catalogue": "rail foot · Workspace · cloud"
    },
    "today": {
     "web-explorer": {
@@ -893,6 +1191,10 @@
      "value": null,
      "where": "ontology/data"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "rail foot · Workspace · ⚙",
@@ -907,6 +1209,10 @@
      "state": "drifts",
      "value": "rail foot · Workspace · ⚙",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -922,6 +1228,10 @@
      "state": "holds",
      "value": "rail foot · Workspace · cloud"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail foot · Workspace · cloud"
@@ -931,6 +1241,10 @@
      "value": "rail foot · Workspace · cloud"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail foot · Workspace · cloud"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail foot · Workspace · cloud"
     }
@@ -944,7 +1258,8 @@
    "expected": {
     "explorer": "from Explorer · Back, Forward, Reload, Copy link",
     "experience": "from Explorer · Back, Forward, Reload, Copy link",
-    "ontology": "from Ontology · Back, Forward, Reload, Copy link"
+    "ontology": "from Maintenance · Back, Forward, Reload, Copy link",
+    "api-catalogue": "from API catalogue · Back, Forward, Reload, Copy link"
    },
    "today": {
     "web-explorer": {
@@ -965,6 +1280,10 @@
      "where": "ontology/data/pages",
      "note": "No trail: the open section is lit in the left nav only."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "from Estate · no actions",
@@ -981,6 +1300,10 @@
      "state": "missing",
      "value": null,
      "where": "ontology/data/pages"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -994,7 +1317,11 @@
     },
     "web-ontology": {
      "state": "holds",
-     "value": "from Ontology · Back, Forward, Reload, Copy link"
+     "value": "from Maintenance · Back, Forward, Reload, Copy link"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "from API catalogue · Back, Forward, Reload, Copy link"
     },
     "desktop-explorer": {
      "state": "holds",
@@ -1006,19 +1333,24 @@
     },
     "desktop-ontology": {
      "state": "holds",
-     "value": "from Ontology · Back, Forward, Reload, Copy link"
+     "value": "from Maintenance · Back, Forward, Reload, Copy link"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "from API catalogue · Back, Forward, Reload, Copy link"
     }
    }
   },
   "switch": {
    "kind": "switch",
    "group": "trail",
-   "label": "How to watch it",
+   "label": "The switch between its views",
    "glyph": "comparison",
    "expected": {
     "explorer": "trail · Live circuit, Experience",
     "experience": "trail · Live circuit, Experience",
-    "ontology": null
+    "ontology": "trail · In the estate, Ontology review, MCP catalogue",
+    "api-catalogue": null
    },
    "today": {
     "web-explorer": {
@@ -1034,6 +1366,12 @@
      "note": "A nav named How to watch it in the experience's top row (pill look, small glyphs). Live experience is current, and Live circuit links back to the console with its run. The link reads Live experience, not Experience."
     },
     "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/surface.json nav",
+     "note": "Nothing switches between the estate's circuits, the review and the MCP catalogue: the left nav holds the review's eleven sections, and no page keeps the MCP catalogue."
+    },
+    "web-api-catalogue": {
      "state": "na",
      "value": null
     },
@@ -1050,6 +1388,12 @@
      "note": "Drawn in the Explorer frame's top row (pill look). Nothing in desktop/src names the experience. Live experience is current. The link reads Live experience, not Experience."
     },
     "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/surface.json nav",
+     "note": "Nothing switches between the estate's circuits, the review and the MCP catalogue: the left nav holds the review's eleven sections, and no page keeps the MCP catalogue."
+    },
+    "desktop-api-catalogue": {
      "state": "na",
      "value": null
     }
@@ -1064,6 +1408,10 @@
      "value": "trail · Live circuit, Experience"
     },
     "web-ontology": {
+     "state": "holds",
+     "value": "trail · In the estate, Ontology review, MCP catalogue"
+    },
+    "web-api-catalogue": {
      "state": "na",
      "value": null
     },
@@ -1076,6 +1424,10 @@
      "value": "trail · Live circuit, Experience"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · In the estate, Ontology review, MCP catalogue"
+    },
+    "desktop-api-catalogue": {
      "state": "na",
      "value": null
     }
@@ -1089,7 +1441,8 @@
    "expected": {
     "explorer": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
     "experience": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
-    "ontology": null
+    "ontology": null,
+    "api-catalogue": null
    },
    "today": {
     "web-explorer": {
@@ -1108,6 +1461,10 @@
      "state": "na",
      "value": null
     },
+    "web-api-catalogue": {
+     "state": "na",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
@@ -1121,6 +1478,10 @@
      "note": "The same strip between the experience's top row and its body, inside the frame. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
     },
     "desktop-ontology": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-api-catalogue": {
      "state": "na",
      "value": null
     }
@@ -1138,6 +1499,10 @@
      "state": "na",
      "value": null
     },
+    "web-api-catalogue": {
+     "state": "na",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live"
@@ -1147,6 +1512,10 @@
      "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live"
     },
     "desktop-ontology": {
+     "state": "na",
+     "value": null
+    },
+    "desktop-api-catalogue": {
      "state": "na",
      "value": null
     }
@@ -1160,7 +1529,8 @@
    "expected": {
     "explorer": "bar · Ctrl K",
     "experience": "bar · Ctrl K",
-    "ontology": "bar · Ctrl K"
+    "ontology": "bar · Ctrl K",
+    "api-catalogue": "bar · Ctrl K"
    },
    "today": {
     "web-explorer": {
@@ -1181,6 +1551,10 @@
      "where": "ontology/data/blocks/om-bar.json",
      "note": "The search box is a link to the graph screen."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "bar · Ctrl K",
@@ -1198,6 +1572,10 @@
      "value": "bar · Ctrl K",
      "where": "desktop/src/ui/app.mjs",
      "note": "Finds a view by its ID only; under it, the page's own search box opens the graph screen."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1213,6 +1591,10 @@
      "state": "holds",
      "value": "bar · Ctrl K"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "bar · Ctrl K"
@@ -1222,6 +1604,10 @@
      "value": "bar · Ctrl K"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Ctrl K"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "bar · Ctrl K"
     }
@@ -1235,7 +1621,8 @@
    "expected": {
     "explorer": "trail · Alt ←",
     "experience": "trail · Alt ←",
-    "ontology": "trail · Alt ←"
+    "ontology": "trail · Alt ←",
+    "api-catalogue": "trail · Alt ←"
    },
    "today": {
     "web-explorer": {
@@ -1254,6 +1641,10 @@
      "value": "the browser's only",
      "where": "ontology.js popstate"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "missing",
      "value": null,
@@ -1270,6 +1661,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1285,6 +1680,10 @@
      "state": "holds",
      "value": "trail · Alt ←"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "trail · Alt ←"
@@ -1294,6 +1693,10 @@
      "value": "trail · Alt ←"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · Alt ←"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "trail · Alt ←"
     }
@@ -1307,7 +1710,8 @@
    "expected": {
     "explorer": "trail · Alt →",
     "experience": "trail · Alt →",
-    "ontology": "trail · Alt →"
+    "ontology": "trail · Alt →",
+    "api-catalogue": "trail · Alt →"
    },
    "today": {
     "web-explorer": {
@@ -1325,6 +1729,10 @@
      "value": "the browser's only",
      "where": "ontology.js popstate"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "missing",
      "value": null,
@@ -1339,6 +1747,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1354,6 +1766,10 @@
      "state": "holds",
      "value": "trail · Alt →"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "trail · Alt →"
@@ -1363,6 +1779,10 @@
      "value": "trail · Alt →"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · Alt →"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "trail · Alt →"
     }
@@ -1376,7 +1796,8 @@
    "expected": {
     "explorer": "trail · Ctrl R",
     "experience": "trail · Ctrl R",
-    "ontology": "trail · Ctrl R"
+    "ontology": "trail · Ctrl R",
+    "api-catalogue": "trail · Ctrl R"
    },
    "today": {
     "web-explorer": {
@@ -1395,6 +1816,10 @@
      "value": "the browser's only",
      "where": "ontology.js"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "page bar · Refresh Explorer · no key",
@@ -1411,6 +1836,10 @@
      "value": null,
      "where": "desktop/src/ui/index.html",
      "note": "Refresh is offered for Explorer only."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1426,6 +1855,10 @@
      "state": "holds",
      "value": "trail · Ctrl R"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "trail · Ctrl R"
@@ -1435,6 +1868,10 @@
      "value": "trail · Ctrl R"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · Ctrl R"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "trail · Ctrl R"
     }
@@ -1448,7 +1885,8 @@
    "expected": {
     "explorer": "trail · no key",
     "experience": "trail · no key",
-    "ontology": "trail · no key"
+    "ontology": "trail · no key",
+    "api-catalogue": "trail · no key"
    },
    "today": {
     "web-explorer": {
@@ -1467,6 +1905,10 @@
      "value": "the browser's address bar only",
      "where": "ontology.js"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "missing",
      "value": null,
@@ -1483,6 +1925,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1498,6 +1944,10 @@
      "state": "holds",
      "value": "trail · no key"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "trail · no key"
@@ -1507,6 +1957,10 @@
      "value": "trail · no key"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "trail · no key"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "trail · no key"
     }
@@ -1520,7 +1974,8 @@
    "expected": {
     "explorer": "palette · Ctrl Click",
     "experience": "palette · Ctrl Click",
-    "ontology": "palette · Ctrl Click"
+    "ontology": "palette · Ctrl Click",
+    "api-catalogue": "palette · Ctrl Click"
    },
    "today": {
     "web-explorer": {
@@ -1540,6 +1995,10 @@
      "value": "the browser's own",
      "where": "ontology.js"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "circuit tabs · from Projects only",
@@ -1555,6 +2014,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src/ui/app.mjs"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1570,6 +2033,10 @@
      "state": "holds",
      "value": "palette · Ctrl Click"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "palette · Ctrl Click"
@@ -1579,6 +2046,10 @@
      "value": "palette · Ctrl Click"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "palette · Ctrl Click"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "palette · Ctrl Click"
     }
@@ -1592,7 +2063,8 @@
    "expected": {
     "explorer": "rail · Ctrl \\",
     "experience": "rail · Ctrl \\",
-    "ontology": "rail · Ctrl \\"
+    "ontology": "rail · Ctrl \\",
+    "api-catalogue": "rail · Ctrl \\"
    },
    "today": {
     "web-explorer": {
@@ -1613,6 +2085,10 @@
      "where": "ontology.css",
      "note": "The left nav cannot be collapsed."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "missing",
      "value": null,
@@ -1629,6 +2105,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src/ui/shell.css"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1644,6 +2124,10 @@
      "state": "holds",
      "value": "rail · Ctrl \\"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "rail · Ctrl \\"
@@ -1653,6 +2137,10 @@
      "value": "rail · Ctrl \\"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "rail · Ctrl \\"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "rail · Ctrl \\"
     }
@@ -1666,7 +2154,8 @@
    "expected": {
     "explorer": "bar · no key",
     "experience": "bar · no key",
-    "ontology": "bar · no key"
+    "ontology": "bar · no key",
+    "api-catalogue": "bar · no key"
    },
    "today": {
     "web-explorer": {
@@ -1687,6 +2176,10 @@
      "where": "searched ontology/ and ontology.css",
      "note": "No control: the theme is changed on the console."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "run strip, in the frame · no key",
@@ -1704,6 +2197,10 @@
      "value": null,
      "where": "ontology.js, desktop/src/ui/shell.css",
      "note": "No control: a light page inside a dark window."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1719,6 +2216,10 @@
      "state": "holds",
      "value": "bar · no key"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "bar · no key"
@@ -1728,6 +2229,10 @@
      "value": "bar · no key"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "bar · no key"
     }
@@ -1741,7 +2246,8 @@
    "expected": {
     "explorer": "account · ?",
     "experience": "account · ?",
-    "ontology": "account · ?"
+    "ontology": "account · ?",
+    "api-catalogue": "account · ?"
    },
    "today": {
     "web-explorer": {
@@ -1760,6 +2266,10 @@
      "value": null,
      "where": "ontology.js"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "missing",
      "value": null,
@@ -1774,6 +2284,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1789,6 +2303,10 @@
      "state": "holds",
      "value": "account · ?"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "account · ?"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "account · ?"
@@ -1798,6 +2316,10 @@
      "value": "account · ?"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "account · ?"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "account · ?"
     }
@@ -1811,7 +2333,8 @@
    "expected": {
     "explorer": "status · no key",
     "experience": "status · no key",
-    "ontology": "status · no key"
+    "ontology": "status · no key",
+    "api-catalogue": "status · no key"
    },
    "today": {
     "web-explorer": {
@@ -1831,6 +2354,10 @@
      "value": null,
      "where": "ontology.html"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "missing",
      "value": null,
@@ -1845,6 +2372,10 @@
      "state": "missing",
      "value": null,
      "where": "desktop/src"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1860,6 +2391,10 @@
      "state": "holds",
      "value": "status · no key"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "status · no key"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "status · no key"
@@ -1869,6 +2404,10 @@
      "value": "status · no key"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "status · no key"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "status · no key"
     }
@@ -1882,7 +2421,8 @@
    "expected": {
     "explorer": "account · no key",
     "experience": "account · no key",
-    "ontology": "account · no key"
+    "ontology": "account · no key",
+    "api-catalogue": "account · no key"
    },
    "today": {
     "web-explorer": {
@@ -1902,6 +2442,10 @@
      "value": null,
      "where": "ontology.html"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "Workspace view · Sign in / Change workspace",
@@ -1916,6 +2460,10 @@
      "state": "drifts",
      "value": "Workspace view · Sign in / Change workspace",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -1931,6 +2479,10 @@
      "state": "holds",
      "value": "account · no key"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "account · no key"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "account · no key"
@@ -1940,6 +2492,10 @@
      "value": "account · no key"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "account · no key"
     }
@@ -1953,7 +2509,8 @@
    "expected": {
     "explorer": "bar · no key",
     "experience": "bar · no key",
-    "ontology": "bar · no key"
+    "ontology": "bar · no key",
+    "api-catalogue": "bar · no key"
    },
    "today": {
     "web-explorer": {
@@ -1972,6 +2529,10 @@
      "value": "a redirect to the page at /circuit/login",
      "where": "deploy/frontend/gateway.mjs loginLocation"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
@@ -1989,6 +2550,10 @@
      "value": "Workspace view · Sign in / Change workspace, and the dialog at start",
      "where": "desktop/src/ui/index.html, sign-in.mjs",
      "note": "Nothing in the bar: the dialog opens itself when the session is missing."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -2004,6 +2569,10 @@
      "state": "holds",
      "value": "bar · no key"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "bar · no key"
@@ -2013,6 +2582,10 @@
      "value": "bar · no key"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · no key"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "bar · no key"
     }
@@ -2026,7 +2599,8 @@
    "expected": {
     "explorer": "account · no key",
     "experience": "account · no key",
-    "ontology": "account · no key"
+    "ontology": "account · no key",
+    "api-catalogue": "account · no key"
    },
    "today": {
     "web-explorer": {
@@ -2046,6 +2620,10 @@
      "value": null,
      "where": "searched ontology/ for Sign out"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "Workspace view · no key",
@@ -2060,6 +2638,10 @@
      "state": "drifts",
      "value": "Workspace view · no key",
      "where": "desktop/src/ui/index.html"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -2075,6 +2657,10 @@
      "state": "holds",
      "value": "account · no key"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "account · no key"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "account · no key"
@@ -2084,6 +2670,10 @@
      "value": "account · no key"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "account · no key"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "account · no key"
     }
@@ -2097,7 +2687,8 @@
    "expected": {
     "explorer": "bar · Dark, Light",
     "experience": "bar · Dark, Light",
-    "ontology": "bar · Dark, Light"
+    "ontology": "bar · Dark, Light",
+    "api-catalogue": "bar · Dark, Light"
    },
    "today": {
     "web-explorer": {
@@ -2118,6 +2709,10 @@
      "where": "ontology.js, ontology.html",
      "note": "No control. Light unless the console set dark."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "run strip, in the frame · Light or dark",
@@ -2135,6 +2730,10 @@
      "value": null,
      "where": "ontology.js, desktop/src/ui/shell.css",
      "note": "None: the window is dark only and the ontology's frame light."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -2150,6 +2749,10 @@
      "state": "holds",
      "value": "bar · Dark, Light"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "bar · Dark, Light"
@@ -2159,6 +2762,10 @@
      "value": "bar · Dark, Light"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Dark, Light"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "bar · Dark, Light"
     }
@@ -2172,7 +2779,8 @@
    "expected": {
     "explorer": "bar · Keyboard shortcuts, Change workspace, Sign out",
     "experience": "bar · Keyboard shortcuts, Change workspace, Sign out",
-    "ontology": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    "ontology": "bar · Keyboard shortcuts, Change workspace, Sign out",
+    "api-catalogue": "bar · Keyboard shortcuts, Change workspace, Sign out"
    },
    "today": {
     "web-explorer": {
@@ -2193,6 +2801,10 @@
      "where": "ontology/data/blocks/om-bar.json",
      "note": "Its tip says Signed in to SideFX in every state."
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "Workspace view · endpoint, state, principal, expires, Sign out",
@@ -2210,6 +2822,10 @@
      "value": "Workspace view · endpoint, state, principal, expires, Sign out",
      "where": "desktop/src/ui/index.html",
      "note": "And in the page's own bar, a person with no menu."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -2225,6 +2841,10 @@
      "state": "holds",
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
@@ -2234,6 +2854,10 @@
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "bar · Keyboard shortcuts, Change workspace, Sign out"
     }
@@ -2247,7 +2871,8 @@
    "expected": {
     "explorer": "status bar · Session, Workspace, Live channel, App, Platform status",
     "experience": "status bar · Session, Workspace, Live channel, App, Platform status",
-    "ontology": "status bar · Session, Workspace, Live channel, App, Platform status"
+    "ontology": "status bar · Session, Workspace, Live channel, App, Platform status",
+    "api-catalogue": "status bar · Session, Workspace, Live channel, App, Platform status"
    },
    "today": {
     "web-explorer": {
@@ -2267,6 +2892,10 @@
      "value": "a foot line · Ontology maintenance, Review",
      "where": "ontology.html"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "drifts",
      "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
@@ -2282,6 +2911,10 @@
      "state": "drifts",
      "value": "footer · Windows, Session verified, SideFX 0.2 · Estate & Projects",
      "where": "desktop/src/ui/index.html footer"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -2297,6 +2930,10 @@
      "state": "holds",
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
@@ -2306,6 +2943,10 @@
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "status bar · Session, Workspace, Live channel, App, Platform status"
     }
@@ -2319,7 +2960,8 @@
    "expected": {
     "explorer": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
     "experience": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
-    "ontology": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    "ontology": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+    "api-catalogue": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
    },
    "today": {
     "web-explorer": {
@@ -2339,6 +2981,10 @@
      "value": "a page · Username, Password, Sign in to Explorer",
      "where": "login.html, login.js"
     },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
@@ -2355,6 +3001,10 @@
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
      "where": "desktop/src/ui/sign-in.mjs"
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
     }
    },
    "designed": {
@@ -2370,6 +3020,10 @@
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
     },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
     "desktop-explorer": {
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
@@ -2379,6 +3033,10 @@
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
     },
     "desktop-ontology": {
+     "state": "holds",
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
+    },
+    "desktop-api-catalogue": {
      "state": "holds",
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts"
     }

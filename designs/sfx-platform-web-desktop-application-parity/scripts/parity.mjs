@@ -78,6 +78,13 @@ export function rulesOf(S) {
   // The one shell's pages are the navigation's places and sections, in its order: a place added there is a page the shell draws.
   const have = (S.shell.inputs?.page?.options ?? []).map((/** @type {any} */ o) => o.id).join(', '), want = Object.keys(pagesOf(S).pages).join(', ');
   if (have !== want) found.push(`workspaces/${S.surface.workspace}.json: its page choices are ${have || 'none'}, the navigation's places and sections are ${want}`);
+  // A page another design draws whole is a page of the one shell, held from a design served beside this one; an observed page held is held there.
+  const keys = new Set(Object.keys(pagesOf(S).pages)), served = (json('layer.json').beside ?? []).map((/** @type {any} */ b) => b.served);
+  for (const [key, src] of Object.entries(S.surface.held ?? {})) {
+    if (!keys.has(key)) found.push(`surface held: ${key} is no page of the one shell (its pages are ${[...keys].join(', ')})`);
+    if (!served.some((/** @type {string} */ b) => String(src).startsWith(b))) found.push(`surface held: ${key} is held from ${src}, which no design beside this one serves (data/layer.json beside)`);
+  }
+  for (const o of S.surface.observe) if (o.body === 'held' && !S.surface.held?.[keyOf(o.place, o.section ?? o.view)]) found.push(`surface observe: ${o.id} is held, and surface held names no page at ${keyOf(o.place, o.section ?? o.view)}`);
   // What the experience watches is the run, or each capability the experience design holds a UI/UX contract for.
   const watching = (S.shell.inputs?.xcap?.options ?? []).map((/** @type {any} */ o) => o.id).join(', '), watched = Object.keys(pagesOf(S).watch).join(', ');
   if (watching !== watched) found.push(`workspaces/${S.surface.workspace}.json: its xcap choices are ${watching || 'none'}, the experience's are ${watched}`);
@@ -229,7 +236,7 @@ export function matrixOf(S, designed) {
   const first = Object.fromEntries(['today', 'designed'].map((mode) => [mode, ids.find((id) => Object.values(facts[id][mode]).some((c) => c.state !== 'holds' && c.state !== 'na')) ?? ids[0]]));
   return {
     $schema: '../../contracts/drift.draft.schema.json',
-    about: 'The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its review on the circuits), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform\'s source) and as this design draws it (observed from its own pages in each app\'s frame).',
+    about: `The parity check, laid out by scripts/parity.mjs: every navigation fact the observed pages show (${pages.map((/** @type {any} */ p) => p.label).join(', ')}), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform's source) and as this design draws it (observed from its own pages in each app's frame).`,
     read: today.web.read,
     span: columns.length, columns, counts, groups, first, facts,
   };
@@ -255,8 +262,10 @@ export function pagesOf(S) {
     for (const s of [null, ...subs]) {
       const open = s ?? subs.find((/** @type {any} */ x) => x.id === (p.section ?? p.view)) ?? null;
       const seen = surface.observe.find((/** @type {any} */ o) => o.place === p.id && (o.section ?? o.view ?? null) === (open?.id ?? null));
+      // A page another design draws whole is held in the shell's frame: its body is held, and its frame that design's own page.
+      const held = surface.held?.[keyOf(p.id, open?.id)];
       out[keyOf(p.id, s?.id)] = {
-        place: p.id, section: sections.length ? open.id : 'none', view: views.length ? open.id : 'none', body: seen?.body ?? 'head',
+        place: p.id, section: sections.length ? open.id : 'none', view: views.length ? open.id : 'none', body: seen?.body ?? (held ? 'held' : 'head'), ...(held ? { frame: held } : {}),
         subject: seen?.title ?? open?.title ?? p.title,
         path: `${views.length ? open.address.slice(1) : fill(p.address, { section: open?.id ?? '' }).slice(1)}${seen?.query ?? ''}`,
         href: link(p.id, open?.id),
@@ -324,7 +333,7 @@ export function stripsOf(S) {
 export function selectOf(S, matrix) {
   const { nav, surface } = S;
   const names = new Set([
-    ...Object.keys(surface.views), ...Object.keys(surface.states), 'browser', 'window', 'phone', 'wide', 'main', 'foot', 'head', ...CLIENTS,
+    ...Object.keys(surface.views), ...Object.keys(surface.states), 'browser', 'window', 'phone', 'wide', 'main', 'foot', 'head', 'held', ...CLIENTS,
     ...surface.observe.map((/** @type {any} */ o) => o.body),
     ...nav.places.flatMap((/** @type {any} */ p) => [p.id, ...(p.sections ?? []).map((/** @type {any} */ s) => s.id), ...(p.views?.items ?? []).map((/** @type {any} */ v) => v.id)]),
     ...nav.commands.map((/** @type {any} */ c) => c.id), ...nav.theme.options.map((/** @type {any} */ o) => o.id),

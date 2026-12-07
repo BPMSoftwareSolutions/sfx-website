@@ -12,7 +12,8 @@ node designs/circuit-maintenance/scripts/serve.mjs                    http://127
 node designs/circuit-maintenance/scripts/evidence.mjs                 read the kept run the UI/UX contract is previewed with, and print its counts and sizes (never a figure)
 node designs/circuit-maintenance/scripts/seed.mjs [--check]           read the circuits and the run again from the captured declarations
 node designs/circuit-maintenance/scripts/look.mjs <out-dir> [--only review,workbench,beats-<scene>,play-<scene>] [--theme dark|light|both] [--beats 24,33] [--do 'click <part>;hover <part>'] [--down <selector>,…]
-node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology,mcp] [--theme dark|light]   each scene played by its own Play, pressed with the mouse, as one MP4 and a log of its steps; exits 1 if one stops short
+node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology,mcp] [--theme dark|light] [--width 1440] [--height 900] [--voice <dir>]   each scene played by its own Play, pressed with the mouse, as one MP4 and a log of its steps; with --voice, each step held for its spoken line, narrated, and its captions as an .srt; exits 1 if one stops short
+node designs/circuit-maintenance/scripts/voice.mjs <dir> [--only compose]   speak each step's caption into <dir> (kept by its words, so only new lines are spoken again)
 node designs/circuit-maintenance/scripts/review-read.mjs --into <dir> [--all]   read the estate's ontology again (GET only, your `sfx login` session), kept outside the repository
 node designs/circuit-maintenance/scripts/review.mjs --read <dir> [--check]       lay the review's documents (data/review) out of a kept read
 node designs/circuit-maintenance/scripts/capture.mjs [<id> ...] [--check]       read the circuits the review lands on from the estate database (SELECT only)
@@ -25,7 +26,7 @@ The pages:
 - **Workbench** (`prototype.html`, `prototype.html?view=review` to open on the ontology review, or `prototype.html?view=mcp` on the MCP catalogue): yours to use. Open a chip, click any part, hover any tile or part for what it says in full. Escape goes up a level. Wheel or drag moves the camera, and Fit gives following back.
 - **A scene** (`prototype.html?scene=troubleshoot`, `?scene=compose`, `?scene=ontology`, `?scene=mcp`): the player at the bottom. Space plays or pauses, ← and → step, R restarts and C turns captions off. Speed goes up to 2×, and **Your turn** cues each part and waits for your own click. `&at=<step>` opens a scene at a step, and `&play=0` opens it paused.
 
-When it starts, the server reads one kept run (McDonald's, run 2fc04e79) with the session your `sfx login` keeps, GET only, so the composed page's panels show real figures. It holds the run in memory and writes nothing. Without a session the panels draw their forms, marked as read when it runs. Nothing else calls the estate. `&framed=1` stands the workbench inside another page's shell: no brand or theme control of its own, and the holding page's theme. The [web and desktop parity](../sfx-platform-web-desktop-application-parity/README.md) design holds it that way as its Ontology page.
+When it starts, the server reads one kept run (McDonald's, run 2fc04e79) with the session your `sfx login` keeps, GET only, so the composed page's panels show real figures. It holds the run in memory and writes nothing. Without a session the panels draw their forms, marked as read when it runs. Nothing else calls the estate. `&framed=1` stands the workbench inside another page's shell: no brand, theme control or switch between In the estate, Ontology review and MCP catalogue of its own (the shell draws that switch), and the holding page's theme. The [web and desktop parity](../sfx-platform-web-desktop-application-parity/README.md) design holds it that way as its Maintenance place, one page for each of those three views.
 
 ## The workbench, narrow and deep from the circuit
 
@@ -177,6 +178,7 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 - **A role's tool choice** (`tools` in `data/models.json`) is the design's. Today the page size is a literal in the procedure, and the model is offered estate capabilities, not the servers' own tools. Naming servers' verified tools to the model and setting the page per role is what the build adds, in the role's model-selection data.
 - **The UI/UX contracts** composed here are the design's. The vocabulary, engines and kept contracts they use are the capability experience's, read where that design keeps them.
 - **The preview's figures** are run 2fc04e79's (McDonald's), read live when the server starts (`scripts/evidence.mjs`: the run's output, its calls and the outcomes its events keep), held in memory and never written.
+- **The narration** is the films' narrator: FilmCraft's `kokoro-heart` voice at its pace, gap, sample rate and loudness, read from `src/content/learning-world-film.json` (`data/voice.json` names it). FilmCraft runs on macOS only, so on Windows `scripts/speak.py` runs the same Kokoro model (`kokoro-onnx`, through `uv run`, the model kept in `~/.cache/sidefx/kokoro`). Each line is the step's own caption; `data/voice.json` says how a written form is spoken ("UI/UX", "MCD").
 - **Submit** makes one authoring request for the estate's declarations: the estate's authoring, or the consumer's deterministic authoring as its backup. A UI/UX contract goes to the API's catalogue, published by its digest.
 
 ## How it is built
@@ -190,6 +192,7 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 | `data/models.json` | The four model providers and the circuits' model roles |
 | `data/experience.json` | The extension a UI/UX contract is composed with: its controls, value kinds, panels, offers, derive rules, the request envelope, the run calls, where changes go, and the kept run it is previewed with (its binds, and the kept contracts whose panels it reuses). It names the capability experience's vocabulary, stylesheet and engines, which it uses by reference |
 | `data/surface.json`, `data/look.json` | Every word, and every size, pace and timing |
+| `data/voice.json`, `scripts/voice.mjs`, `scripts/speak.py` | The narrator a recording speaks its captions with, and the tools that speak them |
 | `data/circuits/`, `data/run.json` | What `seed.mjs` reads from the captured declarations and run |
 | `data/scenes/`, `data/story.json` | The scenes, and the review page |
 | `contracts/*.draft.schema.json` | A draft contract for each, `$id` `https://www.sidefx.io/designs/circuit-maintenance/<name>.draft.json` |
@@ -210,6 +213,6 @@ The scenes after these are data only, under the same contracts:
 - change a UI/UX contract;
 - retire a capability.
 
-A narrated voice for each step (FilmCraft's speech, from the steps' own words) is the next use of the craft suite: one scene first, for your say.
+The compose scene is narrated first, for your say; the other three are the same command with `--only`.
 
 sfx-platform builds the screens it takes from this design in its own source. Nothing here reads from or is read by sfx-platform (rule 8).

@@ -27,7 +27,7 @@
     "glyph": "route",
     "title": "Capability console",
     "about": "The capability's scenario circuit as the console draws it, every part one level deeper, and a run on it live.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "explorer-circuit": {
@@ -55,7 +55,7 @@
     "glyph": "route",
     "title": "Capability console",
     "about": "The capability's scenario circuit as the console draws it, every part one level deeper, and a run on it live.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "explorer-experience": {
@@ -83,30 +83,147 @@
     "glyph": "target",
     "title": "The capability experience",
     "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
-  "ontology": {
-   "place": "ontology",
+  "maintenance": {
+   "place": "maintenance",
    "section": "none",
-   "view": "none",
-   "body": "review",
-   "subject": "Ontology review",
-   "path": "circuit/ontology",
-   "href": "shell?page=ontology&",
+   "view": "estate",
+   "body": "held",
+   "frame": "/designs/circuit-maintenance/prototype.html?framed=1",
+   "subject": "In the estate",
+   "path": "circuit/maintenance",
+   "href": "shell?page=maintenance-estate&",
    "steps": [
     {
-     "label": "Ontology",
-     "glyph": "meaning",
-     "href": "shell?page=ontology&"
+     "label": "Maintenance",
+     "glyph": "wand",
+     "href": "shell?page=maintenance&"
+    },
+    {
+     "label": "In the estate",
+     "glyph": "network",
+     "href": "shell?page=maintenance-estate&"
     }
    ],
    "head": {
-    "eyebrow": "Ontology",
-    "glyph": "meaning",
+    "eyebrow": "Maintenance",
+    "glyph": "network",
+    "title": "In the estate",
+    "about": "Every capability the run reached, each a chip holding its own scenario circuit blueprint, lit as the run left it. Open one to maintain it.",
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
+   }
+  },
+  "maintenance-estate": {
+   "place": "maintenance",
+   "section": "none",
+   "view": "estate",
+   "body": "held",
+   "frame": "/designs/circuit-maintenance/prototype.html?framed=1",
+   "subject": "In the estate",
+   "path": "circuit/maintenance",
+   "href": "shell?page=maintenance-estate&",
+   "steps": [
+    {
+     "label": "Maintenance",
+     "glyph": "wand",
+     "href": "shell?page=maintenance&"
+    },
+    {
+     "label": "In the estate",
+     "glyph": "network",
+     "href": "shell?page=maintenance-estate&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Maintenance",
+    "glyph": "network",
+    "title": "In the estate",
+    "about": "Every capability the run reached, each a chip holding its own scenario circuit blueprint, lit as the run left it. Open one to maintain it.",
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
+   }
+  },
+  "maintenance-review": {
+   "place": "maintenance",
+   "section": "none",
+   "view": "review",
+   "body": "held",
+   "frame": "/designs/circuit-maintenance/prototype.html?view=review&framed=1",
+   "subject": "Ontology review",
+   "path": "circuit/ontology",
+   "href": "shell?page=maintenance-review&",
+   "steps": [
+    {
+     "label": "Maintenance",
+     "glyph": "wand",
+     "href": "shell?page=maintenance&"
+    },
+    {
+     "label": "Ontology review",
+     "glyph": "finding",
+     "href": "shell?page=maintenance-review&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Maintenance",
+    "glyph": "finding",
     "title": "Ontology review",
-    "about": "Where the estate's ontology is kept sound, on its circuits: the review's checks by level, each opening on the circuit where it is repaired, with what calls it and its versions a view away, and every repair kept in the change set.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "about": "Every check the ontology review found, by level, each standing on the circuit it is repaired on. Open one to repair it there.",
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
+   }
+  },
+  "maintenance-mcp": {
+   "place": "maintenance",
+   "section": "none",
+   "view": "mcp",
+   "body": "held",
+   "frame": "/designs/circuit-maintenance/prototype.html?view=mcp&framed=1",
+   "subject": "MCP catalogue",
+   "path": "circuit/mcp",
+   "href": "shell?page=maintenance-mcp&",
+   "steps": [
+    {
+     "label": "Maintenance",
+     "glyph": "wand",
+     "href": "shell?page=maintenance&"
+    },
+    {
+     "label": "MCP catalogue",
+     "glyph": "protocol",
+     "href": "shell?page=maintenance-mcp&"
+    }
+   ],
+   "head": {
+    "eyebrow": "Maintenance",
+    "glyph": "protocol",
+    "title": "MCP catalogue",
+    "about": "The servers and tools the estate offers its models, and how a model in the agentic network is set to choose from them. Open one to keep it up.",
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
+   }
+  },
+  "api-catalogue": {
+   "place": "api-catalogue",
+   "section": "none",
+   "view": "none",
+   "body": "held",
+   "frame": "/designs/api-catalogue-maintenance/prototype.html?framed=1",
+   "subject": "API capability catalogue",
+   "path": "circuit/api-catalogue",
+   "href": "shell?page=api-catalogue&",
+   "steps": [
+    {
+     "label": "API catalogue",
+     "glyph": "publish",
+     "href": "shell?page=api-catalogue&"
+    }
+   ],
+   "head": {
+    "eyebrow": "API catalogue",
+    "glyph": "publish",
+    "title": "API capability catalogue",
+    "about": "The capability catalogue sfx-api serves: its own circuits, every generation and the pointer that names the active one, each command down to its scenario circuit, and the host. A change is staged, published as a candidate that grants nothing, activated once every command compiles and every fixture holds, and rolled back by digest.",
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects": {
@@ -134,7 +251,7 @@
     "glyph": "catalog",
     "title": "Projects",
     "about": "Every project, with where it stands.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects-portfolio": {
@@ -162,7 +279,7 @@
     "glyph": "catalog",
     "title": "Projects",
     "about": "Every project, with where it stands.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects-overview": {
@@ -190,7 +307,7 @@
     "glyph": "eye",
     "title": "Overview",
     "about": "One project at a glance: its goal, its state and what blocks it.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects-tasks": {
@@ -218,7 +335,7 @@
     "glyph": "list",
     "title": "Tasks & blockers",
     "about": "The project's tasks, the open ones first, each with what blocks it.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects-plan": {
@@ -246,7 +363,7 @@
     "glyph": "calendar",
     "title": "Plan",
     "about": "The project's plan, step by step, with each step's acceptance.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects-review": {
@@ -274,7 +391,7 @@
     "glyph": "verified",
     "title": "Completion review",
     "about": "What the project landed against what it planned.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "projects-evidence": {
@@ -302,7 +419,7 @@
     "glyph": "receipt",
     "title": "Evidence",
     "about": "The runs and artifacts the project's acceptance rests on, by identity and digest.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "providers": {
@@ -325,7 +442,7 @@
     "glyph": "plug",
     "title": "Provider workspace",
     "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "build": {
@@ -348,7 +465,7 @@
     "glyph": "assembly",
     "title": "Build a circuit",
     "about": "Build a circuit from its given, its operations and its then, kept as a draft until it is declared.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "services": {
@@ -371,7 +488,7 @@
     "glyph": "checklist",
     "title": "Screens & service coverage",
     "about": "Every screen and the workspace services each one reads, with what is built and what is planned.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
   "workspace": {
@@ -394,7 +511,7 @@
     "glyph": "cloud",
     "title": "Your workspace",
     "about": "The workspace API you are connected to, your session and when it expires, and signing in and out.",
-    "note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps."
+    "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   }
  },

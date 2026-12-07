@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/voice.draft.json",
+  "title": "How a scene's recording is narrated",
+  "description": "The narrator a recording speaks its captions with, by reference to the repository's film settings, the Kokoro voice each of FilmCraft's voices is, when a line starts after its step does, and the written forms spoken otherwise (data/voice.json, read by scripts/voice.mjs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "film", "narrator", "voices", "lead", "says"],
+  "properties": {
+    "$schema": { "const": "../contracts/voice.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 1200 },
+    "film": { "type": "string", "pattern": "^src/content/[a-z0-9-]+\\.json$", "description": "The film settings whose voices, voice gap, sample rate and loudness the narration uses, from the repository's root." },
+    "narrator": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The voice of the film settings that narrates." },
+    "voices": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^kokoro-[a-z]+$" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z]{2}_[a-z]+$" },
+      "description": "Each FilmCraft voice the film settings name, as the Kokoro voice it is."
+    },
+    "lead": { "type": "number", "minimum": 0, "maximum": 2, "description": "Seconds after a step starts before its line is heard." },
+    "says": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["write", "say"],
+        "properties": {
+          "write": { "type": "string", "minLength": 1, "maxLength": 40, "description": "As a caption writes it, a whole word." },
+          "say": { "type": "string", "minLength": 1, "maxLength": 80, "description": "As the narrator says it." }
+        }
+      },
+      "description": "Written forms the narrator says another way, longest first where one holds another."
+    }
+  }
+}

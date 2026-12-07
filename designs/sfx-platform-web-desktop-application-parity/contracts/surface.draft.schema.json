@@ -37,6 +37,12 @@
    "minLength": 1,
    "maxLength": 500
   },
+  "held": {
+   "type": "string",
+   "pattern": "^/designs/[a-z0-9-]+/[a-z]+[.]html[?]([a-z]+=[a-z0-9-]+&)*framed=1$",
+   "maxLength": 160,
+   "description": "Another design's own page, at the address it opens on, its query ending framed=1."
+  },
   "said": {
    "type": "object",
    "additionalProperties": false,
@@ -97,6 +103,7 @@
     "example",
     "words",
     "observe",
+    "held",
     "modes",
     "cells",
     "groups",
@@ -237,6 +244,20 @@
       }
      },
      "description": "The pages the parity check observes in each app's frame: their place and section, the body the shell draws there, the address's query and the subject its title names."
+    },
+    "held": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 64,
+      "description": "A page of the one shell, by its key: <place>, or <place>-<section or view>."
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/held"
+     },
+     "minProperties": 1,
+     "description": "The pages another design draws whole, held in the shell's frame: by page key, that design's own page, served by its own server beside this one (data/layer.json beside), framed so it draws no brand, theme or switch of its own. The page's body is then held, and nothing of that design is copied here."
     },
     "strip": {
      "type": "object",
@@ -555,6 +576,10 @@
        },
        "view": {
         "$ref": "#/$defs/name"
+       },
+       "frame": {
+        "$ref": "#/$defs/held",
+        "description": "Where the body is held: the page another design draws there (surface held)."
        }
       }
      }

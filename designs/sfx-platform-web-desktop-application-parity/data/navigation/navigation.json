@@ -21,6 +21,7 @@
    "view": "circuit",
    "views": {
     "label": "How to watch it",
+    "keeps": "Both views keep the run and its clock: the run strip stands over each, the same.",
     "items": [
      {
       "id": "circuit",
@@ -97,13 +98,54 @@
    }
   },
   {
-   "id": "ontology",
-   "label": "Ontology",
-   "glyph": "meaning",
+   "id": "maintenance",
+   "label": "Maintenance",
+   "glyph": "wand",
    "group": "main",
-   "address": "/circuit/ontology",
-   "title": "Ontology review",
-   "about": "Where the estate's ontology is kept sound, on its circuits: the review's checks by level, each opening on the circuit where it is repaired, with what calls it and its versions a view away, and every repair kept in the change set.",
+   "address": "/circuit/maintenance",
+   "title": "Circuit maintenance",
+   "about": "Where the estate is kept, on the circuits you already read: every capability a run reached, the ontology review's checks and the MCP catalogue, each opening narrow and deep on the circuit where a change, repair or removal is made, tried as a run and kept in one change set until it is submitted.",
+   "needs": "session",
+   "view": "estate",
+   "views": {
+    "label": "Where to start",
+    "keeps": "Every view keeps the one change set: an edit staged on any of them stays in it, counted on Change set, until Submit.",
+    "items": [
+     {
+      "id": "estate",
+      "label": "In the estate",
+      "glyph": "network",
+      "address": "/circuit/maintenance",
+      "title": "In the estate",
+      "about": "Every capability the run reached, each a chip holding its own scenario circuit blueprint, lit as the run left it. Open one to maintain it."
+     },
+     {
+      "id": "review",
+      "label": "Ontology review",
+      "glyph": "finding",
+      "address": "/circuit/ontology",
+      "title": "Ontology review",
+      "about": "Every check the ontology review found, by level, each standing on the circuit it is repaired on. Open one to repair it there."
+     },
+     {
+      "id": "mcp",
+      "label": "MCP catalogue",
+      "glyph": "protocol",
+      "address": "/circuit/mcp",
+      "title": "MCP catalogue",
+      "about": "The servers and tools the estate offers its models, and how a model in the agentic network is set to choose from them. Open one to keep it up."
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-catalogue",
+   "label": "API catalogue",
+   "glyph": "publish",
+   "group": "main",
+   "address": "/circuit/api-catalogue",
+   "title": "API capability catalogue",
+   "about": "The capability catalogue sfx-api serves: its own circuits, every generation and the pointer that names the active one, each command down to its scenario circuit, and the host. A change is staged, published as a candidate that grants nothing, activated once every command compiles and every fixture holds, and rolled back by digest.",
    "needs": "session"
   },
   {
@@ -524,7 +566,7 @@
  "phone": {
   "tabs": [
    "explorer",
-   "ontology",
+   "maintenance",
    "projects",
    "workspace"
   ],

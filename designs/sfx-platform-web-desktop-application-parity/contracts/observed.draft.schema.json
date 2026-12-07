@@ -39,8 +39,8 @@
   "pages": {
    "type": "object",
    "additionalProperties": false,
-   "required": ["explorer", "experience", "ontology"],
-   "properties": { "explorer": { "$ref": "#/$defs/page" }, "experience": { "$ref": "#/$defs/page" }, "ontology": { "$ref": "#/$defs/page" } }
+   "required": ["explorer", "experience", "ontology", "api-catalogue"],
+   "properties": { "explorer": { "$ref": "#/$defs/page" }, "experience": { "$ref": "#/$defs/page" }, "ontology": { "$ref": "#/$defs/page" }, "api-catalogue": { "$ref": "#/$defs/page" } }
   }
  }
 }

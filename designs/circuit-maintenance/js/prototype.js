@@ -4,8 +4,8 @@
  * keystroke and key to the one step (js/app.js step), as the scenes do. It adds only what a page adds: the camera over the drawing
  * (js/camera.js), the popup a part opens on hover or focus, the theme, and the run's dot travelling the route (js/lights.js routeOf) along the
  * drawing's own wires, lighting each part as it passes. With ?scene=<id> it hands the page to the scene player (js/player.js).
- * Framed (&framed=1), it stands inside another page's shell: it draws no brand or theme control of its own and takes the theme of the page
- * that holds it, as that page changes it.
+ * Framed (&framed=1), it stands inside another page's shell: it draws no brand, theme control or switch between the estate, the review and the
+ * MCP catalogue of its own (the shell draws that switch), and takes the theme of the page that holds it, as that page changes it.
  *
  *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>][&view=review|mcp][&framed=1]
  */

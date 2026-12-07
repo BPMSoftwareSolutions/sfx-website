@@ -1,0 +1,25 @@
+{
+  "$schema": "../contracts/voice.draft.schema.json",
+  "about": "How a scene is narrated in its recording: each step's caption spoken by the narrator the repository's films use (the film settings named here, read where they are kept: the narrator's voice and pace, the voice gap, the sample rate and the loudness), run here through Kokoro, the open voice FilmCraft speaks with (scripts/speak.py). A caption is spoken as written, except the forms below: an identifier's hyphens and underscores are spoken as spaces, a word in capitals with underscores is spoken in lower case, and each written form listed is spoken as its spoken form.",
+  "film": "src/content/learning-world-film.json",
+  "narrator": "narrator",
+  "voices": {
+    "kokoro-heart": "af_heart",
+    "kokoro-michael": "am_michael",
+    "kokoro-bella": "af_bella",
+    "kokoro-sarah": "af_sarah"
+  },
+  "lead": 0.25,
+  "says": [
+    { "write": "UI/UX", "say": "U I, U X" },
+    { "write": "OpenAI", "say": "Open A I" },
+    { "write": "API", "say": "A P I" },
+    { "write": "AI", "say": "A I" },
+    { "write": "FPA", "say": "F P A" },
+    { "write": "JSON", "say": "Jason" },
+    { "write": "MCP", "say": "M C P" },
+    { "write": "MCD", "say": "M C D" },
+    { "write": "Finance15", "say": "Finance 15" },
+    { "write": "OV3", "say": "O V 3" }
+  ]
+}

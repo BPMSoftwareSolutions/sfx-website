@@ -2,7 +2,7 @@
  "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
  "id": "parity",
  "title": "@surface/words/parity",
- "about": "The parity check as a page: how many of the observed cells hold, then every navigation fact a row by its group, each app's observed pages a column each (Explorer's live circuit, its experience and Ontology's findings), each cell holds, drifts or missing, today or as designed, with what the navigation says, what the page shows and where it was found on hover.",
+ "about": "The parity check as a page: how many of the observed cells hold, then every navigation fact a row by its group, each app's observed pages a column each (Explorer's live circuit, its experience, Maintenance's ontology review and the API catalogue), each cell holds, drifts or missing, today or as designed, with what the navigation says, what the page shows and where it was found on hover.",
  "source": {
   "description": "The matrix scripts/parity.mjs lays out (data/drift/drift.json) from the navigation, today's two records and this design's own pages; its words from data/surface/surface.json.",
   "from": "designs/sfx-platform-web-desktop-application-parity/data/drift/drift.json"

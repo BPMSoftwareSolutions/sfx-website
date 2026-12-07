@@ -1,6 +1,6 @@
 {
  "$schema": "../../contracts/surface.draft.schema.json",
- "about": "Every word this design's screens say that is neither the navigation's nor a shell's: the frames, the design's own controls, the example session the shell draws, the parity check's words and the navigation screen's parts, each with its glyph. Beside them, the workspace that draws the one shell, and the pages the parity check observes in it.",
+ "about": "Every word this design's screens say that is neither the navigation's nor a shell's: the frames, the design's own controls, the example session the shell draws, the parity check's words and the navigation screen's parts, each with its glyph. Beside them, the workspace that draws the one shell, the pages the parity check observes in it, and the pages another design draws whole in the shell's frame (held).",
  "workspace": "shell",
  "views": {
   "both": [
@@ -103,20 +103,20 @@
  "words": {
   "app": "App",
   "state": "State",
-  "foot-two": "The pages first: the shell is drawn on Explorer (its live circuit and its experience) and Ontology's review on the circuits, in both frames, and nothing more is built until you confirm them.",
+  "foot-two": "The pages drawn whole: Explorer (its live circuit and its experience), Maintenance (In the estate, Ontology review, MCP catalogue) and the API catalogue, in both frames. Every other place stands as its head until you confirm these.",
   "foot-data": "Every word, glyph, place, key and command in the shell is data/navigation/navigation.json; each frame is data/shells.",
   "keys-command": "Command",
   "keys-pc": "Windows and Linux",
   "keys-mac": "macOS",
   "keys-note": "These keys are the same in both apps, and the desktop's menu shows each one beside its item. Explorer's circuit keeps its own camera keys (F, +, −, 0 and the arrows), in both apps alike.",
-  "places-note": "Its page stands here, under this same shell, once you confirm the two pages. Its address is {address} in both apps.",
-  "places-design": "This place's page is drawn after the two pages are confirmed.",
+  "places-note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps.",
+  "places-design": "This place's page is drawn after the pages drawn whole are confirmed.",
   "signed-out-title": "Sign in to open this page",
   "shell": "The shell, on every place",
-  "shell-about": "sfx-platform's shell as both apps draw it from the one navigation: the bar, the rail, the open place's sections, the trail with the switch between a place's views, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it. Explorer opens on a capability's circuit, its experience one switch away; Ontology on its review, the circuit maintenance design's own workbench framed in the shell. Every other page stands as its head.",
+  "shell-about": "sfx-platform's shell as both apps draw it from the one navigation: the bar, the rail, the open place's sections, the trail with a place's views, the status bar, and the palette, account menu, shortcuts or sign-in over it. Explorer opens on a capability's circuit, its experience one switch away; Maintenance on the estate's circuits, its ontology review and MCP catalogue one switch away; the API catalogue on its screens. The last two are their designs' own pages, framed. The rest stand as heads.",
   "status-bar": "Status bar",
   "parity": "The parity check",
-  "parity-about": "Every navigation fact the two observed pages show, held in both apps to what the navigation says. Today is sfx-platform as its source draws it on 06 Dec 2026; as designed is this design's own shell, observed from what it draws in each app's frame. The build in sfx-platform records the same facts from each app's pages, so a page that drifts turns the check red.",
+  "parity-about": "Every navigation fact the observed pages show (Explorer's live circuit and experience, Maintenance's ontology review, the API catalogue), held in both apps to what the navigation says. Today is sfx-platform as its source draws it on 06 Dec 2026; as designed is this design's own shell, observed from what it draws in each app's frame. The build in sfx-platform records the same facts from each app's pages, so a page that drifts turns the check red.",
   "mode": "Show",
   "fact": "What the navigation says must stand",
   "says": "The navigation says",
@@ -157,14 +157,30 @@
   },
   {
    "id": "ontology",
-   "place": "ontology",
-   "body": "review",
+   "place": "maintenance",
+   "view": "review",
+   "body": "held",
    "query": "",
    "subject": "Ontology review",
-   "label": "Ontology",
-   "glyph": "meaning"
+   "label": "Ontology review",
+   "glyph": "finding"
+  },
+  {
+   "id": "api-catalogue",
+   "place": "api-catalogue",
+   "body": "held",
+   "query": "",
+   "subject": "API capability catalogue",
+   "label": "API catalogue",
+   "glyph": "publish"
   }
  ],
+ "held": {
+  "maintenance-estate": "/designs/circuit-maintenance/prototype.html?framed=1",
+  "maintenance-review": "/designs/circuit-maintenance/prototype.html?view=review&framed=1",
+  "maintenance-mcp": "/designs/circuit-maintenance/prototype.html?view=mcp&framed=1",
+  "api-catalogue": "/designs/api-catalogue-maintenance/prototype.html?framed=1"
+ },
  "modes": {
   "today": {
    "label": "Today",
@@ -274,9 +290,9 @@
    "about": "Every page's trail starts at its place, with Back and Forward before it and Reload and Copy link after it."
   },
   "switch": {
-   "label": "How to watch it",
+   "label": "The switch between its views",
    "glyph": "comparison",
-   "about": "A place watched more than one way offers each way as a link in its trail row, the open one lit, on each of its pages in both apps: Explorer's Live circuit and Experience, each its own page with its own address."
+   "about": "A place watched or kept more than one way offers each way as a link in its trail row, the open one lit, on each of its pages in both apps, each its own page with its own address: Explorer's Live circuit and Experience; Maintenance's In the estate, Ontology review and MCP catalogue. A page another design draws draws no switch of its own beside it."
   },
   "command": {
    "label": "{label}",

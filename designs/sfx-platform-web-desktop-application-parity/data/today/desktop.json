@@ -26,9 +26,15 @@
      "where": "desktop/src/ui/index.html",
      "note": "A character, not one of the app's glyphs."
     },
-    "place-ontology": {
+    "place-maintenance": {
      "value": "rail · Ontology · ◈",
-     "where": "desktop/src/ui/index.html"
+     "where": "desktop/src/ui/index.html",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     },
     "place-projects": {
      "value": "rail · Projects · ▱",
@@ -176,9 +182,15 @@
      "where": "desktop/src/ui/index.html",
      "note": "Same as the explorer page."
     },
-    "place-ontology": {
+    "place-maintenance": {
      "value": "rail · Ontology · ◈",
-     "where": "desktop/src/ui/index.html"
+     "where": "desktop/src/ui/index.html",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     },
     "place-projects": {
      "value": "rail · Projects · ▱",
@@ -317,9 +329,15 @@
      "value": "rail · Explorer · ⌘",
      "where": "desktop/src/ui/index.html"
     },
-    "place-ontology": {
+    "place-maintenance": {
      "value": "rail · Ontology · ◈",
-     "where": "desktop/src/ui/index.html"
+     "where": "desktop/src/ui/index.html",
+     "note": "Named Ontology: its page is the review alone, one of Maintenance's three views."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     },
     "place-projects": {
      "value": "rail · Projects · ▱",
@@ -395,6 +413,11 @@
      "value": null,
      "where": "ontology/data/pages"
     },
+    "switch": {
+     "value": null,
+     "where": "ontology/data/surface.json nav",
+     "note": "Nothing switches between the estate's circuits, the review and the MCP catalogue: the left nav holds the review's eleven sections, and no page keeps the MCP catalogue."
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "desktop/src/ui/app.mjs",
@@ -468,6 +491,31 @@
     "sheet": {
      "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
      "where": "desktop/src/ui/sign-in.mjs"
+    }
+   }
+  },
+  "api-catalogue": {
+   "address": "/circuit/api-catalogue",
+   "facts": {
+    "title": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "places": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "current": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "place-api-catalogue": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
+     "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
     }
    }
   }

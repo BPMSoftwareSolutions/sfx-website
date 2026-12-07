@@ -2,9 +2,9 @@
  "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
  "id": "shell",
  "title": "@surface/words/shell",
- "about": "sfx-platform's one shell, on every place, in the web's frame, the desktop's, both side by side or a phone's: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it, every word, glyph, key and link from the one navigation. Explorer stands open on a capability's scenario circuit, drawn by the capability console design's own block types from its own documents, or, through the switch in the trail row, on the capability experience, drawn by its design's, the run strip over both; Ontology on its review, the circuit maintenance design's workbench framed; every other place and section stands as its head.",
+ "about": "sfx-platform's one shell, on every place, in the web's frame, the desktop's, both or a phone's: the bar, the rail, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it, all from the one navigation. Explorer stands on a capability's circuit or, one switch away, its experience, the run strip over both; Maintenance on its three views, the circuit maintenance workbench framed; the API catalogue on its design's own screens, framed; every other page as its head.",
  "source": {
-  "description": "The shell from data/navigation/navigation.json and data/shells, each place's page from data/surface/pages.json (laid out from the navigation by scripts/parity.mjs); Explorer's pages from the capability console design's circuits and the capability experience design's run and UI/UX contracts, and Ontology's the circuit maintenance design's own workbench at its ontology review, served by that design's own server beside this one, all by reference.",
+  "description": "The shell from data/navigation/navigation.json and data/shells, each place's page from data/surface/pages.json (laid out from the navigation by scripts/parity.mjs); Explorer's pages from the capability console design's circuits and the capability experience design's run and UI/UX contracts, Maintenance's the circuit maintenance design's own workbench at each of its views, and the API catalogue's that design's own screens (data/surface/surface.json held), each served by its design's own server beside this one, all by reference.",
   "from": "designs/sfx-platform-web-desktop-application-parity/data/navigation/navigation.json"
  },
  "reads": {
@@ -146,8 +146,24 @@
      "label": "Explorer: Experience"
     },
     {
-     "id": "ontology",
-     "label": "Ontology"
+     "id": "maintenance",
+     "label": "Maintenance"
+    },
+    {
+     "id": "maintenance-estate",
+     "label": "Maintenance: In the estate"
+    },
+    {
+     "id": "maintenance-review",
+     "label": "Maintenance: Ontology review"
+    },
+    {
+     "id": "maintenance-mcp",
+     "label": "Maintenance: MCP catalogue"
+    },
+    {
+     "id": "api-catalogue",
+     "label": "API catalogue"
     },
     {
      "id": "projects",
@@ -657,6 +673,7 @@
            }
           ],
           "views-label": "@place/{@pages/pages/{@inputs/page}/place}/item/views?/label?",
+          "views-keeps": "@place/{@pages/pages/{@inputs/page}/place}/item/views?/keeps?",
           "views": {
            "each": "@place/{@pages/pages/{@inputs/page}/place}/item/views?/items?",
            "as": "v",
@@ -964,10 +981,10 @@
          },
          {
           "block": "pp-embed",
-          "when": "@select/{@pages/pages/{@inputs/page}/body}/review?",
+          "when": "@select/{@pages/pages/{@inputs/page}/body}/held?",
           "unless": "@select/{@inputs/state}/signed-out?",
-          "title": "@place/ontology/item/title",
-          "src": "/designs/circuit-maintenance/prototype.html?view=review&framed=1"
+          "title": "@pages/pages/{@inputs/page}/subject",
+          "src": "@pages/pages/{@inputs/page}/frame"
          },
          {
           "block": "stack",

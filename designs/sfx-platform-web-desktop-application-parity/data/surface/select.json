@@ -5,6 +5,9 @@
  "analyze-financial-position": {
   "analyze-financial-position": "true"
  },
+ "api-catalogue": {
+  "api-catalogue": "true"
+ },
  "apply-declared-change": {
   "apply-declared-change": "true"
  },
@@ -98,6 +101,9 @@
  "desktop": {
   "desktop": "true"
  },
+ "desktop-api-catalogue": {
+  "desktop-api-catalogue": "true"
+ },
  "desktop-experience": {
   "desktop-experience": "true"
  },
@@ -115,6 +121,9 @@
  },
  "ended": {
   "ended": "true"
+ },
+ "estate": {
+  "estate": "true"
  },
  "evidence": {
   "evidence": "true"
@@ -149,6 +158,9 @@
  "head": {
   "head": "true"
  },
+ "held": {
+  "held": "true"
+ },
  "holds": {
   "holds": "true"
  },
@@ -170,6 +182,12 @@
  "main": {
   "main": "true"
  },
+ "maintenance": {
+  "maintenance": "true"
+ },
+ "mcp": {
+  "mcp": "true"
+ },
  "missing": {
   "missing": "true"
  },
@@ -188,9 +206,6 @@
  "normalize-financial-position": {
   "normalize-financial-position": "true"
  },
- "ontology": {
-  "ontology": "true"
- },
  "overview": {
   "overview": "true"
  },
@@ -203,14 +218,17 @@
  "phone": {
   "phone": "true"
  },
+ "place-api-catalogue": {
+  "place-api-catalogue": "true"
+ },
  "place-build": {
   "place-build": "true"
  },
  "place-explorer": {
   "place-explorer": "true"
  },
- "place-ontology": {
-  "place-ontology": "true"
+ "place-maintenance": {
+  "place-maintenance": "true"
  },
  "place-projects": {
   "place-projects": "true"
@@ -319,6 +337,9 @@
  },
  "web": {
   "web": "true"
+ },
+ "web-api-catalogue": {
+  "web-api-catalogue": "true"
  },
  "web-experience": {
   "web-experience": "true"
