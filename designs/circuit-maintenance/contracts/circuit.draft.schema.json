@@ -349,6 +349,130 @@
                   "type": "string",
                   "pattern": "^[a-z][a-z0-9-]*$",
                   "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                },
+                "headline": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "glyph"
+                  ],
+                  "description": "The value that heads the component once it is known. A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
+                },
+                "given": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field",
+                      "label",
+                      "glyph"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                        "maxLength": 64
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "glyph": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                      }
+                    }
+                  },
+                  "description": "The input fields the card's head names, read from the run's input."
+                },
+                "stages": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "label",
+                      "glyph"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "glyph": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                      }
+                    }
+                  },
+                  "description": "The card's stages in order, each a column of the steps that name it, with the panels those steps show beneath it."
+                },
+                "regions": {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "label",
+                      "glyph",
+                      "gathers"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "glyph": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                      },
+                      "gathers": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 12,
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,159}$"
+                        },
+                        "description": "The capabilities that stand here as tiles wherever the run reaches them beneath this one."
+                      },
+                      "shows": {
+                        "type": "array",
+                        "maxItems": 16,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "label",
+                            "glyph"
+                          ],
+                          "description": "A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
+                        },
+                        "description": "Panels each waiting for a gathered capability (after), or only the calls one operation made (by), read from that call's kept outcome (cell) or the capability's own output."
+                      }
+                    }
+                  },
+                  "description": "Rows of tiles gathered from what the run reaches beneath the capability, and the panels under them."
                 }
               },
               "description": "What it stands as before the person."
@@ -477,12 +601,34 @@
                     "maxLength": 80
                   },
                   "child": {
-                    "enum": [
-                      "card",
-                      "tile",
-                      "folded"
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as"
                     ],
-                    "description": "How the capability the step invokes appears."
+                    "properties": {
+                      "as": {
+                        "enum": [
+                          "card",
+                          "tile",
+                          "folded"
+                        ],
+                        "description": "How the capability the step invokes appears."
+                      },
+                      "output": {
+                        "type": "string",
+                        "pattern": "^(/[A-Za-z0-9_]+)+$",
+                        "maxLength": 200,
+                        "description": "Where this capability's output carries the invoked one's output."
+                      },
+                      "input": {
+                        "type": "string",
+                        "pattern": "^(/[A-Za-z0-9_]+)+$",
+                        "maxLength": 200,
+                        "description": "Where this capability's output carries the input it handed the invoked one (a card only)."
+                      }
+                    },
+                    "description": "For a step that invokes a capability: how what it invokes stands before the person."
                   },
                   "echo": {
                     "type": "array",
@@ -493,49 +639,23 @@
                     },
                     "description": "For the request: the input fields the card's head shows, as the form was given them."
                   },
-                  "reveals": {
+                  "stage": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "The component's stage it stands in."
+                  },
+                  "shows": {
                     "type": "array",
-                    "maxItems": 6,
+                    "maxItems": 12,
                     "items": {
                       "type": "object",
-                      "additionalProperties": false,
                       "required": [
                         "label",
-                        "value",
-                        "as",
                         "glyph"
                       ],
-                      "properties": {
-                        "label": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 60
-                        },
-                        "value": {
-                          "type": "string",
-                          "pattern": "^(/[A-Za-z0-9_]+)+$",
-                          "maxLength": 200,
-                          "description": "A JSON pointer into the capability's own output, read where the run is kept."
-                        },
-                        "as": {
-                          "type": "string",
-                          "pattern": "^[a-z][a-z0-9-]{0,79}$",
-                          "description": "How it is drawn: one of the capability experience's kinds of value (data/experience.json values)."
-                        },
-                        "glyph": {
-                          "type": "string",
-                          "pattern": "^[a-z][a-z0-9-]*$",
-                          "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
-                        },
-                        "unit": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 16
-                        }
-                      },
-                      "description": "A value from the capability's own output, by pointer, never copied into data."
+                      "description": "A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
                     },
-                    "description": "The values it reveals once it is done."
+                    "description": "What it shows: values beside it once it is done, and panels under the stages from when it starts."
                   }
                 }
               },
@@ -578,47 +698,16 @@
                   },
                   "shows": {
                     "type": "array",
-                    "maxItems": 6,
+                    "maxItems": 12,
                     "items": {
                       "type": "object",
-                      "additionalProperties": false,
                       "required": [
                         "label",
-                        "value",
-                        "as",
                         "glyph"
                       ],
-                      "properties": {
-                        "label": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 60
-                        },
-                        "value": {
-                          "type": "string",
-                          "pattern": "^(/[A-Za-z0-9_]+)+$",
-                          "maxLength": 200,
-                          "description": "A JSON pointer into the capability's own output, read where the run is kept."
-                        },
-                        "as": {
-                          "type": "string",
-                          "pattern": "^[a-z][a-z0-9-]{0,79}$",
-                          "description": "How it is drawn: one of the capability experience's kinds of value (data/experience.json values)."
-                        },
-                        "glyph": {
-                          "type": "string",
-                          "pattern": "^[a-z][a-z0-9-]*$",
-                          "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
-                        },
-                        "unit": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 16
-                        }
-                      },
-                      "description": "A value from the capability's own output, by pointer, never copied into data."
+                      "description": "A value or a panel, written in the capability experience's UI/UX contract (designs/capability-experience/contracts/experience.draft.schema.json $defs/show): a value beside its step (words, a number, a badge) or a panel (facts, a table, sections of a document, a document, or one of the vocabulary's charts), each read by a JSON pointer into the capability's own output, or, in a region, into a gathered source's kept outcome. scripts/check.mjs holds every show to that contract; nothing of a run is copied into it."
                     },
-                    "description": "What its view shows, from the outcome the run returned."
+                    "description": "What the outcome shows: values, and panels under it."
                   },
                   "offers": {
                     "type": "array",

@@ -14,14 +14,14 @@
         { "field": "calls", "kind": "provider", "how": "calls" }
       ],
       "cascade": [{ "kind": "model", "field": "ops" }, { "kind": "beat", "field": "on" }],
-      "actions": ["swap-model", "instructions", "exp-event", "insert-after", "remove"]
+      "actions": ["swap-model", "instructions", "exp-event", "exp-panel", "insert-after", "remove"]
     },
     "slot": { "label": "Slot", "glyph": "plug", "tone": "blue", "where": "slots", "many": true, "key": "id", "actions": ["remove"] },
     "provider": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "providers", "many": true, "key": "id", "actions": ["open-circuit", "provider-role", "provider-identity", "remove"] },
     "model": { "label": "Inference model", "glyph": "sparkle", "tone": "magenta", "where": "@roles", "scope": "capability", "many": true, "key": "id", "refs": [{ "field": "ops", "kind": "operation", "how": "dispatched-by" }], "actions": ["swap-model", "instructions", "mcp-tools"] },
     "then": { "label": "Outcome contract", "glyph": "target", "tone": "green", "where": "then", "many": false, "actions": ["add-variant", "declare-named", "exp-end"] },
-    "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "cascade": [{ "kind": "end", "field": "variant" }], "actions": ["classify", "outcome-word", "exp-end", "remove"] },
-    "experience": { "label": "UI/UX contract", "glyph": "layout", "tone": "cyan", "where": "experience", "many": false, "surface": "api", "actions": ["derive", "exp-component"] },
+    "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "cascade": [{ "kind": "end", "field": "variant" }], "actions": ["classify", "outcome-word", "exp-end", "exp-panel", "remove"] },
+    "experience": { "label": "UI/UX contract", "glyph": "layout", "tone": "cyan", "where": "experience", "many": false, "surface": "api", "actions": ["derive", "exp-component", "exp-region", "exp-panel"] },
     "ask": { "label": "Form input", "glyph": "input-mark", "tone": "cyan", "where": "experience.inputs", "many": true, "key": "field", "surface": "api", "actions": ["exp-ask"] },
     "beat": { "label": "Event view", "glyph": "signal", "tone": "cyan", "where": "experience.events", "many": true, "key": "on", "surface": "api", "actions": ["exp-event"] },
     "end": { "label": "Outcome view", "glyph": "card", "tone": "cyan", "where": "experience.outcomes", "many": true, "key": "variant", "surface": "api", "actions": ["exp-end"] },

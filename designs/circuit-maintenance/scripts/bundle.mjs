@@ -18,8 +18,12 @@ export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 
 /** @param {string} dir */
 const folder = (dir) => Object.fromEntries(fs.readdirSync(path.join(DESIGN, dir)).filter((f) => f.endsWith('.json')).sort().map((f) => [f.slice(0, -5), readJson(`${dir}/${f}`)]));
 
-/** @returns {any} */
-export function bundle() {
+/**
+ * @param {{ evidence?: any }} [opts] the kept run the UI/UX contract is previewed with (scripts/evidence.mjs), read once by the server and held in
+ *   memory; without it the preview reads nothing and says why.
+ * @returns {any}
+ */
+export function bundle(opts = {}) {
   /** @type {any} */
   const D = {};
   for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
@@ -30,7 +34,11 @@ export function bundle() {
   // The capability experience's vocabulary, by reference: the components, beats, kinds of value, tones and derive rules a UI/UX contract is
   // composed in, as much of it as the composer draws. data/experience.json names where it is kept.
   const V = JSON.parse(fs.readFileSync(path.join(ROOT, D.experience.vocabulary), 'utf8'));
-  D.vocab = { components: V.components, beats: V.beats, shows: V.shows, tones: V.tones, presents: V.presents, derive: V.derive };
+  D.vocab = { components: V.components, beats: V.beats, shows: V.shows, tones: V.tones, presents: V.presents, derive: V.derive, charts: V.charts, statuses: V.statuses, chart: V.stage.chart, words: V.words };
+  // The kept UI/UX contracts whose panels a step, an end or a region can reuse, read where their design keeps them (data/experience.json preview reuse).
+  D.reuse = (D.experience.preview?.reuse ?? []).map((/** @type {any} */ r) => ({ at: r.at, experience: JSON.parse(fs.readFileSync(path.join(ROOT, r.experience), 'utf8')) }));
+  // The kept run the preview reads its figures from, as the server read it (never written to a file).
+  D.evidence = opts.evidence ?? { read: null, because: 'Read without a kept run: the server reads it when it starts (scripts/evidence.mjs).', values: {}, calls: [], kept: [] };
   // The ontology review (data/review), as much of it as the workbench draws: the review, its checks' words and domains, the history its trend
   // draws, the status vocabulary, the domains' sizes, and the two version families and two providers it read whole.
   const checks = readJson('data/review/checks.json'), cls = readJson('data/review/classification.json');

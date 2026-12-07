@@ -114,7 +114,19 @@
       "scene": "compose",
       "after": "analyze-view",
       "title": "An event view",
-      "note": "A step composed beside the page it changes: its beat, its words while it runs, once done and if it fails, the score it reveals."
+      "note": "A step composed beside the page it changes: its beat, and its words while it runs, once done and if it fails."
+    },
+    {
+      "scene": "compose",
+      "after": "analyze-valuation",
+      "title": "The analysis, panel by panel",
+      "note": "Panels picked from the report's kept UI/UX contract, from the score's gauge to the health checks, drawn by the experience's own engine with McDonald's figures."
+    },
+    {
+      "scene": "compose",
+      "after": "sources-panels",
+      "title": "Sources consulted",
+      "note": "Every call the analysis made beneath it, a tile with its time and its end, and panels that read what Finance15 answered: revenue to cash, margins, the price range, growth and the analysts' view."
     },
     {
       "scene": "compose",
@@ -326,11 +338,19 @@
     },
     {
       "kind": "experience",
-      "does": "Compose it from the circuit, then write each part beside the page it draws; a part removed takes its view with it",
+      "does": "Compose it from the circuit, gather the sources it consulted with their panels, then write each part beside the page it draws; a part removed takes its view with it",
       "beats": [
         [
           "compose",
           "experience"
+        ],
+        [
+          "compose",
+          "sources"
+        ],
+        [
+          "compose",
+          "sources-panels"
         ],
         [
           "compose",
@@ -354,7 +374,7 @@
     },
     {
       "kind": "beat",
-      "does": "Say what the page shows on the request and on each step: its beat, its words, the values it reveals",
+      "does": "Say what the page shows on the request and on each step: its beat, its words, its stage, and the values and panels it shows, picked from the estate's kept UI/UX contracts",
       "beats": [
         [
           "compose",
@@ -363,6 +383,22 @@
         [
           "compose",
           "analyze-view"
+        ],
+        [
+          "compose",
+          "analyze-score"
+        ],
+        [
+          "compose",
+          "analyze-gauge"
+        ],
+        [
+          "compose",
+          "analyze-valuation"
+        ],
+        [
+          "compose",
+          "explain-view"
         ],
         [
           "compose",

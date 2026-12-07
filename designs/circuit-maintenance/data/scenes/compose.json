@@ -344,7 +344,7 @@
       "beats": [
         {
           "id": "experience",
-          "say": "A capability is a microservice; its experience is the microfrontend that calls it. Compose its UI/UX contract from the circuit: a form input for each field, an event view for the request and each step, an outcome view for each way it ends.",
+          "say": "A capability is a microservice; its experience is the microfrontend that calls it. Compose its UI/UX contract from the circuit: a form input for each field, an event view for the request and each step, a stage for each step that stands on its own, and an outcome view for each way it ends.",
           "do": [
             {
               "click": "experience"
@@ -369,7 +369,7 @@
             },
             {
               "type": "input:hint",
-              "text": "MSFT"
+              "text": "MCD"
             },
             {
               "type": "input:help",
@@ -398,7 +398,7 @@
         },
         {
           "id": "analyze-view",
-          "say": "Each step streams an event. The hand-off to analyze-financial-position: shown as analysis, its words while it works, once done and if it fails, and the score it reveals.",
+          "say": "Each step streams an event. The hand-off to analyze-financial-position stands as analysis: its words while it works, once done and if it fails.",
           "do": [
             {
               "click": "xp:operation:analyze"
@@ -419,15 +419,227 @@
               "text": "No analysis for {ticker}"
             },
             {
-              "type": "input:show-label",
-              "text": "FP&A score"
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "analyze-score",
+          "say": "What it shows comes from the panels the estate's kept UI/UX contracts already draw from what its answer carries. Pick the FPA score and its grade: McDonald's, from the kept run, shows at once.",
+          "do": [
+            {
+              "click": "act:exp-panel"
             },
             {
-              "type": "input:show-value",
-              "text": "/analysis/score"
+              "click": "pick:fpa-score"
             },
             {
-              "click": "opt:show-as:number"
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:grade"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "analyze-gauge",
+          "say": "The score as a gauge, and the scorecard's profile. A panel can be drawn another way: the same rows as meters, then back to the radar.",
+          "do": [
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:fpa-score-gauge"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:the-scorecard-s-profile"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "opt:form:meters"
+            },
+            {
+              "wait": 1300
+            },
+            {
+              "click": "opt:form:radar"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "analyze-valuation",
+          "say": "Then valuation: market cap to enterprise value as a bridge, the multiples on a scale, the valuation tables, and every financial health check against its rule.",
+          "do": [
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:from-market-cap-to-enterprise-value"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:valuation-multiples"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:valuation"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:financial-health-checks-against-their-rules"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "sources",
+          "say": "Below the card, the sources the analysis consulted. Gather Finance15, Yahoo's statements and the pages scraped: each call the run made stands as a tile with its time and its end.",
+          "do": [
+            {
+              "click": "experience"
+            },
+            {
+              "click": "act:exp-region"
+            },
+            {
+              "type": "input:label",
+              "text": "Sources consulted"
+            },
+            {
+              "click": "gather:fetch-finance15-module"
+            },
+            {
+              "click": "gather:read-yahoo-financial-statements"
+            },
+            {
+              "click": "gather:scrape-web-page"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "sources-panels",
+          "say": "And what they answered: how revenue becomes cash, the margins, where analysts put the price, growth and returns, and what the analysts say, each read from Finance15's own kept answer.",
+          "do": [
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:how-revenue-becomes-cash"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:margins"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:where-analysts-put-the-price"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:growth-and-returns"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:what-the-analysts-say"
+            },
+            {
+              "wait": 700
             },
             {
               "click": "ok"
@@ -436,7 +648,7 @@
         },
         {
           "id": "explain-view",
-          "say": "OpenAI's step is shown writing.",
+          "say": "OpenAI's step stands as writing, and shows the model, what it wrote and the commentary itself, across the page.",
           "do": [
             {
               "click": "xp:operation:explain-position"
@@ -454,12 +666,51 @@
             },
             {
               "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:model"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:tokens-out"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:exp-panel"
+            },
+            {
+              "click": "pick:the-analyst-s-commentary"
+            },
+            {
+              "click": "opt:wide:yes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "ok"
             }
           ]
         },
         {
           "id": "judge-view",
-          "say": "System One's is a check, and reveals how sure it is that every figure is grounded.",
+          "say": "System One's is a check. No kept UI/UX contract draws how sure it is yet, so write that value here: it reads the grounding's probability, and stays unread until the capability runs.",
           "do": [
             {
               "click": "xp:operation:grounding-check"
@@ -501,7 +752,7 @@
         },
         {
           "id": "explained-view",
-          "say": "Then the outcomes. EXPLAINED shows the explanation in full and offers to copy it or explain another.",
+          "say": "Then the outcomes. EXPLAINED shows the explanation as a document and offers to copy it or explain another.",
           "do": [
             {
               "click": "xp:variant:EXPLAINED"
@@ -516,10 +767,10 @@
             },
             {
               "type": "input:show-value",
-              "text": "/explanation"
+              "text": "/explanation/document"
             },
             {
-              "click": "opt:show-as:long"
+              "click": "opt:show-as:document"
             },
             {
               "click": "offer:copy"
@@ -585,13 +836,25 @@
         },
         {
           "id": "whole",
-          "say": "The whole page and how it reaches the capability: the form posts the request to the API, the events stream back as each step runs, and the output picks the outcome view.",
+          "say": "The whole page: the form, the card in its stages, the panels under them with McDonald's figures from the kept run, the sources it consulted, and how it ends. The form posts the request to the API, the events stream back as each step runs, and the output picks the outcome view.",
           "do": [
             {
               "click": "experience"
             },
             {
               "hover": "wire:admit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "xp:panel:analyze:2"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "xp:region:sources-consulted"
             }
           ]
         }
@@ -660,17 +923,35 @@
       "beats": [
         {
           "id": "go",
-          "say": "Run it through its own page. The form posts the request; the events stream back as the dot goes out to analyze-financial-position, to OpenAI through ask-model and to System One; it ends on the EXPLAINED view.",
+          "say": "Run it through its own page. The form posts the request; the events stream back as the dot goes out to analyze-financial-position, to OpenAI through ask-model and to System One. Each stage lights as its step runs, and its panels fill once it is done: the analysis, the sources it consulted, the commentary. It ends on the EXPLAINED view.",
           "do": [
             {
               "click": "top:run"
             },
             {
               "type": "input:in-ticker",
-              "text": "MSFT"
+              "text": "MCD"
             },
             {
               "click": "run:go"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "xp:panel:analyze:2"
+            },
+            {
+              "wait": 4500
+            },
+            {
+              "hover": "xp:region:sources-consulted"
+            },
+            {
+              "wait": 4000
+            },
+            {
+              "hover": "xp:panel:explain-position:2"
             }
           ]
         }

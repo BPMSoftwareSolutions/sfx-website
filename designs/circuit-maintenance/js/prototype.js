@@ -14,9 +14,12 @@ import { drawEstate } from './estate.js';
 import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
 import { morph } from './morph.js';
+import { loadEngine } from './panels.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
+// The capability experience's chart and document engines the UI/UX contract's panels are drawn with, read where that design keeps them.
+await loadEngine(D);
 /** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('icons.svg').then((r) => r.text());
 const root = document.documentElement;
 root.dataset.theme = q.get('theme') ?? localStorage.getItem('cm-theme') ?? 'dark';
@@ -221,7 +224,7 @@ async function playRun(tok) {
   // step it shows; the run calls light as the run makes them, and the outcome's view shows when the run ends there.
   const xp = app.querySelector('.xp-run');
   const STATES = ['is-wait', 'is-doing', 'is-done', 'is-failed'];
-  const xpFinal = xp ? [...xp.querySelectorAll('.xp-step, .xp-step .cx-beat, .xp-run-card')].map((e) => /** @type {[Element, string]} */ ([e, e.getAttribute('class') ?? ''])) : [];
+  const xpFinal = xp ? [...xp.querySelectorAll('.xp-step, .xp-step .cx-beat, .xp-run-card, .xp-stage, .xp-panel-part, .xp-src')].map((e) => /** @type {[Element, string]} */ ([e, e.getAttribute('class') ?? ''])) : [];
   /** @param {Element | null | undefined} e @param {string} st */
   const stateTo = (e, st) => { if (!e) return; for (const x of [e, ...e.querySelectorAll('.cx-beat')]) { x.classList.remove(...STATES); x.classList.add(`is-${st}`); } };
   const xpAt = (/** @type {string} */ t) => xp?.querySelector(`[data-xp="${CSS.escape(t)}"]`) ?? null;
@@ -275,7 +278,16 @@ async function playRun(tok) {
       if (xp) {
         if (s.t === 'given') xpAt('wire:admit')?.classList.add('is-lit');
         if (s.t === 'event' && s.cls === 'lt-busy') { stateTo(xp.querySelector('.xp-run-card'), 'doing'); xpAt('wire:events')?.classList.add('is-lit'); }
-        if (s.t.startsWith('operation:') && s.cls) stateTo(xpAt(s.t)?.closest('.xp-step'), s.cls === 'lt-current' ? 'doing' : s.cls === 'lt-ok' ? 'done' : s.cls === 'lt-fail' ? 'failed' : 'doing');
+        if (s.t.startsWith('operation:') && s.cls) {
+          const st = s.cls === 'lt-current' ? 'doing' : s.cls === 'lt-ok' ? 'done' : s.cls === 'lt-fail' ? 'failed' : 'doing';
+          const step = xpAt(s.t)?.closest('.xp-step');
+          stateTo(step, st);
+          // The step's stage lights with it; its panels, and the sources it consulted with their panels, fill once it is done.
+          const op = s.t.slice('operation:'.length), stage = step?.getAttribute('data-stage');
+          if (stage) stateTo(xp.querySelector(`.xp-stage[data-xp="stage:${CSS.escape(stage)}"]`), st);
+          const fills = st === 'done' ? 'done' : 'wait';
+          for (const e of xp.querySelectorAll(`.xp-panel-part[data-xp^="panel:${CSS.escape(op)}:"], .xp-region[data-by="${CSS.escape(op)}"] :is(.xp-panel-part, .xp-src)`)) stateTo(e, fills);
+        }
         if (s.t.startsWith('variant:') || s.t === 'unmatched') { xpAt('wire:output')?.classList.add('is-lit'); xpAt(s.t)?.classList.add('is-shown'); }
       }
       if (s.t.startsWith('operation:') && s.cls === 'lt-current') {

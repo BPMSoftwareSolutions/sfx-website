@@ -34,6 +34,7 @@ const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.j
 const { findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
+const { loadEngine } = await import(pathToFileURL(path.join(DESIGN, 'js/panels.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -74,6 +75,8 @@ const validators = new Map();
 
 const D = bundle();
 const K = D.kinds;
+// The panels draw with the capability experience's own engines; without a kept run each draws its form from the engine's example.
+if (!(await loadEngine(D))) report('the chart and document engines of the capability experience load', ['data/experience.json engine: they did not load']);
 
 // ------------------------------------------------------------------ glyphs and emblems
 {

@@ -6,6 +6,9 @@
  * and anything the page threw. A walk, not a check: the owner's eye judges it. Exit 1 when a page threw.
  *
  *   node designs/circuit-maintenance/scripts/look.mjs <out-dir> [--only review,workbench,play-troubleshoot,beats-compose,…] [--theme dark|light|both] [--width 1440] [--height 900]
+ *     [--beats 24,33]          only these beats of a beats-<scene> look (counted from 1)
+ *     [--down .xp-board,…]     after each beat's shot, each of these scrolled into view and shot too
+ *     [--do 'click act:exp-panel;click pick:valuation']   after each beat loads, these clicks and hovers on parts (data-t), as a person makes them, before its shot
  *
  *   review              the review page, top and each section
  *   workbench           the free workbench: the estate, a chip hovered, a circuit opened by the mouse, a part, a tile hovered, the camera
@@ -24,6 +27,8 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+const steps = (option('--do') ?? '').split(';').map((x) => x.trim()).filter(Boolean).map((x) => { const [verb, ...t] = x.split(' '); return { verb, t: t.join(' ') }; });
+const beatsAt = option('--beats')?.split(',').map(Number), down = option('--down')?.split(',') ?? [];
 const only = option('--only')?.split(','), themeArg = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const out = args[0];
 if (!out) { console.error('usage: node designs/circuit-maintenance/scripts/look.mjs <out-dir> [--only review,workbench,beats-<scene>,play-<scene>] [--theme dark|light|both]'); process.exit(2); }
@@ -81,9 +86,15 @@ const LOOKS = [
   ...story.scenes.map((/** @type {string} */ id) => ({ name: `beats-${id}`, address: `prototype.html?scene=${id}&play=0&at=0`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {
     const n = beatsOf(id).length;
     for (let k = 1; k <= n; k += 1) {
+      if (beatsAt && !beatsAt.includes(k)) continue;
       await page.goto(`${page.base}prototype.html?scene=${id}&play=0&at=${k}&theme=${page.theme}`);
       await page.until(ready, 20000); await page.sleep(900);
+      for (const st of steps) { const sel = `[data-t=${JSON.stringify(st.t)}]`; await (st.verb === 'hover' ? hover(page, sel) : click(page, sel)); await page.sleep(900); }
       await shot(String(k).padStart(2, '0'));
+      for (const [i, sel] of down.entries()) {
+        if (!(await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false; el.scrollIntoView({ block: 'start' }); return true; })()`))) continue;
+        await page.sleep(500); await shot(`${String(k).padStart(2, '0')}-${i + 1}`);
+      }
     }
   } })),
   ...story.scenes.map((/** @type {string} */ id) => ({ name: `play-${id}`, address: `prototype.html?scene=${id}`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {

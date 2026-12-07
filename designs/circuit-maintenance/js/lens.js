@@ -177,6 +177,8 @@ function actionsOf(S, D, kind, key) {
     'exp-event': () => composed(c.experience),
     'exp-end': () => composed(c.experience) && (kind === 'variant' || S.sel === 'unmatched'),
     'exp-component': () => composed(c.experience),
+    'exp-panel': () => composed(c.experience) && (kind !== 'experience' || (c.experience.component.regions ?? []).length > 0),
+    'exp-region': () => composed(c.experience),
     domain: () => !!c.identity?.product,
     reconcile: () => /-v\d+$/.test(cap) || (c.identity?.siblings ?? []).length > 0,
     'provider-identity': () => item?.declared === false,

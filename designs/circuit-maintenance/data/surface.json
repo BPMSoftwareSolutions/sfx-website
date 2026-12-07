@@ -621,6 +621,16 @@
         "word": "Name the experience",
         "glyph": "layout",
         "editor": "exp-component"
+      },
+      "exp-panel": {
+        "word": "Show panels",
+        "glyph": "trend",
+        "editor": "exp-panel"
+      },
+      "exp-region": {
+        "word": "Gather its sources",
+        "glyph": "globe",
+        "editor": "exp-region"
       }
     },
     "values": {
@@ -1713,7 +1723,7 @@
         "label": "Label",
         "control": "Control",
         "hint": "Example",
-        "hintHint": "MSFT",
+        "hintHint": "MCD",
         "help": "Help",
         "helpHint": "One line under it"
       },
@@ -1749,7 +1759,46 @@
         "kind": "It stands as",
         "titleField": "Title",
         "promise": "Its promise"
+      },
+      "panel": {
+        "title": "What {name} shows",
+        "endTitle": "What {name} shows when it ends there",
+        "regionTitle": "What {name} shows",
+        "note": "Its panels, from the panels the estate's kept UI/UX contracts already draw from what this answer carries. Pick one to see it with the kept run's figures, change how it is drawn, then use it.",
+        "has": "It shows",
+        "none": "Nothing yet",
+        "reuse": "The panels it can show",
+        "reuseFrom": "From {cap}, {where}",
+        "form": "Drawn as",
+        "label": "Label",
+        "wide": "Across the page",
+        "pick": "Pick a panel",
+        "ok": "Add it"
+      },
+      "region": {
+        "title": "Sources consulted",
+        "note": "The sources {cap} reached beneath it in the kept run. Each one picked stands as a tile with its time and the end it reached, and its panels read its own kept answer.",
+        "label": "Label",
+        "labelHint": "Sources consulted",
+        "gathers": "It gathers",
+        "ok": "Use it"
+      },
+      "stages": {
+        "head": "Its stages",
+        "note": "A stage for each beat that stands on its own; a statement folds into the beat after it."
       }
-    }
+    },
+    "panel": {
+      "waits": "Fills when its step is done",
+      "unbound": "The kept run carries nothing at this pointer: read when it runs",
+      "unread": "Read when it runs: the kept run was not read",
+      "read": "Previewed with {label}, read live",
+      "readPop": "Read when the design's server started, through {through}, at {at}; held in memory, never written.",
+      "notRead": "No kept run was read ({because}): each panel draws its form, read when it runs.",
+      "sources": "{n} calls",
+      "gathers": "Gathers {caps}",
+      "calls": "Called ×{n}"
+    },
+    "stagesHead": "Stages"
   }
 }

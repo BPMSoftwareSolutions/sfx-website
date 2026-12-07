@@ -200,7 +200,7 @@
     },
     {
       "glyph": "cloud",
-      "text": "The catalogue store itself (the bucket and its pointer) is not read here: the record's generations are what was published to it. The build reads the pointer and the documents through the host's own catalogue read."
+      "text": "The catalogue store itself (the bucket and its pointer) is not read here: the generations drawn are the ones the record says were published to it. In the build, publish, activate, roll back and read are publish-host-capabilities, admitted through POST /runs as the operator, and the catalogue drawn is its read's output (GET /runs/{runId}/output). Opening the screens admits nothing."
     },
     {
       "glyph": "flask",
