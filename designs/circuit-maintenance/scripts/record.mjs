@@ -6,7 +6,7 @@
  * MP4 at their own times. Beside it, a log of each step as it started, with its caption. Proof that a scene plays through: it exits 1 when the
  * player stops before its last step, stalls on a step, or the page throws. Output goes to the folder named (throwaway, never the design's).
  *
- *   node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology] [--theme dark|light] [--width 1440] [--height 900] [--stall 90]
+ *   node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology,mcp] [--theme dark|light] [--width 1440] [--height 900] [--stall 90]
  *
  *   <out-dir>/<scene>.mp4   the scene, from the press of Play to its end
  *   <out-dir>/<scene>.txt   each step, the second it started and what it said, and how the recording ended
@@ -27,7 +27,7 @@ const W = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/surface.json'), 'ut
 const only = option('--only')?.split(',') ?? story.scenes;
 const theme = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), stall = Number(option('--stall') ?? 90) * 1000;
 const out = args[0];
-if (!out) { console.error('usage: node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology] [--theme dark|light]'); process.exit(2); }
+if (!out) { console.error('usage: node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology,mcp] [--theme dark|light]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 const chrome = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';

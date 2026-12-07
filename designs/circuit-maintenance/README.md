@@ -1,8 +1,8 @@
 # Circuit maintenance (design)
 
-**2026-12-06 · a design: it never ships.** Maintenance from the circuits you already read. The run across the estate and the scenario circuit blueprint are the workbench. Every chip opens its circuit, and every part of the circuit (input field, event, operation, slot, provider, binding, inference model, outcome, UI/UX contract) opens its lens beneath it. Every change, repair, removal and trial run is made there, on the drawing, with the run still lit on it. The ontology review stands on the circuits too: every check it found opens on the circuit where it is repaired. Three scenes play the flow on the workbench itself, step by step.
+**2026-12-06 · a design: it never ships.** Maintenance from the circuits you already read. The run across the estate and the scenario circuit blueprint are the workbench. Every chip opens its circuit, and every part of the circuit (input field, event, operation, slot, provider, binding, inference model, outcome, UI/UX contract) opens its lens beneath it. Every change, repair, removal and trial run is made there, on the drawing, with the run still lit on it. The ontology review stands on the circuits too: every check it found opens on the circuit where it is repaired. So does the MCP catalogue: the servers and tools the estate offers its models, and how a model in the agentic network is set to choose from them. Four scenes play the flow on the workbench itself, step by step.
 
-The owner, 2026-12-06: “We need to design scenario circuit maintenance screen(s) that allow me to maintain and cleanup the ontology, circuit blueprint, workflow, operations, providers, slots, bindings, etc. directly from the circuit(s).” And: “I also want to design maintenance scenes that demonstrate the UX flow … so that I can play them back step by step.” And: “We don't need any 3D visuals.” And: “Replace the ontology maintenance design with this one.”
+The owner, 2026-12-06: “We need to design scenario circuit maintenance screen(s) that allow me to maintain and cleanup the ontology, circuit blueprint, workflow, operations, providers, slots, bindings, etc. directly from the circuit(s).” And: “I also want to design maintenance scenes that demonstrate the UX flow … so that I can play them back step by step.” And: “We don't need any 3D visuals.” And: “Replace the ontology maintenance design with this one.” And, 2026-12-07: “We also need to show maintenance of the MCP catalog and how models in the agentic network can be configured to select tools from the MCP catalogue.”
 
 ## Run it
 
@@ -11,17 +11,18 @@ node designs/circuit-maintenance/scripts/check.mjs                   every check
 node designs/circuit-maintenance/scripts/serve.mjs                    http://127.0.0.1:4192/designs/circuit-maintenance/   (Ctrl+C stops it)
 node designs/circuit-maintenance/scripts/seed.mjs [--check]           read the circuits and the run again from the captured declarations
 node designs/circuit-maintenance/scripts/look.mjs <out-dir> [--only review,workbench,beats-<scene>,play-<scene>] [--theme dark|light|both]
-node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology] [--theme dark|light]   each scene played by its own Play, pressed with the mouse, as one MP4 and a log of its steps; exits 1 if one stops short
+node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology,mcp] [--theme dark|light]   each scene played by its own Play, pressed with the mouse, as one MP4 and a log of its steps; exits 1 if one stops short
 node designs/circuit-maintenance/scripts/review-read.mjs --into <dir> [--all]   read the estate's ontology again (GET only, your `sfx login` session), kept outside the repository
 node designs/circuit-maintenance/scripts/review.mjs --read <dir> [--check]       lay the review's documents (data/review) out of a kept read
 node designs/circuit-maintenance/scripts/capture.mjs [<id> ...] [--check]       read the circuits the review lands on from the estate database (SELECT only)
+node designs/circuit-maintenance/scripts/mcp-read.mjs [--check]                read the MCP catalogue from the estate database (SELECT only) into data/mcp/catalogue.json
 ```
 
 The pages:
 
 - **Review** (`/designs/circuit-maintenance/`): the scenes, the screens they pass through (each one is the workbench itself in that state, never a picture), what you maintain and which step of which scene does it, the next scenes, and which parts are the estate's and which are the design's.
-- **Workbench** (`prototype.html`, or `prototype.html?view=review` to open on the ontology review): yours to use. Open a chip, click any part, hover any tile or part for what it says in full. Escape goes up a level. Wheel or drag moves the camera, and Fit gives following back.
-- **A scene** (`prototype.html?scene=troubleshoot`, `?scene=compose`, `?scene=ontology`): the player at the bottom. Space plays or pauses, ← and → step, R restarts and C turns captions off. Speed goes up to 2×, and **Your turn** cues each part and waits for your own click. `&at=<step>` opens a scene at a step, and `&play=0` opens it paused.
+- **Workbench** (`prototype.html`, `prototype.html?view=review` to open on the ontology review, or `prototype.html?view=mcp` on the MCP catalogue): yours to use. Open a chip, click any part, hover any tile or part for what it says in full. Escape goes up a level. Wheel or drag moves the camera, and Fit gives following back.
+- **A scene** (`prototype.html?scene=troubleshoot`, `?scene=compose`, `?scene=ontology`, `?scene=mcp`): the player at the bottom. Space plays or pauses, ← and → step, R restarts and C turns captions off. Speed goes up to 2×, and **Your turn** cues each part and waits for your own click. `&at=<step>` opens a scene at a step, and `&play=0` opens it paused.
 
 Serving needs no sign-in and makes no call to the estate. `&framed=1` stands the workbench inside another page's shell: no brand or theme control of its own, and the holding page's theme. The [web and desktop parity](../sfx-platform-web-desktop-application-parity/README.md) design holds it that way as its Ontology page.
 
@@ -75,13 +76,48 @@ This design replaces the ontology maintenance design. Its eleven screens are gon
 
 The review's documents (`data/review`) are laid out by `scripts/review.mjs` from a kept read of the estate, which `scripts/review-read.mjs` takes outside the repository. Each document holds ids, values and states, never a declaration copied whole. The earlier reviews the trend counts (`data/review/history.json`) are illustrative: they are your example, not reviews that were read, and the chart says so.
 
-## The three scenes
+## The MCP catalogue, and how a model chooses its tools
+
+**MCP catalogue** is a view beside the ontology review. It is drawn from the estate (model 34), read by `scripts/mcp-read.mjs`:
+
+- **Its circuits** stand on top as chips: `read-mcp-catalog`, `connect-mcp-server` and `call-mcp-tool`. Each opens its own blueprint.
+- **The registry** runs from search to verified, each stage a chip with its count: 7 search profiles, 99 listings, 57 analyses, 21 surfaces, 2 connections, 2 scenarios and 2 verified tools.
+- **Each connected server** is a box with a pip for every tool it listed: two weather servers, 6 and 10 tools. A pip's glyph says whether a scenario verified the tool, one is declared and not yet run, or none is. A flag marks a finding.
+- **The estate's own tooling** is 290 capabilities, a dot each, grouped by verb. The five objective orchestrators are held back, so 285 are offered. Trying an objective lights the dots it ranks first.
+- **The models** row is the chain an objective takes: the objective, the selection role that chooses, the call, and the servers it reaches.
+
+Every part opens its lens beneath, with its repairs:
+
+- A server's text stored mis-decoded is **read again as UTF-8**, before and after side by side.
+- A tool with no scenario gets **a scenario that verifies it**: given the connection, when it is asked, then what it answers.
+- An estate tool gets **example inquiries** and **keywords**.
+- A tool is **called through its circuit**, `call-mcp-tool`, with the staged changes.
+
+**How a model chooses** is set on its role, in `data/models.json` (`tools`):
+
+- `from`: the whole catalogue, or only the tools granted to it.
+- `servers`: the connected servers whose tools are named to the model.
+- `verified`: offer only the tools a scenario verifies.
+- `rank`: by relevance to the objective, or by ID.
+- `page`: how many tools one turn offers.
+
+**Try an objective** shows what the role offers for it: the words it reads, the tools matched first, the page they land on and the server tools it reaches. Its rule is the estate's own:
+
+- the objective lower-cased and split at anything that is not a letter or digit;
+- words of two characters or more, with a trailing s dropped from a word of four or more;
+- a tool matches on its keywords and the words of its ID;
+- tools ranked by how many words matched, then by ID.
+
+The ranking shortens the first page; it grants and denies nothing. Its findings sit on the parts as on any circuit: garbled text, a tool no scenario verifies, an estate tool with no example inquiries, a role that does not rank, and a role granted no tools at all (which blocks).
+
+## The four scenes
 
 | Scene | What it shows | Steps |
 |---|---|---|
 | **Troubleshoot**: a failed run, repaired from its circuits | Run 321bffd5 ended without a declared outcome. From the estate to step 7 of the report, to the commentary role its model was asked under, which names no response schema. The instructions are repaired. On ask-model's own circuit, opened from its provider box, the seven dispositions its words name are declared as outcomes. The report is cleaned up and run as a trial, which ends GENERATED, then submitted. | 19 |
 | **Compose**: a capability composed, changed and cleaned up | `explain-financial-position`, built part by part: two input fields, a statement, a call to `analyze-financial-position`, an OpenAI role with its instructions and schema, a System One grounding question, three outcomes, a derived UI/UX contract, its promise and its domain. Then the horizon field and the prepare step are removed, each showing what it touches first, and the slot and provider they leave are cleaned up. It is run (EXPLAINED) and submitted. | 24 |
 | **Ontology**: the ontology review, repaired on the circuits | The review of 05 Dec, by level, its trend behind its tile. Template words are opened on `list-providers` and rewritten there, and its listed provider is given a role. Its levels are traced. Garbled text opens `generate-executive-financial-report-v14`, its words are rewritten, its family's versions are compared and it is reconciled as a version. Relationships unpublished opens `sql-database-reader` in Around it, among its callers. The change set clears four findings, and keeps template words from coming back with a block, and garbled text and a missing role with a warning. | 21 |
+| **MCP catalogue**: the catalogue kept up, and a model set to choose from it | The catalogue: its circuits, the registry, two connected servers and the estate's tools. The NWS server's instructions and six tool descriptions are read again as UTF-8. `geocode` gets a scenario that verifies it. On OV3's selection role, "weather forecast for Washington, DC" matches nothing, so `call-mcp-tool` sits at 60 by its ID. It gets keywords and then leads the page. The role names both servers to its model, verified tools only, and reaches `weather_forecast` and `nws_get_forecast`. `weather_forecast` is called through its circuit and answers. The change set is submitted. | 20 |
 
 A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is said and what the person does (click, type, hover, wait). A step acts only through what the screen draws: a click is the clicked part's own command, the one your click sends. So a scene does nothing a person could not, and `scripts/check.mjs` replays every step against the screen the state before it draws. Any state is the scene replayed to that point, so stepping back and forward is exact.
 
@@ -93,6 +129,8 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 - **The emblems** are the crafted emblems the infographic layer keeps (PhotoCraft and VectorCraft work from the craft suite), each named by its SHA-256.
 - **The model roles** (which steps compose and dispatch them, the selected provider, the format, the schema and the instructions) are drawn by this design in `data/models.json`. The estate keeps them in each capability's model-selection data, and the build reads them there.
 - **The failure is staged.** The commentary role names no response schema, and the design's run fails its step on that. Every run here is simulated by the circuits' own rules (`js/model.js` `runOf`): a step fails when a finding blocks it, and a call to a model fails when its role has a blocking finding. The build admits a trial run through the existing admission and reads its evidence. No sfx-api operation is added for it (rule 2).
+- **The MCP catalogue** is the estate's as `scripts/mcp-read.mjs` read it (`data/mcp/catalogue.json`): the registry's stages, the two connected servers, their tools (each named by its ID and the digest of its input schema, never its schema copied), the scenarios that verify them, and the estate's MCP tooling with its intents, example inquiries and keywords. The ranking rule and the page of 64 are `analysis.capability_relevance` and `analysis.objective_agent_step_typed_v1` as declared, each named by the digest of its definition. A model's tools are what the role is granted, otherwise every capability the estate marks as MCP tooling, objective orchestrators excepted, and dispatch refuses a tool the role may not use (`MCP_TOOLING_NOT_AUTHORIZED`).
+- **A role's tool choice** (`tools` in `data/models.json`) is the design's. Today the page size is a literal in the procedure, and the model is offered estate capabilities, not the servers' own tools. Naming servers' verified tools to the model and setting the page per role is what the build adds, in the role's model-selection data.
 - **Submit** makes one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup.
 
 ## How it is built
@@ -101,20 +139,21 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 |---|---|
 | `data/kinds.json` | Every kind of part: label, glyph, tone, where it lives, what it refers to (so a removal shows its impact and takes what it leaves), the lens's actions, the step templates and the input types with their controls |
 | `data/checks.json` | The findings: each rule's kind, level, severity, words, the review check it stands for, a test in a small grammar (`is`, `empty`, `matches`, `count`, `unreferenced`, `all`, `any`, `not`), what it blocks and its repair |
+| `data/mcp/catalogue.json` | The MCP catalogue, read by `mcp-read.mjs` |
 | `data/review/` | The ontology review: what was read, every check's finding, the vocabulary, the proposed domains, the version families and listed providers, and the earlier reviews |
 | `data/models.json` | The four model providers and the circuits' model roles |
 | `data/surface.json`, `data/look.json` | Every word, and every size, pace and timing |
 | `data/circuits/`, `data/run.json` | What `seed.mjs` reads from the captured declarations and run |
 | `data/scenes/`, `data/story.json` | The scenes, and the review page |
 | `contracts/*.draft.schema.json` | A draft contract for each, `$id` `https://www.sidefx.io/designs/circuit-maintenance/<name>.draft.json` |
-| `js/model.js`, `layout.js`, `draw.js`, `lights.js`, `lens.js`, `estate.js`, `ontology.js`, `app.js`, `scene.js` | Pure functions, shared by the pages and the checks: the staged estate and its edits, the blueprint's layout and drawing, the run and its lights, the lens and panels, the review, versions and around views, the one `step` every command goes through, and the scene replay |
+| `js/model.js`, `layout.js`, `draw.js`, `lights.js`, `lens.js`, `estate.js`, `ontology.js`, `mcp.js`, `app.js`, `scene.js` | Pure functions, shared by the pages and the checks: the staged estate and its edits, the blueprint's layout and drawing, the run and its lights, the lens and panels, the review, versions and around views, the MCP catalogue and its ranking, the one `step` every command goes through, and the scene replay |
 | `js/prototype.js`, `player.js`, `camera.js`, `review.js` | The browser's part: drawing each state, the camera, popups, the run's dot, the scene player and the review page |
 
-Edits are data (`{verb, cap, kind, key, field, value}`), applied to a staged copy of the estate. Nothing is cloned. A part carries its state (added, changed, removed) until submit.
+Edits are data (`{verb, cap, kind, key, field, value}`), applied to a staged copy of the estate. A kind that lives outside the circuits (a server, a tool, an estate tool, a model role) says where in `data/kinds.json` (`estate`), so the same edits, findings and change set serve it. Nothing is cloned. A part carries its state (added, changed, removed) until submit.
 
-**Cost.** One page load reads `bundle.json` (about 610 KB: 52 circuits at 480 KB, the review at 52 KB, the scenes and the words) and the icon sprite. It grows with the circuits the review lands on, about 9 KB each. A click is one `step` and one redraw. Replaying a whole scene in Node takes about 50 ms, so stepping back recomputes from the start. The estate view is drawn once per change to the estate. The review and versions views draw each circuit small once, and reuse it until it changes. A family of 16 versions is the largest drawing, about 670 KB of SVG. Nothing calls the estate.
+**Cost.** One page load reads `bundle.json` (about 800 KB: 52 circuits at 480 KB, the MCP catalogue at 156 KB, the review at 52 KB, the scenes and the words) and the icon sprite. It grows with the circuits the review lands on, about 9 KB each, and with the catalogue: about 470 bytes for each estate tool, 1 KB for each server tool and 1.3 KB for each server. Trying an objective ranks the 290 tools in the browser, with no call. A click is one `step` and one redraw. Replaying a whole scene in Node takes about 50 ms, so stepping back recomputes from the start. The estate view is drawn once per change to the estate. The review and versions views draw each circuit small once, and reuse it until it changes. A family of 16 versions is the largest drawing, about 670 KB of SVG. Nothing calls the estate.
 
-## Next, once these three are confirmed
+## Next, once these four are confirmed
 
 The scenes after these are data only, under the same contracts:
 - swap a model across the estate;

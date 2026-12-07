@@ -28,7 +28,7 @@
       "circuit": "Every part is a link. Open one to change it; the circuit stays the map.",
       "around": "The capabilities that call it, on the left, and the ones it calls, on the right. Open one to go round it.",
       "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them.",
-      "mcp": "What the estate offers its models as tools: the registry, each connected server and its tools, the estate's own, and the models that select. Open one to keep it up."
+      "mcp": "What the estate offers its models as tools, and how a model chooses. Open one to keep it up."
     },
     "cam": {
       "zoom-out": "Zoom out",
