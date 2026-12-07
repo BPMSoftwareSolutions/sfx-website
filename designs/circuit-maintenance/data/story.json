@@ -112,9 +112,21 @@
     },
     {
       "scene": "compose",
-      "after": "experience",
-      "title": "Its UI/UX contract",
-      "note": "Derived from the declaration: a control per field, a view per outcome."
+      "after": "analyze-view",
+      "title": "An event view",
+      "note": "A step composed beside the page it changes: its beat, its words while it runs, once done and if it fails, the score it reveals."
+    },
+    {
+      "scene": "compose",
+      "after": "no-evidence",
+      "title": "An outcome with no view",
+      "note": "A new ending on the circuit, and the page has nothing to show for it: found."
+    },
+    {
+      "scene": "compose",
+      "after": "whole",
+      "title": "Its experience",
+      "note": "The microfrontend composed from inputs, events and outcomes, joined to the capability by the run calls."
     },
     {
       "scene": "compose",
@@ -126,7 +138,7 @@
       "scene": "compose",
       "after": "changes",
       "title": "The change set",
-      "note": "Every part of the new capability, ready to submit."
+      "note": "The declaration for the estate, the UI/UX contract for the API catalogue."
     },
     {
       "scene": "ontology",
@@ -305,12 +317,16 @@
         [
           "compose",
           "failures"
+        ],
+        [
+          "compose",
+          "no-evidence"
         ]
       ]
     },
     {
       "kind": "experience",
-      "does": "Derive from the declaration; see which control reads which field",
+      "does": "Compose it from the circuit, then write each part beside the page it draws; a part removed takes its view with it",
       "beats": [
         [
           "compose",
@@ -318,7 +334,57 @@
         ],
         [
           "compose",
+          "whole"
+        ],
+        [
+          "compose",
           "horizon-goes"
+        ]
+      ]
+    },
+    {
+      "kind": "ask",
+      "does": "Label a field, give an example and help, pick its control",
+      "beats": [
+        [
+          "compose",
+          "ask"
+        ]
+      ]
+    },
+    {
+      "kind": "beat",
+      "does": "Say what the page shows on the request and on each step: its beat, its words, the values it reveals",
+      "beats": [
+        [
+          "compose",
+          "request"
+        ],
+        [
+          "compose",
+          "analyze-view"
+        ],
+        [
+          "compose",
+          "judge-view"
+        ]
+      ]
+    },
+    {
+      "kind": "end",
+      "does": "Say how each ending reads, what it shows and what it offers next; found when an ending has none",
+      "beats": [
+        [
+          "compose",
+          "explained-view"
+        ],
+        [
+          "compose",
+          "no-evidence"
+        ],
+        [
+          "compose",
+          "no-evidence-view"
         ]
       ]
     },

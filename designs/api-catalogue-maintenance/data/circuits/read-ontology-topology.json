@@ -1,0 +1,123 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "read-ontology-topology",
+ "name": "Read ontology topology",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:69a221557619390f008a485669e4834066ae378db728d84751d98cbe514d66d4",
+  "authority": {
+   "id": "read-ontology-topology.v1",
+   "version": 0,
+   "digest": "sha256:9246e7df7a19d69944b3e6c3057fbd327c8bbdbf1d400b3b79ed33db874fd6d4"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read the estate topology an ontology maintenance screen draws, as the estate topology read answers it.",
+  "outcome": null,
+  "promise": "The estate topology the ontology maintenance screens draw: the estate topology read (read-estate-execution-topology) within 500 capabilities and 2000 relationships, as it answers, through the host catalog's read-ontology-topology.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-ontology-topology",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "read-ontology-topology-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "read-ontology-topology-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-estate-execution-topology",
+   "name": "read-estate-execution-topology",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-ontology-topology-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "read-ontology-topology-read",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-ontology-topology-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "read-ontology-topology-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"read-estate-execution-topology\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"read-estate-execution-topology\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"literal\",\"value\":{\"capabilityLimit\":500,\"relationshipLimit\":2000}}}}}",
+   "digest": "sha256:edd072ee5fad26c29f298451d58ae05c8ce8d4fa2357d3bd05ee20f16d5d4e89"
+  },
+  {
+   "name": "read",
+   "kind": "invocation",
+   "slot": "read-ontology-topology-read",
+   "provider": "generic-capability-invocation",
+   "calls": "read-estate-execution-topology",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "transformation",
+   "slot": "read-ontology-topology-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"path\",\"path\":\"result\"}}",
+   "digest": "sha256:630e2064552ad1c268a403793a1dff66adb966640c0b759641a98c8c127a4227"
+  }
+ ],
+ "then": {
+  "contract": "estate-topology-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

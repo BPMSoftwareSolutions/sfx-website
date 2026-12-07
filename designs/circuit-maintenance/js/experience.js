@@ -45,6 +45,8 @@ export function deriveOf(E, D, cap) {
 
 /** Words with {field} filled from the values the form holds (or each input's example), else the field's name marked as unset. @param {string} s @param {Record<string, string>} vals */
 const voice = (s, vals) => String(s ?? '').replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (_, f) => (vals[f] ? vals[f] : `‹${f}›`));
+/** Words as drawn outside the page: each {field} they name reads ‹field›. @param {string} s */
+export const named = (s) => voice(s, {});
 /** The {field} names words use. @param {string} s */
 const namesIn = (s) => [...String(s ?? '').matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].map((m) => m[1]);
 
@@ -108,7 +110,7 @@ export function previewOf(S, D, cap, o) {
   const stateOf = (/** @type {string} */ name) => { if (design) return lit === `operation:${name}` ? 'doing' : 'wait'; const s = stepOf(name); return !s || s.result === 'skip' ? 'wait' : s.result === 'ok' ? 'done' : 'failed'; };
   const cardState = design ? (lit === 'event' ? 'doing' : 'wait') : !r ? 'wait' : r.outcome.classification === 'success' ? 'done' : 'failed';
   const echo = (req?.echo ?? []).filter((/** @type {string} */ n) => inputs.some((/** @type {any} */ a) => a.field === n)).map((/** @type {string} */ n) => { const a = inputs.find((/** @type {any} */ y) => y.field === n); return `<div class="cx-val cx-as-words xp-val xp-echo"><span class="cx-val-label">${icon(a.glyph)}<span>${esc(a.label)}</span></span><span class="cx-val-v">${esc(vals[n] || `‹${n}›`)}</span></div>`; }).join('');
-  const reqInner = `${title}${req ? `<p class="xp-doing">${esc(voice(req.say.doing, vals))}</p>${echo ? `<div class="xp-echoes">${echo}</div>` : ''}` : `<p class="xp-none warn">${icon('finding')}${esc(W.noRequest)}</p>`}${design ? popOf(W.pop.request, req ? fill(W.pop.requestBody, { event: c.event.id, doing: req.say.doing, echo: (req.echo ?? []).join(', ') || '—' }) : W.noRequest) : ''}`;
+  const reqInner = `${title}${req ? `<p class="xp-doing">${esc(voice(req.say.doing, vals))}</p>${echo ? `<div class="xp-echoes">${echo}</div>` : ''}` : `<p class="xp-none warn">${icon('finding')}${esc(W.noRequest)}</p>`}${design ? popOf(W.pop.request, req ? fill(W.pop.requestBody, { event: c.event.id, doing: voice(req.say.doing, {}), echo: (req.echo ?? []).join(', ') || '—' }) : W.noRequest) : ''}`;
   const reqPart = design ? btn('xp:event', { edit: { sel: 'event', ed: 'exp-event' } }, reqInner, `xp-req-h${on('event')}`) : `<div class="xp-req-h" data-xp="event">${reqInner}</div>`;
   const beats = ops.map((/** @type {any} */ op) => {
     const ev = evOf(op.name);
@@ -119,7 +121,7 @@ export function previewOf(S, D, cap, o) {
     const says = ev ? `<b class="xp-say xp-say-doing">${esc(voice(ev.say.doing, vals))}</b><b class="xp-say xp-say-done">${esc(voice(ev.say.done ?? ev.say.doing, vals))}</b><b class="xp-say xp-say-failed">${esc(voice(ev.say.failed ?? W.failedSay, vals))}</b>` : `<b class="xp-say warn">${icon('finding')}${esc(W.noEvent)}</b>`;
     const sub = [ev?.child && op.calls ? fill(W.invokes, { id: op.calls }) : '', folded.length ? fill(W.folds, { ops: folded.join(', ') }) : ''].filter(Boolean).join(' · ');
     const reveals = (ev?.reveals ?? []).map((/** @type {any} */ sh) => valueBox(D, sh)).join('');
-    const inner = `${disc(D, ev?.beat ?? 'statement', ev ? st : 'wait')}<span class="xp-says">${says}${sub ? `<small class="xp-sub">${esc(sub)}</small>` : ''}</span>${reveals ? `<span class="xp-reveals">${reveals}</span>` : ''}${design ? popOf(ev ? fill(W.pop.beat, { label: b?.label ?? ev.beat, name: op.name }) : fill(W.pop.noBeat, { name: op.name }), ev ? fill(W.pop.beatBody, { acts: b?.acts ?? '', doing: ev.say.doing, done: ev.say.done ?? ev.say.doing, failed: ev.say.failed ?? W.failedSay }) : W.noEvent) : ''}`;
+    const inner = `${disc(D, ev?.beat ?? 'statement', ev ? st : 'wait')}<span class="xp-says">${says}${sub ? `<small class="xp-sub">${esc(sub)}</small>` : ''}</span>${reveals ? `<span class="xp-reveals">${reveals}</span>` : ''}${design ? popOf(ev ? fill(W.pop.beat, { label: b?.label ?? ev.beat, name: op.name }) : fill(W.pop.noBeat, { name: op.name }), ev ? fill(W.pop.beatBody, { acts: b?.acts ?? '', doing: voice(ev.say.doing, {}), done: voice(ev.say.done ?? ev.say.doing, {}), failed: voice(ev.say.failed ?? W.failedSay, {}) }) : W.noEvent) : ''}`;
     return `<li class="xp-step is-${ev ? st : 'wait'}${ev ? '' : ' is-missing'}" data-state="${ev ? st : 'wait'}">${part(`operation:${op.name}`, 'exp-event', inner, 'xp-beat')}</li>`;
   }).join('');
   const card = `<div class="xp-col xp-col-events">${head('events')}<div class="xp-card xp-run-card is-${cardState}">${reqPart}<ol class="xp-track">${beats || `<li class="xp-none">${esc(W.noEvents)}</li>`}</ol></div></div>`;
@@ -133,7 +135,7 @@ export function previewOf(S, D, cap, o) {
     const t = id === X.derive.unmatched ? 'unmatched' : `variant:${id}`;
     if (!e) return part(t, 'exp-end', `<header class="xp-end-h">${icon('finding')}<b>${esc(W.noOutcome)}</b><small>${esc(id)}</small></header>`, 'xp-end is-missing');
     const offers = (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]).filter(Boolean).map((/** @type {any} */ of) => `<span class="xp-offer">${icon(of.glyph)}<span>${esc(of.word)}</span></span>`).join('');
-    const inner = `<header class="xp-end-h">${icon(e.glyph, 'cx-end-glyph')}<b class="xp-end-say">${esc(voice(e.say, vals))}</b><small>${esc(id)}</small></header>${(e.shows ?? []).map((/** @type {any} */ sh) => valueBox(D, sh)).join('')}${offers ? `<div class="xp-offers">${offers}</div>` : ''}${design ? popOf(fill(W.pop.end, { id }), fill(W.pop.endBody, { tone: W.tones[e.tone], say: e.say, shows: (e.shows ?? []).map((/** @type {any} */ s) => `${s.label} ← ${s.value}`).join(', ') || '—', offers: (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—' })) : ''}`;
+    const inner = `<header class="xp-end-h">${icon(e.glyph, 'cx-end-glyph')}<b class="xp-end-say">${esc(voice(e.say, vals))}</b><small>${esc(id)}</small></header>${(e.shows ?? []).map((/** @type {any} */ sh) => valueBox(D, sh)).join('')}${offers ? `<div class="xp-offers">${offers}</div>` : ''}${design ? popOf(fill(W.pop.end, { id }), fill(W.pop.endBody, { tone: W.tones[e.tone], say: voice(e.say, {}), shows: (e.shows ?? []).map((/** @type {any} */ s) => `${s.label} ← ${s.value}`).join(', ') || '—', offers: (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—' })) : ''}`;
     return part(t, 'exp-end', inner, `xp-end cx-tone-${esc(e.tone)}${reached === id ? ' is-reached' : ''}`);
   }).join('');
   const outs = `<div class="xp-col xp-col-outcomes">${head('outcomes')}<div class="xp-ends${reached ? ' has-reached' : ''}">${ends}</div></div>`;
@@ -141,7 +143,7 @@ export function previewOf(S, D, cap, o) {
   // The run calls between them, each saying what it carries.
   const envelope = JSON.stringify({ ...X.request, subject: cap, namespace: c.namespace ?? null, input: Object.fromEntries(inputs.map((/** @type {any} */ a) => [a.field, vals[a.field] || `‹${a.field}›`])) }, null, 1);
   const path = (/** @type {any} */ w) => w.path.replace(/\{(\w+)\}/g, '‹$1›');
-  const wire = (/** @type {any} */ w) => `<div class="xp-wire" tabindex="0" data-xp="wire:${esc(w.id)}">${icon(w.glyph)}<code>${esc(w.method)}</code><small>${esc(path(w))}</small>${popOf(W.wires[w.id].word, w.id === 'admit' ? `${W.wires[w.id].about}\n${envelope}` : W.wires[w.id].about, `${w.method} ${path(w)}`)}</div>`;
+  const wire = (/** @type {any} */ w) => `<div class="xp-wire" tabindex="0" data-t="wire:${esc(w.id)}" data-xp="wire:${esc(w.id)}">${icon(w.glyph)}<code>${esc(w.method)}</code><small>${esc(path(w))}</small>${popOf(W.wires[w.id].word, w.id === 'admit' ? `${W.wires[w.id].about}\n${envelope}` : W.wires[w.id].about, `${w.method} ${path(w)}`)}</div>`;
   const between = (/** @type {string} */ a, /** @type {string} */ b) => `<div class="xp-wires">${X.wires.filter((/** @type {any} */ w) => w.from === a && w.to === b || (a === 'events' && b === 'outcomes' && w.from === 'events' && w.to === 'events')).map(wire).join('')}</div>`;
   const cols = { inputs: form, events: card, outcomes: outs };
   if (o.only) return `<div class="xp xp-only ${design ? 'xp-design' : 'xp-run'}${lit ? ' has-lit' : ''}">${cols[/** @type {'inputs' | 'events' | 'outcomes'} */ (o.only)]}</div>`;
@@ -167,8 +169,8 @@ export function xpTilesOf(S, D, kind, key) {
     const ins = x.inputs.filter(live), evs = x.events.filter(live), outs = x.outcomes.filter(live);
     const found = findingsOf(E, cap, D).filter((f) => ['ux-input-missing', 'ux-event-missing', 'ux-request-missing', 'ux-outcome-missing'].includes(f.rule.id));
     t.push(['exp-inputs', { value: fill(W.tiles.of, { n: ins.length, of: fields.length }), sub: ins.map((/** @type {any} */ a) => a.label).join(', ') || undefined, tone: ins.length < fields.length ? 'warn' : 'ok', pop: ins.map((/** @type {any} */ a) => `${a.label} · ${X.controls[a.control]?.word ?? a.control}${a.hint ? ` · ${a.hint}` : ''}`).join('\n') || W.noInputs, go: { sel: 'given' } }]);
-    t.push(['exp-events', { value: fill(W.tiles.of, { n: evs.length, of: ops.length + (c.event ? 1 : 0) }), sub: evs.filter((/** @type {any} */ e) => e.beat).map((/** @type {any} */ e) => D.vocab.beats.find((/** @type {any} */ b) => b.id === e.beat)?.label ?? e.beat).join(', ') || undefined, tone: evs.length < ops.length + (c.event ? 1 : 0) ? 'warn' : 'ok', pop: evs.map((/** @type {any} */ e) => `${e.on} · ${e.presents === 'folded' ? fill(W.folds, { ops: e.into }) : e.say.doing}`).join('\n'), go: { sel: 'event' } }]);
-    t.push(['exp-outcomes', { value: fill(W.tiles.of, { n: outs.length, of: vs.length + 1 }), sub: outs.map((/** @type {any} */ e) => e.say).join(', '), tone: outs.length < vs.length + 1 ? 'warn' : 'ok', pop: outs.map((/** @type {any} */ e) => `${e.variant} · ${e.say} · ${(e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—'}`).join('\n'), go: { sel: 'then' } }]);
+    t.push(['exp-events', { value: fill(W.tiles.of, { n: evs.length, of: ops.length + (c.event ? 1 : 0) }), sub: evs.filter((/** @type {any} */ e) => e.beat).map((/** @type {any} */ e) => D.vocab.beats.find((/** @type {any} */ b) => b.id === e.beat)?.label ?? e.beat).join(', ') || undefined, tone: evs.length < ops.length + (c.event ? 1 : 0) ? 'warn' : 'ok', pop: evs.map((/** @type {any} */ e) => `${e.on} · ${e.presents === 'folded' ? fill(W.folds, { ops: e.into }) : voice(e.say.doing, {})}`).join('\n'), go: { sel: 'event' } }]);
+    t.push(['exp-outcomes', { value: fill(W.tiles.of, { n: outs.length, of: vs.length + 1 }), sub: outs.map((/** @type {any} */ e) => voice(e.say, {})).join(', '), tone: outs.length < vs.length + 1 ? 'warn' : 'ok', pop: outs.map((/** @type {any} */ e) => `${e.variant} · ${voice(e.say, {})} · ${(e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—'}`).join('\n'), go: { sel: 'then' } }]);
     const beats = new Set(evs.map((/** @type {any} */ e) => e.beat).filter(Boolean)), ctls = new Set(ins.map((/** @type {any} */ a) => a.control)), shows = new Set([...evs.flatMap((/** @type {any} */ e) => e.reveals ?? []), ...outs.flatMap((/** @type {any} */ e) => e.shows ?? [])].map((s) => s.as));
     t.push(['exp-projected', { value: W.tiles.projected, sub: fill(W.tiles.projectedSub, { b: beats.size, c: ctls.size, v: shows.size }), tone: 'ok', pop: fill(W.tiles.projectedPop, { beats: [...beats].join(', ') || '—', controls: [...ctls].join(', ') || '—', values: [...shows].join(', ') || '—' }) }]);
     t.push(['exp-published', { value: W.tiles.published, sub: fill(W.tiles.publishedSub, { n: found.length }), tone: found.length ? 'warn' : 'ok', pop: W.surfaces.api.how }]);
@@ -183,12 +185,12 @@ export function xpTilesOf(S, D, kind, key) {
     const on = kind === 'event' ? c.event?.id : key;
     const e = x.events.filter(live).find((/** @type {any} */ y) => y.on === on);
     const b = e?.beat ? D.vocab.beats.find((/** @type {any} */ y) => y.id === e.beat) : null;
-    t.push([kind === 'event' ? 'event-view' : 'op-view', { value: e ? (e.presents === 'folded' ? fill(W.folds, { ops: e.into }) : e.say.doing) : W.tiles.notShown, sub: b ? `${b.label} · ${b.acts}` : e?.echo ? fill(W.tiles.echoes, { fields: e.echo.join(', ') || '—' }) : undefined, glyph: b?.glyph, tone: e ? 'ok' : 'warn', go: { act: 'exp-event' } }]);
+    t.push([kind === 'event' ? 'event-view' : 'op-view', { value: e ? (e.presents === 'folded' ? fill(W.folds, { ops: e.into }) : voice(e.say.doing, {})) : W.tiles.notShown, sub: b ? `${b.label} · ${b.acts}` : e?.echo ? fill(W.tiles.echoes, { fields: e.echo.join(', ') || '—' }) : undefined, glyph: b?.glyph, tone: e ? 'ok' : 'warn', go: { act: 'exp-event' } }]);
   }
   if (kind === 'variant' || (kind === 'then' && S.sel === 'unmatched')) {
     const id = kind === 'variant' ? key : X.derive.unmatched;
     const e = x.outcomes.filter(live).find((/** @type {any} */ y) => y.variant === id);
-    t.push(['variant-view', { value: e ? e.say : W.tiles.noView, sub: e ? (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || undefined : undefined, glyph: e?.glyph, tone: e ? (e.tone === 'good' ? 'ok' : e.tone === 'bad' ? 'danger' : 'warn') : 'warn', go: { act: 'exp-end' } }]);
+    t.push(['variant-view', { value: e ? voice(e.say, {}) : W.tiles.noView, sub: e ? (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || undefined : undefined, glyph: e?.glyph, tone: e ? (e.tone === 'good' ? 'ok' : e.tone === 'bad' ? 'danger' : 'warn') : 'warn', go: { act: 'exp-end' } }]);
   }
   return t;
 }
@@ -197,8 +199,9 @@ export function xpTilesOf(S, D, kind, key) {
 export function xpLensPreviewOf(S, D, kind, key) {
   const c = S.E.circuits[S.cap];
   if (!composed(c.experience)) return kind === 'experience' && c.experience ? `<p class="ed-note xp-declared">${icon('info')}${esc(D.surface.xp.declaredOnly)}</p>` : '';
-  if (kind === 'experience') return previewOf(S, D, S.cap, { mode: 'design' });
-  return '';
+  if (kind === 'experience') return `<div class="xp-lens xp-page">${previewOf(S, D, S.cap, { mode: 'design' })}</div>`;
+  const lit = kind === 'field' ? `field:${key}` : kind === 'event' ? 'event' : kind === 'operation' ? `operation:${key}` : kind === 'variant' ? `variant:${key}` : null;
+  return lit ? `<div class="xp-lens">${previewOf(S, D, S.cap, { mode: 'design', lit })}</div>` : '';
 }
 
 // ------------------------------------------------------------------ editors
@@ -303,7 +306,7 @@ export function xpEditorOf(S, D) {
   const body = [];
   const en = entryOf(S, D);
   const stray = strays(S, D);
-  const strayNote = stray.length ? `<p class="ed-note warn">${icon('finding')}${esc(fill(W.stray, { names: stray.map((n) => `{${n}}`).join(', ') }))}</p>` : '';
+  const strayNote = stray.length ? `<p class="ed-note warn">${icon('finding')}${esc(fill(W.stray, { names: stray.map((n) => `‹${n}›`).join(', ') }))}</p>` : '';
   const valueFields = () => `<div class="xp-show-ed"><span class="xp-ed-h">${esc(W.value.head)}</span>${input(S, 'show-label', W.value.label, { hint: W.value.labelHint })}${input(S, 'show-value', W.value.pointer, { mono: true, hint: W.value.pointerHint })}<div class="fld"><span>${esc(W.value.as)}</span>${choices(S, 'show-as', X.values.map((/** @type {string} */ v) => ({ value: v, word: D.surface.xp.values[v] ?? v, glyph: V.shows.find((/** @type {any} */ s) => s.id === v)?.glyph })))}</div>${input(S, 'show-unit', W.value.unit, { hint: W.value.unitHint })}</div>`;
   const badValue = () => { const l = String(S.form['show-label'] ?? '').trim(), p = String(S.form['show-value'] ?? '').trim(); return (!!l || !!p) && !(l && /^(\/[A-Za-z0-9_]+)+$/.test(p)); };
   let preview = '', off = false, ok = W.ok;

@@ -1,0 +1,141 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "resolve-api-published-content-path",
+ "name": "Resolve api published content path",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:9c051e99916a6c253f51d46ba7020fc9e0c8585980354732462841d0634029d9",
+  "authority": {
+   "id": "resolve-api-published-content-path.v1",
+   "version": 0,
+   "digest": "sha256:8f005a2042d6aed0a77f2377c1e0a1766cf829325c07a925efa94e87285134bb"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Anonymous read of an active pinned publication or its exact declared asset only. Withdrawal revokes every path. Return verified bytes in JSON, never executable HTML on the API origin.",
+  "outcome": null,
+  "promise": "Anonymous read of an active pinned publication or its exact declared asset only. Withdrawal revokes every path. Return verified bytes in JSON, never executable HTML on the API origin.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "resolve-api-published-content-path",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "resolve-api-published-content-path-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "resolve-api-published-content-path-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sfx-api-publication-selection-port.v1",
+   "name": "sfx-api-publication-selection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-content-publications",
+   "name": "read-content-publications",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-publication-answer-port.v1",
+   "name": "sfx-api-publication-answer-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "resolve-api-published-content-path-prepare",
+   "platform": "sfx-api-publication-selection-port.v1"
+  },
+  {
+   "id": "resolve-api-published-content-path-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "resolve-api-published-content-path-answer",
+   "platform": "sfx-api-publication-answer-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "other",
+   "slot": "resolve-api-published-content-path-prepare",
+   "provider": "sfx-api-publication-selection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"operation\":\"public\",\"readerCapabilityId\":\"read-content-publications\",\"writerCapabilityId\":\"apply-verified-content-publication\"}",
+   "digest": "sha256:8e66e823899a84f68ce9015ffdb51f4c77258f4b32813e651f3a8a02c27949e2"
+  },
+  {
+   "name": "source",
+   "kind": "invocation",
+   "slot": "resolve-api-published-content-path-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-content-publications",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "other",
+   "slot": "resolve-api-published-content-path-answer",
+   "provider": "sfx-api-publication-answer-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{}",
+   "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+ ],
+ "then": {
+  "contract": "resolve-api-published-content-path-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

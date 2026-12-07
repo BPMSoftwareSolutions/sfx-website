@@ -1,0 +1,237 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "read-api-content-asset",
+ "name": "Read api content asset",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:142b2a1020f748c620705c4f6800e0fc7f08dfdf78c748e23bcf4d87ea47b8a7",
+  "authority": {
+   "id": "read-api-content-asset.v1",
+   "version": 0,
+   "digest": "sha256:8c1846e045e3cdb71c7800202a4437ab4886427cd3fcf2cedd822748d7d5e94b"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Reauthorize the original page and its pinned manifest; return only the exact listed dependency bytes. A path or digest alone grants no access. Query path carries nested directories through hosted ingress.",
+  "outcome": null,
+  "promise": "Reauthorize the original page and its pinned manifest; return only the exact listed dependency bytes. A path or digest alone grants no access. Query path carries nested directories through hosted ingress.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-api-content-asset",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "read-api-content-asset-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "read-api-content-asset-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sfx-api-content-selection-port.v1",
+   "name": "sfx-api-content-selection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-owned-html-source",
+   "name": "read-owned-html-source",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-content-receipts-port.v1",
+   "name": "sfx-api-content-receipts-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-principal-html-receipts",
+   "name": "read-principal-html-receipts",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-content-retained-reference-port.v1",
+   "name": "sfx-api-content-retained-reference-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-retained-artifact",
+   "name": "read-retained-artifact",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-content-projection-port.v1",
+   "name": "sfx-api-content-projection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-api-content-asset-prepare",
+   "platform": "sfx-api-content-selection-port.v1"
+  },
+  {
+   "id": "read-api-content-asset-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-api-content-asset-receipts",
+   "platform": "sfx-api-content-receipts-port.v1"
+  },
+  {
+   "id": "read-api-content-asset-receipt-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-api-content-asset-retained",
+   "platform": "sfx-api-content-retained-reference-port.v1"
+  },
+  {
+   "id": "read-api-content-asset-retained-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-api-content-asset-project",
+   "platform": "sfx-api-content-projection-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "other",
+   "slot": "read-api-content-asset-prepare",
+   "provider": "sfx-api-content-selection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"operation\":\"asset\",\"sourceCapabilityId\":\"read-owned-html-source\"}",
+   "digest": "sha256:4ae8d2cce828cbd378f926b078f4a625418bfd5571d50085b911e8c2078621da"
+  },
+  {
+   "name": "source",
+   "kind": "invocation",
+   "slot": "read-api-content-asset-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-owned-html-source",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "receipts",
+   "kind": "other",
+   "slot": "read-api-content-asset-receipts",
+   "provider": "sfx-api-content-receipts-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"receiptCapabilityId\":\"read-principal-html-receipts\"}",
+   "digest": "sha256:b6c6e39e0dd7eaf59a7e5ccf4b9a3a5857296ef23caadb6ba6cdee24d67f01d3"
+  },
+  {
+   "name": "receipt-source",
+   "kind": "invocation",
+   "slot": "read-api-content-asset-receipt-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-principal-html-receipts",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "retained",
+   "kind": "other",
+   "slot": "read-api-content-asset-retained",
+   "provider": "sfx-api-content-retained-reference-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"retainedCapabilityId\":\"read-retained-artifact\"}",
+   "digest": "sha256:9491a2d7500d2df4c7eb80f0e8ba77c4321d60831c1e493db342efba624a9684"
+  },
+  {
+   "name": "retained-source",
+   "kind": "invocation",
+   "slot": "read-api-content-asset-retained-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-retained-artifact",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "project",
+   "kind": "other",
+   "slot": "read-api-content-asset-project",
+   "provider": "sfx-api-content-projection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"python\":\"/usr/local/bin/python3\",\"analyzer\":\"/opt/sfx/providers/content/package.py\",\"writerCapabilityId\":\"apply-verified-content-publication\",\"interactiveProfile\":{\"profileId\":\"interactive-document\",\"profileVersion\":\"1\",\"capabilityId\":\"render-scenario-topology-page\",\"rendererId\":\"sidefx-circuit-page-v1\",\"rendererDigest\":\"sha256:d361a3edf1f9056d056845f0ac774f25f63224aa0e09a92916b96cbab0b0dd0b\",\"scriptDigest\":\"sha25…",
+   "digest": "sha256:3eed5ec5bd2088e370f21ea68cbbfdeca441db8b0e3756a5291747c639fa820b"
+  }
+ ],
+ "then": {
+  "contract": "read-api-content-asset-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

@@ -9,7 +9,7 @@ import { esc, cut } from './draw.js';
 import { fill, findingsOf, impactOf, itemOf, itemsOf, live, outside, roleAt, roleOf, targetOf } from './model.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
-import { composed, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
+import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review.vocabulary.sets) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -212,7 +212,10 @@ export function lensOf(S, D) {
   if (!D.kinds.kinds[k] || (D.kinds.kinds[k].many && !itemOf(S.E, S.cap, k, key, D))) return lensOf({ ...S, sel: null }, D);
   const tiles = tilesOf(S, D, k, D.kinds.kinds[k].many ? key : null).map(([id, v]) => tile(D, id, v));
   const acts = actionsOf(S, D, k, D.kinds.kinds[k].many ? key : null);
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null)}</section>`;
+  // The UI/UX contract's lens leads with the page it composes; a part's lens shows the page below its tiles, its own view lit.
+  const page = S.editor ? '' : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null);
+  const first = k === 'experience' ? page : '';
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
 }
 
 // -------------------------------------------------------------------- editors
@@ -412,7 +415,16 @@ export function changesOf(S, D) {
   const short = (v) => v == null ? '—' : Array.isArray(v) ? (v.length ? v.map((x) => (x && typeof x === 'object' ? x.title ?? short(x) : String(x))).join(', ') : '—') : typeof v === 'object' ? (v.id ?? v.name ?? v.contract ?? Object.entries(v).filter(([k, x]) => !k.startsWith('_') && (x === null || typeof x !== 'object' || Array.isArray(x))).slice(0, 4).map(([k, x]) => `${k} ${Array.isArray(x) ? x.length : x}`).join(', ')) : String(v);
   // A change to a part the estate keeps outside any capability (the MCP catalogue's) opens it in its own view.
   const go = (/** @type {any} */ ch, /** @type {string} */ cap) => (ch.kind === 'capability' ? { open: cap } : outside(K[ch.kind]) && !K[ch.kind].scope ? { mcp: targetOf(ch.kind, ch.key) } : { open: cap, sel: targetOf(ch.kind, ch.key) });
-  const groups = caps.map((cap) => `<li class="cs-cap"><h4>${icon(K.capability.glyph)}${esc(cap)}</h4><ul>${S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).map((/** @type {any} */ ch) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, go(ch, cap), `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(cut(short(ch.before), 160, 11))}</s>${icon('arrow-right')}<ins>${esc(cut(short(ch.after), 160, 11))}</ins></span></li>`).join('')}</ul></li>`);
+  // A capability's changes go to the surface each part lives on: its declaration to the estate, its UI/UX contract to the API's catalogue.
+  const surfaceOf = (/** @type {any} */ ch) => K[ch.kind]?.surface ?? 'estate';
+  const row = (/** @type {any} */ ch, /** @type {string} */ cap) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, go(ch, cap), `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(named(cut(short(ch.before), 160, 11)))}</s>${icon('arrow-right')}<ins>${esc(named(cut(short(ch.after), 160, 11)))}</ins></span></li>`;
+  const groups = caps.map((cap) => {
+    const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap);
+    const on = [...new Set(mine.map(surfaceOf))];
+    const rows = (/** @type {string} */ sf) => mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).map((/** @type {any} */ ch) => row(ch, cap)).join('');
+    const body = on.length === 1 && on[0] === 'estate' ? `<ul>${rows('estate')}</ul>` : ['estate', 'api'].filter((sf) => on.includes(sf)).map((sf) => `<div class="cs-surface cs-on-${sf}"><h5>${icon(D.experience.surfaces[sf].glyph)}<span>${esc(D.surface.xp.surfaces[sf].word)}</span><small>${esc(fill(W.count, { n: mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).length }))}</small></h5><p class="cs-how">${esc(D.surface.xp.surfaces[sf].how)}</p><ul>${rows(sf)}</ul></div>`).join('');
+    return `<li class="cs-cap"><h4>${icon(K.capability.glyph)}${esc(cap)}</h4>${body}</li>`;
+  });
   const checks = [
     { ok: blocking.length === 0, word: blocking.length ? fill(W.blocking, { n: blocking.length }) : W.noBlocking },
     { ok: runOk, word: runOk ? fill(W.ran, { id: ran.outcome.id }) : W.notRan },
@@ -420,7 +432,7 @@ export function changesOf(S, D) {
   const cleared = clearedOf(S, D);
   const keep = cleared.length ? `<li class="cs-cap cs-keep"><h4>${icon('verified')}${esc(fill(W.cleared, { n: cleared.length, day: D.review.review.read.day }))}</h4><ul>${cleared.map((x) => `<li class="cs-row keep">${btn(`cleared:${x.rule.id}:${x.cap}`, { open: x.cap, sel: x.t === 'capability' ? null : x.t }, `${icon('check-circle')}<b>${esc(x.rule.title)}</b><small>${esc(x.cap)}</small>`, 'cs-at')}<span class="keep-on"><em>${esc(W.keep)}</em>${['warn', 'block'].map((on) => btn(`keep:${x.rule.id}:${on}`, { keep: { rule: x.rule.id, on } }, `${icon(on === 'block' ? 'alert' : 'finding')}<span>${esc(W.keepOn[on])}</span>`, `opt${S.keep[x.rule.id] === on ? ' on' : ''}`)).join('')}</span></li>`).join('')}</ul></li>` : '';
   for (const x of cleared) checks.push({ ok: true, word: fill(W.clears, { title: x.rule.short, id: x.cap }) });
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: String(S.serial).padStart(4, '0') }))}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, caps: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:submit', { submit: true }, `${icon('publish')}<span>${esc(W.submit)}</span>`, 'act primary', !S.changes.length || blocking.length > 0)}</div></header><div class="cs"><ul class="cs-list">${groups.join('')}${keep}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: String(S.serial).padStart(4, '0') }))}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, caps: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:submit', { submit: true }, `${icon('publish')}<span>${esc(W.submit)}</span>`, 'act primary', !S.changes.length || blocking.length > 0)}</div></header><div class="cs"><ul class="cs-list">${groups.join('')}${keep}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}${S.changes.some((/** @type {any} */ ch) => surfaceOf(ch) === 'api') ? '' : `<li class="note">${icon('info')}<span>${esc(W.how)}</span></li>`}</ul></div></section>`;
 }
 
 /** Run it: the input, then each step as the run went. @param {any} S @param {any} D */

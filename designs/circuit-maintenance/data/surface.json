@@ -850,6 +850,7 @@
       "title2": "Change set cs-{id}",
       "sub": "{n} changes across {caps} capabilities",
       "empty": "Nothing changed yet",
+      "count": "{n} changes",
       "blocking": "{n} findings block a run",
       "noBlocking": "No finding blocks a run",
       "ran": "Trial run ended {id}",

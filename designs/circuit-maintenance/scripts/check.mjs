@@ -140,6 +140,11 @@ const K = D.kinds;
 // ------------------------------------------------------------------ the scenes, played
 {
   const bad = /undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
+  // A box's text is the person's, and its example says how to write it: a {field} written into the words of a UI/UX contract names one of
+  // the capability's inputs, filled when its page runs. Every other word drawn is the screen's, and holds no template left unfilled.
+  const typed = (/** @type {string} */ h) => h
+    .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
+    .replace(/(<textarea data-t="[^"]*" data-form="[^"]*"[^>]*?) placeholder="[^"]*">[^<]*<\/textarea>/g, '$1></textarea>');
   for (const id of D.story.scenes) {
     const scene = D.scenes[id];
     const found = [];
@@ -150,13 +155,13 @@ const K = D.kinds;
       for (const a of b.do) {
         const html = view(S, D);
         screens += 1;
-        const m = bad.exec(html);
+        const m = bad.exec(typed(html));
         if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
         try { S = act(S, a, D, html); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
       }
       if (found.length) break;
     }
-    if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
+    if (!found.length) { const m = bad.exec(typed(view(S, D))); if (m) found.push(`the last screen draws ${m[0]}`); }
     if (!found.length && id === 'troubleshoot' && S.serial === D.surface.serial) found.push('its change set was not submitted');
     report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
     if (!found.length && id === 'troubleshoot') {
