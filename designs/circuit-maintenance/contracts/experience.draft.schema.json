@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/experience.draft.json",
+  "title": "How a capability's UI/UX contract is composed from its circuit (draft)",
+  "description": "data/experience.json: the design's extension of the capability experience's vocabulary, so a UI/UX contract composes the whole microfrontend of a capability from its circuit. The beats, kinds of value, tones and components stay the capability experience's own (vocabulary names where that design keeps them, and scripts/bundle.mjs reads them there). This adds the controls a form asks with (each for the field types it can ask for), the kinds of value an editor offers, what an outcome can offer the person next, the rules a draft is derived by where the capability experience's derive says nothing (a step that dispatches a model, the offers by tone), the run request the form sends, the run calls the front end makes (sfx-api's own, never a new one) and the surfaces a change is published to. A circuit's composed UI/UX contract is held by contracts/circuit.draft.schema.json (experience).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "vocabulary",
+    "look",
+    "controls",
+    "values",
+    "offers",
+    "derive",
+    "request",
+    "wires",
+    "surfaces"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/experience.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "vocabulary": {
+      "type": "string",
+      "pattern": "^designs/[a-z0-9-]+/data/[a-z0-9/-]+\\.json$",
+      "description": "The capability experience's vocabulary, from the repository's root: its components, beats, kinds of value, tones and derive rules."
+    },
+    "look": {
+      "type": "string",
+      "pattern": "^designs/[a-z0-9-]+/styles/[a-z0-9-]+.css$",
+      "description": "The capability experience's stylesheet, from the repository's root: how a beat, a value and an end look and move. The design's server answers experience.css with it, so the preview has that design's look, never a copy of it."
+    },
+    "controls": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph",
+          "types"
+        ],
+        "properties": {
+          "word": {
+            "$ref": "#/$defs/words"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "types": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean",
+                "enum",
+                "object",
+                "array",
+                "const",
+                "any"
+              ]
+            },
+            "description": "The input field types (data/kinds.json types) it can ask for."
+          }
+        }
+      },
+      "description": "The controls a form asks with. A field's type names its default control (data/kinds.json types control); an author may choose any control whose types hold the field's type."
+    },
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/name"
+      },
+      "description": "The kinds of value (the vocabulary's shows) an editor offers for what an event reveals or an outcome shows."
+    },
+    "offers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "word": {
+            "$ref": "#/$defs/words"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        }
+      },
+      "description": "What an outcome's view can offer the person next, each a button on it."
+    },
+    "derive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "offers",
+        "unmatched"
+      ],
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/name",
+          "description": "The beat of a step that dispatches a model role; the role's other steps fold into it."
+        },
+        "offers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "good",
+            "bad",
+            "partial"
+          ],
+          "properties": {
+            "good": {
+              "$ref": "#/$defs/offerList"
+            },
+            "bad": {
+              "$ref": "#/$defs/offerList"
+            },
+            "partial": {
+              "$ref": "#/$defs/offerList"
+            }
+          },
+          "description": "What an outcome offers, by its tone."
+        },
+        "unmatched": {
+          "type": "string",
+          "pattern": "^[a-z]+$",
+          "description": "The variant of the view for an end no declared outcome names."
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object",
+        "operation"
+      ],
+      "properties": {
+        "object": {
+          "const": "capability"
+        },
+        "operation": {
+          "enum": [
+            "observe",
+            "invoke"
+          ]
+        }
+      },
+      "description": "The run request the form sends: these, with the capability as its subject, its namespace and the form's values as its input."
+    },
+    "wires": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "method",
+          "path",
+          "glyph",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/name"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/sfx/v1/runs(/\\{runId\\}(/[a-z]+)*)?$",
+            "description": "One of sfx-api's own run operations; never a new one (AGENTS.md rule 2)."
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "from": {
+            "enum": [
+              "inputs",
+              "events",
+              "outcomes"
+            ]
+          },
+          "to": {
+            "enum": [
+              "inputs",
+              "events",
+              "outcomes"
+            ]
+          }
+        }
+      },
+      "description": "The run calls the front end makes, in order, each between the parts of the experience it joins: the form admits the run, the events stream in, the outcome is read."
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estate",
+        "api"
+      ],
+      "properties": {
+        "estate": {
+          "$ref": "#/$defs/surface"
+        },
+        "api": {
+          "$ref": "#/$defs/surface"
+        }
+      },
+      "description": "Where a change is published, by the surface its kind names (data/kinds.json surface): the estate's declarations by one authoring request, or the API catalogue by digest."
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+    },
+    "offerList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/name"
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "glyph"
+      ],
+      "properties": {
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        }
+      }
+    }
+  }
+}

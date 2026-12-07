@@ -261,6 +261,170 @@
       }
     },
     {
+      "id": "ux-input-missing",
+      "kind": "field",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "Not on the form",
+      "short": "Not asked",
+      "about": "The UI/UX contract has no input for this field, so the form never asks the person for it.",
+      "test": {
+        "all": [
+          {
+            "part": {
+              "kind": "experience",
+              "test": {
+                "not": {
+                  "is": {
+                    "field": "source",
+                    "value": "declared"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "unreferenced": {
+              "kind": "field",
+              "by": [
+                {
+                  "kind": "ask",
+                  "field": "field"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Ask for it on the form",
+        "editor": "exp-ask"
+      }
+    },
+    {
+      "id": "ux-event-missing",
+      "kind": "operation",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "Shows nothing while it runs",
+      "short": "No event view",
+      "about": "The UI/UX contract has no view for this step, so the person sees nothing while it works, when it is done or if it fails.",
+      "test": {
+        "all": [
+          {
+            "part": {
+              "kind": "experience",
+              "test": {
+                "not": {
+                  "is": {
+                    "field": "source",
+                    "value": "declared"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "unreferenced": {
+              "kind": "operation",
+              "by": [
+                {
+                  "kind": "beat",
+                  "field": "on"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Show it while it runs",
+        "editor": "exp-event"
+      }
+    },
+    {
+      "id": "ux-request-missing",
+      "kind": "event",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "The request shows nothing",
+      "short": "No request view",
+      "about": "The UI/UX contract has no view for the event that starts the run, so the card opens without saying what was asked.",
+      "test": {
+        "all": [
+          {
+            "part": {
+              "kind": "experience",
+              "test": {
+                "not": {
+                  "is": {
+                    "field": "source",
+                    "value": "declared"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "unreferenced": {
+              "kind": "event",
+              "by": [
+                {
+                  "kind": "beat",
+                  "field": "on"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Show the request",
+        "editor": "exp-event"
+      }
+    },
+    {
+      "id": "ux-outcome-missing",
+      "kind": "variant",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "No view for this outcome",
+      "short": "No outcome view",
+      "about": "The UI/UX contract has no view for this outcome, so the run ends here with nothing to show the person and nothing to offer next.",
+      "test": {
+        "all": [
+          {
+            "part": {
+              "kind": "experience",
+              "test": {
+                "not": {
+                  "is": {
+                    "field": "source",
+                    "value": "declared"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "unreferenced": {
+              "kind": "variant",
+              "by": [
+                {
+                  "kind": "end",
+                  "field": "variant"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Give it a view",
+        "editor": "exp-end"
+      }
+    },
+    {
       "id": "words-definition-only",
       "kind": "capability",
       "level": "affordance",

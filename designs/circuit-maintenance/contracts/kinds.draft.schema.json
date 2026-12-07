@@ -169,6 +169,13 @@
             "minLength": 1,
             "maxLength": 40,
             "description": "For a kind in one of the estate's collections: the field naming the capability an item belongs to. Absent, the item belongs to the estate."
+          },
+          "surface": {
+            "enum": [
+              "estate",
+              "api"
+            ],
+            "description": "The surface a change to it is published to: the estate's declarations (the default) or the API catalogue (data/experience.json surfaces)."
           }
         }
       },

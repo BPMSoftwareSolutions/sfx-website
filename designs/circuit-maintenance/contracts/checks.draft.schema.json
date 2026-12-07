@@ -463,6 +463,34 @@
             }
           },
           "description": "The field is text the pattern (a regular expression) finds in."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "part"
+          ],
+          "properties": {
+            "part": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "test"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "test": {
+                  "$ref": "#/$defs/test"
+                }
+              }
+            }
+          },
+          "description": "The test holds on another part of the same circuit, one of a kind it has one of (its UI/UX contract, its event): false where the circuit has none."
         }
       ]
     }

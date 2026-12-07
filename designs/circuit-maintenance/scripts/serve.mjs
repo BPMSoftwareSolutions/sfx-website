@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, bundle } from './bundle.mjs';
+import { DESIGN, ROOT, bundle, readJson } from './bundle.mjs';
 
 export { DESIGN };
 const BASE = '/designs/circuit-maintenance/';
@@ -43,6 +43,8 @@ function answer(req, res) {
   if (!p.startsWith(BASE)) return send(res, 404, 'text/plain', 'not found');
   const rel = p.slice(BASE.length) || 'index.html';
   if (rel === 'bundle.json') return send(res, 200, TYPES['.json'], JSON.stringify(bundle()));
+  // The capability experience's own stylesheet, by reference (data/experience.json look): the UI/UX contract's preview wears that design's look.
+  if (rel === 'experience.css') return send(res, 200, 'text/css; charset=utf-8', fs.readFileSync(path.join(ROOT, readJson('data/experience.json').look)));
   if (rel === 'icons.svg') return send(res, 200, TYPES['.svg'], String(iconSprite().value ?? iconSprite()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
   const file = path.resolve(DESIGN, rel);
   if (!SERVED.some((s) => (s.endsWith('/') ? rel.startsWith(s) : rel === s)) || !file.startsWith(DESIGN + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'text/plain', 'not found');

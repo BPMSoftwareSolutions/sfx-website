@@ -1,0 +1,140 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "read-ontology-change-set",
+ "name": "Read ontology change set",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "catalog/ontology/read-ontology-change-set/capability.json",
+  "digest": "sha256:7963d64ea1bf1aba965e23f6ce0ebeff11df22953348fb7425b6ae6a13092b0e"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:6ad57b17cb20b2c3850eae7afd39ca18584a53363f8e7f2f75588680e4c58a31",
+  "authority": {
+   "id": "read-ontology-change-set.v1",
+   "version": 0,
+   "digest": "sha256:7963d64ea1bf1aba965e23f6ce0ebeff11df22953348fb7425b6ae6a13092b0e"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read one change set the caller kept, by the run that kept it, as it was kept.",
+  "outcome": null,
+  "promise": "One change set the caller kept, by the run that kept it, as keep-ontology-change-set kept it: what the ontology maintenance screens open from Change sets, through the host catalog's read-ontology-change-set.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-ontology-change-set",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "read-ontology-change-set-request.v1",
+  "fields": [
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "runId",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "read-ontology-change-set-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-run-output",
+   "name": "read-run-output",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-ontology-change-set-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "read-ontology-change-set-read",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-ontology-change-set-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "read-ontology-change-set-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"read-run-output\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"read-run-output\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"principalId\":{\"op\":\"path\",\"path\":\"principalId\"},\"runId\":{\"op\":\"path\",\"path\":\"runId\"}}}}}}",
+   "digest": "sha256:c1ae2f7ae444a2f0eaba15327f6b5b01d5f00ab0ad4328498ba2f2caeeff7e50"
+  },
+  {
+   "name": "read",
+   "kind": "invocation",
+   "slot": "read-ontology-change-set-read",
+   "provider": "generic-capability-invocation",
+   "calls": "read-run-output",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "transformation",
+   "slot": "read-ontology-change-set-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"result.status\"},\"right\":{\"op\":\"literal\",\"value\":\"READ\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"result.output.contractId\"},\"right\":{\"op\":\"literal\",\"value\":\"ontology-change-set-kept.v1\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"result.ou…",
+   "digest": "sha256:0b6c6615a64f1a66944616c80f896a8f381f3dc1f5093d8b396b6e169766f478"
+  }
+ ],
+ "then": {
+  "contract": "ontology-change-set.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

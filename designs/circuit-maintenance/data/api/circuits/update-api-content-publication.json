@@ -1,0 +1,291 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "update-api-content-publication",
+ "name": "Update api content publication",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "authorities/host-bundle/capabilities/update-api-content-publication.json",
+  "digest": "sha256:b6a736e314dae64650cb2e9c2e849c2b9deacb46f074122c218deb7ab581e8e1"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:c6ebee0b0828ef7b3b55edb7ed942926a3e2b28569c77d79b9bd581b2ab1f751",
+  "authority": {
+   "id": "update-api-content-publication.v1",
+   "version": 0,
+   "digest": "sha256:b6a736e314dae64650cb2e9c2e849c2b9deacb46f074122c218deb7ab581e8e1"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Explicit authorized update of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+  "outcome": null,
+  "promise": "Explicit authorized update of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "update-api-content-publication",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "update-api-content-publication-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "update-api-content-publication-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sfx-api-content-selection-port.v1",
+   "name": "sfx-api-content-selection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-owned-html-source",
+   "name": "read-owned-html-source",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-content-receipts-port.v1",
+   "name": "sfx-api-content-receipts-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-principal-html-receipts",
+   "name": "read-principal-html-receipts",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-content-retained-reference-port.v1",
+   "name": "sfx-api-content-retained-reference-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-retained-artifact",
+   "name": "read-retained-artifact",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-content-package-port.v1",
+   "name": "sfx-api-content-package-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "apply-verified-content-publication",
+   "name": "apply-verified-content-publication",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-publication-answer-port.v1",
+   "name": "sfx-api-publication-answer-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "update-api-content-publication-prepare",
+   "platform": "sfx-api-content-selection-port.v1"
+  },
+  {
+   "id": "update-api-content-publication-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "update-api-content-publication-receipts",
+   "platform": "sfx-api-content-receipts-port.v1"
+  },
+  {
+   "id": "update-api-content-publication-receipt-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "update-api-content-publication-retained",
+   "platform": "sfx-api-content-retained-reference-port.v1"
+  },
+  {
+   "id": "update-api-content-publication-retained-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "update-api-content-publication-project",
+   "platform": "sfx-api-content-package-port.v1"
+  },
+  {
+   "id": "update-api-content-publication-writer",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "update-api-content-publication-answer",
+   "platform": "sfx-api-publication-answer-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "other",
+   "slot": "update-api-content-publication-prepare",
+   "provider": "sfx-api-content-selection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"operation\":\"update\",\"sourceCapabilityId\":\"read-owned-html-source\"}",
+   "digest": "sha256:c80db15c8dcca26bc135efc90b3eba77c1acb904a01a420c7e4205d01f03e884"
+  },
+  {
+   "name": "source",
+   "kind": "invocation",
+   "slot": "update-api-content-publication-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-owned-html-source",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "receipts",
+   "kind": "other",
+   "slot": "update-api-content-publication-receipts",
+   "provider": "sfx-api-content-receipts-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"receiptCapabilityId\":\"read-principal-html-receipts\"}",
+   "digest": "sha256:b6c6e39e0dd7eaf59a7e5ccf4b9a3a5857296ef23caadb6ba6cdee24d67f01d3"
+  },
+  {
+   "name": "receipt-source",
+   "kind": "invocation",
+   "slot": "update-api-content-publication-receipt-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-principal-html-receipts",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "retained",
+   "kind": "other",
+   "slot": "update-api-content-publication-retained",
+   "provider": "sfx-api-content-retained-reference-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"retainedCapabilityId\":\"read-retained-artifact\"}",
+   "digest": "sha256:9491a2d7500d2df4c7eb80f0e8ba77c4321d60831c1e493db342efba624a9684"
+  },
+  {
+   "name": "retained-source",
+   "kind": "invocation",
+   "slot": "update-api-content-publication-retained-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-retained-artifact",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "project",
+   "kind": "other",
+   "slot": "update-api-content-publication-project",
+   "provider": "sfx-api-content-package-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"python\":\"/usr/local/bin/python3\",\"analyzer\":\"/opt/sfx/providers/content/package.py\",\"writerCapabilityId\":\"apply-verified-content-publication\",\"interactiveProfile\":{\"profileId\":\"interactive-document\",\"profileVersion\":\"1\",\"capabilityId\":\"render-scenario-topology-page\",\"rendererId\":\"sidefx-circuit-page-v1\",\"rendererDigest\":\"sha256:d361a3edf1f9056d056845f0ac774f25f63224aa0e09a92916b96cbab0b0dd0b\",\"scriptDigest\":\"sha25…",
+   "digest": "sha256:3eed5ec5bd2088e370f21ea68cbbfdeca441db8b0e3756a5291747c639fa820b"
+  },
+  {
+   "name": "writer",
+   "kind": "invocation",
+   "slot": "update-api-content-publication-writer",
+   "provider": "generic-capability-invocation",
+   "calls": "apply-verified-content-publication",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "other",
+   "slot": "update-api-content-publication-answer",
+   "provider": "sfx-api-publication-answer-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{}",
+   "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+ ],
+ "then": {
+  "contract": "update-api-content-publication-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

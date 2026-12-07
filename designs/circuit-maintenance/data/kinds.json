@@ -1,11 +1,11 @@
 {
   "$schema": "../contracts/kinds.draft.schema.json",
-  "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit document (or in the model roles), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and the actions its lens offers. Also the kinds of step, the field types, the outcome glyphs, the blank a new capability starts from, and the step templates, each the shape the estate's own capabilities use (a statement on the embodiment plan port; a call through the dispatch port; a model asked through ask-model in a compose step and a dispatch; System One asked through ask-system-one). A kind lives in a circuit, or in one of the estate's own collections (estate): a model role belongs to the capability it is asked in; the MCP catalogue's servers, the tools each listed and the estate's own MCP tooling belong to the estate, not to any capability. Nothing here names a capability but ask-model and ask-system-one, the two the estate asks models through.",
+  "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit document (or in the model roles), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and the actions its lens offers. Also the kinds of step, the field types, the outcome glyphs, the blank a new capability starts from, and the step templates, each the shape the estate's own capabilities use (a statement on the embodiment plan port; a call through the dispatch port; a model asked through ask-model in a compose step and a dispatch; System One asked through ask-system-one). A kind lives in a circuit, or in one of the estate's own collections (estate): a model role belongs to the capability it is asked in; the MCP catalogue's servers, the tools each listed and the estate's own MCP tooling belong to the estate, not to any capability. A kind's surface is where its changes are published: the estate unless it says the API catalogue. Nothing here names a capability but ask-model and ask-system-one, the two the estate asks models through.",
   "kinds": {
     "capability": { "label": "The capability", "glyph": "cube", "tone": "blue", "where": "", "many": false, "actions": ["run", "trace", "words", "domain", "reconcile", "cleanup", "changes"] },
     "given": { "label": "Input contract", "glyph": "input-mark", "tone": "gold", "where": "given", "many": false, "actions": ["add-field"] },
-    "field": { "label": "Input field", "glyph": "pilcrow", "tone": "gold", "where": "given.fields", "many": true, "key": "name", "usedBy": [{ "kind": "experience", "how": "control" }], "actions": ["edit-field", "remove"] },
-    "event": { "label": "Event", "glyph": "bolt", "tone": "blue", "where": "event", "many": false, "actions": ["rename-event"] },
+    "field": { "label": "Input field", "glyph": "pilcrow", "tone": "gold", "where": "given.fields", "many": true, "key": "name", "cascade": [{ "kind": "ask", "field": "field" }], "actions": ["edit-field", "exp-ask", "remove"] },
+    "event": { "label": "Event", "glyph": "bolt", "tone": "blue", "where": "event", "many": false, "actions": ["exp-event", "rename-event"] },
     "operation": {
       "label": "Operation", "glyph": "stages", "tone": "blue", "where": "operations", "many": true, "key": "name",
       "refs": [
@@ -13,15 +13,18 @@
         { "field": "provider", "kind": "provider", "how": "bound-to" },
         { "field": "calls", "kind": "provider", "how": "calls" }
       ],
-      "cascade": [{ "kind": "model", "field": "ops" }],
-      "actions": ["swap-model", "instructions", "insert-after", "remove"]
+      "cascade": [{ "kind": "model", "field": "ops" }, { "kind": "beat", "field": "on" }],
+      "actions": ["swap-model", "instructions", "exp-event", "insert-after", "remove"]
     },
     "slot": { "label": "Slot", "glyph": "plug", "tone": "blue", "where": "slots", "many": true, "key": "id", "actions": ["remove"] },
     "provider": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "providers", "many": true, "key": "id", "actions": ["open-circuit", "provider-role", "provider-identity", "remove"] },
     "model": { "label": "Inference model", "glyph": "sparkle", "tone": "magenta", "where": "@roles", "scope": "capability", "many": true, "key": "id", "refs": [{ "field": "ops", "kind": "operation", "how": "dispatched-by" }], "actions": ["swap-model", "instructions", "mcp-tools"] },
-    "then": { "label": "Outcome contract", "glyph": "target", "tone": "green", "where": "then", "many": false, "actions": ["add-variant", "declare-named"] },
-    "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "actions": ["classify", "outcome-word", "remove"] },
-    "experience": { "label": "UI/UX contract", "glyph": "layout", "tone": "cyan", "where": "experience", "many": false, "actions": ["derive"] },
+    "then": { "label": "Outcome contract", "glyph": "target", "tone": "green", "where": "then", "many": false, "actions": ["add-variant", "declare-named", "exp-end"] },
+    "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "cascade": [{ "kind": "end", "field": "variant" }], "actions": ["classify", "outcome-word", "exp-end", "remove"] },
+    "experience": { "label": "UI/UX contract", "glyph": "layout", "tone": "cyan", "where": "experience", "many": false, "surface": "api", "actions": ["derive", "exp-component"] },
+    "ask": { "label": "Form input", "glyph": "input-mark", "tone": "cyan", "where": "experience.inputs", "many": true, "key": "field", "surface": "api", "actions": ["exp-ask"] },
+    "beat": { "label": "Event view", "glyph": "signal", "tone": "cyan", "where": "experience.events", "many": true, "key": "on", "surface": "api", "actions": ["exp-event"] },
+    "end": { "label": "Outcome view", "glyph": "card", "tone": "cyan", "where": "experience.outcomes", "many": true, "key": "variant", "surface": "api", "actions": ["exp-end"] },
     "observe": { "label": "Observation", "glyph": "signal", "tone": "cyan", "where": "observe", "many": false, "actions": ["run"] },
     "server": { "label": "MCP server", "glyph": "protocol", "tone": "violet", "where": "@mcp.servers", "many": true, "key": "id", "actions": ["mcp-reread", "mcp-open"] },
     "tool": { "label": "Server tool", "glyph": "plug", "tone": "violet", "where": "@mcp.tools", "many": true, "key": "id", "refs": [{ "field": "server", "kind": "server", "how": "listed-by" }], "actions": ["mcp-scenario", "mcp-call"] },

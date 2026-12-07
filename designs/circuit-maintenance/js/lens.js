@@ -9,6 +9,7 @@ import { esc, cut } from './draw.js';
 import { fill, findingsOf, impactOf, itemOf, itemsOf, live, outside, roleAt, roleOf, targetOf } from './model.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
+import { composed, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review.vocabulary.sets) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -64,7 +65,7 @@ function tilesOf(S, D, kind, key) {
     case 'field':
       t.push(['field-type', { value: item.type, glyph: K.types[item.type]?.glyph }]);
       t.push(['field-required', { value: item.required ? W.required : W.optional, tone: item.required ? 'gold' : 'plain' }]);
-      t.push(['field-control', { value: c.experience && live(c.experience) ? (K.types[item.type]?.control ?? K.types.string.control) : W.noControl, sub: c.experience?.id, go: c.experience ? { sel: 'experience' } : undefined }]);
+      if (!composed(c.experience)) t.push(['field-control', { value: c.experience && live(c.experience) ? (K.types[item.type]?.control ?? K.types.string.control) : W.noControl, sub: c.experience?.id, go: c.experience ? { sel: 'experience' } : undefined }]);
       t.push(['field-contract', { value: c.given.contract, go: { sel: 'given' } }]);
       break;
     case 'event':
@@ -141,8 +142,10 @@ function tilesOf(S, D, kind, key) {
     case 'experience': {
       const fields = (c.given?.fields ?? []).filter(live), vars = (c.then?.variants ?? []).filter(live);
       t.push(['exp-id', { value: item && live(item) ? item.id : W.none, sub: item ? W.source[item.source] : W.deriveHint }]);
-      t.push(['exp-controls', { value: String(item ? fields.length : 0), sub: item ? fields.map((/** @type {any} */ f) => `${f.name} · ${K.types[f.type]?.control ?? K.types.string.control}`).join(', ') : undefined, go: { sel: 'given' } }]);
-      t.push(['exp-views', { value: String(item ? vars.length : 0), sub: item ? vars.map((/** @type {any} */ v) => v.id).join(', ') : undefined, go: { sel: 'then' } }]);
+      if (!composed(item)) {
+        t.push(['exp-controls', { value: String(item ? fields.length : 0), sub: item ? fields.map((/** @type {any} */ f) => `${f.name} · ${K.types[f.type]?.control ?? K.types.string.control}`).join(', ') : undefined, go: { sel: 'given' } }]);
+        t.push(['exp-views', { value: String(item ? vars.length : 0), sub: item ? vars.map((/** @type {any} */ v) => v.id).join(', ') : undefined, go: { sel: 'then' } }]);
+      }
       break;
     }
     case 'observe': {
@@ -154,6 +157,8 @@ function tilesOf(S, D, kind, key) {
     }
     default:
   }
+  // Each part's counterpart in the UI/UX contract, where one is composed: a field's input on the form, the event's and a step's view, an outcome's view.
+  t.push(...xpTilesOf(S, D, kind, key));
   return t;
 }
 
@@ -167,7 +172,11 @@ function actionsOf(S, D, kind, key) {
     instructions: () => kind === 'model' || (kind === 'operation' && !!(roleAt(E, cap, key ?? '') ?? roleOf(E, cap, key ?? ''))),
     'open-circuit': () => !!E.circuits[key ?? ''] && key !== cap,
     'declare-named': () => (c.then?.named ?? []).length > 0,
-    derive: () => !c.experience || !live(c.experience) || c.experience.source !== 'derived',
+    derive: () => !composed(c.experience),
+    'exp-ask': () => composed(c.experience),
+    'exp-event': () => composed(c.experience),
+    'exp-end': () => composed(c.experience) && (kind === 'variant' || S.sel === 'unmatched'),
+    'exp-component': () => composed(c.experience),
     domain: () => !!c.identity?.product,
     reconcile: () => /-v\d+$/.test(cap) || (c.identity?.siblings ?? []).length > 0,
     'provider-identity': () => item?.declared === false,
@@ -203,7 +212,7 @@ export function lensOf(S, D) {
   if (!D.kinds.kinds[k] || (D.kinds.kinds[k].many && !itemOf(S.E, S.cap, k, key, D))) return lensOf({ ...S, sel: null }, D);
   const tiles = tilesOf(S, D, k, D.kinds.kinds[k].many ? key : null).map(([id, v]) => tile(D, id, v));
   const acts = actionsOf(S, D, k, D.kinds.kinds[k].many ? key : null);
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : ''}</section>`;
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null)}</section>`;
 }
 
 // -------------------------------------------------------------------- editors
@@ -219,6 +228,8 @@ export const foot = (D, word, off = false, danger = false) => `<div class="ed-fo
 export function editorOf(S, D) {
   const W = D.surface.editor, E = S.E, cap = S.cap, c = E.circuits[cap], K = D.kinds;
   const ed = S.editor;
+  const xp = xpEditorOf(S, D);
+  if (xp != null) return xp;
   const head = (/** @type {string} */ word, /** @type {string} */ g) => `<h3>${icon(g)}${esc(word)}</h3>`;
   const body = [];
   switch (ed.id) {
@@ -289,14 +300,6 @@ export function editorOf(S, D) {
       body.push(head(fill(W.classify.title, { id: ed.key }), K.kinds.variant.glyph));
       body.push(`<div class="fld">${choices(S, 'classification', [{ value: 'success', word: D.surface.lens.values.cls.success, glyph: K.outcomes.success }, { value: 'failure', word: D.surface.lens.values.cls.failure, glyph: K.outcomes.failure }])}</div>`);
       body.push(foot(D, W.save));
-      break;
-    }
-    case 'derive': {
-      const fields = (c.given?.fields ?? []).filter(live), vars = (c.then?.variants ?? []).filter(live);
-      body.push(head(W.derive.title, K.kinds.experience.glyph));
-      body.push(`<p class="ed-note">${esc(fill(W.derive.note, { id: `${cap}.v1` }))}</p>`);
-      body.push(`<div class="preview"><div class="card-pre"><h4>${icon(K.kinds.given.glyph)}${esc(c.name)}</h4>${fields.map((/** @type {any} */ f) => `<label><span>${esc(f.name)}${f.required ? ' *' : ''}</span><i class="ctl ctl-${esc(K.types[f.type]?.control ?? 'text')}">${esc(K.types[f.type]?.control ?? 'text')}</i></label>`).join('') || `<em>${esc(W.derive.noFields)}</em>`}<span class="go">${icon('play')}${esc(W.derive.run)}</span></div><div class="views-pre">${vars.map((/** @type {any} */ v) => `<div class="view-pre ${v.classification}">${icon(v.classification === 'failure' ? K.outcomes.failure : K.outcomes.success)}<b>${esc(v.id)}</b></div>`).join('') || `<em>${esc(W.derive.noViews)}</em>`}</div></div>`);
-      body.push(foot(D, W.derive.ok));
       break;
     }
     case 'remove': {
@@ -427,6 +430,8 @@ export function runPanelOf(S, D) {
   const missing = fields.filter((/** @type {any} */ f) => f.required && !String(S.form[`in-${f.name}`] ?? '').trim());
   const r = S.run?.result?.cap === S.cap ? S.run.result : null;
   const ins = fields.map((/** @type {any} */ f) => input(S, `in-${f.name}`, `${f.name}${f.required ? ' *' : ''} · ${f.type}`, { mono: true })).join('') || `<p class="ed-note">${esc(W.noInput)}</p>`;
+  // A capability with a composed UI/UX contract is run through its own microfrontend: its form takes the input, its card and outcome views show the run.
+  if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></section>`;
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
   return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}</div></section>`;
 }

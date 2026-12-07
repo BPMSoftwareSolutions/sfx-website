@@ -1,0 +1,147 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "read-api-content-publication-history",
+ "name": "Read api content publication history",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "authorities/host-bundle/capabilities/read-api-content-publication-history.json",
+  "digest": "sha256:19aab387288219318a9794113660dddfff0689033550e0d41214b1927305ea02"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:667fb3429c6884b023b58c34c898fa0f9acc70fb3504a36264424b90c018e5ff",
+  "authority": {
+   "id": "read-api-content-publication-history.v1",
+   "version": 0,
+   "digest": "sha256:19aab387288219318a9794113660dddfff0689033550e0d41214b1927305ea02"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Caller-bound publication authority: history. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+  "outcome": null,
+  "promise": "Caller-bound publication authority: history. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-api-content-publication-history",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "read-api-content-publication-history-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "read-api-content-publication-history-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sfx-api-publication-selection-port.v1",
+   "name": "sfx-api-publication-selection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-content-publications",
+   "name": "read-content-publications",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-publication-answer-port.v1",
+   "name": "sfx-api-publication-answer-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-api-content-publication-history-prepare",
+   "platform": "sfx-api-publication-selection-port.v1"
+  },
+  {
+   "id": "read-api-content-publication-history-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-api-content-publication-history-answer",
+   "platform": "sfx-api-publication-answer-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "other",
+   "slot": "read-api-content-publication-history-prepare",
+   "provider": "sfx-api-publication-selection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"operation\":\"history\",\"readerCapabilityId\":\"read-content-publications\",\"writerCapabilityId\":\"apply-verified-content-publication\"}",
+   "digest": "sha256:655734387b7cb16515c504b03953d7f2a1571846cdd3c79d8701d151eafe0252"
+  },
+  {
+   "name": "source",
+   "kind": "invocation",
+   "slot": "read-api-content-publication-history-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-content-publications",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "other",
+   "slot": "read-api-content-publication-history-answer",
+   "provider": "sfx-api-publication-answer-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{}",
+   "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+ ],
+ "then": {
+  "contract": "read-api-content-publication-history-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

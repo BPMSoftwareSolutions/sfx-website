@@ -16,7 +16,8 @@
     "run",
     "player",
     "review",
-    "mcp"
+    "mcp",
+    "xp"
   ],
   "properties": {
     "$schema": {
@@ -268,6 +269,33 @@
           }
         ]
       }
+    },
+    "xp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disc",
+        "r",
+        "glyph"
+      ],
+      "properties": {
+        "disc": {
+          "type": "number",
+          "minimum": 24,
+          "maximum": 96
+        },
+        "r": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 44
+        },
+        "glyph": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 40
+        }
+      },
+      "description": "The UI/UX contract's preview: a beat's disc (its box, its radius) and its glyph, drawn in the capability experience's classes."
     }
   }
 }

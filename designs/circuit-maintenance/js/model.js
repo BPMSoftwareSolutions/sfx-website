@@ -181,6 +181,7 @@ function holds(t, item, E, cap, D) {
   if (t.matches) { const v = get(item, t.matches.field); return typeof v === 'string' && new RegExp(t.matches.pattern).test(v); }
   if (t.is) return get(item, t.is.field) === t.is.value;
   if (t.empty) { const v = get(item, t.empty); return v == null || v === '' || (Array.isArray(v) && v.length === 0); }
+  if (t.part) { const p = itemOf(E, cap, t.part.kind, null, D); return !!p && live(p) && holds(t.part.test, p, E, cap, D); }
   if (t.unreferenced) {
     const key = item[D.kinds.kinds[t.unreferenced.kind]?.key ?? 'id'];
     return !t.unreferenced.by.some((/** @type {any} */ by) => itemsOf(E, cap, by.kind, D).filter(live).some((o) => [].concat(o[by.field] ?? []).includes(key)));

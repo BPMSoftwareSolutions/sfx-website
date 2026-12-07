@@ -269,18 +269,6 @@ button.tile:hover { transform: translateY(-1px); }
 .impact .imp-goes { border-color: color-mix(in srgb, var(--red) 50%, var(--line)); } .impact .imp-goes .ic { color: var(--red); }
 .impact .imp-left { border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); } .impact .imp-left .ic { color: var(--amber); }
 .impact .imp-ref .ic { color: var(--blue); }
-.preview { display: grid; grid-template-columns: minmax(240px, 1fr) 1.4fr; gap: 12px; }
-.card-pre { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--cyan) 45%, var(--line)); background: var(--bg); }
-.card-pre h4 { margin: 0; display: flex; gap: 7px; align-items: center; font-size: 13.5px; }
-.card-pre h4 .ic { color: var(--gold); }
-.card-pre label { display: grid; gap: 3px; font-size: 12px; color: var(--ink2); }
-.ctl { font-style: normal; display: block; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line2); color: var(--ink3); font-size: 12px; }
-.go { display: inline-flex; gap: 6px; align-items: center; justify-self: start; padding: 6px 12px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 600; }
-.go .ic { width: 14px; height: 14px; }
-.views-pre { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; }
-.view-pre { display: flex; gap: 8px; align-items: center; padding: 12px; border-radius: 11px; border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line)); background: var(--bg); font-size: 12.5px; }
-.view-pre .ic { color: var(--green); }
-.view-pre.failure { border-color: color-mix(in srgb, var(--red) 45%, var(--line)); } .view-pre.failure .ic { color: var(--red); }
 
 /* Panels */
 .panel .lens-head .chips .act { height: 36px; }
@@ -426,7 +414,7 @@ a.act { text-decoration: none; color: inherit; }
   .top .brand span, .tb span, .hint { display: none; }
   .tb { padding: 0 9px; }
   .picks.models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .find, .cs, .run-body, .preview { grid-template-columns: 1fr; }
+  .find, .cs, .run-body, .xp, .xp-editor { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
@@ -541,3 +529,118 @@ a.act { text-decoration: none; color: inherit; }
 .mc-diff del { color: var(--amber); text-decoration: line-through; }
 .mc-diff ins { color: var(--green); text-decoration: none; }
 .mc-trybox > *, .mc-tryhead > * { min-width: 0; }
+
+/* ---------------------------------------------------------------- the UI/UX contract's microfrontend
+   What a capability's UI/UX contract projects: the form, the card while it runs and a view for each outcome, joined by the run calls. Beats,
+   values and tones wear the capability experience's own classes (experience.css, served by reference); this bridge gives that design's theme
+   tokens this one's values, in dark and light, so its look holds here unchanged. */
+.xp, .xp-editor { --bg-2: var(--bg2); --panel-2: var(--panel2); --line-2: var(--line2); --text: var(--ink); --muted: var(--ink3); --accent-light: var(--blue); --accent-2: var(--violet); --danger: var(--red); --accent-rgb: 89, 168, 255; --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace; --sans: inherit; }
+[data-theme="light"] :is(.xp, .xp-editor) { --accent-rgb: 37, 99, 235; }
+.xp { display: grid; grid-template-columns: minmax(230px, 1fr) auto minmax(340px, 1.7fr) auto minmax(250px, 1.1fr); align-items: start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--cyan) 4%, var(--bg)); }
+.xp-only { display: block; }
+.xp-col { display: grid; gap: 8px; min-width: 0; }
+.xp-h { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink3); }
+.xp-h .ic { width: 15px; height: 15px; color: var(--cyan); }
+.xp-card { position: relative; display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--bg-2); border: 1.5px solid var(--line-2); min-width: 0; }
+.xp-run-card.is-doing { border-color: var(--accent-light); box-shadow: 0 0 18px color-mix(in srgb, var(--accent-light) 30%, transparent); }
+.xp-run-card.is-done { border-color: color-mix(in srgb, var(--green) 55%, var(--line-2)); }
+.xp-run-card.is-failed { border-color: var(--danger); }
+.xp-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.xp-glyph { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--accent-light) 14%, var(--panel)); color: var(--accent-light); }
+.xp-glyph .ic { width: 22px; height: 22px; }
+.xp-titles { display: grid; min-width: 0; }
+.xp-title { font-size: 15px; }
+.xp-promise { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.xp-none { margin: 0; color: var(--muted); font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+.xp-none.warn, .xp-say.warn { color: var(--amber); }
+.xp-none .ic, .xp-say.warn .ic { width: 15px; height: 15px; }
+.xp :is(.xp-in, .xp-beat, .xp-end, .xp-req-h) { position: relative; color: inherit; font: inherit; text-align: left; }
+.xp-design :is(.xp-in, .xp-beat, .xp-end, .xp-req-h) { cursor: pointer; }
+.xp-design :is(.xp-in, .xp-beat, .xp-end, .xp-req-h):is(:hover, :focus-visible) { outline: 1.5px solid var(--cyan); outline-offset: 2px; }
+.xp .is-lit { outline: 2px solid var(--cyan); outline-offset: 3px; box-shadow: 0 0 0 7px color-mix(in srgb, var(--cyan) 14%, transparent); }
+.xp.has-lit :is(.xp-in, .xp-beat, .xp-end, .xp-req-h):not(.is-lit) { opacity: 0.5; }
+.xp :is(.xp-in, .xp-beat, .xp-end, .xp-req-h, .xp-wire):is(:hover, :focus-visible, .is-hover) > .pop { display: grid; }
+.xp .pop { width: max(100%, 300px); }
+
+/* Inputs: the form. */
+.xp-in { display: grid; gap: 5px; padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: none; }
+.xp-in-l { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+.xp-in-l .ic { width: 14px; height: 14px; }
+.xp-req { color: var(--gold); font-style: normal; }
+.xp-ctl { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--panel); font-size: 14px; }
+.xp-ctl.is-empty { color: var(--muted); font-size: 12.5px; }
+.xp-ctl .ic { width: 15px; height: 15px; }
+.xp-ctl-area { min-height: 64px; align-items: flex-start; padding-top: 8px; }
+.xp-help { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.xp-go { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-weight: 600; }
+.xp-go .ic { width: 16px; height: 16px; }
+.xp-run .xp-in { padding: 2px 0; }
+.xp-run .xp-in .fld > span:empty { display: none; }
+
+/* Events: the request, then a beat for each step, on one track. */
+.xp-req-h { display: grid; gap: 8px; padding: 2px; border: 0; border-radius: 12px; background: none; }
+.xp-doing { margin: 0; font-weight: 600; font-size: 14px; }
+.xp-echoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.xp .cx-val { height: auto; min-width: 0; }
+.xp-echo { min-width: 130px; }
+.xp-track { position: relative; list-style: none; margin: 0; padding: 4px 0 2px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); gap: 8px; overflow-x: auto; }
+.xp-track::before { content: ''; position: absolute; left: 50px; right: 50px; top: 31px; height: 3px; border-radius: 2px; background: var(--line-2); }
+.xp-step { position: relative; min-width: 0; }
+.xp-beat { display: grid; justify-items: center; align-content: start; gap: 6px; width: 100%; padding: 4px 4px 6px; border: 0; border-radius: 12px; background: none; text-align: center !important; }
+.xp-disc { width: 52px; height: 52px; overflow: visible; }
+.xp-says { display: grid; gap: 2px; justify-items: center; }
+.xp-say { font-size: 12.5px; line-height: 1.3; display: flex; gap: 5px; align-items: center; }
+.xp-say-done, .xp-say-failed { display: none; }
+.xp-step:is(.is-done, .is-failed) .xp-say-doing { display: none; }
+.xp-step.is-done .xp-say-done { display: flex; }
+.xp-step.is-failed .xp-say-failed { display: flex; color: var(--danger); }
+.xp-step.is-wait .xp-say { color: var(--muted); font-weight: 500; }
+.xp-design .xp-step.is-doing :is(.xp-say-done, .xp-say-failed) { display: flex; font-size: 11.5px; font-weight: 500; }
+.xp-design .xp-step.is-doing .xp-say-done { color: var(--green); }
+.xp-design .xp-step.is-doing .xp-say-failed { color: var(--danger); }
+.xp-step.is-missing .xp-disc { opacity: 0.4; }
+.xp-sub { color: var(--muted); font-size: 10.5px; line-height: 1.3; }
+.xp-reveals { display: grid; gap: 6px; width: 100%; text-align: left; }
+.xp-ptr { font-family: var(--mono); font-size: 11.5px !important; line-height: 18px !important; color: var(--muted); font-weight: 500 !important; }
+
+/* Outcomes: a view for each, the one the run reached lit. */
+.xp-ends { display: grid; gap: 10px; }
+.xp-end { display: grid; gap: 8px; width: 100%; padding: 12px; border-radius: 14px; border: 2px solid var(--tone, var(--line-2)); background: color-mix(in srgb, var(--tone, var(--line-2)) 10%, var(--bg-2)); }
+.xp-end.is-missing { --tone: var(--amber); border-style: dashed; }
+.xp-end-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.xp-end-h .ic { width: 22px; height: 22px; color: var(--tone); flex: none; }
+.xp-end-say { color: var(--tone); font-size: 15px; }
+.xp-end-h small { margin-left: auto; font-family: var(--mono); color: var(--muted); font-size: 10.5px; }
+.xp-offers { display: flex; flex-wrap: wrap; gap: 6px; }
+.xp-offer { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); font-size: 12px; }
+.xp-offer .ic { width: 14px; height: 14px; }
+.xp-ends.has-reached .xp-end:not(.is-reached) { opacity: 0.38; }
+.xp-run.is-playing .xp-end { opacity: 0.3; transition: opacity 0.25s; }
+.xp-run.is-playing .xp-end.is-shown { opacity: 1; }
+
+/* The run calls between the parts. */
+.xp-wires { display: grid; gap: 10px; align-self: center; }
+.xp-wire { position: relative; display: grid; justify-items: center; gap: 2px; width: 96px; padding: 8px 6px; border-radius: 10px; border: 1px dashed var(--line2); background: var(--bg); text-align: center; outline: none; }
+.xp-wire::after { content: ''; position: absolute; right: -11px; top: 50%; margin-top: -5px; border: 5px solid transparent; border-left-color: var(--cyan); }
+.xp-wire .ic { width: 18px; height: 18px; color: var(--cyan); }
+.xp-wire code { font-size: 11px; font-weight: 700; color: var(--cyan); }
+.xp-wire small { font-family: var(--mono); font-size: 9.5px; line-height: 1.3; color: var(--ink3); word-break: break-all; }
+.xp-wire:is(:hover, :focus-visible) { border-color: var(--cyan); }
+.xp-wire .pop { left: 50%; transform: translateX(-50%); width: 340px; }
+.xp-wire .pop span { font-family: var(--mono); font-size: 11.5px; }
+.xp-run .xp-wire.is-lit { border-style: solid; border-color: var(--cyan); outline: none; box-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 35%, transparent); }
+
+/* The editors that compose it: the form beside the part it composes. */
+.editor.xp-editor { grid-template-columns: minmax(340px, 1fr) minmax(320px, 1.15fr); align-items: start; max-width: none; }
+.xp-ed-form { display: grid; gap: 12px; min-width: 0; }
+.xp-ed-preview { min-width: 0; }
+.xp-ed-preview:empty { display: none; }
+.xp-ed-preview > .xp:not(.xp-only) { grid-template-columns: 1fr; }
+.xp-ed-preview > .xp:not(.xp-only) .xp-wires { display: none; }
+.xp-beats { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.xp-editor .opt { position: relative; }
+.xp-editor .opt:is(:hover, :focus-visible) > .pop { display: grid; }
+.xp-show-ed { display: grid; gap: 8px; padding: 10px 12px; border: 1px dashed var(--line2); border-radius: 10px; }
+.xp-ed-h { font-size: 11px; text-transform: uppercase; color: var(--ink3); letter-spacing: 0.07em; font-weight: 700; }
+.ed-note.warn { color: var(--amber); } .ed-note.warn .ic { color: var(--amber); }
+.xp-declared { padding: 10px 12px; border: 1px dashed var(--line2); border-radius: 10px; }

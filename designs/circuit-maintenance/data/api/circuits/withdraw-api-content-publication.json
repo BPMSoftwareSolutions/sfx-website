@@ -1,0 +1,147 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "withdraw-api-content-publication",
+ "name": "Withdraw api content publication",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "authorities/host-bundle/capabilities/withdraw-api-content-publication.json",
+  "digest": "sha256:bbaebc90299fa14371cc241e8fefca8a798a60f0ff3588281801c8310bcd67dc"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:e6be58249016ae4858dd2892d42ce54156f99f7e1bdddb97fc558e1870c759c6",
+  "authority": {
+   "id": "withdraw-api-content-publication.v1",
+   "version": 0,
+   "digest": "sha256:bbaebc90299fa14371cc241e8fefca8a798a60f0ff3588281801c8310bcd67dc"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Explicit authorized withdraw of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+  "outcome": null,
+  "promise": "Explicit authorized withdraw of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "withdraw-api-content-publication",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "withdraw-api-content-publication-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "withdraw-api-content-publication-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sfx-api-publication-selection-port.v1",
+   "name": "sfx-api-publication-selection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-content-publications",
+   "name": "read-content-publications",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-publication-answer-port.v1",
+   "name": "sfx-api-publication-answer-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "withdraw-api-content-publication-prepare",
+   "platform": "sfx-api-publication-selection-port.v1"
+  },
+  {
+   "id": "withdraw-api-content-publication-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "withdraw-api-content-publication-answer",
+   "platform": "sfx-api-publication-answer-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "other",
+   "slot": "withdraw-api-content-publication-prepare",
+   "provider": "sfx-api-publication-selection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"operation\":\"withdraw\",\"readerCapabilityId\":\"read-content-publications\",\"writerCapabilityId\":\"apply-verified-content-publication\"}",
+   "digest": "sha256:2b5300c28dd6d9bbfbb7f2f0672fec4dc293c6431e9b3c835169ab27088edca7"
+  },
+  {
+   "name": "source",
+   "kind": "invocation",
+   "slot": "withdraw-api-content-publication-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-content-publications",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "other",
+   "slot": "withdraw-api-content-publication-answer",
+   "provider": "sfx-api-publication-answer-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{}",
+   "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+ ],
+ "then": {
+  "contract": "withdraw-api-content-publication-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

@@ -309,15 +309,355 @@
             "source": {
               "enum": [
                 "declared",
-                "derived"
-              ]
+                "derived",
+                "authored"
+              ],
+              "description": "declared: the estate names it by id only; derived: drafted from the circuit (js/experience.js deriveOf); authored: a person has given it their words."
+            },
+            "component": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "title",
+                "glyph"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                  "description": "One of the capability experience's components."
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "promise": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "glyph": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                }
+              },
+              "description": "What it stands as before the person."
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "label",
+                  "glyph",
+                  "control"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][A-Za-z0-9_]*$",
+                    "maxLength": 64,
+                    "description": "An input field of the circuit (given.fields)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                  },
+                  "control": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "One of data/experience.json controls whose types hold the field's type."
+                  },
+                  "hint": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "An example of what to give, shown in the empty control."
+                  },
+                  "help": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "description": "The form: one input for every input field, in the order the form asks."
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "on",
+                  "say"
+                ],
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9.-]*$",
+                    "maxLength": 120,
+                    "description": "The circuit's event (the request that starts the run), or one of its operations by name."
+                  },
+                  "beat": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                    "description": "For an operation: one of the capability experience's beats, which acts out what the step does."
+                  },
+                  "say": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "doing"
+                    ],
+                    "properties": {
+                      "doing": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's words. {field} stands for the value the form was given for that input field."
+                      },
+                      "done": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's words. {field} stands for the value the form was given for that input field."
+                      },
+                      "failed": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60,
+                        "description": "The person's words. {field} stands for the value the form was given for that input field."
+                      }
+                    },
+                    "description": "What the person reads while it runs, once it is done and if it fails. The request's doing heads the card while the run works."
+                  },
+                  "presents": {
+                    "enum": [
+                      "beat",
+                      "folded"
+                    ],
+                    "description": "beat: a beat of its own; folded: it lights with the beat it folds into."
+                  },
+                  "into": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "maxLength": 80
+                  },
+                  "child": {
+                    "enum": [
+                      "card",
+                      "tile",
+                      "folded"
+                    ],
+                    "description": "How the capability the step invokes appears."
+                  },
+                  "echo": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][A-Za-z0-9_]*$"
+                    },
+                    "description": "For the request: the input fields the card's head shows, as the form was given them."
+                  },
+                  "reveals": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "label",
+                        "value",
+                        "as",
+                        "glyph"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "value": {
+                          "type": "string",
+                          "pattern": "^(/[A-Za-z0-9_]+)+$",
+                          "maxLength": 200,
+                          "description": "A JSON pointer into the capability's own output, read where the run is kept."
+                        },
+                        "as": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                          "description": "How it is drawn: one of the capability experience's kinds of value (data/experience.json values)."
+                        },
+                        "glyph": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$",
+                          "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16
+                        }
+                      },
+                      "description": "A value from the capability's own output, by pointer, never copied into data."
+                    },
+                    "description": "The values it reveals once it is done."
+                  }
+                }
+              },
+              "description": "A view for every event the run sends: the request, then each step as it starts, is done or fails, in the circuit order."
+            },
+            "outcomes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "variant",
+                  "tone",
+                  "say",
+                  "glyph"
+                ],
+                "properties": {
+                  "variant": {
+                    "type": "string",
+                    "pattern": "^([A-Z][A-Z0-9_]*|unmatched)$",
+                    "description": "A declared outcome, or unmatched for an end none names."
+                  },
+                  "tone": {
+                    "enum": [
+                      "good",
+                      "partial",
+                      "bad"
+                    ]
+                  },
+                  "say": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "The person's words. {field} stands for the value the form was given for that input field."
+                  },
+                  "glyph": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                  },
+                  "shows": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "label",
+                        "value",
+                        "as",
+                        "glyph"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "value": {
+                          "type": "string",
+                          "pattern": "^(/[A-Za-z0-9_]+)+$",
+                          "maxLength": 200,
+                          "description": "A JSON pointer into the capability's own output, read where the run is kept."
+                        },
+                        "as": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,79}$",
+                          "description": "How it is drawn: one of the capability experience's kinds of value (data/experience.json values)."
+                        },
+                        "glyph": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$",
+                          "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 16
+                        }
+                      },
+                      "description": "A value from the capability's own output, by pointer, never copied into data."
+                    },
+                    "description": "What its view shows, from the outcome the run returned."
+                  },
+                  "offers": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+                    },
+                    "description": "What it offers the person next: data/experience.json offers."
+                  }
+                }
+              },
+              "description": "A view for every declared outcome, and one for the end no outcome names."
             }
+          },
+          "if": {
+            "properties": {
+              "source": {
+                "enum": [
+                  "derived",
+                  "authored"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "component",
+              "inputs",
+              "events",
+              "outcomes"
+            ]
           }
         },
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "The UI/UX contract: the microfrontend the platform projects for this capability, composed from its inputs, the events its run sends and its outcomes. The estate declares it by id; a composed one is published to the API catalogue by its digest."
     },
     "given": {
       "type": "object",

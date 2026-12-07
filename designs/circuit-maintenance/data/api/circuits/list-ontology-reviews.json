@@ -1,0 +1,170 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "list-ontology-reviews",
+ "name": "List ontology reviews",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "catalog/ontology/list-ontology-reviews/capability.json",
+  "digest": "sha256:e5b9777d6f5253a53d462ff101968d361edf25ad4a2c038cb2f5b92a5251773e"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:c3ac4ffb764e7751b6474b5931e6a645d254e440f7760b87edde69a9ce5e75b8",
+  "authority": {
+   "id": "list-ontology-reviews.v1",
+   "version": 0,
+   "digest": "sha256:e5b9777d6f5253a53d462ff101968d361edf25ad4a2c038cb2f5b92a5251773e"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "List the caller's kept ontology reviews, newest first, up to six, each with the review its run kept.",
+  "outcome": null,
+  "promise": "The caller's kept ontology reviews, newest first, up to six from their twelve newest completed keeps, each as keep-ontology-review kept it: the history the ontology maintenance screens' Quality trends draws, through the host catalog's list-ontology-reviews.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "list-ontology-reviews",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "list-ontology-reviews-request.v1",
+  "fields": [
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "list-ontology-reviews-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "list-retained-runs",
+   "name": "list-retained-runs",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-run-output",
+   "name": "read-run-output",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "list-ontology-reviews-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "list-ontology-reviews-list",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "list-ontology-reviews-state",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "list-ontology-reviews-read-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "list-ontology-reviews-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"list-retained-runs\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"list-retained-runs\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"principalId\":{\"op\":\"path\",\"path\":\"principalId\"},\"capabilityId\":{\"op\":\"literal\",\"value\":\"keep-o…",
+   "digest": "sha256:7bfff77d0e34a75cc0f09a7ab19ce7175a2f4a52f463c852b9a7cff9d9594194"
+  },
+  {
+   "name": "list",
+   "kind": "invocation",
+   "slot": "list-ontology-reviews-list",
+   "provider": "generic-capability-invocation",
+   "calls": "list-retained-runs",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "state",
+   "kind": "transformation",
+   "slot": "list-ontology-reviews-state",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"completed\":{\"op\":\"filter\",\"from\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"result.runs\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"path\",\"path\":\"result.runs\"},\"else\":{\"op\":\"literal\",\"value\":[]}},\"as\":\"run\",\"where\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"pat…",
+   "digest": "sha256:0a6049c58c8f6bbaca76cd7754647cc1983de336099d19cb648989b470718898"
+  },
+  {
+   "name": "read.read",
+   "kind": "invocation",
+   "slot": null,
+   "provider": "generic-capability-invocation",
+   "calls": "read-run-output",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"operationId\":\"list-ontology-reviews-read.read\",\"kind\":\"for-each\",\"collectionContractId\":\"ontology-review-reads.v1\",\"collectionValuePath\":\"/r…",
+   "digest": "sha256:19f98f188ef217d485ce779cbd5897848b739c0e0cd735b4179f61142333af72"
+  },
+  {
+   "name": "read.answer",
+   "kind": "transformation",
+   "slot": "list-ontology-reviews-read-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"results\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"\"}},\"right\":{\"op\":\"literal\",\"value\":\"array\"}},\"then\":{\"op\":\"path\",\"path\":\"\"},\"else\":{\"op\":\"literal\",\"value\":[]}},\"read\":{\"op\":\"map\",\"from\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"runs\",\"from\":\"root\"}},\"right\":{\"op\":\"literal\",…",
+   "digest": "sha256:4b5ef38d5621993849a3ebd380201a6a332d0f1bcc31b6a18426267346d0c35f"
+  }
+ ],
+ "then": {
+  "contract": "ontology-review-history.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

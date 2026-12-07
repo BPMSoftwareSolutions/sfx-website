@@ -11,6 +11,7 @@ import { lightsOf } from './lights.js';
 import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
 import { btn, catalogueOf, changesOf, cleanupOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
+import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -38,6 +39,7 @@ export function initial(D, start = {}) {
 /** The values an editor opens with. @param {any} S @param {any} D @param {string} id @param {string | null} kind @param {string | null} key */
 function formOf(S, D, id, kind, key) {
   const E = S.E, cap = S.cap, c = E.circuits[cap];
+  if (isXpEditor(id)) return xpFormOf(S, D, id, kind, key);
   if (id === 'field') { const f = key ? itemOf(E, cap, 'field', key, D) : null; return { type: f?.type ?? 'string', required: f ? (f.required ? 'yes' : 'no') : 'no' }; }
   if (id === 'rename') return { id: c.event?.id ?? '' };
   if (id === 'swap-model' || id === 'instructions') { const r = roleOfSel(S, D); return { model: r.selection, instructions: r.instructions ?? '', schema: r.schema ?? '' }; }
@@ -96,6 +98,7 @@ function stepEdits(S, D) {
 function commit(S, D) {
   const ed = S.editor, cap = S.cap, f = S.form;
   if (D.surface.mcp.editors[ed.id]) { const r = mcpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: keepOf(S), sel: r.sel }; }
+  if (isXpEditor(ed.id)) { const r = xpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel }; }
   /** @type {any[]} */
   let edits = [];
   let sel = S.sel;
@@ -104,7 +107,14 @@ function commit(S, D) {
       if (ed.key) { const was = itemOf(S.E, cap, 'field', ed.key, D); if (was.type !== f.type) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'type', value: f.type }); if (was.required !== (f.required === 'yes')) edits.push({ verb: 'set', cap, kind: 'field', key: ed.key, field: 'required', value: f.required === 'yes' }); }
       else { edits.push({ verb: 'add', cap, kind: 'field', value: { name: f.name, type: f.type, required: f.required === 'yes' } }); sel = `field:${f.name}`; }
       break;
-    case 'rename': edits.push({ verb: 'set', cap, kind: 'event', field: 'id', value: f.id }); sel = 'event'; break;
+    case 'rename': {
+      const was = S.E.circuits[cap].event?.id;
+      edits.push({ verb: 'set', cap, kind: 'event', field: 'id', value: f.id });
+      // The request's view in the UI/UX contract follows the event it shows.
+      if (composed(S.E.circuits[cap].experience) && itemOf(S.E, cap, 'beat', was, D)) edits.push({ verb: 'set', cap, kind: 'beat', key: was, field: 'on', value: f.id });
+      sel = 'event';
+      break;
+    }
     case 'step': { const r = stepEdits(S, D); edits = r.edits; sel = r.sel; break; }
     case 'swap-model': { const r = roleOfSel(S, D); edits.push({ verb: 'set', cap, kind: 'model', key: r.id, field: 'selection', value: f.model }); sel = `model:${r.id}`; break; }
     case 'instructions': {
@@ -135,7 +145,6 @@ function commit(S, D) {
       sel = `variant:${f.id}`;
       break;
     }
-    case 'derive': edits.push({ verb: 'set', cap, kind: 'experience', value: { id: `${cap}.v1`, source: 'derived' } }); sel = 'experience'; break;
     case 'remove': edits.push({ verb: 'remove', cap, kind: ed.kind, key: ed.key }); sel = null; break;
     case 'new': {
       const id = f.id;
@@ -182,6 +191,8 @@ export function step(S, c, D) {
   }
   if (c.crumb !== undefined) { const cap = S.trail[c.crumb]; return { ...T, view: c.crumb === S.trail.length - 1 && OF_CAP.includes(S.view) ? S.view : 'circuit', cap, trail: S.trail.slice(0, c.crumb + 1), sel: null, editor: null, panel: null, form: {} }; }
   if (c.sel !== undefined) return { ...T, sel: c.sel, editor: null, panel: null, form: {} };
+  // A part of the UI/UX contract's preview: the part of the circuit it stands for, with the editor that composes it open.
+  if (c.edit) return openEditor({ ...T, sel: c.edit.sel, panel: null }, D, c.edit.ed);
   if (c.up) {
     if (S.editor) return { ...T, editor: null, form: S.view === 'mcp' ? keepOf(S) : {} };
     if (S.panel) return { ...T, panel: null };
@@ -232,7 +243,10 @@ export function step(S, c, D) {
   if (c.submit) {
     const E = settle(S.E);
     const kept = Object.keys(S.keep).length;
-    return { ...T, E, changes: [], panel: null, editor: null, run: null, keep: {}, serial: S.serial + 1, toast: fill(kept ? D.surface.toasts.submittedKept : D.surface.toasts.submitted, { id: String(S.serial).padStart(4, '0'), n: S.changes.length, k: kept }) };
+    // Each change goes to the surface its kind is published to: the estate's declarations, or the API catalogue (a UI/UX contract).
+    const api = S.changes.filter((/** @type {any} */ ch) => D.kinds.kinds[ch.kind]?.surface === 'api').length;
+    const word = kept ? D.surface.toasts.submittedKept : api ? (api === S.changes.length ? D.surface.toasts.submittedApi : D.surface.toasts.submittedSplit) : D.surface.toasts.submitted;
+    return { ...T, E, changes: [], panel: null, editor: null, run: null, keep: {}, serial: S.serial + 1, toast: fill(word, { id: String(S.serial).padStart(4, '0'), n: S.changes.length, k: kept, e: S.changes.length - api, a: api }) };
   }
   return T;
 }
@@ -252,7 +266,7 @@ function relatedOf(S, D, lay) {
   if (kind === 'field' || kind === 'given') { rel.add('given'); for (const f of c.given?.fields ?? []) rel.add(`field:${f.name}`); rel.add('add:field'); }
   if (kind === 'event') { rel.add('given'); if (ops[0]) rel.add(`operation:${ops[0].name}`); }
   if (['then', 'variant', 'named', 'unmatched'].includes(kind ?? '')) { rel.add('then'); for (const v of c.then?.variants ?? []) rel.add(`variant:${v.id}`); rel.add('named'); rel.add('unmatched'); rel.add('add:variant'); }
-  if (kind === 'experience') { rel.add('given'); rel.add('then'); for (const f of c.given?.fields ?? []) rel.add(`field:${f.name}`); for (const v of c.then?.variants ?? []) rel.add(`variant:${v.id}`); }
+  if (kind === 'experience') { rel.add('given'); rel.add('then'); rel.add('event'); rel.add('unmatched'); for (const f of c.given?.fields ?? []) rel.add(`field:${f.name}`); for (const op of ops) rel.add(`operation:${op.name}`); for (const v of c.then?.variants ?? []) rel.add(`variant:${v.id}`); }
   if (kind === 'capability') for (const p of lay.parts) rel.add(p.t);
   return rel;
 }

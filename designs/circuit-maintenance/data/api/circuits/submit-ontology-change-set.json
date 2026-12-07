@@ -1,0 +1,131 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "submit-ontology-change-set",
+ "name": "Submit ontology change set",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "catalog/ontology/submit-ontology-change-set/capability.json",
+  "digest": "sha256:0342344f4cc2cda84e953fa9d14e1ef0f5e4cfd46ad1e99f39f46ad4fa57743a"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:8a831e7ca2db64aa6b90e3f1c8024660c5c159f997aa611138b9f9a15556e310",
+  "authority": {
+   "id": "submit-ontology-change-set.v1",
+   "version": 0,
+   "digest": "sha256:0342344f4cc2cda84e953fa9d14e1ef0f5e4cfd46ad1e99f39f46ad4fa57743a"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Apply a change set the ontology maintenance screens drafted to the estate, whole or not at all, each change by the estate's declared-change writer for its field, under the host's governed change.",
+  "outcome": null,
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "submit-ontology-change-set",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "submit-ontology-change-set-request.v1",
+  "fields": [
+   {
+    "name": "changeSet",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "submit-ontology-change-set-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "apply-declared-change",
+   "name": "apply-declared-change",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "submit-ontology-change-set-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "submit-ontology-change-set-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "submit-ontology-change-set-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"changeSet\"}},\"right\":{\"op\":\"literal\",\"value\":\"object\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"changeSet.$schema\"},\"right\":{\"op\":\"literal\",\"value\":\"contracts/change-set.schema.json\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\"…",
+   "digest": "sha256:af3b3f4d587ad91367ef8f9408037c0d54bc336c3de4e74172ecf47fb98ccee5"
+  },
+  {
+   "name": "apply",
+   "kind": "invocation",
+   "slot": null,
+   "provider": "generic-capability-invocation",
+   "calls": "apply-declared-change",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"operationId\":\"submit-ontology-change-set.apply\",\"kind\":\"for-each\",\"collectionContractId\":\"ontology-change-set-applies.v1\",\"collectionValuePa…",
+   "digest": "sha256:e90a297415d94fd85c4c343b3eecd604b0ecb62dcef9cf7d0e9b74ceab8c4dca"
+  },
+  {
+   "name": "answer",
+   "kind": "transformation",
+   "slot": "submit-ontology-change-set-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"changeSet\",\"from\":\"root\"}},\"right\":{\"op\":\"literal\",\"value\":\"object\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"changeSet.$schema\",\"from\":\"root\"},\"right\":{\"op\":\"literal\",\"value\":\"contracts/change-set.schema.json\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural…",
+   "digest": "sha256:e98f91976d8d4537f98b8b7b4569c9d4c655dd75071ce7574659512b1ab540f1"
+  }
+ ],
+ "then": {
+  "contract": "ontology-change-set-submission.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

@@ -1,0 +1,2299 @@
+{
+ "$schema": "../../contracts/api.draft.schema.json",
+ "about": "The API's capability catalogue as sfx-api keeps it, read by scripts/api-read.mjs: the serving host and its catalogue store, the governed lane, the platform capabilities the image installs, every generation its record names with the runs that published, activated and rolled it back, each command of the active catalogue with its route, callers, contracts, fixtures and the document it is published as, the bootstrap the image keeps, and the evolution proof. Every count and word is sfx-api's; a document is named by its file and digest.",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "repo": "sfx-api",
+  "commit": "43bc7c725108b6c10417305e493655d04faec1bd",
+  "at": "2026-12-06T21:06:35.000Z",
+  "record": "deploy/gke/README.md"
+ },
+ "host": {
+  "origin": "https://api-staging.sidefx.io/sfx/v1",
+  "cluster": "sfx-api-staging",
+  "namespace": "sfx-api",
+  "revision": 12,
+  "image": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
+  "built": "c11fb82",
+  "files": "sha256:d7f45331390701a7c1f144f7f02d129cdf79dace36cec5f684d5eed6b10a05ad",
+  "pin": "sha256-base64:hXKL65Uc4JmIHAWh8+HHvxzqKYPhfscKruHvVslZQ5g=",
+  "acceptance": "d6683054-6e5b-48a1-a1b1-834fa891a3fa",
+  "kernels": [
+   "csharp",
+   "node",
+   "python",
+   "java"
+  ],
+  "store": {
+   "bucket": "sidefx-514513-sfx-api-staging-catalog",
+   "pointer": "active.json",
+   "refreshSeconds": 10,
+   "staleSeconds": 60,
+   "documents": "documents/sha256/<hex>.json",
+   "publisher": "sfx-api-staging-catalog-publisher"
+  },
+  "routes": {
+   "image": 31,
+   "catalogue": 24
+  }
+ },
+ "circuits": {
+  "publish": "publish-host-capabilities",
+  "verify": "verify-capability-evolution",
+  "fixture": "run-host-catalog-fixture"
+ },
+ "governed": {
+  "capabilities": [
+   "apply-declared-change",
+   "model-add-provider",
+   "model-author-capability-meaning",
+   "model-backfill-provider-labels",
+   "model-bind-provider",
+   "model-bind-provider-port",
+   "model-bind-slot-provider",
+   "model-configure-provider",
+   "model-declare-capability-feature",
+   "model-declare-capability-model-invocations",
+   "model-declare-contract",
+   "model-declare-estate-provider",
+   "model-declare-fixture-provider",
+   "model-declare-overlay-provider",
+   "model-declare-platform-capability",
+   "model-declare-port-overlay-rule",
+   "model-declare-port-provider-binding",
+   "model-declare-provider-identity",
+   "model-declare-provider-mechanic",
+   "model-declare-provider-port",
+   "model-declare-provider-port-implementation",
+   "model-declare-provider-role",
+   "model-declare-provider-slot",
+   "model-declare-semantic-object",
+   "model-declare-semantic-value-mechanics",
+   "model-derive-capability-technical-debt",
+   "model-dispose-unreferenced-transformation",
+   "model-fix-readiness-provider-input-shape",
+   "model-fix-readiness-provider-output-shape",
+   "model-move-governed-exchange",
+   "model-rebind-port-platform",
+   "model-reconcile-scenario-variants",
+   "model-remove-capability-scenario",
+   "model-remove-port-provider-entries",
+   "model-remove-port-provider-reference",
+   "model-remove-provider",
+   "model-remove-scenario-operations",
+   "model-replace-port-configuration",
+   "model-scaffold-estate-provider-capability",
+   "model-select-definition-generation",
+   "model-set-capability-generate-summary",
+   "model-set-capability-technical-debt",
+   "model-set-definition-label",
+   "model-swap-port-provider",
+   "submit-ontology-change-set"
+  ],
+  "languages": [
+   "csharp"
+  ]
+ },
+ "installed": [
+  "add",
+  "array",
+  "base64-decode-utf8",
+  "call",
+  "canonicalize",
+  "directed-graph-closure",
+  "divide",
+  "document-select",
+  "equals",
+  "escape-html",
+  "every",
+  "filter",
+  "find",
+  "flat-map",
+  "format",
+  "generic-capability-invocation.v1",
+  "greater-than",
+  "identity",
+  "if",
+  "includes",
+  "intersects",
+  "join",
+  "json-canonical",
+  "json-stringify",
+  "length",
+  "let",
+  "literal",
+  "lookup",
+  "lower-case",
+  "map",
+  "matches",
+  "merge",
+  "modulo",
+  "multiply",
+  "object",
+  "object-entries",
+  "object-from-entries",
+  "object-values",
+  "parse-json",
+  "path",
+  "refuse",
+  "sda-authority-transformation-port.v1",
+  "sda-embodiment-plan-port.v1",
+  "sda-kernel-built-in-read.v1",
+  "sda-kernel-declared-change-runner-port.v1",
+  "sda-kernel-declared-read-port.v1",
+  "sda-kernel-trusted-channel-port.v1",
+  "sda-semantic-execution-graph-compilation-port.v1",
+  "sda-semantic-execution-graph-execution-port.v1",
+  "sfx-api-acceptance-csharp-only-port.v1",
+  "sfx-api-acceptance-java-only-port.v1",
+  "sfx-api-acceptance-node-only-port.v1",
+  "sfx-api-acceptance-python-only-port.v1",
+  "sfx-api-catalog-interface-port.v1",
+  "sfx-api-contained-host-invocation.v1",
+  "sfx-api-content-package-port.v1",
+  "sfx-api-content-projection-port.v1",
+  "sfx-api-content-receipts-port.v1",
+  "sfx-api-content-retained-reference-port.v1",
+  "sfx-api-content-selection-port.v1",
+  "sfx-api-delivery-facts-port.v1",
+  "sfx-api-host-acceptance-record-port.v1",
+  "sfx-api-host-bundle-read-port.v1",
+  "sfx-api-host-catalog-read-port.v1",
+  "sfx-api-host-catalog-write-port.v1",
+  "sfx-api-host-child-process-port.v1",
+  "sfx-api-host-http-request-port.v1",
+  "sfx-api-ingress-compose-port.v2",
+  "sfx-api-ingress-resolve-port.v2",
+  "sfx-api-publication-answer-port.v1",
+  "sfx-api-publication-selection-port.v1",
+  "sfx-api-run-language-port.v1",
+  "sfx-api-run-trace-encode-port.v2",
+  "sfx-api-run-trace-port.v1",
+  "sfx-identity-login-derive-port.v2",
+  "sfx-identity-login-open-port.v2",
+  "sfx-sqlserver-read-provider-port.v1",
+  "sha256",
+  "some",
+  "structural-equals",
+  "subtract",
+  "trim",
+  "try-parse-json",
+  "type",
+  "unique"
+ ],
+ "refusals": [
+  {
+   "code": "HOST_PROVIDER_NOT_INSTALLED",
+   "when": "binds a provider no host provider authority of the image declares"
+  },
+  {
+   "code": "HOST_CATALOG_SHADOWS_BOOTSTRAP",
+   "when": "names a capability or an interface operation of the bootstrap bundle"
+  },
+  {
+   "code": "CAPABILITY_NOT_DECLARED",
+   "when": "invokes a capability neither the candidate, the bootstrap nor the estate declares"
+  },
+  {
+   "code": "HOST_CATALOG_DOCUMENT_MISSING",
+   "when": "names a document whose digest the catalog store does not hold"
+  },
+  {
+   "code": "HOST_CATALOG_CHANGED",
+   "when": "a pointer another activation moved in the meantime"
+  },
+  {
+   "code": "HOST_CATALOG_OPERATOR_REQUIRED",
+   "when": "another principal's admission of the publisher"
+  },
+  {
+   "code": "HOST_CATALOG_FIXTURE_FAILED",
+   "when": "a fixture's run under the candidate fails"
+  }
+ ],
+ "generations": [
+  {
+   "id": "6@57493268",
+   "generation": 6,
+   "digest": "sha256:574932688a5267b0500825b898fb08abdd92c7de97f4d4b2e6d28a916852e79b",
+   "follows": "sha256:1c498f8f74ee3eb12db88373ac5627bc411ba4bf0a0df2358eb86ac2d91dbea0",
+   "publish": "174dda82-b1f3-968e-a7c2-72667f048f3d",
+   "read": "2c66dfdd-b765-5c14-5a69-5630e26e0491",
+   "activate": "e579bae2-7342-1570-7a60-af132b1579c5",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 5,
+   "added": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes"
+   ],
+   "change": "initial",
+   "note": null,
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "7@3095f66d",
+   "generation": 7,
+   "digest": "sha256:3095f66d32e97f5f8b6b5ab2d8cabafba97e62c02278c0cb9d2b356e7ea784b2",
+   "follows": "sha256:574932688a5267b0500825b898fb08abdd92c7de97f4d4b2e6d28a916852e79b",
+   "publish": "18a743be-2614-236e-d499-5b72c5b3ce1c",
+   "read": null,
+   "activate": "cb0f0f98-c0b2-0642-3e39-2dcc0036ae85",
+   "pointer": "1796537186131720",
+   "rolledBack": null,
+   "revision": 7,
+   "added": [
+    "preview-ontology-concept-rename"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "preview-ontology-concept-rename"
+   ],
+   "change": "release-1",
+   "note": "preview-ontology-concept-rename · release 1",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "8@d5a4c169",
+   "generation": 8,
+   "digest": "sha256:d5a4c1692ac4c9e97540472334dc882877016eeb622394c136a2e5607a2adbe9",
+   "follows": "sha256:3095f66d32e97f5f8b6b5ab2d8cabafba97e62c02278c0cb9d2b356e7ea784b2",
+   "publish": "ab44fcb6-bd2c-2305-d1bd-52bb364e1937",
+   "read": null,
+   "activate": "202b9fa3-ee02-1669-81f1-25e0b11da4df",
+   "pointer": "1796537351948409",
+   "rolledBack": {
+    "run": "af34d592-8d51-2f55-a4ce-6d6b558348f1",
+    "to": "7@3095f66d"
+   },
+   "revision": 7,
+   "added": [],
+   "revised": [
+    "preview-ontology-concept-rename"
+   ],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "preview-ontology-concept-rename"
+   ],
+   "change": "release-2",
+   "note": "preview-ontology-concept-rename · release 2",
+   "withdrawn": false,
+   "state": "rolled-back"
+  },
+  {
+   "id": "8@51b3c11c",
+   "generation": 8,
+   "digest": "sha256:51b3c11c9962748de8676c5b8749513c6f46e8ddb96157290a2916cbf077fc75",
+   "follows": "sha256:3095f66d32e97f5f8b6b5ab2d8cabafba97e62c02278c0cb9d2b356e7ea784b2",
+   "publish": "bf350d62-2985-b284-59fc-b9afe20fd432",
+   "read": null,
+   "activate": "7f53f989-81d3-acb6-17d6-3528a4b29ff5",
+   "pointer": "1796537630370268",
+   "rolledBack": null,
+   "revision": 7,
+   "added": [],
+   "revised": [],
+   "retired": [
+    "preview-ontology-concept-rename"
+   ],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes"
+   ],
+   "change": "retire",
+   "note": "preview-ontology-concept-rename retired",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "9@bc16c5fe",
+   "generation": 9,
+   "digest": "sha256:bc16c5fede21d38a5c247ad49caeff6148b8fe5cd52e9496ff76de21098b7012",
+   "follows": "sha256:51b3c11c9962748de8676c5b8749513c6f46e8ddb96157290a2916cbf077fc75",
+   "publish": "cd4716d0-e404-cf17-7048-2771a1f0873b",
+   "read": null,
+   "activate": "69dee5a5-56e7-cf7d-3aa7-4f47cb8ee57a",
+   "pointer": "1796563069191392",
+   "rolledBack": null,
+   "revision": 8,
+   "added": [
+    "preview-ontology-concept-rename"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "preview-ontology-concept-rename"
+   ],
+   "change": "release-1",
+   "note": "preview-ontology-concept-rename · release 1",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "10@fbfc945d",
+   "generation": 10,
+   "digest": "sha256:fbfc945d850a8c09fbe6bcdf6e46f928c9e4755fee4f09c5c455f2752c9f1088",
+   "follows": "sha256:bc16c5fede21d38a5c247ad49caeff6148b8fe5cd52e9496ff76de21098b7012",
+   "publish": "f235931c-957b-836e-5f7a-36fb0cefadd6",
+   "read": null,
+   "activate": "5495a308-161e-5ff5-7d10-900be4705534",
+   "pointer": "1796563223569299",
+   "rolledBack": {
+    "run": "c89fbeef-6a16-a566-0a74-0ea0ec4d0b18",
+    "to": "9@bc16c5fe"
+   },
+   "revision": 8,
+   "added": [],
+   "revised": [
+    "preview-ontology-concept-rename"
+   ],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "preview-ontology-concept-rename"
+   ],
+   "change": "release-2",
+   "note": "preview-ontology-concept-rename · release 2",
+   "withdrawn": false,
+   "state": "rolled-back"
+  },
+  {
+   "id": "10@18923cd3",
+   "generation": 10,
+   "digest": "sha256:18923cd3dbb3c1f63025a6b433ce5e96d97443e35c2533fb4ca7b9e07a0551cd",
+   "follows": "sha256:bc16c5fede21d38a5c247ad49caeff6148b8fe5cd52e9496ff76de21098b7012",
+   "publish": "3b6d1578-d664-35ab-09a4-3a6f7a82ef2c",
+   "read": null,
+   "activate": "bf3fee80-245e-fdc1-18aa-72c08deb4e38",
+   "pointer": "1796563491470556",
+   "rolledBack": null,
+   "revision": 8,
+   "added": [],
+   "revised": [],
+   "retired": [
+    "preview-ontology-concept-rename"
+   ],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes"
+   ],
+   "change": "retire",
+   "note": "preview-ontology-concept-rename retired",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "11@4e4bb653",
+   "generation": 11,
+   "digest": "sha256:4e4bb653455ebf19dea62c139e27372721f101ec59c12c000543709d15ce4b35",
+   "follows": "sha256:18923cd3dbb3c1f63025a6b433ce5e96d97443e35c2533fb4ca7b9e07a0551cd",
+   "publish": "e0ff5f3e-41f0-97db-b679-88a53d6ffb4f",
+   "read": null,
+   "activate": "e0fb04ce-dacf-7616-5fe0-f07f843a4a26",
+   "pointer": "1796566699872724",
+   "rolledBack": null,
+   "revision": 9,
+   "added": [
+    "preview-ontology-concept-rename"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "preview-ontology-concept-rename"
+   ],
+   "change": "release-1",
+   "note": "preview-ontology-concept-rename · release 1",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "12@ce726c75",
+   "generation": 12,
+   "digest": "sha256:ce726c7506e40208c57211badc7ea3387025826c7c75547af830eb25a4675431",
+   "follows": "sha256:4e4bb653455ebf19dea62c139e27372721f101ec59c12c000543709d15ce4b35",
+   "publish": "258eb2ba-4f5c-82fe-8817-e62b6f3285e9",
+   "read": null,
+   "activate": "cc83d8b6-8733-3d06-9ac0-25b51ee8edc9",
+   "pointer": "1796566923514663",
+   "rolledBack": {
+    "run": "78f5cee1-d00d-d906-0154-5f01aae89caf",
+    "to": "11@4e4bb653"
+   },
+   "revision": 9,
+   "added": [],
+   "revised": [
+    "preview-ontology-concept-rename"
+   ],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "preview-ontology-concept-rename"
+   ],
+   "change": "release-2",
+   "note": "preview-ontology-concept-rename · release 2",
+   "withdrawn": false,
+   "state": "rolled-back"
+  },
+  {
+   "id": "12@64f1eac1",
+   "generation": 12,
+   "digest": "sha256:64f1eac1506478304597dfde4beca9cef90771213f5d2b84f21b076927adfc2f",
+   "follows": "sha256:4e4bb653455ebf19dea62c139e27372721f101ec59c12c000543709d15ce4b35",
+   "publish": "526a3d9a-81a1-4be3-90f4-cc589ac115b9",
+   "read": null,
+   "activate": "9e9e72a8-6232-1317-e320-57bd5f6c7827",
+   "pointer": "1796567197779217",
+   "rolledBack": null,
+   "revision": 9,
+   "added": [],
+   "revised": [],
+   "retired": [
+    "preview-ontology-concept-rename"
+   ],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes"
+   ],
+   "change": "retire",
+   "note": "preview-ontology-concept-rename retired",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "13@6181114b",
+   "generation": 13,
+   "digest": "sha256:6181114bf181a7f0459c87d56644c6818fb48501f04b33e689c49fdff976cb42",
+   "follows": "sha256:64f1eac1506478304597dfde4beca9cef90771213f5d2b84f21b076927adfc2f",
+   "publish": "65dd0ce1-603e-ee14-8bd7-b4f6746546e3",
+   "read": null,
+   "activate": "cd9fb5d1-1d87-db24-4622-c70c4e04f490",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 9,
+   "added": [
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology"
+   ],
+   "change": "three",
+   "note": "the maintenance screens' three backends",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "14@f936db1e",
+   "generation": 14,
+   "digest": "sha256:f936db1e87432088bbf89d9e72e42c967435a97c7a36778e529b09fc226278e3",
+   "follows": "sha256:6181114bf181a7f0459c87d56644c6818fb48501f04b33e689c49fdff976cb42",
+   "publish": "6c11a83d-748e-6c55-b42a-d24594eedcb1",
+   "read": null,
+   "activate": "583d536b-3762-bd8e-7203-3b591694f266",
+   "pointer": "1796567733882143",
+   "rolledBack": null,
+   "revision": 9,
+   "added": [],
+   "revised": [
+    "read-ontology-declaration"
+   ],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology"
+   ],
+   "change": null,
+   "note": "sends capability-details-request.v1",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "15@0d9f8ee3",
+   "generation": 15,
+   "digest": "sha256:0d9f8ee3a6650434429f17b97a12cf90fecf2486a98dd5dc81945ef7e6111114",
+   "follows": "sha256:f936db1e87432088bbf89d9e72e42c967435a97c7a36778e529b09fc226278e3",
+   "publish": "ff44eb8b-0584-8f1a-d277-82f0169d8a28",
+   "read": null,
+   "activate": "d0c74c82-a43c-08d5-e2a6-7dbe7e79a856",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 9,
+   "added": [
+    "read-ontology-declaration-set"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set"
+   ],
+   "change": null,
+   "note": "read-ontology-declaration-set, the batched read",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "16@2826ffb4",
+   "generation": 16,
+   "digest": "sha256:2826ffb42538af6cb80801f2f5865d21da1f2aff1938470b9acacfc1e5d22269",
+   "follows": "sha256:0d9f8ee3a6650434429f17b97a12cf90fecf2486a98dd5dc81945ef7e6111114",
+   "publish": "630f4322-5418-a2e4-92e9-99a4851c93ad",
+   "read": null,
+   "activate": "92614fd8-b38d-0c2b-5b6e-18edbad66f5f",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 9,
+   "added": [],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set"
+   ],
+   "change": null,
+   "note": "the page checked by a refuse in the graph; it failed every invalid page",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "17@6a3e9bfa",
+   "generation": 17,
+   "digest": "sha256:6a3e9bfac6f55e304171b961297db09223e80af7c058a9eb9c8598d8e42b85d4",
+   "follows": "sha256:2826ffb42538af6cb80801f2f5865d21da1f2aff1938470b9acacfc1e5d22269",
+   "publish": "2e0bcef8-b08a-62cb-1b82-ceae504182a3",
+   "read": null,
+   "activate": "f6647424-5dae-a2ef-dfee-e62d2dac2102",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 9,
+   "added": [
+    "keep-ontology-review",
+    "list-ontology-reviews"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set",
+    "keep-ontology-review",
+    "list-ontology-reviews"
+   ],
+   "change": null,
+   "note": "refusals answered as values; keep-ontology-review, list-ontology-reviews (GET /ontology/reviews)",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "18@59c470b9",
+   "generation": 18,
+   "digest": "sha256:59c470b940e0e3fbdafea5d196cef7bd06feed2e6350498c4935e772fd9d9e4b",
+   "follows": "sha256:6a3e9bfac6f55e304171b961297db09223e80af7c058a9eb9c8598d8e42b85d4",
+   "publish": "ece379cd-e831-52ec-3666-52415944372f",
+   "read": null,
+   "activate": "665e3a9a-a9eb-9939-6def-c8d57ca84399",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 9,
+   "added": [
+    "keep-ontology-change-set",
+    "list-ontology-change-sets",
+    "read-ontology-change-set"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set",
+    "keep-ontology-review",
+    "list-ontology-reviews",
+    "keep-ontology-change-set",
+    "list-ontology-change-sets",
+    "read-ontology-change-set"
+   ],
+   "change": null,
+   "note": "keep-ontology-change-set, list-ontology-change-sets (GET /ontology/change-sets), read-ontology-change-set (GET /ontology/change-sets/{runId})",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "19@9cdca802",
+   "generation": 19,
+   "digest": "sha256:9cdca80224acdff52ea4f5db8bd39d2640351373202951e7b601b7bebb9ee484",
+   "follows": "sha256:59c470b940e0e3fbdafea5d196cef7bd06feed2e6350498c4935e772fd9d9e4b",
+   "publish": "43ce72b3-abe8-438a-07e1-0734ac2028b8",
+   "read": null,
+   "activate": "705f8e74-372a-5ea5-3c00-f2e61a3104da",
+   "pointer": "1796573102711619",
+   "rolledBack": null,
+   "revision": 9,
+   "added": [],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set",
+    "keep-ontology-review",
+    "list-ontology-reviews",
+    "keep-ontology-change-set",
+    "list-ontology-change-sets",
+    "read-ontology-change-set"
+   ],
+   "change": null,
+   "note": "the batched read's page bound, 8",
+   "withdrawn": false,
+   "state": "past"
+  },
+  {
+   "id": "20@52624341",
+   "generation": 20,
+   "digest": "sha256:526243414fc8193144a4b27521489eedb40fac1aa8646a6d8aad5ec0c846435f",
+   "follows": "sha256:9cdca80224acdff52ea4f5db8bd39d2640351373202951e7b601b7bebb9ee484",
+   "publish": null,
+   "read": null,
+   "activate": null,
+   "pointer": null,
+   "rolledBack": {
+    "run": "bb3da385-22a0-086f-9030-f1c696b1dfff",
+    "to": "19@9cdca802"
+   },
+   "revision": 12,
+   "added": [
+    "preview-ontology-change-set"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set",
+    "keep-ontology-review",
+    "list-ontology-reviews",
+    "keep-ontology-change-set",
+    "list-ontology-change-sets",
+    "read-ontology-change-set",
+    "preview-ontology-change-set"
+   ],
+   "change": null,
+   "note": "preview-ontology-change-set",
+   "withdrawn": true,
+   "state": "withdrawn"
+  },
+  {
+   "id": "20@329cf3c8",
+   "generation": 20,
+   "digest": "sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931",
+   "follows": "sha256:9cdca80224acdff52ea4f5db8bd39d2640351373202951e7b601b7bebb9ee484",
+   "publish": null,
+   "read": null,
+   "activate": "bf2465db-1042-b150-ef60-6b0638b563e8",
+   "pointer": null,
+   "rolledBack": null,
+   "revision": 12,
+   "added": [
+    "submit-ontology-change-set"
+   ],
+   "revised": [],
+   "retired": [],
+   "commands": [
+    "read-api-content-library",
+    "resolve-api-content-digest",
+    "read-api-content-revision",
+    "read-api-content-body",
+    "read-api-retained-content-body",
+    "read-api-content-sites",
+    "read-api-content-publications",
+    "read-api-content-publication",
+    "read-api-content-publication-history",
+    "read-api-content-publication-request",
+    "read-api-published-content",
+    "publish-api-content",
+    "update-api-content-publication",
+    "withdraw-api-content-publication",
+    "resolve-api-published-content-path",
+    "read-api-content-asset",
+    "read-api-retained-content-asset",
+    "read-api-estate-scopes",
+    "list-ontology-declarations",
+    "read-ontology-declaration",
+    "read-ontology-topology",
+    "read-ontology-declaration-set",
+    "keep-ontology-review",
+    "list-ontology-reviews",
+    "keep-ontology-change-set",
+    "list-ontology-change-sets",
+    "read-ontology-change-set",
+    "submit-ontology-change-set"
+   ],
+   "change": null,
+   "note": "submit-ontology-change-set",
+   "withdrawn": false,
+   "state": "active"
+  }
+ ],
+ "commands": [
+  {
+   "id": "read-api-content-library",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/artifacts"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Read the authenticated principal's bounded owned HTML addresses and successful root producer receipts without a run admission. Report partial coverage while nested producer receipt inventory remains incomplete. Library summaries do not claim a dependency inspection.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-library-request.v1",
+   "output": "read-api-content-library-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-library.json",
+    "digest": "sha256:e72722a41a0997fc2d18a3876e0a8c3fced21f665ca00b246ee3883eb5a4beaf",
+    "bytes": 8776
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "resolve-api-content-digest",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/resolve"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Resolve a digest through a principal-owned source address or the principal's successful retained producer receipt, then inspect its bytes offline. A digest or caller-supplied receipt grants no access.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "resolve-api-content-digest-request.v1",
+   "output": "resolve-api-content-digest-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/resolve-api-content-digest.json",
+    "digest": "sha256:febab1b404a13489ed9ef3f563502da380416525bce124bcad9fcbf0ab12bffa",
+    "bytes": 8806
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-revision",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/artifacts/{artifactId}"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Read one authorized immutable source revision and inspect its original UTF-8 HTML without execution. Missing dependencies remain explicit.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-revision-request.v1",
+   "output": "read-api-content-revision-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-revision.json",
+    "digest": "sha256:adaa59d25bd7c82e88f60e549a88a27579dfa7e15bd6686dfb3acd32af41a2df",
+    "bytes": 8697
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-body",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/artifacts/{artifactId}/revisions/{revision}/body"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Reauthorize an exact owned source revision and return its verified bytes in content-bytes.v1 JSON. Executable HTML is never served on the privileged API origin.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-body-request.v1",
+   "output": "read-api-content-body-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-body.json",
+    "digest": "sha256:83bbb28eaec976e0d3241949e2e030f6a378be5edcc3a7dd2cba288afe2d7161",
+    "bytes": 8523
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-retained-content-body",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/retained/{contentDigest}/revisions/{revision}/body"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Reauthorize the retained digest through an owned source address or successful principal-scoped producer receipt, then return exactly the selected immutable bytes in content-bytes.v1 JSON.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-retained-content-body-request.v1",
+   "output": "read-api-retained-content-body-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-retained-content-body.json",
+    "digest": "sha256:0bd5b05323189ce23ba7ccdc706b0c8eeccf3b7a0ef9369cc60f0eb888e5f01b",
+    "bytes": 8991
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-sites",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/sites"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Caller-bound publication authority: sites. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-sites-request.v1",
+   "output": "read-api-content-sites-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-sites.json",
+    "digest": "sha256:a5d9a874e9b0c5b61ff7bd42c26496fc72739c43d6a4653b8132b94fe4fa12a8",
+    "bytes": 5554
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-publications",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/publications"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Caller-bound publication authority: list. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-publications-request.v1",
+   "output": "read-api-content-publications-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-publications.json",
+    "digest": "sha256:4e9be2508ae13e18d551c74d4b8546397a40ef5df4746f20771925beac668f97",
+    "bytes": 5804
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-publication",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/publications/{publicationId}"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Caller-bound publication authority: publication. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-publication-request.v1",
+   "output": "read-api-content-publication-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-publication.json",
+    "digest": "sha256:b23ecd9a742226fcb4e8e215a6ac61fa7a98cffade9e93fde8fb26a653bca726",
+    "bytes": 5782
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-publication-history",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/publications/{publicationId}/history"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Caller-bound publication authority: history. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-publication-history-request.v1",
+   "output": "read-api-content-publication-history-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-publication-history.json",
+    "digest": "sha256:19aab387288219318a9794113660dddfff0689033550e0d41214b1927305ea02",
+    "bytes": 6062
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-publication-request",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/publication-requests/{idempotencyKey}"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Caller-bound publication authority: request. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-publication-request-request.v1",
+   "output": "read-api-content-publication-request-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-publication-request.json",
+    "digest": "sha256:6db5a437d005ca61d8a5e756d050d66c1a769c75923e3d6e4ad7dc7d7220d4f7",
+    "bytes": 6062
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-published-content",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/published-content/{targetId}/{path}"
+   },
+   "callers": [
+    "anonymous",
+    "user"
+   ],
+   "meaning": "Anonymous read of an active pinned publication or its exact declared asset only. Withdrawal revokes every path. Return verified bytes in JSON, never executable HTML on the API origin.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-published-content-request.v1",
+   "output": "read-api-published-content-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-published-content.json",
+    "digest": "sha256:eebc6542e396b0ed23a6e56b008345bb018d3ad1d1e80e388add497cfefe2654",
+    "bytes": 5742
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "publish-api-content",
+   "domain": "content",
+   "route": {
+    "method": "POST",
+    "path": "/content/publications"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Explicit authorized publish of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "publish-api-content-request.v1",
+   "output": "publish-api-content-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/publish-api-content.json",
+    "digest": "sha256:94b31fb70f343898ea593e7fcea55bb6100f54f35e55c876bbb28a17b34366aa",
+    "bytes": 9522
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact",
+    "apply-verified-content-publication"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "update-api-content-publication",
+   "domain": "content",
+   "route": {
+    "method": "POST",
+    "path": "/content/publications/{publicationId}/update"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Explicit authorized update of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "update-api-content-publication-request.v1",
+   "output": "update-api-content-publication-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/update-api-content-publication.json",
+    "digest": "sha256:b6a736e314dae64650cb2e9c2e849c2b9deacb46f074122c218deb7ab581e8e1",
+    "bytes": 10114
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact",
+    "apply-verified-content-publication"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "withdraw-api-content-publication",
+   "domain": "content",
+   "route": {
+    "method": "POST",
+    "path": "/content/publications/{publicationId}/withdraw"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Explicit authorized withdraw of one selected publication through the estate writer, with immutable source verification, optimistic concurrency and a durable idempotency receipt.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "withdraw-api-content-publication-request.v1",
+   "output": "withdraw-api-content-publication-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/withdraw-api-content-publication.json",
+    "digest": "sha256:bbaebc90299fa14371cc241e8fefca8a798a60f0ff3588281801c8310bcd67dc",
+    "bytes": 5954
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "resolve-api-published-content-path",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/published-content/{targetId}"
+   },
+   "callers": [
+    "anonymous",
+    "user"
+   ],
+   "meaning": "Anonymous read of an active pinned publication or its exact declared asset only. Withdrawal revokes every path. Return verified bytes in JSON, never executable HTML on the API origin.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "resolve-api-published-content-path-request.v1",
+   "output": "resolve-api-published-content-path-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/resolve-api-published-content-path.json",
+    "digest": "sha256:8f005a2042d6aed0a77f2377c1e0a1766cf829325c07a925efa94e87285134bb",
+    "bytes": 6030
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-content-publications"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-content-asset",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/artifacts/{artifactId}/revisions/{revision}/assets"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Reauthorize the original page and its pinned manifest; return only the exact listed dependency bytes. A path or digest alone grants no access. Query path carries nested directories through hosted ingress.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-content-asset-request.v1",
+   "output": "read-api-content-asset-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-content-asset.json",
+    "digest": "sha256:8c1846e045e3cdb71c7800202a4437ab4886427cd3fcf2cedd822748d7d5e94b",
+    "bytes": 8616
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-retained-content-asset",
+   "domain": "content",
+   "route": {
+    "method": "GET",
+    "path": "/content/retained/{contentDigest}/revisions/{revision}/assets"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "Reauthorize the original page and its pinned manifest; return only the exact listed dependency bytes. A path or digest alone grants no access. Query path carries nested directories through hosted ingress.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-api-retained-content-asset-request.v1",
+   "output": "read-api-retained-content-asset-result.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-retained-content-asset.json",
+    "digest": "sha256:37f59029f52fc6e8fb952e0f8810fb191c07e33c24678a7bd7f2f1347edebf21",
+    "bytes": 9057
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [
+    "read-owned-html-source",
+    "read-principal-html-receipts",
+    "read-retained-artifact"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-api-estate-scopes",
+   "domain": "estate",
+   "route": {
+    "method": "GET",
+    "path": "/estate-execution/scopes"
+   },
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "The estates the caller may open in Estate (the selected estate when its scope is readable), with how their retained and live activity are read. The legacy circuit host derived this from an admitted topology run; here the reader runs inside the read and no run is created.",
+   "telemetry": "estate.scopes",
+   "timeout": null,
+   "input": "read-api-estate-scopes-request.v1",
+   "output": "estate-scopes.v1",
+   "document": {
+    "file": "authorities/host-bundle/capabilities/read-api-estate-scopes.json",
+    "digest": "sha256:53e965c073636da45d910bffb21be1818a128dca2cb017c4ca5013f5fba5a14d",
+    "bytes": 7855
+   },
+   "fixtures": [],
+   "since": 6,
+   "revised": [],
+   "calls": [],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "list-ontology-declarations",
+   "domain": "ontology",
+   "route": {
+    "method": "GET",
+    "path": "/ontology/declarations"
+   },
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "The estate declarations the ontology maintenance screens review: the estate catalogue (list-capabilities) as it answers, through the host catalog's list-ontology-declarations.",
+   "telemetry": "ontology.declarations",
+   "timeout": null,
+   "input": "list-ontology-declarations-request.v1",
+   "output": "ontology-declarations.v1",
+   "document": {
+    "file": "catalog/ontology/list-ontology-declarations/capability.json",
+    "digest": "sha256:eae7cb087ea2206d0f8573de8de66b025efa80841a5b30f79872916c3568d21f",
+    "bytes": 5904
+   },
+   "fixtures": [],
+   "since": 13,
+   "revised": [],
+   "calls": [
+    "list-capabilities"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-ontology-declaration",
+   "domain": "ontology",
+   "route": {
+    "method": "GET",
+    "path": "/ontology/declarations/{capabilityId}"
+   },
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "One estate declaration read in full for the ontology maintenance screens: the estate details read (read-capability-details) as it answers, every set included, through the host catalog's read-ontology-declaration.",
+   "telemetry": "ontology.declaration",
+   "timeout": 90000,
+   "input": "read-ontology-declaration-request.v1",
+   "output": "capability-details.v1",
+   "document": {
+    "file": "catalog/ontology/read-ontology-declaration/capability.json",
+    "digest": "sha256:f6d7936429146784606d823c689304f5471bcccba676a5adbecb1de013a87fa1",
+    "bytes": 6788
+   },
+   "fixtures": [],
+   "since": 13,
+   "revised": [
+    14
+   ],
+   "calls": [
+    "read-capability-details"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-ontology-topology",
+   "domain": "ontology",
+   "route": {
+    "method": "GET",
+    "path": "/ontology/topology"
+   },
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "The estate topology the ontology maintenance screens draw: the estate topology read (read-estate-execution-topology) within 500 capabilities and 2000 relationships, as it answers, through the host catalog's read-ontology-topology.",
+   "telemetry": "ontology.topology",
+   "timeout": null,
+   "input": "read-ontology-topology-request.v1",
+   "output": "estate-topology-result.v1",
+   "document": {
+    "file": "catalog/ontology/read-ontology-topology/capability.json",
+    "digest": "sha256:9246e7df7a19d69944b3e6c3057fbd327c8bbdbf1d400b3b79ed33db874fd6d4",
+    "bytes": 5946
+   },
+   "fixtures": [],
+   "since": 13,
+   "revised": [],
+   "calls": [
+    "read-estate-execution-topology"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-ontology-declaration-set",
+   "domain": "ontology",
+   "route": null,
+   "callers": [],
+   "meaning": "Read a page of up to 8 estate declarations in one run for the ontology maintenance screens, each as the estate details read answers it, or its refusal.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "read-ontology-declaration-set-request.v1",
+   "output": "ontology-declaration-set.v1",
+   "document": {
+    "file": "catalog/ontology/read-ontology-declaration-set/capability.json",
+    "digest": "sha256:b76d268fe3cc8abadeddb506bea33b134b3c863bc8f83e2556f142f84dae637e",
+    "bytes": 57360
+   },
+   "fixtures": [],
+   "since": 15,
+   "revised": [],
+   "calls": [
+    "read-capability-details"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "keep-ontology-review",
+   "domain": "ontology",
+   "route": null,
+   "callers": [],
+   "meaning": "Keep a review the ontology maintenance screens laid out as this run's output, as sent, once it is a review.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "keep-ontology-review-request.v1",
+   "output": "ontology-review-kept.v1",
+   "document": {
+    "file": "catalog/ontology/keep-ontology-review/capability.json",
+    "digest": "sha256:ee62add42a2bd4c57ac942fff1385373be075435a605aecb4a7ead83af9e97e1",
+    "bytes": 10006
+   },
+   "fixtures": [],
+   "since": 17,
+   "revised": [],
+   "calls": [],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "list-ontology-reviews",
+   "domain": "ontology",
+   "route": {
+    "method": "GET",
+    "path": "/ontology/reviews"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "The caller's kept ontology reviews, newest first, up to six from their twelve newest completed keeps, each as keep-ontology-review kept it: the history the ontology maintenance screens' Quality trends draws, through the host catalog's list-ontology-reviews.",
+   "telemetry": "ontology.reviews",
+   "timeout": 90000,
+   "input": "list-ontology-reviews-request.v1",
+   "output": "ontology-review-history.v1",
+   "document": {
+    "file": "catalog/ontology/list-ontology-reviews/capability.json",
+    "digest": "sha256:e5b9777d6f5253a53d462ff101968d361edf25ad4a2c038cb2f5b92a5251773e",
+    "bytes": 26982
+   },
+   "fixtures": [],
+   "since": 17,
+   "revised": [],
+   "calls": [
+    "list-retained-runs",
+    "read-run-output"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "keep-ontology-change-set",
+   "domain": "ontology",
+   "route": null,
+   "callers": [],
+   "meaning": "Keep a change set a person drafted on the ontology maintenance screens as this run's output, as sent, once it is a change set.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "keep-ontology-change-set-request.v1",
+   "output": "ontology-change-set-kept.v1",
+   "document": {
+    "file": "catalog/ontology/keep-ontology-change-set/capability.json",
+    "digest": "sha256:319b3ea9d26a1de20a1d426e11b942dcd208f223e08a6dc5f759fe10e9b54fb6",
+    "bytes": 31311
+   },
+   "fixtures": [],
+   "since": 18,
+   "revised": [],
+   "calls": [],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "list-ontology-change-sets",
+   "domain": "ontology",
+   "route": {
+    "method": "GET",
+    "path": "/ontology/change-sets"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "The change sets the caller kept, newest first, each once as its newest keep among their 24 newest answered it, with its finding, subject, status and author: the list the ontology maintenance screens' Change sets draws, through the host catalog's list-ontology-change-sets.",
+   "telemetry": "ontology.change-sets",
+   "timeout": 90000,
+   "input": "list-ontology-change-sets-request.v1",
+   "output": "ontology-change-set-list.v1",
+   "document": {
+    "file": "catalog/ontology/list-ontology-change-sets/capability.json",
+    "digest": "sha256:4488154a1326e43d1db2c4ca97306f93f51ab2171c881f8b54ef59aedd8f0898",
+    "bytes": 31198
+   },
+   "fixtures": [],
+   "since": 18,
+   "revised": [],
+   "calls": [
+    "list-retained-runs",
+    "read-run-output"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "read-ontology-change-set",
+   "domain": "ontology",
+   "route": {
+    "method": "GET",
+    "path": "/ontology/change-sets/{runId}"
+   },
+   "callers": [
+    "user"
+   ],
+   "meaning": "One change set the caller kept, by the run that kept it, as keep-ontology-change-set kept it: what the ontology maintenance screens open from Change sets, through the host catalog's read-ontology-change-set.",
+   "telemetry": "ontology.change-set",
+   "timeout": 90000,
+   "input": "read-ontology-change-set-request.v1",
+   "output": "ontology-change-set.v1",
+   "document": {
+    "file": "catalog/ontology/read-ontology-change-set/capability.json",
+    "digest": "sha256:7963d64ea1bf1aba965e23f6ce0ebeff11df22953348fb7425b6ae6a13092b0e",
+    "bytes": 10498
+   },
+   "fixtures": [],
+   "since": 18,
+   "revised": [],
+   "calls": [
+    "read-run-output"
+   ],
+   "cli": true,
+   "governed": false
+  },
+  {
+   "id": "submit-ontology-change-set",
+   "domain": "ontology",
+   "route": null,
+   "callers": [],
+   "meaning": "Apply a change set the ontology maintenance screens drafted to the estate, whole or not at all, each change by the estate's declared-change writer for its field, under the host's governed change.",
+   "telemetry": null,
+   "timeout": null,
+   "input": "submit-ontology-change-set-request.v1",
+   "output": "ontology-change-set-submission.v1",
+   "document": {
+    "file": "catalog/ontology/submit-ontology-change-set/capability.json",
+    "digest": "sha256:0342344f4cc2cda84e953fa9d14e1ef0f5e4cfd46ad1e99f39f46ad4fa57743a",
+    "bytes": 162465
+   },
+   "fixtures": [],
+   "since": 20,
+   "revised": [],
+   "calls": [
+    "apply-declared-change"
+   ],
+   "cli": true,
+   "governed": true
+  }
+ ],
+ "preview": [
+  {
+   "release": "release-1",
+   "file": "catalog/preview/release-1/capability.json",
+   "digest": "sha256:8a94cdb09fec0336dfd18cf7cde302dbbbe73052a71eeea00c8a3a6f5ecae7a6",
+   "fixtures": 3
+  },
+  {
+   "release": "release-2",
+   "file": "catalog/preview/release-2/capability.json",
+   "digest": "sha256:5c382868ef2d9f488675012c7bb15df8865b29322ce54dd9f83330f1b3550dbf",
+   "fixtures": 3
+  }
+ ],
+ "bootstrap": [
+  {
+   "id": "accept-hosted-execution-profile",
+   "routes": [
+    {
+     "method": "POST",
+     "path": "/hosted-execution/acceptance"
+    }
+   ],
+   "callers": [
+    "user"
+   ],
+   "meaning": "The pinned host operator initiates the coordinator with an empty body. Ingress binds the caller and actual request admission identity; the same request session serves probes without vault provisioning.",
+   "digest": "sha256:c1acc42cd08a937a7b17ebf50dc6fbcbe39e55ab0ccc73f986a7fefd7f45c0ad"
+  },
+  {
+   "id": "admit-api-run-live",
+   "routes": [
+    {
+     "method": "POST",
+     "path": "/runs"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Admit a run of a declared capability: object, operation, subject, namespace, input and an optional idempotencyKey in the body or the Idempotency-Key header (both given, they must agree). The run store registers the run under the caller session and mints its id (the same key from the same caller names the same run, and a different submission under it is refused IDEMPOTENCY_KEY_CONFLICT); the answer is 202 with the run, and the host executes the run on a worker kernel, streams its observations and completes it in the run store when it ends. A caller without a live session is refused (EVIDENCE_SESSION_REQUIRED).",
+   "digest": "sha256:7dcfc20c943adf41cfadd26b4987fd51d25bb9973a9dac77f59d01c2b8b29818"
+  },
+  {
+   "id": "answer-api-response",
+   "routes": [],
+   "callers": [],
+   "meaning": "the kernel evaluates the declared SEJ",
+   "digest": "sha256:ccc95a617d82e7fd25d0321da83dc63669c7568456402f84f5f77a9a1ab82e4c"
+  },
+  {
+   "id": "capture-estate-live-observation-facts",
+   "routes": [],
+   "callers": [],
+   "meaning": "its facts are derived from the events it is given and ingested through apply-declared-change; events with no fact are captured with none",
+   "digest": "sha256:ef790b5e890fd331adbccac34b5c29721dc7c61167ff6ab5ef7e5072ab3ac4e8"
+  },
+  {
+   "id": "check-api-session",
+   "routes": [],
+   "callers": [],
+   "meaning": "the identity store reads the session",
+   "digest": "sha256:ee70c48e0d300e60f52cef4b81af06a4283be9fe1c42b56154cf6b6c63f0acfa"
+  },
+  {
+   "id": "complete-api-run",
+   "routes": [],
+   "callers": [],
+   "meaning": "the declaration composes what the run store keeps, and the run store stages the output and completes the run",
+   "digest": "sha256:a51c007d0da0d775178938d80034c5e26c2424a7911352becdc2773de2b5dec2"
+  },
+  {
+   "id": "list-retained-runs",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/retained-runs"
+    }
+   ],
+   "callers": [
+    "user"
+   ],
+   "meaning": "List the runs of the caller the run store retains, newest first, of every capability or of the one named: run, capability, namespace, admission, completion, state and capture. A page holds limit runs (50, at most 200); before, the admission of its last run when an earlier one exists, reads the next.",
+   "digest": "sha256:3196c0f39c69e3e7b55b418e32d0177d25a5a0d432ca7cc9475662d5f538f132"
+  },
+  {
+   "id": "open-api-run-stream",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/runs/{runId}/events/stream"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Stream the events of a run of the caller as server-sent events: each event after the cursor (after, or Last-Event-ID) as id, event and data, each new event as the run writes it, then an end event with the run state and last cursor once the run has ended and been completed.",
+   "digest": "sha256:34363e1699468d1a6b41e7fbd4cc3ab8c89cc4d532f09a2c49443e547e0f2d1e"
+  },
+  {
+   "id": "probe-hosted-execution",
+   "routes": [],
+   "callers": [],
+   "meaning": "the declared probe runs on a worker and answers what it measured",
+   "digest": "sha256:003201223ef89aa229dfdb5d0f7b69934a48ee4e598f076e36376227e25ef0d6"
+  },
+  {
+   "id": "probe-hosted-execution-crossing",
+   "routes": [],
+   "callers": [],
+   "meaning": "Execute sfx-api-acceptance-node-only",
+   "digest": "sha256:c344fd854533a96cee7bde76289985063b64073c172638cb7339877f8d686309"
+  },
+  {
+   "id": "probe-hosted-execution-csharp",
+   "routes": [],
+   "callers": [],
+   "meaning": "Execute sfx-api-acceptance-csharp-only",
+   "digest": "sha256:d5285abf071d5233b4e1768edf7804ac44c2f3ab59a6afbdca708a5ba33c52c0"
+  },
+  {
+   "id": "probe-hosted-execution-java",
+   "routes": [],
+   "callers": [],
+   "meaning": "Execute sfx-api-acceptance-java-only",
+   "digest": "sha256:3db6952e10004a6be15722edc0bfbce0f3763ccf2a8f9f32d37c04a50dd3e508"
+  },
+  {
+   "id": "probe-hosted-execution-language-refusal",
+   "routes": [],
+   "callers": [],
+   "meaning": "Execute sfx-api-acceptance-python-only",
+   "digest": "sha256:6f7bbded52c984f33be8563a82bb9019dd82b7cf4abafadd292877a8bfac4de8"
+  },
+  {
+   "id": "probe-hosted-execution-node",
+   "routes": [],
+   "callers": [],
+   "meaning": "Execute sfx-api-acceptance-node-only",
+   "digest": "sha256:3f745848aa8ecc4045f0e5f27c6cdcc62114de4861355748c24bc725026f3227"
+  },
+  {
+   "id": "probe-hosted-execution-python",
+   "routes": [],
+   "callers": [],
+   "meaning": "Execute sfx-api-acceptance-python-only",
+   "digest": "sha256:871d4eb07bee9a745feaac9226da4aa371a5216a2c65a56272bf952904774b63"
+  },
+  {
+   "id": "project-api-run-events",
+   "routes": [],
+   "callers": [],
+   "meaning": "each observed item is shaped into the run's next event and its run stream frame, or dropped",
+   "digest": "sha256:176beeeea9da5bbb44dedaf17f4f65c35f57efb135686287f84ce85f4768a871"
+  },
+  {
+   "id": "publish-estate-live-observation",
+   "routes": [],
+   "callers": [],
+   "meaning": "each event is attributed to the execution, summarized and framed as the observer's record",
+   "digest": "sha256:f49a45c97f162b588db7fd8c1e4efb3040ea73de8666b363269d38598b155a84"
+  },
+  {
+   "id": "publish-host-capabilities",
+   "routes": [],
+   "callers": [],
+   "meaning": "Publish immutable host declarations and conditionally activate a verified catalog.",
+   "digest": "sha256:da68694ba526e883477128827ad1d6dd0ef09a1f47d05cb20b7fb549ce4af1d5"
+  },
+  {
+   "id": "read-api-host-configuration",
+   "routes": [],
+   "callers": [],
+   "meaning": "the declared settings are read",
+   "digest": "sha256:967c1a11751249b37c5278b5a9e25974f5e13239938ca39e6bcbc8d2fcbc3f49"
+  },
+  {
+   "id": "read-api-session",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/session"
+    }
+   ],
+   "callers": [
+    "user"
+   ],
+   "meaning": "Read the caller session as the authenticated ingress resolved it: kind, principal, session and expiry.",
+   "digest": "sha256:81b4c572301400fca2ff1ffe433b0818a7828dae5dba05235ad636feb1bb21ac"
+  },
+  {
+   "id": "read-estate-drawing-changes",
+   "routes": [],
+   "callers": [],
+   "meaning": "the change check finds the version or the drawing procedure moved, and the affected selections are read",
+   "digest": "sha256:b8f6c4cf323e4bdec017feda04c7b0bde978dbfa67f8b8f3cd7f8732fda2922b"
+  },
+  {
+   "id": "read-hosted-execution-acceptance",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/hosted-execution/acceptance/{attemptId}"
+    }
+   ],
+   "callers": [
+    "user"
+   ],
+   "meaning": "Read the named retained attempt through the same pinned operator binding. No probe credential or worker admission.",
+   "digest": "sha256:39000eca27e0f37b29602da6007356c04b2aa0b13bb923c45d6444c8432340e8"
+  },
+  {
+   "id": "read-hosted-execution-profile",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/hosted-execution/profile"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Read the host's execution profile: the exact bytes of the profile this deployment promises, and their SHA-256.",
+   "digest": "sha256:adf3f1e677fb22a65354f009ba2060a140e0f80f8a13e556b317a776cb9e3711"
+  },
+  {
+   "id": "read-run-graphs",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/runs/{runId}/graph"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Read the execution graphs of a run, one per execution root.",
+   "digest": "sha256:98ad4c60fb80b808204d227ecab5866fe16de2da6121515a2cf1b582e7eaf670"
+  },
+  {
+   "id": "read-run-output",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/runs/{runId}/output"
+    },
+    {
+     "method": "GET",
+     "path": "/api/circuit/v1/runs/{runId}/output"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Read the output of a run from the run store.",
+   "digest": "sha256:0e340f99a8c2278f1949164676db3c9ac0044fb2114372358cf9dc056fdb0e7e"
+  },
+  {
+   "id": "read-run-state",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/runs/{runId}"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Read the state of a run from the run store: state, exit code, timing, output availability and graphs.",
+   "digest": "sha256:61081b880d490a76cc802189eca8436d96b9204cc4198a95c5eeead60f0a656d"
+  },
+  {
+   "id": "resolve-http-request",
+   "routes": [],
+   "callers": [],
+   "meaning": "the ingress provider reads it",
+   "digest": "sha256:d2a9ee01f84f13ade312b06d302d058abc5a738fa63dfa587d8b356d738b2839"
+  },
+  {
+   "id": "revoke-api-session",
+   "routes": [
+    {
+     "method": "POST",
+     "path": "/session/logout"
+    }
+   ],
+   "callers": [
+    "user"
+   ],
+   "meaning": "Sign out: sfx-identity revokes the caller session.",
+   "digest": "sha256:a9a5df75a2716b38b44201387855834a0f2037b4347f887d8585b46d1c0d64ea"
+  },
+  {
+   "id": "run-host-catalog-fixture",
+   "routes": [],
+   "callers": [],
+   "meaning": "Invoke one fixture under its supplied delivery revision.",
+   "digest": "sha256:6b89dc30a6e3dd74afbe162b5e438d397833ebe27226cc283c40364bcb026b98"
+  },
+  {
+   "id": "select-api-run-language",
+   "routes": [],
+   "callers": [],
+   "meaning": "Select workers from the compiled provider requirements of the closure.",
+   "digest": "sha256:90bc63e90fa9e38a543a6d60fffe5c9df0faceeb5c17e9a7814261333dc08a22"
+  },
+  {
+   "id": "select-estate-live-observation",
+   "routes": [],
+   "callers": [],
+   "meaning": "the selection is matched to a window",
+   "digest": "sha256:ee26e3bf0fb5978637695f7a5b7b700f06703710608df6a6f4319a16cbb7bcb9"
+  },
+  {
+   "id": "serve-api-request",
+   "routes": [],
+   "callers": [],
+   "meaning": "the kernel identifies the caller, resolves the request against the interface its declaration carries, and runs the operation's capability",
+   "digest": "sha256:0f2e72624bcc56126166a007c2c826958434cc9af616150958766fc06b0ef91e"
+  },
+  {
+   "id": "serve-http-request",
+   "routes": [],
+   "callers": [],
+   "meaning": "the kernel resolves the request, runs the frontdoor and composes the response",
+   "digest": "sha256:a68c0f445b6263323260dd222e7386715d6998084b048aca94b236ed6bd5c274"
+  },
+  {
+   "id": "subscribe-estate-live-observation",
+   "routes": [
+    {
+     "method": "GET",
+     "path": "/estate-execution/stream"
+    },
+    {
+     "method": "GET",
+     "path": "/events"
+    }
+   ],
+   "callers": [
+    "machine",
+    "user"
+   ],
+   "meaning": "Watch the estate live: subscribe to the estate's live observation channel, every execution the host publishes and every circuit drawing change the estate reads (kind drawing-change, payload estate-drawing-change.v1), as server-sent events of the observer record ({seq, observationKey, receivedAt, kind, runId, api, glyph, cls, text, payload}) framed by publish-estate-live-observation, through subscribe-estate-live-observation. since (or Last-Event-ID) replays the retained channel after that sequence; without it only new publications arrive; a refused selector answers 400 invalid_run, invalid_since or invalid_bound. bound (whole seconds) ends the stream that long after it opens, unless the session ends first. The x-observer-instance header names the channel; a new instance began a new sequence. The stream ends at the caller session expiry and at the first recheck that cannot confirm the session. The same subscription as GET /events.",
+   "digest": "sha256:cfb77e28b1f62937c5662d055eaf3f360c068ce9b9db0c0a96955d8b9bda5ab9"
+  },
+  {
+   "id": "verify-capability-evolution",
+   "routes": [],
+   "callers": [],
+   "meaning": "Verify, from the cited runs, that a host capability evolved on one unchanged host.",
+   "digest": "sha256:40929fb8faddfc02498af3ce029b37ae8f18aab334d8672d31d205652bff806c"
+  },
+  {
+   "id": "verify-password-derivation",
+   "routes": [],
+   "callers": [],
+   "meaning": "the vector is built and the derive port derives the tag",
+   "digest": "sha256:98a672e831274a6be6ec740e9bcaaf074a4cbcbca5d402088ca5fcda3db0575d"
+  }
+ ],
+ "proof": {
+  "run": "e59dd518-9547-9598-d968-b47de671d689",
+  "seconds": 43,
+  "contract": "capability-evolution-receipt.v1",
+  "disposition": "HELD",
+  "properties": {
+   "ADDED": "HELD",
+   "REVISED": "HELD",
+   "ROLLED_BACK": "HELD",
+   "RETIRED": "HELD",
+   "SAME_HOST": "HELD",
+   "WARM_WORKER": "HELD"
+  },
+  "pod": "sfx-api-7d7664fb56-792jx",
+  "revision": 9
+ },
+ "incident": {
+  "generation": "sha256:526243414fc8193144a4b27521489eedb40fac1aa8646a6d8aad5ec0c846435f",
+  "rollback": "bb3da385-22a0-086f-9030-f1c696b1dfff",
+  "finding": "nested-declared-change-commits",
+  "provider": "sql-database-reader",
+  "field": "role",
+  "value": "platform",
+  "submitted": "ebf1ac9b-2f04-1524-de34-cdd9d8153e81"
+ }
+}

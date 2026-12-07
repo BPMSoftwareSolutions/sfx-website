@@ -1,0 +1,86 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "keep-ontology-review",
+ "name": "Keep ontology review",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "catalog/ontology/keep-ontology-review/capability.json",
+  "digest": "sha256:ee62add42a2bd4c57ac942fff1385373be075435a605aecb4a7ead83af9e97e1"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:477e0eb896bfdbe536418622195ff481591d175259f1fb12f2917555f1c3b6d7",
+  "authority": {
+   "id": "keep-ontology-review.v1",
+   "version": 0,
+   "digest": "sha256:ee62add42a2bd4c57ac942fff1385373be075435a605aecb4a7ead83af9e97e1"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Keep a review the ontology maintenance screens laid out as this run's output, as sent, once it is a review.",
+  "outcome": null,
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "keep-ontology-review",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "keep-ontology-review-request.v1",
+  "fields": [
+   {
+    "name": "review",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "keep-ontology-review-requested",
+  "state": null
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "keep-ontology-review-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "answer",
+   "kind": "transformation",
+   "slot": "keep-ontology-review-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"expression\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"review\"}},\"right\":{\"op\":\"literal\",\"value\":\"object\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"review.read\"}},\"right\":{\"op\":\"literal\",\"value\":\"object\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"…",
+   "digest": "sha256:4b466e4ef81857314ce135abd1eaf4adc0ba49541c54df71fd48ed1bbb9299f2"
+  }
+ ],
+ "then": {
+  "contract": "ontology-review-kept.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

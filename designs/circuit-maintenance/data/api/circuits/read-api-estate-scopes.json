@@ -1,0 +1,96 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "read-api-estate-scopes",
+ "name": "Read api estate scopes",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "authorities/host-bundle/capabilities/read-api-estate-scopes.json",
+  "digest": "sha256:53e965c073636da45d910bffb21be1818a128dca2cb017c4ca5013f5fba5a14d"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:f6caf1e45d25fdf3366c19955c6ec9fdef6332dafcd38c5f6436bfe4ec2c52e5",
+  "authority": {
+   "id": "read-api-estate-scopes.v1",
+   "version": 0,
+   "digest": "sha256:53e965c073636da45d910bffb21be1818a128dca2cb017c4ca5013f5fba5a14d"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "the topology reader reads the selected estate's identity and scope",
+  "outcome": null,
+  "promise": "The estates the caller may open in Estate (the selected estate when its scope is readable), with how their retained and live activity are read. The legacy circuit host derived this from an admitted topology run; here the reader runs inside the read and no run is created.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-api-estate-scopes",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "read-api-estate-scopes-request.v1",
+  "fields": [
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "read-api-estate-scopes-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sda-embodiment-plan-port.v1",
+   "name": "sda-embodiment-plan-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-api-estate-scopes-read",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read",
+   "kind": "other",
+   "slot": "read-api-estate-scopes-read",
+   "provider": "sda-embodiment-plan-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"statement\":\"SET NOCOUNT ON; DECLARE @t TABLE(value nvarchar(max)); INSERT @t EXEC analysis.read_estate_execution_topology @input = N'{\\\"capabilityLimit\\\":1,\\\"relationshipLimit\\\":1}', @estate_model_pk = @estate_model_pk; DECLARE @topology nvarchar(max) = (SELECT TOP (1) value FROM @t); DECLARE @readable bit = CASE WHEN JSON_VALUE(@topology, '$.status') = N'READ' AND JSON_VALUE(@topology, '$.scope.read') = N'true' T…",
+   "digest": "sha256:0608e6fa246529a64fc80b269bd8d3f273343577c29ec9920a0031b428f2973e"
+  }
+ ],
+ "then": {
+  "contract": "estate-scopes.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

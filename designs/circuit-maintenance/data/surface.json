@@ -181,7 +181,7 @@
       "field-control": {
         "word": "UI/UX control",
         "glyph": "layout",
-        "about": "How the experience asks for it, derived from its type."
+        "about": "How the experience asks for it, derived from its type, until a UI/UX contract is composed."
       },
       "field-contract": {
         "word": "In contract",
@@ -384,6 +384,51 @@
         "word": "Vocabulary",
         "glyph": "pilcrow",
         "about": "How often the catalogue uses this status word, and the set of words it belongs to."
+      },
+      "exp-inputs": {
+        "word": "Inputs · the form",
+        "glyph": "input-mark",
+        "about": "An input on the form for every input field: its label, its control, an example and help."
+      },
+      "exp-events": {
+        "word": "Events · while it runs",
+        "glyph": "signal",
+        "about": "A view for the request and for every step: what the person reads while it works, once it is done and if it fails, and the values it reveals."
+      },
+      "exp-outcomes": {
+        "word": "Outcomes · how it ends",
+        "glyph": "card",
+        "about": "A view for every declared outcome and for the end none names: its tone, its words, what it shows and what it offers next."
+      },
+      "exp-projected": {
+        "word": "Projected by",
+        "glyph": "desktop",
+        "about": "The platform draws the experience with the components it has: the beats, controls and kinds of value the contract names. A contract that names only those needs no deployment of the client or the API."
+      },
+      "exp-published": {
+        "word": "Published to",
+        "glyph": "cloud",
+        "about": "The UI/UX contract is presentation data of the API's declarative catalogue: published by its digest and admitted, beside the capability it projects, which stays the estate's."
+      },
+      "field-ask": {
+        "word": "On the form",
+        "glyph": "input-mark",
+        "about": "How the form asks for it: its label, its control, an example and help."
+      },
+      "event-view": {
+        "word": "Shown as",
+        "glyph": "signal",
+        "about": "What the card says while the run works, and which of the inputs it shows as it was given them."
+      },
+      "op-view": {
+        "word": "Shown as",
+        "glyph": "signal",
+        "about": "Its beat (how it acts out what it does) and what the person reads while it runs, once it is done and if it fails."
+      },
+      "variant-view": {
+        "word": "Its view",
+        "glyph": "card",
+        "about": "How the experience ends here: its tone, its words, what it shows and what it offers the person next."
       }
     },
     "actions": {
@@ -477,7 +522,7 @@
         "editor": "classify"
       },
       "derive": {
-        "word": "Derive from the declaration",
+        "word": "Compose it from the circuit",
         "glyph": "derive",
         "editor": "derive",
         "sel": "experience"
@@ -556,6 +601,26 @@
       "mcp-call": {
         "word": "Call it through its circuit",
         "glyph": "play"
+      },
+      "exp-ask": {
+        "word": "Ask for it on the form",
+        "glyph": "input-mark",
+        "editor": "exp-ask"
+      },
+      "exp-event": {
+        "word": "Show it while it runs",
+        "glyph": "signal",
+        "editor": "exp-event"
+      },
+      "exp-end": {
+        "word": "Compose its view",
+        "glyph": "card",
+        "editor": "exp-end"
+      },
+      "exp-component": {
+        "word": "Name the experience",
+        "glyph": "layout",
+        "editor": "exp-component"
       }
     },
     "values": {
@@ -807,7 +872,8 @@
       "go": "Run",
       "again": "Run again",
       "noInput": "It takes no input.",
-      "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence."
+      "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence.",
+      "through": "through its own UI/UX contract"
     },
     "catalogue": {
       "title": "Capabilities",
@@ -832,7 +898,9 @@
   "toasts": {
     "fixed": "{n} repaired; each is in the change set",
     "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request",
-    "submittedKept": "Change set cs-{id} submitted for approval: {n} changes, one authoring request; {k} findings kept from coming back"
+    "submittedKept": "Change set cs-{id} submitted for approval: {n} changes, one authoring request; {k} findings kept from coming back",
+    "submittedSplit": "Change set cs-{id} submitted for approval: {e} changes to the estate in one authoring request, and {a} to the UI/UX contract, published to the API catalogue",
+    "submittedApi": "Change set cs-{id}: {a} changes to the UI/UX contract, published to the API catalogue; the estate is unchanged"
   },
   "estate": {
     "aria": "The run across the estate",
@@ -1534,5 +1602,153 @@
     },
     "few": "other verbs",
     "fewSub": "{n} tools whose verb has only one or two"
+  },
+  "xp": {
+    "cols": {
+      "inputs": "Inputs · the form",
+      "events": "Events · while it runs",
+      "outcomes": "Outcomes · how it ends"
+    },
+    "colGlyphs": {
+      "inputs": "input-mark",
+      "events": "signal",
+      "outcomes": "card"
+    },
+    "submit": "Submit",
+    "again": "Submit again",
+    "required": "required",
+    "optional": "optional",
+    "noInputs": "It asks for nothing.",
+    "noEvents": "No step yet.",
+    "noEvent": "Shows nothing while it runs",
+    "noRequest": "The request shows nothing",
+    "noOutcome": "No view for this outcome",
+    "failedSay": "Stopped here",
+    "invokes": "Invokes {id}",
+    "folds": "Folds into {ops}",
+    "reads": "Read from the run's output at {pointer}",
+    "declaredOnly": "The estate declares this UI/UX contract by id only: its form, event views and outcome views are not composed yet. Compose it from the circuit.",
+    "values": {
+      "words": "Words",
+      "number": "Number",
+      "badge": "Badge",
+      "long": "Paragraphs",
+      "document": "Document"
+    },
+    "tones": {
+      "good": "Good",
+      "partial": "Partial",
+      "bad": "Bad"
+    },
+    "wires": {
+      "admit": {
+        "word": "The run request",
+        "about": "The form's submit admits a run of the capability through sfx-api's run operation, the form's values its input:"
+      },
+      "events": {
+        "word": "The events, as the run sends them",
+        "about": "Each event the run sends streams back as it happens: the request admitted, then each step started, done or failed. Each lights its view."
+      },
+      "output": {
+        "word": "The outcome",
+        "about": "Once the run returns, its outcome is read, and the view for that outcome shows what it carries."
+      }
+    },
+    "pop": {
+      "input": "Input · {label}",
+      "inputBody": "{field} · {type} · {req}\nAsked with: {control}",
+      "hint": "Example: {hint}",
+      "request": "The request",
+      "requestBody": "When {event} is admitted the card opens.\nWhile it works: {doing}\nIt shows: {echo}",
+      "beat": "{label} · {name}",
+      "noBeat": "No view · {name}",
+      "beatBody": "{acts}\nWhile it runs: {doing}\nOnce done: {done}\nIf it fails: {failed}",
+      "end": "Outcome view · {id}",
+      "endBody": "Tone: {tone}\nSays: {say}\nShows: {shows}\nOffers: {offers}"
+    },
+    "tiles": {
+      "of": "{n} of {of}",
+      "projected": "The platform's own components",
+      "projectedSub": "{b} beats, {c} controls, {v} kinds of value · no deployment",
+      "projectedPop": "Beats: {beats}\nControls: {controls}\nKinds of value: {values}\nEach is one the platform already draws, so the contract changes the experience with no client or API deployment.",
+      "published": "The API catalogue",
+      "publishedSub": "{n} parts out of alignment",
+      "notAsked": "Not on the form",
+      "notShown": "Shows nothing",
+      "noView": "No view",
+      "echoes": "Shows {fields}"
+    },
+    "surfaces": {
+      "estate": {
+        "word": "The estate's declarations",
+        "how": "One authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup."
+      },
+      "api": {
+        "word": "The API catalogue · UI/UX contract",
+        "how": "Published as JSON by its digest and admitted, beside the capability it projects. The platform discovers it with the capability and draws it with the components it has: nothing in the client, the API or the estate is deployed."
+      }
+    },
+    "editors": {
+      "ok": "Use it",
+      "stray": "{names} names no input field. Words fill only from the fields the form asks for.",
+      "value": {
+        "head": "A value it shows",
+        "label": "Label",
+        "labelHint": "FP&A score",
+        "pointer": "Where the output carries it",
+        "pointerHint": "/analysis/score",
+        "as": "Drawn as",
+        "unit": "Unit",
+        "unitHint": "%"
+      },
+      "derive": {
+        "title": "Compose the UI/UX contract from the circuit",
+        "note": "{id}: an input on the form for each of the {i} input fields, a view for the request and each step ({e} in all), and a view for each of the {o} ends. Every part opens to be composed.",
+        "ok": "Use this contract"
+      },
+      "ask": {
+        "title": "How the form asks for {name}",
+        "note": "{name} is a {type}: the controls that can ask for one.",
+        "label": "Label",
+        "control": "Control",
+        "hint": "Example",
+        "hintHint": "MSFT",
+        "help": "Help",
+        "helpHint": "One line under it"
+      },
+      "request": {
+        "title": "When the request is admitted",
+        "note": "The card opens as soon as {event} is admitted: what it says while the run works, and which inputs it shows as they were given. A field's name in curly brackets stands for the value given for it.",
+        "doing": "While it works",
+        "doingHint": "Explaining {ticker}",
+        "echo": "It shows"
+      },
+      "event": {
+        "title": "How {name} shows while it runs",
+        "note": "The view for each event {name} sends: its beat acts out what it does while it runs, and its words change once it is done or if it fails. A field's name in curly brackets stands for the value given for it.",
+        "foldedNote": "{name} folds into {into}: it lights with that step and adds to its time.",
+        "beat": "Its beat",
+        "doing": "While it runs",
+        "doingHint": "Analyzing {ticker}",
+        "done": "Once it is done",
+        "doneHint": "Analysis ready",
+        "failed": "If it fails",
+        "failedHint": "No evidence for {ticker}"
+      },
+      "end": {
+        "title": "How it ends at {id}",
+        "note": "The view the run ends on: its tone, its words, what it shows from the outcome, and what it offers next.",
+        "tone": "Tone",
+        "say": "It says",
+        "sayHint": "Explained",
+        "offers": "It offers"
+      },
+      "component": {
+        "title": "The experience",
+        "kind": "It stands as",
+        "titleField": "Title",
+        "promise": "Its promise"
+      }
+    }
   }
 }

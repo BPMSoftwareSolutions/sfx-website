@@ -217,6 +217,15 @@ async function playRun(tok) {
   const strip = app.querySelector('.strip');
   strip?.classList.add('is-playing');
   const stripItems = strip ? [...strip.querySelectorAll('li')] : [];
+  // The capability's own microfrontend, where its UI/UX contract is composed: its card and beats wait, then each lights as the dot reaches the
+  // step it shows; the run calls light as the run makes them, and the outcome's view shows when the run ends there.
+  const xp = app.querySelector('.xp-run');
+  const STATES = ['is-wait', 'is-doing', 'is-done', 'is-failed'];
+  const xpFinal = xp ? [...xp.querySelectorAll('.xp-step, .xp-step .cx-beat, .xp-run-card')].map((e) => /** @type {[Element, string]} */ ([e, e.getAttribute('class') ?? ''])) : [];
+  /** @param {Element | null | undefined} e @param {string} st */
+  const stateTo = (e, st) => { if (!e) return; for (const x of [e, ...e.querySelectorAll('.cx-beat')]) { x.classList.remove(...STATES); x.classList.add(`is-${st}`); } };
+  const xpAt = (/** @type {string} */ t) => xp?.querySelector(`[data-xp="${CSS.escape(t)}"]`) ?? null;
+  if (xp) { xp.classList.add('is-playing'); for (const [e] of xpFinal) { e.classList.remove(...STATES); e.classList.add('is-wait'); } for (const w of xp.querySelectorAll('.xp-wire')) w.classList.remove('is-lit'); }
   const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   dot.setAttribute('r', '6'); dot.setAttribute('class', 'dot');
   svg.appendChild(dot);
@@ -263,6 +272,12 @@ async function playRun(tok) {
       if (!live()) return;
       if (s.cls) { el.classList.remove(...LIGHTS); el.classList.add(s.cls); }
       passed.add(s.t);
+      if (xp) {
+        if (s.t === 'given') xpAt('wire:admit')?.classList.add('is-lit');
+        if (s.t === 'event' && s.cls === 'lt-busy') { stateTo(xp.querySelector('.xp-run-card'), 'doing'); xpAt('wire:events')?.classList.add('is-lit'); }
+        if (s.t.startsWith('operation:') && s.cls) stateTo(xpAt(s.t)?.closest('.xp-step'), s.cls === 'lt-current' ? 'doing' : s.cls === 'lt-ok' ? 'done' : s.cls === 'lt-fail' ? 'failed' : 'doing');
+        if (s.t.startsWith('variant:') || s.t === 'unmatched') { xpAt('wire:output')?.classList.add('is-lit'); xpAt(s.t)?.classList.add('is-shown'); }
+      }
       if (s.t.startsWith('operation:') && s.cls === 'lt-current') {
         if (cam.follow) {
           const group = [s.t];
@@ -281,6 +296,7 @@ async function playRun(tok) {
     await sleep(RUN.end / speed());
   } finally {
     dot.remove();
+    if (xp && tok === runTok) { xp.classList.remove('is-playing'); for (const [e, cls] of xpFinal) e.setAttribute('class', cls); }
     if (tok === runTok) {
       strip?.classList.remove('is-playing');
       for (const li of stripItems) li.classList.add('is-shown');

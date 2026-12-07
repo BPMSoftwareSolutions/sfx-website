@@ -1,0 +1,147 @@
+{
+ "$schema": "../../../contracts/circuit.draft.schema.json",
+ "id": "read-api-content-sites",
+ "name": "Read api content sites",
+ "namespace": "sidefx:capabilities",
+ "home": "api",
+ "document": {
+  "repo": "sfx-api",
+  "file": "authorities/host-bundle/capabilities/read-api-content-sites.json",
+  "digest": "sha256:a5d9a874e9b0c5b61ff7bd42c26496fc72739c43d6a4653b8132b94fe4fa12a8"
+ },
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/api-read.mjs",
+  "read": "2026-12-06T21:06:35.000Z",
+  "model": 0,
+  "definition": "sha256:c6ae03ba743b11d6440fe8278614b5b02f2272204d018eb0552e59317c4ae398",
+  "authority": {
+   "id": "read-api-content-sites.v1",
+   "version": 0,
+   "digest": "sha256:a5d9a874e9b0c5b61ff7bd42c26496fc72739c43d6a4653b8132b94fe4fa12a8"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Caller-bound publication authority: sites. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+  "outcome": null,
+  "promise": "Caller-bound publication authority: sites. Resolve only explicit immutable publication bindings; never render a source or admit reader jobs.",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-api-content-sites",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "read-api-content-sites-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "read-api-content-sites-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sfx-api-publication-selection-port.v1",
+   "name": "sfx-api-publication-selection-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": "generic-capability-invocation",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "read-content-publications",
+   "name": "read-content-publications",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  },
+  {
+   "id": "sfx-api-publication-answer-port.v1",
+   "name": "sfx-api-publication-answer-port.v1",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-api-content-sites-prepare",
+   "platform": "sfx-api-publication-selection-port.v1"
+  },
+  {
+   "id": "read-api-content-sites-source",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "read-api-content-sites-answer",
+   "platform": "sfx-api-publication-answer-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "other",
+   "slot": "read-api-content-sites-prepare",
+   "provider": "sfx-api-publication-selection-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"operation\":\"sites\",\"readerCapabilityId\":\"read-content-publications\",\"writerCapabilityId\":\"apply-verified-content-publication\"}",
+   "digest": "sha256:8e18cbc9c04baf49fd8150158a7dd9acc3784f4924b9866b2adb687d9c2db9c0"
+  },
+  {
+   "name": "source",
+   "kind": "invocation",
+   "slot": "read-api-content-sites-source",
+   "provider": "generic-capability-invocation",
+   "calls": "read-content-publications",
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+   "digest": "sha256:e583d455e287b5f1d221660609a52e473fe9366cb319910430a1eebd7781d37f"
+  },
+  {
+   "name": "answer",
+   "kind": "other",
+   "slot": "read-api-content-sites-answer",
+   "provider": "sfx-api-publication-answer-port.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{}",
+   "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  }
+ ],
+ "then": {
+  "contract": "read-api-content-sites-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

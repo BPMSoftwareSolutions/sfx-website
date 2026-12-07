@@ -25,7 +25,8 @@
     "review",
     "versions",
     "around",
-    "mcp"
+    "mcp",
+    "xp"
   ],
   "properties": {
     "$schema": {
@@ -280,6 +281,10 @@
     "mcp": {
       "$ref": "#/$defs/words",
       "description": "The MCP catalogue's words: its view, rows, stages, chips, lens, tiles, the objective tried, editors and popups."
+    },
+    "xp": {
+      "$ref": "#/$defs/words",
+      "description": "The UI/UX contract's words: the microfrontend's three parts, its run calls, the popups, the tiles, the surfaces a change is published to, and the editors that compose it."
     }
   },
   "$defs": {
