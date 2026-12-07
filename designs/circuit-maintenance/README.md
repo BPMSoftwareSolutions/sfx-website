@@ -11,6 +11,7 @@ node designs/circuit-maintenance/scripts/check.mjs                   every check
 node designs/circuit-maintenance/scripts/serve.mjs                    http://127.0.0.1:4192/designs/circuit-maintenance/   (Ctrl+C stops it)
 node designs/circuit-maintenance/scripts/seed.mjs [--check]           read the circuits and the run again from the captured declarations
 node designs/circuit-maintenance/scripts/look.mjs <out-dir> [--only review,workbench,beats-<scene>,play-<scene>] [--theme dark|light|both]
+node designs/circuit-maintenance/scripts/record.mjs <out-dir> [--only troubleshoot,compose,ontology] [--theme dark|light]   each scene played by its own Play, pressed with the mouse, as one MP4 and a log of its steps; exits 1 if one stops short
 node designs/circuit-maintenance/scripts/review-read.mjs --into <dir> [--all]   read the estate's ontology again (GET only, your `sfx login` session), kept outside the repository
 node designs/circuit-maintenance/scripts/review.mjs --read <dir> [--check]       lay the review's documents (data/review) out of a kept read
 node designs/circuit-maintenance/scripts/capture.mjs [<id> ...] [--check]       read the circuits the review lands on from the estate database (SELECT only)
