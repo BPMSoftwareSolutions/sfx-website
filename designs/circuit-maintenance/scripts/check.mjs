@@ -19,6 +19,7 @@
  *     views and outcome views among them, each in line with its circuit), every review
  *     finding the ontology scene keeps from coming back is one its change set cleared, and the MCP scene's objective leads with the tool that
  *     calls a server, its role reaches tools the objective names, and its call answers;
+ *   - every scene's narration reads as speech: each step's line holds the language structure data/speech.json keeps (scripts/speech.mjs);
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
  */
 import fs from 'node:fs';
@@ -27,6 +28,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, bundle } from './bundle.mjs';
+import { findingsOf as heardFindingsOf } from './speech.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
@@ -202,6 +204,9 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     }
   }
 }
+
+// ------------------------------------------------------------------ the narration, as it is heard
+for (const id of D.story.scenes) report(`scene ${id}: its narration reads as speech (data/speech.json)`, heardFindingsOf(id));
 
 // ------------------------------------------------------------------ the seed
 {

@@ -22,7 +22,7 @@
       "beats": [
         {
           "id": "open-review",
-          "say": "Open the ontology review: every check that found something in the read of 05 Dec, by level, identity down to physical. Each chip holds the circuit it is repaired on, its part badged.",
+          "say": "Let's open the ontology review, which shows every check that found something in the read of December 5th. They're sorted by level, from identity down to physical. Each chip holds the circuit it's repaired on.",
           "do": [
             {
               "click": "view:review"
@@ -31,7 +31,7 @@
         },
         {
           "id": "overview",
-          "say": "Beneath it, the review itself: 862 entries read, 62 declarations sampled, 20 checks that found something. Its trend opens from its tile, the earlier reviews marked illustrative.",
+          "say": "Beneath that sits the review itself, with 862 entries read and 62 declarations sampled. It found something in 20 checks. Its trend opens from its tile, with earlier reviews marked illustrative.",
           "do": [
             {
               "hover": "tile:rv-found"
@@ -43,7 +43,7 @@
         },
         {
           "id": "template",
-          "say": "Open a check. Template text: 40 of the catalogue's 862 still say what the hello-world template says. It lists every circuit here it stands on: four.",
+          "say": "Now let's open a check. Template text means 40 of the catalogue's 862 entries still say what the hello-world template says. It lists the four circuits here that carry it.",
           "do": [
             {
               "click": "check:template-text"
@@ -58,7 +58,7 @@
       "beats": [
         {
           "id": "open-list",
-          "say": "Open list-providers, where it is repaired. Its promise tile is amber: the template's words.",
+          "say": "Let's open the list providers circuit, where it's repaired. Its promise tile is amber because it still has the template's words.",
           "do": [
             {
               "click": "tile:where:list-providers"
@@ -67,7 +67,7 @@
         },
         {
           "id": "words",
-          "say": "Rewrite its words from what its scenario does: it returns the providers declared in the estate.",
+          "say": "Now we rewrite its words from what its scenario does, which is to return the providers declared in the estate.",
           "do": [
             {
               "click": "act:words"
@@ -91,7 +91,7 @@
         },
         {
           "id": "fixture",
-          "say": "The review's provider finding stands here too: fixture-166-provider, listed through the embodiment plan port, with no role. Its ID reads as a fixture's.",
+          "say": "The review's provider finding shows up here too. A fixture provider is listed through the embodiment plan port with no role, and its name reads like a fixture's.",
           "do": [
             {
               "click": "provider:fixture-166-provider"
@@ -100,7 +100,7 @@
         },
         {
           "id": "role",
-          "say": "Give it its role: a fixture, which only a proof may list.",
+          "say": "So we give it its role as a fixture, which only a proof may list.",
           "do": [
             {
               "click": "act:provider-role"
@@ -115,7 +115,7 @@
         },
         {
           "id": "trace",
-          "say": "Trace the circuit's five levels: each lit by what is found at it, the review's own findings among them.",
+          "say": "Next we trace the circuit's five levels, each lit by what we find at it, including the review's own findings.",
           "do": [
             {
               "click": "crumb:0"
@@ -127,7 +127,7 @@
         },
         {
           "id": "execution",
-          "say": "Open a level and the circuit lights its parts: execution, its steps and slots.",
+          "say": "Open a level and the circuit lights its parts, so for execution you see its steps and slots.",
           "do": [
             {
               "click": "level:execution"
@@ -142,7 +142,7 @@
       "beats": [
         {
           "id": "garbled",
-          "say": "Back to the review. Garbled text: a version of the executive report carries mis-decoded characters.",
+          "say": "Back to the review, where garbled text means a version of the executive report carries mis-decoded characters.",
           "do": [
             {
               "click": "crumb:review"
@@ -154,7 +154,7 @@
         },
         {
           "id": "open-v14",
-          "say": "Open it where it is repaired.",
+          "say": "Let's open it where it's repaired.",
           "do": [
             {
               "click": "tile:where:generate-executive-financial-report-v14"
@@ -163,7 +163,7 @@
         },
         {
           "id": "fix-words",
-          "say": "Fix the words: run’s, not runâ€™s.",
+          "say": "Now we fix the words, so the garbled characters read as run’s again.",
           "do": [
             {
               "click": "act:words"
@@ -183,7 +183,7 @@
         },
         {
           "id": "lineage",
-          "say": "Its versions: seventeen declared in the family, v16 missing, each a capability of its own that callers pin by name.",
+          "say": "Its versions come next, with seventeen declared in the family and version sixteen missing, each one a capability that callers pin by name.",
           "do": [
             {
               "click": "tile:cap-versions"
@@ -192,7 +192,7 @@
         },
         {
           "id": "compare",
-          "say": "Pick another to compare: v4 beside v14, field by field.",
+          "say": "Now we pick another one to compare, version four beside version fourteen, field by field.",
           "do": [
             {
               "click": "ver:generate-executive-financial-report-v4"
@@ -201,7 +201,7 @@
         },
         {
           "id": "reconcile",
-          "say": "Reconcile it: v14 becomes a version of its family, and whatever calls it by name is repointed.",
+          "say": "Then we reconcile it, so version fourteen becomes a version of its family and whatever calls it by name is repointed.",
           "do": [
             {
               "click": "act:reconcile"
@@ -234,7 +234,7 @@
         },
         {
           "id": "callers",
-          "say": "Around sql-database-reader: the capabilities that call it on the left, the ones it calls on the right; 79 read.",
+          "say": "Around the database reader, the capabilities that call it sit on the left. The ones it calls sit on the right, and 79 were read.",
           "do": [
             {
               "click": "tile:where:sql-database-reader"
@@ -243,7 +243,7 @@
         },
         {
           "id": "caller",
-          "say": "Each caller held here holds its own circuit; open one to go round it.",
+          "say": "Each caller held here has its own circuit, so you can open one and go round it.",
           "do": [
             {
               "hover": "nb:accept-worker-handoff"
@@ -258,7 +258,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set: every repair, and the review's findings it clears.",
+          "say": "This is the change set, with every repair and the review findings it clears.",
           "do": [
             {
               "click": "top:changes"
@@ -267,7 +267,7 @@
         },
         {
           "id": "keep",
-          "say": "Keep them from coming back: block template words, warn on the rest.",
+          "say": "Next we keep them from coming back by blocking template words and warning on the rest.",
           "do": [
             {
               "click": "keep:promise-template:block"

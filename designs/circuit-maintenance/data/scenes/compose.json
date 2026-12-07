@@ -26,7 +26,7 @@
       "beats": [
         {
           "id": "new",
-          "say": "Compose a new capability: one that explains a company's financial position in words, grounded in the estate's own analysis.",
+          "say": "Let's compose a new capability, one that explains a company's financial position in plain words, grounded in the estate's own analysis.",
           "do": [
             {
               "click": "top:new"
@@ -35,7 +35,7 @@
         },
         {
           "id": "name",
-          "say": "Name it. It opens as its own circuit.",
+          "say": "First we give it a name, and it opens as a circuit of its own.",
           "do": [
             {
               "type": "input:id",
@@ -48,7 +48,7 @@
         },
         {
           "id": "lacks",
-          "say": "An empty circuit: its boundary, an input contract, its event and an outcome contract. Clean up already lists what it lacks.",
+          "say": "The circuit starts out empty. It has a boundary with an input contract, an event and an outcome contract, and nothing inside yet. Clean up already lists everything it's missing.",
           "do": [
             {
               "click": "top:cleanup"
@@ -63,7 +63,7 @@
       "beats": [
         {
           "id": "ticker",
-          "say": "Add its input: the ticker, a required string.",
+          "say": "We add its first input, the ticker, and make it a required string.",
           "do": [
             {
               "click": "add:field"
@@ -82,7 +82,7 @@
         },
         {
           "id": "horizon",
-          "say": "And a horizon, quarter or year.",
+          "say": "Then we add a horizon, so you can ask for a quarter or a year.",
           "do": [
             {
               "click": "add:field"
@@ -101,7 +101,7 @@
         },
         {
           "id": "event",
-          "say": "Its event is named from its id, and starts the first step.",
+          "say": "The circuit names its event from the capability's id, and that event starts the first step.",
           "do": [
             {
               "click": "event"
@@ -116,7 +116,7 @@
       "beats": [
         {
           "id": "prepare",
-          "say": "Start the way most of the estate's capabilities do, with a prepare statement.",
+          "say": "We'll begin the way most of the estate's capabilities do, with a prepare statement.",
           "do": [
             {
               "click": "add:operation"
@@ -135,7 +135,7 @@
         },
         {
           "id": "analyze",
-          "say": "Then call a capability. Find analyze-financial-position: it takes a ticker and ends VALIDATED, REFUSED or NO_EVIDENCE.",
+          "say": "Next we call a capability that's already in the estate, the one that analyzes a financial position. It takes a ticker and ends validated, refused or with no evidence.",
           "do": [
             {
               "click": "add:operation"
@@ -157,7 +157,7 @@
         },
         {
           "id": "binding",
-          "say": "It is bound through the dispatch slot to the node platform, which invokes analyze-financial-position. Its binding says so.",
+          "say": "It's bound through the dispatch slot to the node platform, and that's what actually invokes the analysis. You can read it right there in its binding.",
           "do": [
             {
               "hover": "tile:op-binding"
@@ -166,7 +166,7 @@
         },
         {
           "id": "explain",
-          "say": "Then ask a model to explain the analysis. Name the role and pick the model. System One answers typed questions, not prose, so it is not offered for writing.",
+          "say": "Now we ask a model to explain the analysis, naming the role and picking the model. System One only answers typed questions, so it isn't offered for writing prose.",
           "do": [
             {
               "click": "add:operation"
@@ -191,7 +191,7 @@
         },
         {
           "id": "explain-instructions",
-          "say": "The new role asks for JSON with no schema yet: red. Write its instructions and name the schema its answer must hold.",
+          "say": "The new role asks for JSON but names no schema yet, so it turns red. We write its instructions and name the schema its answer has to hold.",
           "do": [
             {
               "click": "act:instructions"
@@ -211,7 +211,7 @@
         },
         {
           "id": "judge",
-          "say": "Then have TypeSafe AI's System One judge it. It answers typed questions with probabilities.",
+          "say": "Then TypeSafe AI's System One judges the explanation, since it answers typed questions with a probability.",
           "do": [
             {
               "click": "add:operation"
@@ -233,7 +233,7 @@
         },
         {
           "id": "judge-question",
-          "say": "Ask it one question: is every figure in the explanation taken from the analysis?",
+          "say": "We ask it just one question. Is every figure in the explanation taken from the analysis?",
           "do": [
             {
               "click": "act:instructions"
@@ -255,7 +255,7 @@
       "beats": [
         {
           "id": "explained",
-          "say": "Declare how it ends. EXPLAINED, when the judge holds it grounded…",
+          "say": "Next we declare how it ends. When the judge holds the explanation grounded, the capability ends as Explained.",
           "do": [
             {
               "click": "add:variant"
@@ -271,7 +271,7 @@
         },
         {
           "id": "failures",
-          "say": "…and NOT_GROUNDED when it does not.",
+          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded.",
           "do": [
             {
               "click": "add:variant"
@@ -296,7 +296,7 @@
       "beats": [
         {
           "id": "promise",
-          "say": "A product capability says what it promises. Write it, with its intent and outcome, from what its circuit does.",
+          "say": "A product capability says what it promises. We write that promise from what the circuit does, along with its intent and its outcome.",
           "do": [
             {
               "click": "capability"
@@ -323,7 +323,7 @@
         },
         {
           "id": "domain",
-          "say": "Place it in the catalogue's financial domain, beside the capabilities it calls.",
+          "say": "Then we place it in the catalogue's financial domain, right beside the capabilities it calls.",
           "do": [
             {
               "click": "act:domain"
@@ -344,7 +344,7 @@
       "beats": [
         {
           "id": "experience",
-          "say": "A capability is a microservice; its experience is the microfrontend that calls it. Compose its UI/UX contract from the circuit: a form input for each field, an event view for the request and each step, a stage for each step that stands on its own, and an outcome view for each way it ends.",
+          "say": "If a capability is a microservice, its experience is the microfrontend that calls it. We compose its UI/UX contract from the circuit. Every field gets a form input, and the request and every step get an event view. Each step that stands alone gets a stage, and each way it can end gets an outcome view.",
           "do": [
             {
               "click": "experience"
@@ -362,7 +362,7 @@
         },
         {
           "id": "ask",
-          "say": "Inputs first. The ticker's form input: its label, an example in the box, and a line of help.",
+          "say": "Inputs come first, so the ticker's form input gets a label, an example in the box and a line of help.",
           "do": [
             {
               "click": "xp:field:ticker"
@@ -382,7 +382,7 @@
         },
         {
           "id": "request",
-          "say": "Then the events. The request is the first: what the page says the moment it is submitted, with the ticker echoed back.",
+          "say": "The events come next, starting with the request. That's what the page says the moment it's submitted, with the ticker echoed back.",
           "do": [
             {
               "click": "xp:event"
@@ -398,7 +398,7 @@
         },
         {
           "id": "analyze-view",
-          "say": "Each step streams an event. The hand-off to analyze-financial-position stands as analysis: its words while it works, once done and if it fails.",
+          "say": "Each step streams an event as it runs. The hand-off to the analysis capability becomes an analysis stage. Its words cover while it works, when it's done and if it fails.",
           "do": [
             {
               "click": "xp:operation:analyze"
@@ -425,7 +425,7 @@
         },
         {
           "id": "analyze-score",
-          "say": "What it shows comes from the panels the estate's kept UI/UX contracts already draw from what its answer carries. Pick the FPA score and its grade: McDonald's, from the kept run, shows at once.",
+          "say": "What it shows comes from panels the estate's kept UI/UX contracts already draw from this answer. We pick the FPA score and its grade, and McDonald's figures from the kept run show up straight away.",
           "do": [
             {
               "click": "act:exp-panel"
@@ -455,7 +455,7 @@
         },
         {
           "id": "analyze-gauge",
-          "say": "The score as a gauge, and the scorecard's profile. A panel can be drawn another way: the same rows as meters, then back to the radar.",
+          "say": "The score shows as a gauge beside the scorecard's profile. Any panel can be drawn another way, so here the same rows become meters and then go back to the radar.",
           "do": [
             {
               "click": "act:exp-panel"
@@ -497,7 +497,7 @@
         },
         {
           "id": "analyze-valuation",
-          "say": "Then valuation: market cap to enterprise value as a bridge, the multiples on a scale, the valuation tables, and every financial health check against its rule.",
+          "say": "Valuation follows, with market cap to enterprise value drawn as a bridge and the multiples on a scale. Below them sit the valuation tables and every financial health check against its rule.",
           "do": [
             {
               "click": "act:exp-panel"
@@ -551,7 +551,7 @@
         },
         {
           "id": "sources",
-          "say": "Below the card, the sources the analysis consulted. Gather Finance15, Yahoo's statements and the pages scraped: each call the run made stands as a tile with its time and its end.",
+          "say": "Under the card go the sources the analysis consulted. We gather Finance15, Yahoo's statements and the scraped web pages. Every call the run made becomes a tile, showing its time and how it ended.",
           "do": [
             {
               "click": "experience"
@@ -582,7 +582,7 @@
         },
         {
           "id": "sources-panels",
-          "say": "And what they answered: how revenue becomes cash, the margins, where analysts put the price, growth and returns, and what the analysts say, each read from Finance15's own kept answer.",
+          "say": "Then come the answers, each one read from what Finance15 kept for that call. You see how revenue becomes cash, the margins and where analysts put the price. Growth and returns follow, along with what the analysts say.",
           "do": [
             {
               "click": "act:exp-panel"
@@ -648,7 +648,7 @@
         },
         {
           "id": "explain-view",
-          "say": "OpenAI's step stands as writing, and shows the model, what it wrote and the commentary itself, across the page.",
+          "say": "OpenAI's step is a writing stage. It shows the model, how much it wrote and the commentary itself, stretched across the page.",
           "do": [
             {
               "click": "xp:operation:explain-position"
@@ -710,7 +710,7 @@
         },
         {
           "id": "judge-view",
-          "say": "System One's is a check. No kept UI/UX contract draws how sure it is yet, so write that value here: it reads the grounding's probability, and stays unread until the capability runs.",
+          "say": "System One's step is a check. No kept UI/UX contract shows that confidence yet, so we write that value here. It reads the grounding's probability, and it stays unread until the capability runs.",
           "do": [
             {
               "click": "xp:operation:grounding-check"
@@ -752,7 +752,7 @@
         },
         {
           "id": "explained-view",
-          "say": "Then the outcomes. EXPLAINED shows the explanation as a document and offers to copy it or explain another.",
+          "say": "Now for the outcomes. Explained shows the explanation as a document, and offers to copy it or explain another company.",
           "do": [
             {
               "click": "xp:variant:EXPLAINED"
@@ -782,7 +782,7 @@
         },
         {
           "id": "not-grounded-view",
-          "say": "NOT_GROUNDED says why, and offers to try again.",
+          "say": "Not grounded explains that not every figure came from the analysis, and offers to try again.",
           "do": [
             {
               "click": "xp:variant:NOT_GROUNDED"
@@ -798,7 +798,7 @@
         },
         {
           "id": "no-evidence",
-          "say": "Its words also promise NO_EVIDENCE, which the circuit does not declare yet. Declare it: now it can end a way its page has no view for, and the check says so.",
+          "say": "Its words also promise a No evidence outcome, which the circuit doesn't declare yet. Once we declare it, the capability can end in a way its page has no view for, and the check says so.",
           "do": [
             {
               "click": "add:variant"
@@ -820,7 +820,7 @@
         },
         {
           "id": "no-evidence-view",
-          "say": "Give it its view.",
+          "say": "So we give the No evidence outcome a view of its own, and the check clears.",
           "do": [
             {
               "click": "act:exp-end"
@@ -836,7 +836,7 @@
         },
         {
           "id": "whole",
-          "say": "The whole page: the form, the card in its stages, the panels under them with McDonald's figures from the kept run, the sources it consulted, and how it ends. The form posts the request to the API, the events stream back as each step runs, and the output picks the outcome view.",
+          "say": "Here's the whole page, with the form at the top and the card in its stages. Under them sit the panels with McDonald's figures, then the sources it consulted and how it ends. The form posts the request to the API, and the events stream back as each step runs. The output then picks the outcome view.",
           "do": [
             {
               "click": "experience"
@@ -866,7 +866,7 @@
       "beats": [
         {
           "id": "horizon-goes",
-          "say": "No step reads the horizon. Remove it: first the lens shows what it touches, its form input on the page, which goes with it.",
+          "say": "No step ever reads the horizon, so let's remove it. The lens first shows what it touches, and its form input on the page goes with it.",
           "do": [
             {
               "click": "field:horizon"
@@ -884,7 +884,7 @@
         },
         {
           "id": "prepare-goes",
-          "say": "analyze-financial-position prepares its own evidence, so the prepare step is not needed. Removing it takes its event view with it, and leaves its slot and its provider unused.",
+          "say": "The analysis capability prepares its own evidence, so we don't need the prepare step either. Removing it takes its event view along, but leaves its slot and provider unused.",
           "do": [
             {
               "click": "operation:prepare"
@@ -902,7 +902,7 @@
         },
         {
           "id": "tidy",
-          "say": "Clean up finds both. Fix them together.",
+          "say": "Clean up finds both of those leftovers, and we fix them together in one go.",
           "do": [
             {
               "click": "top:cleanup"
@@ -923,7 +923,7 @@
       "beats": [
         {
           "id": "go",
-          "say": "Run it through its own page. The form posts the request; the events stream back as the dot goes out to analyze-financial-position, to OpenAI through ask-model and to System One. Each stage lights as its step runs, and its panels fill once it is done: the analysis, the sources it consulted, the commentary. It ends on the EXPLAINED view.",
+          "say": "Let's run it through its own page, where the form posts the request and the events stream back. The dot travels out to the analysis, then to OpenAI and System One. Each stage lights while its step runs, and its panels fill in once it's done. It finishes on the Explained view.",
           "do": [
             {
               "click": "top:run"
@@ -963,7 +963,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set, in the two places it goes: the new capability's declaration to the estate, its UI/UX contract to the API's catalogue.",
+          "say": "The change set goes to two places. The new capability's declaration goes to the estate, and its UI/UX contract goes to the API's catalogue.",
           "do": [
             {
               "click": "top:changes"
@@ -978,7 +978,7 @@
         },
         {
           "id": "submitted",
-          "say": "Submit it. The estate takes the declaration as one authoring request; the API's catalogue publishes the UI/UX contract by digest, and the platform draws it with the components it has, so nothing is deployed.",
+          "say": "When you submit it, the estate takes the declaration as one authoring request. The API's catalogue publishes the UI/UX contract by its digest. The platform draws it with the components it already has, so nothing needs deploying.",
           "do": [
             {
               "click": "changes:submit"
