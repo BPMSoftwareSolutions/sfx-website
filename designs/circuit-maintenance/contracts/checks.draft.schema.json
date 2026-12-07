@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/circuit-maintenance/checks.draft.json",
   "title": "What the checks find on a circuit, and how each is repaired",
-  "description": "Every finding is a rule (data/checks.json): the kind of part it is about, its severity, its words, a test in a small grammar read by js/model.js (is, empty, count, unreferenced, all, not), what it blocks in a run (the code the call returns), and its repair: an editor that asks, or an edit that needs no choice.",
+  "description": "Every finding is a rule (data/checks.json): the kind of part it is about, its severity, its words, a test in a small grammar read by js/model.js (is, empty, count, unreferenced, all, not), what it blocks in a run (the code the call returns), and its repair: an editor that asks, or an edit that needs no choice. And the decodings a repair reads mis-decoded text again with.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,8 @@
     "severity",
     "rules",
     "run",
-    "vocabulary"
+    "vocabulary",
+    "decodings"
   ],
   "properties": {
     "$schema": {
@@ -247,6 +248,26 @@
             "maxLength": 64
           },
           "description": "Endings of an outcome's name that read as success, for classifying named outcomes."
+        }
+      }
+    },
+    "decodings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "cp1252"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "cp1252": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
         }
       }
     }

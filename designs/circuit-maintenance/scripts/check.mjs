@@ -14,8 +14,9 @@
  *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, hover and field held to the screen
  *     the state before it draws (a target that is not drawn, or is disabled, is a finding), and every screen it passes through drawn with no
  *     undefined, NaN, [object or unfilled {name};
- *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding, and every review
- *     finding the ontology scene keeps from coming back is one its change set cleared;
+ *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding, every review
+ *     finding the ontology scene keeps from coming back is one its change set cleared, and the MCP scene's objective leads with the tool that
+ *     calls a server, its role reaches tools the objective names, and its call answers;
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
  */
 import fs from 'node:fs';
@@ -29,6 +30,7 @@ const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/work
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
 
 let failed = 0;
@@ -57,7 +59,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = [...['data'], 'data/circuits', 'data/scenes'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -168,6 +170,20 @@ const K = D.kinds;
       const cleared = new Set(clearedOf(s, D).map((/** @type {any} */ x) => x.rule.id));
       const kept = beats.flatMap((/** @type {any} */ b) => b.do).map((/** @type {any} */ a) => /^keep:([a-z0-9-]+):/.exec(a.click ?? '')?.[1]).filter(Boolean);
       report('scene ontology: every review finding it keeps from coming back is one its change set cleared', kept.filter((/** @type {string} */ r) => !cleared.has(r)).map((/** @type {string} */ r) => `${r} is not cleared`).concat(kept.length ? [] : ['it keeps none']));
+    }
+    if (!found.length && id === 'mcp') {
+      // The objective it tries leads with the tool that calls a server once that tool declares its keywords, the role then reaches server tools
+      // the objective names, the call answers, and the change set is submitted.
+      const at = (/** @type {string} */ b) => { let s = initial(D, scene.start); for (const x of beats.slice(0, beats.findIndex((/** @type {any} */ y) => y.id === b) + 1)) for (const a of x.do) s = act(s, a, D); return s; };
+      const named = at('named'), role = named.E.roles.find((/** @type {any} */ r) => r.id === 'objective-selection');
+      const o = offerOf(named, D, role, named.form.objective ?? '');
+      const went = at('go');
+      report('scene mcp: its objective leads with the tool that calls a server, the role reaches tools the objective names, and the call answers', [
+        ...(o.order[0]?.e.id === D.mcp.circuits.call ? [] : [`the first tool offered is ${o.order[0]?.e.id}`]),
+        ...(o.fits.length ? [] : ['the role reaches no tool the objective names']),
+        ...(went.run?.result.outcome.classification === 'success' ? [] : [`the call ended ${went.run?.result.outcome.id}`]),
+        ...(S.serial !== D.surface.serial ? [] : ['its change set was not submitted']),
+      ]);
     }
     if (!found.length && id === 'compose') {
       const cap = Object.keys(S.E.circuits).find((c) => !D.circuits[c]);

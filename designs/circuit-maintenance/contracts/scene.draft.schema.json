@@ -65,7 +65,11 @@
           "review",
           "trace",
           "versions",
-          "around"
+          "around",
+          "mcp",
+          "server",
+          "tool",
+          "entry"
         ]
       }
     },

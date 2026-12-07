@@ -78,7 +78,7 @@ const minis = new WeakMap();
  * an edit has not touched is the same object, so a redraw of the view draws nothing again.
  * @param {any} S @param {any} D @param {string} cap @param {number} x @param {number} y @param {number} w @param {number} h @param {Map<string, string>} [found]
  */
-function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
+export function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
   const c = S.E.circuits[cap];
   if (!c) return '';
   const key = [...found].map((e) => e.join('=')).join('|');
@@ -95,7 +95,7 @@ function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
 }
 
 /** A chip's frame and head. @param {number} x @param {number} y @param {number} w @param {number} h */
-const chipBox = (x, y, w, h) => `<rect class="chip-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`;
+export const chipBox = (x, y, w, h) => `<rect class="chip-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`;
 
 // ------------------------------------------------------------------ the review, by level
 

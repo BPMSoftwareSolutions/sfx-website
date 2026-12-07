@@ -65,6 +65,19 @@ const LOOKS = [
     await click(page, '[data-t="input:in-ticker"]'); await page.evaluate(`(() => { const el = document.querySelector('[data-t="input:in-ticker"]'); el.value = 'MSFT'; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await click(page, '[data-t="run:go"]'); await page.sleep(2500); await shot('running'); await page.sleep(9000); await shot('ran');
   } },
+  { name: 'mcp', address: 'prototype.html?view=mcp', async take(page, shot) {
+    await page.sleep(2600); await shot('catalogue');
+    await click(page, '[data-t="server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0"] .chip-box'); await page.sleep(900); await shot('server');
+    await click(page, '[data-t="crumb:mcp"]'); await page.sleep(900);
+    await click(page, '[data-t="tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode"] .pip-box'); await page.sleep(900); await shot('tool');
+    await click(page, '[data-t="crumb:mcp"]'); await page.sleep(900);
+    await click(page, '[data-t="entry:call-mcp-tool"]'); await page.sleep(900); await shot('entry');
+    await click(page, '[data-t="crumb:mcp"]'); await page.sleep(900);
+    await click(page, '[data-t="model:objective-selection"] .chip-box'); await page.sleep(900);
+    await click(page, '[data-t="input:objective"]'); await page.evaluate(`(() => { const el = document.querySelector('[data-t="input:objective"]'); el.value = 'weather forecast for Washington, DC'; el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await page.sleep(900); await shot('try');
+    await hover(page, '[data-t="tile:md-servers"]'); await page.sleep(300); await shot('tile-hover');
+  } },
   ...story.scenes.map((/** @type {string} */ id) => ({ name: `beats-${id}`, address: `prototype.html?scene=${id}&play=0&at=0`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {
     const n = beatsOf(id).length;
     for (let k = 1; k <= n; k += 1) {

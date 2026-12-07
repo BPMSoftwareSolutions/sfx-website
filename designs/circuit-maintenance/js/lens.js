@@ -6,7 +6,7 @@
  * estate. Returns markup strings.
  */
 import { esc, cut } from './draw.js';
-import { fill, findingsOf, impactOf, itemOf, itemsOf, live, roleAt, roleOf, targetOf } from './model.js';
+import { fill, findingsOf, impactOf, itemOf, itemsOf, live, outside, roleAt, roleOf, targetOf } from './model.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 
@@ -171,6 +171,7 @@ function actionsOf(S, D, kind, key) {
     domain: () => !!c.identity?.product,
     reconcile: () => /-v\d+$/.test(cap) || (c.identity?.siblings ?? []).length > 0,
     'provider-identity': () => item?.declared === false,
+    'mcp-tools': () => kind === 'model' && !!item?.tools,
   });
   const A = D.surface.lens.actions;
   return (D.kinds.kinds[kind]?.actions ?? []).filter((/** @type {string} */ id) => !when[id] || when[id]()).map((/** @type {string} */ id) => btn(`act:${id}`, { act: id }, `${icon(A[id].glyph)}<span>${esc(A[id].word)}</span>`, `act${A[id].danger ? ' danger' : ''}`));
@@ -208,11 +209,11 @@ export function lensOf(S, D) {
 // -------------------------------------------------------------------- editors
 
 /** A text input the page and the scenes type into. @param {any} S @param {string} name @param {string} word @param {{ area?: boolean, mono?: boolean, hint?: string }} [o] */
-const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
+export const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
 /** A row of choices. @param {any} S @param {string} name @param {{ value: string, word: string, glyph?: string, off?: string }[]} opts */
-const choices = (S, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.glyph ? icon(o.glyph) : ''}<span>${esc(o.word)}</span>${o.off ? `<small>${esc(o.off)}</small>` : ''}`, `opt${S.form[name] === o.value ? ' on' : ''}`, !!o.off)).join('')}</div>`;
+export const choices = (S, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.glyph ? icon(o.glyph) : ''}<span>${esc(o.word)}</span>${o.off ? `<small>${esc(o.off)}</small>` : ''}`, `opt${S.form[name] === o.value ? ' on' : ''}`, !!o.off)).join('')}</div>`;
 /** The editor's foot. @param {any} D @param {string} word @param {boolean} [off] @param {boolean} [danger] */
-const foot = (D, word, off = false, danger = false) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editor.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(danger ? 'trash' : 'check')}<span>${esc(word)}</span>`, `act primary${danger ? ' danger' : ''}`, off)}</div>`;
+export const foot = (D, word, off = false, danger = false) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editor.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(danger ? 'trash' : 'check')}<span>${esc(word)}</span>`, `act primary${danger ? ' danger' : ''}`, off)}</div>`;
 
 /** The editor an action opened. @param {any} S @param {any} D */
 export function editorOf(S, D) {
@@ -404,8 +405,11 @@ export function changesOf(S, D) {
   const blocking = caps.flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.rule.severity === 'danger'));
   const ran = S.run?.result;
   const runOk = !!ran && ran.outcome.classification === 'success' && caps.includes(ran.cap);
-  const short = (/** @type {any} */ v) => v == null ? '—' : typeof v === 'object' ? (v.id ?? v.name ?? v.contract ?? Object.keys(v).filter((k) => !k.startsWith('_')).slice(0, 3).join(', ')) : String(v);
-  const groups = caps.map((cap) => `<li class="cs-cap"><h4>${icon(K.capability.glyph)}${esc(cap)}</h4><ul>${S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).map((/** @type {any} */ ch) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, ch.kind === 'capability' ? { open: cap } : { open: cap, sel: targetOf(ch.kind, ch.key) }, `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(cut(short(ch.before), 160, 11))}</s>${icon('arrow-right')}<ins>${esc(cut(short(ch.after), 160, 11))}</ins></span></li>`).join('')}</ul></li>`);
+  /** @param {any} v @returns {string} */
+  const short = (v) => v == null ? '—' : Array.isArray(v) ? (v.length ? v.map((x) => (x && typeof x === 'object' ? x.title ?? short(x) : String(x))).join(', ') : '—') : typeof v === 'object' ? (v.id ?? v.name ?? v.contract ?? Object.entries(v).filter(([k, x]) => !k.startsWith('_') && (x === null || typeof x !== 'object' || Array.isArray(x))).slice(0, 4).map(([k, x]) => `${k} ${Array.isArray(x) ? x.length : x}`).join(', ')) : String(v);
+  // A change to a part the estate keeps outside any capability (the MCP catalogue's) opens it in its own view.
+  const go = (/** @type {any} */ ch, /** @type {string} */ cap) => (ch.kind === 'capability' ? { open: cap } : outside(K[ch.kind]) && !K[ch.kind].scope ? { mcp: targetOf(ch.kind, ch.key) } : { open: cap, sel: targetOf(ch.kind, ch.key) });
+  const groups = caps.map((cap) => `<li class="cs-cap"><h4>${icon(K.capability.glyph)}${esc(cap)}</h4><ul>${S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).map((/** @type {any} */ ch) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, go(ch, cap), `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(cut(short(ch.before), 160, 11))}</s>${icon('arrow-right')}<ins>${esc(cut(short(ch.after), 160, 11))}</ins></span></li>`).join('')}</ul></li>`);
   const checks = [
     { ok: blocking.length === 0, word: blocking.length ? fill(W.blocking, { n: blocking.length }) : W.noBlocking },
     { ok: runOk, word: runOk ? fill(W.ran, { id: ran.outcome.id }) : W.notRan },

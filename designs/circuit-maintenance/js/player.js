@@ -10,6 +10,7 @@
 import { beatsOf, replay } from './scene.js';
 import { fill } from './model.js';
 import { icon } from './lens.js';
+import { morph } from './morph.js';
 
 /** @param {string} s */
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -61,7 +62,7 @@ export function mount(cm, q) {
       return `<div class="pl-ch${ch === c ? ' here' : ''}" style="--n:${c.beats.length}"><div class="pl-ticks">${ticks}</div><span class="pl-ch-t">${esc(`${ci + 1}. ${c.title}`)}</span></div>`;
     }).join('');
     const btn = (/** @type {string} */ id, /** @type {string} */ glyph, /** @type {string} */ label, cls = '', inner = '') => `<button type="button" class="pl-b ${cls}" data-pl="${id}" aria-label="${esc(label)}" title="${esc(label)}">${icon(glyph)}${inner}</button>`;
-    bar.innerHTML = `<div class="pl-scrub">${scrub}</div>`
+    morph(bar, `<div class="pl-scrub">${scrub}</div>`
       + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p></div>`
       + `<div class="pl-bar"><span class="pl-title">${icon('walkthrough')} ${esc(scene.title)}</span>`
       + btn('restart', 'restart', W.restart) + btn('prev', 'step-back', W.prev)
@@ -71,7 +72,7 @@ export function mount(cm, q) {
       + btn('captions', 'chat', W.captions, captions ? 'on' : '')
       + btn('guided', 'pointer', W.guided, guided ? 'on' : '', `<span>${esc(W.guided)}</span>`)
       + btn('close', 'x', W.close)
-      + '</div>';
+      + '</div>');
   }
 
   // ---------------------------------------------------------------- the cursor

@@ -1,0 +1,241 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "call-mcp-tool",
+ "name": "Call mcp tool",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T04:26:01.429Z",
+  "model": 34,
+  "definition": "sha256:3fd75151b7e52bb635c03e114fcc5d146191762c11df39295e085b2d92bd0dc2",
+  "authority": {
+   "id": "call-mcp-tool.v1",
+   "version": 124730,
+   "digest": "sha256:a7cf663fb45e22b4036214cdff631260fadc2c56763d023cd37535a89b9a8ffb"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "The estate's binding for MCP servers over Streamable HTTP: call one tool of a server the registry connects. The connection (PROVIDER_CONNECTION, sidefx:registry-connections) names the endpoint and the exchange that reaches it, so every connected server is called by this one capability and a new server is a new connection row, not new code. analysis.plan_mcp_call plans the JSON-RPC tools/call with the caller's arguments on http-exchange-public, or on http-exchange with the credential reference the connection names (the secret stays in the host vault), after a read that echoes its context; the context also says whether the connection lists the tool and whether an admission (CAPABILITY_ADMISSION, sidefx:registry-admissions) admits it. analysis.read_mcp_call reads the server's answer from a JSON body or an event stream (analysis.fv_mcp_message, which passes over the server's notifications) and names the outcome",
+  "outcome": "mcp-tool-result.v1 ANSWERED with the tool's content and structured content, or TOOL_ERROR, RPC_ERROR, HTTP_ERROR, NO_ANSWER, NOT_REACHED, NOT_CONNECTED or FAILED; with the framing, the request, response and structured content digests, the exchange and when it was observed",
+  "promise": "The estate's binding for MCP servers over Streamable HTTP: call one tool of a server the registry connects. The connection (PROVIDER_CONNECTION, sidefx:registry-connections) names the endpoint and the exchange that reaches it, so every connected server is called by this one capability and a new server is a new connection row, not new code. analysis.plan_mcp_call plans the JSON-RPC tools/call with the caller's arguments on http-exchange-public, or on http-exchange with the credential reference the connection names (the secret stays in the host vault), after a read that echoes its context; the context also says whether the connection lists the tool and whether an admission (CAPABILITY_ADMISSION, sidefx:registry-admissions) admits it. analysis.read_mcp_call reads the server's answer from a JSON body or an event stream (analysis.fv_mcp_message, which passes over the server's notifications) and names the outcome",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "call-mcp-tool",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "call-mcp-tool.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "mcp-tool-call-request.v1",
+  "fields": [
+   {
+    "name": "connectionId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "tool",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "arguments",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "requestId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "call-mcp-tool-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "SQL database reader (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-database-reader",
+    "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "call-mcp-tool-plan-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "call-mcp-tool-plan",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "call-mcp-tool-lift",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "call-mcp-tool-exchange",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "call-mcp-tool-read-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "call-mcp-tool-read",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "call-mcp-tool-return",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "plan-request",
+   "kind": "transformation",
+   "slot": "call-mcp-tool-plan-request",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"val…",
+   "digest": "sha256:b603f66401c40b6fc242102862700e90a5baa2fc820efd4f8c216b54fdaa6221"
+  },
+  {
+   "name": "plan",
+   "kind": "invocation",
+   "slot": "call-mcp-tool-plan",
+   "provider": "sql-database-reader",
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-database-reader\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:c41f2f0ebaf411c95a40d282fbd7d1f1d8da0a88c62518a83c5f2af69b723658"
+  },
+  {
+   "name": "lift",
+   "kind": "transformation",
+   "slot": "call-mcp-tool-lift",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"result.value\"\n  }\n}",
+   "digest": "sha256:8ee400a4723badb7f8a6a53625cb4fc64a35073af61c325888b08e293aa34969"
+  },
+  {
+   "name": "exchange",
+   "kind": "invocation",
+   "slot": "call-mcp-tool-exchange",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"operationId\": \"call-mcp-tool.exchange\",\n  \"kind\": \"for-each\",\n  \"portId\": \"call-mcp-tool-exchange\",\n  \"body…",
+   "digest": "sha256:a7cf663fb45e22b4036214cdff631260fadc2c56763d023cd37535a89b9a8ffb"
+  },
+  {
+   "name": "read-request",
+   "kind": "transformation",
+   "slot": "call-mcp-tool-read-request",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"val…",
+   "digest": "sha256:72a31fa593d7d8e5df66ed4597509ebfe1cd4d4f71a70372afc393946e69c02f"
+  },
+  {
+   "name": "read",
+   "kind": "invocation",
+   "slot": "call-mcp-tool-read",
+   "provider": "sql-database-reader",
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-database-reader\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:1468bdabdecda151e7dd84cace2a59cac7e9d97f7c3317dd7099ec7cc221d649"
+  },
+  {
+   "name": "return",
+   "kind": "transformation",
+   "slot": "call-mcp-tool-return",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"merge\",\n    \"values\": [\n      {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"result.value\"\n      },\n      {\n        \"op\": \"object\",\n        \"fields\": {\n          \"contractId\": {\n            \"op\": \"literal\",\n            \"value\": \"mcp-tool-result.v1\"\n          }\n        }\n      }\n    ]\n  }\n}",
+   "digest": "sha256:1be3e247fbe7b96348bbcacc0cd49f45c823f34cf6c188150d45f4b794b3f606"
+  }
+ ],
+ "then": {
+  "contract": "mcp-tool-result.v1",
+  "variants": [
+   {
+    "id": "ANSWERED",
+    "classification": "success"
+   },
+   {
+    "id": "TOOL_ERROR",
+    "classification": "failure"
+   },
+   {
+    "id": "RPC_ERROR",
+    "classification": "failure"
+   },
+   {
+    "id": "HTTP_ERROR",
+    "classification": "failure"
+   },
+   {
+    "id": "NO_ANSWER",
+    "classification": "failure"
+   },
+   {
+    "id": "NOT_REACHED",
+    "classification": "failure"
+   },
+   {
+    "id": "NOT_CONNECTED",
+    "classification": "failure"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

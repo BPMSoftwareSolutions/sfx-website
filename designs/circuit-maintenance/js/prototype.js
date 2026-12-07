@@ -7,12 +7,13 @@
  * Framed (&framed=1), it stands inside another page's shell: it draws no brand or theme control of its own and takes the theme of the page
  * that holds it, as that page changes it.
  *
- *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>][&view=review][&framed=1]
+ *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>][&view=review|mcp][&framed=1]
  */
 import { initial, step, view, popupOf } from './app.js';
 import { drawEstate } from './estate.js';
 import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
+import { morph } from './morph.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -34,7 +35,7 @@ const CAM = D.look.camera, RUN = D.look.run;
 const LIGHTS = Object.keys(D.surface.lights);
 
 /** @type {any} */
-let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('view') === 'review' ? { view: 'review' } : {}), framed });
+let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('view') === 'review' || q.get('view') === 'mcp' ? { view: q.get('view') } : {}), framed });
 /** @type {{ E: any, v: any }} */
 let est = { E: null, v: null };
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
@@ -49,7 +50,7 @@ const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.ca
 
 // ------------------------------------------------------------------ drawing
 
-/** Draw the state; keep what the person was typing into and where the lens was scrolled. @param {{ glide?: boolean }} [o] */
+/** Draw the state in place (js/morph.js): only what differs changes, so typing never redraws the workbench; keep what the person was typing into and where the lens was scrolled. @param {{ glide?: boolean }} [o] */
 function render(o = {}) {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
@@ -58,7 +59,7 @@ function render(o = {}) {
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
   const editorWas = !!app.querySelector('.editor');
   if (S.view === 'estate' && est.E !== S.E) est = { E: S.E, v: drawEstate(S, D) };
-  app.innerHTML = view(S, D, { estate: S.view === 'estate' ? est.v : undefined });
+  morph(app, view(S, D, { estate: S.view === 'estate' ? est.v : undefined }));
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); if (scroll != null) below.scrollTop = scroll; }
   if (focus) {
@@ -79,7 +80,7 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'estate' || S.view === 'review' ? S.view : `${S.view}:${S.cap}`;
+  const drawing = S.view === 'estate' || S.view === 'review' || S.view === 'mcp' ? S.view : `${S.view}:${S.cap}`;
   const key = `${drawing}|${S.sel ?? ''}|${S.check ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
@@ -190,7 +191,7 @@ function dispatch(c, t) {
   unpop();
   runTok += 1;
   render();
-  if ((S.view === 'estate' || S.view === 'review' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
+  if ((S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
   if (c.run && S.run) running = playRun(runTok);
   hooks.onDispatch?.(t ?? '');
   return running;

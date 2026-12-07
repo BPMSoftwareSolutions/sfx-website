@@ -23,28 +23,47 @@ export const fill = (s, v) => String(s).replace(/\{([a-zA-Z][a-zA-Z0-9.]*)\}/g, 
 /** Fill every string inside a value. @param {any} x @param {Record<string, any>} v @returns {any} */
 export const fillAll = (x, v) => (typeof x === 'string' ? fill(x, v) : Array.isArray(x) ? x.map((y) => fillAll(y, v)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, fillAll(y, v)])) : x);
 
-/** The estate a scene starts from: every circuit and role as read, nothing staged. @param {any} D */
+/** The estate a scene starts from: every circuit as read, and each of the estate's own collections (kinds.json `estate`), nothing staged. @param {any} D */
 export function estateOf(D) {
-  return { circuits: clone(D.circuits), roles: clone(D.models.roles) };
+  /** @type {any} */
+  const E = { circuits: clone(D.circuits) };
+  for (const [at, from] of Object.entries(D.kinds.estate)) put(E, at, clone(get(D, /** @type {string} */ (from)) ?? []));
+  return E;
 }
 
 /** The kinds of part, as data. @param {any} D */
 const kindsOf = (D) => D.kinds.kinds;
+/** A kind that lives in one of the estate's own collections (`@path`), not in a circuit. @param {any} k */
+export const outside = (k) => typeof k?.where === 'string' && k.where.startsWith('@');
+/** The collection of an outside kind. @param {any} E @param {any} k @returns {any[]} */
+const collectionOf = (E, k) => get(E, k.where.slice(1)) ?? [];
+/** Is an item of an outside kind in a capability's scope? One with no scope belongs to the estate, not to any capability. @param {any} k @param {any} i @param {string | null} cap */
+const inScope = (k, i, cap) => !k.scope || i[k.scope] === cap;
 
-/** Every item of a many-kind in one capability. @param {any} E @param {string} cap @param {string} kind @param {any} D @returns {any[]} */
+/** Every item of a many-kind in one capability (in the whole collection, for a kind the estate keeps outside any capability). @param {any} E @param {string | null} cap @param {string} kind @param {any} D @returns {any[]} */
 export function itemsOf(E, cap, kind, D) {
   const k = kindsOf(D)[kind];
   if (!k?.many) return [];
-  if (k.where === '@roles') return E.roles.filter((/** @type {any} */ r) => r.capability === cap);
-  return get(E.circuits[cap], k.where) ?? [];
+  if (outside(k)) return collectionOf(E, k).filter((/** @type {any} */ i) => inScope(k, i, cap));
+  return get(E.circuits[cap ?? ''], k.where) ?? [];
 }
 
-/** One part: a many-kind by its key, else the object the kind lives at. @param {any} E @param {string} cap @param {string} kind @param {string | null} key @param {any} D */
+/** Copy a path of the estate for an edit: each level above shallow, the collection itself whole. @param {any} next @param {any} E @param {string} path */
+function forkAt(next, E, path) {
+  const ks = path.split('.');
+  let to = next, from = E;
+  ks.forEach((k, i) => {
+    if (i === ks.length - 1) to[k] = clone(from?.[k] ?? []);
+    else { to[k] = { ...(from?.[k] ?? {}) }; to = to[k]; from = from?.[k]; }
+  });
+}
+
+/** One part: a many-kind by its key, else the object the kind lives at. @param {any} E @param {string | null} cap @param {string} kind @param {string | null} key @param {any} D */
 export function itemOf(E, cap, kind, key, D) {
   const k = kindsOf(D)[kind];
   if (!k) return null;
   if (k.many) return itemsOf(E, cap, kind, D).find((i) => i[k.key] === key) ?? null;
-  return k.where === '' ? E.circuits[cap] : get(E.circuits[cap], k.where) ?? null;
+  return k.where === '' ? E.circuits[cap ?? ''] : get(E.circuits[cap ?? ''], k.where) ?? null;
 }
 
 /** A new circuit from the design's blank, every name filled from its id. @param {string} id @param {any} D */
@@ -54,31 +73,32 @@ export function blankOf(id, D) {
 }
 
 /**
- * Apply one edit. Returns the estate after it (the edited circuit or the roles copied, the rest shared) and the change it stages.
+ * Apply one edit. Returns the estate after it (the edited circuit or the collection copied, the rest shared) and the change it stages.
  * @param {any} E @param {any} e @param {any} D
  * @returns {{ estate: any, changes: any[] }}
  */
 export function apply(E, e, D) {
   const K = kindsOf(D);
-  const next = { circuits: { ...E.circuits }, roles: E.roles };
+  const next = { ...E, circuits: { ...E.circuits } };
   if (e.verb === 'create') {
     next.circuits[e.cap] = blankOf(e.cap, D);
     return { estate: next, changes: [{ cap: e.cap, kind: 'capability', key: e.cap, verb: 'create', field: null, before: null, after: e.cap }] };
   }
   const k = K[e.kind];
   if (!k) throw new Error(`no kind ${e.kind}`);
-  if (k.where === '@roles') next.roles = clone(E.roles);
+  const out = outside(k);
+  if (out) forkAt(next, E, k.where.slice(1));
   else next.circuits[e.cap] = clone(E.circuits[e.cap]);
   const c = next.circuits[e.cap];
-  const list = k.many ? (k.where === '@roles' ? next.roles : get(c, k.where)) : null;
-  const find = () => (list ? list.find((/** @type {any} */ i) => i[k.key] === e.key && (k.where !== '@roles' || i.capability === e.cap)) : k.where === '' ? c : get(c, k.where));
+  const list = k.many ? (out ? collectionOf(next, k) : get(c, k.where)) : null;
+  const find = () => (list ? list.find((/** @type {any} */ i) => i[k.key] === e.key && (!out || inScope(k, i, e.cap))) : k.where === '' ? c : get(c, k.where));
   /** @type {any[]} */
   const changes = [];
   if (e.verb === 'add') {
     const v = { ...clone(e.value), _state: 'added' };
-    if (k.where === '@roles') v.capability = e.cap;
+    if (out && k.scope) v[k.scope] = e.cap;
     if (!list) { put(c, k.where, v); changes.push({ cap: e.cap, kind: e.kind, key: null, verb: 'add', field: null, before: null, after: v }); return { estate: next, changes }; }
-    const scoped = k.where === '@roles' ? list.filter((/** @type {any} */ i) => i.capability === e.cap) : list;
+    const scoped = out ? list.filter((/** @type {any} */ i) => inScope(k, i, e.cap)) : list;
     let at = list.length;
     if (e.after === '^') at = scoped.length ? list.indexOf(scoped[0]) : list.length;
     else if (e.after) { const i = list.findIndex((/** @type {any} */ x) => x[k.key] === e.after); if (i >= 0) at = i + 1; }
@@ -148,7 +168,7 @@ export function settle(E) {
     if (x && typeof x === 'object') { const o = /** @type {Record<string, any>} */ ({}); for (const [k, v] of Object.entries(x)) if (k !== '_state' && k !== '_edits') o[k] = clean(v); return o; }
     return x;
   };
-  return { circuits: clean(E.circuits), roles: clean(E.roles) };
+  return clean(E);
 }
 
 // --------------------------------------------------------------------- checks
@@ -177,8 +197,21 @@ export function findingsOf(E, cap, D) {
   if (!c) return out;
   for (const r of D.checks.rules) {
     const k = D.kinds.kinds[r.kind];
+    if (outside(k) && !k.scope) continue;
     const items = k.many ? itemsOf(E, cap, r.kind, D).filter(live) : [itemOf(E, cap, r.kind, null, D)].filter((i) => i && live(i));
     for (const item of items) if (holds(r.test, item, E, cap, D)) out.push({ rule: r, kind: r.kind, key: k.many ? item[k.key] : null, t: targetOf(r.kind, k.many ? item[k.key] : null) });
+  }
+  return out;
+}
+
+/** Every finding the checks make on the parts the estate keeps outside any capability (the MCP catalogue's servers, tools and entries), each on its part. @param {any} E @param {any} D */
+export function estateFindingsOf(E, D) {
+  /** @type {any[]} */
+  const out = [];
+  for (const r of D.checks.rules) {
+    const k = D.kinds.kinds[r.kind];
+    if (!outside(k) || k.scope) continue;
+    for (const item of itemsOf(E, null, r.kind, D).filter(live)) if (holds(r.test, item, E, '', D)) out.push({ rule: r, kind: r.kind, key: item[k.key], t: targetOf(r.kind, item[k.key]) });
   }
   return out;
 }

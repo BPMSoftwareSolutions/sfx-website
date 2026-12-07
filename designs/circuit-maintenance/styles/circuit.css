@@ -497,3 +497,47 @@ a.act { text-decoration: none; color: inherit; }
 .chip.rv .rv-t { font-size: 15px; }
 .chip.rv .rv-e { font-size: 13px; }
 .chip.rv .chip-n { font-size: 12.5px; }
+
+/* The MCP catalogue: chips by what they are, a server's tools as pips by their standing, the estate's tools as dots lit by the offer. */
+.mcp .chip.mc { --tone: var(--blue); }
+.mcp .chip.mc.cir { --tone: var(--blue); }
+.mcp .chip.mc.srv { --tone: var(--violet); }
+.mcp .chip.mc.mdl { --tone: var(--magenta); }
+.mcp .chip.mc.net { --tone: var(--cyan, var(--blue)); }
+.mcp .chip.mc .chip-g { color: var(--tone); fill: none; stroke: currentColor; }
+.mcp .chip.mc.grp .chip-box { stroke-width: 1.5; }
+.mc-big { fill: var(--ink); font-size: 26px; font-weight: 800; }
+.mc-arrow { fill: none; stroke: var(--ink3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mc-pip { cursor: pointer; --tone: var(--ink3); transition: opacity 0.2s; }
+.mc-pip.v-verified { --tone: var(--green); } .mc-pip.v-declared { --tone: var(--blue); } .mc-pip.v-none { --tone: var(--amber); }
+.pip-box { fill: color-mix(in srgb, var(--tone) 9%, var(--part)); stroke: color-mix(in srgb, var(--tone) 55%, var(--line2)); stroke-width: 1.5; transition: stroke-width 0.2s, filter 0.2s; }
+.mc-pip:hover .pip-box, .mc-pip:focus-visible .pip-box, .mc-pip.is-hover .pip-box { stroke: var(--tone); stroke-width: 2.5; }
+.mc-pip.is-sel .pip-box { stroke: var(--tone); stroke-width: 3.5; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tone) calc(var(--glow) * 90%), transparent)); }
+.mc-pip.is-rel .pip-box { stroke: var(--tone); stroke-width: 2.2; }
+.mc-pip.st-edited .pip-box, .mc-pip.st-added .pip-box { stroke-dasharray: 6 3; }
+.pip-g { color: var(--tone); fill: none; stroke: currentColor; }
+.pip-name { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.mc-flag { stroke: var(--bg); stroke-width: 1; } .mc-flag.sev-warn { fill: var(--amber); } .mc-flag.sev-danger { fill: var(--red); } .mc-flag.sev-info { fill: var(--blue); }
+.mc-dot { fill: color-mix(in srgb, var(--ink3) 50%, transparent); cursor: pointer; transition: opacity 0.2s, fill 0.2s; }
+.mc-dot.sev-warn { fill: var(--amber); } .mc-dot.sev-danger { fill: var(--red); }
+.mc-dot.held { fill: transparent; stroke: var(--ink3); stroke-width: 1; stroke-dasharray: 2 2; }
+.mc-dot.offered { fill: var(--blue); } .mc-dot.ranked { fill: var(--green); }
+.mc-dot.st-edited, .mc-dot.st-added { stroke: var(--gold); stroke-width: 1.5; }
+.mc-dot:hover, .mc-dot:focus-visible, .mc-dot.is-hover { stroke: var(--ink); stroke-width: 1.5; outline: none; }
+.mc-dot.is-sel { stroke: var(--gold); stroke-width: 2.5; }
+.mc-pip.is-off, .mc-dot.is-off { opacity: 0.3; }
+.mc-pip.is-off:hover, .mc-dot.is-off:hover { opacity: 1; }
+.mc-trybox { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--green) 35%, var(--line)); background: color-mix(in srgb, var(--green) 4%, var(--panel)); }
+.mc-tryhead { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 8px 18px; align-items: end; }
+.mc-try > span { display: flex; align-items: center; gap: 7px; }
+.mc-try > span .ic { color: var(--green); }
+.mc-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mc-words .chip { padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line2); color: var(--ink2); font-size: 12px; }
+.mc-words .chip.hit { border-color: var(--green); color: var(--green); }
+.mc-say { grid-column: 1 / -1; margin: 0; color: var(--ink2); font-size: 13px; }
+.mc-rule { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--ink3); font-size: 12px; }
+.mc-rule .ic { flex: none; margin-top: 1px; }
+.mc-diff { display: grid; gap: 4px; padding: 8px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); font-size: 12.5px; }
+.mc-diff del { color: var(--amber); text-decoration: line-through; }
+.mc-diff ins { color: var(--green); text-decoration: none; }
+.mc-trybox > *, .mc-tryhead > * { min-width: 0; }

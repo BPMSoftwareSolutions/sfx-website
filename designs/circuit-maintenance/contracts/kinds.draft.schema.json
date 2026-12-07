@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/circuit-maintenance/kinds.draft.json",
   "title": "What every part of a circuit is",
-  "description": "Each kind of part the blueprint draws (data/kinds.json): its label, glyph and tone, where it lives in a circuit, what it refers to and what refers to it (so a removal shows what it touches and takes what it leaves), and the actions its lens offers. And the kinds of step, the input types with the control each gets in a UI/UX contract, the glyph of each way a run ends, a new capability's blank, and the step templates the Add step editor offers.",
+  "description": "Each kind of part the blueprint draws (data/kinds.json): its label, glyph and tone, where it lives in a circuit, what it refers to and what refers to it (so a removal shows what it touches and takes what it leaves), and the actions its lens offers. And the kinds of step, the input types with the control each gets in a UI/UX contract, the glyph of each way a run ends, a new capability's blank, and the step templates the Add step editor offers. A kind lives in a circuit (its where a path in the circuit document) or in one of the estate's own collections (its where @ and the collection's path, as estate names it): one with a scope belongs to the capability its scope field names (a model role, to the capability it is asked in); one without belongs to the estate itself (the MCP catalogue's servers, tools and entries).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,8 @@
     "types",
     "outcomes",
     "blank",
-    "steps"
+    "steps",
+    "estate"
   ],
   "properties": {
     "$schema": {
@@ -162,6 +163,12 @@
               "pattern": "^[a-z][a-z0-9-]*$",
               "maxLength": 80
             }
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "For a kind in one of the estate's collections: the field naming the capability an item belongs to. Absent, the item belongs to the estate."
           }
         }
       },
@@ -179,6 +186,20 @@
         "experience",
         "observe"
       ]
+    },
+    "estate": {
+      "description": "The estate's own collections, each by the path the workbench keeps it at and the path in the bundle it is read from.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(.[a-z][A-Za-z0-9]*)*$",
+        "maxLength": 60
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(.[a-z][A-Za-z0-9]*)*$",
+        "maxLength": 60
+      }
     },
     "opKinds": {
       "type": "object",

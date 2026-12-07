@@ -52,7 +52,8 @@
   "scenes": [
     "troubleshoot",
     "compose",
-    "ontology"
+    "ontology",
+    "mcp"
   ],
   "screens": [
     {
@@ -168,6 +169,42 @@
       "after": "keep",
       "title": "Kept from coming back",
       "note": "The review findings the change set clears, each warned or blocked from returning."
+    },
+    {
+      "scene": "mcp",
+      "after": "open-mcp",
+      "title": "The MCP catalogue",
+      "note": "Its circuits, the registry, two servers and their tools, the estate's 290 by verb, and the models that choose."
+    },
+    {
+      "scene": "mcp",
+      "after": "reread",
+      "title": "A server's words, read again",
+      "note": "Mis-decoded text back to its bytes and decoded as UTF-8, before and after."
+    },
+    {
+      "scene": "mcp",
+      "after": "scenario",
+      "title": "A scenario for a tool",
+      "note": "Given the connection, when the estate calls geocode, then what it answers."
+    },
+    {
+      "scene": "mcp",
+      "after": "try",
+      "title": "An objective, tried",
+      "note": "The first page the selection model would be offered, lit on the drawing: by ID, since nothing matches."
+    },
+    {
+      "scene": "mcp",
+      "after": "ranked",
+      "title": "Ranked by its keywords",
+      "note": "call-mcp-tool leads the first page once it declares what it reaches."
+    },
+    {
+      "scene": "mcp",
+      "after": "named",
+      "title": "The tools a model is offered",
+      "note": "Both servers named to the selection role, verified tools only."
     }
   ],
   "parts": [
@@ -476,6 +513,67 @@
         [
           "ontology",
           "keep"
+        ]
+      ]
+    },
+    {
+      "kind": "server",
+      "does": "Open a connected server, read what it says and the tools it listed; read its mis-decoded words again as UTF-8",
+      "beats": [
+        [
+          "mcp",
+          "nws"
+        ],
+        [
+          "mcp",
+          "reread"
+        ]
+      ]
+    },
+    {
+      "kind": "tool",
+      "does": "Open a server's tool, declare a scenario that verifies it, call it through its circuit",
+      "beats": [
+        [
+          "mcp",
+          "geocode"
+        ],
+        [
+          "mcp",
+          "scenario"
+        ],
+        [
+          "mcp",
+          "go"
+        ]
+      ]
+    },
+    {
+      "kind": "entry",
+      "does": "Open one of the estate's own tools, write its example inquiries, declare the keywords an objective is matched on",
+      "beats": [
+        [
+          "mcp",
+          "call-tool"
+        ],
+        [
+          "mcp",
+          "keywords"
+        ]
+      ]
+    },
+    {
+      "kind": "model",
+      "word": "Tool selection",
+      "does": "Try an objective on a selecting role; choose the tools it offers its model: where from, which servers, verified only, ranked, how many a page",
+      "beats": [
+        [
+          "mcp",
+          "try"
+        ],
+        [
+          "mcp",
+          "servers"
         ]
       ]
     }

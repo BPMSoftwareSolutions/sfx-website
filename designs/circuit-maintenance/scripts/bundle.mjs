@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * Everything the workbench reads, as one document: the kinds, checks, model roles, words, look, the kept run, every circuit, every scene and
- * the ontology review, read from data/ as they are. The server answers bundle.json with it (a page carries no data of its own) and scripts/check.mjs holds it.
+ * Everything the workbench reads, as one document: the kinds, checks, model roles, words, look, the kept run, every circuit, every scene,
+ * the ontology review and the MCP catalogue, read from data/ as they are. The server answers bundle.json with it (a page carries no data of its own) and scripts/check.mjs holds it.
  *
  *   import { bundle } from './bundle.mjs';   const D = bundle();
  */
@@ -24,6 +24,8 @@ export function bundle() {
   const D = {};
   for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
   D.circuits = folder('data/circuits');
+  // The MCP catalogue as the estate declares it (data/mcp, read by scripts/mcp-read.mjs).
+  D.mcp = readJson('data/mcp/catalogue.json');
   D.scenes = folder('data/scenes');
   // The ontology review (data/review), as much of it as the workbench draws: the review, its checks' words and domains, the history its trend
   // draws, the status vocabulary, the domains' sizes, and the two version families and two providers it read whole.

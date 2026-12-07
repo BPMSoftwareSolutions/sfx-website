@@ -13,7 +13,8 @@
     "changes": "Change set",
     "run_it": "Run it",
     "theme": "Light or dark",
-    "review": "Review {day}"
+    "review": "Review {day}",
+    "mcp": "MCP catalogue"
   },
   "viewbar": {
     "estate": "In the estate",
@@ -26,14 +27,16 @@
       "review": "Every check the review found, by level, standing on the circuit it is repaired on. Open one to repair it there.",
       "circuit": "Every part is a link. Open one to change it; the circuit stays the map.",
       "around": "The capabilities that call it, on the left, and the ones it calls, on the right. Open one to go round it.",
-      "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them."
+      "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them.",
+      "mcp": "What the estate offers its models as tools: the registry, each connected server and its tools, the estate's own, and the models that select. Open one to keep it up."
     },
     "cam": {
       "zoom-out": "Zoom out",
       "zoom-in": "Zoom in",
       "fit": "Fit",
       "expand": "Expand"
-    }
+    },
+    "mcp": "MCP catalogue"
   },
   "circuit": {
     "aria": "Scenario circuit blueprint of {id}",
@@ -515,6 +518,44 @@
         "word": "Use a controlled word",
         "glyph": "pilcrow",
         "editor": "outcome-word"
+      },
+      "mcp-reread": {
+        "word": "Read it again as UTF-8",
+        "glyph": "reconcile",
+        "editor": "mcp-reread",
+        "view": "mcp"
+      },
+      "mcp-scenario": {
+        "word": "Add a verifying scenario",
+        "glyph": "flask",
+        "editor": "mcp-scenario",
+        "view": "mcp"
+      },
+      "mcp-examples": {
+        "word": "Write its examples",
+        "glyph": "question",
+        "editor": "mcp-examples",
+        "view": "mcp"
+      },
+      "mcp-keywords": {
+        "word": "Declare keywords",
+        "glyph": "key",
+        "editor": "mcp-keywords",
+        "view": "mcp"
+      },
+      "mcp-tools": {
+        "word": "Choose its tools",
+        "glyph": "sliders",
+        "editor": "mcp-tools",
+        "view": "mcp"
+      },
+      "mcp-open": {
+        "word": "Open its circuit",
+        "glyph": "route"
+      },
+      "mcp-call": {
+        "word": "Call it through its circuit",
+        "glyph": "play"
       }
     },
     "values": {
@@ -1079,5 +1120,419 @@
     "yourTurn": "Your turn: click the part that pulses",
     "ended": "End of the scene. Restart, step back, or keep working: the workbench is yours.",
     "scenes": "Scenes"
+  },
+  "mcp": {
+    "aria": "The MCP catalogue: its circuits, the registry, the connected servers and their tools, the estate's own tools and the models that select",
+    "lensAria": "The MCP catalogue, beneath the drawing",
+    "title": "The MCP catalogue",
+    "sub": "{tools} tools the estate can offer its models: {entries} of its own capabilities and {server} listed by {servers} connected servers · estate model {model}",
+    "lensSub": "{n} findings to clean up · read from estate model {model}",
+    "ofN": "{n} of {of}",
+    "circuitAria": "Open {id}",
+    "serverAria": "{name}: {n} tools",
+    "toolAria": "{name}: {state}",
+    "groupAria": "{verb}: {n} tools",
+    "roleAria": "{id}, answered by {model}",
+    "groupSub": "{n} of the estate's tools start with this verb",
+    "entrySub": "An estate tool · {verb}",
+    "roleSub": "{model} · asked in {cap}",
+    "crumbs": {
+      "stage": "Registry",
+      "server": "Server",
+      "tool": "Tool",
+      "group": "Verb",
+      "entry": "Estate tool",
+      "model": "Model"
+    },
+    "rows": {
+      "circuits": {
+        "word": "Its circuits",
+        "glyph": "route",
+        "n": "read · connect · call"
+      },
+      "registry": {
+        "word": "Registry",
+        "glyph": "funnel",
+        "n": "search to verified"
+      },
+      "servers": {
+        "word": "Servers",
+        "glyph": "protocol",
+        "n": "{n} connected · {t} tools"
+      },
+      "entries": {
+        "word": "Estate tools",
+        "glyph": "catalog",
+        "n": "{n} tools · {g} verbs"
+      },
+      "models": {
+        "word": "Models",
+        "glyph": "network",
+        "n": "how a tool is chosen"
+      }
+    },
+    "circuits": {
+      "catalogue": "Reads the catalogue",
+      "connect": "Connects a server",
+      "call": "Calls a tool"
+    },
+    "stages": {
+      "search": {
+        "word": "Searched",
+        "glyph": "search",
+        "about": "The search profiles the registry runs over public catalogues of servers, packages and APIs."
+      },
+      "listings": {
+        "word": "Listed",
+        "glyph": "list",
+        "about": "What the searches found, one listing each, by the catalogue it came from."
+      },
+      "analyses": {
+        "word": "Analysed",
+        "glyph": "binding",
+        "about": "Each listing analysed for how the estate would bind to it, by binding archetype."
+      },
+      "surfaces": {
+        "word": "Surfaced",
+        "glyph": "eye",
+        "about": "The surfaces a listing offers (an MCP server, a package release, an API), each discovered and ready to connect."
+      },
+      "connections": {
+        "word": "Connected",
+        "glyph": "connect",
+        "about": "The surfaces connect-mcp-server resolved into a governed connection: initialize, then tools/list, through the estate's own exchanges."
+      },
+      "scenarios": {
+        "word": "Scenarios",
+        "glyph": "flask",
+        "about": "Scenarios declared for a connected tool: given the connection, when the estate calls the tool with these arguments, then it answers what is expected."
+      },
+      "verified": {
+        "word": "Verified",
+        "glyph": "verified",
+        "about": "Scenarios run through call-mcp-tool and held: every expectation met."
+      }
+    },
+    "server": {
+      "host": "{host} · {transport} · v{version}",
+      "tools": "{n} tools · {v} verified"
+    },
+    "verdicts": {
+      "verified": "Verified",
+      "declared": "Scenario declared, not run yet",
+      "none": "No scenario"
+    },
+    "verdictGlyphs": {
+      "verified": "verified",
+      "declared": "flask",
+      "none": "plug"
+    },
+    "from": {
+      "catalogue": "Every MCP tool",
+      "granted": "Only those it grants"
+    },
+    "rank": {
+      "relevance": "Ranked by the objective",
+      "none": "By ID"
+    },
+    "network": {
+      "objective": "An objective",
+      "objectiveSub": "what a person asks OV3 for",
+      "selects": "Selects a tool",
+      "fills": "Fills its arguments",
+      "calls": "Calls a server tool",
+      "servers": "Connected servers",
+      "reach": "{n} tools on {s} servers",
+      "config": "{from} · {rank} · {page} a page · {s} servers",
+      "via": "asked through {via}",
+      "about": {
+        "objective": "What a person asks OV3 for, in their own words. The selecting role's lens tries one.",
+        "call": "call-mcp-tool: the estate's binding for MCP servers over Streamable HTTP, calling one tool of a connected server.",
+        "servers": "The servers the registry connects; a role names their tools to its model through call-mcp-tool."
+      }
+    },
+    "tiles": {
+      "count": {
+        "word": "Found",
+        "glyph": "calc"
+      },
+      "source": {
+        "word": "From",
+        "glyph": "globe"
+      },
+      "archetype": {
+        "word": "Binding",
+        "glyph": "binding",
+        "sub": "the estate has it: {has}"
+      },
+      "server": {
+        "word": "Server",
+        "glyph": "protocol"
+      },
+      "verified": {
+        "word": "Tool",
+        "glyph": "verified"
+      },
+      "endpoint": {
+        "word": "Endpoint",
+        "glyph": "globe",
+        "about": "Where the server answers, and the transport it speaks."
+      },
+      "exchange": {
+        "word": "Reached through",
+        "glyph": "route",
+        "cred": "credential {ref}",
+        "open": "a public endpoint: no credential",
+        "about": "The exchange capability every call to the server goes through."
+      },
+      "protocol": {
+        "word": "Protocol",
+        "glyph": "protocol",
+        "sub": "server v{version} · offers {offers}"
+      },
+      "tools": {
+        "word": "Tools it listed",
+        "glyph": "plug",
+        "sub": "{v} verified"
+      },
+      "says": {
+        "word": "What it says",
+        "glyph": "file",
+        "none": "No instructions",
+        "about": "The server's own instructions, as initialize answered them: the model reads them beside its tools."
+      },
+      "listing": {
+        "word": "Listed in",
+        "glyph": "list"
+      },
+      "does": {
+        "word": "What it does",
+        "glyph": "meaning",
+        "about": "The tool's description, as tools/list answered it: what the model reads to choose it."
+      },
+      "reads": {
+        "word": "Effect",
+        "glyph": "eye",
+        "only": "Read-only",
+        "changes": "Changes things"
+      },
+      "input": {
+        "word": "Its input fields",
+        "glyph": "input-mark",
+        "value": "{n} · {r} required",
+        "none": "No fields",
+        "required": "required"
+      },
+      "scenario": {
+        "word": "Verified by",
+        "glyph": "flask",
+        "value": "{verdict} · {held} of {of} held",
+        "declared": "Declared, not run yet",
+        "none": "Nothing",
+        "noneSub": "no scenario has called it"
+      },
+      "entry": {
+        "word": "Estate tool",
+        "glyph": "cube"
+      },
+      "more": {
+        "word": "And more",
+        "glyph": "dots",
+        "value": "{n} more"
+      },
+      "intent": {
+        "word": "Its intent",
+        "glyph": "meaning",
+        "about": "What the tool is for, from its declaration: the first thing System One reads of it."
+      },
+      "example": {
+        "word": "Asked as",
+        "glyph": "question",
+        "none": "No examples",
+        "noneSub": "System One has its intent alone",
+        "about": "An example inquiry it answers (relevant_inquery): what System One weighs an objective against."
+      },
+      "words": {
+        "word": "Matched on",
+        "glyph": "key",
+        "none": "No keywords declared",
+        "sub": "and its ID: {id}",
+        "about": "The words an objective is matched on: the keywords declared for it and the words of its ID."
+      },
+      "select": {
+        "word": "Selectable",
+        "glyph": "check-circle",
+        "yes": "A model can select it",
+        "no": "No model can select it",
+        "held": "Held back: an orchestrator",
+        "sub": "{roots} root · {inputs} input"
+      },
+      "offer": {
+        "word": "Offered",
+        "glyph": "rows",
+        "value": "#{n} · page {page}",
+        "out": "Not offered",
+        "for": "for “{objective}”",
+        "byId": "by ID: no objective tried"
+      },
+      "model": {
+        "word": "Answered by",
+        "glyph": "sparkle"
+      },
+      "from": {
+        "word": "Its tools",
+        "glyph": "catalog",
+        "sub": "{n} offered · {x} orchestrators held back",
+        "none": "It grants none",
+        "about": "Every capability flagged as MCP tooling, never an objective orchestrator."
+      },
+      "reach": {
+        "word": "Servers it names",
+        "glyph": "protocol",
+        "value": "{s} of {of}",
+        "sub": "{n} tools through {call}{only}",
+        "verified": ", verified only",
+        "none": "It names no server's tools: a model can select call-mcp-tool, but is told of no tool to call with it."
+      },
+      "rank": {
+        "word": "Its offer",
+        "glyph": "trend",
+        "sub": "{page} a page · {pages} pages"
+      },
+      "offered": {
+        "word": "Offered to models",
+        "glyph": "catalog",
+        "sub": "of {n} flagged as MCP tooling · {x} orchestrators held back"
+      },
+      "servers": {
+        "word": "Connected servers",
+        "glyph": "protocol",
+        "sub": "{t} tools · {v} verified"
+      },
+      "surfaced": {
+        "word": "Surfaced, not connected",
+        "glyph": "eye",
+        "sub": "of {n} surfaces the registry found"
+      },
+      "found": {
+        "word": "To clean up",
+        "glyph": "wand",
+        "sub": "{danger} block · {warn} need work · {info} tidy"
+      },
+      "examples": {
+        "word": "Without examples",
+        "glyph": "question",
+        "sub": "of {n} estate tools"
+      },
+      "keywords": {
+        "word": "Declare keywords",
+        "glyph": "key",
+        "sub": "the rest match an objective by their ID's words alone"
+      },
+      "page": {
+        "word": "A page at a time",
+        "glyph": "rows",
+        "sub": "{pages} pages; the ranking decides the first"
+      }
+    },
+    "try": {
+      "label": "Try an objective",
+      "hint": "what a person might ask, e.g. the weather forecast for Washington, DC",
+      "at": "#{n}",
+      "matched": "matched {words}",
+      "byId": "no word matched: in ID order",
+      "rest": "The rest of page one",
+      "restValue": "{n} more",
+      "restSub": "{n} offered in {pages} pages",
+      "call": "Server tools",
+      "callIn": "call-mcp-tool is #{n}",
+      "callLater": "call-mcp-tool waits for page {page}",
+      "callOut": "call-mcp-tool is not offered",
+      "fits": "the objective names {tools}",
+      "reaches": "it reaches {n} server tools; the objective names none",
+      "reachesNone": "it names no server's tools",
+      "empty": "Type what a person might ask: the page lights the tools its model would be offered first.",
+      "ranked": "Matched first: {ids}{more}. The rest of the page follows by ID.",
+      "none": "No tool matches {words}: the first page is in ID order.",
+      "rule": "Words of {min} letters or more, a plural's s dropped, matched on each tool's keywords and ID words (analysis.capability_relevance); the model is offered {page} at a time. The ranking shortens the first prompt: it grants and denies nothing.",
+      "rankedMore": " and {n} more"
+    },
+    "editors": {
+      "mcp-reread": {
+        "title": "Read the server's words again as UTF-8",
+        "note": "{n} texts were stored mis-decoded. Each is read back to its bytes and decoded as UTF-8:",
+        "ok": "Store them as UTF-8"
+      },
+      "mcp-scenario": {
+        "title": "A scenario that verifies {name}",
+        "note": "Given the governed connection, when the estate calls the tool with these arguments, then it answers what you expect. Its fields: {fields} (* required).",
+        "name": "Scenario",
+        "nameHint": "e.g. Geocode the White House",
+        "args": "Arguments (JSON)",
+        "argsHint": "e.g. {example}",
+        "then": "Then it answers",
+        "thenHint": "what the answer must show",
+        "ok": "Declare the scenario",
+        "given": "a governed connection to {name} over {transport}, admitted for read-only use",
+        "when": "the estate asks {tool} with {args}"
+      },
+      "mcp-examples": {
+        "title": "Example inquiries for {id}",
+        "note": "Up to three things a person might ask that this tool answers. System One weighs every objective against them.",
+        "q": "Example {n}",
+        "hint": "a question this tool answers",
+        "ok": "Save the examples"
+      },
+      "mcp-keywords": {
+        "title": "Keywords for {id}",
+        "note": "An objective is matched on these words and its ID's ({id}). Lower case, one word each.",
+        "words": "Keywords",
+        "hint": "e.g. weather, forecast, alert",
+        "ok": "Declare the keywords"
+      },
+      "mcp-tools": {
+        "title": "The tools {id} offers its model",
+        "note": "What its model is offered when it selects a tool for an objective. Nothing here grants a tool the dispatch would refuse.",
+        "from": "Its tools",
+        "granted": "The tools it grants",
+        "grantedHint": "capability IDs, comma separated",
+        "server": "{name} · {n} tools",
+        "yes": "Named to its model",
+        "no": "Not named",
+        "verified": "Server tools",
+        "verifiedOnly": "Verified only",
+        "everyTool": "Every listed tool",
+        "rank": "Its offer",
+        "page": "Tools a page",
+        "ok": "Save its tools"
+      }
+    },
+    "pop": {
+      "intent": "Intent",
+      "steps": "Steps",
+      "kind": "Kind",
+      "count": "Count",
+      "by": "By source",
+      "about": "About",
+      "endpoint": "Endpoint",
+      "transport": "Transport",
+      "exchange": "Exchange",
+      "protocol": "Protocol",
+      "tools": "Tools",
+      "does": "Does",
+      "fields": "Fields",
+      "standing": "Standing",
+      "some": "Some",
+      "examples": "Examples",
+      "keywords": "Keywords",
+      "offered": "Offered",
+      "model": "Model",
+      "in": "Asked in",
+      "instructions": "Instructions",
+      "open": "Click to open it beneath",
+      "openCircuit": "Click to open its circuit"
+    },
+    "few": "other verbs",
+    "fewSub": "{n} tools whose verb has only one or two"
   }
 }

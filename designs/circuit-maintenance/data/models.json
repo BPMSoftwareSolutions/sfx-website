@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/models.draft.schema.json",
-  "about": "The inference models a circuit's steps are answered by, and the roles that select them. ask-model resolves its provider from the declared rows of sidefx:model-providers (the request's modelProvider, else the MODEL_SELECTION of its modelRole) and writes the request in that provider's dialect; the dialects are the two its compose statement writes (openai-chat-completions, gemini-generate-content). ask-system-one asks TypeSafe AI's System One typed questions, answered by probabilities. DeepSeek Flash is the default today. The roles, their selections and instructions are drawn for this design from the capabilities' own words: the build reads them from sidefx:model-providers and the steps that compose each request.",
+  "about": "The inference models a circuit's steps are answered by, and the roles that select them. ask-model resolves its provider from the declared rows of sidefx:model-providers (the request's modelProvider, else the MODEL_SELECTION of its modelRole) and writes the request in that provider's dialect; the dialects are the two its compose statement writes (openai-chat-completions, gemini-generate-content). ask-system-one asks TypeSafe AI's System One typed questions, answered by probabilities. DeepSeek Flash is the default today. The roles, their selections and instructions are drawn for this design from the capabilities' own words: the build reads them from sidefx:model-providers and the steps that compose each request. A role that selects a tool says which tools its model is offered (tools): every capability flagged as MCP tooling or only those it grants (analysis.objective_agent_step_typed_v1's visibleCapabilities), the connected servers whose tools it names to its model through call-mcp-tool and whether only verified ones, whether the offer is ranked by the objective (analysis.capability_relevance) or by ID, and how many a page (the agent's slice, 64 today).",
   "providers": [
     { "id": "typesafe-ai", "name": "TypeSafe AI", "model": "System One", "via": "ask-system-one", "dialect": "typed questions, answered by probabilities", "glyph": "check-ask", "tone": "cyan" },
     { "id": "deepseek", "name": "DeepSeek", "model": "DeepSeek Flash", "via": "ask-model", "dialect": "openai-chat-completions", "glyph": "sparkle", "tone": "blue" },
@@ -11,7 +11,8 @@
     {
       "id": "objective-selection", "capability": "request-capability-from-objective-v3", "ops": ["select"], "via": "ask-system-one", "selection": "typesafe-ai",
       "format": "typed", "schema": "system-one-answers.v1",
-      "instructions": "Which of the offered capabilities answers this objective? Answer each candidate with the probability that it does."
+      "instructions": "Which of the offered capabilities answers this objective? Answer each candidate with the probability that it does.",
+      "tools": { "from": "catalogue", "granted": [], "servers": [], "verified": true, "rank": "relevance", "page": 64 }
     },
     {
       "id": "objective-turn", "capability": "request-capability-from-objective-v3", "ops": ["compose-model", "model"], "via": "ask-model", "selection": "deepseek",

@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/look.draft.schema.json",
-  "about": "How the workbench looks and moves: the blueprint's sizes in the drawing's own units (laid out by js/layout.js), the estate view's chips and gutters, the camera (the margin round what it frames, the closest it comes in screen pixels per drawing unit, the least it shows a whole drawing at before it opens on the run's page instead, its glide in ms, the wheel's zoom per pixel, the drag that takes it over), the pickers, the run's pace (ms per hop between parts, the dwell at a step, the dwell at the outcome) and the scene player's timing in ms (the cursor's least and most travel, a press, characters typed per second, a hover, the least hold after a step, the hold per word said, the gap between actions, the speeds offered, the player's height in px). The colours are the stylesheet's custom properties, in dark and light.",
+  "about": "How the workbench looks and moves: the blueprint's sizes in the drawing's own units (laid out by js/layout.js), the estate view's chips and gutters, the camera (the margin round what it frames, the closest it comes in screen pixels per drawing unit, the least it shows a whole drawing at before it opens on the run's page instead, its glide in ms, the wheel's zoom per pixel, the drag that takes it over), the pickers, the run's pace (ms per hop between parts, the dwell at a step, the dwell at the outcome) and the scene player's timing in ms (the cursor's least and most travel, a press, characters typed per second, a hover, the least hold after a step, the hold per word said, the gap between actions, the speeds offered, the player's height in px). The colours are the stylesheet's custom properties, in dark and light. The MCP catalogue (mcp): its margins and rows, the circuit and stage chips, each server with its tool pips, the estate's tools as dots by verb, the model chips, how many tiles a lens shows, and the page sizes a role can choose.",
   "art": "/designs/infographic-layer/data/artwork/{sha256}.png",
   "layout": {
     "pad": 16,
@@ -169,5 +169,56 @@
       0.5
     ],
     "height": 140
+  },
+  "mcp": {
+    "pad": 28,
+    "title": 64,
+    "head": 170,
+    "width": 1850,
+    "gutter": 12,
+    "rowGap": 26,
+    "where": 8,
+    "offer": 6,
+    "pages": [
+      32,
+      64,
+      128
+    ],
+    "circuit": {
+      "w": 420,
+      "h": 150,
+      "head": 34,
+      "inset": 8
+    },
+    "stage": {
+      "w": 180,
+      "h": 92,
+      "arrow": 28
+    },
+    "server": {
+      "w": 818,
+      "head": 62,
+      "inset": 12,
+      "cols": 4,
+      "pip": {
+        "w": 192,
+        "h": 40,
+        "gap": 8
+      }
+    },
+    "group": {
+      "w": 166,
+      "head": 28,
+      "inset": 10,
+      "cols": 11,
+      "dot": 9,
+      "gap": 4,
+      "least": 3
+    },
+    "model": {
+      "w": 290,
+      "h": 96,
+      "arrow": 38
+    }
   }
 }

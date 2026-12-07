@@ -1,0 +1,160 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "mcp",
+  "short": "MCP catalogue",
+  "title": "The MCP catalogue, and how a model chooses from it",
+  "about": "The MCP catalogue as the estate declares it (model 34): its circuits, the registry from search to verified, two connected servers and their sixteen tools, and the estate's own 290. A server's mis-decoded words read again as UTF-8; a scenario declared for geocode, which nothing verified. Then OV3's selection role tries an objective: nothing matches, so keywords are declared on call-mcp-tool and the role names both servers' verified tools to its model. A weather forecast called through call-mcp-tool, and the change set submitted.",
+  "covers": ["mcp", "server", "tool", "entry", "model", "run", "changes"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "catalogue",
+      "title": "The catalogue",
+      "beats": [
+        {
+          "id": "open-mcp",
+          "say": "Open the MCP catalogue: what the estate offers its models as tools. Its three circuits on top, then the registry, the two connected servers with the tools they listed, the estate's own 290 tools by verb, and the models that choose.",
+          "do": [{ "click": "view:mcp" }]
+        },
+        {
+          "id": "overview",
+          "say": "Beneath it, the catalogue itself: 285 tools offered to models, five orchestrators held back, two servers, and 47 findings to clean up.",
+          "do": [{ "hover": "tile:ov-found" }]
+        },
+        {
+          "id": "connected",
+          "say": "The registry's Connected stage: of 21 surfaces its searches found, two are connected through connect-mcp-server. Both are weather servers over Streamable HTTP.",
+          "do": [{ "click": "stage:connections" }]
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "title": "Keep a server clean",
+      "beats": [
+        {
+          "id": "nws",
+          "say": "Open the NWS server. What it says is amber: its instructions were stored mis-decoded, so an arrow reads as noise, and six of its tool descriptions have the same.",
+          "do": [{ "click": "server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0" }]
+        },
+        {
+          "id": "reread",
+          "say": "Read it again as UTF-8: each text back to its bytes, then decoded as it was sent. Before and after, side by side.",
+          "do": [{ "click": "act:mcp-reread" }]
+        },
+        {
+          "id": "reread-done",
+          "say": "Seven texts stored as UTF-8, each staged in the change set.",
+          "do": [{ "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verify a tool",
+      "beats": [
+        {
+          "id": "geocode",
+          "say": "geocode, on weather-intel: the tool its own instructions say to call first. No scenario verifies it.",
+          "do": [{ "click": "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode" }]
+        },
+        {
+          "id": "scenario",
+          "say": "Declare a scenario that verifies it: given the connection, when the estate asks geocode for the White House, then it answers its coordinates.",
+          "do": [
+            { "click": "act:mcp-scenario" },
+            { "type": "input:title", "text": "Geocode the White House" },
+            { "type": "input:args", "text": "{\"address\": \"1600 Pennsylvania Ave NW, Washington DC\"}" },
+            { "type": "input:then", "text": "the server answers a latitude and longitude near 38.90, -77.04" }
+          ]
+        },
+        {
+          "id": "declared",
+          "say": "Declared. geocode's pip turns blue: verified once the registry's Verify stage runs it.",
+          "do": [{ "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "title": "How a model chooses",
+      "beats": [
+        {
+          "id": "role",
+          "say": "Open OV3's selection role. System One answers which tool fits an objective. It is offered every MCP tool but the orchestrators, ranked by the objective, 64 a page, and it names no server's tools.",
+          "do": [{ "click": "model:objective-selection" }]
+        },
+        {
+          "id": "try",
+          "say": "Try an objective. No tool matches its words: a tool matches on its keywords and the words of its ID, and none declares keywords. So the first page is in ID order, and nothing tells the model of a weather tool to call.",
+          "do": [{ "type": "input:objective", "text": "weather forecast for Washington, DC" }]
+        },
+        {
+          "id": "call-tool",
+          "say": "Open call-mcp-tool, the estate's binding for MCP servers. It sits at 60 on the first page only because of its ID.",
+          "do": [{ "click": "tile:try-call" }]
+        },
+        {
+          "id": "keywords",
+          "say": "Declare its keywords from what its servers do: weather, forecast, alert, geocode.",
+          "do": [
+            { "click": "act:mcp-keywords" },
+            { "type": "input:keywords", "text": "weather, forecast, alert, geocode" },
+            { "click": "ok" }
+          ]
+        },
+        {
+          "id": "ranked",
+          "say": "Back on the role, the same objective: call-mcp-tool now leads the first page, matched on weather and forecast.",
+          "do": [{ "click": "tile:en-offer:objective-selection" }]
+        },
+        {
+          "id": "servers",
+          "say": "Choose its tools: name both connected servers to its model, verified tools only. A tool nothing has verified is not offered.",
+          "do": [
+            { "click": "act:mcp-tools" },
+            { "click": "opt:srv:us-weather-forecast-alerts:yes" },
+            { "click": "opt:srv:nws-weather-mcp-server:yes" }
+          ]
+        },
+        {
+          "id": "named",
+          "say": "Saved. The role reaches two verified tools through call-mcp-tool, and the objective names both: weather_forecast and nws_get_forecast. geocode waits until its scenario passes.",
+          "do": [{ "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "title": "Call it",
+      "beats": [
+        {
+          "id": "forecast",
+          "say": "Open weather_forecast: verified by its Washington, DC scenario, four of four expectations held.",
+          "do": [{ "click": "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast" }]
+        },
+        {
+          "id": "go",
+          "say": "Call it through its circuit. call-mcp-tool runs with the staged changes: it admits the call, reaches the server through http-exchange-public, and answers.",
+          "do": [{ "click": "act:mcp-call" }, { "wait": 9000 }]
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "title": "Submit",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set: the texts read again, geocode's scenario, call-mcp-tool's keywords, and what the selection role offers its model.",
+          "do": [{ "click": "top:changes" }]
+        },
+        {
+          "id": "submitted",
+          "say": "Submit it as one authoring request.",
+          "do": [{ "click": "changes:submit" }]
+        }
+      ]
+    }
+  ]
+}

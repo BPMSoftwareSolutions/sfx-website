@@ -10,8 +10,8 @@
  *   node designs/circuit-maintenance/scripts/capture.mjs <id> ...       only those
  *   node designs/circuit-maintenance/scripts/capture.mjs --check        write nothing; exit 1 when a kept circuit differs from what the estate gives now
  *
- * Which: data/review/checks.json drawn.circuits, and every version of drawn.families (the family's base and each -vN the estate declares), less the
- * circuits the seed lays out.
+ * Which: data/review/checks.json drawn.circuits, the MCP catalogue's own circuits (data/mcp/catalogue.json circuits), and every version of
+ * drawn.families (the family's base and each -vN the estate declares), less the circuits the seed lays out.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +21,7 @@ import { circuitOf, DESIGN, read } from './circuit-of.mjs';
 const argv = process.argv.slice(2), check = argv.includes('--check');
 const named = argv.filter((a) => !a.startsWith('--'));
 const REVIEW = read('designs/circuit-maintenance/data/review/checks.json');
+const MCP = read('designs/circuit-maintenance/data/mcp/catalogue.json');
 const seeded = new Set(fs.readdirSync(path.join(DESIGN, '../capability-maintenance/data/estate')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).concat(['generate-executive-financial-report']));
 const parse = (/** @type {string | null} */ text) => { try { return text ? JSON.parse(text) : null; } catch { return null; } };
 const digest = (/** @type {string | null} */ hex) => (hex ? `sha256:${String(hex).toLowerCase()}` : null);
@@ -29,7 +30,7 @@ const familyOf = (/** @type {string} */ id) => id.replace(/-v\d+$/, '');
 
 // Every version of each family the review reconciles, as the estate declares them.
 const [fams] = await readEstate(`SET NOCOUNT ON; SELECT capability_id AS id FROM model.capability WHERE ${REVIEW.drawn.families.map((/** @type {string} */ f) => `capability_id = N'${f}' OR capability_id LIKE N'${f}-v%'`).join(' OR ')} ORDER BY capability_pk;`);
-const ids = named.length ? named : [...new Set([...REVIEW.drawn.circuits, ...fams.map((/** @type {any} */ r) => r.id).filter((/** @type {string} */ id) => REVIEW.drawn.families.includes(familyOf(id)))])].filter((id) => !seeded.has(id));
+const ids = named.length ? named : [...new Set([...REVIEW.drawn.circuits, ...Object.values(MCP.circuits), ...fams.map((/** @type {any} */ r) => r.id).filter((/** @type {string} */ id) => REVIEW.drawn.families.includes(familyOf(id)))])].filter((id) => !seeded.has(id));
 
 let differs = 0;
 for (const id of ids) {
@@ -79,14 +80,18 @@ SELECT capability_id AS id FROM model.capability WHERE capability_id = N'${famil
   const currentOps = ops.filter((/** @type {any} */ o) => o.authorityVersion === current?.authorityVersion);
   const platformKind = (/** @type {string} */ p) => (/embodiment-plan|run-statement/.test(p) ? 'statement' : /transformation/.test(p) ? 'transformation' : /invocation/.test(p) ? 'invocation' : 'other');
   const operations = currentOps.map((/** @type {any} */ o) => {
-    const p = portsById.get(o.port) ?? { sem: {} };
-    const cfg = p.sem.configuration ?? {};
-    const platform = p.sem.platformCapabilityId ?? null;
+    // A step the authority binds itself, with no port invocation of its own (a for-each over the steps an earlier step planned): its provider,
+    // port and body capability are on the authority's own operation entry, and it is read from there, not left unbound.
+    const entry = (authSem.operations ?? []).find((/** @type {any} */ x) => x.operationId === o.id) ?? {};
+    const own = !o.port && !!entry.providerId;
+    const p = own ? { sem: {}, digest: def('EXECUTION_AUTHORITY')?.digest } : portsById.get(o.port) ?? { sem: {} };
+    const cfg = own ? entry : p.sem.configuration ?? {};
+    const platform = own ? entry.bodyCapabilityId ?? null : p.sem.platformCapabilityId ?? null;
     const kind = platformKind(platform ?? '');
     const literal = cfg.expression?.fields?.executionTarget?.value ?? null;
     const calls = kind === 'invocation' ? (cfg.providerId && !/ScenarioKernel/.test(cfg.providerId) ? cfg.providerId : null) : kind === 'transformation' ? literal : null;
     return {
-      name: o.id.replace(`${id}.`, ''), port: o.port, platform, kind, provider: cfg.providerId ?? null, calls,
+      name: o.id.replace(`${id}.`, ''), port: own ? entry.portId ?? null : o.port, platform, kind, provider: cfg.providerId ?? null, calls,
       dispatch: kind === 'invocation' && !calls ? (cfg.capabilityIdPath ?? null) : null,
       digest: digest(p.digest), config: kind === 'statement' ? String(cfg.statement ?? '') : JSON.stringify(cfg, null, 2), language: kind === 'statement' ? 'sql' : 'plain',
     };

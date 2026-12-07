@@ -1,0 +1,4554 @@
+{
+ "$schema": "../../contracts/mcp.draft.schema.json",
+ "about": "The MCP catalogue as the estate declares it, read by scripts/mcp-read.mjs: the provider registry's stages, each connected MCP server with the tools it listed and the scenarios that verify them, the estate's own MCP tooling, and the rule the agentic network ranks tools by and the page it offers them in. Every count and word is the estate's; tools are named by identity and input-schema digest.",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/mcp-read.mjs",
+  "model": 34,
+  "procedures": {
+   "relevance": "sha256:28c6568fb0b76fbe987e97f1f7ae629866c72ae1a0213a057b3d0c1d8cea6697",
+   "keywordIndex": "sha256:9809187ffc1a460ab7138dd24f074c92d37c2bb9e59741f7067b579daa97e9c6",
+   "agent": "sha256:5e4ef6181f3e7d6e663a51e8068214a5e96545d656a26df965bc795b6cd45f69",
+   "catalog": "sha256:9bd8187ac33a0338ccb874b23a5b1e577d4c837ecbbfaa63d9142595dadf5b0f",
+   "connect": "sha256:4eb3107dd255a8bbb91e7e030050edb8a0f45528082aa85d38b4ad60d1280f55",
+   "call": "sha256:8ebed4daf5217f705420cf5e1af13b9faad63e1b67e7b4c1154e77f8eaff78c5"
+  }
+ },
+ "circuits": {
+  "catalogue": "read-mcp-catalog",
+  "connect": "connect-mcp-server",
+  "call": "call-mcp-tool"
+ },
+ "callInput": {
+  "connectionId": "server",
+  "tool": "name",
+  "arguments": "arguments"
+ },
+ "registry": {
+  "stages": [
+   {
+    "id": "search",
+    "kind": "SEARCH_PROFILE",
+    "n": 7
+   },
+   {
+    "id": "listings",
+    "kind": "SOURCE_LISTING",
+    "n": 99,
+    "by": [
+     {
+      "source": "github",
+      "n": 31
+     },
+     {
+      "source": "cncf-landscape",
+      "n": 25
+     },
+     {
+      "source": "mcp-registry",
+      "n": 22
+     },
+     {
+      "source": "huggingface",
+      "n": 12
+     },
+     {
+      "source": "npm",
+      "n": 4
+     },
+     {
+      "source": "opentofu",
+      "n": 2
+     },
+     {
+      "source": "terraform",
+      "n": 2
+     },
+     {
+      "source": "cncf",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "analyses",
+    "kind": "BINDING_ANALYSIS",
+    "n": 57
+   },
+   {
+    "id": "surfaces",
+    "kind": "DISCOVERED_SURFACE",
+    "n": 21,
+    "by": [
+     {
+      "source": "mcp-server",
+      "n": 12
+     },
+     {
+      "source": "npm-package-release",
+      "n": 4
+     },
+     {
+      "source": "opentofu-provider-release",
+      "n": 2
+     },
+     {
+      "source": "api",
+      "n": 1
+     },
+     {
+      "source": "model-inference-endpoint",
+      "n": 1
+     },
+     {
+      "source": "model",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "id": "connections",
+    "kind": "PROVIDER_CONNECTION",
+    "n": 2
+   },
+   {
+    "id": "scenarios",
+    "kind": "PROVIDER_SCENARIO",
+    "n": 2
+   },
+   {
+    "id": "verified",
+    "kind": "SCENARIO_VERIFICATION",
+    "n": 2,
+    "of": 2
+   }
+  ],
+  "archetypes": [
+   {
+    "id": "mcp-remote",
+    "binding": "MCP over HTTP",
+    "mechanics": "An MCP client provider of ours, JSON-RPC over HTTP on http-exchange",
+    "estateHas": "partly"
+   },
+   {
+    "id": "hosted-inference",
+    "binding": "Hosted model inference",
+    "mechanics": "A model provider bound to an inference provider's HTTP endpoint, on http-exchange",
+    "estateHas": "no"
+   },
+   {
+    "id": "specification",
+    "binding": "Specification",
+    "mechanics": "No binding of its own: its implementations are the providers to bind",
+    "estateHas": "not applicable"
+   },
+   {
+    "id": "mcp-local-process",
+    "binding": "MCP as a local process",
+    "mechanics": "A process host that installs the package (npm, PyPI or a container) and speaks MCP over stdio",
+    "estateHas": "no"
+   },
+   {
+    "id": "model-weights",
+    "binding": "Model weights in a runtime",
+    "mechanics": "An inference runtime for its library, or a deployed inference endpoint",
+    "estateHas": "no"
+   },
+   {
+    "id": "curated-list",
+    "binding": "Curated list",
+    "mechanics": "Nothing to bind: its entries are the sources to scan",
+    "estateHas": "not applicable"
+   },
+   {
+    "id": "mcp-sdk",
+    "binding": "MCP SDK",
+    "mechanics": "No service to bind: the code-first reference for an MCP client provider of ours, then a dependency program in its language",
+    "estateHas": "partly"
+   },
+   {
+    "id": "mcp-repository",
+    "binding": "MCP server",
+    "mechanics": "An MCP client provider of ours, over HTTP on http-exchange or as a local process over stdio, once its transport is read",
+    "estateHas": "partly"
+   },
+   {
+    "id": "http-api",
+    "binding": "HTTP API",
+    "mechanics": "A provider declared from its API, on http-exchange over http-client",
+    "estateHas": "yes"
+   },
+   {
+    "id": "kubernetes-native",
+    "binding": "Kubernetes resources",
+    "mechanics": "A Kubernetes API client provider of ours (custom resources), with cluster credentials",
+    "estateHas": "no"
+   },
+   {
+    "id": "self-hosted-service",
+    "binding": "Self-hosted service",
+    "mechanics": "Infrastructure that runs it (a container or a Helm chart), then a binding to its API",
+    "estateHas": "no"
+   },
+   {
+    "id": "library",
+    "binding": "In-process library",
+    "mechanics": "A dependency program in its language runtime, written code first",
+    "estateHas": "partly"
+   },
+   {
+    "id": "cli",
+    "binding": "Command-line tool",
+    "mechanics": "A process host that runs it with its arguments",
+    "estateHas": "no"
+   }
+  ]
+ },
+ "servers": [
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "listing": "mcp-registry/com.datakoot/us-weather-forecast-alerts",
+   "surface": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "binding": "mcp-remote",
+   "mechanism": "call-mcp-tool",
+   "endpoint": {
+    "url": "https://weather.datakoot.com/mcp",
+    "transport": "streamable-http"
+   },
+   "exchange": "http-exchange-public",
+   "credential": null,
+   "server": {
+    "name": "weather-intel",
+    "title": null,
+    "version": "1.0.0",
+    "protocol": "2025-06-18",
+    "offers": [
+     "tools"
+    ]
+   },
+   "instructions": "Weather & Geo Intel: US weather forecasts, current conditions, active NWS alerts, recent earthquakes (USGS), ground elevation, and US address geocoding. Have a location as text - a street address or just a city like 'Chicago, IL'? Call geocode first to get lat/lon, then the weather tools."
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "listing": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server",
+   "surface": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "binding": "mcp-remote",
+   "mechanism": "call-mcp-tool",
+   "endpoint": {
+    "url": "https://nws.caseyjhand.com/mcp",
+    "transport": "streamable-http"
+   },
+   "exchange": "http-exchange-public",
+   "credential": null,
+   "server": {
+    "name": "nws-weather-mcp-server",
+    "title": "nws-weather-mcp-server",
+    "version": "0.11.2",
+    "protocol": "2025-06-18",
+    "offers": [
+     "logging",
+     "prompts",
+     "resources",
+     "tools"
+    ]
+   },
+   "instructions": "Use the nws_* tools for real-time US weather data from the National Weather Service: forecasts, active alerts, single alert messages by ID, and national alert counts, current observations and up to 7 days of a station's observation history, station discovery, forecast office discussions, and zone-level text forecasts. Coverage is the 50 states, US territories, and adjacent marine areas. Point forecasts are land-only, and marine zone text forecasts exist for many coastal zones but vary by zone; marine areas also get alerts, plus stations and observations near the coast. The API does not geocode, so resolve place names to latitude/longitude before calling. Typical chain: nws_get_forecast â†’ office code for nws_get_office_discussion (AFD for forecaster reasoning) and forecastZone for nws_get_zone_forecast (zone text periods). From an nws_search_alerts alert: office goes to nws_get_office_discussion; forecast-typed affectedZones go to nws_get_zone_forecast, fire-typed ones to nws_get_office_discussion with that office, product_type FWF, and sections [zone code]; id or references[].identifier goes to nws_get_alert (one message, including superseded ones)."
+  }
+ ],
+ "tools": [
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode",
+   "server": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "name": "geocode",
+   "title": "Geocode",
+   "description": "Convert a US street address OR a city/town name into latitude/longitude coordinates, using US Census data. Accepts both '1600 Pennsylvania Ave NW, Washington DC' and 'Chicago, IL' - a place name returns the centroid of the city. Call this first whenever you have a location as text and need coordinates for the weather or elevation tools. US locations only.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "address",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "input": "sha256:de783517b7e6922c97e48357732420b04d587453877888e86e0be7bbe129bcc5",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast",
+   "server": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "name": "weather_forecast",
+   "title": "Weather Forecast",
+   "description": "Get a multi-day weather forecast for a US location by latitude/longitude (National Weather Service). Returns named periods (Today, Tonight, ...) with temperature, wind, and a short + detailed forecast. Use geocode first if you only have an address.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "lat",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "lon",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "hourly",
+     "type": "boolean",
+     "required": false
+    }
+   ],
+   "input": "sha256:433a5afefdf54a2b4c78b103f22193cd16ebee576d0907d8ba67618f99372864",
+   "output": true,
+   "scenarios": [
+    {
+     "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/forecast-washington-dc",
+     "title": "Forecast for Washington, DC",
+     "arguments": {
+      "lat": 38.8977,
+      "lon": -77.0365
+     },
+     "given": "a governed connection to the datakoot US weather server over Streamable HTTP, admitted for read-only use",
+     "when": "the estate asks weather_forecast for the forecast at 38.8977, -77.0365 (Washington, DC)",
+     "then": "the server answers named forecast periods for Washington, DC",
+     "expect": 4,
+     "verdict": "PASS",
+     "held": 4,
+     "status": "ANSWERED",
+     "framing": "json"
+    }
+   ]
+  },
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_current",
+   "server": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "name": "weather_current",
+   "title": "Weather Current",
+   "description": "Get the latest observed weather conditions for a US location by latitude/longitude, from the nearest NWS observation station: temperature, humidity, wind, and text description.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "lat",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "lon",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "input": "sha256:73d7730cdffdcda91443034088703c502b1079d2d71a09b46c82814eb1051dfc",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_alerts",
+   "server": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "name": "weather_alerts",
+   "title": "Weather Alerts",
+   "description": "List active NWS weather alerts (warnings, watches, advisories) for a US state or marine area. Pass a two-letter state code like CA, TX, FL. Returns event type, severity, headline, affected area and expiry.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "area",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "input": "sha256:b27a42604733b85cc7ac24d6eab3e221246e0ef8019c3eab34c3b0824e568673",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#earthquakes",
+   "server": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "name": "earthquakes",
+   "title": "Earthquakes",
+   "description": "List recent earthquakes worldwide from the USGS feed. Filter by minimum magnitude, look-back window in days, and optionally a bounding box or a point+radius (km). Returns magnitude, place, time, depth and coordinates.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "min_magnitude",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "days",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "name": "lat",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "lon",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "radius_km",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false
+    }
+   ],
+   "input": "sha256:1c64014622b4ba47e15032b4bfc1f6d1b7d99fc37626123e3f54e9946c0a7d42",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#elevation",
+   "server": "mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0",
+   "name": "elevation",
+   "title": "Elevation",
+   "description": "Get the ground elevation at a latitude/longitude within the US, from the USGS Elevation Point Query Service. Returns elevation in feet and meters.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "lat",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "lon",
+     "type": "number",
+     "required": true
+    }
+   ],
+   "input": "sha256:e4537ae2470c39156ddbdc652d926abf153a4a5720707daa6395761bcbb9198a",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_forecast",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_forecast",
+   "title": "Nws Get Forecast",
+   "description": "Get the weather forecast for a US location. Returns either named 12-hour periods (default) or hourly breakdowns.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "include_amounts",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "name": "latitude",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "longitude",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "hourly",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "name": "cursor",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "input": "sha256:f03b9d0b4af4bd9e5704a861f769c1801fd68af918bc2856edc127d1e6fd9b3a",
+   "output": true,
+   "scenarios": [
+    {
+     "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/forecast-washington-dc",
+     "title": "Forecast for Washington, DC",
+     "arguments": {
+      "latitude": 38.8977,
+      "longitude": -77.0365
+     },
+     "given": "a governed connection to the cyanheads NWS weather server over Streamable HTTP, admitted for read-only use",
+     "when": "the estate asks nws_get_forecast for the forecast at 38.8977, -77.0365 (Washington, DC)",
+     "then": "the server answers named forecast periods for Washington, DC",
+     "expect": 4,
+     "verdict": "PASS",
+     "held": 4,
+     "status": "ANSWERED",
+     "framing": "sse"
+    }
+   ]
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_search_alerts",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_search_alerts",
+   "title": "Nws Search Alerts",
+   "description": "Search active weather alerts (watches, warnings, advisories) across the US. Filter by state, coordinates, zone, land/marine region, event type, severity, urgency, or certainty. area, point, zone, region_type, and region are mutually exclusive â€” provide at most one. Omit all filters for a national search.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "area",
+     "type": "string",
+     "required": false
+    },
+    {
+     "name": "point",
+     "type": "string",
+     "required": false
+    },
+    {
+     "name": "zone",
+     "type": "string",
+     "required": false
+    },
+    {
+     "name": "region_type",
+     "type": "enum",
+     "required": false
+    },
+    {
+     "name": "region",
+     "type": "array",
+     "required": false
+    },
+    {
+     "name": "event",
+     "type": "array",
+     "required": false
+    },
+    {
+     "name": "severity",
+     "type": "array",
+     "required": false
+    },
+    {
+     "name": "urgency",
+     "type": "array",
+     "required": false
+    },
+    {
+     "name": "certainty",
+     "type": "array",
+     "required": false
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "required": false
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "name": "cursor",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "input": "sha256:ceadb568d6b0667de703a5e73aa26f2c19ace22a423943c2a2e6a6ab6210f431",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_alert",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_alert",
+   "title": "Nws Get Alert",
+   "description": "Fetch one NWS alert message by ID â€” a current alert, or an earlier message that an update or cancellation has since superseded and that an active-alert search no longer returns. Takes an id from nws_search_alerts or a references[].identifier from any alert, and returns the same alert fields nws_search_alerts does. The message carries its own references, newest first, so a revision chain is walked one call per message. Every reference sharing the newest sent time is an immediate predecessor (an update can merge several earlier segments), so references[0] is one of them, not always the only one. NWS serves messages for about 7 days after they are sent.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "alert_id",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "input": "sha256:699d350197cdff74fca2dc9e69791315dbcf93c54cfa4c790cb92bb8eec496a8",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_alert_counts",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_alert_counts",
+   "title": "Nws Get Alert Counts",
+   "description": "Count active weather alerts nationwide, per state/territory or marine area, and per marine region, in one small response â€” the answer to \"how many alerts are active, and where\" without fetching the alerts themselves. Counts cover every message status, Test and Exercise included, so totalAlerts can run above the totalCount a national nws_search_alerts search reports under its default status of Actual. An alert counts once in each area its zones fall in, so the area counts can sum past totalAlerts; landAlerts plus marineAlerts equals totalAlerts. Takes no filters. For counts per zone or under a filter, call nws_search_alerts with that zone or filter and read its totalCount.",
+   "readOnly": true,
+   "fields": [],
+   "input": "sha256:e1fe3d8cce71c1f7a1d9b1ef96eb9cdc39e179a1fc65d71c562be6db1d589b5a",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_observations",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_observations",
+   "title": "Nws Get Observations",
+   "description": "Get current weather observations (actual measured conditions). Accepts coordinates (resolves nearest station automatically) or a station ID directly (e.g., \"KSEA\").",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "latitude",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "longitude",
+     "type": "number",
+     "required": false
+    },
+    {
+     "name": "station_id",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "input": "sha256:70b0530662d17bbd0b1ef6325ce26f3d410ea4c9426f0e91999ac41e40d715d2",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_observation_history",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_observation_history",
+   "title": "Nws Get Observation History",
+   "description": "Get a station's recent observation history, newest first â€” the trend behind the single latest reading nws_get_observations returns (is pressure falling, is the wind picking up). NWS keeps about the last 7 days per station, and a busy airport station reports as often as every 5 minutes, so a day can run past 100 observations: narrow with start (inclusive) and end (exclusive), and page back to older observations with nextCursor. Takes a station ID; use nws_find_stations to find one near a coordinate.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "station_id",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "start",
+     "type": "string",
+     "required": false
+    },
+    {
+     "name": "end",
+     "type": "string",
+     "required": false
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "name": "cursor",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "input": "sha256:42350b7aa232b95e6c8915678699681d69f643cb786f5237215905718ed34ade",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_find_stations",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_find_stations",
+   "title": "Nws Find Stations",
+   "description": "Find weather observation stations near a location. Returns stations sorted by proximity with distance and bearing. Use to discover station IDs for nws_get_observations.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "latitude",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "longitude",
+     "type": "number",
+     "required": true
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false
+    },
+    {
+     "name": "cursor",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "input": "sha256:9271589d4c2fe2cba96d2fef5dd1069cc551d7a5b3fe6f0040805c32ba20eaa7",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_list_alert_types",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_list_alert_types",
+   "title": "Nws List Alert Types",
+   "description": "List all valid NWS alert event type names. Use to discover valid values for the event filter in nws_search_alerts, or to browse alert categories. No parameters required.",
+   "readOnly": true,
+   "fields": [],
+   "input": "sha256:e1fe3d8cce71c1f7a1d9b1ef96eb9cdc39e179a1fc65d71c562be6db1d589b5a",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_office_discussion",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_office_discussion",
+   "title": "Nws Get Office Discussion",
+   "description": "Get the latest narrative forecast product from a Weather Forecast Office (WFO). The default product is AFD (Area Forecast Discussion), which explains the meteorological reasoning behind the forecast â€” synoptic setup, model guidance, and forecaster confidence. Other types: HWO (Hazardous Weather Outlook, 1-7 day severe/flood/winter outlook), ZFP (Zone Forecast Product, zone-by-zone text), SPS (Special Weather Statement, short-fuse advisory), FWF (Fire Weather Planning Forecast, one segment per fire weather zone). The office code is the 3-letter WFO identifier returned as the \"office\" field by nws_get_forecast. A product over 24,000 bytes (most ZFPs and FWFs) comes back as an outline of its sections â€” AFD section names, or ZFP/HWO/SPS/FWF zone segments with their area names â€” with each section's size, instead of the text; re-call with sections to get the ones you need. sections also works on a product of any size, to read one AFD section or one zone's forecast. For an alert zone typed \"fire\" (Red Flag Warning, Fire Weather Watch), pass the alert's \"office\" field as office, product_type \"FWF\", and the zone code in sections.",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "office",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "product_type",
+     "type": "enum",
+     "required": false
+    },
+    {
+     "name": "sections",
+     "type": "array",
+     "required": false
+    }
+   ],
+   "input": "sha256:f02596924b1015c2a9af6deabaf5dc4203263171a06b3017216551b9fdc56270",
+   "output": true,
+   "scenarios": []
+  },
+  {
+   "id": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0#nws_get_zone_forecast",
+   "server": "mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0",
+   "name": "nws_get_zone_forecast",
+   "title": "Nws Get Zone Forecast",
+   "description": "Get the text forecast for an NWS forecast zone. Returns named forecast periods (e.g., \"Today\", \"Tonight\", \"Monday\") with detailed narrative text â€” the human-readable, zone-level forecast written by local forecasters. Completes the alert-to-forecast chain: nws_search_alerts returns each affected zone in \"affectedZones\" as a code plus a type, and nws_find_stations returns codes in the \"forecastZone\" column. Only affectedZones entries with type \"forecast\" work here; entries typed \"county\" have no text forecast upstream and will not resolve. An entry typed \"fire\" has its forecast in a segment of the office's Fire Weather Planning Forecast: call nws_get_office_discussion with office set to the alert's \"office\" field, product_type \"FWF\", and sections set to the zone code; a fire zone code that is also a public zone code (e.g., \"NDZ040\") returns that public zone's forecast here, not the fire weather forecast. Marine forecast zones vary: many coastal zones serve a text forecast of wind and seas (e.g., \"PZZ251\"), while offshore zones (e.g., \"GMZ056\") and some coastal ones have none. Zone codes follow the pattern XXZ### (e.g., \"WAZ315\" for the City of Seattle).",
+   "readOnly": true,
+   "fields": [
+    {
+     "name": "zone_id",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "input": "sha256:0cab8041416c652fd7d1e54c03c9a6fdda1c3b88a53a442643076af30fe1ecd8",
+   "output": true,
+   "scenarios": []
+  }
+ ],
+ "tooling": [
+  {
+   "id": "accept-worker-handoff",
+   "intent": "Record the receipt of one worker flight handoff: ACCEPTED with the run the watcher admitted for the worker (or FAILED with the admission refusal), the accepted run attached to the worker flight recording through evidence.attach_run_to_recor",
+   "inquiries": [
+    "Record a worker flight handoff receipt."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "admit-grid-move",
+   "intent": "Admit a grid move from a position and a delta; return the new position or a wall block",
+   "inquiries": [
+    "Is this move passable?",
+    "Apply this delta to the position.",
+    "Admit a grid move against these cells."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-assemble",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_assemble through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Assemble and compile this capability from its altitudes.",
+    "Which altitude makes this capability candidate fail?",
+    "Customize this capability's mechanic and check that it still compiles."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-clone",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_clone through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Clone this capability under a new id.",
+    "Is the cloned capability equivalent to its source at every altitude?",
+    "Copy this capability and its procedure so I can customize the copy."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-contracts",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_contracts through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Are these input and outcome contracts declarable for my capability?",
+    "Which outcome property identifies the success and failure variants?",
+    "Why would an outcome contract fail to recognize this capability's result?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-decompose",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_decompose through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "What are the feature, contracts and procedure of this capability?",
+    "Does this capability follow the standard SQL procedure scaffold?",
+    "Was this capability declared from its retained DSL, and which procedure runs it?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-draft",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_draft through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Turn this composed candidate into a capability draft I can plan a flight for.",
+    "Is this candidate's preflight receipt enough to mark the draft ready?",
+    "Why is this composed capability draft not ready?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-feature",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_feature through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Is this capability feature complete enough to declare?",
+    "Write the DSL feature lines for this capability intent and its inquiries.",
+    "Which feature rule does this capability description break?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-mechanic",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_mechanic through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Generate an executable scaffold procedure for this capability's outcome contract.",
+    "Will the engineering-change writer accept this capability procedure?",
+    "Rename this installed procedure for a cloned capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-proof",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_proof through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Are these first-call cases admissible for this capability's input contract?",
+    "Write the proof sample and expectation for this capability draft.",
+    "Why would review-flight-plan refuse this first-call input?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-capability-composition-scaffold",
+   "intent": "Invoke the existing stored procedure analysis.capability_composition_scaffold through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Start a new capability from its feature and contracts.",
+    "Give me an executable skeleton for this capability.",
+    "Scaffold a capability I can build now and customize later."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-draw-seeded-range",
+   "intent": "Invoke the existing stored procedure analysis.draw_seeded_range through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Draw deterministic integers in a range from a seed.",
+    "Give me the next numbers of this seeded sequence.",
+    "Pick reproducible random values between a low and a high bound."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-active-estate-model",
+   "intent": "Invoke the existing stored procedure analysis.read_active_estate_model through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-capability-model-invocation-declaration",
+   "intent": "Invoke the existing stored procedure analysis.read_capability_model_invocation_declaration through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Show the model invocations declared for this capability and their findings.",
+    "Is the model-invocations declaration of this capability stale?",
+    "Read the declared model invocations of a capability with their resolution."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-capability-operator-bindings",
+   "intent": "Invoke the existing stored procedure analysis.read_capability_operator_bindings through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Which transformation operators does this capability use, and are they bound?",
+    "Will this capability graph compile, or does it use an unbound operator?",
+    "List the operators of a capability with the mechanic that binds each one."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-capability-readiness",
+   "intent": "Invoke the existing stored procedure analysis.read_capability_readiness through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-estate-model-brief",
+   "intent": "Invoke the existing stored procedure analysis.read_estate_model_brief through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-estate-model-identity",
+   "intent": "Invoke the existing stored procedure analysis.read_estate_model_identity through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-estate-model-stamp",
+   "intent": "Invoke the existing stored procedure analysis.read_estate_model_stamp through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-execution-orphans",
+   "intent": "Read the execution orphans of the selected estate - invoke-port operations with no port invocation (analysis.fv_execution_unbound_operations) and the declared transformation disposition census (analysis.fv_execution_transformation_dispositi",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-model-workload",
+   "intent": "Invoke the existing stored procedure analysis.read_model_workload through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Read the model workload tiers and payload profiles.",
+    "Show the model tier and invocation budgets for this capability.",
+    "Which model profile applies to this capability?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-provider-bindings",
+   "intent": "Invoke the existing stored procedure analysis.read_provider_bindings through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Which provider is bound to each port?",
+    "Show the provider bindings of this capability.",
+    "List the ports and the providers they are bound to."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-provider-slot-bindings",
+   "intent": "Invoke the existing stored procedure analysis.read_provider_slot_bindings through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Which providers are bound to the provider slots of this capability?",
+    "Show each provider slot with its binding scope and bound provider.",
+    "List the slot bindings for a capability and slot."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-selected-definition",
+   "intent": "Invoke the existing stored procedure analysis.read_selected_definition through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Read the selected definition of this declared id.",
+    "Show me the declared body of a mechanic, provider, port or contract.",
+    "What does this semantic object current definition say?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-selected-definition-matches",
+   "intent": "Invoke the existing stored procedure analysis.read_selected_definition_matches through a governed capability without rewriting its SQL logic",
+   "inquiries": [
+    "Which selected definitions contain this text?",
+    "Find every declared definition that mentions these terms.",
+    "Search the estate definitions for a literal term, optionally by object kind or namespace."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-read-slot-provider-candidates",
+   "intent": "Invoke the existing stored procedure analysis.read_slot_provider_candidates through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analysis-schema-constraints-inventory",
+   "intent": "Invoke the existing stored procedure analysis.schema_constraints_inventory through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analyze-financial-position",
+   "intent": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario",
+   "inquiries": [
+    "Analyze the financial position of this ticker.",
+    "Does this stock pass the financial position checks?",
+    "What are the valuation, liquidity and leverage ratios of this company?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analyze-financial-position-modules",
+   "intent": "Resolve simulated financial fundamentals for a ticker through the governed model lane so the whole analysis runs before any live market request",
+   "inquiries": [
+    "Run the financial position analysis module by module and show each module's result.",
+    "Analyze the financial position of MSFT with per-module evidence.",
+    "Show the module-level financial analysis for a ticker."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "analyze-provider-bindings",
+   "intent": "Scan the providers a site lists and analyze the binding each would take to integrate with it, so the registry's Connect stage builds the bindings that matter most first. The site is a source with a declared SEARCH_PROFILE (sidefx:registry-s",
+   "inquiries": [
+    "Analyze what binding each provider on a site needs."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "apply-azure-infrastructure-plan",
+   "intent": "Apply a saved Azure infrastructure plan through the DEPENDENCY opentofu-cli with the client secret of the service principal read from the host vault: the saved plan of the workspace is digested and applied only when its digest is the one re",
+   "inquiries": [
+    "Apply the Azure plan I reviewed."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "apply-data-source-revision",
+   "intent": "Apply one retained SQL revision (a single batch, such as one CREATE OR ALTER PROCEDURE) to a declared DATA_SOURCE (sfx-identity-database by default): the revision text is read by its content digest from the estate's retained content, throug",
+   "inquiries": [
+    "Apply a retained SQL revision to a declared data source."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "apply-declared-change",
+   "intent": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declar",
+   "inquiries": [
+    "Apply a declared change to the estate.",
+    "Create and retain a private HTML article or blog page in Content using my saved editorial design. Reuse the illustration, typeface and stylesheet in the same collection; save the page as an owned text/html artifact and give me its reference for private preview. This is the artifact-change writer.",
+    "Create an HTML page with custom CSS or inline SVG? First call read-retained-artifact with contentDigest sha256:41713e89abb7026047eabdfd0135f35cf499893ecd118337dde80d7f78b1bc5c. Its versioned input supplies both contractIds, artifact, preflight and route; bind it to this private page."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "apply-engineering-change",
+   "intent": "Execute a retained engineering change (source by digest) as the declared-change kind engineering-change: model.apply_declared_change runs it as the declared-change authority declares it (authority-resolved kind and admission, explicit seria",
+   "inquiries": [
+    "Apply a retained engineering change through the governed runner.",
+    "Preflight this engineering change and report its findings without committing.",
+    "Commit this retained SQL revision and read the receipt with its grants."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "apply-infrastructure-plan",
+   "intent": "Apply a saved infrastructure plan through the DEPENDENCY opentofu-cli, every step on a declared provider of the estate: opentofu-acquire-port.v1 acquires the declared release and keeps it only at its declared SHA-256, and opentofu-apply-por",
+   "inquiries": [
+    "Apply the plan I reviewed."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "approve-flight-plan",
+   "intent": "Record the owner's approval of the exact flight plan they reviewed - read the agent's current plan, check that its digest is the one the owner approved, retain the flight approval for the plan's promise with the owner's own words, and resol",
+   "inquiries": [
+    "I approve the current flight plan of this agent.",
+    "Approve the flight plan I reviewed.",
+    "Approve this plan so it can be flown."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assemble-python-library-report",
+   "intent": "Publish a single Markdown report from the Python module inventory and proposed provider bindings retained in an OV3 conversation. Use this after researching libraries, including partial work. Supply additional named continuation conversatio",
+   "inquiries": [
+    "Publish the Python standard library providers report from my research conversation.",
+    "Assemble the Python library provider bindings and five use cases into one report."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-agent-routing",
+   "intent": "assess caller-supplied routing receipts against the declared agent-routing-matrix.v1 authority so a routing verification that asserted nothing can never be read as verified",
+   "inquiries": [
+    "Assess these question selections against the agent routing matrix.",
+    "Assess whether these selected answers satisfy the routing matrix for the requested capability.",
+    "Check this routing selection against the declared matrix and name any missing question."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-capability-dsl-parity",
+   "intent": "deep-compare a DSL re-expression of a capability against its deployed document: member order, whitespace and scenario naming projections ignored, every contract, flag, text, operation, port and binding compared exactly; the assessor and nor",
+   "inquiries": [
+    "Assess a capability DSL re-expression against its deployed document.",
+    "Compare capability DSL source with the deployed document and show drift.",
+    "Compare a capability DSL authoring with the installed document and name the drift."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-dispatcher-identity-move",
+   "intent": "Assess whether capabilities can move their dispatcher bindings from sda-node-consumer-runtime.v1 to generic-capability-invocation.v1 with nothing else changed, through our own providers: the host vault is read (sfx-vault-file), the estate d",
+   "inquiries": [
+    "Which capabilities can move to the generic capability invocation identity next?",
+    "Why can this capability not move its dispatcher bindings yet?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-objective-inquiry-suite",
+   "intent": "assess supplied objective inquiry run results together against the declared routing matrix and summary fidelity checks, exposing missing questions, unavailable summaries and uncited child counts and digests",
+   "inquiries": [
+    "Assess this inquiry suite run set against the routing matrix and summary fidelity.",
+    "Assess these inquiry runs against the routing matrix and summary fidelity rules.",
+    "Did this inquiry suite cover the required routing questions?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-run-timing",
+   "intent": "The P1 evidence product: assess where one stored run of a principal spent its time, attributably and qualified by coverage. read-run-cell-testimony reads its cell testimony from the estate's own evidence; sql-database-reader on sfx-estate-d",
+   "inquiries": [
+    "Where did this run spend its time?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-summary-fidelity",
+   "intent": "assess whether a caller-supplied summary cites the child declared claims under an explicit null-proof citation law so an uncited or unciteable claim can never pass silently",
+   "inquiries": [
+    "Check these claims against the summary text and report fidelity.",
+    "Check these summary claims against the retained text and report unsupported claims.",
+    "Is this summary faithful to its evidence, or does it add claims not present?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assess-verification-evidence",
+   "intent": "assess caller-supplied verification checks under an explicit null-proof law so a vacuous verification can never be read as verified",
+   "inquiries": [
+    "Assess this verification evidence receipt under the vacuity rule.",
+    "Assess whether this verification evidence is vacuous under the declared rule.",
+    "Check this evidence receipt: does it prove the claimed outcome rather than echo it?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assign-watcher-worker",
+   "intent": "Spin up a worker on a watcher work group (a watcher profile): from the source capability whose outcomes it acts on and the folder, relative to the work group root, it works in, the folder becomes a scope, and the worker (by default material",
+   "inquiries": [
+    "Spin up a worker on a watcher work group that materializes the outcome of a capability into a folder."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "assign-workflow-run",
+   "intent": "Assign one unit of work of a workflow run to the workers of a work group. The run (workflowRunAgentId, or workflowCapabilityId and runKey) is read from sfx-identity-database by identity.read_workflow_run (its plan, header, stages, newest re",
+   "inquiries": [
+    "Assign a unit of work of this workflow run to the workflow runners."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "audit-run-failure-evidence",
+   "intent": "Audit retained API run evidence supplied from sfx-api --events for explicit terminal failure cells, admitted return edges, declared variants and truthful display under vacuity refusal",
+   "inquiries": [
+    "Audit the retained evidence of a failed run and name the failure class.",
+    "Why did a failed invocation run end that way - show the failure evidence.",
+    "Read the failure audit for an invocation run."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "author-workspace-file",
+   "intent": "Author one workspace file through the estate - retain its text as a content artifact of kind workspace-file and emit it on the calling channel with its workspaceId and workspace path; the dedicated authoring capability the watcher of that w",
+   "inquiries": [
+    "Author this file in the workspace.",
+    "Write this file to the workspace through the estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-assess-fulfillment-v1",
+   "intent": "Use System One to compare the original promise with retained criterion and delivery evidence. Return assessment only; deterministic owners retain completion authority. Invoking this capability records a flight through start-workflow-run; it",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-compile-v1",
+   "intent": "Compile fixed DSL using the existing deterministic compiler and retain its digests, provider bindings and diagnostics. Invoking this capability records a flight through start-workflow-run; it does not execute its stages or fulfill the origi",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-design-v1",
+   "intent": "Retain feature, scenario, provider and topology design sections against one specification digest, preserving each completed section. Invoking this capability records a flight through start-workflow-run; it does not execute its stages or ful",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-draft-variation-v1",
+   "intent": "Propose only unresolved authoring meaning from a bounded evidence packet. Retain the response for deterministic validation; a model response is not a capability installation or fulfillment. Invoking this capability records a flight through ",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-inspect-v1",
+   "intent": "Read the installed capability and its recorded step precedent without treating missing history as inability. Invoking this capability records a flight through start-workflow-run; it does not execute its stages or fulfill the original reques",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-install-revision-v1",
+   "intent": "Install one already retained, qualified and authorized engineering revision, then read its exact resulting source digest. Reconcile an already applied effect before repeating it. Invoking this capability records a flight through start-workf",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-readback-v1",
+   "intent": "Read installed authority, installed source and build closure separately; these observations do not automatically close the original feature promise. Invoking this capability records a flight through start-workflow-run; it does not execute i",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "authoring-sla-select-evidence-v1",
+   "intent": "Use System One to classify dense retained evidence and select the least expensive authoring route. Decisions are testimony, not effect authority. Invoking this capability records a flight through start-workflow-run; it does not execute its ",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "await-owner-decision",
+   "intent": "Read an owner decision point and the owner's decision there. The point is a DECISION_POINT declared in sidefx:decision-points (its question, options, project and workflow) and the decision the newest workflow-decision:<decisionId> row, reco",
+   "inquiries": [
+    "Has the owner decided this decision point?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "bind-worker-flight",
+   "intent": "Bind one worker of a watcher profile and a routing key to its long-running flight: a flight recording of the worker's own flight plan, the worker being the agent identity worker:<profile key>/<worker key> whose plan evidence.upsert_flight_p",
+   "inquiries": [
+    "Bind a worker to its long-running flight."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "build-grid-frame",
+   "intent": "Build the fill-rectangle frame of a grid from its render roles, in cell units, with the player painted and hidden cells omitted",
+   "inquiries": [
+    "Which fill rectangles paint this grid?",
+    "Build a frame from these render roles.",
+    "Apply the palette and player overlay to these cells."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "call-mcp-tool",
+   "intent": "The estate's binding for MCP servers over Streamable HTTP: call one tool of a server the registry connects. The connection (PROVIDER_CONNECTION, sidefx:registry-connections) names the endpoint and the exchange that reaches it, so every conn",
+   "inquiries": [
+    "Call a tool on an MCP server the registry connects."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "check-capability-feature-conformance",
+   "intent": "Check a capability's circuit against its canonical feature by identity, and accept each case only from the pinned evidence of its own call",
+   "inquiries": [
+    "Does this capability's circuit drift from its canonical feature?",
+    "Which identity, step or case drifted, and where?",
+    "Does this run prove this case through its own call?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "clone-capability",
+   "intent": "Clone a capability under a new identity from its newest retained DSL source: rename every identifier the source owns (the capability, its scenarios, operations, ports and the contracts named after it) to the target identity, keep shared con",
+   "inquiries": [
+    "Clone this capability as a new version I can change.",
+    "Copy capability X to a new capability Y.",
+    "Bring this capability to parity with the version I changed."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "compile-capability-dsl",
+   "intent": "Compile capability DSL source text into the declared sidefx-capability-authority.v1 document deterministically, or refuse with the declared DSL_* diagnostics - the estate-resident resolver declared by capability-dsl-specification.v1",
+   "inquiries": [
+    "Compile this capability DSL source text.",
+    "Compile a capability DSL source and show the compiled document or the refusals.",
+    "Compile this DSL text and show the compiled capability document or the refusal codes."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "compose-implementation-design",
+   "intent": "Generate the implementation design documentation in Markdown from a specification: five concurrent capability invocations each produce one design altitude (intent and scope, Gherkin feature, scenario contracts, providers and bindings, topol",
+   "inquiries": [
+    "Generate a complete implementation design in Markdown from this specification, decomposed by altitude with concurrent model invocations, and converge the elements into one reviewable design revision.",
+    "Produce the implementation design documentation for this markdown specification: intent and scope, feature Gherkin, scenario contracts, providers and bindings, topology and verification - generated by altitude and combined into one design review.",
+    "Turn this specification into a design review document with a candidate revision digest, generated by the design circuit and presented for my approval."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "connect-mcp-server",
+   "intent": "The Connect stage of the provider capability registry for MCP servers over Streamable HTTP: resolve a governed connection to a discovered surface (DISCOVERED_SURFACE, sidefx:registry-surfaces) through the estate's own exchanges. analysis.pl",
+   "inquiries": [
+    "Connect the estate to this MCP server."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "construct-port-provider-binding",
+   "intent": "Construct from estate rows, without inference, the exact model-bind-provider input for a capability port that declares no provider, from the bound ports on the same platform that share its endpoint authority, or report whether a bound port ",
+   "inquiries": [
+    "Which provider should this unbound port bind to?",
+    "Construct the provider binding for the unbound ports from lineage.",
+    "Derive the port binding from its counterpart ports."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "construct-transformation-removal",
+   "intent": "Construct from estate rows, without inference, the exact transformation-removal declared change for one capability's unreferenced transformation (dimension-27 TOPOLOGY_DECLARED_UNREFERENCED), using the read-topology-conformance detector and",
+   "inquiries": [
+    "Construct the declared change that removes this unreferenced transformation.",
+    "Which transformation-removal change clears this dimension-27 finding?",
+    "Build the removal change for an unreferenced transformation of this capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "content-delivery-boundary",
+   "intent": "Preflight the four content-delivery boundary operations (issue-private-view, redeem-private-view, read-document-and-declared-assets, resolve-public-address) for a published revision with bound digests",
+   "inquiries": [
+    "Can a private view be issued for this published revision?",
+    "Can a private view be redeemed and can the document with its declared assets be read?",
+    "What public address resolves for this declared endpoint?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "convert-markdown-to-html",
+   "intent": "Convert Markdown pages in the owned artifact store to HTML pages beside them: the artifact the request names, or the newest Markdown page of each name in the collection it names. analysis.plan_markdown_html_conversion reads each page's UTF-",
+   "inquiries": [
+    "Turn these Markdown pages into HTML."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "coordinate-project-task",
+   "intent": "Coordinate an explicitly identified project task in two phases: resolve approved readiness and specialist context, then record actual prior execution evidence and a guarded task transition.",
+   "inquiries": [
+    "Coordinate a project task - assign it and record the handoff.",
+    "Hand off the task spcp-specialist-promotion to its specialist with the coordination record.",
+    "Record the coordination and assignment for a project task."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "count-owned-artifacts-by-kind",
+   "intent": "Count owned artifacts grouped by kind for one owner - report the number of artifacts, total bytes and latest timestamp for each kind, ordered newest first, with an overall count",
+   "inquiries": [
+    "How many artifacts of each kind do I own?",
+    "Break down my artifacts by kind.",
+    "Show my owned artifact totals by kind."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "csharp-maximum-adjacent-gap",
+   "intent": "Compute the maximum adjacent gap between elements of an integer list according to the specimen C# Solution logic",
+   "inquiries": [
+    "What is the maximum adjacent gap for these values?",
+    "What is the widest gap between adjacent sorted elements?",
+    "Run the C# maximum adjacent gap specimen on this array."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "csharp-missing-positive-integer",
+   "intent": "Find the smallest positive integer not present in an array of 32-bit integers, as OV3 converted the C# function MissingPositiveInteger.Solution, through our own providers: the host vault file is read (sfx-vault-file), the estate database cr",
+   "inquiries": [
+    "What is the smallest positive integer missing from this array?",
+    "Find the missing positive integer.",
+    "Which positive integer is not in this list?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "csharp-widest-vertical-path",
+   "intent": "Compute the widest vertical path between points given by 32-bit integer x and y coordinates according to the specimen C# Solution logic",
+   "inquiries": [
+    "What is the widest vertical path for these coordinates?",
+    "What is the maximum width between adjacent points?",
+    "Run the C# widest vertical path specimen on these arrays."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "declare-objective-outcome",
+   "intent": "Declare the outcome of the current objective when no further capability action is needed: COMPLETE when the observed evidence establishes the required outcome, BLOCKED when a named blocker prevents it, or SUSPEND_FOR_APPROVAL when an owner ",
+   "inquiries": [
+    "The objective is complete; declare the outcome.",
+    "Declare that no further capability action is needed for this objective.",
+    "Record the objective outcome from the observed evidence."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "declare-watcher-profile",
+   "intent": "Declare one watcher profile of a principal, the durable identity of a watcher: its workspace and root, the agent memory scope its root projects (if any), its scopes (the root and its subfolders), its workers (each a flight capability with a",
+   "inquiries": [
+    "Declare a watcher profile with its scopes, workers and assignments."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "deliver-financial-report",
+   "intent": "A worker flight capability: deliver the executive financial report of one generate-executive-financial-report run routed to the worker as a worker-message.v1: the report address (content digest and name) is read from the source run's retain",
+   "inquiries": [
+    "Deliver a generated financial report into the worker's scope."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "design-feature-gherkin",
+   "intent": "Generate the feature Gherkin altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altitude goes deep instead of shallow",
+   "inquiries": [
+    "Generate the feature Gherkin section from this specification.",
+    "Produce the altitude-2 design element: Given/When/Then scenarios.",
+    "Turn this handoff into the feature Gherkin design section."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "design-intent-and-scope",
+   "intent": "Generate the intent and scope altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altitude goes deep instead of shallow",
+   "inquiries": [
+    "Generate the design intent and scope section from this specification.",
+    "Produce the altitude-1 design element: intent, scope and boundaries.",
+    "Turn this handoff into the intent-and-scope design section."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "design-missing-fulfillment-workflow",
+   "intent": "The workflow that designs the missing fulfillment for one target capability by digest and records the design flight. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/design-missing-fulfillment-workflow) dec",
+   "inquiries": [
+    "Design the missing fulfillment for this capability and record the design flight.",
+    "Start a run of the missing fulfillment design workflow for this capability.",
+    "Which workflow designs the missing fulfillment for a capability?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "design-providers-and-bindings",
+   "intent": "Generate the providers and bindings altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altitude goes deep instead of shallow",
+   "inquiries": [
+    "Generate the providers and bindings section from this specification.",
+    "Produce the altitude-4 design element: provider choices and port bindings.",
+    "Turn this handoff into the providers-and-bindings design section."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "design-scenario-contracts",
+   "intent": "Generate the scenario contracts altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altitude goes deep instead of shallow",
+   "inquiries": [
+    "Generate the scenario contracts section from this specification.",
+    "Produce the altitude-3 design element: typed contracts and outcomes.",
+    "Turn this handoff into the scenario-contracts design section."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "design-topology-and-verification",
+   "intent": "Generate the topology and verification altitude of an implementation design in Markdown from a retained specification - a dedicated governed model invocation so the altitude goes deep instead of shallow",
+   "inquiries": [
+    "Generate the topology and verification section from this specification.",
+    "Produce the altitude-5 design element: execution topology and verification.",
+    "Turn this handoff into the topology-and-verification design section."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "discover-agent-capabilities",
+   "intent": "discover only explicitly MCP-enabled selected capability identities and bounded root contract context in one namespace",
+   "inquiries": [
+    "Discover the capabilities in the namespace sidefx:capabilities.",
+    "Discover the agent-facing capabilities in sidefx:capabilities.",
+    "List the capabilities an agent can invoke from this estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "discover-source-listings",
+   "intent": "The Discover ICC of the provider capability registry: search one source for a query and declare what it lists. The source's declared SEARCH_PROFILE (sidefx:registry-search-profiles) says how: its URL template, its accept header, where the i",
+   "inquiries": [
+    "Discover what a source lists for a query."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "download-artifact",
+   "intent": "Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, where the client listener writes the file and checks it against the content dige",
+   "inquiries": [
+    "Download this artifact.",
+    "Give me the workbook from my report.",
+    "Fetch the document I generated."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "draft-capability-from-spec",
+   "intent": "Turn a Markdown description of a capability into a buildable draft - store the description as the owner's artifact, have a governed model write the capability DSL and the procedure it executes from real estate examples, compile the DSL, che",
+   "inquiries": [
+    "Here is a description of a capability; draft it so it can be built.",
+    "Turn this Markdown specification into a capability draft.",
+    "Correct the capability draft from its diagnostics."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "draft-capability-purification",
+   "intent": "Draft the purified capability DSL of one capability whose only step is SDA SQL reader through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) and the estate dat",
+   "inquiries": [
+    "Draft the purified DSL of a capability that still runs on SDA SQL reader.",
+    "Why can a capability not be translated yet?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "draft-object-revision",
+   "intent": "Draft a bounded implementation revision from an installed-source digest without scratch files - resolve the installed module, capture its definition digest, validate the candidate script and emit the object-revision envelope linking base an",
+   "inquiries": [
+    "Draft a candidate revision of an installed SQL object.",
+    "Create a retained revision for analysis.read_execution_orphans with a normalized CREATE OR ALTER script.",
+    "Draft and digest an object revision against the installed source."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "draft-object-revision-from-spec",
+   "intent": "Draft a candidate revision of one installed SQL object of the estate database from a specification, with a governed model, retaining the specification, reading the installed definition, letting the model propose edits or a full replacement,",
+   "inquiries": [
+    "Draft a candidate revision for this SQL object from a specification.",
+    "Propose and preflight a revision of an installed estate procedure.",
+    "Revise an estate database object from its specification."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "estate-database-direct-check",
+   "intent": "Read the estate's authoring state, promoted directly by the website",
+   "inquiries": [
+    "Read the estate's authoring state, promoted directly by the website",
+    "What does estate-database-direct-check answer?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "fetch-financial-fundamentals",
+   "intent": "Fetch one ticker's financial fundamentals live from the declared primary supplier - the financial-data, statistics, balance-sheet and income-statement modules of rapidapi/yahoo-finance15 v1 stock modules through the RAPID_API_KEY vault cred",
+   "inquiries": [
+    "Fetch the financial fundamentals of this ticker.",
+    "Get the balance sheet, income statement and financial data of a stock."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "find-dispatcher-bindings",
+   "intent": "Find the capabilities that still dispatch nested capability calls through sda-node-consumer-runtime.v1, read from their selected capability documents, through our own providers: the host vault is read (sfx-vault-file), the estate database c",
+   "inquiries": [
+    "Which capabilities still dispatch through sda-node-consumer-runtime.v1?",
+    "Is this capability still bound to the old dispatcher identity?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "find-sda-bound-capabilities",
+   "intent": "Find the capabilities that still execute steps on SDA engines, read from their selected capability documents, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-ser",
+   "inquiries": [
+    "Which capabilities still run on SDA engines?",
+    "Which capabilities can the purify workflow translate next?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "fly-flight-plan",
+   "intent": "Fly the current flight plan of a principal and agent once it is cleared: open the flight recording, fold over every plan step in order through fly-flight-step so a step runs only after the one before it passed and every step result is retai",
+   "inquiries": [
+    "Fly the cleared flight plan.",
+    "Execute this approved plan step by step and record what happened.",
+    "Run the flight for this promise without the frontier model."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "fly-workflow-run",
+   "intent": "The worker flight capability that runs one unit of work of a workflow run, for any worker of any work group and the runs of any workflow. From the worker message a work group's router delivers (its handoff and the source run, an assign-work",
+   "inquiries": [
+    "Run the unit of work of a workflow run that this worker message delivers."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-capability-dsl-lineage-workbook",
+   "intent": "Generate the DSL authoring lineage of the estate's capabilities as a batched report job - plan the job's batches (groups of capabilities for admissions, for DSL lineage with the newest source compiled and compared with the installed documen",
+   "inquiries": [
+    "Give me the DSL authoring lineage spreadsheet.",
+    "Which capabilities were authored through the DSL, and does their newest source still compile to what is installed?",
+    "Resume my lineage report job."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-engineering-change-report",
+   "intent": "Generate an engineering change report from the estate's engineering change ledger - for one capability, one object, one change kind, one flight or a date range - as a markdown document and an .xlsx workbook (a summary, every change with its",
+   "inquiries": [
+    "Generate an engineering change report for this capability.",
+    "Give me a spreadsheet of the engineering changes made between these dates.",
+    "Report the engineering changes of this kind across the estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-estate-markdown-report",
+   "intent": "Generate a professional Markdown engineering report for a project subject from native estate evidence - source-grounded, declared and observed kept distinct, retained with content digest and source references",
+   "inquiries": [
+    "Generate a Markdown report about the estate.",
+    "Produce a deep engineering report of this estate as a retained Markdown artifact.",
+    "Generate a project status report and retain it for review."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-executable-capability-scaffold",
+   "intent": "derive an executable scaffold from supplied admitted design, declared scenarios, topology, slots, estate inventory and mechanic catalog without inventing business meaning",
+   "inquiries": [
+    "Generate an executable capability scaffold for a new capability.",
+    "Scaffold a new capability as an executable candidate document I can install.",
+    "Turn a capability description into an executable scaffold with contracts and bindings."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-executive-financial-report",
+   "intent": "Generate and deliver a complete financial performance report for a company from its stock ticker alone. This executive report is the finished deliverable. To produce it, analyze its financial position from fetched evidence, name the company",
+   "inquiries": [
+    "Generate an executive financial report for this ticker.",
+    "Write a professional executive financial report on this company.",
+    "Prepare an executive financial performance assessment report for this stock."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-flight-execution-report-md",
+   "intent": "Generate the Markdown report of a flown flight from estate rows only: plan against execution with every step's expectation, actual value, status, reason and attempts; the promise obligations with their status; the flight recording; the gaps",
+   "inquiries": [
+    "Report how my last flight went.",
+    "What went wrong in this flight, and how do I fix it?",
+    "Show the execution report for this promise."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-flight-plan-report-md",
+   "intent": "Generate the Markdown report of an agent's current flight plan for the Human User to review before approval, from estate rows only: the plan with every step's capability, input, expectation, obligations, historical basis, binds and recovery",
+   "inquiries": [
+    "Generate the report of my agent's current flight plan.",
+    "Show me the flight plan report so I can review it before approving.",
+    "What does the current flight plan do, and is it cleared?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-project-plan-report",
+   "intent": "Generate the Markdown plan of one project from the estate project tracker for the owner's review: the project's status, approvals, sponsor, actor and task counts, its goal, benefit, user story and acceptance criteria, its plan as written, a",
+   "inquiries": [
+    "Generate the project plan report for this project."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "generate-python-library-report",
+   "intent": "Generate the entire Python standard library provider report from https://docs.python.org/3/library/index.html in one invocation. Use the estate web scraper through the batch proposal capability. List every indexed module, design typed input",
+   "inquiries": [
+    "Create the full Python standard library report with provider bindings, input/output contracts and the top five use cases for each library.",
+    "Use the web scraper to report on every Python standard library module as a potential estate provider.",
+    "Finish the Python standard library provider report from the documentation URL."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "inspect-provider-surface",
+   "intent": "The Inspect ICC of the provider capability registry: probe the surfaces a source's listings name and type what answers. The source's declared INSPECTION_PROFILE (sidefx:registry-inspection-profiles) says where in a listing its surfaces are,",
+   "inquiries": [
+    "Inspect the surfaces a source's listings name."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "install-engineering-revision",
+   "intent": "The workflow that installs one retained, preflighted engineering revision by digest and reads it back. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/install-engineering-revision) declares two stages over",
+   "inquiries": [
+    "Install this retained engineering revision by digest and read it back.",
+    "Start a run of the engineering revision install workflow for this object.",
+    "Which workflow installs a preflighted SQL revision?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "interpret-agent-invocation-result",
+   "intent": "interpret bounded supplied child execution and summary evidence independently, without granting authority or claiming objective fulfillment",
+   "inquiries": [
+    "Interpret this invocation evidence and classify the outcome: {dispatch, summary}.",
+    "Interpret this retained invocation result and classify whether it established its objective.",
+    "Classify this agent dispatch and summary evidence as success, refusal or insufficient."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "list-capabilities",
+   "intent": "search the declared capability catalogue by words across capability ids, namespace ids, names, user stories, promises and declared scenarios, and return the matching capability entries",
+   "inquiries": [
+    "What capabilities are available?",
+    "Search the declared capabilities for the words market price and tell me which capabilities match.",
+    "List the declared capabilities in the sidefx:capabilities namespace."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "list-watchers",
+   "intent": "List the watchers of a principal and tell which are running: each watcher with the watcher work group (watcher profile) it serves, its memory scope, status, workspace, root, machine, host, process and last heartbeat, running ones first, wit",
+   "inquiries": [
+    "Which watchers are running, and which work group does each serve?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "maintain-capability-references",
+   "intent": "The workflow that maintains the capability references the identity database keeps. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/maintain-capability-references) declares its stages, reconcile-capability-",
+   "inquiries": [
+    "Start a run of the capability reference maintenance workflow."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "manage-conversation",
+   "intent": "Manage principal-owned durable conversations, isolated threads, evidence-linked checkpoints and explicit closure through sfx-identity. Model/provider keys are never conversation identity.",
+   "inquiries": [
+    "Open or read a durable conversation and its isolated child threads.",
+    "Checkpoint, resume or explicitly close my saved conversation.",
+    "Read the retained messages and outstanding state of my conversation."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "map-input-to-command",
+   "intent": "Map one input (a key, a button or any input-surface token) to a declared command through declared bindings, or report the input as not admitted",
+   "inquiries": [
+    "Which command does this key map to?",
+    "Translate this input into a declared command using these bindings.",
+    "Is this input admitted by the input bindings?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "materialize-capability-outcome",
+   "intent": "A worker flight capability: materialize the outcome of one capability run routed to the worker as a worker-message.v1 into the worker's folder of the message's workspace, as the estate declares it rather than by fixed paths: when the routed",
+   "inquiries": [
+    "Materialize a routed capability outcome into the worker's folder."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-add-provider",
+   "intent": "Apply the existing stored procedure model.add_provider as one declared change of kind model-add-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Add a provider to a capability port.",
+    "Register a new provider option for this port alongside the existing one.",
+    "Attach another provider implementation to the named port."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-author-capability-meaning",
+   "intent": "Apply the existing stored procedure model.author_capability_meaning as one declared change of kind model-author-capability-meaning, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare the authorized intent and outcome of an existing capability while preserving all retained feature history.",
+    "Update canonical capability meaning through the declared writer.",
+    "Reconcile a capability promise without rebuilding its execution graph."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-backfill-provider-labels",
+   "intent": "Apply the existing stored procedure model.backfill_provider_labels as one declared change of kind model-backfill-provider-labels, without rewriting its SQL logic",
+   "inquiries": [
+    "Backfill missing provider labels.",
+    "Give every declared provider without a label its readable name.",
+    "Fill in the provider labels the blueprint shows as missing."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-bind-provider",
+   "intent": "Apply the existing stored procedure model.bind_provider as one declared change of kind model-bind-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Bind a provider to this port.",
+    "Bind the named provider to the capability port so it can execute.",
+    "Connect a port to the provider that should serve it."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-bind-provider-port",
+   "intent": "Apply the existing stored procedure model.bind_provider_port as one declared change of kind model-bind-provider-port, without rewriting its SQL logic",
+   "inquiries": [
+    "Bind a provider platform port.",
+    "Connect the provider to its platform port declaration.",
+    "Declare which provider port a capability port binds to."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-bind-slot-provider",
+   "intent": "Apply the existing stored procedure model.bind_slot_provider as one declared change of kind model-bind-slot-provider, without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-configure-provider",
+   "intent": "Apply the existing stored procedure model.configure_provider as one declared change of kind model-configure-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Configure a provider binding.",
+    "Set the configuration a bound provider uses for this port.",
+    "Replace the provider configuration on the named port."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-capability-feature",
+   "intent": "Apply the existing stored procedure model.declare_capability_feature as one declared change of kind model-declare-capability-feature, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a complete canonical feature for an existing capability.",
+    "Bind authored Gherkin to the current selected scenario revisions without shortening long text.",
+    "Reconcile a capability feature through the existing canonical writer."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-capability-model-invocations",
+   "intent": "Apply the existing stored procedure model.declare_capability_model_invocations as one declared change of kind model-declare-capability-model-invocations, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare the model invocations of this capability.",
+    "Re-declare the model-invocations declaration after the circuit changed.",
+    "Record which operations call a model, with their constructors and prompts."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-contract",
+   "intent": "Apply the existing stored procedure model.declare_contract as one declared change of kind model-declare-contract, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a contract and its JSON schema in sidefx:contracts.",
+    "Declare the benchmark comparison result contract with its schema."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-estate-provider",
+   "intent": "Apply the existing stored procedure model.declare_estate_provider as one declared change of kind model-declare-estate-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a provider for the estate.",
+    "Register a new estate provider identity with its platform.",
+    "Make a provider available to capabilities in this estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-fixture-provider",
+   "intent": "Apply the existing stored procedure model.declare_fixture_provider as one declared change of kind model-declare-fixture-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a fixture provider for testing a port.",
+    "Bind a fixture provider that returns declared outcomes for this port.",
+    "Set up a deterministic test provider for a capability port."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-overlay-provider",
+   "intent": "Apply the existing stored procedure model.declare_overlay_provider as one declared change of kind model-declare-overlay-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare an overlay provider.",
+    "Add a provider that overlays the port under a declared rule.",
+    "Register an overlay provider for this port configuration."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-platform-capability",
+   "intent": "Apply the existing stored procedure model.declare_platform_capability as one declared change of kind model-declare-platform-capability, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a consumer-owned platform capability.",
+    "Which platform capability does this provider supply?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-port-overlay-rule",
+   "intent": "Apply the existing stored procedure model.declare_port_overlay_rule as one declared change of kind model-declare-port-overlay-rule, without rewriting its SQL logic",
+   "inquiries": [
+    "Add one overlay binding rule to a port configuration.",
+    "Register a mechanic-to-provider-profile overlay rule on an execution port.",
+    "Bind a declared mechanic to its provider profile without replacing the port configuration."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-port-provider-binding",
+   "intent": "Apply the existing stored procedure model.declare_port_provider_binding as one declared change of kind model-declare-port-provider-binding, without rewriting its SQL logic",
+   "inquiries": [
+    "Bind a declared provider to a mechanic on a port without resending the whole configuration.",
+    "Rebind a mechanic of run-declared-graph-execute to another provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-provider-identity",
+   "intent": "Apply the existing stored procedure model.declare_provider_identity as one declared change of kind model-declare-provider-identity, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a provider identity.",
+    "Register the provider id and label a binding refers to.",
+    "Create the identity row for a new provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-provider-mechanic",
+   "intent": "Apply the existing stored procedure model.declare_provider_mechanic as one declared change of kind model-declare-provider-mechanic, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a provider mechanic.",
+    "Register the mechanic a provider implements.",
+    "Add the execution mechanic for this provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-provider-port",
+   "intent": "Apply the existing stored procedure model.declare_provider_port as one declared change of kind model-declare-provider-port, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a provider platform port.",
+    "Register the port a provider platform exposes.",
+    "Add a platform port to the provider declaration."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-provider-port-implementation",
+   "intent": "Apply the existing stored procedure model.declare_provider_port_implementation as one declared change of kind model-declare-provider-port-implementation, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare which provider implements a port.",
+    "Record a provider port implementation for this port version.",
+    "Declare the implementation that lets this provider serve the port."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-provider-role",
+   "intent": "Apply the existing stored procedure model.declare_provider_role as one declared change of kind model-declare-provider-role, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a provider role.",
+    "Assign the role a provider plays for a capability.",
+    "Register the provider role used in binding scopes."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-provider-slot",
+   "intent": "Apply the existing stored procedure model.declare_provider_slot as one declared change of kind model-declare-provider-slot, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a provider slot.",
+    "Create the provider slot a binding scope fills.",
+    "Add a slot for providers on this blueprint node."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-semantic-object",
+   "intent": "Apply the existing stored procedure model.declare_semantic_object as one declared change of kind model-declare-semantic-object, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare a semantic object of any kind as data.",
+    "Declare a dependency, data source or other kind the estate does not yet have."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-declare-semantic-value-mechanics",
+   "intent": "Apply the existing stored procedure model.declare_semantic_value_mechanics as one declared change of kind model-declare-semantic-value-mechanics, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare the 1.1.0 semantic-value mechanics authority.",
+    "Install the arithmetic mechanics in the live estate.",
+    "Read the selected authority after declaration."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-derive-capability-technical-debt",
+   "intent": "Apply the existing stored procedure model.derive_capability_technical_debt as one declared change of kind model-derive-capability-technical-debt, without rewriting its SQL logic",
+   "inquiries": [
+    "Derive the technical debt flags of the estate from what each capability binds.",
+    "Bring the technical debt flag of one capability up to date."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-dispose-unreferenced-transformation",
+   "intent": "Apply the existing stored procedure model.dispose_unreferenced_transformation as one declared change of kind model-dispose-unreferenced-transformation, without rewriting its SQL logic",
+   "inquiries": [
+    "Dispose a declared transformation that nothing references.",
+    "Remove scaffold transformation residue from a capability namespace."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-fix-capability-outcome-identity",
+   "intent": "Invoke the existing stored procedure model.fix_capability_outcome_identity through a governed capability without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-fix-readiness-provider-input-shape",
+   "intent": "Apply the existing stored procedure model.fix_readiness_provider_input_shape as one declared change of kind model-fix-readiness-provider-input-shape, without rewriting its SQL logic",
+   "inquiries": [
+    "Fix the readiness provider input shape.",
+    "Repair the input shape the readiness provider expects.",
+    "Correct the readiness provider input contract mismatch."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-fix-readiness-provider-output-shape",
+   "intent": "Apply the existing stored procedure model.fix_readiness_provider_output_shape as one declared change of kind model-fix-readiness-provider-output-shape, without rewriting its SQL logic",
+   "inquiries": [
+    "Fix the readiness provider output shape.",
+    "Repair the output shape the readiness provider returns.",
+    "Correct the readiness provider output contract mismatch."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-move-governed-exchange",
+   "intent": "Apply the existing stored procedure model.move_governed_exchange as one declared change of kind model-move-governed-exchange, without rewriting its SQL logic",
+   "inquiries": [
+    "Move a port off the governed HTTP exchange onto http-exchange.",
+    "Migrate one governed exchange chain to the declared exchange."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-rebind-port-platform",
+   "intent": "Apply the existing stored procedure model.rebind_port_platform as one declared change of kind model-rebind-port-platform, without rewriting its SQL logic",
+   "inquiries": [
+    "Move a port of a capability to another platform capability.",
+    "Rebind a consumer port from a kernel mechanic to a declared one."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-reconcile-scenario-variants",
+   "intent": "Apply the existing stored procedure model.reconcile_scenario_variants as one declared change of kind model-reconcile-scenario-variants, without rewriting its SQL logic",
+   "inquiries": [
+    "Declare the outcome variants of a scenario.",
+    "Reconcile the terminal outcome variants a scenario declares."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-remove-capability-scenario",
+   "intent": "Apply the existing stored procedure model.remove_capability_scenario as one declared change of kind model-remove-capability-scenario, without rewriting its SQL logic",
+   "inquiries": [
+    "Remove a scenario that a capability no longer declares."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-remove-port-provider-entries",
+   "intent": "Apply the existing stored procedure model.remove_port_provider_entries as one declared change of kind model-remove-port-provider-entries, without rewriting its SQL logic",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-remove-port-provider-reference",
+   "intent": "Apply the existing stored procedure model.remove_port_provider_reference as one declared change of kind model-remove-port-provider-reference, without rewriting its SQL logic",
+   "inquiries": [
+    "Remove a provider reference from a port.",
+    "Drop the stale provider reference on this port configuration.",
+    "Clear a port provider reference that no longer resolves."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-remove-provider",
+   "intent": "Apply the existing stored procedure model.remove_provider as one declared change of kind model-remove-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Remove a provider.",
+    "Delete a provider binding that should no longer serve the port.",
+    "Retire the named provider from the estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-remove-scenario-operations",
+   "intent": "Apply the existing stored procedure model.remove_scenario_operations as one declared change of kind model-remove-scenario-operations, without rewriting its SQL logic",
+   "inquiries": [
+    "Remove named operations of a scenario and their circuit residue.",
+    "Deselect the declared bindings no selected operation invokes."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-replace-port-configuration",
+   "intent": "Apply the existing stored procedure model.replace_port_configuration as one declared change of kind model-replace-port-configuration, without rewriting its SQL logic",
+   "inquiries": [
+    "Replace the configuration of a declared port.",
+    "Write a corrected expression configuration to this port.",
+    "Update the port configuration without changing its identity."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-scaffold-estate-provider-capability",
+   "intent": "Apply the existing stored procedure model.scaffold_estate_provider_capability as one declared change of kind model-scaffold-estate-provider-capability, without rewriting its SQL logic",
+   "inquiries": [
+    "Scaffold a capability for an estate provider.",
+    "Create the capability shell that exposes this provider.",
+    "Generate the starting capability for a new estate provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-select-definition-generation",
+   "intent": "Apply the existing stored procedure model.select_definition_generation as one declared change of kind model-select-definition-generation, without rewriting its SQL logic",
+   "inquiries": [
+    "Select this generation of a definition and deselect the newer ones.",
+    "The bound authority is not the newest selected generation; reselect it.",
+    "Roll a definition back to a named digest."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-set-capability-generate-summary",
+   "intent": "Apply the existing stored procedure model.set_capability_generate_summary as one declared change of kind model-set-capability-generate-summary, without rewriting its SQL logic",
+   "inquiries": [
+    "Should Objective V3 summarize this capability result with the model?",
+    "Turn the model summary on or off for a capability.",
+    "Set generate_summary for these capabilities."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-set-capability-technical-debt",
+   "intent": "Apply the existing stored procedure model.set_capability_technical_debt as one declared change of kind model-set-capability-technical-debt, without rewriting its SQL logic",
+   "inquiries": [
+    "Set or clear the technical debt flag of a capability.",
+    "Record that a capability no longer depends on an implementation outside the declared provider chain."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-set-definition-label",
+   "intent": "Apply the existing stored procedure model.set_definition_label as one declared change of kind model-set-definition-label, without rewriting its SQL logic",
+   "inquiries": [
+    "Set the display label of a declared object.",
+    "Name a capability, provider or other declared object for display."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "model-swap-port-provider",
+   "intent": "Apply the existing stored procedure model.swap_port_provider as one declared change of kind model-swap-port-provider, without rewriting its SQL logic",
+   "inquiries": [
+    "Swap the provider on a port.",
+    "Replace the bound provider of this port with another one.",
+    "Switch the port to a different provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "move-capability-to-ask-model",
+   "intent": "The workflow that moves one capability's governed model calls from the Gemini projected invocation to ask-model, the swappable model provider capability. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/mov",
+   "inquiries": [
+    "Move design-feature-gherkin to ask-model.",
+    "Start a run that moves a capability's Gemini model port to ask-model.",
+    "Which workflow rebinds a capability from Gemini to the swappable model providers?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "move-dispatcher-identity",
+   "intent": "Start one run of the workflow move-dispatcher-identity for one or more capabilities that still dispatch through sda-node-consumer-runtime.v1, through our own providers: the estate database composes the run from the CAPABILITY_WORKFLOW move-",
+   "inquiries": [
+    "Move capabilities that still dispatch through sda-node-consumer-runtime.v1 to the generic capability invocation identity.",
+    "Start the dispatcher identity move workflow for a batch of capabilities."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "normalize-financial-position",
+   "intent": "Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data and statistics first, the scraped Yahoo Finance statements, chart price and key s",
+   "inquiries": [
+    "Normalize the financial position of this ticker.",
+    "Gather the financial performance inputs for a stock."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "oal-minimal-continuation",
+   "intent": "Objective-scoped estate-native continuation: observe one governed capability, retain the decision as a content artifact keyed by the execution instance, read it back to drive the next actions, and complete A to B to C without Frontier conti",
+   "inquiries": [
+    "Run the objective-scoped continuation experiment for a named capability: observe its conformance findings, retain independent loop state, and complete A to B to C.",
+    "Execute two independent objectives with separate retained loop state and observation-dependent decisions.",
+    "Demonstrate objective-scoped state isolation and A to B to C continuation with correlated live telemetry."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "objective-agent-loop",
+   "intent": "Pursue one objective over several governed iterations without frontier coordination: each iteration the specialist selects and runs one granted capability from the objective and the observations so far; the loop recalls agent memory first, ",
+   "inquiries": [
+    "Pursue this objective over several iterations until it is done.",
+    "Keep working on this objective with the specialist until the outcome is verified.",
+    "Run the objective loop for this goal and report the outcome."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": true
+  },
+  {
+   "id": "objective-specialist-lane",
+   "intent": "Resolve an objective through the selected declared specialist: choose the eligible specialization for the required capability set, constrain the objective agent (OV5) catalog to that specialization's granted capabilities, invoke the agent, ",
+   "inquiries": [
+    "Resolve this objective through the specialist that holds the required capabilities.",
+    "Run one specialist step for this objective with its granted capabilities.",
+    "Choose the eligible specialist for these capabilities and invoke the selected capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": true
+  },
+  {
+   "id": "objective-specialist-lane-v1",
+   "intent": "Resolve an objective through the selected declared specialist: choose the eligible specialization for the required capability set, constrain the objective agent (OV5) catalog to that specialization's granted capabilities, invoke the agent, ",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": true
+  },
+  {
+   "id": "observe-csharp-source",
+   "intent": "Observe one retained C# source, bound to its content digest and without executing it. read-retained-artifact reads the text by digest; sql-database-reader hashes the text as UTF-8 to bind it and plans the parse; parse-csharp-source parses i",
+   "inquiries": [
+    "What does this C# source do, as far as its syntax shows?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "orchestrate-scoped-worker-flights",
+   "intent": "Route one event of a watcher profile to its assigned worker flights: the enabled assignments whose event type, source capability and scope (SUBTREE, EXACT, the root holding every path; a path-less event is not narrowed by scope) match the e",
+   "inquiries": [
+    "Route an event to its assigned worker flights."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "parse-csharp-source",
+   "intent": "Parse one C# source text into its syntax tree through the mechanic sfx-csharp-parse-port.v1, whose provider is the DEPENDENCY tree-sitter-csharp: web-tree-sitter 0.27.1 with the tree-sitter-c-sharp 0.23.5 grammar, run by node on the host; t",
+   "inquiries": [
+    "Parse this C# source."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "parse-python-source",
+   "intent": "Parse one Python source text into its syntax tree through the mechanic cpython-ast-bounded-v1-port.v1, whose provider is the DEPENDENCY cpython-ast-bounded-v1: CPython's standard library ast module, run by /usr/local/bin/python3 -I -S -B on",
+   "inquiries": [
+    "Parse this Python source."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "plan-azure-infrastructure",
+   "intent": "Plan declared Azure infrastructure through the DEPENDENCY opentofu-cli with the client secret of the service principal read from the host vault: read-vault-credential opens the named credential, OpenTofu (the declared release, acquired and ",
+   "inquiries": [
+    "What would this Azure configuration create?",
+    "Plan this Azure environment before anything is applied."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "plan-capability-flight",
+   "intent": "Plan the flight that builds a capability from the owner's draft - read the capability draft, choose the build flight (install the drafted procedure with EXECUTE for the reader, read its definition back, declare the capability from the draft",
+   "inquiries": [
+    "Plan the flight for this capability draft.",
+    "Create the flight plan that builds the capability I drafted.",
+    "Plan the first live call of the capability built from my draft."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "plan-infrastructure",
+   "intent": "Plan declared infrastructure through the DEPENDENCY opentofu-cli, every step on a declared provider of the estate: opentofu-acquire-port.v1 acquires the declared release (opentofu/opentofu v1.13.2) and keeps it only at its declared SHA-256,",
+   "inquiries": [
+    "What would this infrastructure configuration create?",
+    "Plan this environment before anything is applied."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "project-violation-ledger",
+   "intent": "A worker flight capability: project the durable violation ledger from sfx-identity (memory.violation_ledger_entry) as Markdown into a folder of a workspace. The ledger text is rendered from the ledger rows (memory.violation_ledger_text) by ",
+   "inquiries": [
+    "Project the violation ledger into the docs folder."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "promote-capability-composition",
+   "intent": "Promote one saved composition candidate that carries the complete authority of an imported capability into a new admitted capability under a selected target identity - re-express the authority as capability DSL with only its source-owned id",
+   "inquiries": [
+    "Promote this saved composition into a new capability.",
+    "Clone this imported capability under a new identity through Compose.",
+    "Turn the composition draft into an admitted, reusable capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "promote-stored-procedure-capability",
+   "intent": "Promote an existing stored procedure, read or write, into a governed capability derived from the catalog and the estate lineage, and prove it with a live invocation",
+   "inquiries": [
+    "Promote an existing stored procedure to a governed capability and prove it works.",
+    "Turn a stored procedure into a callable MCP capability without rewriting its SQL.",
+    "Promote the stored procedure named in my request to a declared capability and invoke it."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "propose-capability-circuit",
+   "intent": "Review a markdown specification and propose a capability circuit - topology, providers, bindings, ports, the @-annotated Gherkin feature and execution operations - through the governed model lane",
+   "inquiries": [
+    "Propose a capability circuit from this markdown specification.",
+    "Review this spec and propose the topology, providers, ports, feature Gherkin and execution operations.",
+    "Turn this handoff document into a proposed capability circuit buildout."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "propose-python-library-binding",
+   "intent": "Use the web scraper to research one Python standard library module. Propose an estate provider binding with typed input/output contracts, constraints, failure behavior and exactly five ranked use cases. Start larger reports with read-python",
+   "inquiries": [
+    "What would the provider binding and top five use cases for a Python library look like?",
+    "Research a Python module for an estate dependency report."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "prove-decision-point",
+   "intent": "The workflow that proves an owner decision point. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/prove-decision-point) has a decision point, a stage on await-owner-decision that waits while the owner has ",
+   "inquiries": [
+    "Start a run of the decision point proof."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "prove-workflow-resumption",
+   "intent": "The workflow that proves a workflow run resumes. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/prove-workflow-resumption) records one proof row, an external effect that declares the effectCheck it consul",
+   "inquiries": [
+    "Start a run of the workflow resumption proof."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "provider-registry-intake",
+   "intent": "The root workflow of the provider capability registry. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/provider-registry-intake) composes the registry's ICCs as stages, each a capability that is reusable o",
+   "inquiries": [
+    "Start a provider registry intake run for a source and query."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "publication-lifecycle",
+   "intent": "Establish the estate-owned publication lifecycle for content items and return the typed result of a publication request",
+   "inquiries": [
+    "What is the disposition of this publication request?",
+    "Which actions are eligible for this publication and why?",
+    "What receipt or recovery applies to this publication request?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "publish-provider-pages",
+   "intent": "The Publish stage of the provider capability registry: the pages the person looking up providers reads, generated from rows and run evidence and kept in the owned artifact store, then converted to HTML. analysis.plan_provider_pages names th",
+   "inquiries": [
+    "Publish the provider registry pages."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "publish-python-reuse-result",
+   "intent": "Publish the notice or ledger from a Python reuse benchmark as a portable JSON manifest. Supply the exact text, UTF-8 byte count, padded Base64, CRC-32 and SHA-256 from the declared Python operations. Include claimedSha256 and matches for a ",
+   "inquiries": [
+    "Publish the escaped notice or exact CRLF ledger integrity manifest from its Python tool results."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "publish-workflow-verification",
+   "intent": "The verification ICC of a workflow run, run as a stage of the workflow itself: the run's verification report for the owner's formal acceptance (docs/project-tracking.md, Owner verification), rendered from rows and published into a workspace",
+   "inquiries": [
+    "Publish the verification report of this workflow run."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "purify-capability",
+   "intent": "Start one run of the workflow purify-capability for one or more capabilities whose only step is SDA SQL reader, through our own providers: the estate database composes the run from the CAPABILITY_WORKFLOW purify-capability, its stages repea",
+   "inquiries": [
+    "Purify capabilities that still run on SDA SQL reader.",
+    "Start the purification workflow for a batch of capabilities."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "pursue-objective",
+   "intent": "Pursue a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result be",
+   "inquiries": [
+    "Fly the current flight plan of my agent.",
+    "Find out what happened and fix it if you can.",
+    "Look this up for me and tell me what you found."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": true
+  },
+  {
+   "id": "python-base64",
+   "intent": "Encode UTF-8 text as padded unwrapped RFC 4648 Base64",
+   "inquiries": [
+    "Encode UTF-8 text as padded unwrapped RFC 4648 Base64 using the admitted Python standard library provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "python-binascii",
+   "intent": "Compute the unsigned CRC-32 of canonical Base64 bytes",
+   "inquiries": [
+    "Compute the unsigned CRC-32 of canonical Base64 bytes using the admitted Python standard library provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "python-hashlib",
+   "intent": "Compute SHA-256 of canonical Base64 bytes with hashlib.new",
+   "inquiries": [
+    "Compute SHA-256 of canonical Base64 bytes with hashlib.new using the admitted Python standard library provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "python-html",
+   "intent": "Escape UTF-8 text for display with html.escape",
+   "inquiries": [
+    "Escape UTF-8 text for display with html.escape using the admitted Python standard library provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "python-textwrap",
+   "intent": "Wrap a UTF-8 paragraph to a bounded width using textwrap.TextWrapper.wrap",
+   "inquiries": [
+    "Wrap a UTF-8 paragraph to a bounded width using textwrap.TextWrapper.wrap using the admitted Python standard library provider."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-agent-capability-network",
+   "intent": "read the agent capability network: every MCP tool (node) with its declared edges - routing-matrix questions with their required flags, inquiry examples and silent-failure report presence - plus whole-network question-edge counts and explici",
+   "inquiries": [
+    "Show the agent capability network census with its coverage gaps.",
+    "Which MCP tools still have no routing question?",
+    "Show the capability network coverage and name the tools without routing questions."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-agent-routing-matrix",
+   "intent": "read the declared agent-routing-matrix.v1 authority: the canonical question-to-capability routing table the natural-language verification set is assessed against, paged deterministically with a whole-matrix digest",
+   "inquiries": [
+    "Show the agent routing matrix entries and the required questions.",
+    "Read the routing questions and required selections in the agent routing matrix.",
+    "Which routing questions must be answered before invoking a capability?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-agent-specializations",
+   "intent": "read the declared specialist layer (sidefx:agents): specializations with responsibility, pinned skill references, context references, declared capabilities, declared permission and model role; skills with revisions and provenance; and filed",
+   "inquiries": [
+    "Show the declared agent specializations and their skills.",
+    "Read the registered specializations with their skills and eligible capabilities.",
+    "Which specialization covers the capability read-analysis-procedure-inventory?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-agent-workbench-services",
+   "intent": "read the authenticated service contracts for the Workbench: every screen with its read surfaces resolved against the live estate (declared and MCP state) and its write commands, plus the transport facts for authorization, conflicts, refusal",
+   "inquiries": [
+    "Show the agent workbench services and their declared addresses.",
+    "Which services are available to agents in this estate?",
+    "Read the workbench service registry with its providers and ports."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-argv-note",
+   "intent": "Read the process arguments so a platform-port binding is expressible",
+   "inquiries": [
+    "Read the argument note for this invocation.",
+    "Show the retained argv note associated with a run.",
+    "What note was recorded with the invocation arguments?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-artifacts",
+   "intent": "Read the owned artifact store for one owner - the artifacts a principal owns with their kind, name, media type, size, content digest, collection and provenance, newest first, or one collection in the order of its keys, optionally narrowed t",
+   "inquiries": [
+    "Which artifacts do I own?",
+    "List the documents in this report collection.",
+    "Show my latest report workbooks."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-capability-details",
+   "intent": "read one declared capability's complete details: its declarations, providers, contracts, conformance evaluation and topology findings with severity and codes, and its declared navigation, as one document",
+   "inquiries": [
+    "Show the declared details, ports and conformance for the capability resolve-equity-market-price-evidence-v2.",
+    "Read the details of read-project-tracker - contracts, ports, bindings and conformance.",
+    "Show the declared details and conformance signal for a named capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-capability-dsl-source",
+   "intent": "Read the DSL authoring sources retained at capability authoring time, byte-exact with digests and authoring references",
+   "inquiries": [
+    "Read the retained DSL source for a capability.",
+    "Show the DSL authoring that produced read-stored-procedure-contract.",
+    "Read the capability DSL source text and its source digest."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-capability-dsl-specification",
+   "intent": "read the declared capability-dsl-specification.v1 authority: the DSL grammar, its construct-to-document semantics, the DSL_* validation codes, the resolver-placement decision and the conformance vectors, with the definition digest",
+   "inquiries": [
+    "Read the declared capability DSL specification.",
+    "Show the DSL grammar, refusal codes and conformance vectors.",
+    "What constructs, refusal codes and vectors define capability-dsl.v1?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-capability-emergence",
+   "intent": "Tell how a capability emerged in the estate from evidence only - its birth (the earliest evidence of it: its original DSL source, a recorded declaration that scaffolded it, the creation of an object it executes, or its first admitted run) a",
+   "inquiries": [
+    "How did this capability emerge in our estate?",
+    "When was this capability born and what has changed since?",
+    "Tell me the history of this capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-capability-verification-recipe",
+   "intent": "read every fixture owned by one declared capability semantic object, across current and older owner generations and fixture namespaces, with exact current-owner and total counts",
+   "inquiries": [
+    "Show the verification recipe for the capability read-project-tracker.",
+    "Show the verification steps and evidence requirements for read-project-tracker.",
+    "How should I verify a capability's invocation end to end?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-change-readiness",
+   "intent": "Report from rows and object source what a planned change will meet: for objects, installed digest, reader execute, writer application locks in the object or anything it or a retained candidate calls, and reachability from change-kind entry ",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-declared-capability-document",
+   "intent": "read back the authority document the current model installed for one capability",
+   "inquiries": [
+    "Show the declared document for the capability read-project-tracker.",
+    "Read the declared capability document for a named capability and show its contracts and scenarios.",
+    "Show the authority document that defines the capability read-project-tracker."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-declared-composition",
+   "intent": "invert the declared composition of the selected estate: for every caller capability and operation, the declared composition edge to a child capability or a run-time-named or pinned invocation target",
+   "inquiries": [
+    "How are capabilities wired together - which capabilities invoke which child capabilities? Show a few edges.",
+    "Show the capability composition edges between parent and child capabilities.",
+    "How is compose-implementation-design wired to its child design capabilities?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-declared-contracts",
+   "intent": "inventory every contract the model declares as bounded deterministic pages with counts, digests and the estate capabilities and scenarios that reference each one",
+   "inquiries": [
+    "How many contracts does this estate declare, and what are the first few?",
+    "List the declared contracts with their ids and digests.",
+    "Show the contract schema for a named declared contract."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-declared-identities",
+   "intent": "dump every capability identity the selected estate declares as bounded deterministic pages with counts and digests",
+   "inquiries": [
+    "How many capability identities does this estate declare, and what are the first few?",
+    "List the declared identities of this estate with their namespaces and digests.",
+    "How many identities does the estate declare and which namespaces do they span?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-declared-port-bindings",
+   "intent": "resolve the declared binding surface the other way: for a bounded page of selected ports report each port's declared platform capability, providers, provider profiles, overlay rules, declared mechanics, configuration digest and the capabili",
+   "inquiries": [
+    "Which ports and providers does this estate declare? Show me the first few.",
+    "Show the declared ports and the providers bound to them.",
+    "Which provider serves the port read-project-tracker-port?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-delegation-lineage",
+   "intent": "read the delegation lineage records under sidefx:agents: retained run ref, specialization revision and skills, invoked capability, outcome facts and recorded invocation evidence for every delegation, so a retained run can be traced to the s",
+   "inquiries": [
+    "Show the delegation lineage records.",
+    "Show the delegation lineage from the sponsor to the executing specialist.",
+    "Which delegation record authorized this task's execution?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-dsl-authoring-fingerprint",
+   "intent": "Report, for every capability authored through capability-from-dsl, whether it still carries the authoring fingerprint (no label, the scaffold transformation, a terminal outcome reusing the capability identity, a terminal outcome without a t",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-dsl-priority-queue",
+   "intent": "Read the ranked task priority queue so the DSL write path authors a live capability",
+   "inquiries": [
+    "Read the ranked task priority queue through the DSL-authored capability.",
+    "Read the ranked project task queue through the DSL-authored capability.",
+    "What are the highest-priority open tasks in the DSL workbench?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-dsl-routing-matrix",
+   "intent": "Read the agent routing matrix so a plain-language authoring objective proves the DSL path end to end",
+   "inquiries": [
+    "Read the agent routing matrix through the DSL-authored capability.",
+    "Read the agent routing matrix through the DSL capability and show its questions.",
+    "What does the DSL-authored routing matrix require for a capability request?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-engineering-change-history",
+   "intent": "Read the engineering change ledger of the estate - every recorded engineering change and capability declaration with its kind, mode, disposition, source digest, object, definition digests before and after, flight step and the evidence that ",
+   "inquiries": [
+    "What engineering changes were made to this capability and when?",
+    "Which changes did we apply between these dates?",
+    "Which flight installed this procedure, and is it still what is installed?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-estate-model-complexity",
+   "intent": "read the estate's model-complexity census: duplicate-fact columns present, per-procedure JSON/string decoding, the collation survey and the current drift counts - so a complexity baseline is an admitted read result instead of an unanswerabl",
+   "inquiries": [
+    "Show the complexity metrics of the selected estate model.",
+    "How complex is this estate model - counts and outliers?",
+    "Read the estate model complexity census."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-flight-closure",
+   "intent": "Read the closure of a promise from its newest flight execution: plan vs actual for each planned step and outcome vs promise for each obligation",
+   "inquiries": [
+    "Did the flight fulfil its promise?",
+    "Compare the planned steps with what actually ran.",
+    "Which promise obligations are closed?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-flight-plan",
+   "intent": "Read the current flight plan of a principal and agent from the sfx-identity database (evidence.flight_plan) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secre",
+   "inquiries": [
+    "Read the current flight plan of an agent."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-flight-progress",
+   "intent": "Read the progress of an agent's flight while it runs and after it ends: its flight recording, every planned step with its retained status, reason and attempts, the step being flown, and the counts",
+   "inquiries": [
+    "How far has the flight got?",
+    "Show the progress of the current flight of this agent.",
+    "Which step is the flight on, and which steps passed or failed?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-flight-recording",
+   "intent": "Read one flight recording of a principal from the sfx-identity database (evidence.read_flight_recording) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-s",
+   "inquiries": [
+    "Read a retained flight recording."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-harness-authoring-state",
+   "intent": "inspect the selected declared-change kind registrations, their executable admission reads, contracts, installer signatures and optional writer definitions for harness authoring and repair",
+   "inquiries": [
+    "Show the authoring state for change kind topology-body-repair, including its installer procedure.",
+    "Show the change kinds, installers and admissions currently registered in the harness.",
+    "Read the authoring state for the capability-from-dsl change kind."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-iac-tool-version",
+   "intent": "Report the version of the infrastructure-as-code tool through the declared DEPENDENCY opentofu-cli, every step on a declared provider of the estate: the mechanic opentofu-acquire-port.v1 acquires its declared release (opentofu/opentofu v1.1",
+   "inquiries": [
+    "Which OpenTofu version does the estate run?",
+    "Is the infrastructure-as-code tool available behind the API?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-invocation-evidence",
+   "intent": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host",
+   "inquiries": [
+    "Show the invocation evidence recorded for the delegation task-acn-specialist-delegation-20261014.",
+    "Show the retained invocation evidence for a run - inputs, outputs and disposition.",
+    "Read the evidence for a named run id."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-law-registry",
+   "intent": "Read exact database law identities, revisions, clauses, owner selections and enforcement bindings without a repository dependency",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-live-scenario-circuit",
+   "intent": "read the selected database scenario and its circuit presentation for any declared capability",
+   "inquiries": [
+    "Show the live scenario circuit for the capability read-project-tracker.",
+    "Read the live scenario circuit for a capability - its operations and child invocations.",
+    "Show the running circuit behind read-project-tracker."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-mcp-catalog",
+   "intent": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+   "inquiries": [
+    "Read the MCP catalog - every capability declared as MCP tooling with its inquiry examples.",
+    "List the MCP tools available in this estate with their capability ids.",
+    "Show the MCP tooling catalog and each tool's relevant inquiries."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-modules-proof",
+   "intent": "Exercise the provider binding sidecar so the exchange authority is minted from DSL",
+   "inquiries": [
+    "Read the modules proof for the financial analysis.",
+    "Show the per-module proof behind the financial analysis result.",
+    "Which modules were exercised and what did each prove?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-next-harness-repair",
+   "intent": "select the first estate topology residue by identity, otherwise the largest uninvoked-binding count",
+   "inquiries": [
+    "Select the next harness repair across the estate and report the before counts.",
+    "Select the next harness finding to repair and show its before counts.",
+    "What is the highest-priority harness repair right now?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-objective-agent-readiness",
+   "intent": "read the complete MCP tool readiness census: routing inquiry coverage, retained capability documents, current labels, inquiry examples, input context and explicit missing-context findings",
+   "inquiries": [
+    "Show the objective agent readiness census with the per-tool context findings.",
+    "Show which MCP tools lack routing context and how ready the objective agent is.",
+    "Read the readiness census for the objective agent network."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-port-version",
+   "intent": "Read the newest version of one declared port by its namespace and port id - its port version key and definition digest - so a flight step can give a provider writer the port version it implements.",
+   "inquiries": [
+    "Which port version does this declared port have?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-procedure-result-contract",
+   "intent": "Read the declared procedure-result contract authority for one stored procedure, including whether the contract is selected in the requested estate",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-project-tracker",
+   "intent": "review the estate's tracked projects and their tasks - statuses, plans, markdown and completion dates - so work can be picked up or handed off without reading code or local notes",
+   "inquiries": [
+    "Show me the active projects and their open tasks.",
+    "What is the status of the no-silent-failure-law project?",
+    "List the open and in-progress tasks for the stored-procedure-capability-promotion project."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-promotion-prepare-binding",
+   "intent": "Read the selected feature-scenario prepare port binding for one capability, including the port version and its exact statement",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-provider-registry",
+   "intent": "Read the provider capability registry by its layers, with counts: how many sources have a SEARCH_PROFILE, how many listings were discovered (SOURCE_LISTING), inspected and profiled (DISCOVERED_SURFACE) and responding, connected (PROVIDER_CO",
+   "inquiries": [
+    "Read the provider registry."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-python-library-sources",
+   "intent": "List all Python standard library modules and submodules from the official indexes, including source URLs, descriptions, sections and removal status. For full binding reports, walk nextOffset with expectedIndexHash and send each current modu",
+   "inquiries": [
+    "List all Python libraries and their documentation sources.",
+    "Which Python standard library modules can act as providers?",
+    "Read the next page of the Python dependency inventory."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-report-job-progress",
+   "intent": "Read the progress of batched report jobs from their retained rows - the job manifest, the batches retained so far and the assembled workbook - for one job with every planned batch and its status, or for the newest jobs with their counts",
+   "inquiries": [
+    "How far along is my lineage report job?",
+    "Which batches of this report job are still missing?",
+    "Show my recent report jobs."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-retained-artifact",
+   "intent": "Expose a retained content-addressed artifact for authenticated retrieval by any authorized consumer - the estate side of publish/retrieve; the consumer realizes any local effect in its own environment",
+   "inquiries": [
+    "Read the retained bytes of an artifact using its content digest.",
+    "Create or save a private HTML page, article or blog with custom CSS and SVG. Load the exact writer recipe with contentDigest sha256:41713e89abb7026047eabdfd0135f35cf499893ecd118337dde80d7f78b1bc5c and use its input to retain the requested page.",
+    "Read the retained source, template, or design for this content revision."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-run-cell-testimony",
+   "intent": "Read the cell testimony of one stored run of a principal: sql-database-reader on the DATA_SOURCE sfx-identity-database reads the run's Brotli evidence chunks in cursor order, a for-each decodes each through decode-trace-chunk (the estate's ",
+   "inquiries": [
+    "What did each cell of this run do, and how long did it take?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-run-terminal-states",
+   "intent": "Read the terminal state of a principal's runs - COMPLETED, FAILED, TIMED_OUT, LOST or ACTIVE, each with its basis in evidence.run and evidence.run_completion - and pair every OV3 run with its conversation, recorded or turn rows only, with t",
+   "inquiries": [
+    "What happened to this run: did it complete, fail, time out or get lost, and which conversation did it hold?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-scenario-authority",
+   "intent": "read back the selected semantic definition the current model holds for one scenario",
+   "inquiries": [
+    "Show the declared scenario authority for the capability read-project-tracker.",
+    "Read the scenario authority that backs a capability's execution.",
+    "Show the declared scenario authority document for read-project-tracker."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-scenario-bugs",
+   "intent": "read open scenario bug reports matching selected declarations",
+   "inquiries": [
+    "Show the scenario bugs for the capability read-project-tracker.",
+    "Read the open scenario defects for a named capability.",
+    "Are there scenario bugs recorded against read-project-tracker?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-scenario-terminal-coverage",
+   "intent": "Read terminal outcome variant coverage from selected scenarios and their actual outcome-contract foreign keys, optionally limited to one capability and its direct children",
+   "inquiries": [
+    "Which scenarios reach a terminal outcome, and which do not?",
+    "Show the scenario terminal coverage for a named capability.",
+    "Does read-project-tracker reach a terminal outcome in every scenario?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-skill-verification-recipe",
+   "intent": "Read the exact retained revision of a skill verification recipe, including pinned skill and immutable content digest.",
+   "inquiries": [
+    "Show the verification recipe for a named skill.",
+    "How is the nested-capability-invocation skill verified?",
+    "Read the skill verification steps and evidence requirements."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-specialist-context",
+   "intent": "assemble a specialization's effective context - objective, task requirements, pinned skill revisions and context references - within a declared byte limit, retaining the source of every included segment and naming every missing segment expl",
+   "inquiries": [
+    "Show the effective context for the specialization capability-authoring.",
+    "Show the effective context and pinned skills for a specialization.",
+    "What context does the stored-procedure-capability-promotion specialist receive?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-specialist-selection",
+   "intent": "Select declared specializations for required pinned skills and capabilities; report each candidate missing skills, undeclared capabilities and ungranted capabilities separately. Skill membership never grants authority.",
+   "inquiries": [
+    "Select a specialist for the required capability read-project-tracker.",
+    "Select the specialist eligible for capabilities read-analysis-procedure-inventory and apply-declared-change.",
+    "Which specialization can perform a stored-procedure promotion?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-step-lineage",
+   "intent": "The declared test for lineage: every declaration and every recorded flight step is lineage, and a step rests on precedent when its capability has a PASSED recorded flight step on the same expectation path; for each capability and expectatio",
+   "inquiries": [
+    "Does this step have precedent: has its capability passed before on the same expectation in a recorded flight?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-stored-procedure-contract",
+   "intent": "Read the typed contract of an existing stored procedure - its parameters with types, its first result-set columns, and any named metadata inference gap - by invoking the existing read_stored_procedure_contract procedure without rewriting it",
+   "inquiries": [
+    "What is the typed contract of stored procedure analysis.read_execution_orphans - its parameters, first result-set columns and any inference gap - before I promote it to a capability?",
+    "Show the parameter list and first result-set columns of analysis.read_execution_orphans so I can bind it as a declared capability without rewriting its SQL.",
+    "Does the metadata of analysis.read_execution_orphans reveal an inference gap such as temp tables or dynamic SQL that must be named before promotion?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-task-disposition",
+   "intent": "read one project task's disposition with the four facts kept separate: the runtime return (the canonical task-execution-evidence.v1 content or an explicit non-canonical marker), the required-outcome evaluation, the acceptance state from the",
+   "inquiries": [
+    "Show the disposition facts for the task acn-census-read.",
+    "Show why a task is not done - its disposition facts and blockers.",
+    "Read the disposition evidence for the task spcp-procedure-scaffold."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-task-verification-plan",
+   "intent": "Read an exact retained task verification plan and its independently declared before/after processes, profiles, skill obligations, reviewer roles and transition requirements.",
+   "inquiries": [
+    "Show the verification plan for a project task.",
+    "How will spcp-operational-acceptance be verified - its plan and evidence requirements?",
+    "Read the task verification plan for a named project task."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-terminal-variant-repair-authority",
+   "intent": "Read exact declaration sources for selected terminal variant gaps without inferring classification from label spelling",
+   "inquiries": [
+    "Show the repair authority for terminal outcome variants.",
+    "Which repairs are authorized for a non-conformant terminal variant?",
+    "Read the terminal variant repair authority facts."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-topology-conformance",
+   "intent": "report the topology conformance gate own violation rows for the selected estate capabilities as bounded deterministic pages with counts, state digests and the declared code families",
+   "inquiries": [
+    "List the topology conformance violations for resolve-equity-market-price-evidence-v2.",
+    "Which capabilities are non-conformant and why?",
+    "Does read-project-tracker satisfy the topology conformance requirements?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-violation-ledger",
+   "intent": "Read the durable violation ledger: every recorded violation of the architecture law (SDA ADR-0019, the profile schema boundary), or one ledger, one status or one entry, with each entry's law, what binds it, its measured footprint, dispositi",
+   "inquiries": [
+    "What is in the violation ledger?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-watcher-profile",
+   "intent": "Read one watcher profile of a principal, named by its id, by the watcher id of one of its instances or by its key: the profile with its scopes (each with its parent scope), workers, assignments and watcher instances, from the sfx-identity i",
+   "inquiries": [
+    "Read a watcher profile with its scopes, workers and assignments."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-watcher-worker",
+   "intent": "Tell what one worker of a watcher work group (a watcher profile) does and has done: the work group it belongs to (workspace, root, running watchers), the worker (its flight capability, flight policy, whether it is enabled, its agent identit",
+   "inquiries": [
+    "What does this worker of the watcher work group do, and what has it handled?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "read-yahoo-financial-statements",
+   "intent": "Read a ticker's balance sheet, income statement and cash flow from Yahoo Finance the way the StockScout YahooFinanceWebScraper.Financials does - scrape the three statement pages through scrape-web-page and parse each into its periods and it",
+   "inquiries": [
+    "Read the financial statements of this ticker.",
+    "Get the balance sheet, income statement and cash flow of a stock."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "reconcile-capability-references",
+   "intent": "Reconcile the capability references the identity database keeps with the estate that owns their meaning: the flight capability of every worker and the source capability of every assignment, for one principal or all, are listed from sfx-iden",
+   "inquiries": [
+    "Reconcile the identity database's capability references with the estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "record-capability-outcome",
+   "intent": "A worker flight capability: record the outcome of one capability run routed to the worker as a worker-message.v1 (its source run), read from the sfx-identity evidence store: the run's capability, namespace and admission, its completion time",
+   "inquiries": [
+    "Record the outcome of a routed capability run."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "record-flight-plan",
+   "intent": "Record the flight plan of a principal and agent in the sfx-identity database (evidence.upsert_flight_plan) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret",
+   "inquiries": [
+    "Record the current flight plan of an agent."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "record-owner-decision",
+   "intent": "Record the owner's decision at a declared decision point, like an approval: analysis.compose_owner_decision (sfx-estate-database, through sql-database-reader) writes a workflow-decision:<decisionId> row through content-artifact-change, the ",
+   "inquiries": [
+    "Record the owner's decision at this decision point."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "record-violation-ledger-entries",
+   "intent": "Record entries of the durable violation ledger. Each entry is a violation of the architecture law (SDA ADR-0019, the profile schema boundary: declared authority is ours, the per-language resolver is SDA's, and every provider beyond the sche",
+   "inquiries": [
+    "Record this violation in the violation ledger."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "render-markdown-html-page",
+   "intent": "Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests.",
+   "inquiries": [
+    "Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "render-owned-pdf-html-page",
+   "intent": "Render a principal-owned PDF into an HTML page artifact under a deterministic seven-phase composition, retaining job metadata, loading the owned PDF bytes directly into the installed python-pdf-page-operation, retaining the full render resu",
+   "inquiries": [],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "render-scenario-topology-page",
+   "intent": "Render an interactive standalone HTML page from a retained canonical estate circuit, preserving the SVG geometry and declared navigation.",
+   "inquiries": [
+    "Generate an interactive HTML circuit page for a declared capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "repair-next-harness-finding",
+   "intent": "select one actual harness finding, execute its registered repair with an exact declared topology before-read, then read that subject after commit",
+   "inquiries": [
+    "Repair one actual estate finding: select it, commit the declared repair and report the after read.",
+    "Repair the next harness finding through the governed lane and show the after read.",
+    "Select and fix one harness finding, then read back the repaired state."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "repair-port-provider-binding",
+   "intent": "Bind one capability port that declares no provider: construct the exact binding with construct-port-provider-binding, apply it with model-bind-provider, and verify independently with construct-port-provider-binding",
+   "inquiries": [
+    "Bind the unbound ports of this capability.",
+    "Repair the missing provider binding for this port and verify it.",
+    "Construct, apply and verify the port provider binding."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "repair-unreferenced-transformation",
+   "intent": "Repair one capability's unreferenced transformation (dimension-27 TOPOLOGY_DECLARED_UNREFERENCED): reproduce the finding with read-topology-conformance, construct the exact transformation-removal change with construct-transformation-removal",
+   "inquiries": [
+    "Repair the unreferenced transformation of this capability.",
+    "Clear the TOPOLOGY_DECLARED_UNREFERENCED finding for this capability.",
+    "Remove the unreferenced transformation and verify the topology."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "request-capability-from-objective-v3",
+   "intent": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+   "inquiries": [
+    "Fly the current flight plan of my agent.",
+    "What happened with my last flight, and what should I do next?",
+    "Look this up for me and tell me what you found."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": true
+  },
+  {
+   "id": "research-missing-python-libraries",
+   "intent": "Finish the full Python library binding research without asking to narrow it. Use the conversationId of a retained Python inventory. Reconcile completed work, run pending modules in retained batches and resume after interruption. Then call a",
+   "inquiries": [
+    "Research every remaining Python standard library module and retain the work.",
+    "Continue the full Python provider report without repeating completed modules."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "resolve-capability-references",
+   "intent": "Resolve capability references canonically: each capability id named is resolved in the selected estate model to the document digest of its installed capability document, the authority its execution resolves, or reported unresolved. The esta",
+   "inquiries": [
+    "Resolve these capability references against the estate."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "resolve-csharp-semantic-reuse",
+   "intent": "Resolve each obligation of one retained C# source against the declared estate before any new identity is proposed. observe-csharp-source observes the source bound to its digest; a declared statement on sfx-estate-database-long reads the map",
+   "inquiries": [
+    "What of this C# source does the estate already know?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "resolve-equity-market-price-evidence-v2",
+   "intent": "request observed market-price evidence using one canonical input",
+   "inquiries": [
+    "Show the current market price evidence for ticker AAPL.",
+    "Resolve the current market price for MSFT from the declared price evidence.",
+    "Get the latest equity price evidence for a ticker with its source."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "resolve-flight-clearance",
+   "intent": "Resolve whether the current flight plan of a principal and agent is cleared for its promise, through our own providers: the host vault is read (sfx-vault-file); the estate database credential is opened (sfx-vault-secret-service) and the est",
+   "inquiries": [
+    "Is this flight plan cleared to fly?",
+    "Which clearance requirements are still missing for this flight?",
+    "Resolve the clearance policy for this plan and promise."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "resolve-render-roles",
+   "intent": "Resolve the render role of every cell of a grid from what is revealed: hidden, visible floor or visible wall, with every cell visible in god mode",
+   "inquiries": [
+    "Which render role does each cell of this grid have?",
+    "Apply fog of war to these cells given what is revealed.",
+    "Resolve visible walls, visible floor and hidden cells for this grid."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "review-flight-plan",
+   "intent": "Review the current flight plan of a principal and agent against its promise: the plan format, flight type, declared unknowns, each step capability and its input against that capability root input contract, and every promise obligation cover",
+   "inquiries": [
+    "Review this flight plan against its promise.",
+    "Does the flight plan cover every obligation of the promise with evidence?",
+    "Find what is missing, unresolved or unprovable in this flight plan."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "run-conversation-turn",
+   "intent": "Continue an existing managed conversation by retaining a fresh turn/context, invoking OV3, and retaining its actual response. Replayed completed turn IDs return retained results; unresolved turns require reconciliation before repeat executi",
+   "inquiries": [
+    "Send a new request in my existing managed conversation using its saved context.",
+    "Continue a retained conversation without resubmitting its attachments.",
+    "Run a turn in an isolated conversation thread and retain the OV3 result."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "score-financial-performance",
+   "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitabi",
+   "inquiries": [
+    "Score the financial performance of this ticker.",
+    "What is the FPA score and grade of this stock?",
+    "Is this stock overvalued against its DCF intrinsic value?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "scrape-web-page",
+   "intent": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential bind",
+   "inquiries": [
+    "Scrape this web page.",
+    "Read the text and links of this URL.",
+    "Fetch this page and give me its content."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "search-provider-registry",
+   "intent": "Look up providers in the provider capability registry, the experience of the person looking for one: analysis.search_provider_registry finds the connected providers (PROVIDER_CONNECTION, sidefx:registry-connections) whose listing name or de",
+   "inquiries": [
+    "Find a provider that can tell me the weather forecast."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "select-retained-evidence-with-system-one",
+   "intent": "Select cited passages from a digest-addressed source using bounded System One relevance decisions.",
+   "inquiries": [
+    "Which retained passages support this question?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "serve-published-site",
+   "intent": "The worker that has a published site served: for a finished run the router routes to it (worker-message.v1), analysis.compose_site_serve names the SITE (sidefx:sites) that the run's capability publishes (its publishedBy or htmlBy) as a site",
+   "inquiries": [
+    "Serve the provider registry on this machine."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "shutdown-watcher-worker",
+   "intent": "Shut down one worker of a watcher work group (a watcher profile): the worker and its assignments are disabled, its open flight bindings closed and its open flights completed (WORKER_SHUT_DOWN), so the running router routes nothing more to i",
+   "inquiries": [
+    "Shut down a worker of a watcher work group."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "simulate-financial-provider-streams",
+   "intent": "Simulate every financial provider stream for a ticker by having each endpoint payload authored through the governed model lane and admitting the accumulated evidence through the chain.",
+   "inquiries": [
+    "Simulate the financial analysis of a ticker through the declared fixture providers.",
+    "Run the financial position simulation for MSFT and show which provider served it, including the fallback attempt trace.",
+    "Show the simulation's refusal and attempt trace for a ticker no fixture provider serves."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "start-workflow-run",
+   "intent": "Start one run of a workflow capability: a workflow is a capability whose CAPABILITY_WORKFLOW declaration (sidefx:workflows) declares the run's objective, promise, work class and stages, each a flight step on a capability. analysis.compose_w",
+   "inquiries": [
+    "Start a run of this workflow capability."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "stop-watcher",
+   "intent": "Stop a watcher: one watcher of a principal named by its id, or every running watcher of a watcher work group (watcher profile) named by its key, is marked STOP_REQUESTED in the sfx-identity watcher registry (identity.watcher); each watcher ",
+   "inquiries": [
+    "Stop the watcher of a watcher work group."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "summarize-release-checks",
+   "intent": "Summarize a release check list into a readiness status with total and failed check names",
+   "inquiries": [
+    "Is this release ready given these checks?",
+    "Which checks failed?",
+    "How many checks were evaluated?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "validate-email-address",
+   "intent": "Report whether a string is an email address, through the declared mechanic validator-is-email-port.v1 whose provider is the DEPENDENCY npm-validator: the isEmail export of the npm package validator 13.15.35 (discovered as the listing npm/va",
+   "inquiries": [
+    "Is this string an email address?",
+    "Is foo@bar.com a valid email address?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "verify-hosted-execution-receipt",
+   "intent": "Move the hosted execution acceptance decision out of the sfx-api command-line client and into the estate by verifying a hosted execution receipt against its profile digest, attempt and host origin",
+   "inquiries": [
+    "Is this hosted execution receipt verified or rejected, and why?",
+    "Which acceptance rule failed first for this receipt?",
+    "What is the maximum T7 concurrency observed for this receipt?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "verify-objective-fulfillment",
+   "intent": "Independently verify whether a published artifact fulfills the original objective. Resolve its declared evidence profile, pin the source version and exact bytes, inspect the artifact against retained proof receipts, and use TypeSafe System ",
+   "inquiries": [
+    "Does this published artifact satisfy the entire original objective?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "verify-provider-scenario",
+   "intent": "The Verify stage of the provider capability registry: run one declared provider scenario and keep what it showed. The scenario (PROVIDER_SCENARIO, sidefx:registry-scenarios) names its connection, the tool, the arguments, its given, when and",
+   "inquiries": [
+    "Verify this provider scenario."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "verify-publication-delivery",
+   "intent": "Verify one delivery of one publication revision against expected bytes, media type, consumer download and a published trusted rendering-policy projection, and retain a delivery receipt",
+   "inquiries": [
+    "Was this publication delivery verified?",
+    "Why was this publication delivery rejected?",
+    "What receipt and policy projection were retained for this delivery?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "verify-retained-delivery-bytes",
+   "intent": "Independently verify exact retained delivery bytes and bounded encoded sources.",
+   "inquiries": [
+    "Verify the retained bytes for a pinned delivery definition or multipart source."
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  },
+  {
+   "id": "version-satisfies-range",
+   "intent": "Report whether a semantic version satisfies a version range, through the declared mechanic semver-satisfies-port.v1 whose provider is the DEPENDENCY npm-semver: the satisfies export of the npm package semver 7.8.5 (discovered as the listing",
+   "inquiries": [
+    "Does this version satisfy this range?",
+    "Is version 1.2.3 within ^1.0.0?"
+   ],
+   "keywords": [],
+   "roots": 1,
+   "inputs": 1,
+   "selectable": true,
+   "excluded": false
+  }
+ ],
+ "ranking": {
+  "about": "How the agentic network ranks the catalogue for an objective, as analysis.capability_relevance and analysis.v_capability_keyword_index declare it: the objective lower-cased, every character that is not a letter or digit a separator, words of two characters or more, a trailing s dropped from a word of four or more; a tool matches on its declared keywords and the words of its ID (split at hyphens, two characters or more); tools ranked by how many words matched, then by ID. The ranking shortens the first prompt; it grants and denies nothing.",
+  "minWord": 2,
+  "plural": {
+   "longerThan": 3,
+   "drop": "s"
+  },
+  "idSplit": "-",
+  "excluded": [
+   "request-capability-from-objective%",
+   "pursue-objective",
+   "objective-agent-loop",
+   "fulfill-flight-objective",
+   "objective-specialist-lane%"
+  ],
+  "page": 64
+ }
+}

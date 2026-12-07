@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/checks.draft.schema.json",
-  "about": "The checks a circuit is held to while it is maintained, each found on the part it is repaired at and drawn there as a badge: what it tests (in the generic tests: is, empty, matches, count, unreferenced, all, any, not), the level of the declaration it holds, how bad it is, the code it answers a run with when it blocks one, and its repair (an edit, or the editor that makes one). Those that name a review are the ontology review's checks (2026-12-05, data/review) as they stand on a circuit, so a repair here clears the finding there; three more are the capability console's (2026-12-02): a stale version label, words only in the definition, outcomes named in the words but not declared. The rest keep a circuit whole as it is changed. Also the rules of the design's run and the words that read as success when named outcomes are declared.",
+  "about": "The checks a circuit is held to while it is maintained, each found on the part it is repaired at and drawn there as a badge: what it tests (in the generic tests: is, empty, matches, count, unreferenced, all, any, not), the level of the declaration it holds, how bad it is, the code it answers a run with when it blocks one, and its repair (an edit, or the editor that makes one). Those that name a review are the ontology review's checks (2026-12-05, data/review) as they stand on a circuit, so a repair here clears the finding there; three more are the capability console's (2026-12-02): a stale version label, words only in the definition, outcomes named in the words but not declared. The rest keep a circuit whole as it is changed. Also the rules of the design's run and the words that read as success when named outcomes are declared. The MCP catalogue is held too (2026-12-06, data/mcp): what a server said stored mis-decoded, a tool no scenario verifies, an estate tool with no example inquiries, and a selecting role that offers its tools by ID only or grants none.",
   "severity": {
     "danger": {
       "word": "Blocks a run",
@@ -615,6 +615,124 @@
         "word": "Review the outcome",
         "editor": "outcome-word"
       }
+    },
+    {
+      "id": "mcp-server-garbled",
+      "kind": "server",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "Garbled characters in what the server said",
+      "short": "Garbled",
+      "about": "The server's instructions were stored mis-decoded (its UTF-8 read as Windows-1252, so an arrow reads â†’ and a dash â€”): the model reads noise where the server explains how to use its tools.",
+      "test": {
+        "matches": {
+          "field": "instructions",
+          "pattern": "â€|â†|Ã[-¿]"
+        }
+      },
+      "repair": {
+        "word": "Read it again as UTF-8",
+        "editor": "mcp-reread"
+      }
+    },
+    {
+      "id": "mcp-tool-garbled",
+      "kind": "tool",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "Garbled characters in what the tool does",
+      "short": "Garbled",
+      "about": "The tool's description was stored mis-decoded, so the model choosing between tools reads noise in it.",
+      "test": {
+        "matches": {
+          "field": "description",
+          "pattern": "â€|â†|Ã[-¿]"
+        }
+      },
+      "repair": {
+        "word": "Read it again as UTF-8",
+        "editor": "mcp-reread"
+      }
+    },
+    {
+      "id": "mcp-tool-unverified",
+      "kind": "tool",
+      "level": "scenario",
+      "severity": "warn",
+      "title": "No scenario verifies this tool",
+      "short": "Unverified",
+      "about": "The server listed the tool, but no scenario has called it and held what it answered: a model that is offered it calls a tool nothing has shown to work.",
+      "test": {
+        "empty": "scenarios"
+      },
+      "repair": {
+        "word": "Add a verifying scenario",
+        "editor": "mcp-scenario"
+      }
+    },
+    {
+      "id": "mcp-entry-no-examples",
+      "kind": "entry",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "No example inquiries",
+      "short": "No examples",
+      "about": "System One answers which tool fits an objective from each tool's intent and example inquiries; with none, it has the intent alone to go on.",
+      "test": {
+        "empty": "inquiries"
+      },
+      "repair": {
+        "word": "Write its examples",
+        "editor": "mcp-examples"
+      }
+    },
+    {
+      "id": "role-tools-unranked",
+      "kind": "model",
+      "level": "execution",
+      "severity": "warn",
+      "title": "Tools offered by ID only",
+      "short": "Unranked",
+      "about": "The role offers its tools a page at a time in ID order, so a tool past the first page is never in the first prompt however well it fits the objective.",
+      "test": {
+        "is": {
+          "field": "tools.rank",
+          "value": "none"
+        }
+      },
+      "repair": {
+        "word": "Rank by the objective",
+        "editor": "mcp-tools"
+      }
+    },
+    {
+      "id": "role-tools-none",
+      "kind": "model",
+      "level": "execution",
+      "severity": "danger",
+      "title": "Grants its model no tools",
+      "short": "No tools",
+      "about": "The role offers only the tools it grants and grants none, so whatever its model answers, the dispatch finds no selectable tool.",
+      "test": {
+        "all": [
+          {
+            "is": {
+              "field": "tools.from",
+              "value": "granted"
+            }
+          },
+          {
+            "empty": "tools.granted"
+          }
+        ]
+      },
+      "blocks": {
+        "returns": "CAPABILITY_NOT_AVAILABLE"
+      },
+      "repair": {
+        "word": "Choose its tools",
+        "editor": "mcp-tools"
+      }
     }
   ],
   "run": {
@@ -638,5 +756,9 @@
       "CONTINUE",
       "STOP"
     ]
+  },
+  "decodings": {
+    "about": "Windows-1252's characters for the bytes 0x80 to 0x9F, in order (an undefined byte stands for itself), so text whose UTF-8 was read as Windows-1252 can be read again as UTF-8.",
+    "cp1252": "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"
   }
 }

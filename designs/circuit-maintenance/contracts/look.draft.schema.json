@@ -15,7 +15,8 @@
     "pickers",
     "run",
     "player",
-    "review"
+    "review",
+    "mcp"
   ],
   "properties": {
     "$schema": {
@@ -229,6 +230,43 @@
           "type": "number",
           "minimum": 0
         }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "description": "The MCP catalogue view: margins, rows, chips, pips, dots and the model chips, in the drawing's units; how many tiles a lens shows; the page sizes a selecting role can choose.",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     }
   }

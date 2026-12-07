@@ -1,0 +1,171 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "read-mcp-catalog",
+ "name": "Read mcp catalog",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T04:17:50.605Z",
+  "model": 34,
+  "definition": "sha256:f3d109255338345710a1a943e21a02e85f365045c38ebae844a6a9ac5c80b89c",
+  "authority": {
+   "id": "read-mcp-catalog.v1",
+   "version": 124687,
+   "digest": "sha256:4b3c9a6f4269cb20a379f2859c14c6e07f5de16e6ae46caa75b3e9005d00dd2e"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+  "outcome": "The MCP tooling capabilities with their ids and relevant inquiries as returned by the procedure, under the declared result contract, or a named refusal",
+  "promise": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-mcp-catalog",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "read-mcp-catalog.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "read-mcp-catalog-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "read-mcp-catalog-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-mcp-catalog-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "read-mcp-catalog-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "read-mcp-catalog-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "mcp-catalog-read-port",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "read-mcp-catalog-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:62889949c9672a6049c1bb1fc043aa7d8333fd6319853b930090ea7118a9248e"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "read-mcp-catalog-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:6f20b2ae6eff10a46fd6531b30397193bfdcb5ca679595f581d4ac3f3bc4fad9"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "read-mcp-catalog-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:07ce49e6aa4c3f847ccd2d7404806fcc1d677e19e9382981eb5efcc4fe793109"
+  },
+  {
+   "name": "read",
+   "kind": "statement",
+   "slot": "mcp-catalog-read-port",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SET ARITHABORT ON;\nDECLARE @catalog TABLE(capability_pk bigint, capability_id nvarchar(max), relevant_inquery_1 nvarchar(max), relevant_inquery_2 nvarchar(max), relevant_inquery_3 nvarchar(max)); INSERT @catalog EXEC analysis.read_mcp_catalog; DECLARE @rows nvarchar(max)=(SELECT capability_pk, capability_id, relevant_inquery_1, relevant_inquery_2, relevant_inquery_3 FROM @catalog FOR JSON PATH); SELECT (SELECT N'rea…",
+   "digest": "sha256:187097fc3a09e1377626c3cf0a6c1cf18ebf77853df53f6ed9a611b8bf68370d"
+  }
+ ],
+ "then": {
+  "contract": "read-mcp-catalog-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}
