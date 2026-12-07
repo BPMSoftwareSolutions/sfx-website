@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/story.draft.json",
+  "title": "The review page's words and what it shows",
+  "description": "data/story.json: the scenes in order, the screens each passes through (drawn from the scene's own replay, never pictures), what you maintain and the steps that do it, and what is sfx-api's and what is the design's. Every scene, screen and beat it names is one the scenes hold (scripts/check.mjs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "title", "lede", "how", "sections", "scenes", "screens", "parts", "real"],
+  "$defs": {
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "line": { "type": "object", "additionalProperties": false, "required": ["glyph", "text"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "text": { "type": "string", "minLength": 1, "maxLength": 600 } } }
+  },
+  "properties": {
+    "$schema": { "const": "../contracts/story.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "lede": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "how": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/line" } },
+    "sections": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scenes", "scenesSub", "screens", "screensSub", "parts", "partsSub", "real", "open", "play", "steps", "chapters", "at"],
+      "patternProperties": { "": { "type": "string", "minLength": 1, "maxLength": 300 } }
+    },
+    "scenes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "screens": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["scene", "after", "title", "note"], "properties": { "scene": { "$ref": "#/$defs/id" }, "after": { "$ref": "#/$defs/id" }, "title": { "type": "string", "maxLength": 80 }, "note": { "type": "string", "maxLength": 300 } } }
+    },
+    "parts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["glyph", "word", "tone", "does", "beats"],
+        "properties": {
+          "glyph": { "$ref": "#/$defs/glyph" }, "word": { "type": "string", "maxLength": 40 }, "tone": { "enum": ["blue", "green", "amber", "red", "plain"] }, "does": { "type": "string", "maxLength": 300 },
+          "beats": { "type": "array", "minItems": 1, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "minItems": 2, "maxItems": 2 } }
+        }
+      }
+    },
+    "real": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/line" } }
+  }
+}

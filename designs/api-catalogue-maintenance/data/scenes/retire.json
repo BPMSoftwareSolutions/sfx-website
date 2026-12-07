@@ -1,0 +1,118 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "retire",
+  "short": "Retire, and a refusal",
+  "title": "Retire a command, and a route the image keeps refused before it is published",
+  "about": "A command retired the only way sfx-api retires one: a catalogue published and activated without it, so a later call is refused with CAPABILITY_NOT_DECLARED while a run admitted before still finishes. Then a route moved onto one the image keeps: staged, but the change set cannot be published while it stands, and the change panel names why.",
+  "covers": [
+    "command",
+    "retire",
+    "publish",
+    "activate",
+    "route",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "retire",
+      "title": "Retire a command",
+      "beats": [
+        {
+          "id": "command",
+          "say": "read-api-retained-content-asset: the bytes of a retained page's listed dependencies, for people signed in.",
+          "do": [
+            {
+              "click": "command:read-api-retained-content-asset"
+            }
+          ]
+        },
+        {
+          "id": "retire",
+          "say": "Retire it. Nothing is deleted: the catalogue that is published next simply does not name it.",
+          "do": [
+            {
+              "click": "act:retire"
+            }
+          ]
+        },
+        {
+          "id": "staged",
+          "say": "Staged. Its chip stays drawn, marked, until the change set is published.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published: generation 21 holds 27 commands, and the pointer has not moved.",
+          "do": [
+            {
+              "click": "top:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. A call to it from now on is refused with CAPABILITY_NOT_DECLARED.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "title": "A route the image keeps",
+      "beats": [
+        {
+          "id": "scopes",
+          "say": "read-api-estate-scopes answers at GET /estate-execution/scopes: the estates the caller may open.",
+          "do": [
+            {
+              "click": "command:read-api-estate-scopes"
+            }
+          ]
+        },
+        {
+          "id": "route",
+          "say": "Move it to POST /runs and the editor says at once that its activation would be refused: that route is admit-api-run-live's, kept by the image.",
+          "do": [
+            {
+              "click": "act:route"
+            },
+            {
+              "click": "opt:method:POST"
+            },
+            {
+              "type": "input:path",
+              "text": "/runs"
+            }
+          ]
+        },
+        {
+          "id": "route-staged",
+          "say": "Staged anyway: the change set cannot be published while it stands.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "say": "The change panel names the refusal and the command it is on. Publish waits until the route is put right.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

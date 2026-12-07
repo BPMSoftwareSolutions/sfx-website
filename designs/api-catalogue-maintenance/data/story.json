@@ -1,1 +1,214 @@
-{}
+{
+  "$schema": "../contracts/story.draft.schema.json",
+  "about": "The review page's words and what it shows: the scenes in order, the screens each passes through (drawn from the scene's own replay, never pictures), what you maintain and where, and what is sfx-api's and what is the design's.",
+  "title": "API catalogue maintenance",
+  "lede": "Keeping the API's capability catalogue from sfx-platform: what it serves, every generation and the pointer, each command down to its circuit, and the publisher's own lifecycle. A change is staged, published as a candidate that grants nothing, activated only once every command compiles and every fixture ends as it expects, and rolled back by its digest.",
+  "how": [
+    {
+      "glyph": "stages",
+      "text": "Start from its circuits: the three capabilities that change the catalogue, each a chip holding its scenario circuit blueprint."
+    },
+    {
+      "glyph": "timeline",
+      "text": "Every generation in the order it was published, the pointer on the active one, each rollback drawn back to where it returned."
+    },
+    {
+      "glyph": "route",
+      "text": "Each command by domain, a chip with its route, its callers and its own blueprint; open one to its circuit and try it."
+    },
+    {
+      "glyph": "publish",
+      "text": "Stage a fixture, a route or a new command; publish the change set as a candidate; activate it, or roll back."
+    }
+  ],
+  "sections": {
+    "scenes": "Scenes",
+    "scenesSub": "Each is played on the screens themselves, step by step: the cursor moves to the part, presses it, types into it. Step back and forward, slow it down, or take your turn.",
+    "screens": "Screens",
+    "screensSub": "Each screen is the catalogue in the state that step of the scene leaves it, drawn here from the scene's own replay. Open one to work from there.",
+    "parts": "What you maintain, and where",
+    "partsSub": "Each thing the catalogue holds, what you can do to it, and the steps of the scene that do it.",
+    "real": "What is sfx-api's, and what is the design's",
+    "open": "Open the screens",
+    "play": "Play",
+    "steps": "{n} steps",
+    "chapters": "{n} chapters",
+    "at": "Step {n}"
+  },
+  "scenes": [
+    "catalogue",
+    "retire"
+  ],
+  "screens": [
+    {
+      "scene": "catalogue",
+      "after": "overview",
+      "title": "The catalogue",
+      "note": "Its circuits, its generations with the pointer, its commands by domain and the host, the catalogue's tiles beneath."
+    },
+    {
+      "scene": "catalogue",
+      "after": "withdrawn",
+      "title": "A withdrawn generation",
+      "note": "Generation 20 as first published, lit with what it held, and why it was rolled back."
+    },
+    {
+      "scene": "catalogue",
+      "after": "try",
+      "title": "A command's circuit, tried",
+      "note": "list-ontology-reviews down to its circuit, the run lit through it."
+    },
+    {
+      "scene": "catalogue",
+      "after": "shadow",
+      "title": "A new command, its refusal shown before it is staged",
+      "note": "POST /runs is the image's own: the editor names the refusal its activation would meet."
+    },
+    {
+      "scene": "catalogue",
+      "after": "activated",
+      "title": "Activated",
+      "note": "Generation 21 active: every command compiled, both fixtures held, the pointer moved."
+    },
+    {
+      "scene": "catalogue",
+      "after": "rolled-back",
+      "title": "Rolled back",
+      "note": "The pointer back on 20, the rollback drawn from 21."
+    },
+    {
+      "scene": "retire",
+      "after": "changes",
+      "title": "A change set that cannot be published",
+      "note": "A route moved onto one the image keeps: the change panel names the refusal, and Publish waits."
+    }
+  ],
+  "parts": [
+    {
+      "glyph": "fixture",
+      "word": "A fixture",
+      "does": "Add one to a command: an input and the outcome it ends at. Activation runs every fixture under the candidate.",
+      "beats": [
+        [
+          "catalogue",
+          "fixture"
+        ],
+        [
+          "catalogue",
+          "its-fixture"
+        ]
+      ],
+      "tone": "green"
+    },
+    {
+      "glyph": "route",
+      "word": "A route and its callers",
+      "does": "Set the method and path the host answers a command at, and who may call it.",
+      "beats": [
+        [
+          "catalogue",
+          "route"
+        ],
+        [
+          "retire",
+          "route"
+        ],
+        [
+          "retire",
+          "changes"
+        ]
+      ],
+      "tone": "blue"
+    },
+    {
+      "glyph": "plus",
+      "word": "A new command",
+      "does": "Answer from an estate capability, as the ontology commands do; what would refuse it is shown before it is staged.",
+      "beats": [
+        [
+          "catalogue",
+          "new"
+        ],
+        [
+          "catalogue",
+          "shadow"
+        ],
+        [
+          "catalogue",
+          "added"
+        ]
+      ],
+      "tone": "blue"
+    },
+    {
+      "glyph": "archive",
+      "word": "Retiring a command",
+      "does": "Publish and activate a catalogue without it; a later call is refused with CAPABILITY_NOT_DECLARED.",
+      "beats": [
+        [
+          "retire",
+          "retire"
+        ],
+        [
+          "retire",
+          "activated"
+        ]
+      ],
+      "tone": "amber"
+    },
+    {
+      "glyph": "publish",
+      "word": "A generation",
+      "does": "Publish the change set as a candidate; activate it; roll back to an earlier one by its digest.",
+      "beats": [
+        [
+          "catalogue",
+          "published"
+        ],
+        [
+          "catalogue",
+          "activated"
+        ],
+        [
+          "catalogue",
+          "rolled-back"
+        ]
+      ],
+      "tone": "green"
+    },
+    {
+      "glyph": "play",
+      "word": "A command's circuit",
+      "does": "Open it, try it, and see each step it takes lit.",
+      "beats": [
+        [
+          "catalogue",
+          "circuit"
+        ],
+        [
+          "catalogue",
+          "try"
+        ]
+      ],
+      "tone": "plain"
+    }
+  ],
+  "real": [
+    {
+      "glyph": "database",
+      "text": "The catalogue is sfx-api's as its repository keeps it (scripts/read.mjs reads it, read only): each command's document, route, callers and contracts, named by its file and digest; the bootstrap the image keeps; the host's settings; and the record of staging, from which every generation, run and rollback is read."
+    },
+    {
+      "glyph": "cloud",
+      "text": "The catalogue store itself (the bucket and its pointer) is not read here: the record's generations are what was published to it. The build reads the pointer and the documents through the host's own catalogue read."
+    },
+    {
+      "glyph": "flask",
+      "text": "A try, a publication, an activation and a rollback are simulated by the publisher's declared rules, so nothing is published or served. A published candidate is named by the SHA-256 of what it holds; its runs are the design's, and no run ID is made up."
+    },
+    {
+      "glyph": "connect",
+      "text": "A command's circuit is drawn by the circuit maintenance design's own engine and stylesheet, from its own circuit contract: one drawing for every circuit."
+    }
+  ]
+}

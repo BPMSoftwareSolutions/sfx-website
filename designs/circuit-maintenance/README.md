@@ -43,7 +43,7 @@ Serving needs no sign-in and makes no call to the estate. `&framed=1` stands the
   - swapping the model (TypeSafe AI's System One, DeepSeek, Gemini or OpenAI; a model is offered only when the role is asked through the capability that provider answers on);
   - a role's instructions and response schema;
   - adding, classifying or declaring outcomes;
-  - deriving the UI/UX contract;
+  - composing the UI/UX contract, part by part, beside the page it draws (below);
   - removing a part, which first shows what it touches.
 - **Findings sit on the parts.** A red badge blocks a run, amber needs work and blue is tidying. Clean up lists them worst first and repairs together the ones that need no choice. The rest open the editor that repairs them.
 - **Run it** runs the circuit as a trial with the staged changes. The dot travels the drawing's own wires out through each slot to its provider (and to the model a step dispatches) and back. The camera follows until you move it.
@@ -110,12 +110,47 @@ Every part opens its lens beneath, with its repairs:
 
 The ranking shortens the first page; it grants and denies nothing. Its findings sit on the parts as on any circuit: garbled text, a tool no scenario verifies, an estate tool with no example inquiries, a role that does not rank, and a role granted no tools at all (which blocks).
 
+## The experience, composed from inputs, events and outcomes
+
+A capability is a microservice, and its experience is the microfrontend that calls it. Its UI/UX contract describes that page, part by part, from the circuit:
+
+- **Inputs (Given): the form.** One input for each field, with a label, a control chosen by the field's type, an example in the box and a line of help.
+- **Events (When): what the page shows while the capability runs.**
+  - The request: what the page says the moment it is submitted, and the inputs it repeats back.
+  - A view for each step: its beat from the experience vocabulary (analyze, write, check, hand off and the rest), its words while it works, once it is done and if it fails, and the values it reveals.
+  - A step that only feeds the next one is folded into that step.
+- **Outcomes (Then): how it ends.** A view for each outcome and one for an ending no outcome names. Each has a tone, its words, the values it shows and what it offers next (change the input, try again, copy, open, download).
+
+The words can name an input: `{ticker}` reads MSFT when the page runs. Anywhere else it is drawn as ‹ticker›.
+
+**Composing it.**
+- Compose it from the circuit first. Then change any part on the page itself: every part of the page is a link to its editor, which opens beside that part, lit, and changes as you type.
+- Select a field, the event, a step or an outcome on the circuit, and its view lights on the page below.
+- The checks keep the page and the circuit in line. They find a field that is not on the form, a request or a step that shows nothing, and an outcome with no view. Removing a part takes its view with it.
+
+**The page and the capability.**
+- The page calls the capability through the run calls the API already has:
+  - `POST /sfx/v1/runs` admits the run;
+  - `GET /sfx/v1/runs/{runId}/events/stream` streams its events;
+  - `GET /sfx/v1/runs/{runId}/output` returns the outcome.
+
+  Hover a call to see what it carries, such as the admission's envelope with the form's input.
+- **Run it** plays the run through the page. The form posts, each step's view moves with the dot, and the run ends on the outcome view it reached.
+
+**Where it goes.** The declaration is the estate's. The UI/UX contract is presentation data in the API's declarative catalogue, published by its digest and admitted beside the capability. The platform finds it with the capability and draws it with the components it already has, so nothing is deployed. The change set groups each capability's changes by where they go, and Submit sends each group there.
+
+**What it uses.**
+- The capability experience's vocabulary (components, beats, values and tones) and its stylesheet, by reference (`designs/capability-experience`).
+- This design's extension of it, `data/experience.json`: the controls, value kinds and offers, how a contract is derived, the request envelope, the run calls and the two places changes go.
+
+The build adds this extension to the capability experience's contract, and a place in the API's catalogue that keeps and publishes each UI/UX contract by its digest. No sfx-api operation is added (rule 2).
+
 ## The four scenes
 
 | Scene | What it shows | Steps |
 |---|---|---|
 | **Troubleshoot**: a failed run, repaired from its circuits | Run 321bffd5 ended without a declared outcome. From the estate to step 7 of the report, to the commentary role its model was asked under, which names no response schema. The instructions are repaired. On ask-model's own circuit, opened from its provider box, the seven dispositions its words name are declared as outcomes. The report is cleaned up and run as a trial, which ends GENERATED, then submitted. | 19 |
-| **Compose**: a capability composed, changed and cleaned up | `explain-financial-position`, built part by part: two input fields, a statement, a call to `analyze-financial-position`, an OpenAI role with its instructions and schema, a System One grounding question, three outcomes, a derived UI/UX contract, its promise and its domain. Then the horizon field and the prepare step are removed, each showing what it touches first, and the slot and provider they leave are cleaned up. It is run (EXPLAINED) and submitted. | 24 |
+| **Compose**: a capability and its experience composed, changed and cleaned up | `explain-financial-position`, built part by part: two input fields, a statement, a call to `analyze-financial-position`, an OpenAI role with its instructions and schema, a System One grounding question, two outcomes, its promise and its domain. Then its experience, composed from the circuit and written part by part on the page: the ticker's input, the request, a view for each step (the analysis with its score, the writing, the check with how sure it is) and a view for each outcome. A third outcome, NO_EVIDENCE, is declared, found to have no view, and given one. Then the horizon field and the prepare step are removed, each showing what it touches first (its input, its step's view), and the slot and provider they leave are cleaned up. It is run through its own page (EXPLAINED) and submitted: the declaration to the estate, the UI/UX contract to the API's catalogue. | 34 |
 | **Ontology**: the ontology review, repaired on the circuits | The review of 05 Dec, by level, its trend behind its tile. Template words are opened on `list-providers` and rewritten there, and its listed provider is given a role. Its levels are traced. Garbled text opens `generate-executive-financial-report-v14`, its words are rewritten, its family's versions are compared and it is reconciled as a version. Relationships unpublished opens `sql-database-reader` in Around it, among its callers. The change set clears four findings, and keeps template words from coming back with a block, and garbled text and a missing role with a warning. | 21 |
 | **MCP catalogue**: the catalogue kept up, and a model set to choose from it | The catalogue: its circuits, the registry, two connected servers and the estate's tools. The NWS server's instructions and six tool descriptions are read again as UTF-8. `geocode` gets a scenario that verifies it. On OV3's selection role, "weather forecast for Washington, DC" matches nothing, so `call-mcp-tool` sits at 60 by its ID. It gets keywords and then leads the page. The role names both servers to its model, verified tools only, and reaches `weather_forecast` and `nws_get_forecast`. `weather_forecast` is called through its circuit and answers. The change set is submitted. | 20 |
 
@@ -131,7 +166,8 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 - **The failure is staged.** The commentary role names no response schema, and the design's run fails its step on that. Every run here is simulated by the circuits' own rules (`js/model.js` `runOf`): a step fails when a finding blocks it, and a call to a model fails when its role has a blocking finding. The build admits a trial run through the existing admission and reads its evidence. No sfx-api operation is added for it (rule 2).
 - **The MCP catalogue** is the estate's as `scripts/mcp-read.mjs` read it (`data/mcp/catalogue.json`): the registry's stages, the two connected servers, their tools (each named by its ID and the digest of its input schema, never its schema copied), the scenarios that verify them, and the estate's MCP tooling with its intents, example inquiries and keywords. The ranking rule and the page of 64 are `analysis.capability_relevance` and `analysis.objective_agent_step_typed_v1` as declared, each named by the digest of its definition. A model's tools are what the role is granted, otherwise every capability the estate marks as MCP tooling, objective orchestrators excepted, and dispatch refuses a tool the role may not use (`MCP_TOOLING_NOT_AUTHORIZED`).
 - **A role's tool choice** (`tools` in `data/models.json`) is the design's. Today the page size is a literal in the procedure, and the model is offered estate capabilities, not the servers' own tools. Naming servers' verified tools to the model and setting the page per role is what the build adds, in the role's model-selection data.
-- **Submit** makes one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup.
+- **The UI/UX contracts** composed here are the design's. The vocabulary they use is the capability experience's, read where that design keeps it.
+- **Submit** makes one authoring request for the estate's declarations: the estate's authoring, or the consumer's deterministic authoring as its backup. A UI/UX contract goes to the API's catalogue, published by its digest.
 
 ## How it is built
 
@@ -142,16 +178,17 @@ A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is 
 | `data/mcp/catalogue.json` | The MCP catalogue, read by `mcp-read.mjs` |
 | `data/review/` | The ontology review: what was read, every check's finding, the vocabulary, the proposed domains, the version families and listed providers, and the earlier reviews |
 | `data/models.json` | The four model providers and the circuits' model roles |
+| `data/experience.json` | The extension a UI/UX contract is composed with: its controls, value kinds, offers, derive rules, the request envelope, the run calls and where changes go. It names the capability experience's vocabulary and stylesheet, which it uses by reference |
 | `data/surface.json`, `data/look.json` | Every word, and every size, pace and timing |
 | `data/circuits/`, `data/run.json` | What `seed.mjs` reads from the captured declarations and run |
 | `data/scenes/`, `data/story.json` | The scenes, and the review page |
 | `contracts/*.draft.schema.json` | A draft contract for each, `$id` `https://www.sidefx.io/designs/circuit-maintenance/<name>.draft.json` |
-| `js/model.js`, `layout.js`, `draw.js`, `lights.js`, `lens.js`, `estate.js`, `ontology.js`, `mcp.js`, `app.js`, `scene.js` | Pure functions, shared by the pages and the checks: the staged estate and its edits, the blueprint's layout and drawing, the run and its lights, the lens and panels, the review, versions and around views, the MCP catalogue and its ranking, the one `step` every command goes through, and the scene replay |
+| `js/model.js`, `layout.js`, `draw.js`, `lights.js`, `lens.js`, `estate.js`, `ontology.js`, `mcp.js`, `experience.js`, `app.js`, `scene.js` | Pure functions, shared by the pages and the checks: the staged estate and its edits, the blueprint's layout and drawing, the run and its lights, the lens and panels, the review, versions and around views, the MCP catalogue and its ranking, the UI/UX contract with its page and editors, the one `step` every command goes through, and the scene replay |
 | `js/prototype.js`, `player.js`, `camera.js`, `review.js` | The browser's part: drawing each state, the camera, popups, the run's dot, the scene player and the review page |
 
 Edits are data (`{verb, cap, kind, key, field, value}`), applied to a staged copy of the estate. A kind that lives outside the circuits (a server, a tool, an estate tool, a model role) says where in `data/kinds.json` (`estate`), so the same edits, findings and change set serve it. Nothing is cloned. A part carries its state (added, changed, removed) until submit.
 
-**Cost.** One page load reads `bundle.json` (about 800 KB: 52 circuits at 480 KB, the MCP catalogue at 156 KB, the review at 52 KB, the scenes and the words) and the icon sprite. It grows with the circuits the review lands on, about 9 KB each, and with the catalogue: about 470 bytes for each estate tool, 1 KB for each server tool and 1.3 KB for each server. Trying an objective ranks the 290 tools in the browser, with no call. A click is one `step` and one redraw. Replaying a whole scene in Node takes about 50 ms, so stepping back recomputes from the start. The estate view is drawn once per change to the estate. The review and versions views draw each circuit small once, and reuse it until it changes. A family of 16 versions is the largest drawing, about 670 KB of SVG. Nothing calls the estate.
+**Cost.** One page load reads `bundle.json` (about 845 KB: 52 circuits at 480 KB, the MCP catalogue at 156 KB, the review at 52 KB, the experience's extension and the vocabulary it uses at 9 KB, the scenes and the words) and the icon sprite, and the capability experience's stylesheet. A composed UI/UX contract is about 2 KB, one for each capability that has one. It grows with the circuits the review lands on, about 9 KB each, and with the catalogue: about 470 bytes for each estate tool, 1 KB for each server tool and 1.3 KB for each server. Trying an objective ranks the 290 tools in the browser, with no call. A click is one `step` and one redraw. Replaying a whole scene in Node takes about 50 ms, so stepping back recomputes from the start. The estate view is drawn once per change to the estate. The review and versions views draw each circuit small once, and reuse it until it changes. A family of 16 versions is the largest drawing, about 670 KB of SVG. Nothing calls the estate.
 
 ## Next, once these four are confirmed
 

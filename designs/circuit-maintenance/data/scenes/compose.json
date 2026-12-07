@@ -686,6 +686,12 @@
           "do": [
             {
               "click": "top:changes"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "cs-surface:api"
             }
           ]
         },

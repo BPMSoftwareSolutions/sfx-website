@@ -422,7 +422,7 @@ export function changesOf(S, D) {
     const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap);
     const on = [...new Set(mine.map(surfaceOf))];
     const rows = (/** @type {string} */ sf) => mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).map((/** @type {any} */ ch) => row(ch, cap)).join('');
-    const body = on.length === 1 && on[0] === 'estate' ? `<ul>${rows('estate')}</ul>` : ['estate', 'api'].filter((sf) => on.includes(sf)).map((sf) => `<div class="cs-surface cs-on-${sf}"><h5>${icon(D.experience.surfaces[sf].glyph)}<span>${esc(D.surface.xp.surfaces[sf].word)}</span><small>${esc(fill(W.count, { n: mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).length }))}</small></h5><p class="cs-how">${esc(D.surface.xp.surfaces[sf].how)}</p><ul>${rows(sf)}</ul></div>`).join('');
+    const body = on.length === 1 && on[0] === 'estate' ? `<ul>${rows('estate')}</ul>` : ['estate', 'api'].filter((sf) => on.includes(sf)).map((sf) => `<div class="cs-surface cs-on-${sf}"><h5 data-t="cs-surface:${sf}">${icon(D.experience.surfaces[sf].glyph)}<span>${esc(D.surface.xp.surfaces[sf].word)}</span><small>${esc(fill(W.count, { n: mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).length }))}</small></h5><p class="cs-how">${esc(D.surface.xp.surfaces[sf].how)}</p><ul>${rows(sf)}</ul></div>`).join('');
     return `<li class="cs-cap"><h4>${icon(K.capability.glyph)}${esc(cap)}</h4>${body}</li>`;
   });
   const checks = [

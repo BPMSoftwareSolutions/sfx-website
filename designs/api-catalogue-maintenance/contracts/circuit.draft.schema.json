@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/circuit.draft.json",
+  "title": "A command's or an operator's scenario circuit",
+  "description": "data/circuits/<id>.json, written by scripts/read.mjs from each command's own document and each operator's declaration. It is the circuit maintenance design's circuit contract, by reference: one drawing, one engine and one contract for every circuit (scripts/check.mjs loads that contract under its own $id).",
+  "$ref": "https://www.sidefx.io/designs/circuit-maintenance/circuit.draft.json"
+}

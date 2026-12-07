@@ -3,9 +3,9 @@
   "about": "Every word the API catalogue maintenance screens draw: the top bar and its trail, the views, the catalogue's rows and chips, the lens's tiles, actions and editors, the change set, the popups, the toasts, the run and the scene player. A word with {name} is filled from the data it is drawn with.",
   "top": {
     "brand": "SideFX",
-    "product": "API catalogue",
+    "product": "API catalogue maintenance",
     "trail": "Where you are",
-    "catalogue": "API catalogue",
+    "catalogue": "Catalogue",
     "new": "New command",
     "changes": "Changes",
     "publish": "Publish",
@@ -61,7 +61,7 @@
   "lens": {
     "aria": "What is open",
     "repairWith": "Repair: {word}",
-    "overview": { "title": "The API capability catalogue", "sub": "{found} findings · the pointer names {active} · {staged} changes staged" },
+    "overview": { "title": "The API capability catalogue", "sub": "findings: {found} · the pointer names {active} · staged: {staged}" },
     "tiles": {
       "active": { "word": "Active catalogue", "glyph": "pin" },
       "commands": { "word": "Commands", "glyph": "route", "sub": "{routes} routes · {runs} run through POST /runs" },
@@ -71,7 +71,7 @@
       "bootstrap": { "word": "Kept by the image", "glyph": "lock", "sub": "the way back: no catalogue may name them" },
       "governed": { "word": "Governed lane", "glyph": "shield", "sub": "writers of declared changes" },
       "proof": { "word": "Evolution proved", "glyph": "verified", "value": "{held} of {of} held", "sub": "run {run} · {seconds} s" },
-      "staged": { "word": "Staged", "glyph": "proposal", "value": "{n} changes", "sub": "published as a candidate, nothing served from it until activated" },
+      "staged": { "word": "Changes staged", "glyph": "proposal", "value": "{n}", "sub": "published as a candidate, nothing served from it until activated" },
       "route": { "word": "Route", "glyph": "route", "none": "No route of its own", "noneSub": "runs through {method} {path}" },
       "callers": { "word": "Callers", "glyph": "user", "none": "No one" },
       "input": { "word": "Input contract", "glyph": "input-mark", "sub": "{n} fields" },
@@ -131,9 +131,9 @@
   },
   "changes": {
     "title": "Changes to the catalogue",
-    "sub": "{n} changes to {m} commands, published together as one candidate",
+    "sub": "Staged: {n} · commands: {m} · published together as one candidate",
     "empty": "Nothing staged. Every change to a command is staged here first.",
-    "refusing": "{n} would refuse its activation",
+    "refusing": "{code} would refuse its activation: {id}. {title}",
     "none": "Nothing would refuse its activation",
     "fixtures": "{n} of {of} commands carry a fixture",
     "how": "Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every command compiles and every fixture ends as it expects.",
@@ -173,7 +173,7 @@
     "activated": "{id} is active: the host serves it within {refresh} s",
     "rolledBack": "Rolled back to {id}: the host serves it again within {refresh} s",
     "refused": "Activation of {id} refused: {code}",
-    "staged": "Staged: {n} changes waiting to be published",
+    "staged": "Staged. Waiting to be published: {n}",
     "ran": "{id} ended {outcome}"
   },
   "player": {

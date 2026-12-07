@@ -13,8 +13,10 @@
  *     editor; the run's capabilities; a step template's glyph and needs; the story's scenes, screens, parts and beats;
  *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, hover and field held to the screen
  *     the state before it draws (a target that is not drawn, or is disabled, is a finding), and every screen it passes through drawn with no
- *     undefined, NaN, [object or unfilled {name};
- *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding, every review
+ *     undefined, NaN, [object or unfilled {name} (what a person types into a box, and its example, is theirs: a {field} written into the
+ *     words of a UI/UX contract names an input);
+ *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding (its form, event
+ *     views and outcome views among them, each in line with its circuit), every review
  *     finding the ontology scene keeps from coming back is one its change set cleared, and the MCP scene's objective leads with the tool that
  *     calls a server, its role reaches tools the objective names, and its call answers;
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).

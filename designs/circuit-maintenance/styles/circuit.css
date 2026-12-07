@@ -659,3 +659,8 @@ a.act { text-decoration: none; color: inherit; }
 .xp-lens { margin-top: 12px; }
 .xp-lens .xp-promise, .xp-ed-preview .xp-promise { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .xp-req-h .xp-promise { display: none; }
+/* A step's revealed value reads whole in its column: the track fits four steps, labels and pointers wrap. */
+.xp-track { grid-auto-columns: minmax(96px, 1fr); }
+.xp-reveals .cx-val { min-width: 0; padding: 6px 8px; }
+.xp-reveals :is(.cx-val-label, .cx-val-label span, .cx-val-v) { white-space: normal; overflow: visible; text-overflow: clip; }
+.xp-reveals .cx-val-v { font-size: 11.5px; }

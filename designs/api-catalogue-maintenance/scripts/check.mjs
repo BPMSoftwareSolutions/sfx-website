@@ -1,0 +1,193 @@
+// @ts-check
+/**
+ * Everything the API catalogue maintenance design holds, checked in seconds with no browser. Prints one line per check and exits 1 on any
+ * finding.
+ *
+ *   node designs/api-catalogue-maintenance/scripts/check.mjs [--api <sfx-api folder>]
+ *
+ * What it holds:
+ *   - the draft contracts compile, each under its own $id (a circuit's is the circuit maintenance design's, by reference), and every data file
+ *     holds the contract its $schema names; a new command's circuit, filled from the template, holds the circuit contract too;
+ *   - every glyph the data or the code names is one of the app's sprite (src/views/workbench/icons.js);
+ *   - every reference resolves: each command and each of the catalogue's own circuits has its circuit, each circuit's steps name its slots and
+ *     providers, a rollback returns to a generation the record holds, a check's repair is an editor an action opens, the story's scenes,
+ *     screens and parts name beats the scenes hold, and no scene has two beats of one id;
+ *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, hover and field held to the
+ *     screen the state before it draws (a target that is not drawn, or is disabled, is a finding), and every screen drawn with no undefined,
+ *     NaN or [object (a route's {name} is sfx-api's own path syntax, so a brace is no finding here);
+ *   - the scenes end where they say: the catalogue scene's candidate activates verified (every command compiles, every fixture ends as it
+ *     expects) and its rollback puts the pointer back on the record's active generation; the retire scene's activated catalogue no longer names
+ *     the retired command, and its last change set cannot be published while a refusing finding stands;
+ *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { DESIGN, ROOT, bundle } from './bundle.mjs';
+
+const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+
+let failed = 0;
+/** @param {string} what @param {string[]} findings */
+function report(what, findings) {
+  if (findings.length) { failed += 1; console.log(`✗ ${what}`); for (const f of findings.slice(0, 20)) console.log(`    ${f}`); if (findings.length > 20) console.log(`    … and ${findings.length - 20} more`); }
+  else console.log(`✓ ${what}`);
+}
+const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '/');
+
+// ------------------------------------------------------------------ contracts
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
+const ENGINE = path.join(ROOT, 'designs/circuit-maintenance');
+ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, 'contracts/circuit.draft.schema.json'), 'utf8')));
+const CONTRACTS = path.join(DESIGN, 'contracts');
+/** @type {Map<string, any>} */
+const validators = new Map();
+{
+  const found = [];
+  for (const f of fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'))) {
+    const s = JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'));
+    const n = f.replace('.draft.schema.json', '');
+    if (s.$id !== `https://www.sidefx.io/designs/api-catalogue-maintenance/${n}.draft.json`) found.push(`${f}: $id is ${s.$id}`);
+    try { validators.set(path.join(CONTRACTS, f), ajv.compile(s)); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
+  }
+  report(`the ${validators.size} draft contracts compile under their own $id`, found);
+}
+{
+  const found = [];
+  const files = ['data', 'data/circuits', 'data/scenes'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  for (const file of files) {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
+    const v = validators.get(path.resolve(path.dirname(file), doc.$schema));
+    if (!v) { found.push(`${rel(file)}: its $schema ${doc.$schema} is not a contract here`); continue; }
+    if (!v(doc)) for (const e of v.errors ?? []) found.push(`${rel(file)}${e.instancePath}: ${e.message}`);
+  }
+  report(`every one of the ${files.length} data files holds its contract`, found);
+}
+
+const D = bundle();
+const K = D.kinds;
+{
+  const found = [];
+  const v = validators.get(path.join(CONTRACTS, 'circuit.draft.schema.json'));
+  for (const t of K.templates) {
+    const { circuit } = newCommandOf(D, { template: t.id, id: 'a-new-command', target: D.estate[0], domain: Object.keys(K.domains)[0], method: K.methods[0], path: '/a/new/command', callers: ['user'] });
+    if (!v(circuit)) for (const e of v.errors ?? []) found.push(`template ${t.id}${e.instancePath}: ${e.message}`);
+  }
+  report(`a new command's circuit, from each of the ${K.templates.length} templates, holds the circuit contract`, found);
+}
+
+// ------------------------------------------------------------------ glyphs
+{
+  const found = [];
+  const known = new Set(iconNames);
+  /** @param {any} v @param {string} at */
+  const walk = (v, at) => {
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
+  };
+  for (const n of ['kinds', 'checks', 'surface', 'story']) walk(D[n], n);
+  for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
+    const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
+    for (const m of s.matchAll(/\b(?:icon|glyph)\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`js/${f}: ${m[1]}`);
+  }
+  report('every glyph named is one of the app\'s sprite', found);
+}
+
+// ------------------------------------------------------------------ references
+{
+  const found = [];
+  const C = D.catalogue, caps = D.circuits;
+  for (const c of C.commands) if (!caps[c.id]) found.push(`command ${c.id}: no circuit`);
+  for (const id of Object.values(C.circuits)) if (!caps[id]) found.push(`the catalogue's circuit ${id}: no circuit`);
+  for (const id of Object.keys(caps)) if (!C.commands.some((/** @type {any} */ c) => c.id === id) && !Object.values(C.circuits).includes(id)) found.push(`circuit ${id}: neither a command nor one of the catalogue's circuits`);
+  for (const c of Object.values(caps)) for (const o of c.operations) {
+    if (o.slot && !c.slots.some((/** @type {any} */ s) => s.id === o.slot)) found.push(`${c.id}: step ${o.name} calls through no slot ${o.slot}`);
+    for (const p of [o.provider, o.calls]) if (p && !c.providers.some((/** @type {any} */ x) => x.id === p)) found.push(`${c.id}: step ${o.name} names no provider ${p}`);
+  }
+  const gens = new Set(C.generations.map((/** @type {any} */ g) => g.id));
+  for (const g of C.generations) if (g.rolledBack && !gens.has(g.rolledBack.to)) found.push(`generation ${g.id}: rolled back to ${g.rolledBack.to}, which the record does not hold`);
+  if (C.generations.filter((/** @type {any} */ g) => g.state === 'active').length !== 1) found.push('the record does not name exactly one active generation');
+  const actions = D.surface.lens.actions;
+  for (const r of D.checks.rules) {
+    if (!K.kinds[r.kind]) found.push(`check ${r.id}: no kind ${r.kind}`);
+    if (r.repair.editor && !Object.values(actions).some((/** @type {any} */ a) => a.editor === r.repair.editor)) found.push(`check ${r.id}: no action opens the ${r.repair.editor} editor`);
+    if (r.refuses && !C.refusals.some((/** @type {any} */ x) => x.code === r.refuses)) found.push(`check ${r.id}: the publisher has no refusal ${r.refuses}`);
+  }
+  for (const code of Object.values(D.checks.lifecycle)) if (!C.refusals.some((/** @type {any} */ x) => x.code === code)) found.push(`lifecycle: the publisher has no refusal ${code}`);
+  const T = D.story;
+  for (const id of T.scenes) if (!D.scenes[id]) found.push(`story: no scene ${id}`);
+  for (const id of Object.keys(D.scenes)) if (!T.scenes.includes(id)) found.push(`story: scene ${id} is not on the review page`);
+  const beat = (/** @type {string} */ s, /** @type {string} */ b) => !!D.scenes[s] && beatsOf(D.scenes[s]).some((/** @type {any} */ x) => x.id === b);
+  for (const x of T.screens) if (!beat(x.scene, x.after)) found.push(`story screen ${x.title}: ${x.scene} has no beat ${x.after}`);
+  for (const p of T.parts) for (const [s, b] of p.beats) if (!beat(s, b)) found.push(`story part ${p.word}: ${s} has no beat ${b}`);
+  for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const id of ids) if (ids.indexOf(id) !== ids.lastIndexOf(id)) found.push(`scene ${s.id}: two beats are ${id}`); }
+  report('every command, circuit, generation, check and story reference resolves', found);
+}
+
+// ------------------------------------------------------------------ the scenes, played
+{
+  const bad = /undefined|NaN|\[object /;
+  const active = D.catalogue.generations.find((/** @type {any} */ g) => g.state === 'active').id;
+  for (const id of D.story.scenes) {
+    const scene = D.scenes[id];
+    const found = [];
+    let S = initial(D, scene.start);
+    const beats = beatsOf(scene);
+    /** @type {Record<string, any>} */
+    const after = {};
+    let screens = 0;
+    for (const [i, b] of beats.entries()) {
+      for (const a of b.do) {
+        const html = view(S, D);
+        screens += 1;
+        const m = bad.exec(html);
+        if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
+        try { S = act(S, a, D, html); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
+      }
+      after[b.id] = S;
+      if (found.length) break;
+    }
+    if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
+    report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
+    if (found.length) continue;
+    if (id === 'catalogue') {
+      const pub = after.published, done = after.activated;
+      const cand = pub?.gens.at(-1);
+      const v = cand ? verifyOf(pub, D, cand.id) : null;
+      report('scene catalogue: its candidate activates verified, and the rollback puts the pointer back on the active generation', [
+        ...(v?.ok ? [] : [`its candidate ${cand?.id} is refused: ${(v?.refusals ?? []).map((/** @type {any} */ r) => r.code).join(', ')}`]),
+        ...(v && v.fixtures.length && v.fixtures.every((/** @type {any} */ f) => f.ok) ? [] : ['no fixture held under it']),
+        ...(done?.pointer === cand?.id ? [] : [`activation left the pointer on ${done?.pointer}`]),
+        ...(S.pointer === active ? [] : [`it ends with the pointer on ${S.pointer}, not ${active}`]),
+      ]);
+    }
+    if (id === 'retire') {
+      const retired = beatsOf(scene).flatMap((/** @type {any} */ b) => b.do).map((/** @type {any} */ a) => /^command:(.+)$/.exec(a.click ?? '')?.[1]).filter(Boolean)[0];
+      const done = after.activated, served = genOf(done, done.pointer);
+      const refusing = findingsOf(S.E, D).filter((/** @type {any} */ f) => f.rule.refuses);
+      const publish = targetIn(view(S, D), 'top:publish');
+      report('scene retire: its activated catalogue no longer names the retired command, and its last change set cannot be published', [
+        ...(served && !served.commands.includes(retired) ? [] : [`the active catalogue still names ${retired}`]),
+        ...(refusing.length ? [] : ['no refusing finding stands at its end']),
+        ...(publish?.disabled ? [] : ['Publish is not disabled at its end']),
+      ]);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ the reader
+{
+  const i = process.argv.indexOf('--api');
+  const r = spawnSync(process.execPath, [path.join(DESIGN, 'scripts/read.mjs'), ...(i > 0 ? ['--api', process.argv[i + 1]] : []), '--check'], { encoding: 'utf8', cwd: ROOT });
+  report('data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now', r.status === 0 ? [] : (r.stdout + r.stderr).trim().split('\n'));
+}
+
+console.log(failed ? `${failed} check(s) found something.` : 'Everything holds.');
+process.exit(failed ? 1 : 0);

@@ -58,7 +58,7 @@ function disc(D, beat, state) {
 }
 
 /** A value from the output, in the capability experience's value box; it says the pointer it is read from. @param {any} D @param {any} sh */
-const valueBox = (D, sh) => `<div class="cx-val cx-as-${esc(sh.as)} xp-val"><span class="cx-val-label">${icon(sh.glyph)}<span>${esc(sh.label)}</span>${sh.unit ? `<span class="cx-unit">${esc(sh.unit)}</span>` : ''}</span><span class="cx-val-v xp-ptr" title="${esc(fill(D.surface.xp.reads, { pointer: sh.value }))}">${esc(sh.value)}</span></div>`;
+const valueBox = (D, sh) => `<div class="cx-val cx-as-${esc(sh.as)} xp-val"><span class="cx-val-label">${icon(sh.glyph)}<span>${esc(sh.label)}</span>${sh.unit ? `<span class="cx-unit">${esc(sh.unit)}</span>` : ''}</span><span class="cx-val-v xp-ptr" title="${esc(fill(D.surface.xp.reads, { pointer: sh.value }))}">${esc(sh.value).split('/').join('<wbr>/')}</span></div>`;
 
 /** A popup for a part of the preview: what it is, at full fidelity. @param {string} head @param {string} body @param {string} [foot] */
 const popOf = (head, body, foot) => `<span class="pop" role="tooltip"><b>${esc(head)}</b><span>${esc(body)}</span>${foot ? `<em>${esc(foot)}</em>` : ''}</span>`;
