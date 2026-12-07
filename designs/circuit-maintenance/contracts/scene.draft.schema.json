@@ -61,7 +61,11 @@
           "observe",
           "cleanup",
           "run",
-          "changes"
+          "changes",
+          "review",
+          "trace",
+          "versions",
+          "around"
         ]
       }
     },

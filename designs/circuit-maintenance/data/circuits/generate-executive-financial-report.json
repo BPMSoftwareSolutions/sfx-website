@@ -22,9 +22,39 @@
   "actor": "caller",
   "intent": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
   "outcome": "executive-financial-report.v1 GENERATED with the report address (artifact id, content digest), the report file authored through author-workspace-file into the request's workspace with its delivery receipt, and the model testimony; PARTIAL when the model gives no narrative; NOT_RETAINED when the report is not stored",
+  "promise": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
   "columns": "definition-only"
  },
  "label": "stale",
+ "identity": {
+  "family": "generate-executive-financial-report",
+  "siblings": [
+   "generate-executive-financial-report-v10",
+   "generate-executive-financial-report-v11",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v14",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17",
+   "generate-executive-financial-report-v2",
+   "generate-executive-financial-report-v3",
+   "generate-executive-financial-report-v4",
+   "generate-executive-financial-report-v5",
+   "generate-executive-financial-report-v6",
+   "generate-executive-financial-report-v7",
+   "generate-executive-financial-report-v8",
+   "generate-executive-financial-report-v9"
+  ],
+  "callers": [
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v15"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
  "experience": {
   "id": "generate-executive-financial-report.v1",
   "source": "declared"
@@ -73,6 +103,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -82,6 +115,9 @@
    "id": "ScenarioKernel.NodePlatform",
    "name": "ScenarioKernel.NodePlatform",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sk-node-platform",
     "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
@@ -91,6 +127,9 @@
    "id": "ask-model",
    "name": "Ask Model (capability provider)",
    "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "ask-model",
     "sha256": "74b1cc11a28fbea19dec4b168d3f6824ab65d910a088b0eec5d2a3d6ed39ef5d"

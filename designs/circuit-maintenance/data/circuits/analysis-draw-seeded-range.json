@@ -1,0 +1,192 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "analysis-draw-seeded-range",
+ "name": "Analysis draw seeded range",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:54.678Z",
+  "model": 34,
+  "definition": "sha256:0709ddd5685baeca64ec3159338f287d4a9964a77c163fcb7b21edf61fe86d84",
+  "authority": {
+   "id": "analysis-draw-seeded-range.v1",
+   "version": 124695,
+   "digest": "sha256:397c340e6d291a3a5df8f6fafc6d6ec183115502396e66387a29ed92508b7aaa"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Invoke the existing stored procedure analysis.draw_seeded_range through a governed capability without rewriting its SQL logic",
+  "outcome": "The rows analysis.draw_seeded_range returns, with row count and the promoted capability identity, or a named refusal",
+  "promise": "Invoke the existing stored procedure analysis.draw_seeded_range through a governed capability without rewriting its SQL logic",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "analysis-draw-seeded-range",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "demonstration",
+  "disposition": null
+ },
+ "experience": {
+  "id": "analysis-draw-seeded-range.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "analysis-draw-seeded-range-request.v1",
+  "fields": [
+   {
+    "name": "seed",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "count",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "low",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "high",
+    "type": "integer",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "analysis-draw-seeded-range-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "analysis-draw-seeded-range-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "analysis-draw-seeded-range-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "analysis-draw-seeded-range-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "analysis-draw-seeded-range-read-port",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "analysis-draw-seeded-range-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:c393cdd2386f8d7b71ef7e5f348476c799f623ef124e79638daf7eb1d0cf8d55"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "analysis-draw-seeded-range-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:822f3dfe2c343f2cbd773a69fd6ee9bae1606bece5e98a9b1fe4078591499637"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "analysis-draw-seeded-range-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:52f8f5f490ed57b4db07de8de0f07c293f64d2a7da6e5898a7a9f5accc693377"
+  },
+  {
+   "name": "read",
+   "kind": "statement",
+   "slot": "analysis-draw-seeded-range-read-port",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SET ARITHABORT ON;\nDECLARE @p_1 bigint=CASE WHEN JSON_VALUE(@input,N'$.seed') IS NULL THEN NULL ELSE CONVERT(bigint,JSON_VALUE(@input,N'$.seed')) END; DECLARE @p_2 int=CASE WHEN JSON_VALUE(@input,N'$.count') IS NULL THEN NULL ELSE CONVERT(int,JSON_VALUE(@input,N'$.count')) END; DECLARE @p_3 int=CASE WHEN JSON_VALUE(@input,N'$.low') IS NULL THEN NULL ELSE CONVERT(int,JSON_VALUE(@input,N'$.low')) END; DECLARE @p_4 int…",
+   "digest": "sha256:cf336b9d13bf616939f7895539051a34cf3c285f331f63b4541e58017bedb1c1"
+  }
+ ],
+ "then": {
+  "contract": "analysis-draw-seeded-range-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

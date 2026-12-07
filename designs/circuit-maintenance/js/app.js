@@ -10,6 +10,10 @@ import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
 import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
 import { btn, catalogueOf, changesOf, cleanupOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
+import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
+
+/** The views of a capability, each drawn from its circuit. */
+const OF_CAP = ['circuit', 'around', 'versions'];
 
 /** The run each circuit shows as its last: the worst execution of it the estate run reached (the first, where all ended alike). @param {any} result */
 const lastOf = (result) => { const rank = ['success', 'failure', 'unmatched']; /** @type {Record<string, any>} */ const m = {}; for (const x of flatten(result)) if (!m[x.cap] || rank.indexOf(x.outcome.classification) > rank.indexOf(m[x.cap].outcome.classification)) m[x.cap] = x.r; return m; };
@@ -21,8 +25,9 @@ export function initial(D, start = {}) {
   E = settle(E);
   const estate = estateRunOf(E, D);
   /** @type {any} */
-  const S = { view: 'estate', cap: null, trail: [], sel: null, editor: null, panel: null, form: {}, E, changes: [], run: null, toast: null, serial: D.surface.serial, history: { estate }, last: lastOf(estate), n: 0 };
+  const S = { view: 'estate', cap: null, trail: [], sel: null, editor: null, panel: null, form: {}, E, changes: [], run: null, toast: null, serial: D.surface.serial, history: { estate }, last: lastOf(estate), n: 0, check: null, compare: [], level: null, keep: {}, from: 'estate', framed: !!start.framed };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; S.trail = [start.cap]; }
+  if (start.view === 'review') { S.view = 'review'; S.check = start.check ?? null; S.from = 'review'; }
   if (start.sel) S.sel = start.sel;
   if (start.panel) S.panel = start.panel;
   return S;
@@ -36,6 +41,12 @@ function formOf(S, D, id, kind, key) {
   if (id === 'swap-model' || id === 'instructions') { const r = roleOfSel(S, D); return { model: r.selection, instructions: r.instructions ?? '', schema: r.schema ?? '' }; }
   if (id === 'variant') return { classification: 'success' };
   if (id === 'classify') return { classification: itemOf(E, cap, 'variant', key, D)?.classification };
+  if (id === 'words') return { intent: c.words?.intent ?? '', outcome: c.words?.outcome ?? '', promise: c.words?.promise ?? '' };
+  if (id === 'domain') return { domain: c.identity?.domain ?? c.identity?.proposed ?? '' };
+  if (id === 'reconcile') return { disposition: c.identity?.disposition ?? '' };
+  if (id === 'provider-role') return { role: itemOf(E, cap, 'provider', key, D)?.role ?? '' };
+  if (id === 'provider-identity') return { resolve: '' };
+  if (id === 'outcome-word') { const v = itemOf(E, cap, 'variant', key, D); return { id: String(v?.id ?? '').toUpperCase(), classification: v?.classification ?? 'failure' }; }
   if (id === 'declare-named') { /** @type {Record<string, string>} */ const f = {}; for (const n of c.then.named ?? []) f[`cls-${n}`] = D.checks.vocabulary.success.some((/** @type {string} */ w) => n.endsWith(w)) ? 'success' : 'failure'; return f; }
   return {};
 }
@@ -58,7 +69,7 @@ function edit(S, edits, D) {
 function providerFrom(S, id) {
   for (const c of Object.values(S.E.circuits)) { const p = (/** @type {any} */ (c).providers ?? []).find((/** @type {any} */ x) => x.id === id); if (p) { const { _state, _edits, ...rest } = p; return rest; } }
   const c = S.E.circuits[id];
-  return c ? { id, name: c.name, role: 'capability', emblem: c.emblem ?? null } : { id, name: id, role: null, emblem: null };
+  return c ? { id, name: c.name, role: 'capability', declared: true, fixture: false, via: null, emblem: c.emblem ?? null } : { id, name: id, role: null, declared: true, fixture: false, via: null, emblem: null };
 }
 
 /** The edits a step template makes: its operations, the slots and providers they need that the circuit lacks, and its model role. @param {any} S @param {any} D */
@@ -109,6 +120,18 @@ function commit(S, D) {
       break;
     }
     case 'classify': edits.push({ verb: 'set', cap, kind: 'variant', key: ed.key, field: 'classification', value: f.classification }); break;
+    case 'words': { const c = S.E.circuits[cap]; for (const k of ['intent', 'outcome', 'promise']) if ((f[k] ?? '') !== (c.words?.[k] ?? '')) edits.push({ verb: 'set', cap, kind: 'capability', field: `words.${k}`, value: f[k] || null }); sel = null; break; }
+    case 'domain': edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.domain', value: f.domain }); sel = null; break;
+    case 'reconcile': edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.disposition', value: f.disposition }); sel = S.view === 'versions' ? S.sel : null; break;
+    case 'provider-role': edits.push({ verb: 'set', cap, kind: 'provider', key: ed.key, field: 'role', value: f.role }); break;
+    case 'provider-identity': edits.push({ verb: 'set', cap, kind: 'provider', key: ed.key, field: 'declared', value: true }); if (f.resolve !== 'declare') edits.push({ verb: 'set', cap, kind: 'provider', key: ed.key, field: 'as', value: f.resolve }); break;
+    case 'outcome-word': {
+      const was = itemOf(S.E, cap, 'variant', ed.key, D);
+      if (was.classification !== f.classification) edits.push({ verb: 'set', cap, kind: 'variant', key: ed.key, field: 'classification', value: f.classification });
+      if (f.id !== ed.key) edits.push({ verb: 'set', cap, kind: 'variant', key: ed.key, field: 'id', value: f.id });
+      sel = `variant:${f.id}`;
+      break;
+    }
     case 'derive': edits.push({ verb: 'set', cap, kind: 'experience', value: { id: `${cap}.v1`, source: 'derived' } }); sel = 'experience'; break;
     case 'remove': edits.push({ verb: 'remove', cap, kind: ed.kind, key: ed.key }); sel = null; break;
     case 'new': {
@@ -128,23 +151,33 @@ function commit(S, D) {
  */
 export function step(S, c, D) {
   const T = { ...S, toast: null, n: S.n + 1 };
-  if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {} };
+  if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {}, from: 'estate' };
+  if (c.go === 'review') return { ...T, view: 'review', check: c.check !== undefined ? c.check : S.check, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'review' };
+  if (c.check !== undefined) return { ...T, view: 'review', check: c.check === S.check ? null : c.check, panel: null, editor: null, form: {} };
+  if (OF_CAP.includes(c.go)) { const cap = S.cap ?? D.run.root; return { ...T, view: c.go, cap, trail: S.trail.length ? S.trail : [cap], sel: null, editor: null, panel: null, form: {}, compare: c.go === 'versions' ? [cap] : S.compare }; }
+  if (c.compare) { const has = S.compare.includes(c.compare); return { ...T, compare: has ? S.compare.filter((/** @type {string} */ x) => x !== c.compare) : [...S.compare, c.compare].slice(-2) }; }
+  if (c.level) return { ...T, level: S.level === c.level ? null : c.level };
+  if (c.keep) return { ...T, keep: { ...S.keep, [c.keep.rule]: c.keep.on } };
   if (c.open) {
     if (!S.E.circuits[c.open]) return T;
     const i = S.trail.indexOf(c.open);
-    const trail = i >= 0 ? S.trail.slice(0, i + 1) : S.view === 'circuit' && S.cap ? [...S.trail, c.open] : [c.open];
-    return { ...T, view: 'circuit', cap: c.open, trail, sel: c.sel ?? null, editor: null, panel: null, form: {} };
+    const from = c.from ?? (S.view === 'estate' ? 'estate' : S.view === 'review' ? 'review' : S.from);
+    const trail = i >= 0 ? S.trail.slice(0, i + 1) : OF_CAP.includes(S.view) && S.cap && !c.from ? [...S.trail, c.open] : [c.open];
+    const view = c.view ?? 'circuit';
+    return { ...T, view, cap: c.open, trail, from, sel: c.sel ?? null, editor: null, panel: null, form: {}, compare: view === 'versions' ? [c.open] : S.compare };
   }
-  if (c.crumb !== undefined) { const cap = S.trail[c.crumb]; return { ...T, view: 'circuit', cap, trail: S.trail.slice(0, c.crumb + 1), sel: null, editor: null, panel: null, form: {} }; }
+  if (c.crumb !== undefined) { const cap = S.trail[c.crumb]; return { ...T, view: c.crumb === S.trail.length - 1 && OF_CAP.includes(S.view) ? S.view : 'circuit', cap, trail: S.trail.slice(0, c.crumb + 1), sel: null, editor: null, panel: null, form: {} }; }
   if (c.sel !== undefined) return { ...T, sel: c.sel, editor: null, panel: null, form: {} };
   if (c.up) {
     if (S.editor) return { ...T, editor: null, form: {} };
     if (S.panel) return { ...T, panel: null };
     if (S.sel) return { ...T, sel: null };
+    if (S.view === 'around' || S.view === 'versions') return step(S, { go: 'circuit' }, D);
+    if (S.view === 'review') return S.check ? { ...T, check: null } : step(S, { go: 'estate' }, D);
     if (S.trail.length > 1) return step(S, { crumb: S.trail.length - 2 }, D);
-    return step(S, { go: 'estate' }, D);
+    return step(S, { go: S.from === 'review' ? 'review' : 'estate' }, D);
   }
-  if (c.panel) return { ...T, panel: c.panel, editor: null, form: c.panel === 'run' ? { ...S.form } : {} };
+  if (c.panel !== undefined) return { ...T, panel: c.panel, editor: null, form: c.panel === 'run' ? { ...S.form } : {} };
   if (c.act) {
     const A = D.surface.lens.actions[c.act];
     if (!A) return T;
@@ -181,13 +214,15 @@ export function step(S, c, D) {
   }
   if (c.submit) {
     const E = settle(S.E);
-    return { ...T, E, changes: [], panel: null, editor: null, run: null, serial: S.serial + 1, toast: fill(D.surface.toasts.submitted, { id: String(S.serial).padStart(4, '0'), n: S.changes.length }) };
+    const kept = Object.keys(S.keep).length;
+    return { ...T, E, changes: [], panel: null, editor: null, run: null, keep: {}, serial: S.serial + 1, toast: fill(kept ? D.surface.toasts.submittedKept : D.surface.toasts.submitted, { id: String(S.serial).padStart(4, '0'), n: S.changes.length, k: kept }) };
   }
   return T;
 }
 
-/** The part the selection relates to, for dimming the rest. @param {any} S @param {any} D @param {any} lay */
+/** The part the selection relates to, for dimming the rest; with the trace open on a level, that level's parts. @param {any} S @param {any} D @param {any} lay */
 function relatedOf(S, D, lay) {
+  if (!S.sel && S.panel === 'trace' && S.level) return partsOfLevel(S.E.circuits[S.cap], lay, S.level);
   const { kind, key } = partOf(S.sel);
   const E = S.E, cap = S.cap, c = E.circuits[cap];
   const rel = new Set([S.sel]);
@@ -223,13 +258,17 @@ export function circuitOf(S, D) {
   const lights = last ? lightsOf(S.E, D, S.cap, last, null) : new Map();
   const W = D.surface.circuit;
   const observed = last ? fill(W.observed, { id: last.outcome.id, n: last.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: last.steps.length }) : null;
-  const svg = drawCircuit(lay, { D, c, cap: S.cap, sel: S.sel && S.sel !== 'capability' ? S.sel : null, related: S.sel ? relatedOf(S, D, lay) : new Set(), findings: foundOf(S, D), lights, observed });
+  const lit = !S.sel && S.panel === 'trace' && !!S.level;
+  const svg = drawCircuit(lay, { D, c, cap: S.cap, sel: S.sel && S.sel !== 'capability' ? S.sel : null, related: S.sel || lit ? relatedOf(S, D, lay) : new Set(), lit, findings: foundOf(S, D), lights, observed });
   return { lay, svg, lights };
 }
 
 /** The popup a part opens on hover or focus: what it is, at full fidelity, from the data. @param {any} S @param {any} D @param {string} t */
 export function popupOf(S, D, t) {
   const W = D.surface.popup, K = D.kinds;
+  if (t.startsWith('check:')) return checkPopupOf(S, D, t.slice(6));
+  if (t.startsWith('ver:')) return versionPopupOf(S, D, t.slice(4));
+  if (t.startsWith('nb:')) return aroundPopupOf(S, D, t.slice(3));
   if (t.startsWith('chip:')) {
     const cap = t.slice(5), r = S.last[cap], c = S.E.circuits[cap];
     const runs = flatten(S.history.estate).filter((x) => x.cap === cap);
@@ -262,24 +301,33 @@ export function popupOf(S, D, t) {
 /** The whole workbench for one state. @param {any} S @param {any} D @param {{ estate?: any }} [cache] */
 export function view(S, D, cache = {}) {
   const T = D.surface.top, V = D.surface.viewbar, K = D.kinds.kinds;
-  const inCircuit = S.view === 'circuit' && S.cap;
-  const found = inCircuit ? findingsOf(S.E, S.cap, D).length : 0;
-  // The trail: the run, each circuit opened from the one before, then the open part or panel.
-  const crumbs = [btn('crumb:estate', { go: 'estate' }, `${icon('network')}<span>${esc(fill(T.run, { short: D.run.short }))}</span>`, `crumb${S.view === 'estate' ? ' here' : ''}`)];
-  if (inCircuit) S.trail.forEach((/** @type {string} */ cap, /** @type {number} */ i) => crumbs.push(btn(`crumb:${i}`, { crumb: i }, `${icon(K.capability.glyph)}<span>${esc(cap)}</span>`, `crumb${i === S.trail.length - 1 && !S.sel && !S.panel ? ' here' : ''}`)));
-  if (inCircuit && (S.sel || S.panel)) { const { kind, key } = partOf(S.sel); const word = S.panel ? D.surface.panels[S.panel]?.crumb : `${(K[kind ?? ''] ?? K[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability']).label}${key ? ` · ${key}` : ''}`; crumbs.push(`<span class="crumb here">${esc(word)}</span>`); }
-  const top = `<header class="top"><span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span><nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !inCircuit)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !inCircuit)}${btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${btn('view:estate', { go: 'estate' }, `${icon('network')}<span>${esc(V.estate)}</span>`, `seg-b${S.view === 'estate' ? ' on' : ''}`)}${btn('view:circuit', { open: S.cap ?? S.trail[0] ?? D.run.root }, `${icon('route')}<span>${esc(V.circuit)}</span>`, `seg-b${S.view === 'circuit' ? ' on' : ''}`)}</div><p class="hint">${esc(S.view === 'estate' ? V.estateHint : V.circuitHint)}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const ofCap = OF_CAP.includes(S.view) && !!S.cap;
+  const found = ofCap ? findingsOf(S.E, S.cap, D).length : 0;
+  // The trail: where it was opened from (the run, or the review and its check), each circuit opened from the one before, then the open part or panel.
+  const fromReview = S.view === 'review' || (ofCap && S.from === 'review');
+  const crumbs = [fromReview ? btn('crumb:review', { go: 'review', check: null }, `${icon('finding')}<span>${esc(fill(T.review, D.review.review.read))}</span>`, `crumb${S.view === 'review' && !S.check ? ' here' : ''}`) : btn('crumb:estate', { go: 'estate' }, `${icon('network')}<span>${esc(fill(T.run, { short: D.run.short }))}</span>`, `crumb${S.view === 'estate' ? ' here' : ''}`)];
+  if (fromReview && S.check) { const r = D.review.checks.rules.find((/** @type {any} */ x) => x.id === S.check); crumbs.push(btn('crumb:check', { go: 'review', check: S.check }, `${icon(D.checks.severity[r.severity].glyph)}<span>${esc(r.short)}</span>`, `crumb${S.view === 'review' ? ' here' : ''}`)); }
+  if (ofCap) S.trail.forEach((/** @type {string} */ cap, /** @type {number} */ i) => crumbs.push(btn(`crumb:${i}`, { crumb: i }, `${icon(K.capability.glyph)}<span>${esc(cap)}</span>`, `crumb${i === S.trail.length - 1 && !S.sel && !S.panel && S.view === 'circuit' ? ' here' : ''}`)));
+  if (ofCap && S.view !== 'circuit') crumbs.push(`<span class="crumb here">${esc(V[S.view])}</span>`);
+  if (ofCap && (S.sel || S.panel)) { const { kind, key } = partOf(S.sel); const word = S.panel ? D.surface.panels[S.panel]?.crumb : `${(K[kind ?? ''] ?? K[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability']).label}${key ? ` · ${key}` : ''}`; crumbs.push(`<span class="crumb here">${esc(word)}</span>`); }
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const cap = S.cap ?? S.trail[0] ?? D.run.root;
+  const segs = [['estate', { go: 'estate' }, 'network'], ['review', { go: 'review' }, 'finding'], ['circuit', S.cap ? { go: 'circuit' } : { open: cap }, 'route'], ['around', { go: 'around' }, 'connect'], ['versions', { go: 'versions' }, 'layers']];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, (id === 'around' || id === 'versions') && !S.cap)).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const over = S.panel === 'changes' ? changesOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : '';
   let canvas = '', below = '';
-  if (inCircuit) {
-    canvas = circuitOf(S, D).svg;
-    below = S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'changes' ? changesOf(S, D) : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : lensOf(S, D);
+  if (ofCap) {
+    canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'around' ? drawAround(S, D).svg : drawVersions(S, D).svg;
+    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
+  } else if (S.view === 'review') {
+    canvas = drawReview(S, D).svg;
+    below = over || reviewLensOf(S, D);
   } else {
     canvas = (cache.estate ?? drawEstate(S, D)).svg;
-    below = S.panel === 'changes' ? changesOf(S, D) : S.panel === 'catalogue' ? catalogueOf(S, D) + (S.editor ? `<section class="lens">${editorWrap(S, D)}</section>` : '') : '';
+    below = over;
   }
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}"><div class="canvas" data-canvas="${esc(S.view === 'estate' ? 'estate' : S.cap)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}</main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}"><div class="canvas" data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}</main>${toast}`;
 }
 
 /** The new-capability editor, which opens over the catalogue. @param {any} S @param {any} D */

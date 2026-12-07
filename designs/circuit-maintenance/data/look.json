@@ -100,6 +100,41 @@
       "most": 1060
     }
   },
+  "review": {
+    "pad": 28,
+    "title": 64,
+    "head": 150,
+    "width": 1850,
+    "gutter": 12,
+    "rowGap": 26,
+    "where": 4,
+    "chip": {
+      "w": 330,
+      "h": 226,
+      "head": 40,
+      "body": 146,
+      "inset": 10,
+      "foot": 40
+    },
+    "version": {
+      "w": 300,
+      "body": 150
+    },
+    "around": {
+      "side": 330,
+      "middle": 760,
+      "gap": 120,
+      "h": 200,
+      "mh": 460,
+      "most": 5
+    },
+    "card": {
+      "w": 320,
+      "h": 88,
+      "thumb": 96,
+      "inset": 8
+    }
+  },
   "camera": {
     "margin": 60,
     "most": 1.3,
@@ -109,7 +144,8 @@
     "drag": 4
   },
   "pickers": {
-    "capabilities": 6
+    "capabilities": 6,
+    "terms": 12
   },
   "run": {
     "hop": 120,

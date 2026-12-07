@@ -59,6 +59,7 @@
         "required": [
           "id",
           "kind",
+          "level",
           "severity",
           "title",
           "short",
@@ -77,12 +78,28 @@
             "pattern": "^[a-z][a-z0-9-]*$",
             "maxLength": 80
           },
+          "level": {
+            "enum": [
+              "identity",
+              "affordance",
+              "scenario",
+              "execution",
+              "physical"
+            ],
+            "description": "The level of the declaration it holds, as the ontology review reads one: identity, affordance, scenario, execution, physical. The trace lights a circuit's five levels by them."
+          },
           "severity": {
             "enum": [
               "danger",
               "warn",
               "info"
             ]
+          },
+          "review": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80,
+            "description": "The ontology review check (data/review/checks.json) this rule finds on a circuit, so a repair here clears the finding there."
           },
           "title": {
             "type": "string",
@@ -379,6 +396,52 @@
               "$ref": "#/$defs/test"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/test"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matches"
+          ],
+          "properties": {
+            "matches": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "pattern"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "description": "The field is text the pattern (a regular expression) finds in."
         }
       ]
     }

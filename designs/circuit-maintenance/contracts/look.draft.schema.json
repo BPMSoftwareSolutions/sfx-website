@@ -14,7 +14,8 @@
     "camera",
     "pickers",
     "run",
-    "player"
+    "player",
+    "review"
   ],
   "properties": {
     "$schema": {
@@ -49,6 +50,25 @@
     },
     "estate": {
       "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "review": {
+      "type": "object",
+      "description": "The ontology review view, a capability's versions and what is around it: margins, the level rows, the chips and the circuits they hold, in the drawing's units.",
       "additionalProperties": {
         "anyOf": [
           {
@@ -113,6 +133,11 @@
         "capabilities": {
           "type": "number",
           "minimum": 0
+        },
+        "terms": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many of the catalogue's status words the outcome-word editor offers."
         }
       }
     },

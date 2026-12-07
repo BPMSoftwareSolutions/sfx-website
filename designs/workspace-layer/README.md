@@ -150,6 +150,13 @@ The [capability experience](../capability-experience/README.md) is a fourth desi
 - **A page with no runtime**: when a layer's `scripts` does not load the runtime, the check no longer asks its pages for the runtime's selectors. The runtime's own text is still held to its hooks.
 - **A page on a clock, looked at**: `look.mjs` prints how far a page's SVG clock has run (`clock`, in seconds), and its mouse acts only once the settle is spent, so a look at a page that plays a run shows the moment asked for.
 
+## Another design's page, held in a frame
+
+The [web and desktop parity](../sfx-platform-web-desktop-application-parity/README.md) design stands its Ontology page on the [circuit maintenance](../circuit-maintenance/README.md) design's own workbench. That workbench is a page with its own code, not block types. Two generic pieces hold it:
+
+- **`iframe`** in the block contract, with the attributes `src` and `loading`. It holds another design's own page, never a copy of it.
+- **`beside`** in a layer's `data/layer.json`: each entry names where a design is served (`/designs/<name>/`) and its own server module. `start()` in `scripts/serve.mjs` starts each one on a free port, as it does the infographic layer's, and passes every request under that address to it. The check draws the frame and never starts a server.
+
 ## A candidate's values reach the formulas
 
 The owner, 2026-11-24: “I also need the ability to change the topology so that I can [have] flexible ways of getting a healthy score.” A candidate in a catalog of choices may carry `values` (a scaling factor, a share, a factor), and the picked candidate's values stand in formulas as `{<decision>-<name>}` over the option's own, so a candidate the person chooses changes the math and the signals as the suggested one would. A topology is then decisions like any other: suggested from the situation, chosen on the right, carried by the address, reaching every level.

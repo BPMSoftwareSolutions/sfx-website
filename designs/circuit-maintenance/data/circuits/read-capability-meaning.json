@@ -1,0 +1,101 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "read-capability-meaning",
+ "name": "Read one capability meaning",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:30:51.818Z",
+  "model": 34,
+  "definition": "sha256:f20d0179ab68948630813ceebe2a85c20a096231e79cab16dc4da74d477e09bd",
+  "authority": {
+   "id": "read-capability-meaning.v1",
+   "version": 111311,
+   "digest": "sha256:9394f3a31c0ad25421403c826751630e44909b9bfbbf5d05c2f3ea1363fb82bc"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "write a database-defined message to standard output",
+  "outcome": "the caller observes the configured message",
+  "promise": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "read-capability-meaning",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "semantic",
+  "disposition": null
+ },
+ "experience": {
+  "id": "read-capability-meaning.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "read-capability-meaning-request.v1",
+  "fields": [
+   {
+    "name": "capabilityId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "namespaceId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "scenarioId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "capability-meaning-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-capability-meaning-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "0",
+   "kind": "statement",
+   "slot": "read-capability-meaning-port",
+   "provider": "fixture-166-provider",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @scenario_id nvarchar(400)=NULLIF(JSON_VALUE(@input,'$.scenarioId'),N'');\nDECLARE @capability_id nvarchar(400)=JSON_VALUE(@input,'$.capabilityId');\nDECLARE @namespace_id nvarchar(400)=JSON_VALUE(@input,'$.namespaceId');\nDECLARE @meaning nvarchar(max)=(\n SELECT g.capability_id AS capabilityId,g.namespace_id AS namespaceId,g.root_scenario_id AS rootScenarioId,\n  JSON_QUERY(g.graph_source) AS graphSource,JSON_Q…",
+   "digest": "sha256:00613f0ec12b7b6fca334ae87c3c97a1098f88c2f73227aaa486dcce2adc735d"
+  }
+ ],
+ "then": {
+  "contract": "read-capability-meaning-result.v1",
+  "variants": [],
+  "named": []
+ }
+}

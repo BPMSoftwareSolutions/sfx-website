@@ -213,7 +213,15 @@
       "type": "object",
       "propertyNames": {
         "enum": [
-          "string", "integer", "number", "boolean", "enum", "const", "object", "array"
+          "string",
+          "integer",
+          "number",
+          "boolean",
+          "enum",
+          "const",
+          "object",
+          "array",
+          "any"
         ]
       },
       "additionalProperties": {

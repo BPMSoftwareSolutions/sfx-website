@@ -1,0 +1,182 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "orchestrate-scoped-worker-flights",
+ "name": "Orchestrate scoped worker flights",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:05.027Z",
+  "model": 34,
+  "definition": "sha256:f0bb373daa03035132d432dd5289306d36c143fde81c206c8606d457700628ec",
+  "authority": {
+   "id": "orchestrate-scoped-worker-flights.v1",
+   "version": 124539,
+   "digest": "sha256:4959e7a1edb6337771a324a81f0e3bdf9fef6e9ecf8d7bcfce8b810ab93b8c92"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Route one event of a watcher profile to its assigned worker flights: the enabled assignments whose event type, source capability and scope (SUBTREE, EXACT, the root holding every path; a path-less event is not narrowed by scope) match the event bind their worker flights and record PENDING handoffs, once per profile, source run and event type, so the watcher hands each off asynchronously and keeps listening; kept in the sfx-identity identity schema by identity.orchestrate_scoped_worker_flights through sql-database-reader on the declared DATA_SOURCE sfx-identity-database",
+  "outcome": "orchestrate-scoped-worker-flights-result.v1 ROUTED with the message and its handoffs (worker, flight recording, routing key, capability), NO_ROUTE when no assignment matches, NOT_FOUND without an enabled profile; a store failure is FAILED with the reader result",
+  "promise": "Route one event of a watcher profile to its assigned worker flights: the enabled assignments whose event type, source capability and scope (SUBTREE, EXACT, the root holding every path; a path-less event is not narrowed by scope) match the event bind their worker flights and record PENDING handoffs, once per profile, source run and event type, so the watcher hands each off asynchronously and keeps listening; kept in the sfx-identity identity schema by identity.orchestrate_scoped_worker_flights through sql-database-reader on the declared DATA_SOURCE sfx-identity-database",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "orchestrate-scoped-worker-flights",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "orchestrate-scoped-worker-flights.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "orchestrate-scoped-worker-flights-request.v1",
+  "fields": [
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "watcherId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "watcherProfileKey",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "watcherProfileId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "event",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "orchestrate-scoped-worker-flights-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "SQL database reader (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-database-reader",
+    "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+   }
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "orchestrate-scoped-worker-flights-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "orchestrate-scoped-worker-flights-store",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "orchestrate-scoped-worker-flights-return",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "orchestrate-scoped-worker-flights-prepare",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"val…",
+   "digest": "sha256:76fc96b8c81f6c51ad6d393ba8d89066977061127a7d0e05de4b98a875981830"
+  },
+  {
+   "name": "store",
+   "kind": "other",
+   "slot": "orchestrate-scoped-worker-flights-store",
+   "provider": "sql-database-reader",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-database-reader\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:8354bc89fd02341892c20470e0e7cc170cc47ae0e417bdadcdbb308ed5241a31"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "orchestrate-scoped-worker-flights-return",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=COALESCE(JSON_QUERY(@input,N'$.result'),JSON_QUERY(@input)); IF ISNULL(JSON_VALUE(@r,N'$.status'),N'')<>N'READ' SELECT (SELECT N'FAILED' AS status,N'WORKER_ROUTING_STORE_FAILED' AS code,JSON_QUERY(ISNULL(@r,N'{}')) AS detail FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value; ELSE SELECT JSON_QUERY(@r,N'$.value') AS value;",
+   "digest": "sha256:4fffffe90f6db5f5cef7af45df66e5d7c24171906ce718e7c1f0927ae394805a"
+  }
+ ],
+ "then": {
+  "contract": "orchestrate-scoped-worker-flights-result.v1",
+  "variants": [
+   {
+    "id": "ROUTED",
+    "classification": "success"
+   },
+   {
+    "id": "NO_ROUTE",
+    "classification": "success"
+   },
+   {
+    "id": "NOT_FOUND",
+    "classification": "failure"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

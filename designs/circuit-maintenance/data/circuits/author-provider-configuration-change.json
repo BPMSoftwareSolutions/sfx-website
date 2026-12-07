@@ -1,0 +1,96 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "author-provider-configuration-change",
+ "name": "Author and preflight one provider binding change",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:31:01.377Z",
+  "model": 34,
+  "definition": "sha256:cfa1712987ca748d3d3e6269cd576985e16d0d669e03f1928fe47abadf062092",
+  "authority": {
+   "id": "author-provider-configuration-change.v1",
+   "version": 111911,
+   "digest": "sha256:58144022f0c53b05a50d1df198a55e7998534e58532b0c4412280561303ad2f4"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "write a database-defined message to standard output",
+  "outcome": "the caller observes the configured message",
+  "promise": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "author-provider-configuration-change",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "composition",
+  "disposition": null
+ },
+ "experience": {
+  "id": "author-provider-configuration-change.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "provider-binding-change-request.v1",
+  "fields": [
+   {
+    "name": "providerId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "input",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "provider-binding-change-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "author-provider-configuration-change-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "0",
+   "kind": "statement",
+   "slot": "author-provider-configuration-change-port",
+   "provider": "fixture-166-provider",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @estate bigint=@estate_model_pk;\nDECLARE @provider_id nvarchar(400)=NULLIF(JSON_VALUE(@input,'$.providerId'),N'');\nDECLARE @change nvarchar(max)=JSON_QUERY(@input,'$.input');\nDECLARE @findings TABLE (ordinal int IDENTITY(1,1), code nvarchar(100), field nvarchar(400), message nvarchar(2000));\nIF @provider_id IS NULL OR @change IS NULL OR ISJSON(@change)<>1\n INSERT @findings(code,field,message) VALUES(N'CHANGE…",
+   "digest": "sha256:f0a8b82bd9b769ef9069ccbaea054029f28b949b67bfa1d45b34412de6e0641f"
+  }
+ ],
+ "then": {
+  "contract": "provider-binding-change-result.v1",
+  "variants": [],
+  "named": []
+ }
+}

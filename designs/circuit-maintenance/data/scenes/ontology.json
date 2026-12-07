@@ -1,0 +1,295 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ontology",
+  "short": "Ontology",
+  "title": "The ontology review, repaired on the circuits",
+  "about": "The review of the estate's catalogue (05 Dec 2026) opened by level, each check standing on the circuit it is repaired on. Template words rewritten and a fixture given its role on list-providers, its five levels traced; garbled words fixed on a version of the executive report, its family's lineage compared and the version reconciled; what calls sql-database-reader seen around it. Then the change set keeps the cleared findings from coming back, and is submitted.",
+  "covers": [
+    "review",
+    "capability",
+    "provider",
+    "slot",
+    "trace",
+    "versions",
+    "around",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "review",
+      "title": "The review",
+      "beats": [
+        {
+          "id": "open-review",
+          "say": "Open the ontology review: every check that found something in the read of 05 Dec, by level, identity down to physical. Each chip holds the circuit it is repaired on, its part badged.",
+          "do": [
+            {
+              "click": "view:review"
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "say": "Beneath it, the review itself: 862 entries read, 62 declarations sampled, 20 checks that found something. Its trend opens from its tile, the earlier reviews marked illustrative.",
+          "do": [
+            {
+              "hover": "tile:rv-found"
+            },
+            {
+              "click": "tile:rv-trend"
+            }
+          ]
+        },
+        {
+          "id": "template",
+          "say": "Open a check. Template text: 40 of the catalogue's 862 still say what the hello-world template says. It lists every circuit here it stands on: four.",
+          "do": [
+            {
+              "click": "check:template-text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "Repair it on the circuit",
+      "beats": [
+        {
+          "id": "open-list",
+          "say": "Open list-providers, where it is repaired. Its promise tile is amber: the template's words.",
+          "do": [
+            {
+              "click": "tile:where:list-providers"
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "say": "Rewrite its words from what its scenario does: it returns the providers declared in the estate.",
+          "do": [
+            {
+              "click": "act:words"
+            },
+            {
+              "type": "input:promise",
+              "text": "Return the providers declared in the estate."
+            },
+            {
+              "type": "input:intent",
+              "text": "List the providers declared in the estate."
+            },
+            {
+              "type": "input:outcome",
+              "text": "Each declared provider is returned with its transport, source and binding counts."
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "fixture",
+          "say": "The review's provider finding stands here too: fixture-166-provider, listed through the embodiment plan port, with no role. Its ID reads as a fixture's.",
+          "do": [
+            {
+              "click": "provider:fixture-166-provider"
+            }
+          ]
+        },
+        {
+          "id": "role",
+          "say": "Give it its role: a fixture, which only a proof may list.",
+          "do": [
+            {
+              "click": "act:provider-role"
+            },
+            {
+              "click": "opt:role:fixture"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "trace",
+          "say": "Trace the circuit's five levels: each lit by what is found at it, the review's own findings among them.",
+          "do": [
+            {
+              "click": "crumb:0"
+            },
+            {
+              "click": "act:trace"
+            }
+          ]
+        },
+        {
+          "id": "execution",
+          "say": "Open a level and the circuit lights its parts: execution, its steps and slots.",
+          "do": [
+            {
+              "click": "level:execution"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versions",
+      "title": "Versions",
+      "beats": [
+        {
+          "id": "garbled",
+          "say": "Back to the review. Garbled text: a version of the executive report carries mis-decoded characters.",
+          "do": [
+            {
+              "click": "crumb:review"
+            },
+            {
+              "click": "check:garbled-text"
+            }
+          ]
+        },
+        {
+          "id": "open-v14",
+          "say": "Open it where it is repaired.",
+          "do": [
+            {
+              "click": "tile:where:generate-executive-financial-report-v14"
+            }
+          ]
+        },
+        {
+          "id": "fix-words",
+          "say": "Fix the words: run’s, not runâ€™s.",
+          "do": [
+            {
+              "click": "act:words"
+            },
+            {
+              "type": "input:promise",
+              "text": "Executive financial report: the run’s own capability"
+            },
+            {
+              "type": "input:intent",
+              "text": "Executive financial report: the run’s own capability"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "lineage",
+          "say": "Its versions: seventeen declared in the family, v16 missing, each a capability of its own that callers pin by name.",
+          "do": [
+            {
+              "click": "tile:cap-versions"
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "say": "Pick another to compare: v4 beside v14, field by field.",
+          "do": [
+            {
+              "click": "ver:generate-executive-financial-report-v4"
+            }
+          ]
+        },
+        {
+          "id": "reconcile",
+          "say": "Reconcile it: v14 becomes a version of its family, and whatever calls it by name is repointed.",
+          "do": [
+            {
+              "click": "act:reconcile"
+            },
+            {
+              "click": "opt:disposition:version"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "around",
+      "title": "Around it",
+      "beats": [
+        {
+          "id": "relationships",
+          "say": "The published topology holds no relationships. The review reads them from the operations instead.",
+          "do": [
+            {
+              "click": "crumb:review"
+            },
+            {
+              "click": "check:relationships-unpublished"
+            }
+          ]
+        },
+        {
+          "id": "callers",
+          "say": "Around sql-database-reader: the capabilities that call it on the left, the ones it calls on the right; 79 read.",
+          "do": [
+            {
+              "click": "tile:where:sql-database-reader"
+            }
+          ]
+        },
+        {
+          "id": "caller",
+          "say": "Each caller held here holds its own circuit; open one to go round it.",
+          "do": [
+            {
+              "hover": "nb:accept-worker-handoff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "title": "Submit",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set: every repair, and the review's findings it clears.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "say": "Keep them from coming back: block template words, warn on the rest.",
+          "do": [
+            {
+              "click": "keep:promise-template:block"
+            },
+            {
+              "click": "keep:text-garbled:warn"
+            },
+            {
+              "click": "keep:provider-no-role:warn"
+            }
+          ]
+        },
+        {
+          "id": "submitted",
+          "say": "Submit it as one authoring request.",
+          "do": [
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

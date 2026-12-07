@@ -1,0 +1,133 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "advance-sidefx-current-corpus-pointer",
+ "name": "Advance the pointer only when expected state matches exactly",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:44.943Z",
+  "model": 34,
+  "definition": "sha256:ea951f2bd2f62f19f31f92d4c91794ddfe64113c4129f65ec64270569f97aae9",
+  "authority": {
+   "id": "advance-sidefx-current-corpus-pointer.v1",
+   "version": 42,
+   "digest": "sha256:79db956439a8b5b3ca3f91fe4f4b5203c6a4c83c681cc0e07c9c229126056a3c"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "role",
+  "intent": "advance the current SideFX semantic corpus pointer strictly",
+  "outcome": "the observable result",
+  "promise": "the promised outcome",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "advance-sidefx-current-corpus-pointer",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "semantic",
+  "disposition": null
+ },
+ "experience": {
+  "id": "promised-experience.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "sidefx-current-pointer-advancement-record.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "scope",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "expectedCurrentState",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "proposedNextState",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "advancementDisposition",
+    "type": "enum",
+    "required": false
+   },
+   {
+    "name": "findingCodes",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "observedWinnerState",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "generationIdentityMintedByProvider",
+    "type": "const",
+    "required": false
+   },
+   {
+    "name": "authorityClaims",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "credentialMaterialPresent",
+    "type": "const",
+    "required": false
+   },
+   {
+    "name": "conflictObservation",
+    "type": "object",
+    "required": false
+   },
+   {
+    "name": "openRefusal",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "sidefx-current-pointer-conflict-observed",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "refuse-open-pointer-advancement-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "refuse-open-pointer-advancement-port",
+   "kind": "transformation",
+   "slot": "refuse-open-pointer-advancement-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"refuse-open-pointer-advancement.v1\"\n}",
+   "digest": "sha256:d5671cb1015a1d7b54e9d6eff875b1b3f1117bb0cb3ed2389ae42f76b12882c6"
+  }
+ ],
+ "then": {
+  "contract": "sidefx-current-pointer-advancement-record.v1",
+  "variants": [],
+  "named": []
+ }
+}

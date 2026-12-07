@@ -101,92 +101,10 @@
    "label": "Ontology",
    "glyph": "meaning",
    "group": "main",
-   "address": "/circuit/ontology/{section}",
+   "address": "/circuit/ontology",
    "title": "Ontology review",
-   "about": "Where the estate's ontology is kept sound: the review's repair queue, each finding opening where it is repaired, every repair a change set.",
-   "needs": "session",
-   "section": "findings",
-   "sections": [
-    {
-     "id": "findings",
-     "label": "Findings",
-     "glyph": "finding",
-     "title": "Ontology review",
-     "about": "The ontology review: every check of the estate's declarations, the repair queue first."
-    },
-    {
-     "id": "explorer",
-     "label": "Semantic graph",
-     "glyph": "relations",
-     "title": "Semantic graph",
-     "about": "A declaration and what it references, one hop or two, drawn as a graph.",
-     "was": "Explorer"
-    },
-    {
-     "id": "declarations",
-     "label": "Declarations",
-     "glyph": "file",
-     "title": "Repair declaration",
-     "about": "A declaration through its five semantic levels, repaired one level at a time."
-    },
-    {
-     "id": "classification",
-     "label": "Classification",
-     "glyph": "folders",
-     "title": "Classification manager",
-     "about": "Every product capability in a proposed domain tree."
-    },
-    {
-     "id": "providers",
-     "label": "Provider identity",
-     "glyph": "layers",
-     "title": "Provider identity",
-     "about": "A provider the estate refuses or cannot place, and how it is resolved.",
-     "was": "Providers"
-    },
-    {
-     "id": "relationships",
-     "label": "Relationships",
-     "glyph": "network",
-     "title": "Relationships",
-     "about": "What depends on a capability, read from inside every sampled declaration."
-    },
-    {
-     "id": "vocabulary",
-     "label": "Vocabulary",
-     "glyph": "ledger",
-     "title": "Outcome vocabulary",
-     "about": "The status words outcomes use, in sets of near-synonyms, each with its review."
-    },
-    {
-     "id": "generations",
-     "label": "Generations",
-     "glyph": "revision",
-     "title": "Reconcile capability versions",
-     "about": "A capability made again as -vN IDs, compared and reconciled into generations."
-    },
-    {
-     "id": "consistency",
-     "label": "Consistency",
-     "glyph": "shield",
-     "title": "Semantic consistency",
-     "about": "A promise traced through the five semantic levels."
-    },
-    {
-     "id": "trends",
-     "label": "Quality trends",
-     "glyph": "trend",
-     "title": "Ontology quality trends",
-     "about": "Each check's count over the reviews, the measured and the illustrative apart."
-    },
-    {
-     "id": "changes",
-     "label": "Change sets",
-     "glyph": "difference",
-     "title": "Review change set",
-     "about": "Every proposed repair, reviewed and validated before it is declared."
-    }
-   ]
+   "about": "Where the estate's ontology is kept sound, on its circuits: the review's checks by level, each opening on the circuit where it is repaired, with what calls it and its versions a view away, and every repair kept in the change set.",
+   "needs": "session"
   },
   {
    "id": "projects",

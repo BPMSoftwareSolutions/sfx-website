@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-tiles",
+ "label": "Tiles",
+ "meaning": "A row of big numbers, each with what it is out of and its name, a link to where it is worked on, saying on hover how it was counted.",
+ "slots": {
+  "label": { "kind": "text", "required": true },
+  "items": { "kind": "list", "required": true, "fields": { "value": "text", "of": "text", "label": "text", "about": "text", "href": "text" } }
+ },
+ "parts": [
+  { "tag": "div", "class": "pp-tiles", "attrs": { "role": "list", "aria-label": "@label" }, "children": [
+   { "tag": "a", "each": "@items", "as": "t", "class": "pp-tile", "attrs": { "href": "@t/href", "role": "listitem" }, "children": [
+    { "tag": "span", "class": "pp-tile-value", "children": [{ "tag": "strong", "text": "@t/value" }, { "tag": "small", "when": "@t/of", "text": "@t/of" }] },
+    { "tag": "span", "class": "pp-tile-label", "text": "@t/label" },
+    { "tag": "span", "class": "pp-pop", "attrs": { "role": "tooltip" }, "text": "@t/about" }
+   ] }
+  ] }
+ ]
+}

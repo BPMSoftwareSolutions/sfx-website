@@ -2,7 +2,7 @@
   "$schema": "../contracts/kinds.draft.schema.json",
   "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit document (or in the model roles), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and the actions its lens offers. Also the kinds of step, the field types, the outcome glyphs, the blank a new capability starts from, and the step templates, each the shape the estate's own capabilities use (a statement on the embodiment plan port; a call through the dispatch port; a model asked through ask-model in a compose step and a dispatch; System One asked through ask-system-one). Nothing here names a capability but ask-model and ask-system-one, the two the estate asks models through.",
   "kinds": {
-    "capability": { "label": "The capability", "glyph": "cube", "tone": "blue", "where": "", "many": false, "actions": ["run", "cleanup", "changes"] },
+    "capability": { "label": "The capability", "glyph": "cube", "tone": "blue", "where": "", "many": false, "actions": ["run", "trace", "words", "domain", "reconcile", "cleanup", "changes"] },
     "given": { "label": "Input contract", "glyph": "input-mark", "tone": "gold", "where": "given", "many": false, "actions": ["add-field"] },
     "field": { "label": "Input field", "glyph": "pilcrow", "tone": "gold", "where": "given.fields", "many": true, "key": "name", "usedBy": [{ "kind": "experience", "how": "control" }], "actions": ["edit-field", "remove"] },
     "event": { "label": "Event", "glyph": "bolt", "tone": "blue", "where": "event", "many": false, "actions": ["rename-event"] },
@@ -17,10 +17,10 @@
       "actions": ["swap-model", "instructions", "insert-after", "remove"]
     },
     "slot": { "label": "Slot", "glyph": "plug", "tone": "blue", "where": "slots", "many": true, "key": "id", "actions": ["remove"] },
-    "provider": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "providers", "many": true, "key": "id", "actions": ["open-circuit", "remove"] },
+    "provider": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "providers", "many": true, "key": "id", "actions": ["open-circuit", "provider-role", "provider-identity", "remove"] },
     "model": { "label": "Inference model", "glyph": "sparkle", "tone": "magenta", "where": "@roles", "many": true, "key": "id", "refs": [{ "field": "ops", "kind": "operation", "how": "dispatched-by" }], "actions": ["swap-model", "instructions"] },
     "then": { "label": "Outcome contract", "glyph": "target", "tone": "green", "where": "then", "many": false, "actions": ["add-variant", "declare-named"] },
-    "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "actions": ["classify", "remove"] },
+    "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "actions": ["classify", "outcome-word", "remove"] },
     "experience": { "label": "UI/UX contract", "glyph": "layout", "tone": "cyan", "where": "experience", "many": false, "actions": ["derive"] },
     "observe": { "label": "Observation", "glyph": "signal", "tone": "cyan", "where": "observe", "many": false, "actions": ["run"] }
   },
@@ -38,7 +38,8 @@
     "enum": { "glyph": "list", "control": "select" },
     "object": { "glyph": "braces", "control": "json" },
     "array": { "glyph": "rows", "control": "list" },
-    "const": { "glyph": "pin", "control": "fixed" }
+    "const": { "glyph": "pin", "control": "fixed" },
+    "any": { "glyph": "dots", "control": "json" }
   },
   "outcomes": { "success": "check-circle", "failure": "alert", "unmatched": "question" },
   "blank": {
@@ -46,8 +47,9 @@
     "namespace": "sidefx:capabilities",
     "source": null,
     "emblem": null,
-    "words": { "actor": null, "intent": null, "outcome": null, "columns": "filled" },
+    "words": { "actor": null, "intent": null, "outcome": null, "promise": null, "columns": "filled" },
     "label": "current",
+    "identity": { "family": "{id}", "siblings": [], "callers": [], "product": true, "domain": null, "proposed": null, "disposition": null },
     "experience": null,
     "given": { "contract": "{id}-request.v1", "fields": [] },
     "event": { "id": "{id}-requested", "state": "DRAFT" },

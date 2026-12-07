@@ -1,0 +1,196 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "generate-executive-financial-report-v8",
+ "name": "generate-executive-financial-report-v8",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:43.936Z",
+  "model": 34,
+  "definition": "sha256:69e539be4dcf0eba07463f4aed826e4508ac57ee2ffc5ec4556879a0af483a70",
+  "authority": {
+   "id": null,
+   "version": 125061,
+   "digest": "sha256:57d0821d47d1f503e60b935403f2d5b95e543bfa9e808c0696ea6fbc41d04685"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "a caller",
+  "intent": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+  "outcome": "the outcome of the record step, apply-declared-change, as it answered it.",
+  "promise": "the executive financial report flow of run 321bffd5, each step bound to its provider capability",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "generate-executive-financial-report",
+  "siblings": [
+   "generate-executive-financial-report",
+   "generate-executive-financial-report-v10",
+   "generate-executive-financial-report-v11",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v14",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17",
+   "generate-executive-financial-report-v2",
+   "generate-executive-financial-report-v3",
+   "generate-executive-financial-report-v4",
+   "generate-executive-financial-report-v5",
+   "generate-executive-financial-report-v6",
+   "generate-executive-financial-report-v7",
+   "generate-executive-financial-report-v9"
+  ],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
+ "experience": {
+  "id": "generate-executive-financial-report-v8.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": null,
+  "fields": []
+ },
+ "event": {
+  "id": "generate-executive-financial-report-v8-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "generate-executive-financial-report-v8-handle-request-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v8-select-tooling-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v8-construct-tooling-input-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v8-act-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v8-retain-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v8-remember-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v8-record-port",
+   "platform": "generic-capability-invocation.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "handle-request",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-handle-request-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:9e594d937df79af7a4c047eccd5368efee03a6b3a8fb50cf4722edc6d8dea964"
+  },
+  {
+   "name": "select-tooling",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-select-tooling-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:4a377d794ae8fda94237caa629f424ef02e3878df08daafb113916cb865511bd"
+  },
+  {
+   "name": "construct-tooling-input",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-construct-tooling-input-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:b6a517cd7868daa09c7da17fa66642e3f32dedba96b78e789405dc680cdc1bc0"
+  },
+  {
+   "name": "act",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-act-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:7e68d054d82158d16e289469eaef65407e1116e07f81d9cf8e0a5566b5e58657"
+  },
+  {
+   "name": "retain",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-retain-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:adc35b584afda86cf4ec460c884d271faeeb0e7e239fb49cf384927adb40a68b"
+  },
+  {
+   "name": "remember",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-remember-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:56c4eefaa3c25c77518cb3fefdaded8f6a820110227208a9c1d4131eb76f65a6"
+  },
+  {
+   "name": "record",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v8-record-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:c62b8e96516f94892267828dd4b2e1a63cfc3351fdcf68e4fceab3b7e63f91e1"
+  }
+ ],
+ "then": {
+  "contract": null,
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

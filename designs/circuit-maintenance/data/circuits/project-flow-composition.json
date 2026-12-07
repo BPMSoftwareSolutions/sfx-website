@@ -1,0 +1,88 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "project-flow-composition",
+ "name": "Preserve flow mechanics for projection",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:08.027Z",
+  "model": 34,
+  "definition": "sha256:5df30f0c51336a4cd66baf22c863f6fe5f85e18a3b50c58ea9f9585348f9e368",
+  "authority": {
+   "id": "flow-composition-projection.v1",
+   "version": 528,
+   "digest": null
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "projection-compiler",
+  "intent": "preserve flow mechanics for portable projection",
+  "outcome": "axis, direction, wrapping, children, elements, order, visibility, mechanic, and lineage are preserved without a language container decision",
+  "promise": "flow mechanics are retained as portable facts without premature container selection",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "project-flow-composition",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "flow-composition-projection.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "project-flow-composition-input.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "flow-composition-projection-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "project-flow-composition-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "project-flow-composition-port",
+   "kind": "transformation",
+   "slot": "project-flow-composition-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"project-flow-composition-transform\"\n}",
+   "digest": "sha256:6541248a104fba49db7b8d26282589fee65f092a93e173191191a935b39b4fc8"
+  }
+ ],
+ "then": {
+  "contract": "flow-composition-projection-evidence.v1",
+  "variants": [
+   {
+    "id": "projected",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

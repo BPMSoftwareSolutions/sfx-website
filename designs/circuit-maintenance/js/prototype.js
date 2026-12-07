@@ -4,8 +4,10 @@
  * keystroke and key to the one step (js/app.js step), as the scenes do. It adds only what a page adds: the camera over the drawing
  * (js/camera.js), the popup a part opens on hover or focus, the theme, and the run's dot travelling the route (js/lights.js routeOf) along the
  * drawing's own wires, lighting each part as it passes. With ?scene=<id> it hands the page to the scene player (js/player.js).
+ * Framed (&framed=1), it stands inside another page's shell: it draws no brand or theme control of its own and takes the theme of the page
+ * that holds it, as that page changes it.
  *
- *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>]
+ *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>][&view=review][&framed=1]
  */
 import { initial, step, view, popupOf } from './app.js';
 import { drawEstate } from './estate.js';
@@ -17,6 +19,14 @@ const D = await fetch('bundle.json').then((r) => r.json());
 /** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('icons.svg').then((r) => r.text());
 const root = document.documentElement;
 root.dataset.theme = q.get('theme') ?? localStorage.getItem('cm-theme') ?? 'dark';
+// Framed: the theme is the holding page's, followed as it changes (the same origin serves both).
+const framed = q.get('framed') === '1';
+const holder = (() => { try { return framed && window.parent !== window ? window.parent.document.documentElement : null; } catch { return null; } })();
+if (holder) {
+  const follow = () => { root.dataset.theme = holder.getAttribute('data-theme') ?? root.dataset.theme; };
+  follow();
+  new MutationObserver(follow).observe(holder, { attributes: true, attributeFilter: ['data-theme'] });
+}
 
 const app = /** @type {HTMLElement} */ (document.getElementById('app'));
 const popEl = /** @type {HTMLElement} */ (document.getElementById('pop'));
@@ -24,7 +34,7 @@ const CAM = D.look.camera, RUN = D.look.run;
 const LIGHTS = Object.keys(D.surface.lights);
 
 /** @type {any} */
-let S = initial(D, q.get('open') ? { cap: q.get('open') } : {});
+let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('view') === 'review' ? { view: 'review' } : {}), framed });
 /** @type {{ E: any, v: any }} */
 let est = { E: null, v: null };
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
@@ -69,8 +79,8 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'estate' ? 'estate' : `circuit:${S.cap}`;
-  const key = `${drawing}|${S.sel ?? ''}`;
+  const drawing = S.view === 'estate' || S.view === 'review' ? S.view : `${S.view}:${S.cap}`;
+  const key = `${drawing}|${S.sel ?? ''}|${S.check ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
   cam.drawing = drawing;
@@ -180,7 +190,7 @@ function dispatch(c, t) {
   unpop();
   runTok += 1;
   render();
-  if (S.view === 'estate' && was.view !== 'estate') intro();
+  if ((S.view === 'estate' || S.view === 'review' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
   if (c.run && S.run) running = playRun(runTok);
   hooks.onDispatch?.(t ?? '');
   return running;

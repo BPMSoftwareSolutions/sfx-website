@@ -1,0 +1,72 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "authority-read-provider",
+ "name": "authority-read-provider greeting",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:42.229Z",
+  "model": 34,
+  "definition": "sha256:878ff66dc5297da5f1e9e0c3ce793999e71952a0850f43f12c5ad82ba3c0e391",
+  "authority": {
+   "id": "authority-read-provider.v1",
+   "version": 111228,
+   "digest": "sha256:a568025c91dde22e780218269bd5215ea8b03cb871b3f40d383dfcdd4c80e029"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": null,
+  "outcome": "the declared outcome is returned",
+  "promise": null,
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "authority-read-provider",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "authority-read-provider.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "authority-read-provider-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "authority-read-provider",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "authority-read-provider-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "authority-read-provider-port",
+   "kind": "statement",
+   "slot": "authority-read-provider-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SELECT graph_source FROM analysis.v_capability_graph_source WHERE capability_id = CONVERT(nvarchar(400), JSON_VALUE(@input,'$.capabilityId'))",
+   "digest": "sha256:042a02296efc72a5a0f72765a12cf77699da9cbca5c4539f4402d7e4f43d57cd"
+  }
+ ],
+ "then": {
+  "contract": "authority-read-provider-greeting.v1",
+  "variants": [],
+  "named": []
+ }
+}

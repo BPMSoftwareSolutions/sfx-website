@@ -24,7 +24,7 @@ export function drawCircuit(lay, x) {
   const { D, c, cap } = x;
   const W = D.surface.circuit, K = D.kinds;
   const sel = x.sel ?? null, rel = x.related ?? new Set(), found = x.findings ?? new Map(), lights = x.lights ?? new Map();
-  const dimming = !!sel && !x.mini;
+  const dimming = (!!sel || !!x.lit) && !x.mini;
   const out = [];
   out.push(`<svg class="bp${x.mini ? ' bp-mini' : ''}" viewBox="0 0 ${lay.w} ${lay.h}" width="${lay.w}" height="${lay.h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(fill(W.aria, { id: c.id }))}">`);
   out.push(`<rect class="bp-frame" x="2" y="2" width="${lay.w - 4}" height="${lay.h - 4}" rx="14"/>`);
@@ -93,13 +93,13 @@ function partOf(p, x, o) {
     }
     case 'provider': {
       const pr = p.item, capProv = pr.role === 'capability';
-      box(8);
-      text(esc(capProv ? W.capabilityProvider : W.declaredProvider), X + 10, Y + 13, 7.5, 'cap-h');
+      box(8, pr.declared === false ? ' dashed' : '');
+      text(esc(pr.declared === false ? W.undeclaredProvider : pr.via ? W.listedProvider : capProv ? W.capabilityProvider : W.declaredProvider), X + 10, Y + 13, 7.5, `cap-h${pr.declared === false ? ' danger' : ''}`);
       text(esc(`×${p.count}`), X + w - 10, Y + 13, 9, 'count', 'end');
       if (pr.emblem) g.push(`<image href="${esc(fill(D.look.art, { sha256: pr.emblem.sha256 }))}" x="${X + 9}" y="${Y + 20}" width="22" height="22"/>`);
       else g.push(glyph(capProv ? K.kinds.capability.glyph : K.kinds.provider.glyph, X + 12, Y + 22, 18));
       text(esc(cut(pr.name ?? pr.id, w - 50, 10.5)), X + 38, Y + 31, 10.5, 'name');
-      text(esc(cut(capProv ? fill(W.opens, { id: pr.id }) : pr.id, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
+      text(esc(cut(capProv ? fill(W.opens, { id: pr.id }) : pr.via ? fill(W.through, { id: pr.via }) : pr.id, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
       if (!pr.role) text(esc(W.noRole), X + 10, Y + h - 8, 8, 'warn');
       label = `${capProv ? W.capabilityProvider : W.declaredProvider} ${pr.name ?? pr.id}`;
       break;
@@ -160,9 +160,9 @@ function partOf(p, x, o) {
       break;
     }
     case 'variant': {
-      const v = p.item, failure = v.classification === 'failure';
-      box(h / 2, failure ? ' failure' : ' success');
-      g.push(glyph(failure ? K.outcomes.failure : K.outcomes.success, X + 7, Y + (h - 12) / 2, 12));
+      const v = p.item, failure = v.classification === 'failure', none = v.classification == null;
+      box(h / 2, none ? ' dashed' : failure ? ' failure' : ' success');
+      g.push(glyph(none ? K.outcomes.unmatched : failure ? K.outcomes.failure : K.outcomes.success, X + 7, Y + (h - 12) / 2, 12));
       text(esc(cut(v.id, w - 30, 9.5)), X + 24, Y + h / 2 + 3.5, 9.5, 'name');
       label = `${K.kinds.variant.label} ${v.id}`;
       break;

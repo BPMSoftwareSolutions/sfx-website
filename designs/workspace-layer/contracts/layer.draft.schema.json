@@ -139,6 +139,32 @@
       },
       "description": "Documents a design's workspaces read that are never written: what its own server reads for the pages while it runs (a run's own output, read where the estate retains it with the owner's session), held in that server's memory under the name its workspaces read as a file (scripts/layer.mjs held), read once by the reader it names when the server starts. Until one is held, and in every check, the read answers its absent document; the check also draws each workspace with the reader's example held, where the declaration has one; all are held to the named contract. Nothing read this way is kept in the repository."
     },
+    "beside": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "served",
+          "server"
+        ],
+        "properties": {
+          "served": {
+            "type": "string",
+            "pattern": "^/designs/[a-z0-9-]+/$",
+            "description": "Where the design's pages are served: every request under it is passed to its server unchanged."
+          },
+          "server": {
+            "type": "string",
+            "pattern": "^designs/[a-z0-9-]+/scripts/[A-Za-z0-9_.-]+[.]mjs$",
+            "description": "The design's own server module: its start(port) serves the design on a port of this machine and answers { url, close }."
+          }
+        }
+      },
+      "description": "Other designs whose own pages a workspace holds in an iframe: each named server is started on a free port beside the layer's own (scripts/serve.mjs start), as the infographic layer's is, and every request under its address is passed to it. The page stays that design's, drawn by its own code from its own data; nothing of it is copied here. A check draws the iframe and never starts a server."
+    },
     "diagrams": {
       "$ref": "#/$defs/path",
       "description": "Where the Learning Studio keeps its diagrams, which a figure names by id."

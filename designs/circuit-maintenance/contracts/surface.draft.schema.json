@@ -21,7 +21,10 @@
     "circuit",
     "states",
     "verbs",
-    "lens"
+    "lens",
+    "review",
+    "versions",
+    "around"
   ],
   "properties": {
     "$schema": {
@@ -254,6 +257,18 @@
       "additionalProperties": {
         "$ref": "#/$defs/value"
       }
+    },
+    "review": {
+      "$ref": "#/$defs/words",
+      "description": "The ontology review's words: its view, levels, chips, lens, tiles and trend."
+    },
+    "versions": {
+      "$ref": "#/$defs/words",
+      "description": "A capability's versions: its family's lineage, the compare and the dispositions a reconcile stages."
+    },
+    "around": {
+      "$ref": "#/$defs/words",
+      "description": "What is around a capability: its callers and what it calls."
     }
   },
   "$defs": {

@@ -1,0 +1,85 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "list-providers",
+ "name": "List the declared providers",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:30:49.256Z",
+  "model": 34,
+  "definition": "sha256:be68de4b805a117e2a1b5de9fe1220ebe654a094ef6f4aed6c4fc33e7ab38233",
+  "authority": {
+   "id": "list-providers.v1",
+   "version": 111907,
+   "digest": "sha256:7e4f8cdd45ac66d6e317b937aaaf77d4838cc0a242c1ef30e8e80cc9021c5914"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "write a database-defined message to standard output",
+  "outcome": "the caller observes the configured message",
+  "promise": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "list-providers",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "list-providers.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "provider-catalogue-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "provider-catalogue-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "list-providers-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "0",
+   "kind": "statement",
+   "slot": "list-providers-port",
+   "provider": "fixture-166-provider",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @estate bigint=@estate_model_pk;\r\nDECLARE @prefixes TABLE (prefix nvarchar(max));\r\nINSERT @prefixes\r\nSELECT u.value\r\nFROM analysis.v_selected_semantic_definition d\r\nCROSS APPLY OPENJSON(JSON_QUERY(d.definition_json,'$.semantics.configuration.endpointAuthorities')) ea\r\nCROSS APPLY OPENJSON(JSON_QUERY(ea.value,'$.urlPrefixes')) u\r\nWHERE d.estate_model_pk=@estate AND d.object_kind='PORT';\r\nDECLARE @binding_coun…",
+   "digest": "sha256:c3f796fb8fd35c1697c02d4976066055a6b7e2629e8913a2ff91cdcf6504fa65"
+  }
+ ],
+ "then": {
+  "contract": "provider-catalogue-result.v1",
+  "variants": [],
+  "named": []
+ }
+}

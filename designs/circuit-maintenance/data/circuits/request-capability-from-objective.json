@@ -1,0 +1,206 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "request-capability-from-objective",
+ "name": "Resolve one objective through the governed lane",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:14.133Z",
+  "model": 34,
+  "definition": "sha256:edf2185f058d1c19332bd34e8f558da22afe8c5debf8af009d0ec841524211f4",
+  "authority": {
+   "id": "request-capability-from-objective.v1",
+   "version": 112923,
+   "digest": "sha256:d69c89284a7cc268408ec8dd6209a2e7970670eef0ee1dfbf58c45ddc7474c74"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "write a database-defined message to standard output",
+  "outcome": "the caller observes the configured message",
+  "promise": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "request-capability-from-objective",
+  "siblings": [
+   "request-capability-from-objective-v2",
+   "request-capability-from-objective-v3",
+   "request-capability-from-objective-v4",
+   "request-capability-from-objective-v5"
+  ],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "objective",
+  "disposition": null
+ },
+ "experience": {
+  "id": "request-capability-from-objective.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "agent-objective-request.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "refuse-proposed-capability-selected",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "assemble-agent-relevance-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "build-agent-model-request-port",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "compose-governed-model-invocation-port",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "obtain-governed-model-response-port",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "resolve-proposed-capability-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "decide-agent-route-inner-port",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "invoke-database-capability-port",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "shape-objective-invocation-result-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "relevance",
+   "kind": "statement",
+   "slot": "assemble-agent-relevance-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "\nDECLARE @objective nvarchar(max)=ISNULL(JSON_VALUE(@input,'$.payload.objective'),N'');\nDECLARE @relevance nvarchar(max)=analysis.capability_relevance(@objective);\nSELECT JSON_MODIFY(@input,'$.visibility',JSON_QUERY(@relevance)) AS value",
+   "digest": "sha256:47fcb394aba8af38468f6239716f9d03d49d4933f7e218be1fa191a1aa26801d"
+  },
+  {
+   "name": "build",
+   "kind": "transformation",
+   "slot": "build-agent-model-request-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"build-agent-model-request\"\n}",
+   "digest": "sha256:9ba67e9ef29d61c4ba07fe3fc6d7c80c9fca25c577e7b12fb8fa2a97d1c81f60"
+  },
+  {
+   "name": "compose",
+   "kind": "transformation",
+   "slot": "compose-governed-model-invocation-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"compose-governed-model-invocation.v1\"\n}",
+   "digest": "sha256:c9700886f22d97174517ecb62ca473b9f965944035b2bfd80cdb85db7a051ecd"
+  },
+  {
+   "name": "propose",
+   "kind": "invocation",
+   "slot": "obtain-governed-model-response-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"bindingDigest\": \"sha256:8c8e99a9c4347c2290d09bfd552e1d9487f60d9986a0af809804d1749e84cd57\",\n  \"capabilityAuthorityDigest\": \"sha256:752b661c8ee4a5a2f0e9af3267350695ee6648a053039683f7aa94d51b26402b\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"primaryModelEvidence\",\n  \"providerAuthorities\": [\n    {\n      \"providerId\": \"google/gemini\",\n      …",
+   "digest": "sha256:11b6290445135e257aacaedb7f06efd5f8507435356dccc8e4466df6fd0a687e"
+  },
+  {
+   "name": "resolve",
+   "kind": "statement",
+   "slot": "resolve-proposed-capability-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "\nDECLARE @proposed nvarchar(400)=JSON_VALUE(@input,'$.response.structuredValue.capability');\nDECLARE @proposedInput nvarchar(400)=JSON_VALUE(@input,'$.response.structuredValue.input');\nDECLARE @declared bit=CASE WHEN EXISTS(SELECT 1 FROM analysis.v_selected_semantic_definition d WHERE d.estate_model_pk=@estate_model_pk AND d.object_kind='CAPABILITY' AND d.declared_id=@proposed) THEN 1 ELSE 0 END;\nDECLARE @visibility…",
+   "digest": "sha256:de8ca33527a7ed53998e8d1025b53151937fa3144892b42580aa5d6ce0bed17a"
+  },
+  {
+   "name": "decide",
+   "kind": "transformation",
+   "slot": "decide-agent-route-inner-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"decide-agent-route\"\n}",
+   "digest": "sha256:09a9e7055a27ab0f4879ea13953644785491903ec513e91ebfc98cd435fb8aa7"
+  },
+  {
+   "name": "invoke",
+   "kind": "other",
+   "slot": "invoke-database-capability-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"proposal.namespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:68924a4b6c2adcc60d3e830d3964fe94c0da96b7b1979e0573469a0ba455bbd1"
+  },
+  {
+   "name": "shape",
+   "kind": "transformation",
+   "slot": "shape-objective-invocation-result-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"shape-objective-invocation-result\"\n}",
+   "digest": "sha256:0c2849af12fdb22ae4951c2abcb873bc73ca26aa47adf270f5f4b832fab99726"
+  }
+ ],
+ "then": {
+  "contract": "invoke-database-capability-result.v1",
+  "variants": [],
+  "named": []
+ }
+}

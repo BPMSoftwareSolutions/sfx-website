@@ -22,9 +22,24 @@
   "actor": "caller",
   "intent": "Ask TypeSafe's System One model (Jev) typed questions about a state and get typed answers back, with no text generation, through our own providers: the estate database composes the request {model, state, questions} for POST https://api.typesafe.ai/v1/systemone (statement of sql/inspect/typesafe/00-compose-system-one-request.sql on sfx-estate-database run-statement), http-exchange sends it with the vault credential TYPESAFE_AI_API_KEY injected as Authorization Bearer (the key never enters the run input or result), and the estate database reads the response into typed answers (sql/inspect/typesafe/01-read-system-one-answers.sql): choice with per-option probabilities and confidence, score with its legend, noul with the probability a statement is true, box; and the token usage",
   "outcome": "system-one-answers.v1 ANSWERED with the model, the typed answers keyed by question id and the token usage, or REFUSED, CONTEXT_EXCEEDED, UNAUTHORIZED, TOO_LARGE, RATE_LIMITED, OVERLOADED or FAILED with the HTTP status and the response body as detail; the caller context, when given, returns as context",
+  "promise": "Ask TypeSafe's System One model (Jev) typed questions about a state and get typed answers back, with no text generation, through our own providers: the estate database composes the request {model, state, questions} for POST https://api.typesafe.ai/v1/systemone (statement of sql/inspect/typesafe/00-compose-system-one-request.sql on sfx-estate-database run-statement), http-exchange sends it with the vault credential TYPESAFE_AI_API_KEY injected as Authorization Bearer (the key never enters the run input or result), and the estate database reads the response into typed answers (sql/inspect/typesafe/01-read-system-one-answers.sql): choice with per-option probabilities and confidence, score with its legend, noul with the probability a statement is true, box; and the token usage",
   "columns": "definition-only"
  },
  "label": "stale",
+ "identity": {
+  "family": "ask-system-one",
+  "siblings": [],
+  "callers": [
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v15",
+   "select-retained-evidence-with-system-one"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "objective",
+  "disposition": null
+ },
  "experience": {
   "id": "ask-system-one.v1",
   "source": "declared"
@@ -63,6 +78,9 @@
    "id": "sfx-vault-file-host",
    "name": "Host vault file read (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-vault-file-host",
     "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
@@ -72,6 +90,9 @@
    "id": "sfx-estate-database-credential",
    "name": "Estate database credential (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-estate-database-credential",
     "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
@@ -81,6 +102,9 @@
    "id": "sfx-vault-secret-service-reference-carry",
    "name": "Vault credential reference carry (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-vault-secret-service-reference-carry",
     "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
@@ -90,6 +114,9 @@
    "id": "sfx-estate-database-run-statement",
    "name": "Estate database statement of the port binding (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-estate-database-run-statement",
     "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
@@ -99,6 +126,9 @@
    "id": "http-exchange",
    "name": "Declared HTTP exchange (capability provider)",
    "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "http-exchange",
     "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"

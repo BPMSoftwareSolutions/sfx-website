@@ -19,9 +19,19 @@
   "actor": "caller",
   "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
   "outcome": "fpa-score.v1 with the status (SCORED, PARTIAL or NO_EVIDENCE), the score out of 7.75, the grade, every component, the overvaluation penalty, the DCF and its assumptions, the reference deviations and the sourced inputs",
+  "promise": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
   "columns": "definition-only"
  },
  "label": "current",
+ "identity": {
+  "family": "score-financial-performance",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
  "experience": {
   "id": "score-financial-performance.v1",
   "source": "declared"
@@ -45,6 +55,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -54,6 +67,9 @@
    "id": "ScenarioKernel.NodePlatform",
    "name": "ScenarioKernel.NodePlatform",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sk-node-platform",
     "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"

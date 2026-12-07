@@ -12,6 +12,9 @@
  * id while the server runs so its own trace, view and theme links find it. Nothing needs a restart: data is read on every request, and --watch restarts
  * the server when the layer's own code changes. Ctrl+C stops both.
  *
+ * A design whose own page a workspace holds in an iframe (data/layer.json beside) is served the same way: its own server is started beside this one,
+ * and every request under its address is handed to it, so the page is that design's, drawn by its own code from its own data.
+ *
  * A workspace's report (workspaces/<id>/report.html or .md, with the situation on the address) is the page's own data written as a file to download.
  *
  * Another design built on this layer (its own data/layer.json, block types and workspaces; designs/sre-dashboard) is served by the same server with its
@@ -57,6 +60,9 @@ const themeFor = (L, url, req, own, cookie = L.layer.themes.cookie) => {
   return { theme: pick, remember: asked === pick ? { 'set-cookie': `${cookie}=${pick}; Path=/; SameSite=Lax; Max-Age=31536000` } : {} };
 };
 
+/** The designs served beside this server (data/layer.json beside): where each is served, and its own server's origin. @type {{ served: string, origin: string }[]} */
+const besides = [];
+
 /** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} origin the infographic layer's server */
 function proxy(req, res, origin) {
   const out = http.request(`${origin}${req.url}`, { method: req.method, headers: { ...req.headers, host: new URL(origin).host } }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.pipe(res); });
@@ -76,6 +82,9 @@ async function answer(req, res, origin, root) {
   const L0 = loadLayer(root), BASE = L0.base;
   if (p === '/' || p === BASE.slice(0, -1)) { res.writeHead(302, { location: BASE }); return res.end(); }
   if (p === BASE) { const { theme, remember } = themeFor(L0, url, req); return send(res, 200, HTML, await reviewOf(L0, { theme, figures: figuresOf() }), remember); }
+  // Another design's own pages a workspace holds in an iframe (data/layer.json beside): passed to that design's own server, unchanged.
+  const by = besides.find((b) => p.startsWith(b.served));
+  if (by) return proxy(req, res, by.origin);
   // Any design's stylesheets and runtime, read where they are kept.
   const asset = /^\/designs\/([a-z0-9-]+)\/(styles\/[A-Za-z0-9_.-]+\.css|scripts\/[A-Za-z0-9_.-]+\.js)$/.exec(p);
   if (asset && fs.existsSync(path.join(ROOT, 'designs', asset[1], asset[2]))) return send(res, 200, asset[2].endsWith('.css') ? CSS : JS, fs.readFileSync(path.join(ROOT, 'designs', asset[1], asset[2])));
@@ -150,12 +159,19 @@ export async function start(port, root = DESIGN) {
   }
   const figures = await ig.serve.start(0);
   const origin = new URL(figures.url).origin, base = loadLayer(root).base;
+  // Each design a workspace holds in an iframe, served by its own server on a free port beside this one.
+  const others = [];
+  for (const b of /** @type {{ served: string, server: string }[]} */ (loadLayer(root).layer.beside ?? [])) {
+    const s = await (await import(pathToFileURL(path.join(ROOT, b.server)).href)).start(0);
+    others.push(s);
+    besides.push({ served: b.served, origin: new URL(s.url).origin });
+  }
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => { answer(req, res, origin, root).catch((e) => { console.error(e); if (!res.headersSent) send(res, 500, TEXT, String(e?.stack ?? e)); }); });
     server.on('error', reject);
     server.listen(port, '127.0.0.1', () => {
       const address = /** @type {import('node:net').AddressInfo} */ (server.address());
-      resolve({ url: `http://127.0.0.1:${address.port}${base}`, close: async () => { await figures.close(); await new Promise((done) => { server.closeAllConnections(); server.close(() => done(undefined)); }); } });
+      resolve({ url: `http://127.0.0.1:${address.port}${base}`, close: async () => { await figures.close(); for (const o of others) await o.close(); await new Promise((done) => { server.closeAllConnections(); server.close(() => done(undefined)); }); } });
     });
   });
 }

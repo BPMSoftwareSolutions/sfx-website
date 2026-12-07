@@ -1,0 +1,92 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "write-binary-artifact",
+ "name": "Write and verify the successor parent-produced complete WAV request",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:11.277Z",
+  "model": 34,
+  "definition": "sha256:2d06e74998a9845fcae32808139f01a73254c6bae758e643a339d171e3f9b900",
+  "authority": {
+   "id": "materialize-governed-artifact.v1",
+   "version": 823,
+   "digest": null
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "governed artifact producer",
+  "intent": "write and verify one exact parent carrier",
+  "outcome": "byte-identical bounded artifact evidence",
+  "promise": "write and independently read back exact bytes",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "write-binary-artifact",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "publication",
+  "disposition": null
+ },
+ "experience": {
+  "id": "write-binary-artifact-experience.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "binary-artifact-write-request.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "verify-binary-artifact-readback",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "verify-binary-artifact-readback-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "verify-binary-artifact-readback-port",
+   "kind": "transformation",
+   "slot": "verify-binary-artifact-readback-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"verify-binary-artifact-readback-transform\"\n}",
+   "digest": "sha256:20e5b51376c4bf3098ca2b176186887c8ff518e9101b7f820ecc82871ff0b220"
+  }
+ ],
+ "then": {
+  "contract": "binary-artifact-write-outcome.v2",
+  "variants": [
+   {
+    "id": "SUCCEEDED",
+    "classification": null
+   },
+   {
+    "id": "HELD",
+    "classification": null
+   }
+  ],
+  "named": []
+ }
+}

@@ -14,7 +14,8 @@
  *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, hover and field held to the screen
  *     the state before it draws (a target that is not drawn, or is disabled, is a finding), and every screen it passes through drawn with no
  *     undefined, NaN, [object or unfilled {name};
- *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding;
+ *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding, and every review
+ *     finding the ontology scene keeps from coming back is one its change set cleared;
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
  */
 import fs from 'node:fs';
@@ -28,6 +29,7 @@ const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/work
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -158,6 +160,14 @@ const K = D.kinds;
     if (!found.length && id === 'troubleshoot') {
       const S2 = (() => { let s = initial(D, scene.start); for (const b of beats.slice(0, beats.findIndex((/** @type {any} */ x) => x.id === 'go') + 1)) for (const a of b.do) s = act(s, a, D); return s; })();
       report('scene troubleshoot: its trial run returns a success', S2.run?.result.outcome.classification === 'success' ? [] : [`it ended ${S2.run?.result.outcome.id}`]);
+    }
+    if (!found.length && id === 'ontology') {
+      const at = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'changes:submit'));
+      let s = initial(D, scene.start);
+      for (const b of beats.slice(0, at)) for (const a of b.do) s = act(s, a, D);
+      const cleared = new Set(clearedOf(s, D).map((/** @type {any} */ x) => x.rule.id));
+      const kept = beats.flatMap((/** @type {any} */ b) => b.do).map((/** @type {any} */ a) => /^keep:([a-z0-9-]+):/.exec(a.click ?? '')?.[1]).filter(Boolean);
+      report('scene ontology: every review finding it keeps from coming back is one its change set cleared', kept.filter((/** @type {string} */ r) => !cleared.has(r)).map((/** @type {string} */ r) => `${r} is not cleared`).concat(kept.length ? [] : ['it keeps none']));
     }
     if (!found.length && id === 'compose') {
       const cap = Object.keys(S.E.circuits).find((c) => !D.circuits[c]);

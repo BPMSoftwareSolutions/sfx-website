@@ -1,0 +1,52 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "generic-capability-invocation.v1",
+ "name": "generic-capability-invocation.v1",
+ "namespace": "sidefx:platform-capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:02.347Z",
+  "model": 34,
+  "definition": "sha256:7fd6540d6c912a0bdcf5eb06fa6f518ff3ca7d38fb926185ee69b5dd80278f86",
+  "authority": {
+   "id": null,
+   "version": 0,
+   "digest": null
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "a capability author",
+  "intent": "invoke another declared capability from a cell or a for-each body, the target named at capabilityIdPath",
+  "outcome": "the resolver runs the target as a nested execution under the invoking cell and binds its outcome at resultPath; the same body in the C#, Node and Python registries, ADR-0019 section 7 (SDA a978472); scheduler profile generic-capability-invocation-provider.v1",
+  "promise": null,
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "generic-capability-invocation.v1",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": null,
+  "fields": []
+ },
+ "event": {
+  "id": null,
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [],
+ "then": {
+  "contract": null,
+  "variants": [],
+  "named": []
+ }
+}

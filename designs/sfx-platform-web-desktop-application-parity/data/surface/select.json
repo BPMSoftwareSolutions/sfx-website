@@ -32,14 +32,8 @@
  "change-workspace": {
   "change-workspace": "true"
  },
- "changes": {
-  "changes": "true"
- },
  "circuit": {
   "circuit": "true"
- },
- "classification": {
-  "classification": "true"
  },
  "command-back": {
   "command-back": "true"
@@ -83,9 +77,6 @@
  "commands": {
   "commands": "true"
  },
- "consistency": {
-  "consistency": "true"
- },
  "console": {
   "console": "true"
  },
@@ -97,9 +88,6 @@
  },
  "dark": {
   "dark": "true"
- },
- "declarations": {
-  "declarations": "true"
  },
  "deliver-estate-artifact": {
   "deliver-estate-artifact": "true"
@@ -146,9 +134,6 @@
  "fetch-finance15-module": {
   "fetch-finance15-module": "true"
  },
- "findings": {
-  "findings": "true"
- },
  "foot": {
   "foot": "true"
  },
@@ -160,9 +145,6 @@
  },
  "generate-executive-financial-report": {
   "generate-executive-financial-report": "true"
- },
- "generations": {
-  "generations": "true"
  },
  "head": {
   "head": "true"
@@ -266,9 +248,6 @@
  "read-yahoo-financial-statements": {
   "read-yahoo-financial-statements": "true"
  },
- "relationships": {
-  "relationships": "true"
- },
  "reload": {
   "reload": "true"
  },
@@ -286,39 +265,6 @@
  },
  "scrape-web-page": {
   "scrape-web-page": "true"
- },
- "section-changes": {
-  "section-changes": "true"
- },
- "section-classification": {
-  "section-classification": "true"
- },
- "section-consistency": {
-  "section-consistency": "true"
- },
- "section-declarations": {
-  "section-declarations": "true"
- },
- "section-explorer": {
-  "section-explorer": "true"
- },
- "section-findings": {
-  "section-findings": "true"
- },
- "section-generations": {
-  "section-generations": "true"
- },
- "section-providers": {
-  "section-providers": "true"
- },
- "section-relationships": {
-  "section-relationships": "true"
- },
- "section-trends": {
-  "section-trends": "true"
- },
- "section-vocabulary": {
-  "section-vocabulary": "true"
  },
  "sections": {
   "sections": "true"
@@ -370,12 +316,6 @@
  },
  "trail": {
   "trail": "true"
- },
- "trends": {
-  "trends": "true"
- },
- "vocabulary": {
-  "vocabulary": "true"
  },
  "web": {
   "web": "true"

@@ -1,0 +1,67 @@
+{
+ "$schema": "../../contracts/review-checks.draft.schema.json",
+ "about": "The reviews before the one kept in data/review. None was read: the five below are the owner's example trend (reference/ontology-quality-trends-dashboard.png, \"Example trend · simulated earlier reviews\"), kept as illustrative, never as measured. Each review read from now on joins as measured.",
+ "measures": [
+  {
+   "id": "template-text",
+   "label": "Template descriptions"
+  },
+  {
+   "id": "placeholder-promise",
+   "label": "Placeholder promises"
+  },
+  {
+   "id": "promise-missing",
+   "label": "Missing intent and promise"
+  }
+ ],
+ "spans": [
+  6,
+  5,
+  4,
+  3,
+  2
+ ],
+ "reviews": [
+  {
+   "at": "2026-10-31",
+   "label": "31 Oct",
+   "basis": "illustrative",
+   "values": {
+    "template-text": 128
+   }
+  },
+  {
+   "at": "2026-11-07",
+   "label": "07 Nov",
+   "basis": "illustrative",
+   "values": {
+    "template-text": 118
+   }
+  },
+  {
+   "at": "2026-11-14",
+   "label": "14 Nov",
+   "basis": "illustrative",
+   "values": {
+    "template-text": 103
+   }
+  },
+  {
+   "at": "2026-11-21",
+   "label": "21 Nov",
+   "basis": "illustrative",
+   "values": {
+    "template-text": 71
+   }
+  },
+  {
+   "at": "2026-11-28",
+   "label": "28 Nov",
+   "basis": "illustrative",
+   "values": {
+    "template-text": 58
+   }
+  }
+ ]
+}

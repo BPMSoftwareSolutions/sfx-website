@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * Everything the workbench reads, as one document: the kinds, checks, model roles, words, look, the kept run, every circuit and every scene,
- * read from data/ as they are. The server answers bundle.json with it (a page carries no data of its own) and scripts/check.mjs holds it.
+ * Everything the workbench reads, as one document: the kinds, checks, model roles, words, look, the kept run, every circuit, every scene and
+ * the ontology review, read from data/ as they are. The server answers bundle.json with it (a page carries no data of its own) and scripts/check.mjs holds it.
  *
  *   import { bundle } from './bundle.mjs';   const D = bundle();
  */
@@ -25,5 +25,18 @@ export function bundle() {
   for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
   D.circuits = folder('data/circuits');
   D.scenes = folder('data/scenes');
+  // The ontology review (data/review), as much of it as the workbench draws: the review, its checks' words and domains, the history its trend
+  // draws, the status vocabulary, the domains' sizes, and the two version families and two providers it read whole.
+  const checks = readJson('data/review/checks.json'), cls = readJson('data/review/classification.json');
+  const subjects = folder('data/review/subjects');
+  D.review = {
+    review: readJson('data/review/review.json'),
+    checks: { rules: checks.rules.map((/** @type {any} */ r) => ({ id: r.id, title: r.title, short: r.short, level: r.level, severity: r.severity, about: r.about })), domains: checks.domains.map((/** @type {any} */ d) => ({ id: d.id, label: d.label })) },
+    history: readJson('data/review/history.json'),
+    vocabulary: readJson('data/review/vocabulary.json'),
+    classification: { product: cls.product, unplaced: cls.unplaced, domains: cls.domains.map((/** @type {any} */ d) => ({ id: d.id, label: d.label, size: d.size })) },
+    families: Object.fromEntries(Object.entries(subjects).filter(([k]) => k.startsWith('family-')).map(([, v]) => { const { byV, ...rest } = /** @type {any} */ (v); return [rest.id, rest]; })),
+    providers: Object.fromEntries(Object.entries(subjects).filter(([k]) => k.startsWith('provider-')).map(([, v]) => [/** @type {any} */ (v).id, v])),
+  };
   return D;
 }

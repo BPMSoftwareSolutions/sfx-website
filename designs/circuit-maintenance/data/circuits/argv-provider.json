@@ -1,0 +1,88 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "argv-provider",
+ "name": "Read the process arguments",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:57.338Z",
+  "model": 34,
+  "definition": "sha256:564aa9373459d025e0963be4c977037373cf624963507f79a66fe9ecf3e8c97c",
+  "authority": {
+   "id": "argv-provider.v1",
+   "version": 112464,
+   "digest": "sha256:d2fcf892931410b6035c403ce0cdcfc3b3f2fa216558fb9f6d4cd55fdf53b576"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read the process arguments through the declared port",
+  "outcome": "the declared outcome is returned",
+  "promise": "Read the process arguments through the declared port",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "argv-provider",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "argv-provider.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "argv-provider-request.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "argv-provider-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "argv-provider.provideArguments",
+   "name": null,
+   "role": "platform",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "argv-reading-port",
+   "platform": "sda-argv-reading-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "0",
+   "kind": "other",
+   "slot": "argv-reading-port",
+   "provider": "argv-provider.provideArguments",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"argv-provider.provideArguments\"\n}",
+   "digest": "sha256:7cf1c56543aeea21fb4d0f3c2e452c965c4ab56de981da02d88e951fb8f6d51e"
+  }
+ ],
+ "then": {
+  "contract": "argv-provider-result.v1",
+  "variants": [],
+  "named": []
+ }
+}

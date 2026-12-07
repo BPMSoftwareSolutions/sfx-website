@@ -95,8 +95,6 @@ html[data-theme="light"] {
 /* ---------------------------------------------------------------------------------------------------------- the shell */
 .pp-shell {
   position: relative; display: grid; grid-template-rows: 66px minmax(0, 1fr) 31px; height: 100%; background: var(--pp-bg); color: var(--pp-ink); font-size: .9rem;
-  --om-bg: var(--pp-bg); --om-panel: var(--pp-panel); --om-raise: var(--pp-panel); --om-line: var(--pp-line); --om-ink: var(--pp-ink); --om-muted: var(--pp-muted); --om-faint: var(--pp-faint);
-  --om-accent: var(--pp-accent); --om-accent-ink: var(--pp-accent-ink); --om-accent-soft: var(--pp-accent-soft);
 }
 .pp-shell-wide { min-width: 40rem; }
 .pp-shell-phone { grid-template-rows: 54px minmax(0, 1fr) 60px; }
@@ -108,7 +106,7 @@ html[data-theme="light"] {
 .pp-shell-sections { min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); }
 .pp-shell-sections:empty { display: none; }
 .pp-shell-phone .pp-shell-sections { overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--pp-line); }
-.pp-shell-main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+.pp-shell-main { grid-column: -2 / -1; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
 .pp-shell-trail { min-width: 0; }
 .pp-shell-page { min-height: 0; overflow: auto; padding: 1.1rem 1.4rem 1.6rem; }
 .pp-shell-phone .pp-shell-page { padding: .8rem; }
@@ -306,13 +304,20 @@ a.pp-strip-mark:hover .pp-strip-tick, a.pp-strip-mark:focus .pp-strip-tick { str
 .pp-lede { margin: 0; color: var(--pp-muted); font-size: 1rem; line-height: 1.5; }
 .pp-note { display: flex; align-items: center; gap: .45rem; margin: .4rem 0 0; padding: .55rem .7rem; border: 1px dashed var(--pp-line); border-radius: .5rem; color: var(--pp-muted); font-size: .88rem; }
 
-/* ---------------------------------------------------------------------------------------------------------- the page in a narrow frame */
-@container pp-app (max-width: 62rem) {
-  .om-split { grid-template-columns: minmax(0, 1fr); }
-  .om-side { padding-left: 0; border-left: 0; }
-}
+/* ---------------------------------------------------------------------------------------------------------- another design's page in the shell */
+.pp-shell-page:has(> .pp-embed) { padding: 0; overflow: hidden; }
+.pp-embed { display: block; width: 100%; height: 100%; min-height: 34rem; border: 0; background: var(--pp-bg); }
 
 /* ---------------------------------------------------------------------------------------------------------- the parity check */
+.pp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin: 0 0 1.4rem; border-block: 1px solid var(--pp-line); }
+.pp-tile { position: relative; display: grid; gap: .2rem; padding: 1rem 1.2rem; color: var(--pp-ink); text-decoration: none; }
+.pp-tile + .pp-tile { border-left: 1px solid var(--pp-line); }
+.pp-tile:hover { background: var(--pp-panel); }
+.pp-tile-value strong { font-size: 2.4rem; font-weight: 800; color: var(--pp-accent); line-height: 1; }
+.pp-tile-value small { margin-left: .3em; font-size: 2.4rem; font-weight: 800; color: var(--pp-accent); }
+.pp-tile-label { color: var(--pp-muted); }
+.pp-foot { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; padding-top: .8rem; border-top: 1px solid var(--pp-line); color: var(--pp-muted); font-size: .9rem; }
+.pp-foot-item + .pp-foot-item::before { content: "/"; margin-right: .6rem; color: var(--pp-faint); }
 .pp-matrix { display: grid; margin: 0 1.4rem 1.6rem; border: 1px solid var(--pp-line); border-radius: .7rem; background: var(--pp-panel); }
 .pp-matrix-6 { grid-template-columns: minmax(14rem, 1.4fr) repeat(6, minmax(7rem, 1fr)); }
 .pp-matrix-row { display: contents; }

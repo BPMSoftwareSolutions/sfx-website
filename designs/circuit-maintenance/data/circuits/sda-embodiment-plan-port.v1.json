@@ -1,0 +1,52 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "sda-embodiment-plan-port.v1",
+ "name": "sda-embodiment-plan-port.v1",
+ "namespace": "sidefx:platform-capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:59.837Z",
+  "model": 34,
+  "definition": "sha256:c7beae9f1f12ea616f503c07113e68ab908f810310964f22794f6e01cf23aef0",
+  "authority": {
+   "id": null,
+   "version": 0,
+   "digest": null
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": null,
+  "intent": null,
+  "outcome": null,
+  "promise": null,
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "sda-embodiment-plan-port.v1",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": null,
+  "fields": []
+ },
+ "event": {
+  "id": null,
+  "state": null
+ },
+ "providers": [],
+ "slots": [],
+ "operations": [],
+ "then": {
+  "contract": null,
+  "variants": [],
+  "named": []
+ }
+}

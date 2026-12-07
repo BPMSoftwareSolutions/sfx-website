@@ -19,9 +19,19 @@
   "actor": "caller",
   "intent": "Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data and statistics first, the scraped Yahoo Finance statements, chart price and key statistics as the fallback when RapidAPI is unavailable or rate-limited, and the reference's own ratios from the statements - naming every input's source and listing any missing input",
   "outcome": "financial-position-inputs.v1 with the status (NORMALIZED, PARTIAL or NO_EVIDENCE), the ticker, whether a fallback was used, every input with its value and source, the missing inputs and one attempt per source",
+  "promise": "Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data and statistics first, the scraped Yahoo Finance statements, chart price and key statistics as the fallback when RapidAPI is unavailable or rate-limited, and the reference's own ratios from the statements - naming every input's source and listing any missing input",
   "columns": "definition-only"
  },
  "label": "current",
+ "identity": {
+  "family": "normalize-financial-position",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
  "experience": {
   "id": "normalize-financial-position.v1",
   "source": "declared"
@@ -45,6 +55,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -54,9 +67,24 @@
    "id": "ScenarioKernel.NodePlatform",
    "name": "ScenarioKernel.NodePlatform",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sk-node-platform",
     "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  },
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
    }
   }
  ],

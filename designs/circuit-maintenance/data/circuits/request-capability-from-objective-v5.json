@@ -1,0 +1,203 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "request-capability-from-objective-v5",
+ "name": "Request capability from objective v5",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:22.966Z",
+  "model": 34,
+  "definition": "sha256:df05d44beacb7e446e00a72a18376b2183595c85451570137b0ad0a0c9883640",
+  "authority": {
+   "id": "request-capability-from-objective-v5.v1",
+   "version": 124400,
+   "digest": "sha256:21979e26c7daad42142159d3758c3757c94aa19e2fe2a8277491ceaa729028f2"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Act on a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result before the next action, and correct its input when a call is refused or finds nothing, until it answers the person with what it did and found; then remember what it learned and retain the conversation, every turn with its result",
+  "outcome": "objective-pursuit.v1 with the reply to the person, the last call in the objective-capability-result fields (capabilityId, childStatus, childDisposition, invocationResult, summary), every turn with its actual result status, what was remembered and the retained conversation",
+  "promise": "Act on a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result before the next action, and correct its input when a call is refused or finds nothing, until it answers the person with what it did and found; then remember what it learned and retain the conversation, every turn with its result",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "identity": {
+  "family": "request-capability-from-objective",
+  "siblings": [
+   "request-capability-from-objective",
+   "request-capability-from-objective-v2",
+   "request-capability-from-objective-v3",
+   "request-capability-from-objective-v4"
+  ],
+  "callers": [
+   "fulfill-flight-objective"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "objective",
+  "disposition": null
+ },
+ "experience": {
+  "id": "request-capability-from-objective-v5.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "objective-pursuit-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "request-capability-from-objective-v5-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  },
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "request-capability-from-objective-v5-remember-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v5-finish-dispatch-port",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v5-record-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "request-capability-from-objective-v5-return-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "remember-prepare",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v5-remember-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'finish-remember';",
+   "digest": "sha256:8cb540817c16b69265dfb3395e1afd44f46ed9640695acf483fbc5259ebc94cd"
+  },
+  {
+   "name": "remember",
+   "kind": "other",
+   "slot": "request-capability-from-objective-v5-finish-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:e15121f2624f2acad4078d0e9004b8a3610158ee743f1a9bd559ef24056f36a3"
+  },
+  {
+   "name": "record-prepare",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v5-record-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'finish-record';",
+   "digest": "sha256:7fd1eb676cc3118f71261f2f02590a1188047bea0e38ebdb662e3d38f04cef2c"
+  },
+  {
+   "name": "record",
+   "kind": "other",
+   "slot": "request-capability-from-objective-v5-finish-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:e15121f2624f2acad4078d0e9004b8a3610158ee743f1a9bd559ef24056f36a3"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "request-capability-from-objective-v5-return-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.objective_agent_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'finish-return';",
+   "digest": "sha256:b7c9a76409e9093b8128b781e6482f033d549898aea246c89dfccfbe4aff9094"
+  }
+ ],
+ "then": {
+  "contract": "objective-pursuit-request.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

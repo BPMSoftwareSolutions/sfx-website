@@ -429,3 +429,71 @@ a.act { text-decoration: none; color: inherit; }
   .find, .cs, .run-body, .preview { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* ---------------------------------------------------------------- the ontology review, versions, around, trace */
+.part .cap-h.danger { fill: var(--red); }
+.w-listed { stroke: color-mix(in srgb, var(--violet) 45%, var(--line2)); stroke-dasharray: 2 4; }
+.badge.sev-clear circle { fill: var(--green); }
+.lvl-band { fill: color-mix(in srgb, var(--panel) 55%, transparent); stroke: var(--line); }
+.lvl-g { color: var(--ink2); fill: none; stroke: currentColor; }
+.lvl-w { fill: var(--ink); font-size: 16px; font-weight: 700; }
+.lvl-n { fill: var(--ink3); font-size: 12px; }
+.chip.rv.sev-danger { --tone: var(--red); } .chip.rv.sev-warn { --tone: var(--amber); } .chip.rv.sev-info { --tone: var(--blue); } .chip.rv.sev-clear { --tone: var(--green); }
+.chip.rv .chip-box { stroke-width: 2; }
+.chip.rv .chip-end { fill: var(--tone); }
+.rv-g { color: var(--tone); fill: none; stroke: currentColor; }
+.rv-big { color: var(--ink3); fill: none; stroke: currentColor; opacity: 0.7; }
+.rv-subj { fill: var(--ink2); font-size: 12px; }
+.chip.is-off { opacity: 0.42; transition: opacity 0.2s; }
+.chip.is-off:hover, .chip.is-off:focus-visible { opacity: 1; }
+.chip.is-on .chip-box { stroke: var(--tone); stroke-width: 3.5; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--tone) calc(var(--glow) * 90%), transparent)); }
+.chip.ver { --tone: var(--blue); } .chip.ver.st-warn { --tone: var(--amber); } .chip.ver.st-ok { --tone: var(--green); }
+.chip.ver.gap { --tone: var(--ink3); cursor: default; } .chip.ver.gap .chip-box { stroke-dasharray: 6 5; fill: transparent; }
+.chip.ver.is-here .chip-box { stroke: var(--blue); stroke-width: 3; }
+.ver-v { fill: var(--tone); font-size: 15px; font-weight: 800; }
+.chip.ver.gap .ver-v { fill: var(--ink3); font-size: 22px; }
+.inv.lineage { stroke: var(--line2); }
+.col-h { fill: var(--ink3); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
+.chip.nb { --tone: var(--violet); } .chip.nb.here { --tone: var(--blue); }
+.chip.nb.not-held { cursor: default; --tone: var(--ink3); } .chip.nb.not-held .chip-box { stroke-dasharray: 5 4; fill: transparent; }
+.trend-box { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--panel); }
+.trend { max-width: 100%; height: auto; }
+.tr-x { fill: var(--ink3); font-size: 10.5px; }
+.tr-l { stroke-width: 2.2; } .tr-l.ill { stroke-dasharray: 4 4; opacity: 0.75; }
+.tr-p { stroke-width: 2; } .tr-p.ill { fill: var(--panel) !important; }
+.tr-l.m0, .tr-key .m0 i { stroke: var(--amber); background: var(--amber); } .tr-p.m0 { fill: var(--amber); stroke: var(--amber); }
+.tr-l.m1, .tr-key .m1 i { stroke: var(--violet); background: var(--violet); } .tr-p.m1 { fill: var(--violet); stroke: var(--violet); }
+.tr-l.m2, .tr-key .m2 i { stroke: var(--cyan); background: var(--cyan); } .tr-p.m2 { fill: var(--cyan); stroke: var(--cyan); }
+.tr-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; color: var(--ink2); }
+.tr-key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+.tr-key .ill i { background: none; border-top: 2px dashed var(--ink3); height: 0; }
+.levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.lv { display: grid; gap: 8px; align-content: start; --tone: var(--green); }
+.lv.tone-red { --tone: var(--red); } .lv.tone-amber { --tone: var(--amber); } .lv.tone-blue { --tone: var(--blue); }
+.lv-b { position: relative; display: grid; grid-template-columns: 30px 1fr; column-gap: 9px; row-gap: 4px; text-align: left; padding: 12px 34px 12px 12px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line)); background: var(--panel); cursor: pointer; min-height: 92px; }
+.lv-b > .ic { grid-row: 1 / span 2; width: 30px; height: 30px; padding: 5px; border-radius: 9px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+.lv-b b { font-size: 14px; } .lv-b span { font-size: 11.5px; color: var(--ink3); overflow-wrap: anywhere; }
+.lv-b i { position: absolute; right: 10px; top: 10px; color: var(--tone); } .lv-b i .ic { width: 18px; height: 18px; }
+.lv.on .lv-b { box-shadow: 0 0 0 2px var(--tone), 0 0 18px color-mix(in srgb, var(--tone) calc(var(--glow) * 40%), transparent); }
+.lv .chips { justify-content: flex-start; }
+.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.cmp th, .cmp td { text-align: left; vertical-align: top; padding: 8px 11px; border-bottom: 1px solid var(--line); }
+.cmp thead th { color: var(--ink2); background: var(--panel2); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.cmp tbody th { color: var(--ink3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; width: 110px; }
+.cmp td small { display: block; color: var(--amber); margin-top: 3px; }
+.cmp tr.diff td { background: color-mix(in srgb, var(--amber) 7%, transparent); }
+.cmp td.st-warn { color: var(--ink); } .cmp td.st-gap { color: var(--ink3); }
+.opts.domains .opt { height: auto; min-height: 34px; padding: 6px 12px; flex-direction: column; align-items: flex-start; gap: 1px; }
+.picks.terms { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.pick.term { grid-template-columns: 1fr; font-family: ui-monospace, Consolas, monospace; }
+.pick.term small { font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink3); }
+.cs-row.keep { grid-template-columns: minmax(220px, 1fr) auto; }
+.cs-row.keep .cs-at .ic { color: var(--green); }
+.cs-row.keep small { color: var(--ink3); margin-left: 6px; }
+.keep-on { display: inline-flex; gap: 6px; align-items: center; } .keep-on em { font-style: normal; color: var(--ink3); font-size: 12px; margin-right: 4px; }
+.keep-on .opt { height: 30px; }
+@media (max-width: 900px) { .levels { grid-template-columns: 1fr; } }
+.rv-thumb { fill: var(--bg); stroke: var(--line); }
+.chip.rv .rv-t { font-size: 15px; }
+.chip.rv .rv-e { font-size: 13px; }
+.chip.rv .chip-n { font-size: 12.5px; }

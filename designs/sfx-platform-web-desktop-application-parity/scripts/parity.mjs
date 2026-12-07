@@ -229,7 +229,7 @@ export function matrixOf(S, designed) {
   const first = Object.fromEntries(['today', 'designed'].map((mode) => [mode, ids.find((id) => Object.values(facts[id][mode]).some((c) => c.state !== 'holds' && c.state !== 'na')) ?? ids[0]]));
   return {
     $schema: '../../contracts/drift.draft.schema.json',
-    about: 'The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its findings), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform\'s source) and as this design draws it (observed from its own pages in each app\'s frame).',
+    about: 'The parity check, laid out by scripts/parity.mjs: every navigation fact two pages show (Explorer at a capability, Ontology at its review on the circuits), what the navigation says each must be, and what the web and the desktop show of it, today (data/today, read from sfx-platform\'s source) and as this design draws it (observed from its own pages in each app\'s frame).',
     read: today.web.read,
     span: columns.length, columns, counts, groups, first, facts,
   };

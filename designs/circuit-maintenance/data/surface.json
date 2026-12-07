@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/surface.draft.schema.json",
-  "about": "Every word the workbench says that is not the estate's own or a check's: the circuit's words, the lens's tiles and actions, the editors, the panels, the trail, the estate view, the popups, the player. A word with {name} is filled from the data where it is drawn.",
+  "about": "Every word the workbench says that is not the estate's own, a check's or the review's: the circuit's words, the lens's tiles and actions, the editors, the panels, the trail, the estate view, the ontology review, a circuit's versions and what is around it, the popups, the player. A word with {name} is filled from the data where it is drawn.",
   "serial": 8,
   "top": {
     "brand": "SideFX",
@@ -12,13 +12,22 @@
     "cleanup": "Clean up",
     "changes": "Change set",
     "run_it": "Run it",
-    "theme": "Light or dark"
+    "theme": "Light or dark",
+    "review": "Review {day}"
   },
   "viewbar": {
     "estate": "In the estate",
+    "review": "Ontology review",
     "circuit": "Scenario circuit blueprint",
-    "estateHint": "Every capability the run reached, each holding its own circuit. Open one to maintain it.",
-    "circuitHint": "Every part is a link. Open one to change it; the circuit stays the map.",
+    "around": "Around it",
+    "versions": "Its versions",
+    "hints": {
+      "estate": "Every capability the run reached, each holding its own circuit. Open one to maintain it.",
+      "review": "Every check the review found, by level, standing on the circuit it is repaired on. Open one to repair it there.",
+      "circuit": "Every part is a link. Open one to change it; the circuit stays the map.",
+      "around": "The capabilities that call it, on the left, and the ones it calls, on the right. Open one to go round it.",
+      "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them."
+    },
     "cam": {
       "zoom-out": "Zoom out",
       "zoom-in": "Zoom in",
@@ -78,7 +87,10 @@
     "unobserved": "Unobserved: no run of it is recorded",
     "observed": "Last run: {id} · {n} of {of} steps ran",
     "execution": "Execution · operations {from}–{to} / {of}",
-    "page": "Page {page} / {pages} · declared order"
+    "page": "Page {page} / {pages} · declared order",
+    "listedProvider": "LISTED PROVIDER",
+    "undeclaredProvider": "NOT DECLARED",
+    "through": "through {id}"
   },
   "lights": {
     "lt-ok": "passed",
@@ -131,29 +143,13 @@
     "tiles": {
       "cap-ops": {
         "word": "Operations",
-        "glyph": "stages"
-      },
-      "cap-providers": {
-        "word": "Providers",
-        "glyph": "cluster"
-      },
-      "cap-fields": {
-        "word": "Input fields",
-        "glyph": "input-mark"
-      },
-      "cap-outcomes": {
-        "word": "Outcomes",
-        "glyph": "target"
+        "glyph": "stages",
+        "about": "Its steps, with the providers and slots they call through, its input fields and its declared outcomes."
       },
       "cap-label": {
         "word": "Version label",
         "glyph": "release",
         "about": "The label the estate runs it by, against its newest definition."
-      },
-      "cap-words": {
-        "word": "Catalogue words",
-        "glyph": "pilcrow",
-        "about": "Its actor, intent and outcome, in the catalogue's columns or only in its definition."
       },
       "cap-experience": {
         "word": "UI/UX contract",
@@ -336,6 +332,55 @@
       "obs-time": {
         "word": "Time",
         "glyph": "stopwatch"
+      },
+      "cap-promise": {
+        "word": "Promise",
+        "glyph": "pencil",
+        "about": "What it guarantees, in the words its UI/UX contract declares, its intent and outcome beneath; and whether the catalogue's columns hold them or only its definition."
+      },
+      "cap-domain": {
+        "word": "Domain",
+        "glyph": "catalog",
+        "about": "Where the catalogue groups it. The estate declares none yet; the review proposes one from its ID."
+      },
+      "cap-versions": {
+        "word": "Versions",
+        "glyph": "layers",
+        "about": "The IDs declared in its family. Open them in order, gaps marked, any two compared."
+      },
+      "cap-callers": {
+        "word": "Called by",
+        "glyph": "connect",
+        "about": "The capabilities whose steps call it, read from their operations; the published topology holds no relationships."
+      },
+      "slot-mechanic": {
+        "word": "Mechanic",
+        "glyph": "layers",
+        "about": "The platform mechanic the slot runs on, as the review read it."
+      },
+      "slot-listed": {
+        "word": "Providers listed",
+        "glyph": "cluster",
+        "about": "Providers the mechanic lists for this capability that no step binds."
+      },
+      "prov-declared": {
+        "word": "Identity",
+        "glyph": "verified",
+        "about": "Whether the estate declares the provider a step is bound to."
+      },
+      "prov-listed": {
+        "word": "Listed through",
+        "glyph": "layers",
+        "about": "The platform mechanic that lists it; no step binds it."
+      },
+      "prov-fixture": {
+        "word": "Fixture",
+        "glyph": "flask"
+      },
+      "variant-word": {
+        "word": "Vocabulary",
+        "glyph": "pilcrow",
+        "about": "How often the catalogue uses this status word, and the set of words it belongs to."
       }
     },
     "actions": {
@@ -433,11 +478,46 @@
         "glyph": "derive",
         "editor": "derive",
         "sel": "experience"
+      },
+      "trace": {
+        "word": "Trace its levels",
+        "glyph": "layers",
+        "panel": "trace"
+      },
+      "words": {
+        "word": "Rewrite its words",
+        "glyph": "pencil",
+        "editor": "words",
+        "sel": "capability"
+      },
+      "domain": {
+        "word": "Place it in a domain",
+        "glyph": "catalog",
+        "editor": "domain",
+        "sel": "capability"
+      },
+      "reconcile": {
+        "word": "Reconcile the versions",
+        "glyph": "layers",
+        "editor": "reconcile"
+      },
+      "provider-role": {
+        "word": "Give it a role",
+        "glyph": "badge",
+        "editor": "provider-role"
+      },
+      "provider-identity": {
+        "word": "Resolve its identity",
+        "glyph": "verified",
+        "editor": "provider-identity"
+      },
+      "outcome-word": {
+        "word": "Use a controlled word",
+        "glyph": "pilcrow",
+        "editor": "outcome-word"
       }
     },
     "values": {
-      "pages": "{n} pages",
-      "slots": "{n} slots",
       "named": "{n} named, not declared",
       "label": {
         "current": "Current",
@@ -481,12 +561,43 @@
       "cls": {
         "success": "success",
         "failure": "failure",
-        "unmatched": "unmatched"
+        "unmatched": "unmatched",
+        "null": "unclassified"
       },
       "reached": "reached",
       "notReached": "not reached",
       "noRun": "no run yet",
-      "deriveHint": "derive one from the declaration"
+      "deriveHint": "derive one from the declaration",
+      "noPromise": "no promise",
+      "unplaced": "Unplaced",
+      "placed": "placed",
+      "proposed": "proposed by the review",
+      "noProposal": "no domain fits its ID",
+      "noCallers": "none read",
+      "dispositions": {
+        "own": "kept as its own identity",
+        "version": "a version of its family",
+        "retire": "retired"
+      },
+      "mechanicUndeclared": "Not declared",
+      "missing": "missing {list}",
+      "listedHere": "listed here, bound by no step",
+      "roles": {
+        "platform": "Platform mechanic",
+        "capability": "Capability",
+        "fixture": "Fixture: proofs only"
+      },
+      "undeclared": "Not declared",
+      "refused": "refused by the estate",
+      "resolvedAs": "resolved to {id}",
+      "listedCallers": "listed for {n} capabilities",
+      "fixture": "Reads as a fixture",
+      "fixtureAbout": "Its ID reads as a fixture's or a simulator's, listed for production capabilities.",
+      "uses": "used {n}×",
+      "uncontrolled": "Not in the vocabulary",
+      "ofDistinct": "one of {distinct} distinct words",
+      "uncontrolledAbout": "The catalogue's status words are grouped by what they say; this one is in none of the groups.",
+      "shape": "{p} providers · {s} slots · {i} in · {o} out"
     }
   },
   "editor": {
@@ -576,6 +687,46 @@
       "id": "Capability",
       "hint": "kebab-case, what it does",
       "ok": "Create"
+    },
+    "words": {
+      "title": "Rewrite its words",
+      "note": "Say what it guarantees, as its scenario does it. Its UI/UX contract shows the promise; the catalogue's columns hold the intent and outcome.",
+      "promise": "Promise",
+      "intent": "Intent",
+      "outcome": "Outcome",
+      "hints": {
+        "promise": "What a caller can rely on, in one sentence",
+        "intent": "What it does, from the actor's side",
+        "outcome": "What the caller observes when it ends"
+      }
+    },
+    "domain": {
+      "title": "Place it in a domain",
+      "note": "The estate declares no domains yet; the review proposes them by keyword. {n} of {of} product capabilities fit none.",
+      "proposed": "proposed",
+      "size": "{n} capabilities",
+      "ok": "Place it"
+    },
+    "reconcile": {
+      "title": "Reconcile {id}",
+      "note": "{n} IDs are declared in the family {family}; {callers} capabilities call this one by name.",
+      "ok": "Stage it"
+    },
+    "providerRole": {
+      "title": "Give {id} a role",
+      "note": "A role says what answers the provider: a platform mechanic, a capability, or a fixture that only a proof may list."
+    },
+    "providerIdentity": {
+      "title": "Resolve {id}",
+      "note": "The estate refuses {n} capabilities bound to it ({code}). Bind it to the identity it means, or declare it.",
+      "plain": "The estate does not declare this provider. Bind it to the identity it means, or declare it.",
+      "bind": "Bind it to {id}",
+      "declare": "Declare it as a provider",
+      "ok": "Resolve it"
+    },
+    "outcomeWord": {
+      "title": "The word for {id}",
+      "note": "Use a word the catalogue already uses for this: {distinct} distinct words, {single} used once."
     }
   },
   "panels": {
@@ -598,7 +749,14 @@
       "ran": "Trial run ended {id}",
       "notRan": "No trial run since these changes",
       "how": "Submitted as one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added for it.",
-      "submit": "Submit for approval"
+      "submit": "Submit for approval",
+      "cleared": "Clears {n} of the review's findings ({day})",
+      "keep": "Keep it from coming back",
+      "keepOn": {
+        "warn": "Warn",
+        "block": "Block"
+      },
+      "clears": "Clears {title} on {id}"
     },
     "run": {
       "title": "Run it",
@@ -614,11 +772,26 @@
       "title": "Capabilities",
       "crumb": "Capabilities",
       "sub": "{n} circuits: the run's capabilities, read 2026-12-03, and any made here"
+    },
+    "trace": {
+      "title": "Trace its levels",
+      "crumb": "Trace",
+      "sub": "{n} found on {id}, by level: identity, affordance, scenario, execution, physical",
+      "clean": "Every level of {id} holds",
+      "none": "none",
+      "byReview": "Review {day}: {title}",
+      "says": {
+        "identity": "{id} · {domain}",
+        "scenario": "{event} · {i} in · {t} out",
+        "execution": "{o} steps · {s} slots",
+        "physical": "{p} providers"
+      }
     }
   },
   "toasts": {
     "fixed": "{n} repaired; each is in the change set",
-    "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request"
+    "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request",
+    "submittedKept": "Change set cs-{id} submitted for approval: {n} changes, one authoring request; {k} findings kept from coming back"
   },
   "estate": {
     "aria": "The run across the estate",
@@ -633,6 +806,233 @@
     "maintain": "Maintain ↗",
     "one": "1 distinct execution",
     "many": "{n} distinct executions"
+  },
+  "review": {
+    "aria": "The ontology review, by level",
+    "lensAria": "The review",
+    "title": "Ontology review · {day} · {environment}",
+    "sub": "{entries} catalogue entries read, {sampled} declarations sampled · each check stands on the circuit it is repaired on",
+    "lensSub": "{n} checks found something in the read of {at}",
+    "levels": {
+      "identity": {
+        "word": "Identity",
+        "glyph": "cube"
+      },
+      "affordance": {
+        "word": "Affordance",
+        "glyph": "pencil"
+      },
+      "scenario": {
+        "word": "Scenario",
+        "glyph": "bolt"
+      },
+      "execution": {
+        "word": "Execution",
+        "glyph": "stages"
+      },
+      "physical": {
+        "word": "Physical",
+        "glyph": "cluster"
+      }
+    },
+    "levelN": "{n} checks found something",
+    "clean": "Nothing found",
+    "scope": {
+      "catalogue": "Across the catalogue",
+      "sample": "In the sample",
+      "topology": "In the published topology"
+    },
+    "notHeld": "Not drawn here",
+    "repairs": "Repaired on {id}",
+    "cleared": "Cleared on {n} circuits in this change set",
+    "more": "+{n} more",
+    "chipAria": "{title}: {line}. Open the check.",
+    "tiles": {
+      "catalogue": {
+        "word": "Catalogue",
+        "glyph": "catalog",
+        "sub": "{product} product · {platform} platform",
+        "pop": "{entries} entries read through {route}: {product} product capabilities and {platform} platform mechanics."
+      },
+      "sampled": {
+        "word": "Sampled",
+        "glyph": "digest",
+        "value": "{n} of {of}",
+        "sub": "{resolved} of {contracts} contracts resolved · {n} refused",
+        "pop": "{sampled} declarations read in full: {contracts} contract references, {resolved} resolved; {operations} operations, {references} references."
+      },
+      "found": {
+        "word": "Checks that found something",
+        "glyph": "finding",
+        "sub": "{danger} block · {warn} need work · {info} tidy up"
+      },
+      "vocabulary": {
+        "word": "Status words",
+        "glyph": "pilcrow",
+        "sub": "{single} used once"
+      },
+      "domains": {
+        "word": "Placed in a domain",
+        "glyph": "catalog",
+        "value": "{n} of {of}",
+        "sub": "{unplaced} unplaced"
+      },
+      "topology": {
+        "word": "Topology",
+        "glyph": "network",
+        "value": "{relationships} relationships",
+        "sub": "{capabilities} of {total} capabilities"
+      },
+      "foundOf": {
+        "word": "Found",
+        "glyph": "finding",
+        "value": "{n} of {of}"
+      },
+      "missing": {
+        "word": "Missing",
+        "glyph": "question"
+      },
+      "members": {
+        "word": "Members",
+        "glyph": "rows"
+      },
+      "where": {
+        "word": "Repair it on",
+        "cleared": "Cleared on",
+        "views": {
+          "versions": "its versions",
+          "around": "what is around it"
+        }
+      },
+      "whereMore": {
+        "word": "Also on",
+        "glyph": "rows",
+        "value": "{n} more circuits"
+      },
+      "trend": {
+        "word": "Quality trend",
+        "glyph": "trend",
+        "sub": "{label} · {n} earlier reviews, illustrative"
+      },
+      "sets": {
+        "word": "Word sets",
+        "glyph": "pilcrow"
+      },
+      "domains2": {
+        "word": "Domains",
+        "glyph": "catalog",
+        "sub": "{unplaced} of {product} unplaced"
+      }
+    },
+    "trend": {
+      "title": "Quality trend",
+      "aria": "The review's counts over the reviews",
+      "illustrative": "illustrative: the owner's example, no review read"
+    },
+    "pop": {
+      "level": "Level",
+      "found": "Found",
+      "scope": "Scope",
+      "repair": "Repair",
+      "where": "Repaired on",
+      "open": "Click to open the check"
+    },
+    "subject": "On {id}"
+  },
+  "versions": {
+    "aria": "The versions of {id}",
+    "title": "{id} · {n} versions declared",
+    "sub": "In the order they were declared; pick two to compare.",
+    "subGaps": "In the order they were declared, {n} missing; pick two to compare.",
+    "lens": "Versions of {id}",
+    "pickTwo": "Pick two versions to compare them field by field",
+    "comparingTwo": "{a} beside {b}",
+    "openOne": "Open {id}",
+    "gap": "Not declared",
+    "gapAria": "v{v}: not declared",
+    "gapAbout": "No capability is declared under this version: the lineage skips it.",
+    "chipAria": "v{v} · {id}. Compare it.",
+    "comparing": "Comparing",
+    "here": "Open now",
+    "pick": "Pick to compare",
+    "flags": {
+      "none": "Consistent",
+      "same-intent": "Same intent as before",
+      "run-tied": "Intent names a run",
+      "name-mismatch": "Name differs from its ID",
+      "intent-is-id": "Intent is its ID",
+      "template": "Template text"
+    },
+    "fields": {
+      "name": "Name",
+      "intent": "Intent",
+      "promise": "Promise",
+      "digest": "Digest",
+      "callers": "Callers",
+      "operations": "Steps",
+      "providers": "Providers",
+      "outcomes": "Outcomes"
+    },
+    "tiles": {
+      "count": {
+        "word": "Versions",
+        "glyph": "layers",
+        "sub": "{first} … {last}"
+      },
+      "gaps": {
+        "word": "Gaps",
+        "glyph": "question"
+      },
+      "callers": {
+        "word": "Called by",
+        "glyph": "connect",
+        "none": "none read"
+      },
+      "kept": {
+        "word": "This one",
+        "glyph": "verified",
+        "none": "undecided"
+      }
+    },
+    "dispositions": {
+      "own": {
+        "word": "Keep it as its own identity",
+        "glyph": "cube",
+        "about": "It stays a capability of its own; its ID loses nothing and its callers keep calling it."
+      },
+      "version": {
+        "word": "Declare it a version of {family}",
+        "glyph": "layers",
+        "about": "It becomes a version of {family}: the {n} capabilities that call it by name are repointed to the family, which resolves its newest version."
+      },
+      "retire": {
+        "word": "Retire it",
+        "glyph": "trash",
+        "about": "It is offered no more; the {n} capabilities that call it by name must move first."
+      }
+    }
+  },
+  "around": {
+    "aria": "What is around {id}",
+    "title": "Around {id}",
+    "sub": "{i} call it · it calls {o}",
+    "callers": "CALLED BY",
+    "calls": "CALLS",
+    "chipAria": "{id}. Go round it.",
+    "notHeldAria": "{id}: not drawn here",
+    "hereAria": "{id}. Open its circuit.",
+    "notHeld": "Not drawn here",
+    "more": "+{n} more",
+    "noCallers": "No caller read",
+    "noCalls": "Calls no capability",
+    "maintain": "Open its circuit ↗",
+    "pop": {
+      "promise": "Promise",
+      "shape": "Shape",
+      "callers": "Called by",
+      "open": "Click to go round it",
+      "here": "Click to open its circuit"
+    }
   },
   "popup": {
     "end": "Ended",

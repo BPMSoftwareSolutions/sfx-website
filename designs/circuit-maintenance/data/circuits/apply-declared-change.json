@@ -22,9 +22,24 @@
   "actor": "caller",
   "intent": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set",
   "outcome": "declared-change-receipt.v1 COMMITTED with the admission row, the installer result sets and the digests; a refused change is the named refusal",
+  "promise": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set",
   "columns": "definition-only"
  },
  "label": "stale",
+ "identity": {
+  "family": "apply-declared-change",
+  "siblings": [],
+  "callers": [
+   "capture-estate-live-observation-facts",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v15"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "composition",
+  "disposition": null
+ },
  "experience": {
   "id": "apply-declared-change.v1",
   "source": "declared"
@@ -58,6 +73,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -67,6 +85,9 @@
    "id": "sfx-vault-file-reference",
    "name": "Host vault file read by store locator (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-vault-file-reference",
     "sha256": "60a8a36ce72c95f6d0f7cd42a3b3635a5d0bf57aed383199baf73128738deb89"
@@ -76,9 +97,24 @@
    "id": "sql-server-client-execute",
    "name": "SQL Server client batch execution (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sql-server-client-execute",
     "sha256": "dadb7548baa8f2a9e186a0300a70c84a8f77f05cd28d62d708ce9efbd7c67022"
+   }
+  },
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
    }
   }
  ],

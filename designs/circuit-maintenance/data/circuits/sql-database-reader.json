@@ -1,0 +1,317 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "sql-database-reader",
+ "name": "Sql database reader",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:37.038Z",
+  "model": 34,
+  "definition": "sha256:c2c84c41191431f28368bf9415ba850c4359c8d33ea3bc220fc850682adfbae5",
+  "authority": {
+   "id": "sql-database-reader.v1",
+   "version": 124668,
+   "digest": "sha256:dc15b622c9b6af034005c1a16b41acbb4fe923bc0653d19b66b4b699073e4915"
+  }
+ },
+ "emblem": {
+  "id": "sql-database-reader",
+  "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Run one declared statement on a declared DATA_SOURCE and return its result, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) to resolve the DATA_SOURCE the request names (sfx-estate-database), its credential is opened, and the statement runs on its connection with the request input bound to @input and its declared command timeout (sql-server-client)",
+  "outcome": "sql-database-reader-result.v1 READ with the value of the result column; a data source or statement failure is the runtime's named refusal",
+  "promise": "Run one declared statement on a declared DATA_SOURCE and return its result, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) to resolve the DATA_SOURCE the request names (sfx-estate-database), its credential is opened, and the statement runs on its connection with the request input bound to @input and its declared command timeout (sql-server-client)",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "identity": {
+  "family": "sql-database-reader",
+  "siblings": [],
+  "callers": [
+   "accept-worker-handoff",
+   "admit-api-run",
+   "admit-api-run-live",
+   "analysis-read-execution-orphans",
+   "analyze-provider-bindings",
+   "append-api-run-trace",
+   "apply-data-source-revision",
+   "apply-verified-content-publication",
+   "assess-run-timing",
+   "assign-watcher-worker",
+   "assign-workflow-run",
+   "attach-run-to-recording",
+   "await-owner-decision",
+   "begin-flight-recording",
+   "bind-worker-flight",
+   "call-mcp-tool",
+   "check-api-session",
+   "complete-api-run",
+   "complete-flight-recording",
+   "connect-mcp-server",
+   "convert-markdown-to-html",
+   "declare-watcher-profile",
+   "delete-agent-memory",
+   "deliver-financial-report",
+   "discover-source-listings",
+   "first-absent-integer",
+   "fly-workflow-run",
+   "generate-project-plan-report",
+   "heartbeat-watcher",
+   "inspect-provider-surface",
+   "list-agent-memories",
+   "list-flight-recordings",
+   "list-watchers",
+   "manage-conversation",
+   "materialize-capability-outcome",
+   "observe-csharp-source",
+   "open-api-estate-stream",
+   "open-api-run-stream",
+   "orchestrate-scoped-worker-flights",
+   "project-agent-memory",
+   "project-violation-ledger",
+   "publish-provider-pages",
+   "publish-workflow-verification",
+   "put-agent-memory",
+   "read-agent-memory",
+   "read-content-publications",
+   "read-estate-execution-activity",
+   "read-flight-plan",
+   "read-flight-recording",
+   "read-identity-principal-runs",
+   "read-owned-html-source",
+   "read-principal-html-receipts",
+   "read-provider-registry",
+   "read-run-cell-testimony",
+   "read-run-terminal-states",
+   "read-step-lineage",
+   "read-violation-ledger",
+   "read-watcher-profile",
+   "read-watcher-worker",
+   "reconcile-capability-references",
+   "record-capability-outcome",
+   "record-flight-plan",
+   "record-owner-decision",
+   "record-violation-ledger-entries",
+   "register-watcher",
+   "resolve-capability-references",
+   "resolve-csharp-semantic-reuse",
+   "revoke-api-session",
+   "run-conversation-turn",
+   "search-provider-registry",
+   "serve-api-request",
+   "serve-published-site",
+   "shutdown-watcher-worker",
+   "start-workflow-run",
+   "stop-watcher",
+   "subscribe-estate-live-observation",
+   "summarize-release-checks",
+   "upsert-flight-plan",
+   "verify-provider-scenario"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "sql-database-reader.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "sql-database-reader-request.v1",
+  "fields": [
+   {
+    "name": "dataSource",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "statement",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "resultColumn",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "input",
+    "type": "any",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "sql-database-reader-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-resolve-data-source",
+   "name": "Estate database DATA_SOURCE resolution (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-resolve-data-source",
+    "sha256": "f9b3c570be6362ab3e168eeac8404b53391727f2212513ee0e168f2e7ffa0799"
+   }
+  },
+  {
+   "id": "sql-server-client-statement",
+   "name": "SQL Server statement run (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-server-client-statement",
+    "sha256": "4c12a81fc8a9266d2a6140a56086f9067ed2d417988fc1eeeed4afc1c9c0108f"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "sql-database-reader-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "sql-database-reader-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "sql-database-reader-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "sql-database-reader-data-source",
+   "platform": "sfx-estate-data-source-port.v1"
+  },
+  {
+   "id": "sql-database-reader-open-data-source",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "sql-database-reader-read",
+   "platform": "sfx-sqlserver-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "sql-database-reader-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:4e1d6424fa4c65a3c3ee948085e455d6ab2cd10b7385bc1bdfefa201c1e49099"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "sql-database-reader-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:6ee9791785da7218ebf4970e7a94f45f533d0a9f58782b03e3d355e421c60840"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "sql-database-reader-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:0bf29e6b6b2876d5c52233793568b51c4f8435b3efdb15bbb77325a38be1a0fb"
+  },
+  {
+   "name": "data-source",
+   "kind": "other",
+   "slot": "sql-database-reader-data-source",
+   "provider": "sfx-estate-database-resolve-data-source",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-resolve-data-source\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:65689494b9ee5f3ff8114e792f02fbe605987832843301bb89bd80943fc7151d"
+  },
+  {
+   "name": "open-data-source",
+   "kind": "other",
+   "slot": "sql-database-reader-open-data-source",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:d4c5260449c3cdd0f491baaaa6966c8d97977cffda4be05af722f294619bf4c5"
+  },
+  {
+   "name": "read",
+   "kind": "other",
+   "slot": "sql-database-reader-read",
+   "provider": "sql-server-client-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-server-client-statement\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sql-server-client\"\n  }\n}",
+   "digest": "sha256:a80a3d17cd37ee4480e32a35509e5e82db75a30b1e511906070e82dcea02fabf"
+  }
+ ],
+ "then": {
+  "contract": "sql-database-reader-result.v1",
+  "variants": [
+   {
+    "id": "READ",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

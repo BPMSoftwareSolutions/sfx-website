@@ -119,7 +119,8 @@ export function layoutCircuit(c, roles, L, o = {}) {
   }
   const serves = (/** @type {any} */ op, /** @type {string} */ id) => op.provider === id || op.calls === id;
   const provItems = provs.map((p, i) => {
-    const via = ops.filter((op) => serves(op, p.id) && slotAt[op.slot]).map((op) => slotAt[op.slot]);
+    const bound = ops.filter((op) => serves(op, p.id) && slotAt[op.slot]).map((op) => slotAt[op.slot]);
+    const via = bound.length ? bound : slots.filter((s) => p.via && s.platform === p.via).map((s) => slotAt[s.id]);
     return { p, want: via.length ? via.reduce((a, q) => a + centre(q), 0) / via.length : mx + midW + i, count: ops.filter((op) => live(op) && serves(op, p.id)).length };
   });
   spread(provItems, L.provider.w, L.provider.gap, mx, mx + midW);
@@ -208,6 +209,11 @@ export function layoutCircuit(c, roles, L, o = {}) {
       const yMid = p.y + p.h + L.slot.rise / 2;
       wires.push({ from: s.t, to: p.t, tone: 'call', kind: 'call', d: route([[centre(s), s.y], [centre(s), yMid], [centre(p), yMid], [centre(p), p.y + p.h]], R) });
     }
+  }
+  // A provider a mechanic lists that no step binds: a dashed wire from the mechanic's slots up to it.
+  for (const p of provs.filter((x) => x.via && !ops.some((op) => serves(op, x.id)))) {
+    const to = provAt[p.id];
+    for (const s of slots.filter((x) => x.platform === p.via).map((x) => slotAt[x.id]).slice(0, 1)) wires.push({ from: s.t, to: to.t, tone: 'call', kind: 'listed', d: route([[centre(s), s.y], [centre(s), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h]], R) });
   }
   for (const part of parts.filter((q) => q.kind === 'model')) {
     const role = part.item, a = opAt[role.ops[role.ops.length - 1]];

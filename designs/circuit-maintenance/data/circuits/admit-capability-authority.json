@@ -1,0 +1,81 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "admit-capability-authority",
+ "name": "Admit Capability Authority",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:49.867Z",
+  "model": 34,
+  "definition": "sha256:bc603cc0722d107b5845a06a27423d2fcf0f9d89b9ce95035c94f1bf18a79085",
+  "authority": {
+   "id": "admit-capability-authority.v1",
+   "version": 14,
+   "digest": "sha256:3c39d1ecc9171648f23c6a1572103de072c88509a875c1ece1ddd38f712ebffd"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "capability lifecycle operator",
+  "intent": "admit exact proof-complete capability authority",
+  "outcome": "receive immutable admitted authority or attributable hold findings",
+  "promise": "only an exactly reviewed, proof-complete and target-neutral candidate becomes eligible for sealing",
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "admit-capability-authority",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": {
+  "id": "capability-authority-admission.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": null,
+  "fields": []
+ },
+ "event": {
+  "id": "bind-admitted-authority",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "bind-admitted-authority-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "bind-admitted-authority-port",
+   "kind": "transformation",
+   "slot": "bind-admitted-authority-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"bind-admitted-authority.v1\"\n}",
+   "digest": "sha256:a04b8a4b609f6d804e9f887f80d6bd6d0cc80731ad2ae14e7d5c4e4f82ec73e1"
+  }
+ ],
+ "then": {
+  "contract": null,
+  "variants": [
+   {
+    "id": "CAPABILITY_AUTHORITY_ADMITTED",
+    "classification": "success"
+   },
+   {
+    "id": "CAPABILITY_AUTHORITY_HELD",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

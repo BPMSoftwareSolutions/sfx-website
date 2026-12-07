@@ -1,0 +1,131 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "open-api-run-stream",
+ "name": "Open api run stream",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:34.528Z",
+  "model": 34,
+  "definition": "sha256:ae3334a7aa7585df7e3b6097529c6618c8d0e670bf78dba7cda4b6f206ca8486",
+  "authority": {
+   "id": "open-api-run-stream.v1",
+   "version": 124789,
+   "digest": "sha256:fab590c73ea332678782f412d5fce7d7f5f859764298f31d763219533e420a6b"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Open the live event stream of a run through the declared API: the run store confirms the run belongs to the caller and reads the caller session, and the answer instructs the hosting facade to stream the run's events as server-sent events from the given cursor until it ends, or until the session expires or a recheck through check-api-session, at the given interval, cannot confirm it. A run the caller does not own reads NOT_FOUND.",
+  "outcome": "a host directive (application/vnd.sfx.host-directive+json) stream-run with the run id, cursor and stored state, or NOT_FOUND",
+  "promise": "Open the live event stream of a run through the declared API: the run store confirms the run belongs to the caller and reads the caller session, and the answer instructs the hosting facade to stream the run's events as server-sent events from the given cursor until it ends, or until the session expires or a recheck through check-api-session, at the given interval, cannot confirm it. A run the caller does not own reads NOT_FOUND.",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "identity": {
+  "family": "open-api-run-stream",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "evidence",
+  "disposition": null
+ },
+ "experience": {
+  "id": "open-api-run-stream.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "open-api-run-stream-request.v1",
+  "fields": []
+ },
+ "event": {
+  "id": "open-api-run-stream-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "SQL database reader (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-database-reader",
+    "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+   }
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": null,
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "open-api-run-stream-read-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "open-api-run-stream-read",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "open-api-run-stream-answer",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read-prepare",
+   "kind": "transformation",
+   "slot": "open-api-run-stream-read-prepare",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"sql-database-reader\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"val…",
+   "digest": "sha256:1ecf6dfd4d1f4c661c12efbf0cf9d697d91f413bece3336419da8f2877d154e0"
+  },
+  {
+   "name": "read",
+   "kind": "invocation",
+   "slot": "open-api-run-stream-read",
+   "provider": "generic-capability-invocation",
+   "calls": "generic-capability-invocation",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"generic-capability-invocation\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:a74fab15bf7b1f428e2bea796150e66dde799fda5359289de56f1bd379a8cf6a"
+  },
+  {
+   "name": "answer",
+   "kind": "transformation",
+   "slot": "open-api-run-stream-answer",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"let\",\n    \"bindings\": {\n      \"found\": {\n        \"op\": \"if\",\n        \"when\": {\n          \"op\": \"equals\",\n          \"left\": {\n            \"op\": \"type\",\n            \"value\": {\n              \"op\": \"path\",\n              \"path\": \"result.value\"\n            }\n          },\n          \"right\": {\n            \"op\": \"literal\",\n            \"value\": \"string\"\n          }\n        },\n        \"then\": {\n …",
+   "digest": "sha256:94e7ce3abfc304767500cf01c3d8f3273b000d7eb1a62bb877f330cd34f069f7"
+  }
+ ],
+ "then": {
+  "contract": "open-api-run-stream-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": [
+   "NOT_FOUND"
+  ]
+ }
+}

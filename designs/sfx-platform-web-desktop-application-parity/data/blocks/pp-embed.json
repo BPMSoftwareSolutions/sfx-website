@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-embed",
+ "label": "Another design's page",
+ "meaning": "A place's page drawn whole by the design that keeps it, in the shell's frame: that design's own page, served by its own server beside this one (data/layer.json beside), at the address it opens on, framed so it draws no bar or theme of its own.",
+ "slots": {
+  "title": { "kind": "text", "required": true },
+  "src": { "kind": "text", "required": true }
+ },
+ "parts": [
+  { "tag": "iframe", "class": "pp-embed", "attrs": { "src": "@src", "title": "@title", "loading": "lazy" } }
+ ]
+}

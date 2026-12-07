@@ -1,0 +1,209 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "generate-executive-financial-report-v7",
+ "name": "Generate executive financial report v7",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:41.496Z",
+  "model": 34,
+  "definition": "sha256:c952c9e2a84759dabae089e2f07aaab0691bea69a7534062946328cdfd1ee99c",
+  "authority": {
+   "id": "generate-executive-financial-report-v7.v1",
+   "version": 125060,
+   "digest": "sha256:60e01b789d4a0dfde2c2bf07930f94334cfd5e417663d9a8da28944c176c4854"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+  "outcome": "the outcome of the record step, apply-declared-change, as it answered it.",
+  "promise": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "generate-executive-financial-report",
+  "siblings": [
+   "generate-executive-financial-report",
+   "generate-executive-financial-report-v10",
+   "generate-executive-financial-report-v11",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v14",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17",
+   "generate-executive-financial-report-v2",
+   "generate-executive-financial-report-v3",
+   "generate-executive-financial-report-v4",
+   "generate-executive-financial-report-v5",
+   "generate-executive-financial-report-v6",
+   "generate-executive-financial-report-v8",
+   "generate-executive-financial-report-v9"
+  ],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
+ "experience": {
+  "id": "generate-executive-financial-report-v7.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "generate-executive-financial-report-v7-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "generate-executive-financial-report-v7-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [],
+ "slots": [
+  {
+   "id": "generate-executive-financial-report-v7-handle-request-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "generate-executive-financial-report-v7-select-tooling-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "generate-executive-financial-report-v7-construct-tooling-input-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "generate-executive-financial-report-v7-act-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "generate-executive-financial-report-v7-retain-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "generate-executive-financial-report-v7-remember-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  },
+  {
+   "id": "generate-executive-financial-report-v7-record-provider",
+   "platform": "sda-projected-capability-invocation-port.v2"
+  }
+ ],
+ "operations": [
+  {
+   "name": "handle-request",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-handle-request-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:af42c8eb306cf7aad18f2404b5f0ca918242377064e9e56cf402763adfae7b33\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.handle-request.result\"\n}",
+   "digest": "sha256:e44e23090ee2b0f93874cc83079df46153728f2129e7d984882b82c4c267fb5f"
+  },
+  {
+   "name": "select-tooling",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-select-tooling-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:dc3189c22259d034db0e9767f61a0cfa8bd8fb4e1b9b6c0cb8dc1e81f61bf3d8\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.select-tooling.result\"\n}",
+   "digest": "sha256:c5a2b6ead90e890bcdf8a339a260ec3d550dcf79d6c617edd035e814caf3e3e3"
+  },
+  {
+   "name": "construct-tooling-input",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-construct-tooling-input-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:a0151869652607679b9df0af3a9565472d285e9e06eac302e6793e0cd3e594cf\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.construct-tooling-input.result\"\n}",
+   "digest": "sha256:410b93496fdf7a4980298503ae477475d1c8108d52db40042965d3e1ecfa66e8"
+  },
+  {
+   "name": "act",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-act-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:d175f47dce28d15ecfad476209a76f134c030e399daaa17e019e5509a701cad4\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.act.result\"\n}",
+   "digest": "sha256:0908be6ffbe8b54ec2f68314f4e92d02eaaf9fd60b9b5342c25f9f92744440cf"
+  },
+  {
+   "name": "retain",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-retain-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:271e57192201a0030e9a73ed3e60e2adf1843d3fbd1429ed1f07fec487c65255\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.retain.result\"\n}",
+   "digest": "sha256:7078d97bbf9bbc10b279fef9cb5b25e4e270154fd51bb27578a9e1c7910660f6"
+  },
+  {
+   "name": "remember",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-remember-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:92a04b7c657160a84be0fbe12ea3afc41e2f248e9587bd15063d659f3fabbe01\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.remember.result\"\n}",
+   "digest": "sha256:5221f986376dce7eecdbc0d49649b0133329edbd4438f3a02f7e217c78a8a7f2"
+  },
+  {
+   "name": "record",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v7-record-provider",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"capabilityAuthorityDigest\": \"sha256:271e57192201a0030e9a73ed3e60e2adf1843d3fbd1429ed1f07fec487c65255\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"requestPath\": \".\",\n  \"resultMode\": \"replace-carrier\",\n  \"resultPath\": \"steps.record.result\"\n}",
+   "digest": "sha256:443a59dc7c16fd08f3d390938a6054fd38cb6fdfdd1c0ead8e9beaf415363cc3"
+  }
+ ],
+ "then": {
+  "contract": "generate-executive-financial-report-v7-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

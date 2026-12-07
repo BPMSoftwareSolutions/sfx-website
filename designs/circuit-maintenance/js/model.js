@@ -156,7 +156,9 @@ export function settle(E) {
 /** Does one rule's test hold for an item? @param {any} t @param {any} item @param {any} E @param {string} cap @param {any} D @returns {boolean} */
 function holds(t, item, E, cap, D) {
   if (t.all) return t.all.every((/** @type {any} */ x) => holds(x, item, E, cap, D));
+  if (t.any) return t.any.some((/** @type {any} */ x) => holds(x, item, E, cap, D));
   if (t.not) return !holds(t.not, item, E, cap, D);
+  if (t.matches) { const v = get(item, t.matches.field); return typeof v === 'string' && new RegExp(t.matches.pattern).test(v); }
   if (t.is) return get(item, t.is.field) === t.is.value;
   if (t.empty) { const v = get(item, t.empty); return v == null || v === '' || (Array.isArray(v) && v.length === 0); }
   if (t.unreferenced) {
@@ -242,7 +244,7 @@ export function runOf(E, D, cap, key, given = {}) {
   const ops = (c?.operations ?? []).filter(live);
   for (const op of ops) {
     if (failedAt) { steps.push({ op: op.name, result: 'skip', children: [] }); continue; }
-    const block = found.find((f) => f.rule.blocks && ((f.kind === 'operation' && f.key === op.name) || (f.kind === 'slot' && f.key === op.slot)));
+    const block = found.find((f) => f.rule.blocks && ((f.kind === 'operation' && f.key === op.name) || (f.kind === 'slot' && f.key === op.slot) || (f.kind === 'provider' && (f.key === op.provider || f.key === op.calls))));
     /** @type {any[]} */
     const children = [];
     let result = block ? 'fail' : 'ok', why = block?.rule.code ?? null;

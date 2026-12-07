@@ -1,0 +1,1350 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "generate-executive-financial-report-v3",
+ "name": "Generate executive financial report v3",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:17:29.298Z",
+  "model": 34,
+  "definition": "sha256:21ce454eb269c7ad22a4f035c62c3807e31a6cc293f3444be4fef2977943945d",
+  "authority": {
+   "id": "generate-executive-financial-report-v3.v1",
+   "version": 125048,
+   "digest": "sha256:b2275c939d308c86ebb78428dfff0f66f81319d66c49814a66f46d87457cf1a1"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "generate financial performance report",
+  "outcome": "the outcome of read-dsl-authoring-fingerprint, as it answered it.",
+  "promise": "generate financial performance report",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "generate-executive-financial-report",
+  "siblings": [
+   "generate-executive-financial-report",
+   "generate-executive-financial-report-v10",
+   "generate-executive-financial-report-v11",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v14",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17",
+   "generate-executive-financial-report-v2",
+   "generate-executive-financial-report-v4",
+   "generate-executive-financial-report-v5",
+   "generate-executive-financial-report-v6",
+   "generate-executive-financial-report-v7",
+   "generate-executive-financial-report-v8",
+   "generate-executive-financial-report-v9"
+  ],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
+ "experience": {
+  "id": "generate-executive-financial-report-v3.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "generate-executive-financial-report-v3-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "generate-executive-financial-report-v3-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "generate-executive-financial-report-v3-c1-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c1-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c1-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c1-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c1",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c2-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c2-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c2-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c2-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c2",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c3-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c3-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c3-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c3-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c3",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c4-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c4-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c4-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c4-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c4",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c5-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c5-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c5-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c5-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c5",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c6-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c6-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c6-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c6-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c6",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c7-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c7-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c7-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c7-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c7",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c8-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c8-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c8-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c8-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c8",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c9-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c9-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c9-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c9-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c9",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c10-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c10-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c10-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c10-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c10",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c11-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c11-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c11-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c11-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c11",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c12-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c12-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c12-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c12-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c12",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c13-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c13-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c13-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c13-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c13",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c14-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c14-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c14-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c14-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c14",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c15-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c15-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c15-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c15-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-c15",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-outcome-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-outcome-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-outcome-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v3-outcome",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "c1-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c1-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:46139810b6fd22aa8a5ac97fb1426c690999ec30473d158c396869b5e57e7c43"
+  },
+  {
+   "name": "c1-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c1-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:f29805406aeb3cb85fcb4cc3ce62352847426a107f1e9165e2e4ea1e0f21dc16"
+  },
+  {
+   "name": "c1-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c1-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:afbf2bf19bea5d6a1ed49cb34048016471cc03a52e65d0425490dfb7620a3ccf"
+  },
+  {
+   "name": "c1-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c1-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SET @r=CASE WHEN JSON_QUERY(@input,N'$.objective') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"objective\"',JSON_QUERY(@input,N'$.objective')) ELSE JSON_MODIFY(@r,N'$.\"objective\"',(SELECT mapped_value FROM OPENJSON(@input) WITH (mapped_value nvarchar(max) N'$.objective'))) END; SET @r=CASE WHEN JSON_QUERY(@input,N'$.principalId') IS NOT NULL THEN JSON_MODIFY(@r,N'$.\"principalId\"',JSON_QUERY(@…",
+   "digest": "sha256:17f3dc19eb9549a85bedbf33495ecb4d88688620536e36a5be5a3638e89b0fbc"
+  },
+  {
+   "name": "c1",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c1",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:eee8f0d954ea099b792fbfaadc0d4e6f49e7ec0d2f996fc470a25e51f195911e"
+  },
+  {
+   "name": "c2-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c2-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:bec060f7e75f368cf78fa236fec4b98748e046e86e6237cabf8d24f5c30ec1f9"
+  },
+  {
+   "name": "c2-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c2-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:ed02192f9bb3488e15c45d4c4716f50532ffd3f4d6e3f5d0856c53259e942bfd"
+  },
+  {
+   "name": "c2-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c2-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:920eb9b61dbe1d4689cf101b1a60137c8969c33acfcb649739abfda86d67e931"
+  },
+  {
+   "name": "c2-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c2-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'ask-system-one' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'ask-system-one' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:9825caa626ae4591a91b0039c22b24e62591f9e1f86c526416fd5af402134ed0"
+  },
+  {
+   "name": "c2",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c2",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:19b09a24960dba6fa410b92450964cbcde711c5c78dc9364050e84abb55ce65e"
+  },
+  {
+   "name": "c3-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c3-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:9705ab7e7bd06da2358a22d318fade6bf200b6df6e9bea660ddfb99b757e982c"
+  },
+  {
+   "name": "c3-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c3-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:a6cb1ee98e209023355eacac37a6bf9c8eae314963b45ee88e28e2542514b53a"
+  },
+  {
+   "name": "c3-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c3-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:8f2736546468642d45b32ff7a012e6024e14008ffcec315b9dea7a4b97e2b784"
+  },
+  {
+   "name": "c3-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c3-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'http-exchange' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'http-exchange' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:0b2179deab46f9939796cdf423f9f9edd7163ed78e3f6d787079e6ff93cf24b8"
+  },
+  {
+   "name": "c3",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c3",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:78bcf3b42e070002480092f361a03af89b339135118b321abdb07b6d94402ad1"
+  },
+  {
+   "name": "c4-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c4-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:a378b539c1e25ad2a03fbc0334eb891e25a7117dffaa983803c273f948678255"
+  },
+  {
+   "name": "c4-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c4-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:507681ab42320145f4f927ef501d155caff5a534be2f621aacd9582ce1e086a5"
+  },
+  {
+   "name": "c4-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c4-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:7426a8bcccbb11f041f4666a456899e1bf2c39aaf48d04d9065cee2f1d66cd50"
+  },
+  {
+   "name": "c4-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c4-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'ask-model' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'ask-model' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:9a0819fbab9c37fec17f6cf23f0966b1f81eaf35cd91acfec7dd25f7be373e70"
+  },
+  {
+   "name": "c4",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c4",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:7959649cf9aad215b2849ddf0e0d2f7515b8adb954a401f35b60b00864609857"
+  },
+  {
+   "name": "c5-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c5-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:ea32ac53ff4a76391310384f61b9be2e19955c48bbcf6291806c1231d9a43ad7"
+  },
+  {
+   "name": "c5-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c5-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:ead6deca76d51b0ce2e274279f71034f5578db831d73dc7d1c25215810817604"
+  },
+  {
+   "name": "c5-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c5-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:549d70b7c56ace073b7eab00036ca18d9d84e84989f8a9f3491cc353db252c83"
+  },
+  {
+   "name": "c5-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c5-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'generate-executive-financial-report' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'generate-executive-financial-report' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:61b920b56fc6c834a484b1cad2ce1364040c4b50819a83136ee4edbbde6bc864"
+  },
+  {
+   "name": "c5",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c5",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:bb94f0588f1c7463666d81b97906dff6a39987516a681305674be4b750243732"
+  },
+  {
+   "name": "c6-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c6-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:4d90ca0ccbf7429f11515451e6bde8d06528337b36bd7c6cf8803326bd790184"
+  },
+  {
+   "name": "c6-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c6-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:4e58c3bdf20d8483945bc0dbcdcb98bab5bd1e1bd1b3bc59d0c1b1224a857970"
+  },
+  {
+   "name": "c6-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c6-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:bb2aac167402a631237c508d0ee5f7111644cf1eb85466508d579bcd84a5ac70"
+  },
+  {
+   "name": "c6-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c6-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'analyze-financial-position' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'analyze-financial-position' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:77b88fabb9fb6a0c27da7ebea658738a5eceae95b008829f966603a26971b483"
+  },
+  {
+   "name": "c6",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c6",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:7f50c822dab1c2f787d0d6d74b5d9f0d97bad0318d70b49a6f4813bf9d2da668"
+  },
+  {
+   "name": "c7-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c7-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:709c3f9eab0d150b0d1bfb62fe43a71478c6fa1cd27d5d4b2c5b4fe9b054c814"
+  },
+  {
+   "name": "c7-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c7-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:c5cc43274331e6403449080e24468a8783765075936051f9073a708bef523dd3"
+  },
+  {
+   "name": "c7-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c7-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:e8a1242e06951b2c3f8e7c604e584b1d284b3ef936a4caf2b435d909edd704d4"
+  },
+  {
+   "name": "c7-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c7-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'score-financial-performance' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'score-financial-performance' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:be0d25ae53d4237704381521392c296af4f37b5dbeeed05800d9e5a93c8279b3"
+  },
+  {
+   "name": "c7",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c7",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:69cb9dc6324790cad8d6528ad4a9a3f54bb33866892f6468c65b952a70cfdf9e"
+  },
+  {
+   "name": "c8-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c8-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:9db5cf0f383fd987675ed1aaa8d6bab885dcaa99c8fd596c4a1827ed31ee38f1"
+  },
+  {
+   "name": "c8-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c8-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:1786f1ad7557ec93c8d8b96662e9e992e93af1a2691d2b7e17622ed5ef0fcbf7"
+  },
+  {
+   "name": "c8-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c8-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:7fb147da8548fe0fd35fa5a91ca0637dcbc0c61c1d41d1e55a47d11946f08750"
+  },
+  {
+   "name": "c8-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c8-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'normalize-financial-position' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'normalize-financial-position' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:efaaff539f2d8e0549b4a44633b8669b5f2155d863226a264f63bd60d8d54ed2"
+  },
+  {
+   "name": "c8",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c8",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:379c3dba242feaaba8b67a373065fe516a8681a7a6d9ee7036b200e6cd3ac975"
+  },
+  {
+   "name": "c9-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c9-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:04fa13941a380fe230f2a20b343b9db7912ef1b55fb6ec903246d36ca6c99c9a"
+  },
+  {
+   "name": "c9-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c9-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:25f33325cf5368dc95c6838918f5defc6411a5c844cd121a6adea882a238ac5b"
+  },
+  {
+   "name": "c9-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c9-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:53229b290b9fb125fe3d2a71ca3172c97dcc49f931b2a7c405a03cf30db59b59"
+  },
+  {
+   "name": "c9-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c9-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'fetch-finance15-module' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'fetch-finance15-module' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:99207cadb367d19fbab544308a36f6fee7328fe8f5c3466272351ffe7e963425"
+  },
+  {
+   "name": "c9",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c9",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:d3f2e527b6f05272b7ed0e708e3d9ec8c36da08c6adc4e708722e28b714e3733"
+  },
+  {
+   "name": "c10-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c10-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:20e42ffa77999d66b832ebee8bc3c2b2f66d6c51de20d892b91dd5469594cf8d"
+  },
+  {
+   "name": "c10-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c10-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:73f7267b27241bdf71cfd724c8aa8f369199f616d602b371854ff8bcc8b56edf"
+  },
+  {
+   "name": "c10-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c10-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:24d93aa92c9f9579a315732935bf766ed95f2703f1450c05c491a774404ed92c"
+  },
+  {
+   "name": "c10-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c10-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'read-yahoo-financial-statements' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'read-yahoo-financial-statements' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:962677d2dabf3fa23207aaa1aa42a569aa317d7091e81a711bdc1053eed57377"
+  },
+  {
+   "name": "c10",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c10",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:d209001f32439360a527ffb9ff3d79f318fd3b4521c9fb5714c87fb726625e42"
+  },
+  {
+   "name": "c11-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c11-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:af09b0963420cfe6f38804effb6ceb8a69632a6886e0f1a89d456f17b164faa8"
+  },
+  {
+   "name": "c11-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c11-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:516192085986a9ae7d151266f285cadfac89bafc5d3545e7da1265c3dbca2c65"
+  },
+  {
+   "name": "c11-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c11-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:aa7ff6ac327f81a5eaf9daa7dfdcf4e8d48c5d5f81aed2be2e2419f5d6ae7513"
+  },
+  {
+   "name": "c11-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c11-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'scrape-web-page' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'scrape-web-page' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:c27b0ab5d9a9954b004cef79f3e71613abfcaf5d187c05167937339a10eb1c3b"
+  },
+  {
+   "name": "c11",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c11",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:513cc4b9cc7bc0a454b6276f3f4ca9621b249a75a546f6be182985c1262c991e"
+  },
+  {
+   "name": "c12-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c12-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:53984219271ea6eb6f09a23f38df367633317cd09ccab9d526c1d1c94449d55b"
+  },
+  {
+   "name": "c12-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c12-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:c4e69a10da1242ab668d818be8ea3f1531650554a72f7359ea399c9a1138f80f"
+  },
+  {
+   "name": "c12-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c12-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:ff549391d06714da57c1f77d6e47e1bb5572713f03771c1332b794a659a8e3d9"
+  },
+  {
+   "name": "c12-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c12-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'apply-declared-change' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'apply-declared-change' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:aa251ceffcd6348b1bef497d85335c62168b4d0083580e4605281ee0631ad203"
+  },
+  {
+   "name": "c12",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c12",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:3a7fc7357063edf4ac1b4f859910bb7048b679aa4149741c8793f438e67ed674"
+  },
+  {
+   "name": "c13-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c13-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:802e8567e975ff0e598ac2aa2ed38aed80c38bec1b3947fe0f46ddaff00342e6"
+  },
+  {
+   "name": "c13-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c13-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:2655c59cfb342dbc18542253454d8f65ab18bd37103612d2454970dbf950ed85"
+  },
+  {
+   "name": "c13-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c13-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:3c77c9a84f0af57784f57ca174672b014db2557d15a71bc88fb12f7f81cb8adc"
+  },
+  {
+   "name": "c13-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c13-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'download-artifact' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'download-artifact' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:b72d91dbaefc28fa1d096cd5aae0376b920fca1e04a5ef362d0eb08169266c36"
+  },
+  {
+   "name": "c13",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c13",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:2ee1f0421775a86eca0800dfecf5cb284abb450fd848559faa21d5e1fe29fe92"
+  },
+  {
+   "name": "c14-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c14-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:375d48c10efaad8d35c3e4259b956dee026e113703f5e1bd22726c6b1a668651"
+  },
+  {
+   "name": "c14-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c14-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:3cc8d6041a5fc763ba796db09980cf4baa404b11b1312f71b8ac0227e8f273b8"
+  },
+  {
+   "name": "c14-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c14-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:0a846bb6f18b5057cf69b9419b95cfe6116f4752798e42a87bf4b7cb668ef3d8"
+  },
+  {
+   "name": "c14-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c14-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'deliver-estate-artifact' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'deliver-estate-artifact' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:67d2b6791a871e88c4ecf0dc1c0c8a32f536358725668b1da8feea46dc3e7c0f"
+  },
+  {
+   "name": "c14",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c14",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:95f4ec92b80d37802aab82862e7981255af38bf08f16605796f25181682ed455"
+  },
+  {
+   "name": "c15-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c15-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:ac866eb1b6c1df5bf432bfebe25dffcffed63f12d851f3352f633daaf434c5da"
+  },
+  {
+   "name": "c15-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c15-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:eaa734a7aab1f94bc0ec7840b31ead282d92b89e7ae20b8c9cba13a2ba01d799"
+  },
+  {
+   "name": "c15-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-c15-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:e7ad0a35064207e52ab0afde1fcd6f9d7ea0fd292d893bd1b9cb51ba8eefcdc2"
+  },
+  {
+   "name": "c15-compose",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-c15-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @r nvarchar(max)=N'{}'; SELECT (SELECT N'read-dsl-authoring-fingerprint' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'read-dsl-authoring-fingerprint' AS executionScenario,N'json' AS inputType,JSON_QUERY(@r) AS dispatchRequest FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+   "digest": "sha256:31fa54700c046a586dd40e78c90fbd1660a20b9fc871975b66fb66d7f633c9ea"
+  },
+  {
+   "name": "c15",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v3-c15",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:5d4bd086657650e913262ae229a79c9c58f8a417ffadf44320105a6f0d38cf4f"
+  },
+  {
+   "name": "outcome-vault",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-outcome-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:dfdfe9a491da7235dc33c235322d31cfb241b5ee1e82722936c35da8f5a2353d"
+  },
+  {
+   "name": "outcome-credential",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-outcome-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:14eddad145dd10fce26cb389fd6499c4236a83393264dbce52172c486004db7e"
+  },
+  {
+   "name": "outcome-open",
+   "kind": "other",
+   "slot": "generate-executive-financial-report-v3-outcome-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:d69982c5f89b13cb47b1a0e360868d124181f59357a402e6607c202adc6c7b55"
+  },
+  {
+   "name": "outcome",
+   "kind": "statement",
+   "slot": "generate-executive-financial-report-v3-outcome",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SELECT JSON_QUERY(@input,N'$.result') AS value;",
+   "digest": "sha256:e4392bad4807e64283a7e9a5e32d3b23419cda526d3a979e5521a30b68c4db44"
+  }
+ ],
+ "then": {
+  "contract": "generate-executive-financial-report-v3-result.v1",
+  "variants": [
+   {
+    "id": "READ",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

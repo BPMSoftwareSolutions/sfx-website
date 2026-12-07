@@ -22,9 +22,39 @@
   "actor": "caller",
   "intent": "Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from the declared rows of sidefx:model-providers (the request modelProvider, else the MODEL_SELECTION of its modelRole or requestId, else default) and writes the request in that provider dialect (statement of sql/inspect/model-providers/00-compose-model-request.sql); http-exchange sends it with the provider vault credential; the estate database reads the answer into governed model response evidence (statement of sql/inspect/model-providers/01-normalize-model-response.sql)",
   "outcome": "governed-model-response-evidence.v1 with the disposition (MODEL_RESPONSE_OBTAINED, RESPONSE_FORMAT_NOT_SATISFIED, MODEL_RESPONSE_EMPTY, PROVIDER_RATE_LIMITED, PROVIDER_UNAUTHORIZED, PROVIDER_UNAVAILABLE or PROVIDER_REQUEST_REJECTED), the response text and structured value, the token usage, the resolved provider and model, and the receipt with the request lineage",
+  "promise": "Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from the declared rows of sidefx:model-providers (the request modelProvider, else the MODEL_SELECTION of its modelRole or requestId, else default) and writes the request in that provider dialect (statement of sql/inspect/model-providers/00-compose-model-request.sql); http-exchange sends it with the provider vault credential; the estate database reads the answer into governed model response evidence (statement of sql/inspect/model-providers/01-normalize-model-response.sql)",
   "columns": "definition-only"
  },
  "label": "current",
+ "identity": {
+  "family": "ask-model",
+  "siblings": [],
+  "callers": [
+   "analyze-financial-position-modules",
+   "compose-design-element",
+   "compose-implementation-design",
+   "design-feature-gherkin",
+   "design-intent-and-scope",
+   "design-providers-and-bindings",
+   "design-scenario-contracts",
+   "design-topology-and-verification",
+   "draft-capability-from-spec",
+   "draft-object-revision-from-spec",
+   "generate-estate-markdown-report",
+   "generate-executive-financial-report",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v15",
+   "propose-capability-circuit",
+   "propose-capability-circuit-chunked",
+   "pursue-objective",
+   "request-capability-from-objective-v5"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "objective",
+  "disposition": null
+ },
  "experience": {
   "id": "ask-model.v1",
   "source": "declared"
@@ -68,6 +98,9 @@
    "id": "sfx-vault-file-host",
    "name": "Host vault file read (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-vault-file-host",
     "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
@@ -77,6 +110,9 @@
    "id": "sfx-estate-database-credential",
    "name": "Estate database credential (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-estate-database-credential",
     "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
@@ -86,6 +122,9 @@
    "id": "sfx-vault-secret-service-reference-carry",
    "name": "Vault credential reference carry (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-vault-secret-service-reference-carry",
     "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
@@ -95,6 +134,9 @@
    "id": "sfx-estate-database-run-statement",
    "name": "Estate database statement of the port binding (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-estate-database-run-statement",
     "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
@@ -104,6 +146,9 @@
    "id": "http-exchange",
    "name": "Declared HTTP exchange (capability provider)",
    "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "http-exchange",
     "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"

@@ -1,0 +1,217 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "serve-api-request",
+ "name": "Serve api request",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:16:31.848Z",
+  "model": 34,
+  "definition": "sha256:4b2fe5893734fde4203adff11ba51354057619e3b3f307ca98e93c16a84856f4",
+  "authority": {
+   "id": "serve-api-request.v1",
+   "version": 124772,
+   "digest": "sha256:0b0d48c8690fa731b9ff8e35ed2408d54de84e92ac43ab604ef14c2180a7c2c1"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "The declared API frontdoor: identify the caller from the digest the authenticated ingress presents (sfx-identity resolves the session), read sidefx-api-interface.v1 with the request, resolve the declared operation, admit the caller and bind its input in SEJ, run the operation's capability, and compose the api-response.v1. A refusal is answered as declared, through answer-api-response.",
+  "outcome": "the api-response.v1 of the request: status, headers and body",
+  "promise": "The declared API frontdoor: identify the caller from the digest the authenticated ingress presents (sfx-identity resolves the session), read sidefx-api-interface.v1 with the request, resolve the declared operation, admit the caller and bind its input in SEJ, run the operation's capability, and compose the api-response.v1. A refusal is answered as declared, through answer-api-response.",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "identity": {
+  "family": "serve-api-request",
+  "siblings": [],
+  "callers": [
+   "serve-http-request"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "front-door",
+  "disposition": null
+ },
+ "experience": {
+  "id": "serve-api-request.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "serve-api-request-request.v1",
+  "fields": [
+   {
+    "name": "request",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "caller",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "serve-api-request-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "SQL database reader (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "sql-database-reader",
+    "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054"
+   }
+  },
+  {
+   "id": "generic-capability-invocation",
+   "name": null,
+   "role": "capability",
+   "declared": false,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "serve-api-request-identify-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "serve-api-request-identify",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "serve-api-request-identify-lift",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "serve-api-request-prepare",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "serve-api-request-interface",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "serve-api-request-resolve",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "serve-api-request-dispatch",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "serve-api-request-respond",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "identify-prepare",
+   "kind": "transformation",
+   "slot": "serve-api-request-identify-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"serve-identify-prepare\"\n}",
+   "digest": "sha256:9748a39b905208b460a624fe53fd2d8abe08c412b373a3d12f36e1708fd086cf"
+  },
+  {
+   "name": "identify",
+   "kind": "invocation",
+   "slot": "serve-api-request-identify",
+   "provider": "sql-database-reader",
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-database-reader\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:ef5370d8c0d04857bfadb57de8ab130dbd43b19a345c59136655a2094c73433e"
+  },
+  {
+   "name": "identify-lift",
+   "kind": "transformation",
+   "slot": "serve-api-request-identify-lift",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"serve-identify-lift\"\n}",
+   "digest": "sha256:67bdbc67fa359206ed55e29ccc7aede283d8d9213e6b74ad9fb5d940f857e04e"
+  },
+  {
+   "name": "prepare",
+   "kind": "transformation",
+   "slot": "serve-api-request-prepare",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"serve-prepare-interface-read\"\n}",
+   "digest": "sha256:03c2a57a0ee11652ab513dad5208246c0b9512edc66f58e222360ab4c342e5e4"
+  },
+  {
+   "name": "interface",
+   "kind": "invocation",
+   "slot": "serve-api-request-interface",
+   "provider": "sql-database-reader",
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-database-reader\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:10dcbc05f2af706ee38d902ed8374ef701bd9b9e14bf32b3a88fd74c89297905"
+  },
+  {
+   "name": "resolve",
+   "kind": "transformation",
+   "slot": "serve-api-request-resolve",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"serve-resolve-request\"\n}",
+   "digest": "sha256:9e5c22c747a1b51cb01a9e756e8dae515038bfd9ca759e09efd9edda436753dc"
+  },
+  {
+   "name": "dispatch",
+   "kind": "invocation",
+   "slot": "serve-api-request-dispatch",
+   "provider": "generic-capability-invocation",
+   "calls": "generic-capability-invocation",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"generic-capability-invocation\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:e7e828a577a962290d21651a1c7146d0c20988d6b36546b7192432ed6a527cdf"
+  },
+  {
+   "name": "respond",
+   "kind": "transformation",
+   "slot": "serve-api-request-respond",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"transformationAuthorityRef\": \"semantic-transformation.authority.json\",\n  \"transformationId\": \"serve-compose-response\"\n}",
+   "digest": "sha256:cd3852cb78d97be8ee6113f85981fbf5987e76f3d52d1d6569331f0ce3b0f8eb"
+  }
+ ],
+ "then": {
+  "contract": "serve-api-request-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

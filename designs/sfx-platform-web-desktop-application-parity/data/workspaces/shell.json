@@ -2,9 +2,9 @@
  "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
  "id": "shell",
  "title": "@surface/words/shell",
- "about": "sfx-platform's one shell, on every place, in the web's frame, the desktop's, both side by side or a phone's: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it, every word, glyph, key and link from the one navigation. Explorer stands open on a capability's scenario circuit, drawn by the capability console design's own block types from its own documents, or, through the switch in the trail row, on the capability experience, drawn by its design's, the run strip over both; Ontology stands on its findings, drawn by the ontology maintenance design's; every other place and section stands as its head.",
+ "about": "sfx-platform's one shell, on every place, in the web's frame, the desktop's, both side by side or a phone's: the bar, the rail of places, the open place's sections, the trail, the status bar, and the palette, account menu, shortcuts or sign-in sheet over it, every word, glyph, key and link from the one navigation. Explorer stands open on a capability's scenario circuit, drawn by the capability console design's own block types from its own documents, or, through the switch in the trail row, on the capability experience, drawn by its design's, the run strip over both; Ontology on its review, the circuit maintenance design's workbench framed; every other place and section stands as its head.",
  "source": {
-  "description": "The shell from data/navigation/navigation.json and data/shells, each place's page from data/surface/pages.json (laid out from the navigation by scripts/parity.mjs); Explorer's pages from the capability console design's circuits and the capability experience design's run and UI/UX contracts, and Ontology's from the ontology maintenance design's review of 05 Dec 2026, both by reference.",
+  "description": "The shell from data/navigation/navigation.json and data/shells, each place's page from data/surface/pages.json (laid out from the navigation by scripts/parity.mjs); Explorer's pages from the capability console design's circuits and the capability experience design's run and UI/UX contracts, and Ontology's the circuit maintenance design's own workbench at its ontology review, served by that design's own server beside this one, all by reference.",
   "from": "designs/sfx-platform-web-desktop-application-parity/data/navigation/navigation.json"
  },
  "reads": {
@@ -29,26 +29,6 @@
   },
   "cmd": {
    "index": "@nav/commands/*",
-   "key": "id"
-  },
-  "om": {
-   "file": "designs/ontology-maintenance/data/surface/surface.json"
-  },
-  "omselect": {
-   "file": "designs/ontology-maintenance/data/surface/select.json"
-  },
-  "review": {
-   "file": "designs/ontology-maintenance/data/review/review.json"
-  },
-  "checks": {
-   "file": "designs/ontology-maintenance/data/checks/checks.json"
-  },
-  "finding": {
-   "index": "@review/findings/*",
-   "key": "id"
-  },
-  "rule": {
-   "index": "@checks/rules/*",
    "key": "id"
   },
   "pages": {
@@ -168,50 +148,6 @@
     {
      "id": "ontology",
      "label": "Ontology"
-    },
-    {
-     "id": "ontology-findings",
-     "label": "Ontology: Findings"
-    },
-    {
-     "id": "ontology-explorer",
-     "label": "Ontology: Semantic graph"
-    },
-    {
-     "id": "ontology-declarations",
-     "label": "Ontology: Declarations"
-    },
-    {
-     "id": "ontology-classification",
-     "label": "Ontology: Classification"
-    },
-    {
-     "id": "ontology-providers",
-     "label": "Ontology: Provider identity"
-    },
-    {
-     "id": "ontology-relationships",
-     "label": "Ontology: Relationships"
-    },
-    {
-     "id": "ontology-vocabulary",
-     "label": "Ontology: Vocabulary"
-    },
-    {
-     "id": "ontology-generations",
-     "label": "Ontology: Generations"
-    },
-    {
-     "id": "ontology-consistency",
-     "label": "Ontology: Consistency"
-    },
-    {
-     "id": "ontology-trends",
-     "label": "Ontology: Quality trends"
-    },
-    {
-     "id": "ontology-changes",
-     "label": "Ontology: Change sets"
     },
     {
      "id": "projects",
@@ -385,147 +321,6 @@
    "placement": "inline",
    "about": "Which one of its kind is open: the inquiry, the field, the word, the page, the operation, the provider or the outcome, counted from one."
   },
-  "f": {
-   "label": "Finding",
-   "kind": "choice",
-   "default": "mechanic-undeclared",
-   "set": "link",
-   "placement": "inline",
-   "glyph": "finding",
-   "about": "The finding open beside the queue.",
-   "options": [
-    {
-     "id": "mechanic-undeclared",
-     "label": "Shared mechanic incomplete"
-    },
-    {
-     "id": "provider-identity",
-     "label": "Provider identity missing"
-    },
-    {
-     "id": "provider-role",
-     "label": "Provider roles missing"
-    },
-    {
-     "id": "vocabulary-uncontrolled",
-     "label": "Status words uncontrolled"
-    },
-    {
-     "id": "template-text",
-     "label": "Template text retained"
-    },
-    {
-     "id": "statuses-unclassified",
-     "label": "Status mappings missing"
-    },
-    {
-     "id": "promise-missing",
-     "label": "Missing intent and promise"
-    },
-    {
-     "id": "placeholder-promise",
-     "label": "Placeholder promises"
-    },
-    {
-     "id": "status-slip",
-     "label": "Status classification slips"
-    },
-    {
-     "id": "relationships-unpublished",
-     "label": "Topology incomplete"
-    },
-    {
-     "id": "circuit-unavailable",
-     "label": "Circuit availability says nothing"
-    },
-    {
-     "id": "domain-unplaced",
-     "label": "Capabilities unplaced"
-    },
-    {
-     "id": "feature-own",
-     "label": "Features group nothing"
-    },
-    {
-     "id": "name-differs",
-     "label": "Display names differ"
-    },
-    {
-     "id": "version-suffix",
-     "label": "Version suffixes"
-    },
-    {
-     "id": "demo-unmarked",
-     "label": "Demo capabilities unmarked"
-    },
-    {
-     "id": "provider-named",
-     "label": "Capabilities named as providers"
-    },
-    {
-     "id": "mode-missing",
-     "label": "Mode missing"
-    },
-    {
-     "id": "scenario-named-apart",
-     "label": "Main scenario named apart"
-    },
-    {
-     "id": "garbled-text",
-     "label": "Garbled characters"
-    }
-   ]
-  },
-  "scope": {
-   "label": "Scope",
-   "kind": "choice",
-   "default": "all",
-   "placement": "inline",
-   "about": "Which checks the queue lists: those over the whole catalogue, the sampled declarations, the estate topology, or all of them.",
-   "options": [
-    {
-     "id": "all",
-     "label": "All scopes"
-    },
-    {
-     "id": "catalogue",
-     "label": "Whole catalogue"
-    },
-    {
-     "id": "sample",
-     "label": "Sampled declarations"
-    },
-    {
-     "id": "topology",
-     "label": "Estate topology"
-    }
-   ]
-  },
-  "severity": {
-   "label": "Severity",
-   "kind": "choice",
-   "default": "all",
-   "placement": "inline",
-   "about": "Which checks the queue lists by what they find: refused or blocking, needing review, or a notice.",
-   "options": [
-    {
-     "id": "all",
-     "label": "All severities"
-    },
-    {
-     "id": "danger",
-     "label": "Refuses or blocks"
-    },
-    {
-     "id": "warn",
-     "label": "Needs review"
-    },
-    {
-     "id": "info",
-     "label": "Notice"
-    }
-   ]
-  },
   "xcap": {
    "label": "Watching",
    "kind": "choice",
@@ -615,7 +410,7 @@
       "each": "@surface/clients",
       "as": "c",
       "fields": {
-       "href": "?client={@key}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+       "href": "?client={@key}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
        "label": "@c/label",
        "glyph": "@c/glyph",
        "current": "@select/{@inputs/client}/{@key}?"
@@ -628,7 +423,7 @@
       "each": "@surface/states",
       "as": "s",
       "fields": {
-       "href": "?client={@inputs/client}&state={@key}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+       "href": "?client={@inputs/client}&state={@key}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
        "label": "@s/label",
        "glyph": "@s/glyph",
        "current": "@select/{@inputs/state}/{@key}?"
@@ -676,7 +471,6 @@
         "cap": "@inputs/cap",
         "look": "@inputs/look",
         "at": "@inputs/at",
-        "f": "@inputs/f",
         "watch": "@pages/watch/{@inputs/xcap}/query"
        }
       },
@@ -708,7 +502,7 @@
           "brand-href": "{@pages/pages/{@nav/product/home}/href}client={@inputs/client}",
           "brand-about": "@nav/bar/0/about",
           "search": "@nav/bar/1/label",
-          "search-href": "?client={@inputs/client}&state=palette&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+          "search-href": "?client={@inputs/client}&state=palette&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
           "search-keys": "@cmd/palette/item/keys/pc",
           "search-about": "@nav/bar/1/about",
           "environment": "@nav/bar/2/label",
@@ -720,7 +514,7 @@
            "each": "@nav/theme/options",
            "as": "t",
            "fields": {
-            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}&theme={@t/id}",
+            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&theme={@t/id}",
             "label": "@t/label",
             "id": "@t/id"
            }
@@ -733,7 +527,7 @@
           "items": [
            {
             "command": "shortcuts",
-            "href": "?client={@inputs/client}&state=keys&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state=keys&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
             "label": "@cmd/shortcuts/item/label",
             "glyph": "@cmd/shortcuts/item/glyph",
             "keys": "@cmd/shortcuts/item/keys/pc",
@@ -741,14 +535,14 @@
            },
            {
             "command": "change-workspace",
-            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
             "label": "@cmd/change-workspace/item/label",
             "glyph": "@cmd/change-workspace/item/glyph",
             "about": "@cmd/change-workspace/item/about"
            },
            {
             "command": "sign-out",
-            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
             "label": "@cmd/sign-out/item/label",
             "glyph": "@cmd/sign-out/item/glyph",
             "about": "@cmd/sign-out/item/about"
@@ -758,7 +552,7 @@
            "each": "@shells/{@fr/client}/adds",
            "as": "a",
            "fields": {
-            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
             "label": "@a/label",
             "glyph": "@a/glyph",
             "about": "@a/about"
@@ -766,7 +560,7 @@
           },
           "signed-out": "@select/{@inputs/state}/signed-out?",
           "sign-in": "@cmd/sign-in/item/label",
-          "sign-in-href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}"
+          "sign-in-href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}"
          }
         ],
         "rail": [
@@ -787,7 +581,7 @@
            }
           },
           "collapse": "@nav/rail/collapse",
-          "collapse-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+          "collapse-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
           "collapse-keys": "@cmd/rail/item/keys/pc",
           "collapse-about": "@nav/rail/narrow"
          }
@@ -853,13 +647,6 @@
               "glyph": "@l/glyph"
              }
             ]
-           },
-           {
-            "block": "pp-step",
-            "when": "@select/{@pages/pages/{@inputs/page}/body}/findings?",
-            "href": "?client={@inputs/client}&page={@inputs/page}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}",
-            "label": "@rule/{@inputs/f}/item/title",
-            "glyph": "@om/severities/{@finding/{@inputs/f}/item/severity}/glyph"
            },
            {
             "block": "pp-step",
@@ -1176,193 +963,11 @@
           ]
          },
          {
-          "block": "stack",
-          "when": "@select/{@pages/pages/{@inputs/page}/body}/findings?",
+          "block": "pp-embed",
+          "when": "@select/{@pages/pages/{@inputs/page}/body}/review?",
           "unless": "@select/{@inputs/state}/signed-out?",
-          "body": [
-           {
-            "block": "om-head",
-            "title": "@om/words/findings-title",
-            "actions": [
-             {
-              "href": "?client={@inputs/client}&page={@inputs/page}&f={@inputs/f}",
-              "label": "@om/words/run-checks",
-              "glyph": "play",
-              "kind": "primary",
-              "about": "@om/words/run-checks-about"
-             }
-            ]
-           },
-           {
-            "block": "om-tiles",
-            "label": "@om/words/findings-title",
-            "items": [
-             {
-              "value": "@review/figures/entries",
-              "label": "@om/words/entries",
-              "about": "@om/words/entries-about",
-              "href": "{@pages/pages/ontology-classification/href}client={@inputs/client}"
-             },
-             {
-              "value": "@review/figures/sampled",
-              "label": "@om/words/sampled",
-              "about": "@om/words/sampled-about",
-              "href": "{@pages/pages/ontology-declarations/href}client={@inputs/client}"
-             },
-             {
-              "value": "@review/figures/resolved",
-              "of": "/ {@review/figures/contracts}",
-              "label": "@om/words/resolved",
-              "about": "@om/words/resolved-about",
-              "href": "{@pages/pages/ontology-explorer/href}client={@inputs/client}"
-             }
-            ]
-           },
-           {
-            "block": "om-split",
-            "look": "even",
-            "main": [
-             {
-              "block": "om-box",
-              "title": "@om/words/queue",
-              "look": "plain",
-              "body": [
-               {
-                "block": "om-filters",
-                "label": "@om/words/queue",
-                "controls": [
-                 {
-                  "c": "@control/scope"
-                 },
-                 {
-                  "c": "@control/severity"
-                 }
-                ],
-                "keep": [
-                 {
-                  "name": "f",
-                  "value": "@inputs/f"
-                 },
-                 {
-                  "name": "client",
-                  "value": "@inputs/client"
-                 },
-                 {
-                  "name": "page",
-                  "value": "@inputs/page"
-                 }
-                ],
-                "submit": "@om/words/apply"
-               },
-               {
-                "block": "om-queue",
-                "label": "@om/words/queue",
-                "empty": "@om/words/queue-empty",
-                "none": "@review/blank/{@inputs/scope}-{@inputs/severity}?",
-                "items": {
-                 "each": "@control/f/options",
-                 "as": "o",
-                 "fields": {
-                  "href": "?client={@inputs/client}&page={@inputs/page}&f={@o/id}&scope={@inputs/scope}&severity={@inputs/severity}",
-                  "in": "@review/queues/{@inputs/scope}-{@inputs/severity}/{@o/id}?",
-                  "current": "@omselect/{@inputs/f}/{@o/id}?",
-                  "severity": "@finding/{@o/id}/item/severity",
-                  "glyph": "@om/severities/{@finding/{@o/id}/item/severity}/glyph",
-                  "title": "@rule/{@o/id}/item/title",
-                  "line": "@finding/{@o/id}/item/line",
-                  "about": "@rule/{@o/id}/item/about"
-                 }
-                }
-               }
-              ]
-             }
-            ],
-            "side": [
-             {
-              "block": "om-box",
-              "title": "@rule/{@inputs/f}/item/title",
-              "look": "plain",
-              "body": [
-               {
-                "block": "om-pairs",
-                "label": "@om/words/identifier",
-                "when": "@finding/{@inputs/f}/item/subject",
-                "items": [
-                 {
-                  "label": "@om/words/identifier",
-                  "value": "@finding/{@inputs/f}/item/subject",
-                  "code": true,
-                  "about": "@rule/{@inputs/f}/item/about"
-                 }
-                ]
-               },
-               {
-                "block": "om-alert",
-                "when": "@finding/{@inputs/f}/item/alert",
-                "tone": "@finding/{@inputs/f}/item/severity",
-                "glyph": "@om/severities/{@finding/{@inputs/f}/item/severity}/glyph",
-                "text": "@finding/{@inputs/f}/item/alert"
-               },
-               {
-                "block": "om-box",
-                "title": "@om/words/evidence",
-                "look": "plain",
-                "body": [
-                 {
-                  "block": "om-pairs",
-                  "label": "@om/words/evidence",
-                  "items": {
-                   "each": "@finding/{@inputs/f}/item/evidence",
-                   "as": "e",
-                   "fields": {
-                    "label": "@e/label",
-                    "value": "@e/value"
-                   }
-                  }
-                 },
-                 {
-                  "block": "om-chips",
-                  "when": "@finding/{@inputs/f}/item/missing/0?",
-                  "label": "@om/words/missing-fields",
-                  "items": {
-                   "each": "@finding/{@inputs/f}/item/missing",
-                   "as": "m",
-                   "fields": {
-                    "label": "@om/facts/{@m}/label",
-                    "about": "@om/facts/{@m}/about",
-                    "tone": "danger"
-                   }
-                  }
-                 },
-                 {
-                  "block": "om-members",
-                  "label": "@om/words/members",
-                  "items": {
-                   "each": "@finding/{@inputs/f}/item/members",
-                   "as": "m",
-                   "fields": {
-                    "id": "@m"
-                   }
-                  },
-                  "more": {
-                   "text": {
-                    "fill": "@om/words/members-more",
-                    "with": {
-                     "more": "@finding/{@inputs/f}/item/more"
-                    }
-                   },
-                   "except": [
-                    "and 0 more"
-                   ]
-                  }
-                 }
-                ]
-               }
-              ]
-             }
-            ]
-           }
-          ]
+          "title": "@place/ontology/item/title",
+          "src": "/designs/circuit-maintenance/prototype.html?view=review&framed=1"
          },
          {
           "block": "stack",
@@ -1506,7 +1111,6 @@
               "cap": "@inputs/cap",
               "look": "@inputs/look",
               "at": "@inputs/at",
-              "f": "@inputs/f",
               "watch": "@pages/watch/{@inputs/xcap}/query"
              }
             }
@@ -1560,7 +1164,7 @@
             "glyph": "@cmd/status/item/glyph",
             "tone": "quiet",
             "about": "@nav/status/4/about",
-            "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
             "command": "status"
            }
           ]
@@ -1602,7 +1206,7 @@
           "label": "@nav/palette/label",
           "placeholder": "@nav/palette/placeholder",
           "close": "@nav/palette/close",
-          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
           "groups": [
            {
             "label": "@nav/palette/places",
@@ -1641,7 +1245,7 @@
              "each": "@nav/commands",
              "as": "c",
              "fields": {
-              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
               "command": "@c/id",
               "label": "@c/label",
               "glyph": "@c/glyph",
@@ -1669,7 +1273,7 @@
           "when": "@select/{@inputs/state}/keys?",
           "title": "@cmd/shortcuts/item/label",
           "close": "@nav/palette/close",
-          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&f={@inputs/f}&scope={@inputs/scope}&severity={@inputs/severity}&xcap={@inputs/xcap}",
+          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
           "command": "@surface/words/keys-command",
           "pc": "@surface/words/keys-pc",
           "mac": "@surface/words/keys-mac",
@@ -1721,7 +1325,7 @@
    }
   },
   {
-   "block": "om-foot",
+   "block": "pp-foot",
    "items": [
     {
      "text": "@surface/words/foot-two"

@@ -22,9 +22,31 @@
   "actor": "caller",
   "intent": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
   "outcome": "objective-pursuit.v1 with the actual capability result, retained request and turns, and an answer or continuation. No repeated initial ranking, pre-dispatch artifact call or post-outcome confidence vote.",
+  "promise": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
   "columns": "definition-only"
  },
  "label": "stale",
+ "identity": {
+  "family": "request-capability-from-objective",
+  "siblings": [
+   "request-capability-from-objective",
+   "request-capability-from-objective-fixture",
+   "request-capability-from-objective-v2",
+   "request-capability-from-objective-v4",
+   "request-capability-from-objective-v5"
+  ],
+  "callers": [
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v14",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": "objective",
+  "disposition": null
+ },
  "experience": {
   "id": "request-capability-from-objective-v3.v1",
   "source": "declared"
@@ -68,6 +90,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -77,6 +102,9 @@
    "id": "ScenarioKernel.NodePlatform",
    "name": "ScenarioKernel.NodePlatform",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sk-node-platform",
     "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"

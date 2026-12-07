@@ -19,9 +19,19 @@
   "actor": "caller",
   "intent": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential binding the exchange consumed",
   "outcome": "web-page.v1 with the status (SCRAPED or NOT_SCRAPED), the URL, HTTP status, content type, location, title, text, links, response hash and credential binding",
+  "promise": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential binding the exchange consumed",
   "columns": "definition-only"
  },
  "label": "stale",
+ "identity": {
+  "family": "scrape-web-page",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "presentation",
+  "disposition": null
+ },
  "experience": {
   "id": "scrape-web-page.v1",
   "source": "declared"
@@ -45,6 +55,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -54,6 +67,9 @@
    "id": "http-exchange",
    "name": "Declared HTTP exchange (capability provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "http-exchange",
     "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"

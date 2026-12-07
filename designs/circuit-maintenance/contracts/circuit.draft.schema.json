@@ -14,6 +14,7 @@
     "emblem",
     "words",
     "label",
+    "identity",
     "experience",
     "given",
     "event",
@@ -28,7 +29,7 @@
     },
     "id": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$",
+      "pattern": "^[a-z][a-z0-9.-]*$",
       "maxLength": 80
     },
     "name": {
@@ -79,17 +80,31 @@
           ],
           "properties": {
             "id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 160
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "version": {
               "type": "integer",
               "minimum": 0
             },
             "digest": {
-              "type": "string",
-              "pattern": "^sha256:[0-9a-f]{64}$"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         }
@@ -128,6 +143,7 @@
         "actor",
         "intent",
         "outcome",
+        "promise",
         "columns"
       ],
       "properties": {
@@ -167,6 +183,19 @@
             }
           ]
         },
+        "promise": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What it promises, in the words its UI/UX contract declares (the review reads it as the capability's promise)."
+        },
         "columns": {
           "enum": [
             "definition-only",
@@ -181,6 +210,86 @@
         "current"
       ],
       "description": "Whether the version label points at the newest definition."
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where it stands in the catalogue, as the ontology review reads it (data/review): its version family and the other IDs declared in it, the capabilities that call it, whether it is a product capability, the domain it is placed in (none is declared yet), the domain the review proposes from its ID, and what is decided for an ID that carries a version suffix.",
+      "required": [
+        "family",
+        "siblings",
+        "callers",
+        "product",
+        "domain",
+        "proposed",
+        "disposition"
+      ],
+      "properties": {
+        "family": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*$",
+          "maxLength": 120
+        },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "uniqueItems": true
+        },
+        "callers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*$",
+            "maxLength": 120
+          },
+          "uniqueItems": true
+        },
+        "product": {
+          "type": "boolean"
+        },
+        "domain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disposition": {
+          "anyOf": [
+            {
+              "enum": [
+                "own",
+                "version",
+                "retire"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
     },
     "experience": {
       "anyOf": [
@@ -219,9 +328,17 @@
       ],
       "properties": {
         "contract": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null where the declaration names no input contract (a platform mechanic, an early version)."
         },
         "fields": {
           "type": "array",
@@ -241,7 +358,15 @@
               },
               "type": {
                 "enum": [
-                  "string", "integer", "number", "boolean", "enum", "const", "object", "array"
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "enum",
+                  "const",
+                  "object",
+                  "array",
+                  "any"
                 ]
               },
               "required": {
@@ -261,14 +386,28 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "state": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 40
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -281,6 +420,9 @@
           "id",
           "name",
           "role",
+          "declared",
+          "fixture",
+          "via",
           "emblem"
         ],
         "properties": {
@@ -290,9 +432,16 @@
             "maxLength": 160
           },
           "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "role": {
             "anyOf": [
@@ -305,6 +454,33 @@
                 "type": "null"
               }
             ]
+          },
+          "declared": {
+            "type": "boolean",
+            "description": "false where the estate refuses its identity (TOPOLOGY_PROVIDER_NOT_DECLARED)."
+          },
+          "fixture": {
+            "type": "boolean",
+            "description": "Its ID reads as a fixture's or a simulator's (data/review/checks.json fixtures)."
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The platform mechanic the review found it listed through, where no operation binds it."
+          },
+          "as": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "description": "The declared identity an undeclared provider is resolved to, staged by its repair."
           },
           "emblem": {
             "anyOf": [
@@ -461,9 +637,16 @@
       ],
       "properties": {
         "contract": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "variants": {
           "type": "array",
@@ -477,14 +660,23 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[A-Z][A-Z0-9_]*$",
-                "maxLength": 64
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "maxLength": 64,
+                "description": "As the declaration spells it: an upper-case status, or a word the review finds slipping (outcome-slip)."
               },
               "classification": {
-                "enum": [
-                  "success",
-                  "failure"
-                ]
+                "anyOf": [
+                  {
+                    "enum": [
+                      "success",
+                      "failure"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "null where its declaration leaves it unclassified."
               }
             }
           }

@@ -19,9 +19,19 @@
   "actor": "caller",
   "intent": "Deliver a retained estate artifact through an authorized output surface - artifact-estate (content-addressed retention, inspect by digest) or stdio (bytes on the calling channel) - with a readback digest at delivery time and named refusals for every unavailable surface or unauthorized destination",
   "outcome": "The artifact-delivery-receipt.v1 with surface, destinationRef, disposition DELIVERED, readbackDigest and the caller material for stdio; or a named refusal naming the missing provider or the authorized destination set",
+  "promise": "Deliver a retained estate artifact through an authorized output surface - artifact-estate (content-addressed retention, inspect by digest) or stdio (bytes on the calling channel) - with a readback digest at delivery time and named refusals for every unavailable surface or unauthorized destination",
   "columns": "definition-only"
  },
  "label": "current",
+ "identity": {
+  "family": "deliver-estate-artifact",
+  "siblings": [],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "publication",
+  "disposition": null
+ },
  "experience": {
   "id": "deliver-estate-artifact.v1",
   "source": "declared"
@@ -65,6 +75,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"

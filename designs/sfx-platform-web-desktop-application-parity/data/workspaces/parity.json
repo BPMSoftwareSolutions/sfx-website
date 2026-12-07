@@ -64,7 +64,7 @@
  ],
  "blocks": [
   {
-   "block": "om-tiles",
+   "block": "pp-tiles",
    "label": "@surface/words/parity",
    "items": [
     {
@@ -150,7 +150,7 @@
    "span": "@drift/span"
   },
   {
-   "block": "om-foot",
+   "block": "pp-foot",
    "items": [
     {
      "text": "@surface/words/foot-two"

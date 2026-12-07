@@ -1,0 +1,162 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "generate-executive-financial-report-v14",
+ "name": "Generate Executive Financial Report V14",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/circuit-maintenance/scripts/capture.mjs",
+  "read": "2026-12-07T01:18:01.416Z",
+  "model": 34,
+  "definition": "sha256:1e5aa05be2087d08d4183b0bf758833ddc4d5fcac4bd03874ec8e6916f60424e",
+  "authority": {
+   "id": "generate-executive-financial-report-v14.v1",
+   "version": 125068,
+   "digest": "sha256:69cf3b00c4e07ca00426c04577d085808fb6ac478cc263bdf6b1b321cc453b64"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "a caller",
+  "intent": "Executive financial report: the runâ€™s own capability",
+  "outcome": "the outcome of request-capability-from-objective-v3, as it answered it.",
+  "promise": "Executive financial report: the runâ€™s own capability",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "identity": {
+  "family": "generate-executive-financial-report",
+  "siblings": [
+   "generate-executive-financial-report",
+   "generate-executive-financial-report-v10",
+   "generate-executive-financial-report-v11",
+   "generate-executive-financial-report-v12",
+   "generate-executive-financial-report-v13",
+   "generate-executive-financial-report-v15",
+   "generate-executive-financial-report-v17",
+   "generate-executive-financial-report-v2",
+   "generate-executive-financial-report-v3",
+   "generate-executive-financial-report-v4",
+   "generate-executive-financial-report-v5",
+   "generate-executive-financial-report-v6",
+   "generate-executive-financial-report-v7",
+   "generate-executive-financial-report-v8",
+   "generate-executive-financial-report-v9"
+  ],
+  "callers": [],
+  "product": true,
+  "domain": null,
+  "proposed": "financial",
+  "disposition": null
+ },
+ "experience": {
+  "id": "generate-executive-financial-report-v14.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "generate-executive-financial-report-v14-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "generate-executive-financial-report-v14-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "request-capability-from-objective-v3",
+   "name": "Request Capability From Objective V3 (capability provider)",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": {
+    "id": "request-capability-from-objective-v3",
+    "sha256": "44ec37689856022dcaff929381e8e05bd930923807195ee363695c88864763d5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "generate-executive-financial-report-v14-c1-request-port",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v14-c1-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "generate-executive-financial-report-v14-answer-port",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "operation.1",
+   "kind": "transformation",
+   "slot": "generate-executive-financial-report-v14-c1-request-port",
+   "provider": null,
+   "calls": "request-capability-from-objective-v3",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"request-capability-from-objective-v3\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"request-capability-from-objective-v3\"\n      },\n      \"inputType\": {\n   …",
+   "digest": "sha256:884cf2d57c0f3665b9b943aefe41b3bb4c48bfb5c1d8694150ea4b4057340c33"
+  },
+  {
+   "name": "operation.2",
+   "kind": "invocation",
+   "slot": "generate-executive-financial-report-v14-c1-port",
+   "provider": "request-capability-from-objective-v3",
+   "calls": "request-capability-from-objective-v3",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"request-capability-from-objective-v3\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:f5427384ce56830a3618cfca0e8b56f2cf755deb369c721c5736f80e1ea4c8c4"
+  },
+  {
+   "name": "operation.3",
+   "kind": "transformation",
+   "slot": "generate-executive-financial-report-v14-answer-port",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"result\"\n  }\n}",
+   "digest": "sha256:cfeee8759d237aa01802ad8d704f2c37fc0288c2d15e7ab8d2680b88a853882f"
+  }
+ ],
+ "then": {
+  "contract": "generate-executive-financial-report-v14-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

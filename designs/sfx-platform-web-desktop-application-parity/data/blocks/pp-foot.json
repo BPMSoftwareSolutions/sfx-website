@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-foot",
+ "label": "Foot",
+ "meaning": "The line under every page: that it is a design, and what it was read from.",
+ "slots": {
+  "items": { "kind": "list", "required": true, "fields": { "text": "text" } }
+ },
+ "parts": [
+  { "tag": "footer", "class": "pp-foot", "children": [{ "tag": "span", "each": "@items", "as": "i", "class": "pp-foot-item", "text": "@i/text" }] }
+ ]
+}

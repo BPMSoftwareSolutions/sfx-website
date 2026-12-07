@@ -22,9 +22,37 @@
   "actor": "caller",
   "intent": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding",
   "outcome": "http-exchange-result.v1 EXCHANGED for a 2xx status or HTTP_ERROR otherwise, with the status, content type, body text, base64 body bytes, body hash and the allowed response headers (content-type, retry-after, location); a vault failure is refused as VAULT_CREDENTIAL_FAILED; the credential value never enters the run input or result",
+  "promise": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding",
   "columns": "definition-only"
  },
  "label": "current",
+ "identity": {
+  "family": "http-exchange",
+  "siblings": [
+   "http-exchange-public"
+  ],
+  "callers": [
+   "ask-model",
+   "ask-system-one",
+   "authoring-altitude-model-stubs",
+   "capture-estate-live-observation",
+   "dispatch-pair-demo",
+   "fetch-finance15-module",
+   "resolve-equity-market-price-evidence",
+   "resolve-equity-market-price-evidence-v2",
+   "scrape-web-page",
+   "ui-page-provider-drilldown",
+   "ui-region-footer",
+   "ui-region-header",
+   "ui-region-left-sidebar",
+   "ui-region-middle",
+   "ui-region-right-sidebar"
+  ],
+  "product": true,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
  "experience": {
   "id": "http-exchange.v1",
   "source": "declared"
@@ -98,6 +126,9 @@
    "id": "sfx-vault-file-reference",
    "name": "Host vault file read by store locator (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sfx-vault-file-reference",
     "sha256": "60a8a36ce72c95f6d0f7cd42a3b3635a5d0bf57aed383199baf73128738deb89"
@@ -107,6 +138,9 @@
    "id": "sda-declared-read-graph-provider.v1",
    "name": "Declared Read Graph Provider (query runner)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "sda-declared-read-graph-provider-v1",
     "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
@@ -116,9 +150,24 @@
    "id": "http-client-vault-exchange",
    "name": "Native HTTP client with a vault-held credential (declared dependency provider)",
    "role": "platform",
+   "declared": true,
+   "fixture": false,
+   "via": null,
    "emblem": {
     "id": "http-client-vault-exchange",
     "sha256": "b36486995439a6aacc27fb17913aebcdde04b793242636765d266e6fe43f1791"
+   }
+  },
+  {
+   "id": "fixture-166-provider",
+   "name": "fixture-166-provider",
+   "role": null,
+   "declared": true,
+   "fixture": true,
+   "via": "sda-embodiment-plan-port.v1",
+   "emblem": {
+    "id": "fixture-166-provider",
+    "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e"
    }
   }
  ],
