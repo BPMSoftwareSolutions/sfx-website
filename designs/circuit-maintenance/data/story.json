@@ -1,0 +1,73 @@
+{
+  "$schema": "../contracts/story.draft.schema.json",
+  "about": "The review page's words and what it shows: the scenes in order, the screens each one passes through (drawn from the scene's own replay, never pictures), the circuit's parts and where each scene works on them, and the scenes that follow once these two are confirmed.",
+  "title": "Circuit maintenance",
+  "lede": "Maintenance from the circuit you already read. The estate view and the scenario circuit blueprint are the workbench: every chip opens its circuit, every part of the circuit opens its lens beneath it, and every change, repair, removal and trial run is made there, on the drawing, with the run still lit on it.",
+  "how": [
+    { "glyph": "network", "text": "Start where you already look: the run across the estate, each capability it reached a chip holding its own blueprint, lit as the run left it." },
+    { "glyph": "route", "text": "Open a chip and its blueprint fills the canvas. Every part is a link: the open one lit, the parts it touches clear, the rest dimmed." },
+    { "glyph": "layout", "text": "Its lens opens beneath, a few big tiles with icons; hover one for what it says at full fidelity, press one to go a level deeper." },
+    { "glyph": "wand", "text": "Findings sit on the parts they are about. Clean up lists them worst first and repairs the ones that need no choice." },
+    { "glyph": "play", "text": "Run it, with the staged changes, and watch the dot go out through each slot to its provider and back, lighting what it passes." },
+    { "glyph": "proposal", "text": "Every change waits in one change set, across circuits, until it is submitted for approval as one authoring request." }
+  ],
+  "sections": {
+    "scenes": "Scenes",
+    "scenesSub": "Each is played on the workbench itself, step by step: the cursor moves to the part, presses it, types into it. Step back and forward, slow it down, or take your turn.",
+    "screens": "Screens",
+    "screensSub": "Each screen is the workbench in the state that step of the scene leaves it, drawn here from the scene's own replay. Open one to work from there.",
+    "parts": "What you maintain, and where",
+    "partsSub": "Every part of the circuit, what you can do to it from the circuit, and the steps of the scenes that do it.",
+    "next": "Next scenes",
+    "nextSub": "Data only, under the same contract, once these two are confirmed.",
+    "real": "What is the estate's, and what is the design's",
+    "open": "Open the workbench",
+    "play": "Play",
+    "steps": "{n} steps",
+    "chapters": "{n} chapters",
+    "at": "Step {n}"
+  },
+  "scenes": ["troubleshoot", "compose"],
+  "screens": [
+    { "scene": "troubleshoot", "after": "estate", "title": "In the estate", "note": "The run as it ended: the path of the failure in red and amber." },
+    { "scene": "troubleshoot", "after": "step", "title": "A step, opened", "note": "Step 7 lit red, its slot, provider and model clear; its lens beneath." },
+    { "scene": "troubleshoot", "after": "instructions", "title": "Model instructions", "note": "The role's instructions and response schema, edited in place." },
+    { "scene": "troubleshoot", "after": "then", "title": "The outcome contract", "note": "Where the failed call ended: no declared outcome matched." },
+    { "scene": "troubleshoot", "after": "fix", "title": "Cleaned up", "note": "Findings repaired; each one waits in the change set." },
+    { "scene": "troubleshoot", "after": "go", "title": "A trial run", "note": "The repaired circuit, run with its staged changes." },
+    { "scene": "compose", "after": "lacks", "title": "A new circuit", "note": "Its boundary and event, and what it still lacks." },
+    { "scene": "compose", "after": "analyze", "title": "A capability bound as a provider", "note": "A step bound through its slot to the estate's own capability." },
+    { "scene": "compose", "after": "explain", "title": "An inference model", "note": "A model role on its step: OpenAI, picked from the four." },
+    { "scene": "compose", "after": "experience", "title": "Its UI/UX contract", "note": "Derived from the declaration: a control per field, a view per outcome." },
+    { "scene": "compose", "after": "prepare-goes", "title": "A step removed", "note": "Struck through until submit; what it leaves behind is found." },
+    { "scene": "compose", "after": "changes", "title": "The change set", "note": "Every part of the new capability, ready to submit." }
+  ],
+  "parts": [
+    { "kind": "provider", "does": "Open its own circuit, bind a capability as one, remove one no step uses", "beats": [["troubleshoot", "to-ask-model"], ["compose", "analyze"], ["compose", "tidy"]] },
+    { "kind": "operation", "does": "Add a step from a template, bind it, insert after, remove it with what it touches shown first; read its binding", "beats": [["troubleshoot", "step"], ["compose", "prepare"], ["compose", "binding"], ["compose", "prepare-goes"]] },
+    { "kind": "slot", "does": "Added with the step that calls through it; found and removed when nothing calls through it", "beats": [["compose", "analyze"], ["compose", "tidy"]] },
+    { "kind": "field", "does": "Add, type, require, remove, with the controls that read it shown first", "beats": [["compose", "ticker"], ["compose", "horizon"], ["compose", "horizon-goes"]] },
+    { "kind": "event", "does": "Named from the capability; starts the first step; rename", "beats": [["compose", "event"]] },
+    { "kind": "variant", "does": "Add, classify, declare the outcomes the words name, remove", "beats": [["troubleshoot", "declare"], ["compose", "explained"], ["compose", "failures"]] },
+    { "kind": "experience", "does": "Derive from the declaration; see which control reads which field", "beats": [["compose", "experience"], ["compose", "horizon-goes"]] },
+    { "kind": "model", "does": "Pick TypeSafe AI's System One, DeepSeek, Gemini or OpenAI for a role; swap it", "beats": [["troubleshoot", "model"], ["compose", "explain"], ["compose", "judge"]] },
+    { "kind": "model", "word": "Model instructions", "glyph": "file", "does": "Write what the role is asked and the schema its answer must hold", "beats": [["troubleshoot", "name-schema"], ["compose", "explain-instructions"], ["compose", "judge-question"]] },
+    { "kind": "capability", "word": "Clean up", "glyph": "wand", "does": "Findings worst first; the ones that need no choice repaired together", "beats": [["troubleshoot", "fix"], ["compose", "tidy"]] },
+    { "kind": "observe", "word": "Run it", "glyph": "play", "does": "A trial run with the staged changes, lit along the wires", "beats": [["troubleshoot", "go"], ["compose", "go"]] }
+  ],
+  "next": [
+    { "glyph": "reconcile", "title": "Swap a model across the estate", "text": "Every role that runs on DeepSeek Flash, in every circuit, moved to Gemini in one change set; each circuit's trial run after." },
+    { "glyph": "cluster", "title": "Retire a provider", "text": "Open a provider and see every circuit that binds it; rebind each step, then remove it." },
+    { "glyph": "plug", "title": "Rebind a slot", "text": "A slot moved to another platform; every step that calls through it shown before it moves." },
+    { "glyph": "bolt", "title": "Rename an event", "text": "What listens for it, in the estate, before the name changes." },
+    { "glyph": "layout", "title": "Change a UI/UX contract", "text": "A control's type changed with the field it reads; the views of each outcome reviewed." },
+    { "glyph": "trash", "title": "Retire a capability", "text": "Every circuit that calls it, and the runs that reached it, before it leaves the catalogue." }
+  ],
+  "real": [
+    { "glyph": "database", "text": "The 15 circuits are the estate's declarations as the capability console captured them on 2026-12-03 (scripts/seed.mjs reads them; nothing is copied but what is drawn, named by its definition, version and digest)." },
+    { "glyph": "network", "text": "The run's structure is run 321bffd5's: which capability called which, by which step, 36 executions kept." },
+    { "glyph": "sparkle", "text": "The model roles, their selections and instructions are drawn by this design (data/models.json): the estate keeps them in each capability's model-selection data, which the build reads." },
+    { "glyph": "alert", "text": "The failure is staged: the commentary role names no response schema, and the design's run fails its step on it. Every run here is simulated by the circuits' own rules (js/model.js); the build admits a trial run through the existing admission and reads its evidence." },
+    { "glyph": "proposal", "text": "Submit makes one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added." }
+  ]
+}

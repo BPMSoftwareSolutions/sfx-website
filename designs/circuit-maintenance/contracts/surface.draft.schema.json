@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/surface.draft.json",
+  "title": "Every word the workbench says",
+  "description": "The workbench's words (data/surface.json): the top bar, the view bar, the blueprint's columns and legend, the lights, the change marks, the verbs of the change set, the lens's tiles and actions and their values, the editors, the panels, the toasts, the estate view, the popups and the scene player. A text with {name} is filled from the data. Nothing a page draws is written in its code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "serial",
+    "top",
+    "viewbar",
+    "lights",
+    "toasts",
+    "estate",
+    "popup",
+    "player",
+    "editor",
+    "panels",
+    "circuit",
+    "states",
+    "verbs",
+    "lens"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/surface.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "serial": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of the next change set."
+    },
+    "top": {
+      "$ref": "#/$defs/words"
+    },
+    "viewbar": {
+      "$ref": "#/$defs/words"
+    },
+    "lights": {
+      "$ref": "#/$defs/words"
+    },
+    "toasts": {
+      "$ref": "#/$defs/words"
+    },
+    "estate": {
+      "$ref": "#/$defs/words"
+    },
+    "popup": {
+      "$ref": "#/$defs/words"
+    },
+    "player": {
+      "$ref": "#/$defs/words"
+    },
+    "editor": {
+      "$ref": "#/$defs/words"
+    },
+    "panels": {
+      "$ref": "#/$defs/words"
+    },
+    "circuit": {
+      "type": "object",
+      "properties": {
+        "legend": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "tone"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tone": {
+                "enum": [
+                  "gold",
+                  "blue",
+                  "violet",
+                  "magenta",
+                  "green",
+                  "red",
+                  "amber",
+                  "cyan",
+                  "plain",
+                  "warn",
+                  "ok",
+                  "info",
+                  "danger"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          }
+        }
+      },
+      "required": [
+        "added",
+        "edited",
+        "removed"
+      ]
+    },
+    "verbs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          }
+        }
+      },
+      "required": [
+        "add",
+        "set",
+        "remove",
+        "create"
+      ]
+    },
+    "lens": {
+      "type": "object",
+      "required": [
+        "tiles",
+        "actions"
+      ],
+      "properties": {
+        "tiles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "glyph"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "glyph"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+              },
+              "panel": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              "editor": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              "sel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "danger": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 600
+        },
+        {
+          "$ref": "#/$defs/words"
+        }
+      ]
+    }
+  }
+}

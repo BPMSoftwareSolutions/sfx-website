@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/story.draft.json",
+  "title": "The review page",
+  "description": "What the review page says and shows (data/story.json): its words, the scenes in order, the screens each passes through (a scene and the beat after which it is drawn), the circuit's parts with the beats that work on them, the next scenes and what is the estate's and what is the design's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "title",
+    "lede",
+    "how",
+    "sections",
+    "scenes",
+    "screens",
+    "parts",
+    "next",
+    "real"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/story.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "lede": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "how": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "glyph",
+          "text"
+        ],
+        "properties": {
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenes",
+        "scenesSub",
+        "screens",
+        "screensSub",
+        "parts",
+        "partsSub",
+        "next",
+        "nextSub",
+        "real",
+        "open",
+        "play",
+        "steps",
+        "chapters",
+        "at"
+      ],
+      "properties": {
+        "scenes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "scenesSub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "screens": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "screensSub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "parts": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "partsSub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "next": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "nextSub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "real": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "open": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "play": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "steps": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "chapters": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+      }
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene",
+          "after",
+          "title",
+          "note"
+        ],
+        "properties": {
+          "scene": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "does",
+          "beats"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "beats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        }
+      }
+    },
+    "next": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "glyph",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "real": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "glyph",
+          "text"
+        ],
+        "properties": {
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      }
+    }
+  }
+}

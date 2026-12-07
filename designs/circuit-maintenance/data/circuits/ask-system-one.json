@@ -1,0 +1,285 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "ask-system-one",
+ "name": "Ask system one",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/ask-system-one.json",
+  "read": "2026-12-03T09:23:55.388Z",
+  "model": 34,
+  "definition": "sha256:b78dcad106a425d7e23251019fffa4310c842a2921b1b63bdaee69a6bbfe16de",
+  "authority": {
+   "id": "ask-system-one.v1",
+   "version": 124739,
+   "digest": "sha256:2121522ff82b06a56d76c2f70fa3925838e015428616fafdc63b954f0dacfe51"
+  }
+ },
+ "emblem": {
+  "id": "ask-system-one",
+  "sha256": "d87a5deca6e362a03404fe461f0e5e5a8ec0b4afc0b49f935b78d07b14e3c961"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Ask TypeSafe's System One model (Jev) typed questions about a state and get typed answers back, with no text generation, through our own providers: the estate database composes the request {model, state, questions} for POST https://api.typesafe.ai/v1/systemone (statement of sql/inspect/typesafe/00-compose-system-one-request.sql on sfx-estate-database run-statement), http-exchange sends it with the vault credential TYPESAFE_AI_API_KEY injected as Authorization Bearer (the key never enters the run input or result), and the estate database reads the response into typed answers (sql/inspect/typesafe/01-read-system-one-answers.sql): choice with per-option probabilities and confidence, score with its legend, noul with the probability a statement is true, box; and the token usage",
+  "outcome": "system-one-answers.v1 ANSWERED with the model, the typed answers keyed by question id and the token usage, or REFUSED, CONTEXT_EXCEEDED, UNAUTHORIZED, TOO_LARGE, RATE_LIMITED, OVERLOADED or FAILED with the HTTP status and the response body as detail; the caller context, when given, returns as context",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "experience": {
+  "id": "ask-system-one.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "system-one-request.v1",
+  "fields": [
+   {
+    "name": "state",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "questions",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "model",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "context",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "ask-system-one-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  },
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "capability",
+   "emblem": {
+    "id": "http-exchange",
+    "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "ask-system-one-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "ask-system-one-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "ask-system-one-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "ask-system-one-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "ask-system-one-exchange",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "ask-system-one-answer-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "ask-system-one-answer-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "ask-system-one-answer-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "ask-system-one-answer",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "ask-system-one-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:852bce99e61698d99d3e1808d3d923255233767d3135486b023eb33247399cb4"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "ask-system-one-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:a280d464d691f5b7cb84c349a6f545842f32f709ac561dfd5fcfb7aa1b616277"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "ask-system-one-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:0d7ca922dc73b73c099bf43aadf23a3902125c28e4072a26e2b1e9477f7d4821"
+  },
+  {
+   "name": "compose",
+   "kind": "statement",
+   "slot": "ask-system-one-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "-- 00-compose-system-one-request: the http-exchange request of one TypeSafe System One call, composed from the input of\n-- ask-system-one {state, questions, model?}. The body is {model, state, questions} for POST\n-- https://api.typesafe.ai/v1/systemone (model jev-latest unless named; a state given as an object or array is sent as JSON,\n-- text as a string). The credential is named by its vault reference TYPESAFE_AI_…",
+   "digest": "sha256:efea2918f2753e8e596d86c6a845c72e4d050c83c53f126763a14177fb377bc2"
+  },
+  {
+   "name": "exchange",
+   "kind": "invocation",
+   "slot": "ask-system-one-exchange",
+   "provider": "http-exchange",
+   "calls": "http-exchange",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"http-exchange\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:ff5406342613452cc1917807a6d10e6c26ff6809851c283b46f02afd63734f6e"
+  },
+  {
+   "name": "answer-vault",
+   "kind": "other",
+   "slot": "ask-system-one-answer-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:43e8368d5cd570446ccb0056eb52767ff456dd5c07fbb4575779a0b6663b7f9c"
+  },
+  {
+   "name": "answer-credential",
+   "kind": "other",
+   "slot": "ask-system-one-answer-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:27872c5d64cdbc99c9de68f450529e87a2fdfae3d2063d65ee8bde55bcd98ef0"
+  },
+  {
+   "name": "answer-open",
+   "kind": "other",
+   "slot": "ask-system-one-answer-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:b247316e2e9b5b3ef7f2853a212a9c809057b600c533352b6459b60dbe5c3c4c"
+  },
+  {
+   "name": "answer",
+   "kind": "statement",
+   "slot": "ask-system-one-answer",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "-- 01-read-system-one-answers: the outcome of one TypeSafe System One call (system-one-answers.v1), read from the\n-- http-exchange result the dispatch returns under result. A 2xx JSON body is ANSWERED with the model that answered, the\n-- typed answers keyed by question id (choice with its probabilities and confidence, score with its legend, noul with the\n-- probability the statement is true, box) and the token usage…",
+   "digest": "sha256:512d884c6a7cbf7a6c440088b13eaa4b43ff4cab0da04cadc5c6fc934c0072b6"
+  }
+ ],
+ "then": {
+  "contract": "system-one-answers.v1",
+  "variants": [
+   {
+    "id": "ANSWERED",
+    "classification": "success"
+   },
+   {
+    "id": "REFUSED",
+    "classification": "failure"
+   },
+   {
+    "id": "CONTEXT_EXCEEDED",
+    "classification": "failure"
+   },
+   {
+    "id": "UNAUTHORIZED",
+    "classification": "failure"
+   },
+   {
+    "id": "TOO_LARGE",
+    "classification": "failure"
+   },
+   {
+    "id": "RATE_LIMITED",
+    "classification": "failure"
+   },
+   {
+    "id": "OVERLOADED",
+    "classification": "failure"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

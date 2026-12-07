@@ -1,0 +1,86 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "read-dsl-authoring-fingerprint",
+ "name": "Read dsl authoring fingerprint",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/read-dsl-authoring-fingerprint.json",
+  "read": "2026-12-03T09:24:53.299Z",
+  "model": 34,
+  "definition": "sha256:34ee055f361db0caa50e5ca262771f28870e58fb9f5794b9d50229854725882b",
+  "authority": {
+   "id": "read-dsl-authoring-fingerprint.v1",
+   "version": 124261,
+   "digest": "sha256:17cce7548e00a9fbcb375e96786ef2e6767c6acd443694e306afa99af73fab38"
+  }
+ },
+ "emblem": {
+  "id": "read-dsl-authoring-fingerprint",
+  "sha256": "b2d5230dc8f3f4572c69ed43e14fd02b8e04ef9a2684f8a3ed53693f471b3fb6"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Report, for every capability authored through capability-from-dsl, whether it still carries the authoring fingerprint (no label, the scaffold transformation, a terminal outcome reusing the capability identity, a terminal outcome without a terminal variant) and the retained source to re-author it from",
+  "outcome": "A count-paired list of fingerprinted capabilities with one flag per finding and the latest retained source digest",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "read-dsl-authoring-fingerprint.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "read-dsl-authoring-fingerprint-request.v1",
+  "fields": [
+   {
+    "name": "capabilityId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "read-dsl-authoring-fingerprint-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-dsl-authoring-fingerprint-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read",
+   "kind": "statement",
+   "slot": "read-dsl-authoring-fingerprint-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.read_dsl_authoring_fingerprint @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:ab9dc2e4560e5f426d0bea53a891f3cb33b1ec5b4e2caa5b8a3093d7d9e56512"
+  }
+ ],
+ "then": {
+  "contract": "read-dsl-authoring-fingerprint-result.v1",
+  "variants": [
+   {
+    "id": "READ",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

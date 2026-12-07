@@ -1,0 +1,135 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "analyze-financial-position",
+ "name": "Analyze financial position",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/analyze-financial-position.json",
+  "read": "2026-12-03T09:24:10.458Z",
+  "model": 34,
+  "definition": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6",
+  "authority": {
+   "id": "analyze-financial-position.v1",
+   "version": 124449,
+   "digest": "sha256:4882a279cc43e3ebb9c9b0bbae093f16dceaac321b31ddfe33f8540dfa81833a"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony",
+  "outcome": "financial-analysis-result.v2 VALIDATED when the position passes every declared check (current ratio at least 1, debt to equity at most 2.5, interest coverage at least 1, a scenario band with spread), REFUSED with a finding for each failed check, NO_EVIDENCE when no source gives a market price, with the FPA score and the evidence",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "analyze-financial-position.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "financial-position-request.v2",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "scenarioCount",
+    "type": "integer",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "analyze-financial-position-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "analyze-financial-position-prepare-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "analyze-financial-position-dispatch-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "analyze-financial-position-analyze-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "statement",
+   "slot": "analyze-financial-position-prepare-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+   "digest": "sha256:1f7c23fb2832495fa094d70d9bb08c70c7ea7e74e8b505ff857571680bbc2f8d"
+  },
+  {
+   "name": "score",
+   "kind": "invocation",
+   "slot": "analyze-financial-position-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:43d5dbe4b20ea8c809daf5d0f137cde0107ed104f56b4e0814858458843e72c0"
+  },
+  {
+   "name": "analyze",
+   "kind": "statement",
+   "slot": "analyze-financial-position-analyze-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'analyze';",
+   "digest": "sha256:604c86da62a3aebf371a04b09040dbe84a0aea8eca735b8194b9d66a00023cbd"
+  }
+ ],
+ "then": {
+  "contract": "financial-analysis-result.v2",
+  "variants": [
+   {
+    "id": "VALIDATED",
+    "classification": "success"
+   },
+   {
+    "id": "REFUSED",
+    "classification": "failure"
+   },
+   {
+    "id": "NO_EVIDENCE",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

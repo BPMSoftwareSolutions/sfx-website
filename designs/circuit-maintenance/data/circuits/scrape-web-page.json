@@ -1,0 +1,169 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "scrape-web-page",
+ "name": "Scrape web page",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/scrape-web-page.json",
+  "read": "2026-12-03T09:24:34.809Z",
+  "model": 34,
+  "definition": "sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257",
+  "authority": {
+   "id": "scrape-web-page.v1",
+   "version": 124442,
+   "digest": "sha256:3ef81beeb5808e878ae530eabfd4d1fe2751e3152641a2c9560c22c32ade44f8"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential binding the exchange consumed",
+  "outcome": "web-page.v1 with the status (SCRAPED or NOT_SCRAPED), the URL, HTTP status, content type, location, title, text, links, response hash and credential binding",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "experience": {
+  "id": "scrape-web-page.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "scrape-web-page-request.v1",
+  "fields": [
+   {
+    "name": "url",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "scrape-web-page-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "http-exchange",
+    "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "scrape-web-page-prepare-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "scrape-web-page-prepare-credential",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "scrape-web-page-bind-credential",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "scrape-web-page-prepare-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "scrape-web-page-exchange",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "scrape-web-page-extract-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "statement",
+   "slot": "scrape-web-page-prepare-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.web_page_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+   "digest": "sha256:8d56a2f85c8094b7a29e0ef361164d4d6853de49e2f07904fe839efc00e6cbd8"
+  },
+  {
+   "name": "prepare-credential",
+   "kind": "transformation",
+   "slot": "scrape-web-page-prepare-credential",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"literal\",\n        \"value\": \"SFX_WEB_USER_AGENT\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"literal\",\n        \"value\": \"scrape-web-page\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"literal\",\n        \"value\": \"scrape-web-page\"\n      },\n      \"endpointAuthorityDigest\": {\n        \"op\": \"literal\"…",
+   "digest": "sha256:ed60d05ee6309b79f3ebef7e90cc307f879477977cd5e62e87fcbc25ef720484"
+  },
+  {
+   "name": "bind-credential",
+   "kind": "transformation",
+   "slot": "scrape-web-page-bind-credential",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"disposition\": {\n        \"op\": \"literal\",\n        \"value\": \"BOUND\"\n      },\n      \"opaqueBindingId\": {\n        \"op\": \"literal\",\n        \"value\": \"SFX_WEB_USER_AGENT\"\n      },\n      \"credentialInjectionRuleId\": {\n        \"op\": \"literal\",\n        \"value\": \"web-user-agent.v1\"\n      },\n      \"effectLineage\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n  …",
+   "digest": "sha256:465d3773dab7dd26ae6cb463f8c11a72a13c95def4c4acb99df288cb8a0d8ff6"
+  },
+  {
+   "name": "prepare-request",
+   "kind": "transformation",
+   "slot": "scrape-web-page-prepare-request",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"let\",\n    \"bindings\": {\n      \"governed\": {\n        \"op\": \"object\",\n        \"fields\": {\n          \"requestUrl\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"effectLineage.0.url\"\n          },\n          \"method\": {\n            \"op\": \"literal\",\n            \"value\": \"GET\"\n          },\n          \"requestBodyText\": {\n            \"op\": \"literal\",\n            \"…",
+   "digest": "sha256:308bca4bc83a1bb6b791008271a7096251a80e867fb40a98bf7eb87ccb5234e5"
+  },
+  {
+   "name": "exchange",
+   "kind": "other",
+   "slot": "scrape-web-page-exchange",
+   "provider": "http-exchange",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"http-exchange\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:6657e357ca0c3cb1db8f431d12c2d19437f565607c99d4cf6d3fe28ec9957fbd"
+  },
+  {
+   "name": "extract",
+   "kind": "statement",
+   "slot": "scrape-web-page-extract-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "SET @input=COALESCE(JSON_QUERY(@input,N'$.result'),@input); EXEC analysis.web_page_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'extract';",
+   "digest": "sha256:807e97f6250a4ad40949f3375df536d0aae3ac4e74a62502c6cc27fd6e13b259"
+  }
+ ],
+ "then": {
+  "contract": "web-page.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": [
+   "NOT_SCRAPED"
+  ]
+ }
+}

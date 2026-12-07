@@ -1,0 +1,127 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "download-artifact",
+ "name": "Download artifact",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/download-artifact.json",
+  "read": "2026-12-03T09:24:43.075Z",
+  "model": 34,
+  "definition": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157",
+  "authority": {
+   "id": "download-artifact.v1",
+   "version": 124418,
+   "digest": "sha256:970a9a3def8ab57e5af3cca191506c609296de0b591692ba786344aa75023dee"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, where the client listener writes the file and checks it against the content digest",
+  "outcome": "artifact-download.v1 with the artifact address, the delivery disposition and the artifact-delivery-receipt.v1 the client listener turns into the file",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "download-artifact.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "artifact-download-request.v1",
+  "fields": [
+   {
+    "name": "ownerPrincipalId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "artifactId",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "download-artifact-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "download-artifact-prepare-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "download-artifact-dispatch-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "download-artifact-return-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "statement",
+   "slot": "download-artifact-prepare-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.download_artifact_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+   "digest": "sha256:c5bfb70849132b78714e1c38827b95a53317f963dc04022a5bb8a63960c2dbd8"
+  },
+  {
+   "name": "deliver",
+   "kind": "invocation",
+   "slot": "download-artifact-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:0f54676b2f5f10acef489385c5dc2b30589c309ba513a253c39b62cf238b6500"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "download-artifact-return-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.download_artifact_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+   "digest": "sha256:924b31a938f5e9bd84e7658f4cfa33c9aa062dd4f86f2bd96713228f8557f4e1"
+  }
+ ],
+ "then": {
+  "contract": "artifact-download.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

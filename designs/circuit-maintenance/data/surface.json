@@ -1,0 +1,683 @@
+{
+  "$schema": "../contracts/surface.draft.schema.json",
+  "about": "Every word the workbench says that is not the estate's own or a check's: the circuit's words, the lens's tiles and actions, the editors, the panels, the trail, the estate view, the popups, the player. A word with {name} is filled from the data where it is drawn.",
+  "serial": 8,
+  "top": {
+    "brand": "SideFX",
+    "product": "Circuit maintenance",
+    "run": "Run {short}",
+    "trail": "Where you are",
+    "new": "New",
+    "catalogue": "Capabilities",
+    "cleanup": "Clean up",
+    "changes": "Change set",
+    "run_it": "Run it",
+    "theme": "Light or dark"
+  },
+  "viewbar": {
+    "estate": "In the estate",
+    "circuit": "Scenario circuit blueprint",
+    "estateHint": "Every capability the run reached, each holding its own circuit. Open one to maintain it.",
+    "circuitHint": "Every part is a link. Open one to change it; the circuit stays the map.",
+    "cam": {
+      "zoom-out": "Zoom out",
+      "zoom-in": "Zoom in",
+      "fit": "Fit",
+      "expand": "Expand"
+    }
+  },
+  "circuit": {
+    "aria": "Scenario circuit blueprint of {id}",
+    "columns": {
+      "frame-given": "GIVEN / INPUT",
+      "frame-when": "WHEN / EVENT",
+      "frame-then": "THEN / OUTCOME",
+      "frame-observe": "OBSERVATION / TELEMETRY"
+    },
+    "legend": [
+      {
+        "word": "Input",
+        "tone": "gold"
+      },
+      {
+        "word": "Execution",
+        "tone": "blue"
+      },
+      {
+        "word": "Provider support",
+        "tone": "violet"
+      },
+      {
+        "word": "Model",
+        "tone": "magenta"
+      },
+      {
+        "word": "Outcome",
+        "tone": "green"
+      },
+      {
+        "word": "Observation",
+        "tone": "cyan"
+      }
+    ],
+    "boundary": "Capability boundary",
+    "experience": "UI/UX contract",
+    "none": "none",
+    "declaredProvider": "DECLARED PROVIDER",
+    "capabilityProvider": "CAPABILITY PROVIDER",
+    "opens": "opens its circuit ↗",
+    "noRole": "no role",
+    "callsOp": "calls {id}",
+    "named": "{n} named in its words, not declared",
+    "unmatched": "Unmatched or missing",
+    "add": {
+      "field": "Add field",
+      "operation": "Add step",
+      "variant": "Add outcome"
+    },
+    "unobserved": "Unobserved: no run of it is recorded",
+    "observed": "Last run: {id} · {n} of {of} steps ran",
+    "execution": "Execution · operations {from}–{to} / {of}",
+    "page": "Page {page} / {pages} · declared order"
+  },
+  "lights": {
+    "lt-ok": "passed",
+    "lt-fail": "failed here",
+    "lt-via": "went through",
+    "lt-in": "input admitted",
+    "lt-in-field": "carried in",
+    "lt-busy": "waiting on the outcome",
+    "lt-current": "under the run",
+    "lt-out-ok": "ended here: success",
+    "lt-out-fail": "ended here: a declared failure",
+    "lt-out-unmatched": "ended here: no declared outcome matched"
+  },
+  "states": {
+    "added": {
+      "word": "Added",
+      "glyph": "plus"
+    },
+    "edited": {
+      "word": "Changed",
+      "glyph": "pencil"
+    },
+    "removed": {
+      "word": "Removed on submit",
+      "glyph": "trash"
+    }
+  },
+  "verbs": {
+    "add": {
+      "word": "Add",
+      "glyph": "plus"
+    },
+    "set": {
+      "word": "Change",
+      "glyph": "pencil"
+    },
+    "remove": {
+      "word": "Remove",
+      "glyph": "trash"
+    },
+    "create": {
+      "word": "Create",
+      "glyph": "sparkle"
+    }
+  },
+  "lens": {
+    "aria": "The open part",
+    "opTitle": "Operation {n} · {name}",
+    "repairWith": "Repair: {word}",
+    "tiles": {
+      "cap-ops": {
+        "word": "Operations",
+        "glyph": "stages"
+      },
+      "cap-providers": {
+        "word": "Providers",
+        "glyph": "cluster"
+      },
+      "cap-fields": {
+        "word": "Input fields",
+        "glyph": "input-mark"
+      },
+      "cap-outcomes": {
+        "word": "Outcomes",
+        "glyph": "target"
+      },
+      "cap-label": {
+        "word": "Version label",
+        "glyph": "release",
+        "about": "The label the estate runs it by, against its newest definition."
+      },
+      "cap-words": {
+        "word": "Catalogue words",
+        "glyph": "pilcrow",
+        "about": "Its actor, intent and outcome, in the catalogue's columns or only in its definition."
+      },
+      "cap-experience": {
+        "word": "UI/UX contract",
+        "glyph": "layout"
+      },
+      "given-contract": {
+        "word": "Contract",
+        "glyph": "contract"
+      },
+      "given-fields": {
+        "word": "Fields",
+        "glyph": "rows"
+      },
+      "given-required": {
+        "word": "Required",
+        "glyph": "pin"
+      },
+      "field-type": {
+        "word": "Type",
+        "glyph": "pilcrow"
+      },
+      "field-required": {
+        "word": "Required",
+        "glyph": "pin"
+      },
+      "field-control": {
+        "word": "UI/UX control",
+        "glyph": "layout",
+        "about": "How the experience asks for it, derived from its type."
+      },
+      "field-contract": {
+        "word": "In contract",
+        "glyph": "contract"
+      },
+      "event-id": {
+        "word": "Event",
+        "glyph": "bolt"
+      },
+      "event-state": {
+        "word": "State",
+        "glyph": "signal"
+      },
+      "event-starts": {
+        "word": "Starts",
+        "glyph": "stages"
+      },
+      "op-step": {
+        "word": "Step",
+        "glyph": "stages"
+      },
+      "op-slot": {
+        "word": "Slot",
+        "glyph": "plug",
+        "about": "The port the step calls through."
+      },
+      "op-provider": {
+        "word": "Provider",
+        "glyph": "cluster",
+        "about": "What answers the step's call."
+      },
+      "op-calls": {
+        "word": "Calls",
+        "glyph": "connect",
+        "about": "The capability the step invokes."
+      },
+      "op-model": {
+        "word": "Model",
+        "glyph": "sparkle",
+        "about": "The inference model the step's role selects."
+      },
+      "op-binding": {
+        "word": "Binding",
+        "glyph": "binding",
+        "about": "What the step runs when it is called: its statement, settings or expression."
+      },
+      "op-run": {
+        "word": "Last run",
+        "glyph": "history"
+      },
+      "slot-platform": {
+        "word": "Platform",
+        "glyph": "layers"
+      },
+      "slot-ops": {
+        "word": "Steps through it",
+        "glyph": "stages"
+      },
+      "slot-provider": {
+        "word": "Provider",
+        "glyph": "cluster"
+      },
+      "prov-role": {
+        "word": "Role",
+        "glyph": "badge"
+      },
+      "prov-ops": {
+        "word": "Steps bound",
+        "glyph": "stages"
+      },
+      "prov-id": {
+        "word": "Identity",
+        "glyph": "digest"
+      },
+      "prov-circuit": {
+        "word": "Its circuit",
+        "glyph": "external"
+      },
+      "model-provider": {
+        "word": "Model provider",
+        "glyph": "sparkle",
+        "about": "Who answers the role, from sidefx:model-providers."
+      },
+      "model-dialect": {
+        "word": "Dialect",
+        "glyph": "protocol"
+      },
+      "model-schema": {
+        "word": "Response schema",
+        "glyph": "contract",
+        "about": "What the answer must hold to."
+      },
+      "model-instructions": {
+        "word": "Instructions",
+        "glyph": "file"
+      },
+      "model-dispatch": {
+        "word": "Dispatched by",
+        "glyph": "connect"
+      },
+      "model-answer": {
+        "word": "Last answer",
+        "glyph": "history"
+      },
+      "then-contract": {
+        "word": "Contract",
+        "glyph": "contract"
+      },
+      "then-declared": {
+        "word": "Declared",
+        "glyph": "check-circle"
+      },
+      "then-named": {
+        "word": "Named, not declared",
+        "glyph": "question"
+      },
+      "then-run": {
+        "word": "Last run ended",
+        "glyph": "history"
+      },
+      "variant-class": {
+        "word": "Classification",
+        "glyph": "check-ask"
+      },
+      "variant-reached": {
+        "word": "Last run",
+        "glyph": "history"
+      },
+      "variant-contract": {
+        "word": "In contract",
+        "glyph": "contract"
+      },
+      "exp-id": {
+        "word": "UI/UX contract",
+        "glyph": "layout"
+      },
+      "exp-controls": {
+        "word": "Input controls",
+        "glyph": "input-mark",
+        "about": "One for every input field."
+      },
+      "exp-views": {
+        "word": "Outcome views",
+        "glyph": "target",
+        "about": "One for every declared outcome."
+      },
+      "obs-run": {
+        "word": "Last run",
+        "glyph": "history"
+      },
+      "obs-time": {
+        "word": "Time",
+        "glyph": "stopwatch"
+      }
+    },
+    "actions": {
+      "run": {
+        "word": "Run it",
+        "glyph": "play",
+        "panel": "run"
+      },
+      "cleanup": {
+        "word": "Clean up",
+        "glyph": "wand",
+        "panel": "cleanup"
+      },
+      "changes": {
+        "word": "Change set",
+        "glyph": "proposal",
+        "panel": "changes"
+      },
+      "catalogue": {
+        "word": "Capabilities",
+        "glyph": "catalog",
+        "panel": "catalogue"
+      },
+      "new": {
+        "word": "New capability",
+        "glyph": "plus",
+        "panel": "catalogue",
+        "editor": "new"
+      },
+      "add-field": {
+        "word": "Add field",
+        "glyph": "plus",
+        "editor": "field",
+        "sel": "given"
+      },
+      "edit-field": {
+        "word": "Change",
+        "glyph": "pencil",
+        "editor": "field"
+      },
+      "remove": {
+        "word": "Remove",
+        "glyph": "trash",
+        "editor": "remove",
+        "danger": true
+      },
+      "rename-event": {
+        "word": "Rename",
+        "glyph": "pencil",
+        "editor": "rename"
+      },
+      "add-operation": {
+        "word": "Add step",
+        "glyph": "plus",
+        "editor": "step"
+      },
+      "insert-after": {
+        "word": "Insert a step after",
+        "glyph": "plus",
+        "editor": "step"
+      },
+      "swap-model": {
+        "word": "Swap model",
+        "glyph": "reconcile",
+        "editor": "swap-model"
+      },
+      "instructions": {
+        "word": "Instructions",
+        "glyph": "file",
+        "editor": "instructions"
+      },
+      "open-circuit": {
+        "word": "Open its circuit",
+        "glyph": "external"
+      },
+      "add-variant": {
+        "word": "Add outcome",
+        "glyph": "plus",
+        "editor": "variant",
+        "sel": "then"
+      },
+      "declare-named": {
+        "word": "Declare named outcomes",
+        "glyph": "verified",
+        "editor": "declare-named",
+        "sel": "then"
+      },
+      "classify": {
+        "word": "Classify",
+        "glyph": "check-ask",
+        "editor": "classify"
+      },
+      "derive": {
+        "word": "Derive from the declaration",
+        "glyph": "derive",
+        "editor": "derive",
+        "sel": "experience"
+      }
+    },
+    "values": {
+      "pages": "{n} pages",
+      "slots": "{n} slots",
+      "named": "{n} named, not declared",
+      "label": {
+        "current": "Current",
+        "stale": "Behind"
+      },
+      "labelStale": "The label points at an older definition than its newest; the compiler refuses that.",
+      "labelCurrent": "The label points at its newest definition.",
+      "columns": {
+        "definition-only": "Definition only",
+        "filled": "In the columns"
+      },
+      "none": "none",
+      "source": {
+        "declared": "declared",
+        "derived": "derived from the declaration"
+      },
+      "required": "required",
+      "optional": "optional",
+      "noControl": "no UI/UX contract",
+      "stepOf": "{n} of {of}",
+      "unbound": "none",
+      "inProcess": "runs in process",
+      "binding": "{language}",
+      "drafted": "drafted in this change set",
+      "ran": {
+        "ok": "passed",
+        "fail": "failed",
+        "skip": "not reached"
+      },
+      "ms": "{s} s",
+      "simulated": "simulated",
+      "noRole": "no role",
+      "openCircuit": "open it to maintain it",
+      "declaredModel": "as declared",
+      "via": "through {id}",
+      "noSchema": "none",
+      "format": "format {format}",
+      "words": "{n} words",
+      "composedBy": "composed by {op}",
+      "notDeclared": "not a declared outcome",
+      "cls": {
+        "success": "success",
+        "failure": "failure",
+        "unmatched": "unmatched"
+      },
+      "reached": "reached",
+      "notReached": "not reached",
+      "noRun": "no run yet",
+      "deriveHint": "derive one from the declaration"
+    }
+  },
+  "editor": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "yes": "Yes",
+    "no": "No",
+    "field": {
+      "add": "Add an input field",
+      "edit": "Change {name}",
+      "name": "Name",
+      "hint": "camelCase, as the contract names it",
+      "type": "Type",
+      "required": "Required",
+      "ok": "Add field"
+    },
+    "rename": {
+      "title": "Rename the event",
+      "id": "Event"
+    },
+    "step": {
+      "add": "Add a step",
+      "after": "Insert a step after {op}",
+      "kind": "What it does",
+      "find": "Find the capability",
+      "findHint": "type part of its name",
+      "shape": "{i} in · {o} steps · {t} out",
+      "name": "Step name",
+      "role": "Model role",
+      "roleHint": "what the model is asked to do",
+      "ok": "Add step"
+    },
+    "model": {
+      "swap": "Swap the model for {role}",
+      "pick": "Model",
+      "ok": "Use this model",
+      "off": "Asked through {via}",
+      "declared": "as declared"
+    },
+    "instructions": {
+      "title": "Instructions for {role}",
+      "text": "Instructions",
+      "schema": "Response schema",
+      "schemaHint": "the contract the answer must hold"
+    },
+    "variant": {
+      "add": "Add an outcome",
+      "id": "Outcome",
+      "hint": "UPPER_CASE, as the run returns it",
+      "cls": "Classification",
+      "ok": "Add outcome"
+    },
+    "declare": {
+      "title": "Declare the {n} named outcomes",
+      "note": "Each is classified by what its word says. Change any before declaring.",
+      "ok": "Declare {n}"
+    },
+    "classify": {
+      "title": "Classify {id}"
+    },
+    "derive": {
+      "title": "Derive the UI/UX contract",
+      "note": "{id}: one control for every input field, one view for every declared outcome.",
+      "noFields": "No input field yet",
+      "run": "Run",
+      "noViews": "No outcome yet",
+      "ok": "Use this contract"
+    },
+    "remove": {
+      "title": "Remove {kind} {key}",
+      "note": "What this removal touches. Nothing is removed until the change set is submitted.",
+      "clear": "Nothing else names it. Nothing is removed until the change set is submitted.",
+      "how": {
+        "calls-through": "calls through it",
+        "bound-to": "is bound to it",
+        "calls": "calls it",
+        "dispatched-by": "is dispatched by it",
+        "control": "loses its control for it",
+        "left": "is left unused (clean up finds it)",
+        "goes": "goes with it"
+      },
+      "ok": "Remove"
+    },
+    "create": {
+      "title": "New capability",
+      "note": "It starts as an empty circuit: its boundary, an input contract, its event and an outcome contract. Every part is added on the circuit.",
+      "id": "Capability",
+      "hint": "kebab-case, what it does",
+      "ok": "Create"
+    }
+  },
+  "panels": {
+    "cleanup": {
+      "title": "Clean up",
+      "crumb": "Clean up",
+      "sub": "{n} found on {id}, worst first",
+      "none": "Nothing found on {id}",
+      "all": "Fix the {n} that need no choice",
+      "clean": "The circuit holds every check."
+    },
+    "changes": {
+      "title": "Change set",
+      "crumb": "Change set",
+      "title2": "Change set cs-{id}",
+      "sub": "{n} changes across {caps} capabilities",
+      "empty": "Nothing changed yet",
+      "blocking": "{n} findings block a run",
+      "noBlocking": "No finding blocks a run",
+      "ran": "Trial run ended {id}",
+      "notRan": "No trial run since these changes",
+      "how": "Submitted as one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added for it.",
+      "submit": "Submit for approval"
+    },
+    "run": {
+      "title": "Run it",
+      "crumb": "Run it",
+      "trial": "A trial run with the {n} staged changes",
+      "asIs": "A run of the circuit as declared",
+      "go": "Run",
+      "again": "Run again",
+      "noInput": "It takes no input.",
+      "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence."
+    },
+    "catalogue": {
+      "title": "Capabilities",
+      "crumb": "Capabilities",
+      "sub": "{n} circuits: the run's capabilities, read 2026-12-03, and any made here"
+    }
+  },
+  "toasts": {
+    "fixed": "{n} repaired; each is in the change set",
+    "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request"
+  },
+  "estate": {
+    "aria": "The run across the estate",
+    "title": "Run {short} · {n} executions of {of} capabilities",
+    "sub": "In the order the run made its calls, as the design runs the estate's circuits today ({kept} executions kept from the run)",
+    "ends": {
+      "success": "Outcome returned · {id}",
+      "failure": "Ended at a declared failure · {id}",
+      "unmatched": "No declared outcome matched · {id}"
+    },
+    "chipAria": "{id}: {end}. Open its circuit.",
+    "maintain": "Maintain ↗",
+    "one": "1 distinct execution",
+    "many": "{n} distinct executions"
+  },
+  "popup": {
+    "end": "Ended",
+    "notDeclared": "not a declared outcome",
+    "runs": "Executions",
+    "by": "Invoked by",
+    "failedAt": "Failed at",
+    "shape": "Shape",
+    "open": "Click to open it",
+    "slot": "Slot",
+    "provider": "Provider",
+    "binding": "Binding",
+    "model": "Model",
+    "platform": "Platform",
+    "ops": "Steps",
+    "id": "Identity",
+    "role": "Role",
+    "dialect": "Dialect",
+    "schema": "Response schema",
+    "instructions": "Instructions",
+    "type": "Type",
+    "required": "Required",
+    "cls": "Classification",
+    "contract": "Contract",
+    "named": "Named",
+    "state": "State",
+    "intent": "Intent",
+    "adds": "Adds",
+    "lastRun": "Last run",
+    "add": "Click to add one"
+  },
+  "player": {
+    "aria": "Scene player",
+    "restart": "Restart",
+    "prev": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "speed": "Speed",
+    "captions": "Captions",
+    "guided": "Your turn",
+    "close": "Leave the scene",
+    "step": "Step {n} of {of}",
+    "yourTurn": "Your turn: click the part that pulses",
+    "ended": "End of the scene. Restart, step back, or keep working: the workbench is yours.",
+    "scenes": "Scenes"
+  }
+}

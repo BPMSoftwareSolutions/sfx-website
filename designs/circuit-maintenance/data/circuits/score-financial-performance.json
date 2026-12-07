@@ -1,0 +1,134 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "score-financial-performance",
+ "name": "Score financial performance",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/score-financial-performance.json",
+  "read": "2026-12-03T09:24:15.208Z",
+  "model": 34,
+  "definition": "sha256:380a22c538db85cff53eeade464be951481cff4e8f044a76cf403c1782d0308e",
+  "authority": {
+   "id": "score-financial-performance.v1",
+   "version": 124448,
+   "digest": "sha256:5e0d0200868649a7b04af67c0902e6a797932b6e8f1093d3285045bb16e7e9db"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
+  "outcome": "fpa-score.v1 with the status (SCORED, PARTIAL or NO_EVIDENCE), the score out of 7.75, the grade, every component, the overvaluation penalty, the DCF and its assumptions, the reference deviations and the sourced inputs",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "score-financial-performance.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "score-financial-performance-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "score-financial-performance-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "score-financial-performance-prepare-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "score-financial-performance-dispatch-port",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "score-financial-performance-return-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "statement",
+   "slot": "score-financial-performance-prepare-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_fpa_score_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+   "digest": "sha256:400e5d1f2d9b0b09f0ca2106deeedc1b5fe15260e364bffee7f3079f2ddf8e60"
+  },
+  {
+   "name": "normalize",
+   "kind": "other",
+   "slot": "score-financial-performance-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:31e1b6321c8e21770b03c6c8a21c9d0c1d61f949a81f189547c2dba4a3799d75"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "score-financial-performance-return-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_fpa_score_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+   "digest": "sha256:599974c059443e359c9dbf0dbb7ccfde5ae1fa1a5f2bb07490d5352e25b344a9"
+  }
+ ],
+ "then": {
+  "contract": "fpa-score.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   },
+   {
+    "id": "SCORED",
+    "classification": "success"
+   },
+   {
+    "id": "PARTIAL",
+    "classification": "failure"
+   },
+   {
+    "id": "NO_EVIDENCE",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

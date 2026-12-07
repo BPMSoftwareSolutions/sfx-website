@@ -1,0 +1,68 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "compose",
+  "short": "Compose",
+  "title": "A capability composed, changed and cleaned up on its circuit",
+  "about": "A new capability built part by part on its own circuit, from existing capabilities as its providers: its input, two inference models with their instructions (OpenAI writes, TypeSafe AI's System One judges), its outcomes and its UI/UX contract. Then changed: a field and a step removed, with what each touches shown first, and the parts they leave cleaned up. Then run and submitted.",
+  "covers": ["capability", "field", "event", "operation", "slot", "provider", "model", "instructions", "variant", "experience", "run", "changes"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "start", "title": "Start",
+      "beats": [
+        { "id": "new", "say": "Compose a new capability: one that explains a company's financial position in words, grounded in the estate's own analysis.", "do": [{ "click": "top:new" }] },
+        { "id": "name", "say": "Name it. It opens as its own circuit.", "do": [{ "type": "input:id", "text": "explain-financial-position" }, { "click": "ok" }] },
+        { "id": "lacks", "say": "An empty circuit: its boundary, an input contract, its event and an outcome contract. Clean up already lists what it lacks.", "do": [{ "click": "top:cleanup" }] }
+      ]
+    },
+    {
+      "id": "input", "title": "Input and event",
+      "beats": [
+        { "id": "ticker", "say": "Add its input: the ticker, a required string.", "do": [{ "click": "add:field" }, { "type": "input:name", "text": "ticker" }, { "click": "opt:required:yes" }, { "click": "ok" }] },
+        { "id": "horizon", "say": "And a horizon, quarter or year.", "do": [{ "click": "add:field" }, { "type": "input:name", "text": "horizon" }, { "click": "opt:type:enum" }, { "click": "ok" }] },
+        { "id": "event", "say": "Its event is named from its id, and starts the first step.", "do": [{ "click": "event" }] }
+      ]
+    },
+    {
+      "id": "steps", "title": "Compose the steps",
+      "beats": [
+        { "id": "prepare", "say": "Start the way most of the estate's capabilities do, with a prepare statement.", "do": [{ "click": "add:operation" }, { "click": "opt:step:statement" }, { "type": "input:name", "text": "prepare" }, { "click": "ok" }] },
+        { "id": "analyze", "say": "Then call a capability. Find analyze-financial-position: it takes a ticker and ends VALIDATED, REFUSED or NO_EVIDENCE.", "do": [{ "click": "add:operation" }, { "click": "opt:step:invocation" }, { "type": "input:find", "text": "analyze" }, { "click": "pick:analyze-financial-position" }, { "click": "ok" }] },
+        { "id": "binding", "say": "It is bound through the dispatch slot to the node platform, which invokes analyze-financial-position. Its binding says so.", "do": [{ "hover": "tile:op-binding" }] },
+        { "id": "explain", "say": "Then ask a model to explain the analysis. Name the role and pick the model. System One answers typed questions, not prose, so it is not offered for writing.", "do": [{ "click": "add:operation" }, { "click": "opt:step:model" }, { "type": "input:role", "text": "explain-position" }, { "hover": "use:typesafe-ai" }, { "click": "use:openai" }, { "click": "ok" }] },
+        { "id": "explain-instructions", "say": "The new role asks for JSON with no schema yet: red. Write its instructions and name the schema its answer must hold.", "do": [{ "click": "act:instructions" }, { "type": "input:instructions", "text": "Explain the company's financial position for one ticker in plain words, from the analysis only. Name each figure you use and the table it comes from." }, { "type": "input:schema", "text": "position-explanation.v1" }, { "click": "ok" }] },
+        { "id": "judge", "say": "Then have TypeSafe AI's System One judge it. It answers typed questions with probabilities.", "do": [{ "click": "add:operation" }, { "click": "opt:step:system-one" }, { "type": "input:role", "text": "grounding-check" }, { "click": "use:typesafe-ai" }, { "click": "ok" }] },
+        { "id": "judge-question", "say": "Ask it one question: is every figure in the explanation taken from the analysis?", "do": [{ "click": "act:instructions" }, { "type": "input:instructions", "text": "Is every figure in the explanation taken from the analysis?" }, { "click": "ok" }] }
+      ]
+    },
+    {
+      "id": "outcomes", "title": "Outcomes and UI/UX",
+      "beats": [
+        { "id": "explained", "say": "Declare how it ends. EXPLAINED, when the judge holds it grounded…", "do": [{ "click": "add:variant" }, { "type": "input:id", "text": "EXPLAINED" }, { "click": "ok" }] },
+        { "id": "failures", "say": "…NOT_GROUNDED when it does not, and NO_EVIDENCE when the analysis found none.", "do": [{ "click": "add:variant" }, { "type": "input:id", "text": "NOT_GROUNDED" }, { "click": "opt:classification:failure" }, { "click": "ok" }, { "click": "add:variant" }, { "type": "input:id", "text": "NO_EVIDENCE" }, { "click": "opt:classification:failure" }, { "click": "ok" }] },
+        { "id": "experience", "say": "Derive its UI/UX contract from the declaration: a control for every field, a view for every outcome.", "do": [{ "click": "experience" }, { "click": "act:derive" }, { "wait": 1800 }, { "click": "ok" }] }
+      ]
+    },
+    {
+      "id": "change", "title": "Change and clean up",
+      "beats": [
+        { "id": "horizon-goes", "say": "No step reads the horizon. Remove it: first the lens shows what it touches, its control in the UI/UX contract.", "do": [{ "click": "field:horizon" }, { "click": "act:remove" }, { "wait": 1500 }, { "click": "ok" }] },
+        { "id": "prepare-goes", "say": "analyze-financial-position prepares its own evidence, so the prepare step is not needed. Removing it leaves its slot and its provider unused.", "do": [{ "click": "operation:prepare" }, { "click": "act:remove" }, { "wait": 1500 }, { "click": "ok" }] },
+        { "id": "tidy", "say": "Clean up finds both. Fix them together.", "do": [{ "click": "top:cleanup" }, { "wait": 1000 }, { "click": "fix:all" }] }
+      ]
+    },
+    {
+      "id": "run", "title": "Run it",
+      "beats": [
+        { "id": "go", "say": "Run it. The dot goes out to analyze-financial-position and back, then to OpenAI through ask-model, then to System One, and ends EXPLAINED.", "do": [{ "click": "top:run" }, { "type": "input:in-ticker", "text": "MSFT" }, { "click": "run:go" }] }
+      ]
+    },
+    {
+      "id": "declare", "title": "Submit",
+      "beats": [
+        { "id": "changes", "say": "The change set: one new capability and every part of it.", "do": [{ "click": "top:changes" }] },
+        { "id": "submitted", "say": "Submit it as one authoring request.", "do": [{ "click": "changes:submit" }] }
+      ]
+    }
+  ]
+}

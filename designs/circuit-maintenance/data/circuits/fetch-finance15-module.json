@@ -1,0 +1,161 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "fetch-finance15-module",
+ "name": "Fetch finance15 module",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/fetch-finance15-module.json",
+  "read": "2026-12-03T09:24:25.509Z",
+  "model": 34,
+  "definition": "sha256:642a82d168cff9337869f80c898ce75053045afa181529563f94cfcbfd40e857",
+  "authority": {
+   "id": "fetch-finance15-module.v1",
+   "version": 124438,
+   "digest": "sha256:47f9ce813f53b07ee13290640f67a4c033bd6595c55d2e732860e7a7fc115959"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location",
+  "outcome": "The provider response is returned with its binding, endpoint digest and response hash; transport failure is explicit with the redirect location",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "experience": {
+  "id": "fetch-finance15-module.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "fetch-finance15-module-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "module",
+    "type": "enum",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "fetch-finance15-module-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "capability",
+   "emblem": {
+    "id": "http-exchange",
+    "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "fetch-finance15-module-prepare-credential",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "fetch-finance15-module-bind-credential",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "fetch-finance15-module-prepare-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "fetch-finance15-module-exchange",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "fetch-finance15-module-result",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare-credential",
+   "kind": "transformation",
+   "slot": "fetch-finance15-module-prepare-credential",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"literal\",\n        \"value\": \"RAPID_API_KEY\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"literal\",\n        \"value\": \"fetch-finance15-module\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"literal\",\n        \"value\": \"fetch-finance15-module\"\n      },\n      \"endpointAuthorityDigest\": {\n        \"op\": …",
+   "digest": "sha256:d1d72e8f3d96d84cf8d59938f65a4aabb9cfcb0dea22463440dadad6e888a79a"
+  },
+  {
+   "name": "bind-credential",
+   "kind": "transformation",
+   "slot": "fetch-finance15-module-bind-credential",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"credentialReference\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"invocationIdentity\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"requestingCapabil…",
+   "digest": "sha256:3910060fd0f4094dee6ffe6d63a919b0b8b1b9eb8a60fdefdf75644ac2235757"
+  },
+  {
+   "name": "prepare-request",
+   "kind": "transformation",
+   "slot": "fetch-finance15-module-prepare-request",
+   "provider": null,
+   "calls": "http-exchange",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"http-exchange\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"http-exchange\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"value\": \"json\"\n…",
+   "digest": "sha256:1414d19d3841452046fd5a52b833392850eec29e1f1b33bc6b27c681e9871943"
+  },
+  {
+   "name": "exchange",
+   "kind": "invocation",
+   "slot": "fetch-finance15-module-exchange",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:13fd67b373c4377cb29c366391351a1ab69724f786ba810ffface3987f1e1027"
+  },
+  {
+   "name": "result",
+   "kind": "transformation",
+   "slot": "fetch-finance15-module-result",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"if\",\n    \"when\": {\n      \"op\": \"equals\",\n      \"left\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"result.disposition\"\n      },\n      \"right\": {\n        \"op\": \"literal\",\n        \"value\": \"completed\"\n      }\n    },\n    \"then\": {\n      \"op\": \"object\",\n      \"fields\": {\n        \"status\": {\n          \"op\": \"literal\",\n          \"value\": \"FETCHED\"\n        },\n        \"pr…",
+   "digest": "sha256:2c91c251f607b8606a7654d6e7e92b472d1cb219233196eb23f9bf5a41e45a91"
+  }
+ ],
+ "then": {
+  "contract": "fetch-finance15-module-result.v1",
+  "variants": [
+   {
+    "id": "FETCHED",
+    "classification": "success"
+   },
+   {
+    "id": "FAILED",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

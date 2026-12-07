@@ -1,0 +1,290 @@
+{
+ "$schema": "../contracts/run.draft.schema.json",
+ "id": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+ "short": "321bffd5",
+ "state": "completed",
+ "seconds": 48.3,
+ "source": {
+  "file": "designs/capability-maintenance/data/runs/generate-executive-financial-report.json",
+  "read": "2026-11-20T15:16:32.512Z",
+  "through": "designs/3d-estate-engineering/data/reads/run-321bffd5.json",
+  "events": 1919
+ },
+ "root": "request-capability-from-objective-v3",
+ "executions": [
+  {
+   "key": "root",
+   "capability": "request-capability-from-objective-v3",
+   "parent": null,
+   "by": null,
+   "depth": 0
+  },
+  {
+   "key": "1",
+   "capability": "ask-system-one",
+   "parent": "root",
+   "by": "select",
+   "depth": 1
+  },
+  {
+   "key": "2",
+   "capability": "http-exchange",
+   "parent": "1",
+   "by": "exchange",
+   "depth": 2
+  },
+  {
+   "key": "3",
+   "capability": "ask-model",
+   "parent": "root",
+   "by": "model",
+   "depth": 1
+  },
+  {
+   "key": "4",
+   "capability": "http-exchange",
+   "parent": "3",
+   "by": "exchange",
+   "depth": 2
+  },
+  {
+   "key": "5",
+   "capability": "generate-executive-financial-report",
+   "parent": "root",
+   "by": "act",
+   "depth": 1
+  },
+  {
+   "key": "6",
+   "capability": "analyze-financial-position",
+   "parent": "5",
+   "by": "analyze",
+   "depth": 2
+  },
+  {
+   "key": "7",
+   "capability": "score-financial-performance",
+   "parent": "6",
+   "by": "score",
+   "depth": 3
+  },
+  {
+   "key": "8",
+   "capability": "normalize-financial-position",
+   "parent": "7",
+   "by": "normalize",
+   "depth": 4
+  },
+  {
+   "key": "9",
+   "capability": "fetch-finance15-module",
+   "parent": "8",
+   "by": "fetch-financial-data",
+   "depth": 5
+  },
+  {
+   "key": "10",
+   "capability": "http-exchange",
+   "parent": "9",
+   "by": "exchange",
+   "depth": 6
+  },
+  {
+   "key": "11",
+   "capability": "fetch-finance15-module",
+   "parent": "8",
+   "by": "fetch-statistics",
+   "depth": 5
+  },
+  {
+   "key": "12",
+   "capability": "http-exchange",
+   "parent": "11",
+   "by": "exchange",
+   "depth": 6
+  },
+  {
+   "key": "13",
+   "capability": "read-yahoo-financial-statements",
+   "parent": "8",
+   "by": "read-statements",
+   "depth": 5
+  },
+  {
+   "key": "14",
+   "capability": "scrape-web-page",
+   "parent": "13",
+   "by": "scrape-balance-sheet",
+   "depth": 6
+  },
+  {
+   "key": "15",
+   "capability": "http-exchange",
+   "parent": "14",
+   "by": "exchange",
+   "depth": 7
+  },
+  {
+   "key": "16",
+   "capability": "scrape-web-page",
+   "parent": "13",
+   "by": "scrape-financials",
+   "depth": 6
+  },
+  {
+   "key": "17",
+   "capability": "http-exchange",
+   "parent": "16",
+   "by": "exchange",
+   "depth": 7
+  },
+  {
+   "key": "18",
+   "capability": "scrape-web-page",
+   "parent": "13",
+   "by": "scrape-cash-flow",
+   "depth": 6
+  },
+  {
+   "key": "19",
+   "capability": "http-exchange",
+   "parent": "18",
+   "by": "exchange",
+   "depth": 7
+  },
+  {
+   "key": "20",
+   "capability": "scrape-web-page",
+   "parent": "8",
+   "by": "scrape-price",
+   "depth": 5
+  },
+  {
+   "key": "21",
+   "capability": "http-exchange",
+   "parent": "20",
+   "by": "exchange",
+   "depth": 6
+  },
+  {
+   "key": "22",
+   "capability": "scrape-web-page",
+   "parent": "8",
+   "by": "scrape-key-statistics",
+   "depth": 5
+  },
+  {
+   "key": "23",
+   "capability": "http-exchange",
+   "parent": "22",
+   "by": "exchange",
+   "depth": 6
+  },
+  {
+   "key": "24",
+   "capability": "scrape-web-page",
+   "parent": "5",
+   "by": "scrape",
+   "depth": 2
+  },
+  {
+   "key": "25",
+   "capability": "http-exchange",
+   "parent": "24",
+   "by": "exchange",
+   "depth": 3
+  },
+  {
+   "key": "26",
+   "capability": "ask-model",
+   "parent": "5",
+   "by": "model",
+   "depth": 2
+  },
+  {
+   "key": "27",
+   "capability": "http-exchange",
+   "parent": "26",
+   "by": "exchange",
+   "depth": 3
+  },
+  {
+   "key": "28",
+   "capability": "ask-model",
+   "parent": "5",
+   "by": "review-model",
+   "depth": 2
+  },
+  {
+   "key": "29",
+   "capability": "http-exchange",
+   "parent": "28",
+   "by": "exchange",
+   "depth": 3
+  },
+  {
+   "key": "30",
+   "capability": "apply-declared-change",
+   "parent": "5",
+   "by": "retain",
+   "depth": 2
+  },
+  {
+   "key": "31",
+   "capability": "download-artifact",
+   "parent": "5",
+   "by": "deliver",
+   "depth": 2
+  },
+  {
+   "key": "32",
+   "capability": "deliver-estate-artifact",
+   "parent": "31",
+   "by": "deliver",
+   "depth": 3
+  },
+  {
+   "key": "33",
+   "capability": "apply-declared-change",
+   "parent": "root",
+   "by": "retain",
+   "depth": 1
+  },
+  {
+   "key": "34",
+   "capability": "read-dsl-authoring-fingerprint",
+   "parent": "root",
+   "by": "remember",
+   "depth": 1
+  },
+  {
+   "key": "35",
+   "capability": "apply-declared-change",
+   "parent": "root",
+   "by": "record",
+   "depth": 1
+  }
+ ],
+ "ms": {
+  "generate-executive-financial-report": {
+   "prepare": 11,
+   "analyze": 21200,
+   "identify": 10,
+   "scrape": 2700,
+   "compose": 15,
+   "compose-model": 3,
+   "model": 11300,
+   "review": 61,
+   "review-compose-model": 3,
+   "review-model": 10700,
+   "render": 69,
+   "validate": 16,
+   "validate-rules": 51,
+   "finish": 85,
+   "retain": 552,
+   "deliver-prepare": 10,
+   "deliver": 880,
+   "return": 17
+  }
+ }
+}

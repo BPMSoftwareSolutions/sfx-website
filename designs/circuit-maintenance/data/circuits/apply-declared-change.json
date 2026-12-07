@@ -1,0 +1,204 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "apply-declared-change",
+ "name": "Apply declared change",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/apply-declared-change.json",
+  "read": "2026-12-03T09:24:39.089Z",
+  "model": 34,
+  "definition": "sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407",
+  "authority": {
+   "id": "apply-declared-change.v1",
+   "version": 124621,
+   "digest": "sha256:ec587f80ddbac48fff9f38fb5ac04323b03bd9e73127a9bc308a6debf9d1ff3a"
+  }
+ },
+ "emblem": {
+  "id": "apply-declared-change",
+  "sha256": "ac1b6d6e070b17210a4d8e8597800634873f821d5a4ce648e8d61250c01b607d"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set",
+  "outcome": "declared-change-receipt.v1 COMMITTED with the admission row, the installer result sets and the digests; a refused change is the named refusal",
+  "columns": "definition-only"
+ },
+ "label": "stale",
+ "experience": {
+  "id": "apply-declared-change.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "declared-change.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "changeKind",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "apply-declared-change-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "sfx-vault-file-reference",
+   "name": "Host vault file read by store locator (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-vault-file-reference",
+    "sha256": "60a8a36ce72c95f6d0f7cd42a3b3635a5d0bf57aed383199baf73128738deb89"
+   }
+  },
+  {
+   "id": "sql-server-client-execute",
+   "name": "SQL Server client batch execution (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sql-server-client-execute",
+    "sha256": "dadb7548baa8f2a9e186a0300a70c84a8f77f05cd28d62d708ce9efbd7c67022"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "apply-declared-change-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "apply-declared-change-data-source",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "apply-declared-change-credential-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "apply-declared-change-credential",
+   "platform": "sfx-vault-reference-read-port.v1"
+  },
+  {
+   "id": "apply-declared-change-credential-assign",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "apply-declared-change-execute",
+   "platform": "sfx-sqlserver-execute-port.v1"
+  },
+  {
+   "id": "apply-declared-change-result",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "request",
+   "kind": "transformation",
+   "slot": "apply-declared-change-request",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"dataSource\": {\n        \"op\": \"literal\",\n        \"value\": \"sfx-estate-database\"\n      },\n      \"statement\": {\n        \"op\": \"literal\",\n        \"value\": \"EXEC model.apply_declared_change @input=@input;\"\n      },\n      \"resultStatement\": {\n        \"op\": \"literal\",\n        \"value\": \"SELECT analysis.fv_declared_change_receipt(@results) AS value;\"\n      },\n   …",
+   "digest": "sha256:872275ce39299a4ec2045ed016a8f0aa3f22e57e4bfd2639fe7bc12904eefaf1"
+  },
+  {
+   "name": "data-source",
+   "kind": "statement",
+   "slot": "apply-declared-change-data-source",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @id nvarchar(400)=JSON_VALUE(@input,N'$.dataSource'); DECLARE @estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1); DECLARE @d TABLE(body varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); INSERT @d SELECT TOP (1) co.content_bytes FROM model.semantic_object so JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk JOIN model.semantic_object_definition sod ON sod.…",
+   "digest": "sha256:72ec2938c006c133d227d2a6c35a52f6847f19e4ebcf9eebdb00544df596d6ee"
+  },
+  {
+   "name": "credential-request",
+   "kind": "transformation",
+   "slot": "apply-declared-change-credential-request",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"dataSource.connection.credentialReference\"\n      },\n      \"source\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"dataSource.connection.source\"\n      },\n      \"storeLocator\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"dataSou…",
+   "digest": "sha256:c56856c32ef989be76d5524f4a6b1a4ef2ba9232cc88fe4a63aa639f1e639773"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "apply-declared-change-credential",
+   "provider": "sfx-vault-file-reference",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-reference\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:243ed46d7f677e67f3a2799f12a695925481fb2e4dd888a3beb4501dd21f1dc2"
+  },
+  {
+   "name": "credential-assign",
+   "kind": "statement",
+   "slot": "apply-declared-change-credential-assign",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "IF JSON_VALUE(@input,N'$.credentialReference') IS NULL OR JSON_QUERY(@input,N'$.vault') IS NULL BEGIN DECLARE @m nvarchar(2048)=LEFT(N'VAULT_CREDENTIAL_REFERENCE_MISSING: '+ISNULL(JSON_VALUE(@input,N'$.code'),N'no credential reference'),2048); THROW 51000,@m,1; END; SELECT JSON_MODIFY(JSON_QUERY(@input,N'$.context'),N'$.dataSource.connection',JSON_QUERY((SELECT JSON_QUERY(@input,N'$.vault') AS vault,JSON_VALUE(@inpu…",
+   "digest": "sha256:d813cc32130666405dbb017f358d100f656d8163d7d4bb2325a523eecc31a0e9"
+  },
+  {
+   "name": "execute",
+   "kind": "other",
+   "slot": "apply-declared-change-execute",
+   "provider": "sql-server-client-execute",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sql-server-client-execute\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sql-server-client\"\n  }\n}",
+   "digest": "sha256:e83288192f1677201ed61254e99245f8d1c5efcd54b414676013644f02015b63"
+  },
+  {
+   "name": "result",
+   "kind": "transformation",
+   "slot": "apply-declared-change-result",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"\"\n  }\n}",
+   "digest": "sha256:a437be039e52a932248a6f94ce3e694138028733547081cc4ec7fb2441f942bd"
+  }
+ ],
+ "then": {
+  "contract": "declared-change-receipt.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

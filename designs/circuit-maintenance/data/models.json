@@ -1,0 +1,32 @@
+{
+  "$schema": "../contracts/models.draft.schema.json",
+  "about": "The inference models a circuit's steps are answered by, and the roles that select them. ask-model resolves its provider from the declared rows of sidefx:model-providers (the request's modelProvider, else the MODEL_SELECTION of its modelRole) and writes the request in that provider's dialect; the dialects are the two its compose statement writes (openai-chat-completions, gemini-generate-content). ask-system-one asks TypeSafe AI's System One typed questions, answered by probabilities. DeepSeek Flash is the default today. The roles, their selections and instructions are drawn for this design from the capabilities' own words: the build reads them from sidefx:model-providers and the steps that compose each request.",
+  "providers": [
+    { "id": "typesafe-ai", "name": "TypeSafe AI", "model": "System One", "via": "ask-system-one", "dialect": "typed questions, answered by probabilities", "glyph": "check-ask", "tone": "cyan" },
+    { "id": "deepseek", "name": "DeepSeek", "model": "DeepSeek Flash", "via": "ask-model", "dialect": "openai-chat-completions", "glyph": "sparkle", "tone": "blue" },
+    { "id": "gemini", "name": "Gemini", "model": null, "via": "ask-model", "dialect": "gemini-generate-content", "glyph": "sparkle", "tone": "violet" },
+    { "id": "openai", "name": "OpenAI", "model": null, "via": "ask-model", "dialect": "openai-chat-completions", "glyph": "sparkle", "tone": "green" }
+  ],
+  "roles": [
+    {
+      "id": "objective-selection", "capability": "request-capability-from-objective-v3", "ops": ["select"], "via": "ask-system-one", "selection": "typesafe-ai",
+      "format": "typed", "schema": "system-one-answers.v1",
+      "instructions": "Which of the offered capabilities answers this objective? Answer each candidate with the probability that it does."
+    },
+    {
+      "id": "objective-turn", "capability": "request-capability-from-objective-v3", "ops": ["compose-model", "model"], "via": "ask-model", "selection": "deepseek",
+      "format": "json", "schema": "objective-pursuit-request.v1",
+      "instructions": "Supply the bounded arguments for the selected capability from the objective and the conversation so far."
+    },
+    {
+      "id": "executive-commentary", "capability": "generate-executive-financial-report", "ops": ["compose-model", "model"], "via": "ask-model", "selection": "deepseek",
+      "format": "json", "schema": null,
+      "instructions": "Write the analyst commentary for one ticker from the analysis only: the headline, executive summary, insights, strengths, risks, what to watch, bottom line and data caveats. Use the computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks) and compute no figure of your own."
+    },
+    {
+      "id": "executive-review", "capability": "generate-executive-financial-report", "ops": ["review-compose-model", "review-model"], "via": "ask-model", "selection": "deepseek",
+      "format": "json", "schema": "executive-commentary-review.v1",
+      "instructions": "Review the commentary against every writing rule. Answer each rule with whether it holds and the sentence it rests on."
+    }
+  ]
+}

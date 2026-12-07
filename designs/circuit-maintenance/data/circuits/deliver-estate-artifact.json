@@ -1,0 +1,118 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "deliver-estate-artifact",
+ "name": "Deliver estate artifact",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/deliver-estate-artifact.json",
+  "read": "2026-12-03T09:24:48.587Z",
+  "model": 34,
+  "definition": "sha256:23d8e1dd7faffe41baba3c4ceea3f25cd0010f899f89ce10be8d5b860c20d5df",
+  "authority": {
+   "id": "deliver-estate-artifact.v1",
+   "version": 124133,
+   "digest": "sha256:9ef5dea243745b3031b49318a26f944ab3c42e57d963f4d7f0cf4ce95cd84c88"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Deliver a retained estate artifact through an authorized output surface - artifact-estate (content-addressed retention, inspect by digest) or stdio (bytes on the calling channel) - with a readback digest at delivery time and named refusals for every unavailable surface or unauthorized destination",
+  "outcome": "The artifact-delivery-receipt.v1 with surface, destinationRef, disposition DELIVERED, readbackDigest and the caller material for stdio; or a named refusal naming the missing provider or the authorized destination set",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "deliver-estate-artifact.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "artifact-delivery-request.v1",
+  "fields": [
+   {
+    "name": "artifactRef",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "surface",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "destinationRef",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "name",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "mediaType",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "deliver-estate-artifact-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "artifact-output-build-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "artifact-output-deliver-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "build",
+   "kind": "statement",
+   "slot": "artifact-output-build-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.artifact_output_build_request @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:5463c0a26a251dbf939c8ede8957f2157b725f8e604b4a62ee6f5df7bd51397e"
+  },
+  {
+   "name": "deliver",
+   "kind": "statement",
+   "slot": "artifact-output-deliver-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.artifact_output_deliver @input=@input,@estate_model_pk=@estate_model_pk;",
+   "digest": "sha256:b4ff1c8bfbaa8e517d03815e21f02806717ff0766cab874df51143f5ba3a83a3"
+  }
+ ],
+ "then": {
+  "contract": "artifact-delivery-receipt.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": []
+ }
+}

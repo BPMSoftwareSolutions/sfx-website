@@ -1,0 +1,270 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "ask-model",
+ "name": "Ask model",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/ask-model.json",
+  "read": "2026-12-03T09:24:05.639Z",
+  "model": 34,
+  "definition": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a",
+  "authority": {
+   "id": "ask-model.v1",
+   "version": 124811,
+   "digest": "sha256:c96a2086a452956012e077e147e5c6d92f73b5ccb8a468db892cfe0bff1f9b14"
+  }
+ },
+ "emblem": {
+  "id": "ask-model",
+  "sha256": "74b1cc11a28fbea19dec4b168d3f6824ab65d910a088b0eec5d2a3d6ed39ef5d"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from the declared rows of sidefx:model-providers (the request modelProvider, else the MODEL_SELECTION of its modelRole or requestId, else default) and writes the request in that provider dialect (statement of sql/inspect/model-providers/00-compose-model-request.sql); http-exchange sends it with the provider vault credential; the estate database reads the answer into governed model response evidence (statement of sql/inspect/model-providers/01-normalize-model-response.sql)",
+  "outcome": "governed-model-response-evidence.v1 with the disposition (MODEL_RESPONSE_OBTAINED, RESPONSE_FORMAT_NOT_SATISFIED, MODEL_RESPONSE_EMPTY, PROVIDER_RATE_LIMITED, PROVIDER_UNAUTHORIZED, PROVIDER_UNAVAILABLE or PROVIDER_REQUEST_REJECTED), the response text and structured value, the token usage, the resolved provider and model, and the receipt with the request lineage",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "ask-model.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "model-ask-request.v1",
+  "fields": [
+   {
+    "name": "requestId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "requestLineage",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "modelRequest",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "modelRole",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "modelProvider",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "ask-model-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-vault-file-host",
+    "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2"
+   }
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-estate-database-credential",
+    "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726"
+   }
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-vault-secret-service-reference-carry",
+    "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6"
+   }
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-estate-database-run-statement",
+    "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741"
+   }
+  },
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "capability",
+   "emblem": {
+    "id": "http-exchange",
+    "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "ask-model-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "ask-model-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "ask-model-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "ask-model-compose",
+   "platform": "sfx-estate-run-statement-port.v1"
+  },
+  {
+   "id": "ask-model-exchange",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "ask-model-answer-vault",
+   "platform": "sfx-vault-host-read-port.v1"
+  },
+  {
+   "id": "ask-model-answer-credential",
+   "platform": "sfx-estate-credential-port.v1"
+  },
+  {
+   "id": "ask-model-answer-open",
+   "platform": "sfx-vault-reference-carry-port.v1"
+  },
+  {
+   "id": "ask-model-normalize",
+   "platform": "sfx-estate-run-statement-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "vault",
+   "kind": "other",
+   "slot": "ask-model-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:b6be0a85fb70ef4edc52eb035fdf99e1f661a40e19e10e8ea71ee609f456687e"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "ask-model-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:ec26d84bdc87de93c345834d761aa6005c1918e4120833dfc64be93460c9ddfe"
+  },
+  {
+   "name": "open",
+   "kind": "other",
+   "slot": "ask-model-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:9c9bec1286170d8274866e358278d5ab77d84aa67cc1d16c0155f0f9675693cc"
+  },
+  {
+   "name": "compose",
+   "kind": "statement",
+   "slot": "ask-model-compose",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "-- 00-compose-model-request: the provider request of one ask-model call (swappable model providers). The model provider is\n-- the request's modelProvider when it names one, else the MODEL_SELECTION of its role (modelRole, else requestId), else\n-- MODEL_SELECTION default; providers and selections are the declared rows of sidefx:model-providers, so a swap is one row.\n-- The governed request {requestId, requestLineage,…",
+   "digest": "sha256:71fc07f132acdbdc8dd33722c854e4a07a47f5b5f4e10ad1aed3e427dd52a0a7"
+  },
+  {
+   "name": "exchange",
+   "kind": "invocation",
+   "slot": "ask-model-exchange",
+   "provider": "http-exchange",
+   "calls": "http-exchange",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"http-exchange\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+   "digest": "sha256:f1c02445173ff4f9251718af26196a5e8d81a10e062fd942dbf87d971891bc38"
+  },
+  {
+   "name": "answer-vault",
+   "kind": "other",
+   "slot": "ask-model-answer-vault",
+   "provider": "sfx-vault-file-host",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:ba91bc6976f550293347b1386b18fba3a3fa28a043fd73f7cc3a7e21b91141d0"
+  },
+  {
+   "name": "answer-credential",
+   "kind": "other",
+   "slot": "ask-model-answer-credential",
+   "provider": "sfx-estate-database-credential",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+   "digest": "sha256:b6263402b74093746275ac975ce9729e5cb1f92faa376db12c08ee3510ccc3b5"
+  },
+  {
+   "name": "answer-open",
+   "kind": "other",
+   "slot": "ask-model-answer-open",
+   "provider": "sfx-vault-secret-service-reference-carry",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+   "digest": "sha256:6ea81fade3f0fa44f1551c44ab1dc94567bca392e1550c20e1f3b651bd7891ac"
+  },
+  {
+   "name": "normalize",
+   "kind": "statement",
+   "slot": "ask-model-normalize",
+   "provider": "sfx-estate-database-run-statement",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "-- 01-normalize-model-response: the governed model response evidence of one ask-model call, read from the http-exchange\n-- result the dispatch returns under result {httpStatus, responseBodyText, modelRequestFacts}, the facts being those the\n-- compose step recorded (requestId, requestLineage, role, modelProviderId, dialect, model, format, startedAt). The answer\n-- text is read in the provider dialect\n-- (openai-chat…",
+   "digest": "sha256:7a3680a099d30b3b988e44eeab674da5943ff3646366c82153eef4d9bbb1fc63"
+  }
+ ],
+ "then": {
+  "contract": "model-ask-evidence.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   }
+  ],
+  "named": [
+   "MODEL_RESPONSE_OBTAINED",
+   "RESPONSE_FORMAT_NOT_SATISFIED",
+   "MODEL_RESPONSE_EMPTY",
+   "PROVIDER_RATE_LIMITED",
+   "PROVIDER_UNAUTHORIZED",
+   "PROVIDER_UNAVAILABLE",
+   "PROVIDER_REQUEST_REJECTED"
+  ]
+ }
+}

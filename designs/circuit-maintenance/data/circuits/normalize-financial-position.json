@@ -1,0 +1,226 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "normalize-financial-position",
+ "name": "Normalize financial position",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/normalize-financial-position.json",
+  "read": "2026-12-03T09:24:20.340Z",
+  "model": 34,
+  "definition": "sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b",
+  "authority": {
+   "id": "normalize-financial-position.v1",
+   "version": 124446,
+   "digest": "sha256:8f0c2a72ef60f8a52033a0993e3a3422d2c258641aa723c6c643cddf1f8c4ded"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data and statistics first, the scraped Yahoo Finance statements, chart price and key statistics as the fallback when RapidAPI is unavailable or rate-limited, and the reference's own ratios from the statements - naming every input's source and listing any missing input",
+  "outcome": "financial-position-inputs.v1 with the status (NORMALIZED, PARTIAL or NO_EVIDENCE), the ticker, whether a fallback was used, every input with its value and source, the missing inputs and one attempt per source",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "normalize-financial-position.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "normalize-financial-position-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "normalize-financial-position-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "normalize-financial-position-prepare-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "normalize-financial-position-dispatch-port",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "normalize-financial-position-keep-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "normalize-financial-position-return-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "statement",
+   "slot": "normalize-financial-position-prepare-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_normalize_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+   "digest": "sha256:86713b61df16dd3089e247f82f2cbf1b9e5af63209b0bce6412e8e12b1925d31"
+  },
+  {
+   "name": "fetch-financial-data",
+   "kind": "invocation",
+   "slot": "normalize-financial-position-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:10d16b99641b92dc03a088f945e43e7dacbbcbccaaf1cbc6112cc3cbf0db30e4"
+  },
+  {
+   "name": "keep-financial-data",
+   "kind": "statement",
+   "slot": "normalize-financial-position-keep-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_normalize_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+   "digest": "sha256:e250d76ff2e9515b66114ac84ce6c91188d4a64e094e9664845da0a6bc5de032"
+  },
+  {
+   "name": "fetch-statistics",
+   "kind": "invocation",
+   "slot": "normalize-financial-position-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:10d16b99641b92dc03a088f945e43e7dacbbcbccaaf1cbc6112cc3cbf0db30e4"
+  },
+  {
+   "name": "keep-statistics",
+   "kind": "statement",
+   "slot": "normalize-financial-position-keep-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_normalize_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+   "digest": "sha256:e250d76ff2e9515b66114ac84ce6c91188d4a64e094e9664845da0a6bc5de032"
+  },
+  {
+   "name": "read-statements",
+   "kind": "invocation",
+   "slot": "normalize-financial-position-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:10d16b99641b92dc03a088f945e43e7dacbbcbccaaf1cbc6112cc3cbf0db30e4"
+  },
+  {
+   "name": "keep-statements",
+   "kind": "statement",
+   "slot": "normalize-financial-position-keep-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_normalize_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+   "digest": "sha256:e250d76ff2e9515b66114ac84ce6c91188d4a64e094e9664845da0a6bc5de032"
+  },
+  {
+   "name": "scrape-price",
+   "kind": "invocation",
+   "slot": "normalize-financial-position-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:10d16b99641b92dc03a088f945e43e7dacbbcbccaaf1cbc6112cc3cbf0db30e4"
+  },
+  {
+   "name": "keep-price",
+   "kind": "statement",
+   "slot": "normalize-financial-position-keep-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_normalize_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+   "digest": "sha256:e250d76ff2e9515b66114ac84ce6c91188d4a64e094e9664845da0a6bc5de032"
+  },
+  {
+   "name": "scrape-key-statistics",
+   "kind": "invocation",
+   "slot": "normalize-financial-position-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": true,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:10d16b99641b92dc03a088f945e43e7dacbbcbccaaf1cbc6112cc3cbf0db30e4"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "normalize-financial-position-return-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_position_normalize_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+   "digest": "sha256:6d45fa3154365932b6540436208fafa1b46525a8291a1e95143feb6bd5d523bc"
+  }
+ ],
+ "then": {
+  "contract": "financial-position-inputs.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   },
+   {
+    "id": "NORMALIZED",
+    "classification": "success"
+   },
+   {
+    "id": "PARTIAL",
+    "classification": "failure"
+   },
+   {
+    "id": "NO_EVIDENCE",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

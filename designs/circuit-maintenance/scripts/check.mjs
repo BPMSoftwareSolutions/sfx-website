@@ -1,0 +1,177 @@
+// @ts-check
+/**
+ * Everything the circuit maintenance design holds, checked in seconds with no browser and no network. Prints one line per check and exits 1 on
+ * any finding.
+ *
+ *   node designs/circuit-maintenance/scripts/check.mjs
+ *
+ * What it holds:
+ *   - the draft contracts compile, each under its own $id, and every data file holds the contract its $schema names;
+ *   - every glyph the data or the code names is one of the app's sprite (src/views/workbench/icons.js), and every emblem a circuit names is an
+ *     image the infographic layer keeps;
+ *   - every reference resolves: a role's capability, its steps and its selected provider; a kind's actions and its refs; a check's kind and its
+ *     editor; the run's capabilities; a step template's glyph and needs; the story's scenes, screens, parts and beats;
+ *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, hover and field held to the screen
+ *     the state before it draws (a target that is not drawn, or is disabled, is a finding), and every screen it passes through drawn with no
+ *     undefined, NaN, [object or unfilled {name};
+ *   - the scenes end where they say: troubleshoot's trial run returns a success, compose's new capability holds no finding;
+ *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { DESIGN, ROOT, bundle } from './bundle.mjs';
+
+const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+const { findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+
+let failed = 0;
+/** @param {string} what @param {string[]} findings */
+function report(what, findings) {
+  if (findings.length) { failed += 1; console.log(`✗ ${what}`); for (const f of findings.slice(0, 20)) console.log(`    ${f}`); if (findings.length > 20) console.log(`    … and ${findings.length - 20} more`); }
+  else console.log(`✓ ${what}`);
+}
+const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '/');
+
+// ------------------------------------------------------------------ contracts
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
+const CONTRACTS = path.join(DESIGN, 'contracts');
+/** @type {Map<string, any>} */
+const validators = new Map();
+{
+  const found = [];
+  for (const f of fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'))) {
+    const s = JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'));
+    const n = f.replace('.draft.schema.json', '');
+    if (s.$id !== `https://www.sidefx.io/designs/circuit-maintenance/${n}.draft.json`) found.push(`${f}: $id is ${s.$id}`);
+    try { validators.set(path.join(CONTRACTS, f), ajv.compile(s)); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
+  }
+  report(`the ${validators.size} draft contracts compile under their own $id`, found);
+}
+{
+  const found = [];
+  const files = [...['data'], 'data/circuits', 'data/scenes'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  for (const file of files) {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
+    const v = validators.get(path.resolve(path.dirname(file), doc.$schema));
+    if (!v) { found.push(`${rel(file)}: its $schema ${doc.$schema} is not a contract here`); continue; }
+    if (!v(doc)) for (const e of v.errors ?? []) found.push(`${rel(file)}${e.instancePath}: ${e.message}`);
+  }
+  report(`every one of the ${files.length} data files holds its contract`, found);
+}
+
+const D = bundle();
+const K = D.kinds;
+
+// ------------------------------------------------------------------ glyphs and emblems
+{
+  const found = [];
+  const known = new Set(iconNames);
+  /** @param {any} v @param {string} at */
+  const walk = (v, at) => {
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
+  };
+  for (const n of ['kinds', 'checks', 'models', 'surface', 'story']) walk(D[n], n);
+  for (const [k, g] of Object.entries(K.outcomes)) if (!known.has(g)) found.push(`kinds.outcomes.${k}: ${g}`);
+  for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
+    const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
+    for (const m of s.matchAll(/\b(?:icon|glyph)\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`js/${f}: ${m[1]}`);
+  }
+  report('every glyph named is one of the app\'s sprite', found);
+}
+{
+  const found = [];
+  const art = (/** @type {string} */ sha) => fs.existsSync(path.join(ROOT, 'designs/infographic-layer/data/artwork', `${sha}.png`));
+  for (const c of Object.values(D.circuits)) {
+    if (c.emblem && !art(c.emblem.sha256)) found.push(`${c.id}: its emblem ${c.emblem.id}`);
+    for (const p of c.providers) if (p.emblem && !art(p.emblem.sha256)) found.push(`${c.id}: ${p.id}'s emblem ${p.emblem.id}`);
+  }
+  report('every emblem a circuit names is kept by the infographic layer', found);
+}
+
+// ------------------------------------------------------------------ references
+{
+  const found = [];
+  const caps = D.circuits, providers = new Set(D.models.providers.map((/** @type {any} */ p) => p.id));
+  for (const r of D.models.roles) {
+    const c = caps[r.capability];
+    if (!c) { found.push(`role ${r.id}: no circuit ${r.capability}`); continue; }
+    for (const op of r.ops) if (!c.operations.some((/** @type {any} */ o) => o.name === op)) found.push(`role ${r.id}: ${r.capability} has no step ${op}`);
+    if (!providers.has(r.selection)) found.push(`role ${r.id}: no model provider ${r.selection}`);
+    if (!D.models.providers.some((/** @type {any} */ p) => p.id === r.selection && p.via === r.via)) found.push(`role ${r.id}: ${r.selection} is not asked through ${r.via}`);
+  }
+  for (const p of D.models.providers) if (!caps[p.via]) found.push(`provider ${p.id}: asked through ${p.via}, which is no circuit`);
+  const actions = D.surface.lens.actions;
+  for (const [id, k] of Object.entries(K.kinds)) {
+    for (const a of /** @type {any} */ (k).actions) if (!actions[a]) found.push(`kind ${id}: no action ${a} in surface.lens.actions`);
+    for (const r of /** @type {any} */ (k).refs ?? []) if (!K.kinds[r.kind]) found.push(`kind ${id}: refers to no kind ${r.kind}`);
+  }
+  for (const r of D.checks.rules) {
+    if (!K.kinds[r.kind]) found.push(`check ${r.id}: no kind ${r.kind}`);
+    if (r.repair.editor && !Object.values(actions).some((/** @type {any} */ a) => a.editor === r.repair.editor)) found.push(`check ${r.id}: no action opens the ${r.repair.editor} editor`);
+  }
+  for (const x of D.run.executions) if (!caps[x.capability]) found.push(`run: execution ${x.key} of ${x.capability}, which is no circuit`);
+  if (!caps[D.run.root]) found.push(`run: its root ${D.run.root} is no circuit`);
+  for (const c of Object.values(caps)) for (const o of c.operations) {
+    if (o.slot && !c.slots.some((/** @type {any} */ s) => s.id === o.slot)) found.push(`${c.id}: step ${o.name} calls through no slot ${o.slot}`);
+    for (const p of [o.provider, o.calls]) if (p && !c.providers.some((/** @type {any} */ x) => x.id === p)) found.push(`${c.id}: step ${o.name} names no provider ${p}`);
+  }
+  const T = D.story;
+  for (const id of T.scenes) if (!D.scenes[id]) found.push(`story: no scene ${id}`);
+  for (const id of Object.keys(D.scenes)) if (!T.scenes.includes(id)) found.push(`story: scene ${id} is not on the review page`);
+  const beat = (/** @type {string} */ s, /** @type {string} */ b) => !!D.scenes[s] && beatsOf(D.scenes[s]).some((/** @type {any} */ x) => x.id === b);
+  for (const x of T.screens) if (!beat(x.scene, x.after)) found.push(`story screen ${x.title}: ${x.scene} has no beat ${x.after}`);
+  for (const p of T.parts) { if (!K.kinds[p.kind]) found.push(`story part ${p.kind}: no such kind`); for (const [s, b] of p.beats) if (!beat(s, b)) found.push(`story part ${p.word ?? p.kind}: ${s} has no beat ${b}`); }
+  for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const id of ids) if (ids.indexOf(id) !== ids.lastIndexOf(id)) found.push(`scene ${s.id}: two beats are ${id}`); }
+  report('every role, kind, check, run, step and story reference resolves', found);
+}
+
+// ------------------------------------------------------------------ the scenes, played
+{
+  const bad = /undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
+  for (const id of D.story.scenes) {
+    const scene = D.scenes[id];
+    const found = [];
+    let S = initial(D, scene.start);
+    const beats = beatsOf(scene);
+    let screens = 0;
+    for (const [i, b] of beats.entries()) {
+      for (const a of b.do) {
+        const html = view(S, D);
+        screens += 1;
+        const m = bad.exec(html);
+        if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
+        try { S = act(S, a, D, html); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
+      }
+      if (found.length) break;
+    }
+    if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
+    if (!found.length && id === 'troubleshoot' && S.serial === D.surface.serial) found.push('its change set was not submitted');
+    report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
+    if (!found.length && id === 'troubleshoot') {
+      const S2 = (() => { let s = initial(D, scene.start); for (const b of beats.slice(0, beats.findIndex((/** @type {any} */ x) => x.id === 'go') + 1)) for (const a of b.do) s = act(s, a, D); return s; })();
+      report('scene troubleshoot: its trial run returns a success', S2.run?.result.outcome.classification === 'success' ? [] : [`it ended ${S2.run?.result.outcome.id}`]);
+    }
+    if (!found.length && id === 'compose') {
+      const cap = Object.keys(S.E.circuits).find((c) => !D.circuits[c]);
+      const left = cap ? findingsOf(S.E, cap, D).map((/** @type {any} */ f) => f.rule.id) : ['no new capability'];
+      report('scene compose: its new capability holds every check', left);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ the seed
+{
+  const r = spawnSync(process.execPath, [path.join(DESIGN, 'scripts/seed.mjs'), '--check'], { encoding: 'utf8', cwd: ROOT });
+  report('data/circuits and data/run.json are what scripts/seed.mjs reads now', r.status === 0 ? [] : (r.stdout + r.stderr).trim().split('\n'));
+}
+
+console.log(failed ? `${failed} check(s) found something.` : 'Everything holds.');
+process.exit(failed ? 1 : 0);

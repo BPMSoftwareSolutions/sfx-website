@@ -1,0 +1,60 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "troubleshoot",
+  "short": "Troubleshoot",
+  "title": "A failed run, repaired from its circuits",
+  "about": "From the estate view to the step that failed, to the model it dispatched and the outcome ask-model never declared, repaired on both circuits, cleaned up, run as a trial and submitted. Which capability called which, and from which step, is run 321bffd5's; its failure is staged by this design's data: the commentary role names no response schema, and the design's run fails the step on it.",
+  "covers": ["estate", "operation", "model", "instructions", "provider", "then", "variant", "capability", "run", "changes"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "find", "title": "Find it",
+      "beats": [
+        { "id": "estate", "say": "Run 321bffd5 ended without a declared outcome. In the estate, every capability it reached stands as its own circuit; red and amber chips mark the path the failure took.", "do": [{ "hover": "chip:request-capability-from-objective-v3" }] },
+        { "id": "ask-model", "say": "The report's commentary call into ask-model came back RESPONSE_FORMAT_NOT_SATISFIED. ask-model does not declare that outcome, so its chip is amber, the platform's defect.", "do": [{ "hover": "chip:ask-model" }] },
+        { "id": "open-report", "say": "The report dispatched that call. Open its circuit: the run stays lit on it, green up to step 6 and red at step 7.", "do": [{ "click": "chip:generate-executive-financial-report" }] }
+      ]
+    },
+    {
+      "id": "diagnose", "title": "Diagnose",
+      "beats": [
+        { "id": "step", "say": "Step 7 dispatched the model. Its lens shows the slot it calls through, the provider that answers, the model its role selects and how the last run went.", "do": [{ "click": "operation:model" }] },
+        { "id": "model", "say": "The model tile is red. The commentary role runs on DeepSeek Flash and asks for JSON.", "do": [{ "click": "tile:op-model" }] },
+        { "id": "schema", "say": "Its instructions name no response schema, so ask-model had nothing to hold the answer to.", "do": [{ "hover": "tile:model-schema" }] }
+      ]
+    },
+    {
+      "id": "repair", "title": "Repair",
+      "beats": [
+        { "id": "instructions", "say": "Open the instructions.", "do": [{ "click": "act:instructions" }] },
+        { "id": "say-json", "say": "Say what the answer must be…", "do": [{ "type": "input:instructions", "text": " Answer only with JSON that holds executive-commentary.v1.", "append": true }] },
+        { "id": "name-schema", "say": "…and name the schema it is held to. The red badge clears.", "do": [{ "type": "input:schema", "text": "executive-commentary.v1" }, { "click": "ok" }] },
+        { "id": "to-ask-model", "say": "ask-model never declared the dispositions it returns. Its provider box on the report opens its own circuit.", "do": [{ "click": "provider:ask-model" }, { "wait": 900 }, { "click": "tile:prov-circuit" }] },
+        { "id": "then", "say": "Its Then declares only RETURNED, and names seven dispositions in its words. The failed call ended here, unmatched.", "do": [{ "click": "then" }] },
+        { "id": "declare", "say": "Declare them. Each is classified by what its word says: MODEL_RESPONSE_OBTAINED a success, the six others failures.", "do": [{ "click": "act:declare-named" }, { "wait": 1400 }, { "click": "ok" }] }
+      ]
+    },
+    {
+      "id": "clean", "title": "Clean up",
+      "beats": [
+        { "id": "back", "say": "Back to the report, by the trail.", "do": [{ "click": "crumb:0" }] },
+        { "id": "cleanup", "say": "Clean up lists what else is off on its circuit: its version label is behind its newest definition, and its words live only in the definition.", "do": [{ "click": "top:cleanup" }] },
+        { "id": "fix", "say": "Neither needs a choice. Fix both; each joins the change set.", "do": [{ "click": "fix:all" }] }
+      ]
+    },
+    {
+      "id": "run", "title": "Run it",
+      "beats": [
+        { "id": "input", "say": "Run it as a trial: the staged changes apply to this run only.", "do": [{ "click": "top:run" }, { "type": "input:in-ticker", "text": "MSFT" }] },
+        { "id": "go", "say": "The run goes out through each slot to its provider and back. Step 7 comes back green, and the report ends GENERATED.", "do": [{ "click": "run:go" }] }
+      ]
+    },
+    {
+      "id": "submit", "title": "Submit",
+      "beats": [
+        { "id": "changes", "say": "The change set holds every edit across both circuits, each with what it was before.", "do": [{ "click": "top:changes" }] },
+        { "id": "submitted", "say": "Nothing blocks a run and the trial ended GENERATED. Submit it for approval as one authoring request.", "do": [{ "click": "changes:submit" }] }
+      ]
+    }
+  ]
+}

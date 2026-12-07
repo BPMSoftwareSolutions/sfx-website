@@ -1,0 +1,364 @@
+// @ts-check
+/**
+ * The lens beneath the circuit: the open part's head, its few big tiles (each a link one level deeper, its full value in a popup on hover or
+ * focus), its actions, and the editor an action opens. And the three panels a circuit offers: clean up, the change set and the run. Which
+ * tiles and actions a kind shows, and every word and glyph, are data (kinds.json, surface.json); a tile's value is read from the staged
+ * estate. Returns markup strings.
+ */
+import { esc, cut } from './draw.js';
+import { fill, findingsOf, impactOf, itemOf, itemsOf, live, roleAt, roleOf, targetOf } from './model.js';
+import { shortPort } from './layout.js';
+
+/** @param {any} v */
+const cmd = (v) => esc(JSON.stringify(v));
+/** An icon from the app's sprite. @param {string} name @param {string} [cls] */
+export const icon = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+/** A link or button that the page and the scenes both press. @param {string} t @param {any} c @param {string} inner @param {string} [cls] @param {boolean} [off] */
+export const btn = (t, c, inner, cls = '', off = false) => `<button type="button" class="${cls}" data-t="${esc(t)}" data-cmd="${cmd(c)}"${off ? ' disabled aria-disabled="true"' : ''}>${inner}</button>`;
+
+/** Parse a target into its kind and key. @param {string | null} t */
+export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
+
+/** One tile. @param {any} D @param {string} id @param {{ value: string, sub?: string, tone?: string, go?: any, pop?: string, glyph?: string }} v */
+function tile(D, id, v) {
+  const w = D.surface.lens.tiles[id];
+  const inner = `${icon(v.glyph ?? w.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(w.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(w.word)}</b><span>${esc(v.pop ?? v.value)}</span>${w.about ? `<em>${esc(w.about)}</em>` : ''}</span>`;
+  return v.go ? btn(`tile:${id}`, v.go, inner, `tile tone-${v.tone ?? 'plain'}`) : `<div class="tile tone-${v.tone ?? 'plain'}" tabindex="0" data-t="tile:${esc(id)}">${inner}</div>`;
+}
+
+/** What the last run shown did at a step. @param {any} S @param {string} op */
+const ranAt = (S, op) => S.last?.[S.cap]?.steps.find((/** @type {any} */ s) => s.op === op) ?? null;
+
+/** The values of a part's tiles. @param {any} S @param {any} D @param {string} kind @param {string | null} key */
+function tilesOf(S, D, kind, key) {
+  const E = S.E, cap = S.cap, c = E.circuits[cap], W = D.surface.lens.values, K = D.kinds;
+  const item = itemOf(E, cap, kind, key, D);
+  const ops = (c.operations ?? []).filter(live);
+  /** @type {[string, any][]} */
+  const t = [];
+  switch (kind) {
+    case 'capability': {
+      t.push(['cap-ops', { value: String(ops.length), sub: fill(W.pages, { n: Math.max(1, Math.ceil(ops.length / D.look.layout.lane.per)) }) }]);
+      t.push(['cap-providers', { value: String((c.providers ?? []).filter(live).length), sub: fill(W.slots, { n: (c.slots ?? []).filter(live).length }) }]);
+      t.push(['cap-fields', { value: String((c.given?.fields ?? []).filter(live).length), go: { sel: 'given' } }]);
+      t.push(['cap-outcomes', { value: String((c.then?.variants ?? []).filter(live).length), sub: (c.then?.named ?? []).length ? fill(W.named, { n: c.then.named.length }) : undefined, tone: (c.then?.named ?? []).length ? 'warn' : 'plain', go: { sel: 'then' } }]);
+      t.push(['cap-label', { value: W.label[c.label], tone: c.label === 'stale' ? 'warn' : 'ok', pop: c.label === 'stale' ? W.labelStale : W.labelCurrent }]);
+      t.push(['cap-words', { value: W.columns[c.words?.columns ?? 'filled'], tone: c.words?.columns === 'definition-only' ? 'info' : 'ok', pop: c.words?.intent ?? '' }]);
+      t.push(['cap-experience', { value: c.experience && live(c.experience) ? c.experience.id : W.none, sub: c.experience ? W.source[c.experience.source] : undefined, go: { sel: 'experience' } }]);
+      break;
+    }
+    case 'given':
+      t.push(['given-contract', { value: item?.contract ?? W.none }]);
+      t.push(['given-fields', { value: String((item?.fields ?? []).filter(live).length) }]);
+      t.push(['given-required', { value: String((item?.fields ?? []).filter((/** @type {any} */ f) => live(f) && f.required).length) }]);
+      break;
+    case 'field':
+      t.push(['field-type', { value: item.type, glyph: K.types[item.type]?.glyph }]);
+      t.push(['field-required', { value: item.required ? W.required : W.optional, tone: item.required ? 'gold' : 'plain' }]);
+      t.push(['field-control', { value: c.experience && live(c.experience) ? (K.types[item.type]?.control ?? K.types.string.control) : W.noControl, sub: c.experience?.id, go: c.experience ? { sel: 'experience' } : undefined }]);
+      t.push(['field-contract', { value: c.given.contract, go: { sel: 'given' } }]);
+      break;
+    case 'event':
+      t.push(['event-id', { value: item?.id ?? W.none }]);
+      t.push(['event-state', { value: item?.state ?? W.none }]);
+      t.push(['event-starts', { value: ops[0] ? `1 · ${ops[0].name}` : W.none, go: ops[0] ? { sel: `operation:${ops[0].name}` } : undefined }]);
+      break;
+    case 'operation': {
+      const n = (c.operations ?? []).indexOf(item) + 1, ok = K.opKinds[item.kind] ?? K.opKinds.other;
+      t.push(['op-step', { value: fill(W.stepOf, { n, of: (c.operations ?? []).length }), sub: ok.word, glyph: ok.glyph }]);
+      if (item.slot) t.push(['op-slot', { value: shortPort(item.slot, cap), sub: (c.slots ?? []).find((/** @type {any} */ s) => s.id === item.slot)?.platform, go: { sel: `slot:${item.slot}` } }]);
+      if (item.provider) t.push(['op-provider', { value: (c.providers ?? []).find((/** @type {any} */ p) => p.id === item.provider)?.name ?? item.provider, sub: item.provider, go: { sel: `provider:${item.provider}` } }]);
+      else if (!item.calls) t.push(['op-provider', { value: W.unbound, tone: item.kind === 'transformation' ? 'plain' : 'danger', sub: item.kind === 'transformation' ? W.inProcess : undefined }]);
+      if (item.calls) t.push(['op-calls', { value: item.calls, go: (c.providers ?? []).some((/** @type {any} */ p) => p.id === item.calls) ? { sel: `provider:${item.calls}` } : E.circuits[item.calls] ? { open: item.calls } : undefined }]);
+      const role = roleAt(E, cap, item.name) ?? roleOf(E, cap, item.name);
+      if (role) { const m = D.models.providers.find((/** @type {any} */ q) => q.id === role.selection); t.push(['op-model', { value: m ? m.model ?? m.name : role.selection, sub: `${m && m.model ? `${m.name} · ` : ''}${role.id}`, glyph: m?.glyph, tone: findingsOf(E, cap, D).some((f) => f.kind === 'model' && f.key === role.id) ? 'danger' : 'violet', go: { sel: `model:${role.id}` } }]); }
+      t.push(['op-binding', { value: fill(W.binding, { language: item.language ?? 'plain' }), sub: item.digest ? `${item.digest.slice(0, 19)}…` : W.drafted, pop: item.binding ?? '' }]);
+      const ran = ranAt(S, item.name);
+      if (ran) t.push(['op-run', { value: ran.result === 'ok' ? W.ran.ok : ran.result === 'fail' ? (ran.code ?? W.ran.fail) : W.ran.skip, sub: ran.ms != null ? fill(W.ms, { s: (ran.ms / 1000).toFixed(1) }) : W.simulated, tone: ran.result === 'ok' ? 'ok' : ran.result === 'fail' ? 'danger' : 'plain' }]);
+      break;
+    }
+    case 'slot': {
+      const users = ops.filter((o) => o.slot === key);
+      t.push(['slot-platform', { value: item.platform }]);
+      t.push(['slot-ops', { value: String(users.length), sub: users.map((o) => o.name).join(', ') || W.none, tone: users.length ? 'plain' : 'warn', go: users[0] ? { sel: `operation:${users[0].name}` } : undefined }]);
+      const provs = [...new Set(users.flatMap((o) => [o.provider, o.calls]).filter(Boolean))];
+      t.push(['slot-provider', { value: provs[0] ?? W.none, sub: provs.slice(1).join(', ') || undefined, go: provs[0] ? { sel: `provider:${provs[0]}` } : undefined }]);
+      break;
+    }
+    case 'provider': {
+      const bound = ops.filter((o) => o.provider === key || o.calls === key);
+      t.push(['prov-role', { value: item.role ?? W.noRole, tone: item.role ? 'plain' : 'warn' }]);
+      t.push(['prov-ops', { value: String(bound.length), sub: bound.map((o) => o.name).join(', ') || W.none, tone: bound.length ? 'plain' : 'warn', go: bound[0] ? { sel: `operation:${bound[0].name}` } : undefined }]);
+      t.push(['prov-id', { value: item.id, sub: item.name }]);
+      if (E.circuits[key]) t.push(['prov-circuit', { value: E.circuits[key].name, sub: W.openCircuit, go: { open: key }, tone: 'violet' }]);
+      break;
+    }
+    case 'model': {
+      const m = D.models.providers.find((/** @type {any} */ q) => q.id === item.selection);
+      const bad = findingsOf(E, cap, D).filter((f) => f.kind === 'model' && f.key === key);
+      t.push(['model-provider', { value: m ? m.name : item.selection, sub: m?.model ?? W.declaredModel, glyph: m?.glyph, tone: m?.tone ?? 'violet', go: { act: 'swap-model' } }]);
+      t.push(['model-dialect', { value: m?.dialect ?? W.none, sub: fill(W.via, { id: item.via }) }]);
+      t.push(['model-schema', { value: item.schema ?? W.noSchema, sub: fill(W.format, { format: item.format }), tone: bad.length ? 'danger' : 'ok', go: { act: 'instructions' } }]);
+      t.push(['model-instructions', { value: item.instructions ? fill(W.words, { n: item.instructions.split(/\s+/).filter(Boolean).length }) : W.none, sub: cut(item.instructions ?? '', 220, 10), pop: item.instructions ?? '', go: { act: 'instructions' } }]);
+      t.push(['model-dispatch', { value: item.ops[item.ops.length - 1], sub: item.ops.length > 1 ? fill(W.composedBy, { op: item.ops[0] }) : undefined, go: { sel: `operation:${item.ops[item.ops.length - 1]}` } }]);
+      const ran = S.last?.[cap]?.steps.find((/** @type {any} */ s) => s.op === item.ops[item.ops.length - 1]) ?? null;
+      if (ran) { const ch = ran.children?.[0]; t.push(['model-answer', { value: ch ? ch.outcome.id : W.ran.skip, tone: ch?.outcome.classification === 'success' ? 'ok' : ch ? 'danger' : 'plain', sub: ch && ch.outcome.classification === 'unmatched' ? W.notDeclared : undefined }]); }
+      break;
+    }
+    case 'then': {
+      const named = item?.named ?? [];
+      t.push(['then-contract', { value: item?.contract ?? W.none }]);
+      t.push(['then-declared', { value: String((item?.variants ?? []).filter(live).length), sub: (item?.variants ?? []).filter(live).map((/** @type {any} */ v) => v.id).join(', ') }]);
+      if (named.length) t.push(['then-named', { value: String(named.length), sub: named.join(', '), tone: 'warn', go: { act: 'declare-named' } }]);
+      if (S.last?.[cap]) { const o = S.last[cap].outcome; t.push(['then-run', { value: o.id, tone: o.classification === 'success' ? 'ok' : o.classification === 'failure' ? 'danger' : 'warn', sub: W.cls[o.classification] }]); }
+      break;
+    }
+    case 'variant': {
+      t.push(['variant-class', { value: W.cls[item.classification], tone: item.classification === 'failure' ? 'danger' : 'ok', go: { act: 'classify' } }]);
+      const o = S.last?.[cap]?.outcome ?? null;
+      t.push(['variant-reached', { value: o ? (o.id === key ? W.reached : W.notReached) : W.noRun, tone: o?.id === key ? (item.classification === 'failure' ? 'danger' : 'ok') : 'plain' }]);
+      t.push(['variant-contract', { value: c.then.contract, go: { sel: 'then' } }]);
+      break;
+    }
+    case 'experience': {
+      const fields = (c.given?.fields ?? []).filter(live), vars = (c.then?.variants ?? []).filter(live);
+      t.push(['exp-id', { value: item && live(item) ? item.id : W.none, sub: item ? W.source[item.source] : W.deriveHint }]);
+      t.push(['exp-controls', { value: String(item ? fields.length : 0), sub: item ? fields.map((/** @type {any} */ f) => `${f.name} · ${K.types[f.type]?.control ?? K.types.string.control}`).join(', ') : undefined, go: { sel: 'given' } }]);
+      t.push(['exp-views', { value: String(item ? vars.length : 0), sub: item ? vars.map((/** @type {any} */ v) => v.id).join(', ') : undefined, go: { sel: 'then' } }]);
+      break;
+    }
+    case 'observe': {
+      const o = S.last?.[cap] ?? null;
+      t.push(['obs-run', { value: o ? o.outcome.id : W.noRun, tone: o ? (o.outcome.classification === 'success' ? 'ok' : 'danger') : 'plain', go: { panel: 'run' } }]);
+      const ms = o ? o.steps.reduce((/** @type {number} */ a, /** @type {any} */ s) => a + (s.ms ?? 0), 0) : 0;
+      t.push(['obs-time', { value: o && ms ? fill(W.ms, { s: (ms / 1000).toFixed(1) }) : W.simulated }]);
+      break;
+    }
+    default:
+  }
+  return t;
+}
+
+/** The actions a part offers, as its kind lists them, each when it applies. @param {any} S @param {any} D @param {string} kind @param {string | null} key */
+function actionsOf(S, D, kind, key) {
+  const E = S.E, cap = S.cap, c = E.circuits[cap];
+  const item = itemOf(E, cap, kind, key, D);
+  const when = /** @type {Record<string, () => boolean>} */ ({
+    remove: () => !!item && live(item) && kind !== 'capability',
+    'swap-model': () => kind === 'model' || (kind === 'operation' && !!(roleAt(E, cap, key ?? '') ?? roleOf(E, cap, key ?? ''))),
+    instructions: () => kind === 'model' || (kind === 'operation' && !!(roleAt(E, cap, key ?? '') ?? roleOf(E, cap, key ?? ''))),
+    'open-circuit': () => !!E.circuits[key ?? ''] && key !== cap,
+    'declare-named': () => (c.then?.named ?? []).length > 0,
+    derive: () => !c.experience || !live(c.experience) || c.experience.source !== 'derived',
+  });
+  const A = D.surface.lens.actions;
+  return (D.kinds.kinds[kind]?.actions ?? []).filter((/** @type {string} */ id) => !when[id] || when[id]()).map((/** @type {string} */ id) => btn(`act:${id}`, { act: id }, `${icon(A[id].glyph)}<span>${esc(A[id].word)}</span>`, `act${A[id].danger ? ' danger' : ''}`));
+}
+
+/** The head of the lens. @param {any} S @param {any} D @param {string} kind @param {string | null} key */
+function headOf(S, D, kind, key) {
+  const E = S.E, cap = S.cap, c = E.circuits[cap], K = D.kinds.kinds, W = D.surface.lens;
+  const item = itemOf(E, cap, kind, key, D);
+  const k = K[kind];
+  let title = k.label, sub = '';
+  if (kind === 'capability') { title = c.name; sub = c.id; }
+  else if (kind === 'operation') { title = fill(W.opTitle, { n: (c.operations ?? []).indexOf(item) + 1, name: key }); sub = item.slot ?? ''; }
+  else if (key) { title = `${k.label} · ${key}`; sub = kind === 'model' ? fill(W.values.via, { id: item.via }) : kind === 'field' ? c.given.contract : kind === 'variant' ? c.then.contract : kind === 'slot' ? item.platform : kind === 'provider' ? item.name : ''; }
+  else { sub = item?.contract ?? item?.id ?? ''; }
+  const found = findingsOf(E, cap, D).filter((f) => f.kind === kind && f.key === key);
+  const chips = [];
+  if (item?._state) chips.push(`<span class="chip st-${item._state}">${icon(D.surface.states[item._state].glyph)}${esc(D.surface.states[item._state].word)}</span>`);
+  for (const f of found) chips.push(btn(`finding:${f.rule.id}`, { fix: { rule: f.rule.id, key } }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(fill(f.rule.short, { n: (c.then?.named ?? []).length }))}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}</span><em>${esc(fill(W.repairWith, { word: f.rule.repair.word }))}</em></span>`, `chip sev-${f.rule.severity}`));
+  const art = kind === 'capability' ? c.emblem : kind === 'provider' ? item?.emblem : null;
+  const medal = art ? `<img class="medal-img" alt="" src="${esc(fill(D.look.art, { sha256: art.sha256 }))}">` : icon(kind === 'model' ? D.models.providers.find((/** @type {any} */ q) => q.id === item?.selection)?.glyph ?? k.glyph : k.glyph);
+  return `<header class="lens-head tone-${k.tone}"><span class="medal">${medal}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
+}
+
+/** The lens of the open part (or the circuit's own when nothing is open). @param {any} S @param {any} D */
+export function lensOf(S, D) {
+  const { kind, key } = partOf(S.sel ?? 'capability');
+  const k = ['named', 'unmatched'].includes(kind ?? '') ? 'then' : /** @type {string} */ (kind);
+  if (!D.kinds.kinds[k] || (D.kinds.kinds[k].many && !itemOf(S.E, S.cap, k, key, D))) return lensOf({ ...S, sel: null }, D);
+  const tiles = tilesOf(S, D, k, D.kinds.kinds[k].many ? key : null).map(([id, v]) => tile(D, id, v));
+  const acts = actionsOf(S, D, k, D.kinds.kinds[k].many ? key : null);
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : ''}</section>`;
+}
+
+// -------------------------------------------------------------------- editors
+
+/** A text input the page and the scenes type into. @param {any} S @param {string} name @param {string} word @param {{ area?: boolean, mono?: boolean, hint?: string }} [o] */
+const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
+/** A row of choices. @param {any} S @param {string} name @param {{ value: string, word: string, glyph?: string, off?: string }[]} opts */
+const choices = (S, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.glyph ? icon(o.glyph) : ''}<span>${esc(o.word)}</span>${o.off ? `<small>${esc(o.off)}</small>` : ''}`, `opt${S.form[name] === o.value ? ' on' : ''}`, !!o.off)).join('')}</div>`;
+/** The editor's foot. @param {any} D @param {string} word @param {boolean} [off] @param {boolean} [danger] */
+const foot = (D, word, off = false, danger = false) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editor.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(danger ? 'trash' : 'check')}<span>${esc(word)}</span>`, `act primary${danger ? ' danger' : ''}`, off)}</div>`;
+
+/** The editor an action opened. @param {any} S @param {any} D */
+export function editorOf(S, D) {
+  const W = D.surface.editor, E = S.E, cap = S.cap, c = E.circuits[cap], K = D.kinds;
+  const ed = S.editor;
+  const head = (/** @type {string} */ word, /** @type {string} */ g) => `<h3>${icon(g)}${esc(word)}</h3>`;
+  const body = [];
+  switch (ed.id) {
+    case 'field': {
+      body.push(head(ed.key ? fill(W.field.edit, { name: ed.key }) : W.field.add, K.kinds.field.glyph));
+      if (!ed.key) body.push(input(S, 'name', W.field.name, { mono: true, hint: W.field.hint }));
+      body.push(`<div class="fld"><span>${esc(W.field.type)}</span>${choices(S, 'type', Object.entries(K.types).map(([v, x]) => ({ value: v, word: v, glyph: /** @type {any} */ (x).glyph })))}</div>`);
+      body.push(`<div class="fld"><span>${esc(W.field.required)}</span>${choices(S, 'required', [{ value: 'yes', word: W.yes }, { value: 'no', word: W.no }])}</div>`);
+      body.push(foot(D, ed.key ? W.save : W.field.ok, !ed.key && !/^[a-z][A-Za-z0-9]*$/.test(S.form.name ?? '')));
+      break;
+    }
+    case 'rename': {
+      body.push(head(W.rename.title, K.kinds.event.glyph));
+      body.push(input(S, 'id', W.rename.id, { mono: true }));
+      body.push(foot(D, W.save, !/^[a-z][a-z0-9-]*$/.test(S.form.id ?? '')));
+      break;
+    }
+    case 'step': {
+      body.push(head(ed.after ? fill(W.step.after, { op: ed.after }) : W.step.add, K.kinds.operation.glyph));
+      body.push(`<div class="fld"><span>${esc(W.step.kind)}</span>${choices(S, 'step', K.steps.map((/** @type {any} */ s) => ({ value: s.id, word: s.word, glyph: s.glyph })))}</div>`);
+      const st = K.steps.find((/** @type {any} */ s) => s.id === S.form.step);
+      if (st?.needs.includes('capability')) {
+        body.push(input(S, 'find', W.step.find, { hint: W.step.findHint }));
+        const q = String(S.form.find ?? '').toLowerCase();
+        const found = Object.values(E.circuits).filter((/** @type {any} */ x) => x.id !== cap && live(x) && (!q || x.id.includes(q))).slice(0, D.look.pickers.capabilities);
+        body.push(`<div class="picks">${found.map((/** @type {any} */ x) => btn(`pick:${x.id}`, { opt: { name: 'target', value: x.id } }, `${x.emblem ? `<img alt="" src="${esc(fill(D.look.art, { sha256: x.emblem.sha256 }))}">` : icon(K.kinds.capability.glyph)}<b>${esc(x.id)}</b><small>${esc(fill(W.step.shape, { i: (x.given?.fields ?? []).length, o: (x.operations ?? []).length, t: (x.then?.variants ?? []).length }))}</small>`, `pick${S.form.target === x.id ? ' on' : ''}`)).join('')}</div>`);
+      }
+      if (st?.needs.includes('name')) body.push(input(S, 'name', W.step.name, { mono: true }));
+      if (st?.needs.includes('role')) {
+        body.push(input(S, 'role', W.step.role, { mono: true, hint: W.step.roleHint }));
+        body.push(`<div class="fld"><span>${esc(W.model.pick)}</span>${modelPicks(S, D, st.via)}</div>`);
+      }
+      const ready = !!st && (!st.needs.includes('capability') || !!S.form.target) && (!st.needs.includes('name') || /^[a-z][a-z0-9-]*$/.test(S.form.name ?? '')) && (!st.needs.includes('role') || (/^[a-z][a-z0-9-]*$/.test(S.form.role ?? '') && !!S.form.model));
+      body.push(foot(D, W.step.ok, !ready));
+      break;
+    }
+    case 'swap-model': {
+      const role = roleOfSel(S, D);
+      body.push(head(fill(W.model.swap, { role: role.id }), K.kinds.model.glyph));
+      body.push(`<div class="fld"><span>${esc(W.model.pick)}</span>${modelPicks(S, D, role.via)}</div>`);
+      body.push(foot(D, W.model.ok, !S.form.model || S.form.model === role.selection));
+      break;
+    }
+    case 'instructions': {
+      const role = roleOfSel(S, D);
+      body.push(head(fill(W.instructions.title, { role: role.id }), 'file'));
+      body.push(input(S, 'instructions', W.instructions.text, { area: true }));
+      body.push(input(S, 'schema', W.instructions.schema, { mono: true, hint: W.instructions.schemaHint }));
+      body.push(foot(D, W.save, (S.form.instructions ?? '') === (role.instructions ?? '') && (S.form.schema || null) === (role.schema ?? null)));
+      break;
+    }
+    case 'variant': {
+      body.push(head(W.variant.add, K.kinds.variant.glyph));
+      body.push(input(S, 'id', W.variant.id, { mono: true, hint: W.variant.hint }));
+      body.push(`<div class="fld"><span>${esc(W.variant.cls)}</span>${choices(S, 'classification', [{ value: 'success', word: D.surface.lens.values.cls.success, glyph: K.outcomes.success }, { value: 'failure', word: D.surface.lens.values.cls.failure, glyph: K.outcomes.failure }])}</div>`);
+      body.push(foot(D, W.variant.ok, !/^[A-Z][A-Z0-9_]*$/.test(S.form.id ?? '') || !S.form.classification));
+      break;
+    }
+    case 'declare-named': {
+      body.push(head(fill(W.declare.title, { n: (c.then.named ?? []).length }), K.kinds.variant.glyph));
+      body.push(`<p class="ed-note">${esc(W.declare.note)}</p><div class="rows">`);
+      for (const n of c.then.named ?? []) body.push(`<div class="row"><code>${esc(n)}</code>${choices(S, `cls-${n}`, [{ value: 'success', word: D.surface.lens.values.cls.success, glyph: K.outcomes.success }, { value: 'failure', word: D.surface.lens.values.cls.failure, glyph: K.outcomes.failure }])}</div>`);
+      body.push('</div>');
+      body.push(foot(D, fill(W.declare.ok, { n: (c.then.named ?? []).length })));
+      break;
+    }
+    case 'classify': {
+      body.push(head(fill(W.classify.title, { id: ed.key }), K.kinds.variant.glyph));
+      body.push(`<div class="fld">${choices(S, 'classification', [{ value: 'success', word: D.surface.lens.values.cls.success, glyph: K.outcomes.success }, { value: 'failure', word: D.surface.lens.values.cls.failure, glyph: K.outcomes.failure }])}</div>`);
+      body.push(foot(D, W.save));
+      break;
+    }
+    case 'derive': {
+      const fields = (c.given?.fields ?? []).filter(live), vars = (c.then?.variants ?? []).filter(live);
+      body.push(head(W.derive.title, K.kinds.experience.glyph));
+      body.push(`<p class="ed-note">${esc(fill(W.derive.note, { id: `${cap}.v1` }))}</p>`);
+      body.push(`<div class="preview"><div class="card-pre"><h4>${icon(K.kinds.given.glyph)}${esc(c.name)}</h4>${fields.map((/** @type {any} */ f) => `<label><span>${esc(f.name)}${f.required ? ' *' : ''}</span><i class="ctl ctl-${esc(K.types[f.type]?.control ?? 'text')}">${esc(K.types[f.type]?.control ?? 'text')}</i></label>`).join('') || `<em>${esc(W.derive.noFields)}</em>`}<span class="go">${icon('play')}${esc(W.derive.run)}</span></div><div class="views-pre">${vars.map((/** @type {any} */ v) => `<div class="view-pre ${v.classification}">${icon(v.classification === 'failure' ? K.outcomes.failure : K.outcomes.success)}<b>${esc(v.id)}</b></div>`).join('') || `<em>${esc(W.derive.noViews)}</em>`}</div></div>`);
+      body.push(foot(D, W.derive.ok));
+      break;
+    }
+    case 'remove': {
+      const k = K.kinds[ed.kind];
+      const hits = impactOf(E, cap, ed.kind, ed.key, D);
+      body.push(head(fill(W.remove.title, { kind: k.label.toLowerCase(), key: ed.key ?? '' }), 'trash'));
+      body.push(`<p class="ed-note">${esc(hits.length ? W.remove.note : W.remove.clear)}</p>`);
+      if (hits.length) body.push(`<ul class="impact">${hits.map((h) => `<li class="imp-${h.how === 'left' ? 'left' : h.how === 'goes' ? 'goes' : 'ref'}">${icon(K.kinds[h.kind]?.glyph ?? 'dots')}<b>${esc(K.kinds[h.kind]?.label ?? h.kind)}${h.key ? ` · ${esc(h.key)}` : ''}</b><span>${esc(W.remove.how[h.how] ?? h.how)}</span></li>`).join('')}</ul>`);
+      body.push(foot(D, W.remove.ok, false, true));
+      break;
+    }
+    case 'new': {
+      body.push(head(W.create.title, K.kinds.capability.glyph));
+      body.push(`<p class="ed-note">${esc(W.create.note)}</p>`);
+      body.push(input(S, 'id', W.create.id, { mono: true, hint: W.create.hint }));
+      body.push(foot(D, W.create.ok, !/^[a-z][a-z0-9-]*$/.test(S.form.id ?? '') || !!E.circuits[S.form.id]));
+      break;
+    }
+    default:
+      body.push(`<p>${esc(ed.id)}</p>`);
+  }
+  return `<div class="editor" data-editor="${esc(ed.id)}">${body.join('')}</div>`;
+}
+
+/** The role the open part is, or takes part in. @param {any} S @param {any} D */
+export function roleOfSel(S, D) {
+  const { kind, key } = partOf(S.sel);
+  if (kind === 'model') return itemOf(S.E, S.cap, 'model', key, D);
+  return roleAt(S.E, S.cap, key ?? '') ?? roleOf(S.E, S.cap, key ?? '');
+}
+
+/** The model providers as tiles, each one a role can be answered by, the rest with the reason they cannot. @param {any} S @param {any} D @param {string} via */
+function modelPicks(S, D, via) {
+  const W = D.surface.editor.model;
+  return `<div class="picks models">${D.models.providers.map((/** @type {any} */ m) => {
+    const off = m.via !== via ? fill(W.off, { via: m.via }) : '';
+    return btn(`use:${m.id}`, { opt: { name: 'model', value: m.id } }, `<span class="mtile tone-${m.tone}">${icon(m.glyph)}</span><b>${esc(m.name)}</b><small>${esc(m.model ?? W.declared)} · ${esc(m.dialect)}</small>${off ? `<em>${esc(off)}</em>` : ''}`, `pick model-pick${S.form.model === m.id ? ' on' : ''}`, !!off);
+  }).join('')}</div>`;
+}
+
+// --------------------------------------------------------------------- panels
+
+/** Clean up: every finding on the circuit, worst first, each with its repair. @param {any} S @param {any} D */
+export function cleanupOf(S, D) {
+  const W = D.surface.panels.cleanup, c = S.E.circuits[S.cap], K = D.kinds.kinds;
+  const order = Object.keys(D.checks.severity);
+  const found = findingsOf(S.E, S.cap, D).sort((a, b) => order.indexOf(a.rule.severity) - order.indexOf(b.rule.severity));
+  const direct = found.filter((f) => f.rule.repair.edit);
+  const rows = found.map((f) => `<li class="find sev-${f.rule.severity}">${btn(`find:${f.t}`, { sel: f.t }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span><b>${esc(f.rule.title)}</b><small>${esc(K[f.kind].label)}${f.key ? ` · ${esc(f.key)}` : ''}</small></span>`, 'find-at')}<p>${esc(f.rule.about)}</p>${btn(`fix:${f.rule.id}:${f.key ?? ''}`, { fix: { rule: f.rule.id, key: f.key } }, `${icon('wand')}<span>${esc(f.rule.repair.word)}</span>`, 'act')}</li>`);
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-amber"><span class="medal">${icon('wand')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(found.length ? W.sub : W.none, { n: found.length, id: c.id }))}</p></div><div class="chips">${direct.length ? btn('fix:all', { fix: 'all' }, `${icon('wand')}<span>${esc(fill(W.all, { n: direct.length }))}</span>`, 'act primary') : ''}</div></header>${found.length ? `<ul class="finds">${rows.join('')}</ul>` : `<p class="empty">${icon('check-circle')}${esc(W.clean)}</p>`}</section>`;
+}
+
+/** The change set: every staged change, by capability, and what must hold before it is submitted. @param {any} S @param {any} D */
+export function changesOf(S, D) {
+  const W = D.surface.panels.changes, K = D.kinds.kinds;
+  const caps = [...new Set(S.changes.map((/** @type {any} */ ch) => ch.cap))];
+  const blocking = caps.flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.rule.severity === 'danger'));
+  const ran = S.run?.result;
+  const runOk = !!ran && ran.outcome.classification === 'success' && caps.includes(ran.cap);
+  const short = (/** @type {any} */ v) => v == null ? '—' : typeof v === 'object' ? (v.id ?? v.name ?? v.contract ?? Object.keys(v).filter((k) => !k.startsWith('_')).slice(0, 3).join(', ')) : String(v);
+  const groups = caps.map((cap) => `<li class="cs-cap"><h4>${icon(K.capability.glyph)}${esc(cap)}</h4><ul>${S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).map((/** @type {any} */ ch) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, ch.kind === 'capability' ? { open: cap } : { open: cap, sel: targetOf(ch.kind, ch.key) }, `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(cut(short(ch.before), 160, 11))}</s>${icon('arrow-right')}<ins>${esc(cut(short(ch.after), 160, 11))}</ins></span></li>`).join('')}</ul></li>`);
+  const checks = [
+    { ok: blocking.length === 0, word: blocking.length ? fill(W.blocking, { n: blocking.length }) : W.noBlocking },
+    { ok: runOk, word: runOk ? fill(W.ran, { id: ran.outcome.id }) : W.notRan },
+  ];
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: String(S.serial).padStart(4, '0') }))}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, caps: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:submit', { submit: true }, `${icon('publish')}<span>${esc(W.submit)}</span>`, 'act primary', !S.changes.length || blocking.length > 0)}</div></header><div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div></section>`;
+}
+
+/** Run it: the input, then each step as the run went. @param {any} S @param {any} D */
+export function runPanelOf(S, D) {
+  const W = D.surface.panels.run, c = S.E.circuits[S.cap], K = D.kinds;
+  const fields = (c.given?.fields ?? []).filter(live);
+  const missing = fields.filter((/** @type {any} */ f) => f.required && !String(S.form[`in-${f.name}`] ?? '').trim());
+  const r = S.run?.result?.cap === S.cap ? S.run.result : null;
+  const ins = fields.map((/** @type {any} */ f) => input(S, `in-${f.name}`, `${f.name}${f.required ? ' *' : ''} · ${f.type}`, { mono: true })).join('') || `<p class="ed-note">${esc(W.noInput)}</p>`;
+  const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}</div></section>`;
+}
+
+/** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */
+export function catalogueOf(S, D) {
+  const W = D.surface.panels.catalogue;
+  const all = Object.values(S.E.circuits).filter(live);
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('catalog')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(W.sub, { n: all.length }))}</p></div><div class="chips">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(D.surface.top.new)}</span>`, 'act')}</div></header><div class="picks cat">${all.map((/** @type {any} */ x) => btn(`cat:${x.id}`, { open: x.id }, `${x.emblem ? `<img alt="" src="${esc(fill(D.look.art, { sha256: x.emblem.sha256 }))}">` : icon(D.kinds.kinds.capability.glyph)}<b>${esc(x.id)}</b><small>${esc(fill(D.surface.editor.step.shape, { i: (x.given?.fields ?? []).length, o: (x.operations ?? []).length, t: (x.then?.variants ?? []).length }))}</small>`, 'pick')).join('')}</div></section>`;
+}
+
+export { itemsOf };

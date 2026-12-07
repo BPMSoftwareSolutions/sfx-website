@@ -1,0 +1,182 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "read-yahoo-financial-statements",
+ "name": "Read yahoo financial statements",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/read-yahoo-financial-statements.json",
+  "read": "2026-12-03T09:24:29.600Z",
+  "model": 34,
+  "definition": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b",
+  "authority": {
+   "id": "read-yahoo-financial-statements.v1",
+   "version": 124444,
+   "digest": "sha256:4c510c7c310d7a54d225e059c9d123ac8cc2c051b817be064ef39999d231ead9"
+  }
+ },
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "Read a ticker's balance sheet, income statement and cash flow from Yahoo Finance the way the StockScout YahooFinanceWebScraper.Financials does - scrape the three statement pages through scrape-web-page and parse each into its periods and its rows by label, one value per period, with the scraped page's testimony",
+  "outcome": "financial-statements.v1 with the status (STATEMENTS_READ, PARTIAL or NO_STATEMENTS), the ticker, and each statement's periods, rows, unit, HTTP status, URL and response hash",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "read-yahoo-financial-statements.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "read-yahoo-financial-statements-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "read-yahoo-financial-statements-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "emblem": {
+    "id": "sk-node-platform",
+    "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "read-yahoo-financial-statements-prepare-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "read-yahoo-financial-statements-dispatch-port",
+   "platform": "sda-node-consumer-runtime.v1"
+  },
+  {
+   "id": "read-yahoo-financial-statements-keep-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "read-yahoo-financial-statements-return-port",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "prepare",
+   "kind": "statement",
+   "slot": "read-yahoo-financial-statements-prepare-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+   "digest": "sha256:609aa0849173cb38f005fafa9fadddd50140b643d439af531dba810955872cdf"
+  },
+  {
+   "name": "scrape-balance-sheet",
+   "kind": "other",
+   "slot": "read-yahoo-financial-statements-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:8c1346d9e7753f9500a21453e8e91a4c034afcfa25be538d194b90137531cb64"
+  },
+  {
+   "name": "keep-balance-sheet",
+   "kind": "statement",
+   "slot": "read-yahoo-financial-statements-keep-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+   "digest": "sha256:2b63ed65227858110856f0dc636819a4f215858b2a39490df6ca1e67c33e9f68"
+  },
+  {
+   "name": "scrape-financials",
+   "kind": "other",
+   "slot": "read-yahoo-financial-statements-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:8c1346d9e7753f9500a21453e8e91a4c034afcfa25be538d194b90137531cb64"
+  },
+  {
+   "name": "keep-financials",
+   "kind": "statement",
+   "slot": "read-yahoo-financial-statements-keep-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+   "digest": "sha256:2b63ed65227858110856f0dc636819a4f215858b2a39490df6ca1e67c33e9f68"
+  },
+  {
+   "name": "scrape-cash-flow",
+   "kind": "other",
+   "slot": "read-yahoo-financial-statements-dispatch-port",
+   "provider": "ScenarioKernel.NodePlatform",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+   "digest": "sha256:8c1346d9e7753f9500a21453e8e91a4c034afcfa25be538d194b90137531cb64"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "read-yahoo-financial-statements-return-port",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+   "digest": "sha256:80631fcef85debcb7ae5f5cf261d9d267c484a38958ce40890002034070ba939"
+  }
+ ],
+ "then": {
+  "contract": "financial-statements.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "classification": "success"
+   },
+   {
+    "id": "STATEMENTS_READ",
+    "classification": "success"
+   },
+   {
+    "id": "PARTIAL",
+    "classification": "failure"
+   },
+   {
+    "id": "NO_STATEMENTS",
+    "classification": "failure"
+   }
+  ],
+  "named": []
+ }
+}

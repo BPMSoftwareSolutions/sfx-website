@@ -1,0 +1,92 @@
+{
+  "$schema": "../contracts/checks.draft.schema.json",
+  "about": "The checks a circuit is held to while it is maintained, each found on the part it is repaired at and drawn there as a badge: what it tests (in the generic tests: is, empty, count, unreferenced, all, not), how bad it is, the code it answers a run with when it blocks one, and its repair (an edit, or the editor that makes one). Three are the ontology review's (2026-12-05) and the capability console's (2026-12-02) findings as they show on a circuit: a stale version label, words only in the definition, outcomes named in the words but not declared. The rest keep a circuit whole as it is changed. Also the rules of the design's run and the words that read as success when named outcomes are declared.",
+  "severity": {
+    "danger": { "word": "Blocks a run", "glyph": "alert" },
+    "warn": { "word": "Needs work", "glyph": "finding" },
+    "info": { "word": "Tidy up", "glyph": "info" }
+  },
+  "rules": [
+    {
+      "id": "role-no-schema", "kind": "model", "severity": "danger",
+      "title": "Instructions name no response schema", "short": "No response schema",
+      "about": "The role asks its model for JSON but names no response schema, so ask-model has nothing to hold the answer to and returns RESPONSE_FORMAT_NOT_SATISFIED.",
+      "test": { "all": [{ "is": { "field": "format", "value": "json" } }, { "empty": "schema" }] },
+      "blocks": { "returns": "RESPONSE_FORMAT_NOT_SATISFIED" },
+      "repair": { "word": "Name the response schema", "editor": "instructions" }
+    },
+    {
+      "id": "operation-unbound", "kind": "operation", "severity": "danger",
+      "title": "Operation bound to no provider", "short": "Unbound",
+      "about": "The step names no provider and calls no capability, so nothing answers it when the run reaches it.",
+      "test": { "all": [{ "empty": "provider" }, { "empty": "calls" }, { "not": { "is": { "field": "kind", "value": "transformation" } } }] },
+      "blocks": {}, "code": "OPERATION_UNBOUND",
+      "repair": { "word": "Insert a bound step instead", "editor": "step" }
+    },
+    {
+      "id": "label-stale", "kind": "capability", "severity": "warn",
+      "title": "Version label behind its newest definition", "short": "Label stale",
+      "about": "Its version label points at an older definition than its newest, which the graph compiler refuses (GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY); 82 of the estate's 762 labels did on 2026-12-02.",
+      "test": { "is": { "field": "label", "value": "stale" } },
+      "repair": { "word": "Point the label at the newest definition", "edit": { "verb": "set", "kind": "capability", "field": "label", "value": "current" } }
+    },
+    {
+      "id": "outcomes-named", "kind": "then", "severity": "warn",
+      "title": "Outcomes named in its words, not declared", "short": "{n} named, not declared",
+      "about": "Its outcome words name dispositions its contract does not declare, so a run that returns one ends unmatched, the platform's defect.",
+      "test": { "not": { "empty": "named" } },
+      "repair": { "word": "Declare them as outcomes", "editor": "declare-named" }
+    },
+    {
+      "id": "outcomes-none", "kind": "then", "severity": "warn",
+      "title": "No declared outcome", "short": "No outcome",
+      "about": "Nothing is declared for a run to end at, so every run ends unmatched.",
+      "test": { "count": { "of": "variants", "is": 0 } },
+      "repair": { "word": "Add an outcome", "editor": "variant" }
+    },
+    {
+      "id": "steps-none", "kind": "capability", "severity": "warn",
+      "title": "No operation", "short": "No step",
+      "about": "The circuit has no step for its event to start.",
+      "test": { "count": { "of": "operations", "is": 0 } },
+      "repair": { "word": "Add a step", "editor": "step" }
+    },
+    {
+      "id": "slot-unbound", "kind": "slot", "severity": "warn",
+      "title": "Slot no operation calls through", "short": "Unused slot",
+      "about": "A slot is declared but no step calls through it; it was left when the step that used it went.",
+      "test": { "unreferenced": { "kind": "slot", "by": [{ "kind": "operation", "field": "slot" }] } },
+      "repair": { "word": "Remove the slot", "edit": { "verb": "remove", "kind": "slot", "key": "{key}" } }
+    },
+    {
+      "id": "provider-unused", "kind": "provider", "severity": "warn",
+      "title": "Provider no operation is bound to", "short": "Unused provider",
+      "about": "A provider is declared but no step is bound to it or calls it.",
+      "test": { "unreferenced": { "kind": "provider", "by": [{ "kind": "operation", "field": "provider" }, { "kind": "operation", "field": "calls" }] } },
+      "repair": { "word": "Remove the provider", "edit": { "verb": "remove", "kind": "provider", "key": "{key}" } }
+    },
+    {
+      "id": "fields-none", "kind": "given", "severity": "info",
+      "title": "No input field", "short": "No field",
+      "about": "The input contract carries nothing.",
+      "test": { "count": { "of": "fields", "is": 0 } },
+      "repair": { "word": "Add a field", "editor": "field" }
+    },
+    {
+      "id": "experience-none", "kind": "capability", "severity": "info",
+      "title": "No UI/UX contract", "short": "No UI/UX",
+      "about": "Nothing says how its input is asked for or its outcomes shown, so the experience derives one each time.",
+      "test": { "empty": "experience" },
+      "repair": { "word": "Derive one from the declaration", "editor": "derive" }
+    },
+    {
+      "id": "words-definition-only", "kind": "capability", "severity": "info",
+      "title": "Words only in its definition", "short": "Words not in columns",
+      "about": "The catalogue's actor, intent, outcome and experience columns are empty; the words exist only in the definition (648 of 862 current versions on 2026-12-02).",
+      "test": { "is": { "field": "words.columns", "value": "definition-only" } },
+      "repair": { "word": "Write the words into the catalogue's columns", "edit": { "verb": "set", "kind": "capability", "field": "words.columns", "value": "filled" } }
+    }
+  ],
+  "run": { "unmatchedCode": "UNMATCHED", "declaredElsewhere": "RETURNED" },
+  "vocabulary": { "success": ["OBTAINED", "RETURNED", "COMPLETED", "GENERATED", "VALIDATED", "SCORED", "EXCHANGED", "FETCHED", "ANSWERED", "READ", "NORMALIZED", "EXPLAINED", "CONTINUE", "STOP"] }
+}

@@ -1,0 +1,220 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "id": "http-exchange",
+ "name": "Http exchange",
+ "namespace": "sidefx:capabilities",
+ "source": {
+  "file": "designs/capability-maintenance/data/estate/http-exchange.json",
+  "read": "2026-12-03T09:24:00.528Z",
+  "model": 34,
+  "definition": "sha256:978b486f47d989cca4cb06b750bf2e434f7a46b992c12e012f68b7636f7adbad",
+  "authority": {
+   "id": "http-exchange.v1",
+   "version": 124521,
+   "digest": "sha256:35a39a325a292eed567802ac4ced1a35d764103b21802dce7f17d567bd1fdbd4"
+  }
+ },
+ "emblem": {
+  "id": "http-exchange",
+  "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996"
+ },
+ "words": {
+  "actor": "caller",
+  "intent": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding",
+  "outcome": "http-exchange-result.v1 EXCHANGED for a 2xx status or HTTP_ERROR otherwise, with the status, content type, body text, base64 body bytes, body hash and the allowed response headers (content-type, retry-after, location); a vault failure is refused as VAULT_CREDENTIAL_FAILED; the credential value never enters the run input or result",
+  "columns": "definition-only"
+ },
+ "label": "current",
+ "experience": {
+  "id": "http-exchange.v1",
+  "source": "declared"
+ },
+ "given": {
+  "contract": "http-exchange-request.v1",
+  "fields": [
+   {
+    "name": "method",
+    "type": "enum",
+    "required": true
+   },
+   {
+    "name": "url",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "credentialReference",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "credentialHeader",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "credentialPrefix",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "safeHeaderName",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "safeHeaderValue",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "accept",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "body",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "mediaType",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "context",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "event": {
+  "id": "http-exchange-requested",
+  "state": "RESOLVED"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-reference",
+   "name": "Host vault file read by store locator (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "sfx-vault-file-reference",
+    "sha256": "60a8a36ce72c95f6d0f7cd42a3b3635a5d0bf57aed383199baf73128738deb89"
+   }
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "emblem": {
+    "id": "sda-declared-read-graph-provider-v1",
+    "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5"
+   }
+  },
+  {
+   "id": "http-client-vault-exchange",
+   "name": "Native HTTP client with a vault-held credential (declared dependency provider)",
+   "role": "platform",
+   "emblem": {
+    "id": "http-client-vault-exchange",
+    "sha256": "b36486995439a6aacc27fb17913aebcdde04b793242636765d266e6fe43f1791"
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "http-exchange-credential-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "http-exchange-credential",
+   "platform": "sfx-vault-reference-read-port.v1"
+  },
+  {
+   "id": "http-exchange-assign",
+   "platform": "sda-embodiment-plan-port.v1"
+  },
+  {
+   "id": "http-exchange-exchange",
+   "platform": "sfx-http-vault-exchange-port.v1"
+  },
+  {
+   "id": "http-exchange-return",
+   "platform": "sda-embodiment-plan-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "credential-request",
+   "kind": "transformation",
+   "slot": "http-exchange-credential-request",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"credentialReference\"\n      },\n      \"source\": {\n        \"op\": \"literal\",\n        \"value\": \"vault\"\n      },\n      \"storeLocator\": {\n        \"op\": \"literal\",\n        \"value\": \"%LOCALAPPDATA%\\\\sfx\\\\vault\"\n      },\n      \"context\": {\n        \"op\": \"path\",\n        \"from\": …",
+   "digest": "sha256:064b2649502be00cfcb0c33d3e45362f4802dcf95c8d79a8e42ab488f776c8ad"
+  },
+  {
+   "name": "credential",
+   "kind": "other",
+   "slot": "http-exchange-credential",
+   "provider": "sfx-vault-file-reference",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"sfx-vault-file-reference\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+   "digest": "sha256:07dbae00ca698999c52102a74e74c410193c85904ae42b73e7526f2b41ca75f0"
+  },
+  {
+   "name": "assign",
+   "kind": "statement",
+   "slot": "http-exchange-assign",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "IF JSON_VALUE(@input,N'$.credentialReference') IS NULL OR JSON_QUERY(@input,N'$.vault') IS NULL BEGIN DECLARE @m nvarchar(2048)=LEFT(N'VAULT_CREDENTIAL_REFERENCE_MISSING: '+ISNULL(JSON_VALUE(@input,N'$.code'),N'no credential reference'),2048); THROW 51000,@m,1; END; DECLARE @c nvarchar(max)=JSON_QUERY(@input,N'$.context'),@b nvarchar(max); SELECT @b=b FROM OPENJSON(@c) WITH (b nvarchar(max) N'$.body'); SELECT (SELEC…",
+   "digest": "sha256:6beeed4ffd4d06fcce2fd206b4155763b8431486a06bb6bba6867fd1e5683dda"
+  },
+  {
+   "name": "exchange",
+   "kind": "other",
+   "slot": "http-exchange-exchange",
+   "provider": "http-client-vault-exchange",
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\n  \"providerId\": \"http-client-vault-exchange\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"http-client\"\n  }\n}",
+   "digest": "sha256:1c1975d607dd12b973f2b6c00d25544406c6f0a0d96fb4fcc272125716f10f15"
+  },
+  {
+   "name": "return",
+   "kind": "statement",
+   "slot": "http-exchange-return",
+   "provider": "sda-declared-read-graph-provider.v1",
+   "calls": null,
+   "dispatch": false,
+   "language": "sql",
+   "binding": "DECLARE @s int=TRY_CONVERT(int,JSON_VALUE(@input,N'$.status')); DECLARE @body nvarchar(max),@h nvarchar(max),@ch nvarchar(max); SELECT @body=b,@h=h,@ch=c FROM OPENJSON(@input) WITH (b nvarchar(max) N'$.body',h nvarchar(max) N'$.headers',c nvarchar(max) N'$.contentHeaders'); DECLARE @bytes varbinary(max)=CONVERT(varbinary(max),CONVERT(varchar(max),ISNULL(@body,N'') COLLATE Latin1_General_100_BIN2_UTF8)); DECLARE @l T…",
+   "digest": "sha256:5887950774eb744dca4b6e7a17972777f01693776e75f303a6080b566f354a7d"
+  }
+ ],
+ "then": {
+  "contract": "http-exchange-result.v1",
+  "variants": [
+   {
+    "id": "EXCHANGED",
+    "classification": "success"
+   },
+   {
+    "id": "HTTP_ERROR",
+    "classification": "failure"
+   }
+  ],
+  "named": [
+   "VAULT_CREDENTIAL_FAILED"
+  ]
+ }
+}
