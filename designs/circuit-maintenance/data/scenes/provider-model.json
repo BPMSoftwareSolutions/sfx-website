@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "provider-model",
+  "short": "Model provider",
+  "title": "A model provider created from its endpoint, and kept up when its key is revoked and its model retired",
+  "about": "Mistral added as a provider from scratch on the Providers view: its endpoint read, the dialect it speaks giving it its one port through ask-model, its key named by reference in the host vault, a scenario declared and verified. A role that asks a model through ask-model swapped to it, run and submitted. Then kept up: checking finds its runs refused since its key was revoked and a newer model named in place of its own; the refusal shown in a run, the key rotated, the newer model pinned and verified again, and the change set submitted.",
+  "covers": ["providers", "dependency", "port", "model", "run", "changes"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "create",
+      "title": "Create it",
+      "beats": [
+        { "id": "open", "say": "Let's open Providers, which is everything the estate runs on. Each row is one kind, from hosted models down to the estate's own clients and stores.", "do": [{ "click": "view:providers" }] },
+        { "id": "new", "say": "We'll add a model provider from scratch. Its chip sits at the end of the models row, after the four the estate already asks.", "do": [{ "click": "add-pv:model" }] },
+        { "id": "name", "say": "We name it Mistral, and its card shows up with three findings. The card lacks a source and an operation, and doesn't yet say how the provider signs in.", "do": [{ "type": "input:id", "text": "mistral" }, { "type": "input:name", "text": "Mistral" }, { "click": "ok" }] },
+        { "id": "source", "say": "Each finding opens the editor that fills it. The first one asks for its source, which for a model is the endpoint its chat call is posted to.", "do": [{ "click": "finding:pv-no-source" }] },
+        { "id": "endpoint", "say": "Reading the endpoint shows what Mistral answers with. It names two models and speaks the OpenAI chat completions dialect.", "do": [{ "type": "input:endpoint", "text": "https://api.mistral.ai/v1/chat/completions" }] },
+        { "id": "dialect", "say": "We pick that dialect and pin Mistral Large 2411. Speaking a dialect gives the provider its one port, a chat completion through the ask model circuit.", "do": [{ "click": "opt:dialect:openai-chat-completions" }, { "type": "input:model", "text": "mistral-large-2411" }, { "click": "ok" }] },
+        { "id": "credential", "say": "Next it needs a way to sign in. Its key lives in the host vault, and the provider only names the reference it's kept under.", "do": [{ "click": "finding:pv-no-credential" }] },
+        { "id": "vault", "say": "The exchange sends that key as a bearer token, so the secret never enters a run's input or its result.", "do": [{ "click": "opt:store:vault" }, { "type": "input:ref", "text": "MISTRAL_API_KEY" }, { "type": "input:header", "text": "Authorization: Bearer" }, { "click": "ok" }] },
+        { "id": "port", "say": "Now its port has a finding of its own. Nothing has called it yet, so nothing shows that it works.", "do": [{ "click": "port:mistral-chat-completions" }] },
+        { "id": "scenario", "say": "We declare a scenario that asks it a short question and expects the answer to name Paris.", "do": [{ "click": "finding:pv-port-no-scenario" }, { "type": "input:title", "text": "Answers a short question" }, { "type": "input:args", "text": "{\"modelRequest\":{\"messages\":[{\"role\":\"user\",\"content\":\"Name the capital of France.\"}]}}" }, { "type": "input:then", "text": "The answer names Paris" }, { "click": "ok" }] },
+        { "id": "verify", "say": "Verifying runs that scenario through the estate's own verification, and it passes. The verdict is kept as evidence, so it isn't a change to submit.", "do": [{ "click": "finding:pv-port-unverified" }, { "click": "ok" }] },
+        { "id": "circuit", "say": "A model provider doesn't get a circuit of its own. Every model call goes through ask model, and Mistral is now one of the providers it can answer with.", "do": [{ "click": "act:pv-open" }] },
+        { "id": "roles", "say": "Back on its card, the roles that ask a model through that circuit are listed. Each of them can choose Mistral now.", "do": [{ "click": "crumb:providers" }, { "click": "dependency:mistral" }] },
+        { "id": "role", "say": "Let's open the objective turn, the role that reads what someone asked for. It opens on its own circuit, still answered by DeepSeek.", "do": [{ "click": "tile:role:objective-turn" }] },
+        { "id": "swap", "say": "We swap its model to Mistral. That's a change to the circuit, so it's staged beside the provider's own changes.", "do": [{ "click": "act:swap-model" }, { "click": "use:mistral" }, { "click": "ok" }] },
+        { "id": "run", "say": "Then we run it. The turn's step goes out through ask model to Mistral and comes back answered. The rest of the run ends where its kept run did.", "do": [{ "click": "top:run" }, { "click": "run:go" }] },
+        { "id": "submit", "say": "Last, we submit the change set. The provider, its port and the swapped role go to the estate in one authoring request.", "do": [{ "click": "top:changes" }, { "click": "changes:submit" }] }
+      ]
+    },
+    {
+      "id": "maintain",
+      "title": "Keep it up",
+      "beats": [
+        { "id": "check", "say": "Some time later we check Mistral again. Its runs since December 5th were refused, and Mistral names a newer model in place of ours.", "do": [{ "click": "crumb:providers" }, { "click": "dependency:mistral" }, { "click": "act:pv-check" }] },
+        { "id": "refused", "say": "Here's what that refusal does to a run. The objective turn now stops at its model call, refused as unauthorized.", "do": [{ "click": "tile:role:objective-turn" }, { "click": "top:run" }, { "click": "run:go" }] },
+        { "id": "rotate", "say": "So we rotate its key. The new secret is sealed under the same reference with the vault's own tool, and nothing else has to change.", "do": [{ "click": "crumb:providers" }, { "click": "dependency:mistral" }, { "click": "finding:pv-credential-refused" }, { "click": "ok" }] },
+        { "id": "pin", "say": "Then we pin the newer model, Large 2512. Changing what it's pinned to sets its port's verdict aside until it's verified again.", "do": [{ "click": "finding:pv-release-newer" }, { "click": "ok" }] },
+        { "id": "reverify", "say": "We verify the port once more, and the scenario passes on the new model.", "do": [{ "click": "port:mistral-chat-completions" }, { "click": "finding:pv-port-unverified" }, { "click": "ok" }] },
+        { "id": "answers", "say": "We run the objective turn again, and its step comes back answered through the rotated key and the newer model.", "do": [{ "click": "dependency:mistral" }, { "click": "tile:role:objective-turn" }, { "click": "top:run" }, { "click": "run:go" }] },
+        { "id": "done", "say": "Both changes go in one change set, the rotation and the newer model. Mistral's card is clean again, with one verified port.", "do": [{ "click": "top:changes" }, { "click": "changes:submit" }] }
+      ]
+    }
+  ]
+}

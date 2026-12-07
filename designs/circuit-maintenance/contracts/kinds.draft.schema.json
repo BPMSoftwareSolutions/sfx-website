@@ -176,6 +176,13 @@
               "api"
             ],
             "description": "The surface a change to it is published to: the estate's declarations (the default) or the API catalogue (data/experience.json surfaces)."
+          },
+          "view": {
+            "enum": [
+              "mcp",
+              "providers"
+            ],
+            "description": "For a kind in one of the estate's own collections: the view it is opened in (the MCP catalogue, or Providers)."
           }
         }
       },

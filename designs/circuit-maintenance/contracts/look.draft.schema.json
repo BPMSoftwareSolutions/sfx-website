@@ -17,7 +17,8 @@
     "player",
     "review",
     "mcp",
-    "xp"
+    "xp",
+    "providers"
   ],
   "properties": {
     "$schema": {
@@ -296,6 +297,103 @@
         }
       },
       "description": "The UI/UX contract's preview: a beat's disc (its box, its radius) and its glyph, drawn in the capability experience's classes."
+    },
+    "providers": {
+      "type": "object",
+      "description": "The Providers view's sizes: its padding, title and row head, its width, the gaps, a provider's card with its operation pips, and the chip that starts a new one.",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "title",
+        "head",
+        "width",
+        "gutter",
+        "rowGap",
+        "card",
+        "add"
+      ],
+      "properties": {
+        "pad": {
+          "type": "number"
+        },
+        "title": {
+          "type": "number"
+        },
+        "head": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "gutter": {
+          "type": "number"
+        },
+        "rowGap": {
+          "type": "number"
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "head",
+            "inset",
+            "cols",
+            "pip"
+          ],
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "head": {
+              "type": "number"
+            },
+            "inset": {
+              "type": "number"
+            },
+            "cols": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pip": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "w",
+                "h",
+                "gap"
+              ],
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                },
+                "gap": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "add": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h"
+          ],
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          }
+        }
+      }
     }
   }
 }

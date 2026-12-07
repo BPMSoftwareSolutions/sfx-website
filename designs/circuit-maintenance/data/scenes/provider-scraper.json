@@ -1,0 +1,277 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "provider-scraper",
+  "short": "Web scraper",
+  "title": "A web scraper created from its package, and kept up when a release lands and pages slow down",
+  "about": "A headless browser added as a provider from scratch: Playwright read from npm and pinned, its one setting started at its default, its User-Agent named by reference in the host vault, the operation that renders a page added as its port, a scenario declared and verified, and the circuit that exposes it scaffolded, run and submitted. Then kept up: checking finds a newer release with security fixes and pages slower than it waits; the wait raised past the slowest page, the release pinned, the port verified again and the change set submitted.",
+  "covers": [
+    "providers",
+    "dependency",
+    "port",
+    "capability",
+    "operation",
+    "variant",
+    "run",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "create",
+      "title": "Create it",
+      "beats": [
+        {
+          "id": "open",
+          "say": "This time we'll add a web scraper that reads pages the way a browser shows them. The estate's own scraper fetches the raw page, which misses anything a page builds in the browser.",
+          "do": [
+            {
+              "click": "view:providers"
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "say": "We start it from the scrapers row and name it the headless browser. Its card lists what it lacks, just like every new provider's.",
+          "do": [
+            {
+              "click": "add-pv:scraper"
+            },
+            {
+              "type": "input:id",
+              "text": "headless-browser"
+            },
+            {
+              "type": "input:name",
+              "text": "Headless browser"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "Its source is Playwright, the package that drives a headless Chromium. Reading it on npm shows two releases, and we pin the one our nodes run today.",
+          "do": [
+            {
+              "click": "finding:pv-no-source"
+            },
+            {
+              "type": "input:package",
+              "text": "playwright-core"
+            },
+            {
+              "type": "input:version",
+              "text": "1.56.1"
+            }
+          ]
+        },
+        {
+          "id": "setting",
+          "say": "Playwright takes one setting, the longest it waits for a page. It starts out at fifteen seconds.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "credential",
+          "say": "It signs its requests with the scraper's own user agent, kept in the vault. That's the same reference the estate's scraper already sends.",
+          "do": [
+            {
+              "click": "finding:pv-no-credential"
+            },
+            {
+              "click": "opt:store:vault"
+            },
+            {
+              "type": "input:ref",
+              "text": "SFX_WEB_USER_AGENT"
+            },
+            {
+              "type": "input:header",
+              "text": "User-Agent"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "port",
+          "say": "Playwright offers two operations, and we add the one that renders a page. It becomes a port that waits for the page and answers its text and links.",
+          "do": [
+            {
+              "click": "finding:pv-no-port"
+            },
+            {
+              "click": "opt:offer:render"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scenario",
+          "say": "Our scenario renders a page that builds itself in the browser. It expects the text to hold the headline a person sees.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-scenario"
+            },
+            {
+              "type": "input:title",
+              "text": "Renders a page that builds itself"
+            },
+            {
+              "type": "input:args",
+              "text": "{\"url\":\"https://www.sidefx.io/\",\"waitFor\":\"main\"}"
+            },
+            {
+              "type": "input:then",
+              "text": "The text holds the page's headline"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "say": "Verifying runs it through the estate's own verification, and the headline is there.",
+          "do": [
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scaffold",
+          "say": "Nothing exposes the port yet, so we scaffold its circuit. One step calls the port through its provider, and each way it ends becomes an outcome.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "The new circuit runs with the scenario's page and ends rendered.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-url",
+              "text": "https://www.sidefx.io/"
+            },
+            {
+              "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "submit",
+          "say": "Last, the provider, its port and its new circuit go to the estate in one authoring request.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maintain",
+      "title": "Keep it up",
+      "beats": [
+        {
+          "id": "check",
+          "say": "Weeks later, checking it finds two things. Playwright has a newer release with security fixes, and some pages took longer than it waits.",
+          "do": [
+            {
+              "click": "crumb:providers"
+            },
+            {
+              "click": "dependency:headless-browser"
+            },
+            {
+              "click": "act:pv-check"
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "say": "Four of its last thirty pages were refused as timed out. The slowest one showed after twenty four seconds.",
+          "do": [
+            {
+              "click": "finding:pv-wait-short"
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "say": "So we let it wait thirty seconds, which leaves room above the slowest page it's seen.",
+          "do": [
+            {
+              "type": "input:wait",
+              "text": "30"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "pin",
+          "say": "Then we pin the newer release, which brings a newer Chromium with its fixes. Its port's verdict is set aside until it's verified on that build.",
+          "do": [
+            {
+              "click": "finding:pv-release-newer"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reverify",
+          "say": "Verified again, the port renders the page on the new release.",
+          "do": [
+            {
+              "click": "port:headless-browser-render-port.v1"
+            },
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "The longer wait and the newer release go in one change set. The headless browser's card is clean again.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

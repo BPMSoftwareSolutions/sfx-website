@@ -19,6 +19,8 @@
  *     views and outcome views among them, each in line with its circuit), every review
  *     finding the ontology scene keeps from coming back is one its change set cleared, and the MCP scene's objective leads with the tool that
  *     calls a server, its role reaches tools the objective names, and its call answers;
+ *   - each provider scene ends with the provider it made clean: every port it declared verified, no finding left on it or its ports, no
+ *     finding of weight on a circuit it scaffolded, and its change set submitted;
  *   - every scene's narration reads as speech: each step's line holds the speech rules of the production policy (src/policy/video-production.json) (scripts/speech.mjs);
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
  */
@@ -33,7 +35,7 @@ import { findingsOf as heardFindingsOf } from './speech.mjs';
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { estateFindingsOf, findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
 const { loadEngine } = await import(pathToFileURL(path.join(DESIGN, 'js/panels.js')).href);
@@ -48,6 +50,7 @@ const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '
 
 // ------------------------------------------------------------------ contracts
 const ajv = new Ajv2020({ allErrors: true, strict: false });
+ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
@@ -89,7 +92,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
   };
-  for (const n of ['kinds', 'checks', 'models', 'surface', 'story']) walk(D[n], n);
+  for (const n of ['kinds', 'checks', 'models', 'surface', 'story', 'providers']) walk(D[n], n);
   for (const [k, g] of Object.entries(K.outcomes)) if (!known.has(g)) found.push(`kinds.outcomes.${k}: ${g}`);
   for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
     const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
@@ -134,6 +137,23 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     if (o.slot && !c.slots.some((/** @type {any} */ s) => s.id === o.slot)) found.push(`${c.id}: step ${o.name} calls through no slot ${o.slot}`);
     for (const p of [o.provider, o.calls]) if (p && !c.providers.some((/** @type {any} */ x) => x.id === p)) found.push(`${c.id}: step ${o.name} names no provider ${p}`);
   }
+  // The providers: what the view stands on, each kind's capability and choices, each dialect's and offer's circuit by its name, the estate's own.
+  const PV = D.providers, entries = new Set((D.mcp.tooling ?? []).map((/** @type {any} */ e) => e.id));
+  for (const [k, id] of Object.entries(PV.circuits)) if (!caps[id] && !entries.has(id)) found.push(`providers.circuits.${k}: ${id} is no circuit and no catalogue entry`);
+  for (const id of PV.order) if (!PV.kinds[id]) found.push(`providers.order: no kind ${id}`);
+  for (const [id, k] of Object.entries(PV.kinds)) {
+    const x = /** @type {any} */ (k);
+    if (x.via && !caps[x.via]) found.push(`providers kind ${id}: asked through ${x.via}, which is no circuit`);
+    for (const f of x.source) if (f.choices && !PV[f.choices]) found.push(`providers kind ${id}: ${f.name} chooses from no ${f.choices}`);
+    if (x.key && !x.source.some((/** @type {any} */ f) => f.name === x.key)) found.push(`providers kind ${id}: its key ${x.key} is none of its source fields`);
+  }
+  for (const [id, d] of Object.entries(PV.dialects)) if (!caps[/** @type {any} */ (d).port.circuit]) found.push(`providers dialect ${id}: its port's circuit ${/** @type {any} */ (d).port.circuit} is no circuit`);
+  for (const [key, src] of Object.entries(PV.sources)) {
+    const x = /** @type {any} */ (src);
+    if (x.answers && !PV.dialects[x.answers]) found.push(`providers source ${key}: answers in no dialect ${x.answers}`);
+    for (const o of x.offers) if (caps[o.circuit]) found.push(`providers source ${key}: offer ${o.id} would scaffold ${o.circuit}, already a circuit`);
+  }
+  for (const d of PV.list) if (!PV.kinds[d.kind]) found.push(`providers list ${d.id}: no kind ${d.kind}`);
   const T = D.story;
   for (const id of T.scenes) if (!D.scenes[id]) found.push(`story: no scene ${id}`);
   for (const id of Object.keys(D.scenes)) if (!T.scenes.includes(id)) found.push(`story: scene ${id} is not on the review page`);
@@ -195,6 +215,20 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         ...(o.fits.length ? [] : ['the role reaches no tool the objective names']),
         ...(went.run?.result.outcome.classification === 'success' ? [] : [`the call ended ${went.run?.result.outcome.id}`]),
         ...(S.serial !== D.surface.serial ? [] : ['its change set was not submitted']),
+      ]);
+    }
+    if (!found.length && id.startsWith('provider-')) {
+      // The provider it made is clean when it ends: its ports verified, nothing left on it or them, nothing of weight on a circuit it scaffolded.
+      const mine = S.E.providers.list.filter((/** @type {any} */ d) => !D.providers.list.some((/** @type {any} */ x) => x.id === d.id));
+      const ports = S.E.providers.ports.filter((/** @type {any} */ p) => mine.some((/** @type {any} */ d) => d.id === p.dependency));
+      const made = Object.keys(S.E.circuits).filter((c) => !D.circuits[c]);
+      report(`scene ${id}: the provider it made ends clean, every port verified, and its change set is submitted`, [
+        ...(mine.length === 1 ? [] : [`it made ${mine.length} providers`]),
+        ...(ports.length ? [] : ['it declared no port']),
+        ...ports.filter((/** @type {any} */ p) => p.verdict !== 'PASS').map((/** @type {any} */ p) => `port ${p.id} is not verified`),
+        ...estateFindingsOf(S.E, D, 'providers').filter((/** @type {any} */ f) => mine.some((/** @type {any} */ d) => f.t === `dependency:${d.id}`) || ports.some((/** @type {any} */ p) => f.t === `port:${p.id}`)).map((/** @type {any} */ f) => `${f.rule.id} is left on ${f.t}`),
+        ...made.flatMap((c) => findingsOf(S.E, c, D).filter((/** @type {any} */ f) => f.rule.severity !== 'info').map((/** @type {any} */ f) => `${f.rule.id} is left on ${c}`)),
+        ...(S.changes.length === 0 && S.serial !== D.surface.serial ? [] : ['its change set was not submitted']),
       ]);
     }
     if (!found.length && id === 'compose') {

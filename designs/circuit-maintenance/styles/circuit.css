@@ -750,3 +750,21 @@ a.act { text-decoration: none; color: inherit; }
 .xp-run.is-playing .xp-panel-part.is-done .xp-panel { animation: xp-fill 0.9s ease-out; }
 @keyframes xp-fill { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
 .xp-region-h.is-run { cursor: default; } .xp-region-h.is-run:hover { outline: none; }
+
+/* Providers: a card per provider in the tone of its kind, its ports as pips by their standing, the chip that starts a new one dashed. */
+.providers .chip.pv { --tone: var(--ink3); }
+.providers .chip.pv.tone-magenta { --tone: var(--magenta); } .providers .chip.pv.tone-cyan { --tone: var(--cyan); } .providers .chip.pv.tone-blue { --tone: var(--blue); }
+.providers .chip.pv.tone-green { --tone: var(--green); } .providers .chip.pv.tone-violet { --tone: var(--violet); } .providers .chip.pv.tone-gold { --tone: var(--gold); }
+.providers .chip.pv .chip-g { color: var(--tone); fill: none; stroke: currentColor; }
+.providers .chip.pv .pv-cred { color: var(--ink3); }
+.providers .chip.pv.st-added .chip-box, .providers .chip.pv.st-edited .chip-box { stroke-dasharray: 8 4; }
+.providers .chip.pv.add .chip-box { fill: transparent; stroke-dasharray: 7 5; stroke-width: 1.5; }
+.providers .chip.pv.add:hover .chip-box, .providers .chip.pv.add:focus-visible .chip-box { fill: color-mix(in srgb, var(--tone) 8%, transparent); stroke-dasharray: none; }
+.providers .chip.pv.add .chip-name { fill: var(--tone); }
+.mc-pip.v-PASS { --tone: var(--green); } .mc-pip.v-FAIL { --tone: var(--red); } .mc-pip.v-listed { --tone: var(--ink3); }
+.pv-none { font-style: italic; }
+.pv-reads { list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; }
+.pv-reads li { display: flex; gap: 8px; align-items: flex-start; color: var(--ink2); }
+.pv-reads li .ic { flex: none; width: 15px; height: 15px; margin-top: 1px; color: var(--ink3); }
+.pv-reads li.ok .ic { color: var(--green); } .pv-reads li.warn { color: var(--amber); } .pv-reads li.warn .ic { color: var(--amber); }
+.ed-note.warn { display: flex; gap: 8px; align-items: center; color: var(--amber); }

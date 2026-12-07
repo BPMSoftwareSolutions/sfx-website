@@ -1,0 +1,1384 @@
+{
+  "$schema": "../contracts/providers.draft.schema.json",
+  "about": "The providers the estate runs on, as the Providers view draws them, and what a new one is made from. A provider is a DEPENDENCY of sidefx:dependencies (a hosted model, a browser, a library in its runtime, a service, a cloud API), the ports it implements (the mechanic a circuit's slot binds), the credential it signs in with, its settings, and the scenarios that verify each port. Its kinds follow the provider registry's binding archetypes. `list` is the estate's own, as the kept catalogue names them (docs/gcp-integration/catalogue-baseline-2026-11-11.json, data/models.json), a listed port by the definition digest the catalogue keeps. `sources` is what reading a new source finds, and `observed` what checking a provider finds later (a refused credential, a newer release, a slow page, an unnamed ending, a changed API, a bucket the cutover reads): both are the design's, staged so the scenes can create and keep up a provider; the build reads them from the registry's Inspect and Verify stages and from the provider's runs.",
+  "circuits": {
+    "list": "list-providers",
+    "author": "author-provider-configuration-change",
+    "verify": "verify-provider-scenario"
+  },
+  "order": [
+    "model",
+    "scraper",
+    "library",
+    "service",
+    "cloud",
+    "estate"
+  ],
+  "kinds": {
+    "model": {
+      "word": "Models",
+      "one": "Model provider",
+      "glyph": "sparkle",
+      "tone": "magenta",
+      "archetype": "hosted-inference",
+      "about": "A hosted model the estate asks through ask-model. Its request and answer are in the dialect it speaks, exchanged through http-exchange, and a role selects it by one row of sidefx:model-providers.",
+      "source": [
+        {
+          "name": "endpoint",
+          "word": "Its endpoint",
+          "hint": "https://… the address its chat call is posted to",
+          "mono": true
+        },
+        {
+          "name": "dialect",
+          "word": "The dialect it speaks",
+          "choices": "dialects"
+        },
+        {
+          "name": "model",
+          "word": "The model it names",
+          "hint": "the model's own id, pinned",
+          "mono": true
+        }
+      ],
+      "key": "endpoint",
+      "pin": [
+        "model"
+      ],
+      "ports": "dialect",
+      "via": "ask-model",
+      "credentials": [
+        "vault"
+      ]
+    },
+    "scraper": {
+      "word": "Web scrapers",
+      "one": "Web scraper",
+      "glyph": "globe",
+      "tone": "cyan",
+      "archetype": "cli",
+      "about": "A program that reads web pages for the estate, run by a process host on the nodes behind the API, at the release it is pinned to.",
+      "source": [
+        {
+          "name": "package",
+          "word": "Its package",
+          "hint": "the package that drives the browser",
+          "mono": true
+        },
+        {
+          "name": "version",
+          "word": "The release it is pinned to",
+          "hint": "1.2.3",
+          "mono": true
+        }
+      ],
+      "key": "package",
+      "pin": [
+        "version"
+      ],
+      "ports": "offers",
+      "credentials": [
+        "vault",
+        "none"
+      ]
+    },
+    "library": {
+      "word": "Libraries",
+      "one": "Library",
+      "glyph": "blocks",
+      "tone": "blue",
+      "archetype": "library",
+      "about": "A library run in its language's runtime, in process, from a C# or Python kernel, at the release and lock it is pinned to.",
+      "source": [
+        {
+          "name": "package",
+          "word": "Its package",
+          "hint": "the package's name on its index",
+          "mono": true
+        },
+        {
+          "name": "version",
+          "word": "The release it is pinned to",
+          "hint": "1.2.3",
+          "mono": true
+        },
+        {
+          "name": "runtime",
+          "word": "The runtime it runs in",
+          "choices": "runtimes"
+        }
+      ],
+      "key": "package",
+      "pin": [
+        "version",
+        "lock"
+      ],
+      "ports": "offers",
+      "credentials": [
+        "none"
+      ]
+    },
+    "service": {
+      "word": "Services",
+      "one": "Service",
+      "glyph": "workload",
+      "tone": "green",
+      "archetype": "self-hosted-service",
+      "about": "A service the estate runs itself: its image, pinned by its release, deployed to the cluster, and its API read from the description it serves.",
+      "source": [
+        {
+          "name": "image",
+          "word": "Its image",
+          "hint": "the image's path in Artifact Registry",
+          "mono": true
+        },
+        {
+          "name": "version",
+          "word": "The release it is pinned to",
+          "hint": "1.2.3",
+          "mono": true
+        },
+        {
+          "name": "address",
+          "word": "Where the estate reaches it",
+          "hint": "http://… its address inside the cluster",
+          "mono": true
+        }
+      ],
+      "key": "image",
+      "pin": [
+        "version"
+      ],
+      "ports": "offers",
+      "credentials": [
+        "none",
+        "vault"
+      ]
+    },
+    "cloud": {
+      "word": "Cloud services",
+      "one": "Cloud service",
+      "glyph": "cloud",
+      "tone": "violet",
+      "archetype": "cloud-api",
+      "about": "A Google Cloud API the estate calls through the cloud's own client library in each runtime, signed in as the workload's own Google identity, so no secret is held.",
+      "source": [
+        {
+          "name": "api",
+          "word": "Its API",
+          "hint": "the service's address",
+          "mono": true
+        },
+        {
+          "name": "client",
+          "word": "The client library",
+          "hint": "the client package each runtime uses",
+          "mono": true
+        },
+        {
+          "name": "version",
+          "word": "The release it is pinned to",
+          "hint": "1.2.3",
+          "mono": true
+        },
+        {
+          "name": "project",
+          "word": "The project",
+          "hint": "the Google Cloud project",
+          "mono": true
+        }
+      ],
+      "key": "api",
+      "pin": [
+        "version"
+      ],
+      "ports": "offers",
+      "credentials": [
+        "workload"
+      ]
+    },
+    "estate": {
+      "word": "The estate's own",
+      "one": "Estate provider",
+      "glyph": "database",
+      "tone": "plain",
+      "archetype": "estate",
+      "about": "The providers the estate itself runs on: its HTTP and SQL Server clients, its database, its vault and its infrastructure tool. They are declared with the estate and kept up with it.",
+      "source": [],
+      "key": "",
+      "pin": [],
+      "ports": "listed",
+      "credentials": [],
+      "new": false
+    }
+  },
+  "credentials": {
+    "vault": {
+      "word": "The host vault, by reference",
+      "glyph": "key",
+      "about": "Named by reference. read-vault-credential releases it inside the graph and the exchange sends it as the header it names, so the secret never enters a run's input or result."
+    },
+    "workload": {
+      "word": "The workload's own Google identity",
+      "glyph": "badge",
+      "about": "Workload Identity: the workload signs in as its own Google service account, granted only the roles its ports use, so no key or secret is held anywhere."
+    },
+    "none": {
+      "word": "Nothing to sign in with",
+      "glyph": "shield",
+      "about": "It runs in process, or it is reached only inside the cluster, so it holds no secret."
+    }
+  },
+  "runtimes": {
+    "cpython-3.12": {
+      "word": "CPython 3.12, the estate's pinned closure",
+      "about": "The pinned CPython 3.12 closure the kernel runs Python operations in, from a C# or Python kernel."
+    }
+  },
+  "dialects": {
+    "openai-chat-completions": {
+      "word": "OpenAI chat completions",
+      "port": {
+        "id": "{id}-chat-completions",
+        "provider": "{id}",
+        "op": "chat",
+        "word": "A chat completion, through ask-model",
+        "circuit": "ask-model",
+        "given": [
+          {
+            "name": "modelRequest",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "modelRole",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "answers": [
+          {
+            "name": "answer",
+            "type": "string"
+          },
+          {
+            "name": "model",
+            "type": "string"
+          },
+          {
+            "name": "usage",
+            "type": "object"
+          }
+        ],
+        "ends": [
+          {
+            "id": "RETURNED",
+            "classification": "success"
+          }
+        ],
+        "refusals": [
+          "PROVIDER_UNAUTHORIZED",
+          "PROVIDER_RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "PROVIDER_REQUEST_REJECTED",
+          "RESPONSE_FORMAT_NOT_SATISFIED",
+          "MODEL_RESPONSE_EMPTY"
+        ]
+      }
+    },
+    "gemini-generate-content": {
+      "word": "Gemini generate content",
+      "port": {
+        "id": "{id}-generate-content",
+        "provider": "{id}",
+        "op": "generate",
+        "word": "Generated content, through ask-model",
+        "circuit": "ask-model",
+        "given": [
+          {
+            "name": "modelRequest",
+            "type": "object",
+            "required": true
+          },
+          {
+            "name": "modelRole",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "answers": [
+          {
+            "name": "answer",
+            "type": "string"
+          },
+          {
+            "name": "model",
+            "type": "string"
+          },
+          {
+            "name": "usage",
+            "type": "object"
+          }
+        ],
+        "ends": [
+          {
+            "id": "RETURNED",
+            "classification": "success"
+          }
+        ],
+        "refusals": [
+          "PROVIDER_UNAUTHORIZED",
+          "PROVIDER_RATE_LIMITED",
+          "PROVIDER_UNAVAILABLE",
+          "PROVIDER_REQUEST_REJECTED",
+          "RESPONSE_FORMAT_NOT_SATISFIED",
+          "MODEL_RESPONSE_EMPTY"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "https://api.mistral.ai/v1/chat/completions": {
+      "word": "Mistral's chat completions",
+      "registry": "Mistral",
+      "runs": "On http-exchange, over each runtime's own HTTP client",
+      "answers": "openai-chat-completions",
+      "releases": [],
+      "models": [
+        "mistral-large-2411",
+        "mistral-large-2512"
+      ],
+      "settings": [],
+      "offers": []
+    },
+    "playwright-core": {
+      "word": "Playwright, driving a headless Chromium",
+      "registry": "npm",
+      "runs": "A process host on the nodes behind the API, its Chromium build kept at the release's own digest",
+      "releases": [
+        "1.56.1",
+        "1.57.0"
+      ],
+      "settings": [
+        {
+          "name": "wait",
+          "word": "The longest it waits for a page, in seconds",
+          "hint": "15",
+          "number": true,
+          "default": "15"
+        }
+      ],
+      "offers": [
+        {
+          "id": "render",
+          "word": "Render a page",
+          "port": "headless-browser-render-port.v1",
+          "provider": "headless-browser-render",
+          "circuit": "render-web-page",
+          "domain": "presentation",
+          "contract": "web-page-render.v1",
+          "words": {
+            "intent": "Render one https web page in a headless browser, waiting until it shows the part named, and answer its title, readable text, links and response hash",
+            "outcome": "web-page-render.v1 RENDERED with the title, text, links and hash, or NOT_RENDERED; a page that does not show in time is refused as NAVIGATION_TIMEOUT",
+            "promise": "A page that builds itself in the browser is read the way a person sees it"
+          },
+          "given": [
+            {
+              "name": "url",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "waitFor",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "answers": [
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "name": "links",
+              "type": "array"
+            },
+            {
+              "name": "hash",
+              "type": "string"
+            }
+          ],
+          "ends": [
+            {
+              "id": "RENDERED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_RENDERED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": [
+            "NAVIGATION_TIMEOUT"
+          ]
+        },
+        {
+          "id": "screenshot",
+          "word": "Take a picture of a page",
+          "port": "headless-browser-screenshot-port.v1",
+          "provider": "headless-browser-screenshot",
+          "circuit": "picture-web-page",
+          "domain": "presentation",
+          "contract": "web-page-picture.v1",
+          "words": {
+            "intent": "Take a picture of one https web page as a headless browser shows it",
+            "outcome": "web-page-picture.v1 PICTURED with the image and its hash, or NOT_PICTURED",
+            "promise": "A page is kept as a person saw it"
+          },
+          "given": [
+            {
+              "name": "url",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "image",
+              "type": "string"
+            },
+            {
+              "name": "hash",
+              "type": "string"
+            }
+          ],
+          "ends": [
+            {
+              "id": "PICTURED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_PICTURED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": [
+            "NAVIGATION_TIMEOUT"
+          ]
+        }
+      ]
+    },
+    "numpy-financial": {
+      "word": "NumPy Financial, the cash-flow functions NumPy once kept",
+      "registry": "PyPI",
+      "runs": "In process, in the pinned CPython 3.12 closure, from a C# or Python kernel",
+      "releases": [
+        "1.0.0"
+      ],
+      "lock": "numpy 2.1.3",
+      "settings": [],
+      "offers": [
+        {
+          "id": "irr",
+          "word": "Internal rate of return",
+          "port": "numpy-financial-irr-port.v1",
+          "provider": "numpy-financial-irr",
+          "circuit": "compute-internal-rate-of-return",
+          "domain": "financial",
+          "contract": "internal-rate-of-return.v1",
+          "words": {
+            "intent": "Compute the internal rate of return of one series of cash flows, the first an outlay, with numpy_financial.irr",
+            "outcome": "internal-rate-of-return.v1 COMPUTED with the rate, or NOT_COMPUTED",
+            "promise": "The rate a series of cash flows earns is computed the same way every time"
+          },
+          "given": [
+            {
+              "name": "values",
+              "type": "array",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "rate",
+              "type": "number"
+            }
+          ],
+          "ends": [
+            {
+              "id": "COMPUTED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_COMPUTED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": []
+        },
+        {
+          "id": "npv",
+          "word": "Net present value",
+          "port": "numpy-financial-npv-port.v1",
+          "provider": "numpy-financial-npv",
+          "circuit": "compute-net-present-value",
+          "domain": "financial",
+          "contract": "net-present-value.v1",
+          "words": {
+            "intent": "Compute the net present value of one series of cash flows at a rate, with numpy_financial.npv",
+            "outcome": "net-present-value.v1 COMPUTED with the value, or NOT_COMPUTED",
+            "promise": "What a series of cash flows is worth today is computed the same way every time"
+          },
+          "given": [
+            {
+              "name": "rate",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "values",
+              "type": "array",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "value",
+              "type": "number"
+            }
+          ],
+          "ends": [
+            {
+              "id": "COMPUTED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_COMPUTED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": []
+        },
+        {
+          "id": "pmt",
+          "word": "Payment against a loan",
+          "port": "numpy-financial-pmt-port.v1",
+          "provider": "numpy-financial-pmt",
+          "circuit": "compute-loan-payment",
+          "domain": "financial",
+          "contract": "loan-payment.v1",
+          "words": {
+            "intent": "Compute the payment against a loan's principal and interest with numpy_financial.pmt",
+            "outcome": "loan-payment.v1 COMPUTED with the payment, or NOT_COMPUTED",
+            "promise": "A loan's payment is computed the same way every time"
+          },
+          "given": [
+            {
+              "name": "rate",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "periods",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "principal",
+              "type": "number",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "payment",
+              "type": "number"
+            }
+          ],
+          "ends": [
+            {
+              "id": "COMPUTED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_COMPUTED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": []
+        }
+      ]
+    },
+    "us-east4-docker.pkg.dev/sidefx-514513/sfx/market-calendar": {
+      "word": "The market calendar, a Spring Boot service",
+      "registry": "Artifact Registry",
+      "runs": "A Deployment on the cluster, its API described by the OpenAPI document it serves",
+      "releases": [
+        "1.2.0",
+        "1.3.0"
+      ],
+      "settings": [
+        {
+          "name": "health",
+          "word": "Its health check",
+          "hint": "/actuator/health/readiness",
+          "default": "/actuator/health/readiness"
+        }
+      ],
+      "offers": [
+        {
+          "id": "last-session",
+          "word": "The last session before a date",
+          "port": "market-calendar-last-session-port.v1",
+          "provider": "market-calendar-last-session",
+          "circuit": "read-last-market-session",
+          "domain": "financial",
+          "contract": "market-session.v1",
+          "words": {
+            "intent": "Read the last trading session of one market before a date from the market calendar service's last-session endpoint",
+            "outcome": "market-session.v1 ANSWERED with the session's date, open and close, or NOT_ANSWERED; a market the calendar does not keep is refused as MARKET_UNKNOWN",
+            "promise": "Every figure dated by a market is dated by a day it traded"
+          },
+          "given": [
+            {
+              "name": "market",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "before",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "date",
+              "type": "string"
+            },
+            {
+              "name": "opens",
+              "type": "string"
+            },
+            {
+              "name": "closes",
+              "type": "string"
+            }
+          ],
+          "ends": [
+            {
+              "id": "ANSWERED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_ANSWERED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": [
+            "MARKET_UNKNOWN"
+          ]
+        },
+        {
+          "id": "session",
+          "word": "Is the market open on a date",
+          "port": "market-calendar-session-port.v1",
+          "provider": "market-calendar-session",
+          "circuit": "read-market-session",
+          "domain": "financial",
+          "contract": "market-session.v1",
+          "words": {
+            "intent": "Read whether one market trades on a date from the market calendar service's sessions endpoint",
+            "outcome": "market-session.v1 ANSWERED with whether it trades, its open and close, or NOT_ANSWERED",
+            "promise": "Whether a market trades on a day is read from its own calendar"
+          },
+          "given": [
+            {
+              "name": "market",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "date",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "open",
+              "type": "boolean"
+            },
+            {
+              "name": "opens",
+              "type": "string"
+            },
+            {
+              "name": "closes",
+              "type": "string"
+            }
+          ],
+          "ends": [
+            {
+              "id": "ANSWERED",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_ANSWERED",
+              "classification": "failure"
+            }
+          ],
+          "refusals": [
+            "MARKET_UNKNOWN"
+          ]
+        }
+      ]
+    },
+    "storage.googleapis.com": {
+      "word": "Cloud Storage, its JSON API",
+      "registry": "Google Cloud",
+      "runs": "The Cloud Storage client in each runtime, signed in as the workload",
+      "releases": [
+        "7.17.2",
+        "7.18.0"
+      ],
+      "settings": [
+        {
+          "name": "development",
+          "word": "Its bucket on development",
+          "hint": "the bucket sfx-development reads"
+        },
+        {
+          "name": "production",
+          "word": "Its bucket on production",
+          "hint": "the bucket sfx-production reads, from the cutover"
+        }
+      ],
+      "roles": [
+        "roles/storage.objectViewer"
+      ],
+      "offers": [
+        {
+          "id": "read-object",
+          "word": "Read an object",
+          "port": "cloud-storage-read-object-port.v1",
+          "provider": "cloud-storage-read-object",
+          "circuit": "read-bucket-object",
+          "domain": "infrastructure",
+          "contract": "bucket-object.v1",
+          "words": {
+            "intent": "Read one object from a Cloud Storage bucket as the workload's own Google identity, and answer its bytes, media type, generation and SHA-256",
+            "outcome": "bucket-object.v1 READ with the bytes, media type, generation and digest, or NOT_READ; a missing object is refused as OBJECT_NOT_FOUND and a refused identity as ACCESS_DENIED",
+            "promise": "What the estate keeps in Cloud Storage is read by name, signed in with no secret"
+          },
+          "given": [
+            {
+              "name": "bucket",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "object",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "bytes",
+              "type": "string"
+            },
+            {
+              "name": "mediaType",
+              "type": "string"
+            },
+            {
+              "name": "generation",
+              "type": "string"
+            },
+            {
+              "name": "digest",
+              "type": "string"
+            }
+          ],
+          "ends": [
+            {
+              "id": "READ",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_READ",
+              "classification": "failure"
+            }
+          ],
+          "refusals": [
+            "OBJECT_NOT_FOUND",
+            "ACCESS_DENIED"
+          ]
+        },
+        {
+          "id": "write-object",
+          "word": "Write an object",
+          "port": "cloud-storage-write-object-port.v1",
+          "provider": "cloud-storage-write-object",
+          "circuit": "write-bucket-object",
+          "domain": "infrastructure",
+          "contract": "bucket-object-receipt.v1",
+          "words": {
+            "intent": "Write one object into a Cloud Storage bucket as the workload's own Google identity, only when no object of that name is there yet",
+            "outcome": "bucket-object-receipt.v1 WRITTEN with the generation and digest, or NOT_WRITTEN; an object already there is refused as OBJECT_EXISTS",
+            "promise": "What the estate keeps in Cloud Storage is written once and never overwritten"
+          },
+          "given": [
+            {
+              "name": "bucket",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "object",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "bytes",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "answers": [
+            {
+              "name": "generation",
+              "type": "string"
+            },
+            {
+              "name": "digest",
+              "type": "string"
+            }
+          ],
+          "ends": [
+            {
+              "id": "WRITTEN",
+              "classification": "success"
+            },
+            {
+              "id": "NOT_WRITTEN",
+              "classification": "failure"
+            }
+          ],
+          "refusals": [
+            "OBJECT_EXISTS",
+            "ACCESS_DENIED"
+          ]
+        }
+      ]
+    }
+  },
+  "list": [
+    {
+      "id": "typesafe-ai",
+      "kind": "model",
+      "name": "TypeSafe AI",
+      "source": {
+        "model": "System One",
+        "dialect": "typed questions, answered by probabilities"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "System One, asked typed questions through ask-system-one and answering each with a probability.",
+      "listed": [
+        {
+          "id": "ask-system-one",
+          "digest": null,
+          "word": "Typed questions, through ask-system-one"
+        }
+      ],
+      "exposedBy": [
+        "ask-system-one"
+      ],
+      "observed": null
+    },
+    {
+      "id": "deepseek",
+      "kind": "model",
+      "name": "DeepSeek",
+      "source": {
+        "model": "DeepSeek Flash",
+        "dialect": "openai-chat-completions"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "DeepSeek Flash, asked through ask-model in the OpenAI chat completions dialect.",
+      "listed": [
+        {
+          "id": "ask-model",
+          "digest": null,
+          "word": "A chat completion, through ask-model"
+        }
+      ],
+      "exposedBy": [
+        "ask-model"
+      ],
+      "observed": null
+    },
+    {
+      "id": "gemini",
+      "kind": "model",
+      "name": "Gemini",
+      "source": {
+        "dialect": "gemini-generate-content"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "Gemini, asked through ask-model in its own generate content dialect.",
+      "listed": [
+        {
+          "id": "ask-model",
+          "digest": null,
+          "word": "Generated content, through ask-model"
+        }
+      ],
+      "exposedBy": [
+        "ask-model"
+      ],
+      "observed": null
+    },
+    {
+      "id": "openai",
+      "kind": "model",
+      "name": "OpenAI",
+      "source": {
+        "dialect": "openai-chat-completions"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "OpenAI, asked through ask-model in its chat completions dialect.",
+      "listed": [
+        {
+          "id": "ask-model",
+          "digest": null,
+          "word": "A chat completion, through ask-model"
+        }
+      ],
+      "exposedBy": [
+        "ask-model"
+      ],
+      "observed": null
+    },
+    {
+      "id": "npm-semver",
+      "kind": "library",
+      "name": "semver",
+      "source": {
+        "package": "semver",
+        "version": "7.8.5",
+        "registry": "npm"
+      },
+      "credential": {
+        "store": "none"
+      },
+      "settings": {},
+      "about": "The satisfies export of the npm package semver, run by node on the host.",
+      "listed": [
+        {
+          "id": "semver-satisfies-port.v1",
+          "digest": null,
+          "word": "Whether a version satisfies a range"
+        }
+      ],
+      "exposedBy": [
+        "version-satisfies-range"
+      ],
+      "observed": null
+    },
+    {
+      "id": "npm-validator",
+      "kind": "library",
+      "name": "validator",
+      "source": {
+        "package": "validator",
+        "version": "13.15.35",
+        "registry": "npm"
+      },
+      "credential": {
+        "store": "none"
+      },
+      "settings": {},
+      "about": "The isEmail export of the npm package validator, run by node on the host.",
+      "listed": [
+        {
+          "id": "validator-is-email-port.v1",
+          "digest": null,
+          "word": "Whether a string is an email address"
+        }
+      ],
+      "exposedBy": [
+        "validate-email-address"
+      ],
+      "observed": null
+    },
+    {
+      "id": "tree-sitter-csharp",
+      "kind": "library",
+      "name": "tree-sitter C#",
+      "source": {
+        "package": "web-tree-sitter",
+        "version": "0.27.1",
+        "registry": "npm",
+        "lock": "tree-sitter-c-sharp 0.23.5"
+      },
+      "credential": {
+        "store": "none"
+      },
+      "settings": {},
+      "about": "web-tree-sitter with the C# grammar, run by node on the host, parsing C# source into its syntax tree.",
+      "listed": [
+        {
+          "id": "sfx-csharp-parse-port.v1",
+          "digest": "sha256:693befece23f78d4b4dcaf96105b17a18d471736c15598e63fb337dbd170e0a2",
+          "word": "A C# source parsed into its syntax tree"
+        }
+      ],
+      "exposedBy": [
+        "parse-csharp-source"
+      ],
+      "observed": null
+    },
+    {
+      "id": "cpython-ast-bounded-v1",
+      "kind": "library",
+      "name": "CPython ast",
+      "source": {
+        "package": "ast",
+        "registry": "CPython's standard library"
+      },
+      "credential": {
+        "store": "none"
+      },
+      "settings": {},
+      "about": "CPython's standard library ast module, run isolated, parsing Python source into its syntax tree.",
+      "listed": [
+        {
+          "id": "cpython-ast-bounded-v1-port.v1",
+          "digest": null,
+          "word": "A Python source parsed into its syntax tree"
+        }
+      ],
+      "exposedBy": [
+        "parse-python-source"
+      ],
+      "observed": null
+    },
+    {
+      "id": "http-client",
+      "kind": "estate",
+      "name": "HTTP client",
+      "source": {
+        "from": "each runtime's native HTTP client"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "Each runtime's native HTTP client. It sends the request and returns the status, the response headers and the body text, opening a referenced vault entry inside its exchange when the call carries a credential.",
+      "listed": [
+        {
+          "id": "sfx-http-exchange-port.v1",
+          "digest": "sha256:e37eedbca031da3470df8e02f50ef9a746d5ef81b34ef726f0db775038bdf733",
+          "word": "One HTTP request with a declared endpoint"
+        },
+        {
+          "id": "sfx-http-vault-exchange-port.v1",
+          "digest": "sha256:457911f79ef7576dde457a6fd92b2125cf394f6126f3a962a943dd3d53a7c617",
+          "word": "One HTTP request whose credential is in the host vault"
+        }
+      ],
+      "exposedBy": [
+        "http-exchange",
+        "http-exchange-public"
+      ],
+      "observed": null
+    },
+    {
+      "id": "sql-server-client",
+      "kind": "estate",
+      "name": "SQL Server client",
+      "source": {
+        "from": "each runtime's native SQL Server client"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "Each runtime's native SQL Server client. It runs a declared statement or batch on the connection read-vault-credential releases.",
+      "listed": [
+        {
+          "id": "sfx-sqlserver-read-port.v1",
+          "digest": "sha256:2a03af68241c553691324b1a120a1a6f7f63297c4261708750e7a029e636e936",
+          "word": "A declared statement on a declared data source"
+        },
+        {
+          "id": "sfx-sqlserver-execute-port.v1",
+          "digest": "sha256:b8d8b6c26c5469d1819981e54d1c9a8930f89883304c1ce1b90d159bfbe18122",
+          "word": "A declared batch, its result sets projected"
+        },
+        {
+          "id": "sfx-sqlserver-statement-port.v1",
+          "digest": "sha256:b1ae5f39899bc2330748e435e9b8c285c00552eb1f88e56e1c4118997ebdefcd",
+          "word": "A requested statement on its data source's connection"
+        }
+      ],
+      "exposedBy": [
+        "sql-database-reader",
+        "apply-declared-change"
+      ],
+      "observed": null
+    },
+    {
+      "id": "sfx-estate-database",
+      "kind": "estate",
+      "name": "The estate database",
+      "source": {
+        "from": "the estate database"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "The estate database itself. It resolves the data source a request names and runs the statement a port binding declares.",
+      "listed": [
+        {
+          "id": "sfx-estate-data-source-port.v1",
+          "digest": "sha256:12a910e3c308d212854189b720087c0266ff75b2d7a82ce055dee1c35d935bed",
+          "word": "The declared data source of a request"
+        },
+        {
+          "id": "sfx-estate-run-statement-port.v1",
+          "digest": null,
+          "word": "The statement of a port binding"
+        }
+      ],
+      "exposedBy": [
+        "sql-database-reader",
+        "ask-model"
+      ],
+      "observed": null
+    },
+    {
+      "id": "sfx-vault-file",
+      "kind": "estate",
+      "name": "The host vault",
+      "source": {
+        "from": "the vault file on the host behind the API"
+      },
+      "credential": {
+        "store": "none"
+      },
+      "settings": {},
+      "about": "The vault file on the host behind the API. It reads an entry by its reference and writes a sealed entry under its name.",
+      "listed": [
+        {
+          "id": "sfx-vault-reference-read-port.v1",
+          "digest": "sha256:f53ef390f80954703a944878529233023db56390509d505d0e5805fff8752d5d",
+          "word": "One credential reference read"
+        },
+        {
+          "id": "sfx-vault-host-write-port.v1",
+          "digest": "sha256:52ec370e5fee7c6cee95ce69b6a8cd96aebdef6af4f9282bc90963b7f643aed1",
+          "word": "One sealed entry written"
+        }
+      ],
+      "exposedBy": [
+        "http-exchange",
+        "ask-model",
+        "sql-database-reader"
+      ],
+      "observed": null
+    },
+    {
+      "id": "sfx-vault-secret-service",
+      "kind": "estate",
+      "name": "The vault's secret service",
+      "source": {
+        "from": "the vault's secret service"
+      },
+      "credential": {
+        "store": "none"
+      },
+      "settings": {},
+      "about": "It releases the master key and seals one secret as an entry the vault opens by reference.",
+      "listed": [
+        {
+          "id": "sfx-vault-reference-seal-port.v1",
+          "digest": "sha256:d3742fd5da74ac82b7a7f481e4a01b037c73c5f48e4f2c4882a1458d949c841a",
+          "word": "One secret sealed under its reference"
+        }
+      ],
+      "exposedBy": [
+        "ask-model",
+        "sql-database-reader"
+      ],
+      "observed": null
+    },
+    {
+      "id": "sfx-identity-database",
+      "kind": "estate",
+      "name": "The identity database",
+      "source": {
+        "from": "the identity and run evidence database"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "The identity and run evidence database. It lists the runs of a principal.",
+      "listed": [
+        {
+          "id": "sfx-identity-list-principal-runs-port.v1",
+          "digest": "sha256:72039dc5541b0b7b3d83fa6406aeb1f38ec4e99e901cd58c4f8c6d21fa7002a5",
+          "word": "The runs of a principal"
+        },
+        {
+          "id": "sfx-identity-list-runs-port.v1",
+          "digest": "sha256:47594f6080f5dfc52ca39f4347f887507a19c3bb1ab5e0ec3733a940ee2e6ac5",
+          "word": "The runs of a principal, from the identity database"
+        }
+      ],
+      "exposedBy": [],
+      "observed": null
+    },
+    {
+      "id": "opentofu-cli",
+      "kind": "estate",
+      "name": "OpenTofu",
+      "source": {
+        "package": "opentofu/opentofu",
+        "version": "1.13.2",
+        "registry": "GitHub releases"
+      },
+      "credential": {
+        "store": "vault"
+      },
+      "settings": {},
+      "about": "The OpenTofu CLI, acquired at its declared release and kept only at its declared SHA-256. It plans and applies declared infrastructure in a workspace on the host behind the API.",
+      "listed": [
+        {
+          "id": "opentofu-acquire-port.v1",
+          "digest": "sha256:03fb1e0cbe9e4ad84c36b073b049074acdb3ce4609eb7dd466aaefbd48c03eb2",
+          "word": "The declared release acquired"
+        },
+        {
+          "id": "opentofu-plan-port.v1",
+          "digest": "sha256:3482584860bab6278e19d85d1db249a8d9309ebeec0aed6b981ce89cee359a5a",
+          "word": "A configuration planned"
+        },
+        {
+          "id": "opentofu-plan-digest-port.v1",
+          "digest": "sha256:5172b2d78d6cafd328e79437aa0dfc08fbdf904abf7a8559aea42ef57b6490e9",
+          "word": "A saved plan digested"
+        },
+        {
+          "id": "opentofu-apply-port.v1",
+          "digest": "sha256:0b185bebb43c3e9b099f3d3ada3c83093231716777348fc95fdd78ac85fcc442",
+          "word": "A saved plan applied"
+        },
+        {
+          "id": "opentofu-version-port.v1",
+          "digest": "sha256:a2676fe0b7218709aff48fa901f48e260357899907440cf0a39b4b53a4e877b6",
+          "word": "Its version reported"
+        }
+      ],
+      "exposedBy": [],
+      "observed": null
+    }
+  ],
+  "ports": [],
+  "observed": {
+    "mistral": {
+      "at": "2026-12-07",
+      "dependency": {
+        "refused": {
+          "since": "2026-12-05",
+          "runs": 3,
+          "code": "PROVIDER_UNAUTHORIZED"
+        },
+        "release": {
+          "model": "mistral-large-2512"
+        },
+        "why": "Since December 5th, three runs were refused with PROVIDER_UNAUTHORIZED: its key was revoked. Mistral now names Large 2411 for retirement and answers with Large 2512 in its place."
+      },
+      "ports": {}
+    },
+    "headless-browser": {
+      "at": "2026-12-07",
+      "dependency": {
+        "release": {
+          "version": "1.57.0"
+        },
+        "slowest": 24,
+        "why": "Playwright 1.57.0 drives a newer Chromium build with its security fixes. Four of its last thirty pages took longer than its wait and were refused as NAVIGATION_TIMEOUT; the slowest showed after 24 seconds."
+      },
+      "ports": {}
+    },
+    "numpy-financial": {
+      "at": "2026-12-07",
+      "dependency": {
+        "release": {
+          "lock": "numpy 2.3.5"
+        },
+        "why": "The closure's lock resolves NumPy 2.3.5 now, a fix release of the NumPy the library runs on."
+      },
+      "ports": {
+        "numpy-financial-irr-port.v1": {
+          "unmatched": {
+            "code": "NO_RATE",
+            "runs": 3
+          },
+          "why": "Three runs answered no rate at all: a series whose cash flows never change sign has none, and the library answers not a number. No outcome of its circuit names that ending."
+        }
+      }
+    },
+    "market-calendar": {
+      "at": "2026-12-07",
+      "dependency": {
+        "api": {
+          "version": "1.3.0"
+        },
+        "adds": [
+          {
+            "port": "market-calendar-last-session-port.v1",
+            "name": "closesEarly",
+            "type": "boolean"
+          }
+        ],
+        "why": "Release 1.3.0 was deployed to the cluster. The OpenAPI document it serves adds closesEarly to the last session's answer."
+      },
+      "ports": {}
+    },
+    "cloud-storage": {
+      "at": "2026-12-07",
+      "dependency": {
+        "settings": {
+          "production": "sidefx-514513-content"
+        },
+        "release": {
+          "version": "7.18.0"
+        },
+        "why": "The foundation's infrastructure plan created the production bucket sidefx-514513-content, which sfx-production reads from the cutover. The client library's 7.18.0 release is out."
+      },
+      "ports": {}
+    }
+  }
+}

@@ -1,0 +1,919 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/providers.draft.json",
+  "title": "The providers the workbench draws, creates and keeps up",
+  "description": "data/providers.json: the kinds of provider a person can create (each a binding archetype of the provider registry, with the fields its source is read from, the field that names the source, the fields it is pinned by, where its ports come from and the credentials it may sign in with), the credentials and runtimes and model dialects named, what reading a source finds (its registry, its releases, the settings it takes and the operations it offers, each the port it implements and the circuit that exposes it), the estate's own providers as the kept catalogue names them (a listed port by its definition digest where the catalogue keeps one), the ports declared in the workbench, and what checking a provider finds later. A provider is never copied whole: a port is named by its id and digest, a circuit by its capability id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "circuits",
+    "order",
+    "kinds",
+    "credentials",
+    "runtimes",
+    "dialects",
+    "sources",
+    "list",
+    "ports",
+    "observed"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 120
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 60
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+    },
+    "digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$",
+          "maxLength": 60
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "enum",
+            "object",
+            "array",
+            "const",
+            "any"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$",
+          "maxLength": 60
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "object",
+            "array",
+            "any"
+          ]
+        }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "classification"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/code"
+        },
+        "classification": {
+          "enum": [
+            "success",
+            "failure"
+          ]
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "word"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9]*$",
+          "maxLength": 40
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mono": {
+          "type": "boolean"
+        },
+        "number": {
+          "type": "boolean"
+        },
+        "default": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "choices": {
+          "enum": [
+            "dialects",
+            "runtimes"
+          ],
+          "description": "The choices come from this collection of the document."
+        }
+      }
+    },
+    "port": {
+      "description": "A port: the platform capability a provider implements, the provider identity that implements it, the operation it is, the circuit that exposes it, its input, its answer, its ends and its named refusals. In `ports`, also the dependency it belongs to, the scenarios that verify it, the verdict their last verification kept, and what checking it found.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "provider",
+        "op",
+        "word",
+        "given",
+        "answers",
+        "ends",
+        "refusals"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z{][a-z0-9.{}-]*$",
+          "maxLength": 120
+        },
+        "port": {
+          "$ref": "#/$defs/id"
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z{][a-z0-9.{}-]*$",
+          "maxLength": 120
+        },
+        "op": {
+          "$ref": "#/$defs/id"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "circuit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 120
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "intent",
+            "outcome",
+            "promise"
+          ],
+          "properties": {
+            "intent": {
+              "$ref": "#/$defs/words"
+            },
+            "outcome": {
+              "$ref": "#/$defs/words"
+            },
+            "promise": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "given": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/answer"
+          }
+        },
+        "ends": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/end"
+          }
+        },
+        "refusals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/code"
+          }
+        },
+        "dependency": {
+          "$ref": "#/$defs/id"
+        },
+        "scenarios": {
+          "type": "array"
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "PASS",
+            "FAIL",
+            null
+          ]
+        },
+        "observed": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "offer": {
+          "$ref": "#/$defs/id"
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*.v[0-9]+$",
+          "maxLength": 120,
+          "description": "The contract its answer is written to."
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "word",
+        "port",
+        "provider",
+        "circuit",
+        "domain",
+        "words",
+        "given",
+        "answers",
+        "ends",
+        "refusals",
+        "contract"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "port": {
+          "$ref": "#/$defs/id"
+        },
+        "provider": {
+          "$ref": "#/$defs/id"
+        },
+        "circuit": {
+          "$ref": "#/$defs/id"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "maxLength": 40
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*.v[0-9]+$",
+          "maxLength": 120,
+          "description": "The contract its answer is written to."
+        },
+        "words": {
+          "$ref": "#/$defs/port/properties/words"
+        },
+        "given": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/answer"
+          }
+        },
+        "ends": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/end"
+          }
+        },
+        "refusals": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/code"
+          }
+        }
+      }
+    },
+    "observation": {
+      "description": "What checking found: a refused credential (since when, how many runs, the code), a newer release (only the source fields it changes), the slowest page in seconds, an API's newer release and the answers it adds, settings the estate now needs, an ending no outcome names, and why, in words.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "refused": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "since",
+            "runs",
+            "code"
+          ],
+          "properties": {
+            "since": {
+              "type": "string",
+              "format": "date"
+            },
+            "runs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "code": {
+              "$ref": "#/$defs/code"
+            }
+          }
+        },
+        "release": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "slowest": {
+          "type": "number",
+          "minimum": 0
+        },
+        "api": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "adds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "port",
+              "name",
+              "type"
+            ],
+            "properties": {
+              "port": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z0-9]*$"
+              },
+              "type": {
+                "enum": [
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array"
+                ]
+              }
+            }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "unmatched": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "runs"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/code"
+            },
+            "runs": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "why": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../contracts/providers.draft.schema.json"
+    },
+    "about": {
+      "$ref": "#/$defs/words"
+    },
+    "circuits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "list",
+        "author",
+        "verify"
+      ],
+      "description": "The estate capabilities the view stands on: the one that lists the providers, the one a provider change is authored through (every edit here is staged under it), and the one each scenario of a port is verified through.",
+      "properties": {
+        "list": {
+          "$ref": "#/$defs/id"
+        },
+        "author": {
+          "$ref": "#/$defs/id"
+        },
+        "verify": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "order": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "kinds": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "one",
+          "glyph",
+          "tone",
+          "archetype",
+          "about",
+          "source",
+          "key",
+          "pin",
+          "ports",
+          "credentials"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "one": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "tone": {
+            "enum": [
+              "gold",
+              "blue",
+              "violet",
+              "magenta",
+              "green",
+              "red",
+              "amber",
+              "cyan",
+              "plain"
+            ]
+          },
+          "archetype": {
+            "$ref": "#/$defs/id"
+          },
+          "about": {
+            "$ref": "#/$defs/words"
+          },
+          "source": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/input"
+            }
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The source field that names the source in `sources`."
+          },
+          "pin": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][A-Za-z0-9]*$"
+            },
+            "description": "The source fields a release changes."
+          },
+          "ports": {
+            "enum": [
+              "dialect",
+              "offers",
+              "listed"
+            ],
+            "description": "Where its ports come from: the dialect it speaks (one call through `via`), the operations its source offers, or the catalogue's list."
+          },
+          "via": {
+            "$ref": "#/$defs/id"
+          },
+          "credentials": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "vault",
+                "workload",
+                "none"
+              ]
+            }
+          },
+          "new": {
+            "type": "boolean",
+            "description": "False for a kind no one creates here."
+          }
+        }
+      }
+    },
+    "credentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vault",
+        "workload",
+        "none"
+      ],
+      "patternProperties": {
+        "": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "runtimes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "about"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "about": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      }
+    },
+    "dialects": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "port"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "port": {
+            "$ref": "#/$defs/port"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "registry",
+          "runs",
+          "releases",
+          "settings",
+          "offers"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "registry": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "runs": {
+            "$ref": "#/$defs/words"
+          },
+          "answers": {
+            "$ref": "#/$defs/id",
+            "description": "For a model's endpoint: the dialect it answers in."
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "releases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "lock": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^roles/[a-zA-Z.]+$"
+            }
+          },
+          "settings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/input"
+            }
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/offer"
+            }
+          }
+        }
+      }
+    },
+    "list": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "source",
+          "credential",
+          "settings",
+          "about",
+          "listed",
+          "exposedBy",
+          "observed"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "credential": {
+            "type": "object",
+            "required": [
+              "store"
+            ],
+            "properties": {
+              "store": {
+                "enum": [
+                  "vault",
+                  "workload",
+                  "none"
+                ]
+              }
+            }
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "about": {
+            "$ref": "#/$defs/words"
+          },
+          "listed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "digest",
+                "word"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            }
+          },
+          "exposedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "observed": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/port"
+      }
+    },
+    "observed": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "dependency",
+          "ports"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date"
+          },
+          "dependency": {
+            "$ref": "#/$defs/observation"
+          },
+          "ports": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/observation"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -134,7 +134,7 @@ function partOf(p, x, o) {
       break;
     }
     case 'model': {
-      const r = p.item, m = D.models.providers.find((/** @type {any} */ q) => q.id === r.selection);
+      const r = p.item, m = (x.models ?? D.models.providers).find((/** @type {any} */ q) => q.id === r.selection);
       box(h / 2);
       g.push(glyph(m?.glyph ?? K.kinds.model.glyph, X + 6, Y + (h - 13) / 2, 13, `tone-${m?.tone ?? 'violet'}`));
       text(esc(cut(`${m?.name ?? r.selection} · ${r.id}`, w - 28, 9)), X + 23, Y + h / 2 + 3.5, 9, 'name');

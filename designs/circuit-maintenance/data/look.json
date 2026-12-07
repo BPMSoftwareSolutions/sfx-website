@@ -225,5 +225,28 @@
     "disc": 52,
     "r": 18,
     "glyph": 20
+  },
+  "providers": {
+    "pad": 28,
+    "title": 64,
+    "head": 170,
+    "width": 1850,
+    "gutter": 14,
+    "rowGap": 26,
+    "card": {
+      "w": 400,
+      "head": 66,
+      "inset": 12,
+      "cols": 1,
+      "pip": {
+        "w": 376,
+        "h": 38,
+        "gap": 8
+      }
+    },
+    "add": {
+      "w": 210,
+      "h": 104
+    }
   }
 }

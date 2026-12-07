@@ -7,7 +7,7 @@
  * Framed (&framed=1), it stands inside another page's shell: it draws no brand, theme control or switch between the estate, the review and the
  * MCP catalogue of its own (the shell draws that switch), and takes the theme of the page that holds it, as that page changes it.
  *
- *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>][&view=review|mcp][&framed=1]
+ *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<capability>][&view=review|mcp|providers][&framed=1]
  */
 import { initial, step, view, popupOf } from './app.js';
 import { drawEstate } from './estate.js';
@@ -38,7 +38,7 @@ const CAM = D.look.camera, RUN = D.look.run;
 const LIGHTS = Object.keys(D.surface.lights);
 
 /** @type {any} */
-let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('view') === 'review' || q.get('view') === 'mcp' ? { view: q.get('view') } : {}), framed });
+let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(['review', 'mcp', 'providers'].includes(q.get('view') ?? '') ? { view: q.get('view') } : {}), framed });
 /** @type {{ E: any, v: any }} */
 let est = { E: null, v: null };
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
@@ -83,7 +83,7 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'estate' || S.view === 'review' || S.view === 'mcp' ? S.view : `${S.view}:${S.cap}`;
+  const drawing = S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'providers' ? S.view : `${S.view}:${S.cap}`;
   const key = `${drawing}|${S.sel ?? ''}|${S.check ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
@@ -194,7 +194,7 @@ function dispatch(c, t) {
   unpop();
   runTok += 1;
   render();
-  if ((S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
+  if ((S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'providers' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
   if (c.run && S.run) running = playRun(runTok);
   hooks.onDispatch?.(t ?? '');
   return running;

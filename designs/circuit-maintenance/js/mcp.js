@@ -10,7 +10,7 @@
  * every repair and setting is an edit staged in the change set like any other. Words are surface.json `mcp`, sizes look.json `mcp`.
  */
 import { esc, cut, glyph } from './draw.js';
-import { estateFindingsOf, fill, findingsOf, itemOf, itemsOf, live } from './model.js';
+import { estateFindingsOf, fill, findingsOf, itemOf, itemsOf, live, modelsOf } from './model.js';
 import { btn, choices, foot, icon, input, partOf } from './lens.js';
 import { chipBox, miniOf } from './ontology.js';
 
@@ -65,7 +65,7 @@ const groupWord = (D, verb) => (verb === FEW ? D.surface.mcp.few : verb);
 /** Every finding on the catalogue's parts and on the roles that select from it. @param {any} S @param {any} D */
 export function mcpFindingsOf(S, D) {
   const roles = partsOf(S, D).roles;
-  return [...estateFindingsOf(S.E, D), ...[...new Set(roles.map((/** @type {any} */ r) => r.capability))].flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.kind === 'model' && roles.some((/** @type {any} */ r) => r.id === f.key)))];
+  return [...estateFindingsOf(S.E, D, 'mcp'), ...[...new Set(roles.map((/** @type {any} */ r) => r.capability))].flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.kind === 'model' && roles.some((/** @type {any} */ r) => r.id === f.key)))];
 }
 
 // ------------------------------------------------------------------ the estate's rule, ported
@@ -267,7 +267,7 @@ export function drawMcp(S, D) {
     for (const r of P.roles) {
       const chain = (S.E.roles ?? []).filter((/** @type {any} */ o) => live(o) && o.capability === r.capability).sort((a, b) => (a.tools ? 0 : 1) - (b.tools ? 0 : 1));
       for (const o of chain) {
-        const m = D.models.providers.find((/** @type {any} */ q) => q.id === o.selection);
+        const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === o.selection);
         const t = `model:${o.id}`, sev = worst(t), T = o.tools;
         body.push(arrow(x + 3, y + M.h / 2, x + M.arrow - 3));
         x += M.arrow;
@@ -393,7 +393,7 @@ export function mcpLensOf(S, D) {
     if (S.E.circuits[e.id]) acts.push(act(S, D, 'mcp-open', { open: e.id, from: 'mcp' }));
   } else if (kind === 'model') {
     const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x));
-    const m = D.models.providers.find((/** @type {any} */ q) => q.id === r?.selection);
+    const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection);
     const fs = of(S.sel ?? '');
     head = headOf(S, D, { glyph: m?.glyph ?? 'sparkle', title: r.id, sub: fill(W.roleSub, { model: m?.model ?? m?.name ?? r.selection, cap: r.capability }), tone: 'magenta', item: r, found: fs });
     tiles.push(tile('md-model', { ...T.model, glyph: m?.glyph ?? 'sparkle', value: m?.model ?? m?.name ?? r.selection, sub: `${m?.name ?? ''} · ${r.via}`, pop: r.instructions, go: { open: r.capability, sel: `model:${r.id}`, from: 'mcp' } }));
@@ -571,7 +571,7 @@ export function mcpPopupOf(S, D, t) {
     const r = roleSel(S, P);
     if (r) { const o = offerOf(S, D, r, S.form?.objective ?? ''); const at = o.order.findIndex((x) => x.e.id === e.id); rows.push([Pw.offered, at < 0 ? W.tiles.offer.out : fill(W.tiles.offer.value, { n: at + 1, page: Math.floor(at / r.tools.page) + 1 })]); }
   }
-  else if (kind === 'model') { const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x)); const m = D.models.providers.find((/** @type {any} */ q) => q.id === r?.selection); g = m?.glyph ?? 'sparkle'; rows.push([Pw.model, `${m?.name ?? ''} · ${m?.model ?? r?.selection}`], [Pw.in, r?.capability ?? ''], [Pw.instructions, cut(r?.instructions ?? '', 300, 10)]); if (r?.tools) rows.push([Pw.tools, fill(W.network.config, { from: W.from[r.tools.from], rank: W.rank[r.tools.rank], page: r.tools.page, s: (r.tools.servers ?? []).length })]); }
+  else if (kind === 'model') { const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x)); const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection); g = m?.glyph ?? 'sparkle'; rows.push([Pw.model, `${m?.name ?? ''} · ${m?.model ?? r?.selection}`], [Pw.in, r?.capability ?? ''], [Pw.instructions, cut(r?.instructions ?? '', 300, 10)]); if (r?.tools) rows.push([Pw.tools, fill(W.network.config, { from: W.from[r.tools.from], rank: W.rank[r.tools.rank], page: r.tools.page, s: (r.tools.servers ?? []).length })]); }
   else if (kind === 'net') { title = W.network[key === 'objective' ? 'objective' : key === 'call' ? 'calls' : 'servers']; g = key === 'objective' ? 'target' : key === 'call' ? 'connect' : D.kinds.kinds.server.glyph; rows.push([Pw.about, W.network.about[key ?? '']]); }
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}</p>`).join('')}<em>${esc(kind === 'mc' || (kind === 'net' && key === 'call') ? Pw.openCircuit : Pw.open)}</em>`;
 }

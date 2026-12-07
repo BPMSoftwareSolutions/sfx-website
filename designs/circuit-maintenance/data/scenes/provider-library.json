@@ -1,0 +1,253 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "provider-library",
+  "short": "Python library",
+  "title": "A Python library created from its package, and kept up when its lock moves and its runs end unnamed",
+  "about": "NumPy Financial added as a provider from scratch: read from PyPI, pinned with the lock the estate's CPython 3.12 closure resolves, holding no secret since it runs in process; its internal rate of return added as a port, a scenario on a short series declared and verified, and the circuit that exposes it scaffolded, run and submitted. Then kept up: checking finds the lock resolving a newer NumPy and three runs that answered no rate, an ending nothing named; the ending named on the port and its circuit, the lock pinned, the port verified again and the change set submitted.",
+  "covers": [
+    "providers",
+    "dependency",
+    "port",
+    "capability",
+    "operation",
+    "variant",
+    "run",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "create",
+      "title": "Create it",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Next is a Python library, NumPy Financial, the cash flow functions NumPy once kept. It runs in process, inside the estate's pinned Python closure.",
+          "do": [
+            {
+              "click": "view:providers"
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "say": "We add it from the libraries row. A library holds no secret, so its card only lacks a source and an operation.",
+          "do": [
+            {
+              "click": "add-pv:library"
+            },
+            {
+              "type": "input:id",
+              "text": "numpy-financial"
+            },
+            {
+              "type": "input:name",
+              "text": "NumPy Financial"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "Its source is the package on PyPI, pinned to its one release. It runs in CPython 3.12, and reading it shows the lock that closure resolves.",
+          "do": [
+            {
+              "click": "finding:pv-no-source"
+            },
+            {
+              "type": "input:package",
+              "text": "numpy-financial"
+            },
+            {
+              "type": "input:version",
+              "text": "1.0.0"
+            },
+            {
+              "click": "opt:runtime:cpython-3.12"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "port",
+          "say": "It offers three functions, and we start with the internal rate of return. Its port takes a series of cash flows and answers one rate.",
+          "do": [
+            {
+              "click": "finding:pv-no-port"
+            },
+            {
+              "click": "opt:offer:irr"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scenario",
+          "say": "Our scenario pays out a hundred and takes back fifty, then sixty. That series should earn about six point four percent.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-scenario"
+            },
+            {
+              "type": "input:title",
+              "text": "A rate from a short series"
+            },
+            {
+              "type": "input:args",
+              "text": "{\"values\":[-100,50,60]}"
+            },
+            {
+              "type": "input:then",
+              "text": "The rate is about 6.39 percent"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "say": "Verifying it runs that series through the library, and the rate comes back as expected.",
+          "do": [
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scaffold",
+          "say": "Then we scaffold the circuit that exposes it. Its outcomes come from the port, computed or not computed.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Running the new circuit with the same series ends computed.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-values",
+              "text": "[-100, 50, 60]"
+            },
+            {
+              "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "submit",
+          "say": "The provider, its port and its circuit go to the estate in one authoring request.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maintain",
+      "title": "Keep it up",
+      "beats": [
+        {
+          "id": "check",
+          "say": "Later on, a check finds two things. The closure's lock resolves a newer NumPy, and three of the port's runs ended in a way nothing names.",
+          "do": [
+            {
+              "click": "crumb:providers"
+            },
+            {
+              "click": "dependency:numpy-financial"
+            },
+            {
+              "click": "act:pv-check"
+            }
+          ]
+        },
+        {
+          "id": "unnamed",
+          "say": "Those runs answered no rate at all. A series whose cash flows never change sign has none, and the library answers not a number.",
+          "do": [
+            {
+              "click": "port:numpy-financial-irr-port.v1"
+            }
+          ]
+        },
+        {
+          "id": "refusal",
+          "say": "So we name that ending. It becomes a refusal of the port and a failure outcome of its circuit, so those runs end declared.",
+          "do": [
+            {
+              "click": "finding:pv-port-unnamed-end"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "lock",
+          "say": "Then we pin the newer lock, a fix release of the NumPy the library runs on.",
+          "do": [
+            {
+              "click": "dependency:numpy-financial"
+            },
+            {
+              "click": "finding:pv-release-newer"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reverify",
+          "say": "Its scenario passes again on the new lock, with the same rate.",
+          "do": [
+            {
+              "click": "port:numpy-financial-irr-port.v1"
+            },
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "Last, the new ending and the new lock go in together. NumPy Financial's card is clean again.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

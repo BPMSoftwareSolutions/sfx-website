@@ -851,6 +851,277 @@
       }
     },
     {
+      "id": "pv-no-source",
+      "kind": "dependency",
+      "level": "physical",
+      "severity": "danger",
+      "title": "Nothing says what runs",
+      "short": "No source",
+      "about": "The provider names no source: no endpoint, package, image or API, and no release it is pinned to, so there is nothing for a runtime to acquire or call.",
+      "test": {
+        "empty": "source"
+      },
+      "blocks": {},
+      "repair": {
+        "word": "Read its source",
+        "editor": "pv-source"
+      }
+    },
+    {
+      "id": "pv-no-port",
+      "kind": "dependency",
+      "level": "affordance",
+      "severity": "danger",
+      "title": "Implements no port",
+      "short": "No operation",
+      "about": "The provider implements no port, so no slot of any circuit can bind it: it offers the estate nothing yet.",
+      "test": {
+        "all": [
+          {
+            "empty": "listed"
+          },
+          {
+            "unreferenced": {
+              "kind": "dependency",
+              "by": [
+                {
+                  "kind": "port",
+                  "field": "dependency"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Add an operation",
+        "editor": "pv-port"
+      }
+    },
+    {
+      "id": "pv-no-credential",
+      "kind": "dependency",
+      "level": "physical",
+      "severity": "warn",
+      "title": "Says nothing of how it signs in",
+      "short": "No credential",
+      "about": "The provider names no credential: not a vault reference, not the workload's own identity, and not that it needs none.",
+      "test": {
+        "empty": "credential"
+      },
+      "repair": {
+        "word": "Say how it signs in",
+        "editor": "pv-credential"
+      }
+    },
+    {
+      "id": "pv-credential-refused",
+      "kind": "dependency",
+      "level": "execution",
+      "severity": "danger",
+      "title": "Its credential is refused",
+      "short": "Refused",
+      "about": "Its runs since the date checked were refused for the credential it sends: the secret behind its reference was revoked or has expired. A role it answers ends refused until the credential is rotated.",
+      "test": {
+        "all": [
+          {
+            "not": {
+              "empty": "observed.refused"
+            }
+          },
+          {
+            "not": {
+              "same": {
+                "field": "credential.rotated",
+                "as": "observed.at"
+              }
+            }
+          }
+        ]
+      },
+      "blocks": {
+        "returns": "PROVIDER_UNAUTHORIZED"
+      },
+      "repair": {
+        "word": "Rotate its credential",
+        "editor": "pv-credential"
+      }
+    },
+    {
+      "id": "pv-release-newer",
+      "kind": "dependency",
+      "level": "physical",
+      "severity": "warn",
+      "title": "A newer release than it is pinned to",
+      "short": "Newer release",
+      "about": "Checking found a release it is not pinned to: a fix, a newer build or a model named in place of the one it names.",
+      "test": {
+        "not": {
+          "covers": {
+            "field": "source",
+            "by": "observed.release"
+          }
+        }
+      },
+      "repair": {
+        "word": "Pin the newer release",
+        "editor": "pv-source"
+      }
+    },
+    {
+      "id": "pv-api-changed",
+      "kind": "dependency",
+      "level": "affordance",
+      "severity": "warn",
+      "title": "Its API changed since it was declared",
+      "short": "API changed",
+      "about": "The release now deployed serves an API description that differs from the one its ports were declared from.",
+      "test": {
+        "not": {
+          "covers": {
+            "field": "source",
+            "by": "observed.api"
+          }
+        }
+      },
+      "repair": {
+        "word": "Read its API again",
+        "editor": "pv-api"
+      }
+    },
+    {
+      "id": "pv-wait-short",
+      "kind": "dependency",
+      "level": "execution",
+      "severity": "warn",
+      "title": "Its pages take longer than it waits",
+      "short": "Waits too little",
+      "about": "Some pages it read showed after its longest wait, so those runs were refused as timed out.",
+      "test": {
+        "below": {
+          "field": "settings.wait",
+          "than": "observed.slowest"
+        }
+      },
+      "repair": {
+        "word": "Wait longer for a page",
+        "editor": "pv-settings"
+      }
+    },
+    {
+      "id": "pv-settings-needed",
+      "kind": "dependency",
+      "level": "physical",
+      "severity": "warn",
+      "title": "A setting the estate needs now is missing",
+      "short": "Setting needed",
+      "about": "Checking found a setting it does not hold yet, such as the bucket a new environment reads.",
+      "test": {
+        "not": {
+          "covers": {
+            "field": "settings",
+            "by": "observed.settings"
+          }
+        }
+      },
+      "repair": {
+        "word": "Set it",
+        "editor": "pv-settings"
+      }
+    },
+    {
+      "id": "pv-port-no-scenario",
+      "kind": "port",
+      "level": "scenario",
+      "severity": "warn",
+      "title": "No scenario verifies this port",
+      "short": "Unverified",
+      "about": "Nothing has called the port and held what it answered, so a circuit that binds it binds something nothing has shown to work.",
+      "test": {
+        "empty": "scenarios"
+      },
+      "repair": {
+        "word": "Declare a scenario",
+        "editor": "pv-scenario"
+      }
+    },
+    {
+      "id": "pv-port-unverified",
+      "kind": "port",
+      "level": "scenario",
+      "severity": "warn",
+      "title": "Its scenarios have not passed since it changed",
+      "short": "Not verified",
+      "about": "Its scenarios are declared, but none has passed on what it is pinned to now.",
+      "test": {
+        "all": [
+          {
+            "not": {
+              "empty": "scenarios"
+            }
+          },
+          {
+            "not": {
+              "is": {
+                "field": "verdict",
+                "value": "PASS"
+              }
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Verify it",
+        "editor": "pv-verify"
+      }
+    },
+    {
+      "id": "pv-port-no-circuit",
+      "kind": "port",
+      "level": "identity",
+      "severity": "info",
+      "title": "No circuit exposes this port",
+      "short": "No circuit",
+      "about": "The port is declared, but no capability exposes it, so only a circuit's slot bound by hand reaches it.",
+      "test": {
+        "empty": "circuit"
+      },
+      "repair": {
+        "word": "Scaffold its circuit",
+        "editor": "pv-scaffold"
+      }
+    },
+    {
+      "id": "pv-port-unnamed-end",
+      "kind": "port",
+      "level": "execution",
+      "severity": "warn",
+      "title": "Its runs end in a way no outcome names",
+      "short": "Unnamed ending",
+      "about": "Some of its runs ended with an answer its port names no refusal for, so the circuit that exposes it ended without a declared outcome.",
+      "test": {
+        "all": [
+          {
+            "not": {
+              "empty": "observed.unmatched"
+            }
+          },
+          {
+            "not": {
+              "in": {
+                "field": "observed.unmatched.code",
+                "list": "refusals"
+              }
+            }
+          }
+        ]
+      },
+      "repair": {
+        "word": "Name that ending",
+        "editor": "pv-refusal"
+      }
+    },
+    {
       "id": "role-tools-unranked",
       "kind": "model",
       "level": "execution",

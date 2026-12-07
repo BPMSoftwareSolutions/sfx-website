@@ -1,0 +1,255 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "provider-service",
+  "short": "Spring Boot service",
+  "title": "A Spring Boot service created from its image, and kept up when a new release changes its API",
+  "about": "A market calendar the estate runs itself, a Spring Boot service on the cluster, added as a provider from scratch: its image in Artifact Registry pinned, its address inside the cluster, no secret since nothing outside reaches it; the last session before a date added as a port from the OpenAPI description it serves, a scenario around Thanksgiving declared and verified, and the circuit that exposes it scaffolded, run and submitted. Then kept up: a new release is deployed and its description adds a field; the new description taken, the port verified again and the change set submitted.",
+  "covers": [
+    "providers",
+    "dependency",
+    "port",
+    "capability",
+    "operation",
+    "variant",
+    "run",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "create",
+      "title": "Create it",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Now for a service the estate runs itself, a Spring Boot market calendar. It's deployed to the cluster, and it describes its own API.",
+          "do": [
+            {
+              "click": "view:providers"
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "say": "We add it from the services row and name it the market calendar.",
+          "do": [
+            {
+              "click": "add-pv:service"
+            },
+            {
+              "type": "input:id",
+              "text": "market-calendar"
+            },
+            {
+              "type": "input:name",
+              "text": "Market calendar"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "Its source is its image in Artifact Registry, pinned to release one point two. The estate reaches it at its address inside the cluster.",
+          "do": [
+            {
+              "click": "finding:pv-no-source"
+            },
+            {
+              "type": "input:image",
+              "text": "us-east4-docker.pkg.dev/sidefx-514513/sfx/market-calendar"
+            },
+            {
+              "type": "input:version",
+              "text": "1.2.0"
+            },
+            {
+              "type": "input:address",
+              "text": "http://market-calendar.sfx.svc.cluster.local:8080"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "credential",
+          "say": "It's only reached inside the cluster, so it holds no secret, and we say so.",
+          "do": [
+            {
+              "click": "finding:pv-no-credential"
+            },
+            {
+              "click": "opt:store:none"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "port",
+          "say": "Reading the description it serves offers two operations. We add the last session before a date, which dates a figure by a day the market traded.",
+          "do": [
+            {
+              "click": "finding:pv-no-port"
+            },
+            {
+              "click": "opt:offer:last-session"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scenario",
+          "say": "Our scenario asks for the New York exchange's last session before November 27th. The market closed for Thanksgiving on the 26th, so the answer is the 25th.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-scenario"
+            },
+            {
+              "type": "input:title",
+              "text": "The session before Thanksgiving"
+            },
+            {
+              "type": "input:args",
+              "text": "{\"market\":\"XNYS\",\"before\":\"2026-11-27\"}"
+            },
+            {
+              "type": "input:then",
+              "text": "The date is November 25th, the market closed on Thanksgiving"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "say": "Verifying it calls the service on the cluster, and it answers the 25th.",
+          "do": [
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scaffold",
+          "say": "Then we scaffold the circuit that exposes the port, with its two fields and the ways it ends.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Running it with the scenario's values ends answered.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-market",
+              "text": "XNYS"
+            },
+            {
+              "type": "input:in-before",
+              "text": "2026-11-27"
+            },
+            {
+              "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "submit",
+          "say": "The service, its port and its circuit go to the estate in one authoring request.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maintain",
+      "title": "Keep it up",
+      "beats": [
+        {
+          "id": "check",
+          "say": "A release later, checking it shows its API changed. Release one point three is deployed, and its description adds whether the market closes early.",
+          "do": [
+            {
+              "click": "crumb:providers"
+            },
+            {
+              "click": "dependency:market-calendar"
+            },
+            {
+              "click": "act:pv-check"
+            }
+          ]
+        },
+        {
+          "id": "api",
+          "say": "The editor shows what changed. The last session's answer gains one field, a yes or no on an early close.",
+          "do": [
+            {
+              "click": "finding:pv-api-changed"
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "say": "Taking the new description pins the new release. The port answers the new field, and its verdict waits for the next verification.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reverify",
+          "say": "Verified again, the scenario still answers the 25th, now with its early close.",
+          "do": [
+            {
+              "click": "port:market-calendar-last-session-port.v1"
+            },
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "Last, the newer release and its new field go in one change set. The market calendar's card is clean again.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

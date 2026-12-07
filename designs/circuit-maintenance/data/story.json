@@ -53,7 +53,12 @@
     "troubleshoot",
     "compose",
     "ontology",
-    "mcp"
+    "mcp",
+    "provider-model",
+    "provider-scraper",
+    "provider-library",
+    "provider-service",
+    "provider-cloud"
   ],
   "screens": [
     {
@@ -229,6 +234,66 @@
       "after": "named",
       "title": "The tools a model is offered",
       "note": "Both servers named to the selection role, verified tools only."
+    },
+    {
+      "scene": "provider-model",
+      "after": "name",
+      "title": "A new provider",
+      "note": "Mistral's card on the models row, its three findings beneath: no source, no operation, no credential."
+    },
+    {
+      "scene": "provider-model",
+      "after": "endpoint",
+      "title": "Its source, read",
+      "note": "The endpoint typed, and what reading it finds: two models and the dialect it answers in."
+    },
+    {
+      "scene": "provider-model",
+      "after": "verify",
+      "title": "A port verified",
+      "note": "Its chat completion through ask-model, a scenario declared and passed, kept as evidence."
+    },
+    {
+      "scene": "provider-model",
+      "after": "refused",
+      "title": "A refused key, in a run",
+      "note": "The objective turn stops at its model step, PROVIDER_UNAUTHORIZED, until the key is rotated."
+    },
+    {
+      "scene": "provider-scraper",
+      "after": "scaffold",
+      "title": "A circuit scaffolded from a port",
+      "note": "render-web-page: one step bound to the headless browser, its outcomes from the port."
+    },
+    {
+      "scene": "provider-scraper",
+      "after": "slow",
+      "title": "Pages slower than it waits",
+      "note": "What checking found, and the settings editor open on the wait."
+    },
+    {
+      "scene": "provider-library",
+      "after": "unnamed",
+      "title": "An ending nothing names",
+      "note": "Runs that answered no rate, on the port of the internal rate of return."
+    },
+    {
+      "scene": "provider-service",
+      "after": "api",
+      "title": "Its API, read again",
+      "note": "Release 1.3.0 deployed; its description adds closesEarly to the last session."
+    },
+    {
+      "scene": "provider-cloud",
+      "after": "credential",
+      "title": "Signed in with no secret",
+      "note": "Workload Identity: the workload's own Google service account, granted only object reading."
+    },
+    {
+      "scene": "provider-cloud",
+      "after": "check",
+      "title": "Kept up at the cutover",
+      "note": "Production's bucket to read, and a newer client release."
     }
   ],
   "parts": [
@@ -676,6 +741,70 @@
         [
           "mcp",
           "servers"
+        ]
+      ]
+    },
+    {
+      "kind": "dependency",
+      "does": "Create one from its kind; read its source and pin it; say how it signs in; set what it takes; check it again later, rotate its key, pin a newer release, read its API again",
+      "beats": [
+        [
+          "provider-model",
+          "name"
+        ],
+        [
+          "provider-model",
+          "dialect"
+        ],
+        [
+          "provider-model",
+          "vault"
+        ],
+        [
+          "provider-scraper",
+          "wait"
+        ],
+        [
+          "provider-model",
+          "check"
+        ],
+        [
+          "provider-model",
+          "rotate"
+        ],
+        [
+          "provider-cloud",
+          "pin"
+        ],
+        [
+          "provider-service",
+          "take"
+        ]
+      ]
+    },
+    {
+      "kind": "port",
+      "does": "Add one from what its source offers; declare a scenario and verify it; scaffold the circuit that exposes it; name an ending its runs found",
+      "beats": [
+        [
+          "provider-library",
+          "port"
+        ],
+        [
+          "provider-scraper",
+          "scenario"
+        ],
+        [
+          "provider-scraper",
+          "verify"
+        ],
+        [
+          "provider-library",
+          "scaffold"
+        ],
+        [
+          "provider-library",
+          "refusal"
         ]
       ]
     }

@@ -1,0 +1,282 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "provider-cloud",
+  "short": "GCP provider",
+  "title": "A Google Cloud provider created from its API, and kept up at the cutover",
+  "about": "Cloud Storage added as a provider from scratch, as the estate moves from Azure to Google Cloud: its JSON API called through Google's client library, pinned, in the estate's project; signed in with Workload Identity as a service account granted only object reading, so no secret is held; the bucket each cluster reads as its settings; reading an object added as a port, a scenario on one of the estate's kept images declared and verified, and the circuit that exposes it scaffolded, run and submitted. Then kept up at the cutover: checking finds production's bucket to read and a newer client release; the setting saved, the release pinned, the port verified again and the change set submitted.",
+  "covers": [
+    "providers",
+    "dependency",
+    "port",
+    "capability",
+    "operation",
+    "variant",
+    "run",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "create",
+      "title": "Create it",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Last, a Google Cloud service, as the estate moves from Azure to Google Cloud. Cloud Storage replaces the blob store where the estate keeps its content.",
+          "do": [
+            {
+              "click": "view:providers"
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "say": "We add it from the cloud row and name it Cloud Storage. Like every cloud service here, it'll sign in as the workload's own Google identity.",
+          "do": [
+            {
+              "click": "add-pv:cloud"
+            },
+            {
+              "type": "input:id",
+              "text": "cloud-storage"
+            },
+            {
+              "type": "input:name",
+              "text": "Cloud Storage"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "Its source is the storage API, called through Google's own client library. It's pinned to a release, in the estate's own project.",
+          "do": [
+            {
+              "click": "finding:pv-no-source"
+            },
+            {
+              "type": "input:api",
+              "text": "storage.googleapis.com"
+            },
+            {
+              "type": "input:client",
+              "text": "@google-cloud/storage"
+            },
+            {
+              "type": "input:version",
+              "text": "7.17.2"
+            },
+            {
+              "type": "input:project",
+              "text": "sidefx-514513"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "credential",
+          "say": "It signs in with Workload Identity, as a service account granted only object reading. No key or secret is held anywhere.",
+          "do": [
+            {
+              "click": "finding:pv-no-credential"
+            },
+            {
+              "type": "input:account",
+              "text": "sfx-content@sidefx-514513.iam.gserviceaccount.com"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "say": "Its settings name the bucket each cluster reads. Development's bucket is there now, and production's comes with the cutover.",
+          "do": [
+            {
+              "click": "act:pv-settings"
+            },
+            {
+              "type": "input:development",
+              "text": "sidefx-514513-content-development"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "port",
+          "say": "We add the operation that reads an object by its bucket and name. It answers the bytes with their media type and digest.",
+          "do": [
+            {
+              "click": "finding:pv-no-port"
+            },
+            {
+              "click": "opt:offer:read-object"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scenario",
+          "say": "Our scenario reads one of the estate's kept images. Its name is its digest, so the answer has to match it.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-scenario"
+            },
+            {
+              "type": "input:title",
+              "text": "Reads a kept image"
+            },
+            {
+              "type": "input:args",
+              "text": "{\"bucket\":\"sidefx-514513-content-development\",\"object\":\"artwork/e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996.png\"}"
+            },
+            {
+              "type": "input:then",
+              "text": "The digest matches the object's name"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "say": "Verifying it reads the image as the workload, and the digest matches.",
+          "do": [
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "scaffold",
+          "say": "Then we scaffold the circuit that reads an object. Its refusals become outcomes, so a missing object or a refused identity ends declared.",
+          "do": [
+            {
+              "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Running it with the scenario's values ends read.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-bucket",
+              "text": "sidefx-514513-content-development"
+            },
+            {
+              "type": "input:in-object",
+              "text": "artwork/e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996.png"
+            },
+            {
+              "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "submit",
+          "say": "The provider, its port and its circuit go to the estate in one authoring request.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maintain",
+      "title": "Keep it up",
+      "beats": [
+        {
+          "id": "check",
+          "say": "At the cutover we check it again. Production reads its own bucket now, and the client library has a newer release.",
+          "do": [
+            {
+              "click": "crumb:providers"
+            },
+            {
+              "click": "dependency:cloud-storage"
+            },
+            {
+              "click": "act:pv-check"
+            }
+          ]
+        },
+        {
+          "id": "bucket",
+          "say": "The settings editor already holds the bucket the check found. Saving it points production at its own content.",
+          "do": [
+            {
+              "click": "finding:pv-settings-needed"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "pin",
+          "say": "Then we pin the client library's newer release. Its port waits to be verified on it.",
+          "do": [
+            {
+              "click": "finding:pv-release-newer"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reverify",
+          "say": "Verified again, the image reads the same through the newer client.",
+          "do": [
+            {
+              "click": "port:cloud-storage-read-object-port.v1"
+            },
+            {
+              "click": "finding:pv-port-unverified"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "Production's bucket and the newer client go in one change set. Cloud Storage's card is clean again.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

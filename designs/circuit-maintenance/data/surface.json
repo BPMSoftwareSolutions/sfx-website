@@ -14,7 +14,8 @@
     "run_it": "Run it",
     "theme": "Light or dark",
     "review": "Review {day}",
-    "mcp": "MCP catalogue"
+    "mcp": "MCP catalogue",
+    "providers": "Providers"
   },
   "viewbar": {
     "estate": "In the estate",
@@ -28,7 +29,8 @@
       "circuit": "Every part is a link. Open one to change it; the circuit stays the map.",
       "around": "The capabilities that call it, on the left, and the ones it calls, on the right. Open one to go round it.",
       "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them.",
-      "mcp": "What the estate offers its models as tools, and how a model chooses. Open one to keep it up."
+      "mcp": "What the estate offers its models as tools, and how a model chooses. Open one to keep it up.",
+      "providers": "Every provider the estate runs on, by kind. Open one to keep it up, or start a new one from its row."
     },
     "cam": {
       "zoom-out": "Zoom out",
@@ -36,7 +38,8 @@
       "fit": "Fit",
       "expand": "Expand"
     },
-    "mcp": "MCP catalogue"
+    "mcp": "MCP catalogue",
+    "providers": "Providers"
   },
   "circuit": {
     "aria": "Scenario circuit blueprint of {id}",
@@ -631,6 +634,76 @@
         "word": "Gather its sources",
         "glyph": "globe",
         "editor": "exp-region"
+      },
+      "pv-source": {
+        "word": "Read its source",
+        "glyph": "release",
+        "editor": "pv-source",
+        "view": "providers"
+      },
+      "pv-port": {
+        "word": "Add an operation",
+        "glyph": "plug",
+        "editor": "pv-port",
+        "view": "providers"
+      },
+      "pv-credential": {
+        "word": "How it signs in",
+        "glyph": "key",
+        "editor": "pv-credential",
+        "view": "providers"
+      },
+      "pv-settings": {
+        "word": "Its settings",
+        "glyph": "sliders",
+        "editor": "pv-settings",
+        "view": "providers"
+      },
+      "pv-check": {
+        "word": "Check it now",
+        "glyph": "inspect",
+        "view": "providers"
+      },
+      "pv-verify": {
+        "word": "Verify it",
+        "glyph": "verified",
+        "editor": "pv-verify",
+        "view": "providers"
+      },
+      "pv-open": {
+        "word": "Open its circuit",
+        "glyph": "route",
+        "view": "providers"
+      },
+      "pv-new": {
+        "word": "New provider",
+        "glyph": "plus",
+        "editor": "pv-new",
+        "view": "providers"
+      },
+      "pv-scenario": {
+        "word": "Declare a scenario",
+        "glyph": "flask",
+        "editor": "pv-scenario",
+        "view": "providers"
+      },
+      "pv-scaffold": {
+        "word": "Scaffold its circuit",
+        "glyph": "assembly",
+        "editor": "pv-scaffold",
+        "view": "providers"
+      },
+      "pv-refusal": {
+        "word": "Name that ending",
+        "glyph": "refused",
+        "editor": "pv-refusal",
+        "view": "providers"
+      },
+      "pv-api": {
+        "word": "Read its API again",
+        "glyph": "difference",
+        "editor": "pv-api",
+        "view": "providers"
       }
     },
     "values": {
@@ -911,7 +984,10 @@
     "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request",
     "submittedKept": "Change set cs-{id} submitted for approval: {n} changes, one authoring request; {k} findings kept from coming back",
     "submittedSplit": "Change set cs-{id} submitted for approval: {e} changes to the estate in one authoring request, and {a} to the UI/UX contract, published to the API catalogue",
-    "submittedApi": "Change set cs-{id}: {a} changes to the UI/UX contract, published to the API catalogue; the estate is unchanged"
+    "submittedApi": "Change set cs-{id}: {a} changes to the UI/UX contract, published to the API catalogue; the estate is unchanged",
+    "checked": "Checked {name}: {n} found since it was declared",
+    "checkedNone": "Checked {name}: nothing new since it was declared",
+    "verified": "{p} of {n} scenarios passed, each kept as evidence"
   },
   "estate": {
     "aria": "The run across the estate",
@@ -1800,5 +1876,271 @@
       "calls": "Called ×{n}"
     },
     "stagesHead": "Stages"
+  },
+  "providers": {
+    "aria": "The providers the estate runs on, by kind",
+    "lensAria": "The open provider or port",
+    "title": "Providers",
+    "sub": "{n} providers the estate runs on · {p} ports declared here, {v} verified",
+    "lensSub": "{n} providers · {f} findings",
+    "crumbs": {
+      "dependency": "Provider",
+      "port": "Port"
+    },
+    "rowN": "{n} providers",
+    "add": "New {one}",
+    "addSub": "from its source, part by part",
+    "card": {
+      "ports": "{n} operations",
+      "listed": "as the catalogue lists it",
+      "noSource": "No source yet",
+      "noPort": "No operation yet",
+      "aria": "{name}, {kind}, {n} operations"
+    },
+    "verdicts": {
+      "PASS": "Verified",
+      "FAIL": "Failed",
+      "declared": "Declared, not run",
+      "none": "No scenario yet",
+      "listed": "As listed"
+    },
+    "verdictGlyphs": {
+      "PASS": "verified",
+      "FAIL": "refused",
+      "declared": "flask",
+      "none": "question",
+      "listed": "plug"
+    },
+    "tiles": {
+      "kind": {
+        "word": "Kind",
+        "glyph": "catalog"
+      },
+      "source": {
+        "word": "Its source",
+        "glyph": "release",
+        "none": "Not read yet",
+        "noneSub": "an endpoint, a package, an image or an API"
+      },
+      "runs": {
+        "word": "Where it runs",
+        "glyph": "workload"
+      },
+      "credential": {
+        "word": "How it signs in",
+        "glyph": "key",
+        "none": "Not said yet",
+        "rotated": "rotated {at}"
+      },
+      "settings": {
+        "word": "Its settings",
+        "glyph": "sliders",
+        "none": "None"
+      },
+      "port": {
+        "word": "Operation",
+        "glyph": "plug"
+      },
+      "listed": {
+        "word": "Port it lists",
+        "glyph": "plug"
+      },
+      "circuit": {
+        "word": "Its circuit",
+        "glyph": "route",
+        "none": "No circuit exposes it yet"
+      },
+      "exposed": {
+        "word": "Exposed by",
+        "glyph": "route"
+      },
+      "role": {
+        "word": "A role it can answer",
+        "glyph": "sparkle",
+        "sub": "{cap} · now {model}"
+      },
+      "checked": {
+        "word": "Last checked",
+        "glyph": "inspect",
+        "none": "Not checked since it was declared",
+        "value": "{at}",
+        "sub": "{n} found"
+      },
+      "count": {
+        "word": "{word}",
+        "sub": "{p} operations · {f} findings"
+      },
+      "found": {
+        "word": "Findings",
+        "glyph": "finding",
+        "sub": "{danger} block · {warn} need work · {info} to tidy"
+      },
+      "declared": {
+        "word": "Declared here",
+        "glyph": "plus",
+        "value": "{n} ports",
+        "sub": "{v} verified"
+      },
+      "given": {
+        "word": "Its input",
+        "glyph": "input-mark",
+        "none": "none"
+      },
+      "answers": {
+        "word": "Its answer",
+        "glyph": "braces"
+      },
+      "ends": {
+        "word": "How it ends",
+        "glyph": "target",
+        "refuses": "refuses {codes}"
+      },
+      "scenario": {
+        "word": "Scenario",
+        "glyph": "flask",
+        "value": "{verdict}",
+        "none": "None declared",
+        "noneSub": "nothing has called it yet"
+      },
+      "provider": {
+        "word": "Provider",
+        "glyph": "cluster"
+      },
+      "observed": {
+        "word": "Found when checked",
+        "glyph": "inspect"
+      }
+    },
+    "editors": {
+      "pv-new": {
+        "title": "A new provider",
+        "note": "Choose its kind and name it. What it still needs shows as findings on its card, and each finding opens the editor that fills it.",
+        "kind": "Its kind",
+        "id": "Its id",
+        "idHint": "lower-case words joined by hyphens",
+        "name": "Its name",
+        "nameHint": "what people call it",
+        "ok": "Create it",
+        "taken": "{id} is already a provider"
+      },
+      "pv-source": {
+        "title": "The source of {name}",
+        "pin": "Pin {name} to its newer release",
+        "note": "Where it comes from, and the release it is pinned to. Reading it is the registry's Inspect stage: the releases and the operations the source answers with.",
+        "pinNote": "{why}",
+        "reads": "What reading it finds",
+        "none": "Nothing answers at {key} yet",
+        "noRelease": "{registry} has no release {version}",
+        "releases": "Releases on {registry}: {list}",
+        "models": "Models it answers with: {list}",
+        "offers": "{n} operations offered",
+        "lock": "Its lock resolves {lock}",
+        "answersIn": "It answers in {dialect}",
+        "ok": "Use this source",
+        "okPin": "Pin it",
+        "fields": {
+          "lock": "What its lock resolves"
+        }
+      },
+      "pv-port": {
+        "title": "An operation of {name}",
+        "note": "The operations its source offers, read from {registry}. Each becomes a port, the mechanic a circuit's slot binds, implemented by a provider of its own.",
+        "pick": "Operation",
+        "given": "Its input",
+        "answers": "Its answer",
+        "ends": "How it ends",
+        "refusals": "What it refuses",
+        "noRefusals": "nothing named yet",
+        "ok": "Add this operation",
+        "none": "Its source offers no operation yet"
+      },
+      "pv-credential": {
+        "title": "How {name} signs in",
+        "rotate": "Rotate the credential of {name}",
+        "store": "Its credential",
+        "ref": "Its vault reference",
+        "refHint": "the name the vault keeps it under",
+        "header": "The header it is sent in",
+        "headerHint": "Authorization: Bearer",
+        "account": "Its Google service account",
+        "accountHint": "…@project.iam.gserviceaccount.com",
+        "role": "The role it is granted",
+        "roleHint": "the narrowest role its operations use",
+        "rotateNote": "{why} Seal the new secret under the same reference with the vault's own tool. It never passes through here, and nothing else changes: every circuit names the reference, never the secret.",
+        "ok": "Use this",
+        "okRotate": "It's sealed"
+      },
+      "pv-settings": {
+        "title": "The settings of {name}",
+        "note": "What its source takes, held with the provider and read by its ports.",
+        "ok": "Save its settings"
+      },
+      "pv-scenario": {
+        "title": "A scenario that verifies {word}",
+        "note": "Given the provider as declared, when its port is called with these arguments, then what it must answer. Its input: {fields}.",
+        "name": "What it shows",
+        "nameHint": "a short title",
+        "args": "Arguments",
+        "argsHint": "JSON, as the port takes them: {example}",
+        "then": "Then it answers",
+        "thenHint": "what the answer must hold",
+        "ok": "Declare it",
+        "given": "{name} as declared, signed in as it says",
+        "when": "{op} is called with {args}"
+      },
+      "pv-verify": {
+        "title": "Verify {name}",
+        "note": "Each scenario runs through verify-provider-scenario, and what it showed is kept as evidence.",
+        "passes": "It will pass",
+        "fails": "It will fail now, {why}",
+        "none": "No scenario to run yet",
+        "ok": "Run them"
+      },
+      "pv-scaffold": {
+        "title": "Scaffold the circuit that exposes {word}",
+        "note": "A capability whose one step calls the port through its provider, declared by model.scaffold_estate_provider_capability. It opens once it is made.",
+        "id": "Its capability",
+        "idHint": "lower-case words joined by hyphens",
+        "given": "Given",
+        "when": "When",
+        "then": "Then",
+        "ok": "Scaffold it",
+        "taken": "{id} is already a capability"
+      },
+      "pv-refusal": {
+        "title": "Name how {word} ends",
+        "note": "{why}",
+        "code": "The ending",
+        "codeHint": "UPPER_CASE, as the run returns it",
+        "circuit": "Its circuit {cap} declares it as an outcome, a failure.",
+        "ok": "Name it"
+      },
+      "pv-api": {
+        "title": "Read the API of {name} again",
+        "note": "{why}",
+        "adds": "{word} adds {name}, a {type}",
+        "from": "Pinned now to {was}, deployed {now}",
+        "ok": "Take the new description"
+      }
+    },
+    "pop": {
+      "kind": "Kind",
+      "source": "Source",
+      "runs": "Runs",
+      "ports": "Operations",
+      "credential": "Signs in",
+      "settings": "Settings",
+      "verdict": "Standing",
+      "circuit": "Circuit",
+      "digest": "Digest",
+      "given": "Input",
+      "answers": "Answer",
+      "ends": "Ends",
+      "refusals": "Refuses",
+      "about": "What it is",
+      "open": "Click to open it",
+      "openCircuit": "Click to open its circuit",
+      "add": "Click to create one"
+    }
   }
 }

@@ -69,7 +69,10 @@
           "mcp",
           "server",
           "tool",
-          "entry"
+          "entry",
+          "providers",
+          "dependency",
+          "port"
         ]
       }
     },

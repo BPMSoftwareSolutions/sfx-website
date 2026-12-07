@@ -491,6 +491,134 @@
             }
           },
           "description": "The test holds on another part of the same circuit, one of a kind it has one of (its UI/UX contract, its event): false where the circuit has none."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "same"
+          ],
+          "description": "Two fields of the part hold the same value.",
+          "properties": {
+            "same": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "as"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "One field."
+                },
+                "as": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The other."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "below"
+          ],
+          "description": "A number of the part is below another of its numbers; false where either is missing.",
+          "properties": {
+            "below": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "than"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The number."
+                },
+                "than": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The number it is below."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "covers"
+          ],
+          "description": "An object of the part already holds every value another object of it names; true where the other is missing.",
+          "properties": {
+            "covers": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "by"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The object that holds."
+                },
+                "by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The object whose values it must hold."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "in"
+          ],
+          "description": "A value of the part is one of a list it keeps.",
+          "properties": {
+            "in": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "list"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The value."
+                },
+                "list": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The list."
+                }
+              }
+            }
+          }
         }
       ]
     }

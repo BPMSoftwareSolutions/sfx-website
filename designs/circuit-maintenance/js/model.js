@@ -187,6 +187,10 @@ function holds(t, item, E, cap, D) {
     return !t.unreferenced.by.some((/** @type {any} */ by) => itemsOf(E, cap, by.kind, D).filter(live).some((o) => [].concat(o[by.field] ?? []).includes(key)));
   }
   if (t.count) { const v = get(item, t.count.of); const n = Array.isArray(v) ? v.filter(live).length : 0; return n === t.count.is; }
+  if (t.same) return get(item, t.same.field) === get(item, t.same.as);
+  if (t.below) { const a = get(item, t.below.field), b = get(item, t.below.than); return a != null && b != null && a !== '' && Number(a) < Number(b); }
+  if (t.covers) { const by = get(item, t.covers.by); if (!by || typeof by !== 'object') return true; const has = get(item, t.covers.field) ?? {}; return Object.entries(by).every(([k, v]) => has[k] === v); }
+  if (t.in) { const list = get(item, t.in.list); return Array.isArray(list) && list.includes(get(item, t.in.field)); }
   throw new Error(`no test ${Object.keys(t)}`);
 }
 
@@ -205,16 +209,30 @@ export function findingsOf(E, cap, D) {
   return out;
 }
 
-/** Every finding the checks make on the parts the estate keeps outside any capability (the MCP catalogue's servers, tools and entries), each on its part. @param {any} E @param {any} D */
-export function estateFindingsOf(E, D) {
+/** Every finding the checks make on the parts the estate keeps outside any capability (the MCP catalogue's, the providers'), each on its part; only one view's kinds when it is named. @param {any} E @param {any} D @param {string | null} [view] */
+export function estateFindingsOf(E, D, view = null) {
   /** @type {any[]} */
   const out = [];
   for (const r of D.checks.rules) {
     const k = D.kinds.kinds[r.kind];
-    if (!outside(k) || k.scope) continue;
+    if (!outside(k) || k.scope || (view && k.view !== view)) continue;
     for (const item of itemsOf(E, null, r.kind, D).filter(live)) if (holds(r.test, item, E, '', D)) out.push({ rule: r, kind: r.kind, key: item[k.key], t: targetOf(r.kind, item[k.key]) });
   }
   return out;
+}
+
+/**
+ * The model providers a role can be answered by: the ones data/models.json names, and every live provider of the estate the Providers view keeps
+ * whose kind is asked through a capability (data/providers.json kinds `via`) once its source names the model it answers with.
+ * @param {any} E @param {any} D @returns {any[]}
+ */
+export function modelsOf(E, D) {
+  const known = new Set(D.models.providers.map((/** @type {any} */ m) => m.id));
+  const made = (E?.providers?.list ?? []).filter((/** @type {any} */ p) => live(p) && !known.has(p.id) && D.providers.kinds[p.kind]?.via && p.source?.model).map((/** @type {any} */ p) => {
+    const k = D.providers.kinds[p.kind];
+    return { id: p.id, name: p.name, model: p.source.model, via: k.via, dialect: p.source.dialect ?? '', glyph: k.glyph, tone: k.tone };
+  });
+  return [...D.models.providers, ...made];
 }
 
 /** The target a part is addressed by on the page. @param {string} kind @param {string | null} key */
@@ -286,7 +304,8 @@ export function runOf(E, D, cap, key, given = {}) {
       const role = roleAt(E, cap, op.name);
       const kids = key != null ? D.run.executions.filter((/** @type {any} */ x) => x.parent === key && x.by === op.name) : [];
       const calls = kids.length ? kids.map((/** @type {any} */ x) => ({ cap: x.capability, key: x.key })) : role ? [{ cap: role.via, key: null }] : op.calls && op.kind !== 'transformation' && !roleOf(E, cap, op.name) ? [{ cap: op.calls, key: null }] : [];
-      const roleBlock = role ? findingsOf(E, cap, D).find((f) => f.kind === 'model' && f.key === role.id && f.rule.blocks) : null;
+      // A role's block is its own finding, else one on the provider it selects where the estate keeps it (a refused credential): either answers its call.
+      const roleBlock = role ? findingsOf(E, cap, D).find((f) => f.kind === 'model' && f.key === role.id && f.rule.blocks) ?? estateFindingsOf(E, D, 'providers').find((f) => f.kind === 'dependency' && f.key === role.selection && f.rule.blocks?.returns) ?? null : null;
       for (const k of calls) {
         const child = E.circuits[k.cap] ? runOf(E, D, k.cap, k.key, { returns: roleBlock?.rule.blocks.returns ?? null }) : { cap: k.cap, key: k.key, outcome: { id: R.declaredElsewhere, classification: 'success' }, steps: [], failedAt: null };
         children.push(child);

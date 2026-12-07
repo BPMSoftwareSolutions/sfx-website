@@ -12,15 +12,61 @@
   },
   "lead": 0.25,
   "says": [
-    { "write": "UI/UX", "say": "U I, U X" },
-    { "write": "OpenAI", "say": "Open A I" },
-    { "write": "API", "say": "A P I" },
-    { "write": "AI", "say": "A I" },
-    { "write": "FPA", "say": "F P A" },
-    { "write": "JSON", "say": "Jason" },
-    { "write": "MCP", "say": "M C P" },
-    { "write": "MCD", "say": "M C D" },
-    { "write": "Finance15", "say": "Finance 15" },
-    { "write": "OV3", "say": "O V 3" }
+    {
+      "write": "npm",
+      "say": "N P M"
+    },
+    {
+      "write": "PyPI",
+      "say": "Pie P I"
+    },
+    {
+      "write": "NumPy",
+      "say": "Num Pie"
+    },
+    {
+      "write": "CPython",
+      "say": "C Python"
+    },
+    {
+      "write": "UI/UX",
+      "say": "U I, U X"
+    },
+    {
+      "write": "OpenAI",
+      "say": "Open A I"
+    },
+    {
+      "write": "API",
+      "say": "A P I"
+    },
+    {
+      "write": "AI",
+      "say": "A I"
+    },
+    {
+      "write": "FPA",
+      "say": "F P A"
+    },
+    {
+      "write": "JSON",
+      "say": "Jason"
+    },
+    {
+      "write": "MCP",
+      "say": "M C P"
+    },
+    {
+      "write": "MCD",
+      "say": "M C D"
+    },
+    {
+      "write": "Finance15",
+      "say": "Finance 15"
+    },
+    {
+      "write": "OV3",
+      "say": "O V 3"
+    }
   ]
 }

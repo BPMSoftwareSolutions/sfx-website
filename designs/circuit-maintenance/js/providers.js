@@ -1,0 +1,558 @@
+// @ts-check
+/**
+ * Providers: what the estate runs on, created from its source part by part and kept up. The view draws every provider by kind (the binding
+ * archetypes a person can create: a hosted model, a web scraper, a library, a service the estate runs, a cloud API; and the estate's own), each
+ * a card holding the ports it implements as pips by their standing, and a chip at the end of each row that starts a new one. Every card and pip
+ * is a link one level deeper, the open one lit and the rest dimmed, its lens beneath. A new provider's card says what it still lacks as findings
+ * (checks.json `pv-…`), and each finding opens the editor that fills it: its source read as its registry answers (data/providers.json `sources`),
+ * how it signs in, its settings, the operations its source offers as ports, a scenario that verifies each, and the circuit that exposes it,
+ * scaffolded. Keeping it up is the same loop: checking it reads what changed (staged as `observed`), and each change shows as a finding with its
+ * repair. Its parts are the estate's (kinds.json dependency, port), so every declaration is an edit staged in the change set under the
+ * capability provider changes are authored through; what checking and verifying find is evidence, written where it is kept, not staged.
+ * Words are surface.json `providers`, sizes look.json `providers`.
+ */
+import { esc, cut, glyph } from './draw.js';
+import { estateFindingsOf, fill, get, itemOf, itemsOf, live } from './model.js';
+import { btn, choices, foot, icon, input, partOf } from './lens.js';
+import { chipBox } from './ontology.js';
+
+/** @param {any} v */
+const cmd = (v) => esc(JSON.stringify(v));
+const ORDER = ['danger', 'warn', 'info'];
+/** The view the providers' kinds name (kinds.json `view`). */
+const VIEW = 'providers';
+const ID = /^[a-z][a-z0-9-]*$/;
+const CODE = /^[A-Z][A-Z0-9_]*$/;
+
+// ------------------------------------------------------------------ the providers as staged
+
+/** The providers and the ports declared here, as staged. @param {any} S @param {any} D */
+export function partsOf(S, D) {
+  return { deps: itemsOf(S.E, null, 'dependency', D).filter(live), ports: itemsOf(S.E, null, 'port', D).filter(live) };
+}
+
+/** The capability every provider change is authored through, the change set's home for them. @param {any} D */
+export const homeOf = (D) => D.providers.circuits.author;
+
+/** Every finding on the providers and their ports. @param {any} S @param {any} D */
+export const providerFindingsOf = (S, D) => estateFindingsOf(S.E, D, VIEW);
+
+/** A port's standing: its last verification's verdict, else declared (a scenario not run yet) or none. @param {any} p @returns {string} */
+export const standingOf = (p) => (p.verdict === 'PASS' || p.verdict === 'FAIL' ? p.verdict : (p.scenarios ?? []).length ? 'declared' : 'none');
+
+/** A provider's kind. @param {any} D @param {any} d */
+const kindOf = (D, d) => D.providers.kinds[d?.kind] ?? D.providers.kinds.estate;
+/** What reading a provider's source finds, by the field that names it. @param {any} D @param {string} kind @param {any} source */
+const readOf = (D, kind, source) => { const k = D.providers.kinds[kind]; const v = k?.key ? source?.[k.key] : null; return v ? D.providers.sources[String(v).trim()] ?? null : null; };
+/** A source's name, short: an address's host, a path's last part. @param {any} v */
+const shortOf = (v) => { const s = String(v ?? ''); return /^https?:\/\//.test(s) ? s.replace(/^https?:\/\//, '').split('/')[0] : s.includes('/') ? s.split('/').pop() ?? s : s; };
+/** A provider's source on one line: what names it, then what it is pinned to. @param {any} D @param {any} d */
+const lineOf = (D, d) => { const k = kindOf(D, d), s = d.source ?? {}; return [k.key ? shortOf(s[k.key]) : '', ...k.pin.map((/** @type {string} */ p) => s[p])].filter(Boolean).join(' · '); };
+/** The ports a provider implements, declared here. @param {any} P @param {string} id */
+const portsOfDep = (P, id) => P.ports.filter((/** @type {any} */ p) => p.dependency === id);
+/** The release checking found that a provider is not pinned to: only the source fields it changes, or null. @param {any} d */
+export const pinOf = (d) => { const r = d?.observed?.release; if (!r || !d.source) return null; return Object.entries(r).some(([k, v]) => d.source[k] !== v) ? r : null; };
+/** The settings a provider's source takes. @param {any} D @param {any} d @returns {any[]} */
+const settingsOf = (D, d) => readOf(D, d.kind, d.source)?.settings ?? [];
+/** A role a model provider can answer: one dispatched through the capability its kind is asked through. @param {any} S @param {any} k */
+const rolesOf = (S, k) => (k.via ? (S.E.roles ?? []).filter((/** @type {any} */ r) => live(r) && r.via === k.via) : []);
+
+/**
+ * Write evidence where the estate keeps it, unstaged: what checking a provider found, or the verdict verifying its port kept. It is not a
+ * change to a declaration, so it is not in the change set.
+ * @param {any} E @param {any} D @param {string} kind @param {string} key @param {any} patch
+ */
+export function writeDirect(E, D, kind, key, patch) {
+  const k = D.kinds.kinds[kind], at = k.where.slice(1).split('.');
+  const list = (get(E, at.join('.')) ?? []).map((/** @type {any} */ i) => (i[k.key] === key ? { ...i, ...patch } : i));
+  /** @type {any} */
+  const out = { ...E };
+  let to = out, from = E;
+  at.forEach((/** @type {string} */ p, /** @type {number} */ n) => { if (n === at.length - 1) to[p] = list; else { to[p] = { ...(from?.[p] ?? {}) }; to = to[p]; from = from?.[p]; } });
+  return out;
+}
+
+/** The open part's name, short, as the trail shows it. @param {any} S @param {any} D */
+export function crumbOf(S, D) {
+  const { kind, key } = partOf(S.sel), W = D.surface.providers;
+  if (!kind || !key) return '';
+  const name = kind === 'dependency' ? itemOf(S.E, null, 'dependency', key, D)?.name ?? key : kind === 'port' ? itemOf(S.E, null, 'port', key, D)?.word ?? key : key;
+  return `${W.crumbs[kind] ?? ''} · ${name}`;
+}
+
+// ------------------------------------------------------------------ the canvas
+
+/** The parts lit with the open one (it and what it touches), or null when nothing is open. @param {any} S @param {any} P */
+function litOf(S, P) {
+  if (!S.sel) return null;
+  const { kind, key } = partOf(S.sel);
+  const lit = new Set([S.sel]);
+  if (kind === 'dependency') {
+    for (const p of portsOfDep(P, key ?? '')) lit.add(`port:${p.id}`);
+    for (const l of P.deps.find((/** @type {any} */ d) => d.id === key)?.listed ?? []) lit.add(`listed:${key}#${l.id}`);
+  }
+  if (kind === 'port') { const p = P.ports.find((/** @type {any} */ x) => x.id === key); if (p) lit.add(`dependency:${p.dependency}`); }
+  return lit;
+}
+
+/** The view: every provider by kind, each a card with its ports, and a chip that starts a new one at the end of each row. @param {any} S @param {any} D */
+export function drawProviders(S, D) {
+  const L = D.look.providers, W = D.surface.providers, PV = D.providers, P = partsOf(S, D), C = L.card;
+  const found = providerFindingsOf(S, D);
+  /** @param {string} t */
+  const worst = (t) => { /** @type {string | null} */ let w = null; for (const f of found) if (f.t === t && (!w || ORDER.indexOf(f.rule.severity) < ORDER.indexOf(w))) w = f.rule.severity; return w; };
+  const lit = litOf(S, P);
+  /** @param {string} t */
+  const on = (t) => (!lit ? '' : t === S.sel ? ' is-on is-sel' : lit.has(t) ? ' is-on is-rel' : ' is-off');
+  const x0 = L.pad + L.head, right = L.width - L.pad;
+  /** @type {string[]} */
+  const body = [];
+  /** @type {{ kid: string, top: number, h: number, n: string }[]} */
+  const rows = [];
+  let y = L.pad + L.title, i = 0;
+  /** A chip that is a link; cards come in one after another, their pips with them. @param {string} t @param {any} c @param {string} cls @param {string} aria @param {string} inner */
+  const link = (t, c, cls, aria, inner) => `<g class="${cls}${on(t)}"${cls.startsWith('chip') ? ` style="--i:${i++}"` : ''} data-t="${esc(t)}" data-cmd="${cmd(c)}" tabindex="0" role="button" aria-label="${esc(aria)}">${inner}</g>`;
+  /** A finding's badge on a card's corner. @param {string | null} sev @param {number} x @param {number} y */
+  const badge = (sev, x, y) => (sev ? `<g class="badge sev-${sev}"><circle cx="${x}" cy="${y}" r="10"/>${glyph(D.checks.severity[sev].glyph, x - 7, y - 7, 14, 'badge-g')}</g>` : '');
+
+  for (const kid of PV.order) {
+    const k = PV.kinds[kid];
+    const deps = P.deps.filter((/** @type {any} */ d) => d.kind === kid);
+    if (!deps.length && k.new === false) continue;
+    const top = y;
+    let x = x0, rowH = 0;
+    /** The next place in the row, wrapping at the right edge. @param {number} w @param {number} h */
+    const place = (w, h) => { if (x + w > right && x > x0) { x = x0; y += rowH + L.gutter; rowH = 0; } const at = { x, y }; x += w + L.gutter; rowH = Math.max(rowH, h); return at; };
+    for (const d of deps) {
+      const pips = [
+        ...portsOfDep(P, d.id).map((/** @type {any} */ p) => ({ t: `port:${p.id}`, word: p.word, st: standingOf(p), item: p })),
+        ...(d.listed ?? []).map((/** @type {any} */ l) => ({ t: `listed:${d.id}#${l.id}`, word: l.word, st: 'listed', item: null })),
+      ];
+      const h = C.head + Math.max(1, Math.ceil(pips.length / C.cols)) * (C.pip.h + C.pip.gap) - C.pip.gap + C.inset;
+      const at = place(C.w, h);
+      const t = `dependency:${d.id}`;
+      const cred = d.credential?.store ? PV.credentials[d.credential.store] : null;
+      body.push(link(t, { providers: t }, `chip pv tone-${k.tone}${d._state ? ` st-${d._state}` : ''}`, fill(W.card.aria, { name: d.name, kind: k.one, n: pips.length }), `${chipBox(at.x, at.y, C.w, h)}${glyph(k.glyph, at.x + 14, at.y + 13, 22, 'chip-g')}<text class="chip-name" x="${at.x + 46}" y="${at.y + 29}">${esc(cut(d.name, C.w - 120, 14))}</text><text class="chip-n" x="${at.x + 46}" y="${at.y + 49}">${esc(cut(lineOf(D, d) || (d.source ? cut(d.about, C.w - 90, 11.5) : W.card.noSource), C.w - 90, 11.5))}</text>${cred ? glyph(cred.glyph, at.x + C.w - 42, at.y + 15, 18, 'chip-g pv-cred') : ''}${badge(worst(t), at.x + C.w - 4, at.y + 4)}`));
+      pips.forEach((q, j) => {
+        const px = at.x + C.inset + (j % C.cols) * (C.pip.w + C.pip.gap), py = at.y + C.head + Math.floor(j / C.cols) * (C.pip.h + C.pip.gap);
+        const sv = q.item ? worst(q.t) : null;
+        body.push(link(q.t, { providers: q.item ? q.t : t }, `mc-pip pv-pip v-${q.st}${q.item?._state ? ` st-${q.item._state}` : ''}`, `${q.word} · ${W.verdicts[q.st]}`, `<rect class="pip-box" x="${px}" y="${py}" width="${C.pip.w}" height="${C.pip.h}" rx="9"/>${glyph(W.verdictGlyphs[q.st], px + 9, py + 10, 18, 'pip-g')}<text class="pip-name" x="${px + 33}" y="${py + 24}">${esc(cut(q.word, C.pip.w - 54, 12))}</text>${sv ? `<circle class="mc-flag sev-${sv}" cx="${px + C.pip.w - 12}" cy="${py + C.pip.h / 2}" r="4.5"/>` : ''}`));
+      });
+      if (!pips.length) body.push(`<text class="chip-n pv-none" x="${at.x + C.inset + 6}" y="${at.y + C.head + 24}">${esc(W.card.noPort)}</text>`);
+    }
+    if (k.new !== false) {
+      const A = L.add, at = place(A.w, A.h), t = `add-pv:${kid}`, word = fill(W.add, { one: k.one.toLowerCase() });
+      body.push(link(t, { providers: null, ed: 'pv-new', with: { kind: kid } }, `chip pv add tone-${k.tone}`, word, `<rect class="chip-box" x="${at.x}" y="${at.y}" width="${A.w}" height="${A.h}" rx="12"/>${glyph('plus', at.x + A.w / 2 - 13, at.y + 16, 26, 'chip-g')}<text class="chip-name" x="${at.x + A.w / 2}" y="${at.y + 66}" text-anchor="middle">${esc(cut(word, A.w - 20, 14))}</text><text class="chip-n" x="${at.x + A.w / 2}" y="${at.y + 86}" text-anchor="middle">${esc(cut(W.addSub, A.w - 20, 11.5))}</text>`));
+    }
+    rows.push({ kid, top, h: y + rowH - top, n: fill(W.rowN, { n: deps.length }) });
+    y += rowH + L.rowGap;
+  }
+
+  const Wd = L.width, Hd = y - L.rowGap + L.pad;
+  const bands = rows.map((r) => { const k = PV.kinds[r.kid]; return `<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${r.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${r.h + 16}" rx="14"/>${glyph(k.glyph, L.pad + 4, r.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${r.top + 27}">${esc(cut(k.word, L.head - 40, 16))}</text><text class="lvl-n" x="${L.pad + 4}" y="${r.top + 52}">${esc(cut(r.n, L.head - 12, 12))}</text></g>`; });
+  const verified = P.ports.filter((/** @type {any} */ p) => p.verdict === 'PASS').length;
+  const head = `<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(W.title)}</text><text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(fill(W.sub, { n: P.deps.length, p: P.ports.length, v: verified }))}</text>`;
+  return { svg: `<svg class="estate mcp providers" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(W.aria)}">${head}${bands.join('')}${body.join('')}</svg>`, w: Wd, h: Hd };
+}
+
+// ------------------------------------------------------------------ the lens
+
+/** A tile. @param {string} t @param {{ word: string, glyph: string, value: string, sub?: string, tone?: string, go?: any, pop?: string, about?: string }} v */
+function tile(t, v) {
+  const inner = `${icon(v.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(v.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(v.word)}</b><span>${esc(v.pop ?? v.value)}</span>${v.about ? `<em>${esc(v.about)}</em>` : ''}</span>`;
+  return v.go ? btn(`tile:${t}`, v.go, inner, `tile tone-${v.tone ?? 'plain'}`) : `<div class="tile tone-${v.tone ?? 'plain'}" tabindex="0" data-t="tile:${esc(t)}">${inner}</div>`;
+}
+
+/** The lens's head: the part, its state and its findings, each finding a button to its repair. @param {any} S @param {any} D @param {{ glyph: string, title: string, sub: string, tone: string, item?: any, found?: any[] }} h */
+function headOf(S, D, h) {
+  const chips = [];
+  if (h.item?._state) chips.push(`<span class="chip st-${h.item._state}">${icon(D.surface.states[h.item._state].glyph)}${esc(D.surface.states[h.item._state].word)}</span>`);
+  for (const f of h.found ?? []) chips.push(btn(`finding:${f.rule.id}`, { providers: f.t, ed: f.rule.repair.editor }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(f.rule.short)}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}</span><em>${esc(fill(D.surface.lens.repairWith, { word: f.rule.repair.word }))}</em></span>`, `chip sev-${f.rule.severity}`));
+  return `<header class="lens-head tone-${h.tone}"><span class="medal">${icon(h.glyph)}</span><div class="lens-title"><h2>${esc(h.title)}</h2><p>${esc(h.sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
+}
+
+/** An action of the lens: an editor on the open part, or a command; the repair of a finding on the part is the primary one. @param {any} S @param {any} D @param {string} id @param {any} [c] */
+function act(S, D, id, c) {
+  const A = D.surface.lens.actions[id];
+  const repairs = !!A.editor && providerFindingsOf(S, D).some((f) => f.t === S.sel && f.rule.repair.editor === A.editor);
+  return btn(`act:${id}`, c ?? { providers: S.sel, ed: A.editor }, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `act${repairs ? ' primary' : ''}`);
+}
+
+/** A field list as it reads: name, type, the required ones marked. @param {any[]} fs */
+const fieldsWord = (fs) => fs.map((f) => `${f.name}${f.required ? '*' : ''} · ${f.type}`).join(', ');
+
+/** The lens beneath the providers: the overview, or the open provider or port, with its editor when one is open. @param {any} S @param {any} D */
+export function providersLensOf(S, D) {
+  const W = D.surface.providers, T = W.tiles, PV = D.providers, P = partsOf(S, D);
+  const found = providerFindingsOf(S, D);
+  const { kind, key } = partOf(S.sel);
+  /** @type {string[]} */
+  const tiles = [];
+  /** @type {string[]} */
+  const acts = [];
+  let head = '';
+  const of = (/** @type {string} */ t) => found.filter((f) => f.t === t);
+  const toneOf = (/** @type {any[]} */ fs) => (fs.some((f) => f.rule.severity === 'danger') ? 'danger' : fs.some((f) => f.rule.severity === 'warn') ? 'warn' : 'ok');
+  if (kind === 'dependency') {
+    const d = itemOf(S.E, null, 'dependency', key, D), k = kindOf(D, d), src = readOf(D, d.kind, d.source), fs = of(S.sel ?? '');
+    head = headOf(S, D, { glyph: k.glyph, title: d.name, sub: `${k.one} · ${d.id}`, tone: k.tone === 'plain' ? 'blue' : k.tone, item: d, found: fs });
+    tiles.push(tile('pv-kind', { ...T.kind, glyph: k.glyph, value: k.one, sub: k.archetype, pop: k.about }));
+    if (k.source.length) tiles.push(tile('pv-source', { ...T.source, value: d.source ? lineOf(D, d) : T.source.none, sub: src ? `${src.word} · ${src.registry}` : d.source ? '' : T.source.noneSub, tone: d.source ? (pinOf(d) ? 'warn' : 'plain') : 'danger', pop: d.source ? k.source.map((/** @type {any} */ f) => `${f.word} · ${d.source[f.name] ?? '—'}`).join('\n') : T.source.noneSub }));
+    if (src) tiles.push(tile('pv-runs', { ...T.runs, value: src.runs, pop: src.runs }));
+    if (k.credentials.length) {
+      const c = d.credential, cw = c?.store ? PV.credentials[c.store] : null;
+      const refused = fs.some((f) => f.rule.repair.editor === 'pv-credential' && f.rule.severity === 'danger');
+      tiles.push(tile('pv-credential', { ...T.credential, glyph: cw?.glyph ?? T.credential.glyph, value: cw ? cw.word : T.credential.none, sub: [c?.ref ?? c?.account ?? '', c?.rotated ? fill(T.credential.rotated, { at: c.rotated }) : ''].filter(Boolean).join(' · '), tone: refused ? 'danger' : cw ? 'ok' : 'warn', pop: cw ? `${cw.about}${c.header ? `\n${c.header}` : ''}${c.role ? `\n${c.role}` : ''}` : T.credential.none }));
+    }
+    const sets = settingsOf(D, d);
+    if (sets.length) tiles.push(tile('pv-settings', { ...T.settings, value: sets.map((/** @type {any} */ s) => `${s.name} ${d.settings?.[s.name] ?? '—'}`).join(' · '), tone: fs.some((f) => f.rule.repair.editor === 'pv-settings') ? 'warn' : 'plain', pop: sets.map((/** @type {any} */ s) => `${s.word} · ${d.settings?.[s.name] ?? '—'}`).join('\n') }));
+    for (const p of portsOfDep(P, d.id)) tiles.push(tile(`pv-port:${p.id}`, { ...T.port, glyph: W.verdictGlyphs[standingOf(p)], value: p.word, sub: `${p.id} · ${W.verdicts[standingOf(p)]}`, tone: p.verdict === 'PASS' ? 'ok' : of(`port:${p.id}`).length ? toneOf(of(`port:${p.id}`)) : 'plain', go: { providers: `port:${p.id}` } }));
+    for (const l of d.listed ?? []) tiles.push(tile(`pv-listed:${l.id}`, { ...T.listed, value: l.word, sub: l.id, pop: `${l.id}\n${l.digest ?? ''}` }));
+    for (const id of d.exposedBy ?? []) tiles.push(tile(`pv-exposed:${id}`, { ...T.exposed, value: id, go: S.E.circuits[id] ? { open: id, from: VIEW } : undefined }));
+    for (const r of rolesOf(S, k)) tiles.push(tile(`role:${r.id}`, { ...T.role, value: r.id, sub: fill(T.role.sub, { cap: r.capability, model: r.selection }), tone: r.selection === d.id ? 'ok' : 'plain', go: { open: r.capability, sel: `model:${r.id}`, from: VIEW }, pop: r.instructions ?? r.id }));
+    const obs = d.observed;
+    tiles.push(tile('pv-checked', { ...T.checked, value: obs ? fill(T.checked.value, obs) : T.checked.none, sub: obs ? fill(T.checked.sub, { n: fs.length }) : '', tone: obs ? toneOf(fs) : 'plain', pop: obs?.why ?? T.checked.none }));
+    if (k.source.length) acts.push(act(S, D, 'pv-source'));
+    if (k.ports === 'offers' && src) acts.push(act(S, D, 'pv-port'));
+    if (k.credentials.length) acts.push(act(S, D, 'pv-credential'));
+    if (sets.length) acts.push(act(S, D, 'pv-settings'));
+    if (fs.some((f) => f.rule.repair.editor === 'pv-api')) acts.push(act(S, D, 'pv-api'));
+    if (portsOfDep(P, d.id).some((/** @type {any} */ p) => (p.scenarios ?? []).length)) acts.push(act(S, D, 'pv-verify'));
+    acts.push(act(S, D, 'pv-check', { pvcheck: d.id }));
+    if (k.via && S.E.circuits[k.via]) acts.push(act(S, D, 'pv-open', { open: k.via, from: VIEW }));
+  } else if (kind === 'port') {
+    const p = itemOf(S.E, null, 'port', key, D), d = itemOf(S.E, null, 'dependency', p.dependency, D), k = kindOf(D, d), fs = of(S.sel ?? ''), st = standingOf(p);
+    head = headOf(S, D, { glyph: W.verdictGlyphs[st], title: p.word, sub: `${p.id} · ${d?.name ?? p.dependency}`, tone: st === 'PASS' ? 'green' : 'blue', item: p, found: fs });
+    tiles.push(tile('pt-provider', { ...T.provider, glyph: k.glyph, value: d?.name ?? p.dependency, sub: p.provider, go: { providers: `dependency:${p.dependency}` } }));
+    tiles.push(tile('pt-given', { ...T.given, value: p.given.map((/** @type {any} */ f) => f.name).join(', ') || T.given.none, sub: fieldsWord(p.given), pop: fieldsWord(p.given) || T.given.none }));
+    tiles.push(tile('pt-answers', { ...T.answers, value: p.answers.map((/** @type {any} */ a) => a.name).join(', ') || '—', sub: p.contract ?? '', pop: p.answers.map((/** @type {any} */ a) => `${a.name} · ${a.type}`).join('\n') || '—' }));
+    tiles.push(tile('pt-ends', { ...T.ends, value: p.ends.map((/** @type {any} */ e) => e.id).join(', '), sub: p.refusals.length ? fill(T.ends.refuses, { codes: p.refusals.join(', ') }) : '', tone: fs.some((f) => f.rule.repair.editor === 'pv-refusal') ? 'warn' : 'plain', pop: [...p.ends.map((/** @type {any} */ e) => `${e.id} · ${D.surface.lens.values.cls[e.classification]}`), ...p.refusals.map((/** @type {string} */ r) => `${r} · ${D.surface.lens.values.cls.failure}`)].join('\n') }));
+    for (const sc of p.scenarios ?? []) tiles.push(tile(`pt-sc:${sc.id}`, { ...T.scenario, glyph: p.verdict === 'PASS' ? 'verified' : 'flask', value: fill(T.scenario.value, { verdict: W.verdicts[st] }), sub: sc.title, tone: p.verdict === 'PASS' ? 'ok' : p.verdict === 'FAIL' ? 'danger' : 'plain', pop: `${sc.given}\n${sc.when}\n${sc.then}` }));
+    if (!(p.scenarios ?? []).length) tiles.push(tile('pt-sc-none', { ...T.scenario, glyph: 'flask', value: T.scenario.none, sub: T.scenario.noneSub, tone: 'warn' }));
+    tiles.push(tile('pt-circuit', { ...T.circuit, value: p.circuit ?? T.circuit.none, tone: p.circuit ? 'plain' : 'warn', go: p.circuit && S.E.circuits[p.circuit] ? { open: p.circuit, from: VIEW } : undefined }));
+    if (p.observed) tiles.push(tile('pt-observed', { ...T.observed, value: p.observed.unmatched ? `${p.observed.unmatched.code} · ${p.observed.unmatched.runs}` : '—', tone: fs.length ? 'warn' : 'ok', pop: p.observed.why ?? '' }));
+    acts.push(act(S, D, 'pv-scenario'));
+    if ((p.scenarios ?? []).length) acts.push(act(S, D, 'pv-verify'));
+    if (fs.some((f) => f.rule.repair.editor === 'pv-refusal')) acts.push(act(S, D, 'pv-refusal'));
+    if (!p.circuit) acts.push(act(S, D, 'pv-scaffold'));
+    else if (S.E.circuits[p.circuit]) acts.push(act(S, D, 'pv-open', { open: p.circuit, from: VIEW }));
+  } else {
+    const by = ORDER.map((s) => found.filter((f) => f.rule.severity === s).length);
+    head = headOf(S, D, { glyph: 'cluster', title: W.title, sub: fill(W.lensSub, { n: P.deps.length, f: found.length }), tone: 'violet' });
+    for (const kid of PV.order) {
+      const k = PV.kinds[kid], deps = P.deps.filter((/** @type {any} */ d) => d.kind === kid);
+      const fs = found.filter((f) => deps.some((/** @type {any} */ d) => f.t === `dependency:${d.id}` || portsOfDep(P, d.id).some((/** @type {any} */ p) => f.t === `port:${p.id}`)));
+      tiles.push(tile(`kind:${kid}`, { word: k.word, glyph: k.glyph, value: String(deps.length), sub: fill(T.count.sub, { p: deps.reduce((/** @type {number} */ n, /** @type {any} */ d) => n + portsOfDep(P, d.id).length + (d.listed ?? []).length, 0), f: fs.length }), tone: fs.length ? toneOf(fs) : 'plain', go: deps[0] ? { providers: `dependency:${deps[0].id}` } : k.new === false ? undefined : { providers: null, ed: 'pv-new', with: { kind: kid } }, pop: k.about }));
+    }
+    tiles.push(tile('found', { ...T.found, value: String(found.length), sub: fill(T.found.sub, { danger: by[0], warn: by[1], info: by[2] }), tone: by[0] ? 'danger' : by[1] ? 'warn' : 'ok', go: found[0] ? { providers: found[0].t } : undefined, pop: [...new Set(found.map((f) => f.rule.title))].map((tt) => `${tt} · ${found.filter((f) => f.rule.title === tt).length}`).join('\n') || fill(T.found.sub, { danger: 0, warn: 0, info: 0 }) }));
+    tiles.push(tile('declared', { ...T.declared, value: fill(T.declared.value, { n: P.ports.length }), sub: fill(T.declared.sub, { v: P.ports.filter((/** @type {any} */ p) => p.verdict === 'PASS').length }) }));
+    acts.push(act(S, D, 'pv-new', { providers: null, ed: 'pv-new' }));
+  }
+  const ed = S.editor ? pvEditorOf(S, D) : '';
+  return `<section class="lens" aria-label="${esc(W.lensAria)}">${head}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
+}
+
+// ------------------------------------------------------------------ editors
+
+/** Arguments as typed: a JSON object, or null. @param {string} s */
+const argsIn = (s) => { try { const v = JSON.parse(String(s ?? '')); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; } };
+/** A title as an ID's last part. @param {string} s */
+const slug = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** The finding of a rule on a part, if it holds. @param {any} S @param {any} D @param {string} t @param {string} editor */
+const findingOn = (S, D, t, editor) => providerFindingsOf(S, D).find((f) => f.t === t && f.rule.repair.editor === editor) ?? null;
+/** The offer a port was declared from. @param {any} D @param {any} d @param {any} p */
+const offerOf = (D, d, p) => readOf(D, d?.kind, d?.source)?.offers.find((/** @type {any} */ o) => o.id === p.offer) ?? null;
+
+/** The values an editor opens with. @param {any} S @param {any} D @param {string} id @param {string | null} kind @param {string | null} key */
+export function pvFormOf(S, D, id, kind, key) {
+  const PV = D.providers;
+  const d = kind === 'dependency' ? itemOf(S.E, null, 'dependency', key, D) : null;
+  const p = kind === 'port' ? itemOf(S.E, null, 'port', key, D) : null;
+  if (id === 'pv-new') return { kind: PV.order.find((/** @type {string} */ k) => PV.kinds[k].new !== false), id: '', name: '' };
+  if (id === 'pv-source' && d) return { ...(d.source ?? {}), ...(pinOf(d) ?? {}) };
+  if (id === 'pv-credential' && d) {
+    const k = kindOf(D, d), c = d.credential ?? {};
+    return { store: c.store ?? (k.credentials.length === 1 ? k.credentials[0] : ''), ref: c.ref ?? '', header: c.header ?? '', account: c.account ?? '', role: c.role ?? (readOf(D, d.kind, d.source)?.roles?.[0] ?? '') };
+  }
+  if (id === 'pv-settings' && d) return { ...Object.fromEntries(settingsOf(D, d).map((s) => [s.name, s.default ?? ''])), ...(d.settings ?? {}), ...(d.observed?.settings ?? {}) };
+  if (id === 'pv-port' && d) { const taken = partsOf(S, D).ports.filter((/** @type {any} */ x) => x.dependency === d.id).map((/** @type {any} */ x) => x.offer); return { offer: readOf(D, d.kind, d.source)?.offers.find((/** @type {any} */ o) => !taken.includes(o.id))?.id ?? '' }; }
+  if (id === 'pv-scenario') return { title: '', args: '', then: '' };
+  if (id === 'pv-scaffold' && p) { const o = offerOf(D, itemOf(S.E, null, 'dependency', p.dependency, D), p); return { id: o?.circuit ?? '' }; }
+  if (id === 'pv-refusal' && p) return { code: p.observed?.unmatched?.code ?? '' };
+  return {};
+}
+
+/** The ports a verification runs: the open port, or every port of the open provider that has a scenario. @param {any} S @param {any} D */
+function toVerify(S, D) {
+  const { kind, key } = partOf(S.editor ? `${S.editor.kind}:${S.editor.key}` : S.sel);
+  const P = partsOf(S, D);
+  const list = kind === 'port' ? P.ports.filter((/** @type {any} */ p) => p.id === key) : P.ports.filter((/** @type {any} */ p) => p.dependency === key);
+  return list.filter((/** @type {any} */ p) => (p.scenarios ?? []).length);
+}
+/** What a port's verification would show now: it fails where a blocking finding sits on it or on its provider. @param {any} S @param {any} D @param {any} p */
+const verdictNow = (S, D, p) => providerFindingsOf(S, D).find((f) => f.rule.blocks && (f.t === `port:${p.id}` || f.t === `dependency:${p.dependency}`)) ?? null;
+
+/** The editor open on a provider or a port. @param {any} S @param {any} D */
+export function pvEditorOf(S, D) {
+  const W = D.surface.providers.editors, PV = D.providers, ed = S.editor, f = S.form ?? {};
+  const head = (/** @type {string} */ word, /** @type {string} */ g) => `<h3>${icon(g)}${esc(word)}</h3>`;
+  const note = (/** @type {string} */ s) => `<p class="ed-note">${esc(s)}</p>`;
+  const reads = (/** @type {[string, string, string?][]} */ lines) => (lines.length ? `<ul class="pv-reads">${lines.map(([g, s, cls]) => `<li class="${cls ?? ''}">${icon(g)}<span>${esc(s)}</span></li>`).join('')}</ul>` : '');
+  const d = ed.kind === 'dependency' ? itemOf(S.E, null, 'dependency', ed.key, D) : null;
+  const p = ed.kind === 'port' ? itemOf(S.E, null, 'port', ed.key, D) : null;
+  /** @type {string[]} */
+  const body = [];
+  if (ed.id === 'pv-new') {
+    const V = W['pv-new'], taken = !!itemOf(S.E, null, 'dependency', f.id, D);
+    body.push(head(V.title, 'plus'), note(V.note));
+    body.push(`<div class="fld"><span>${esc(V.kind)}</span>${choices(S, 'kind', PV.order.filter((/** @type {string} */ k) => PV.kinds[k].new !== false).map((/** @type {string} */ k) => ({ value: k, word: PV.kinds[k].one, glyph: PV.kinds[k].glyph })))}</div>`);
+    if (f.kind) body.push(note(PV.kinds[f.kind].about));
+    body.push(input(S, 'id', V.id, { mono: true, hint: V.idHint }), input(S, 'name', V.name, { hint: V.nameHint }));
+    if (taken) body.push(`<p class="ed-note warn">${icon('alert')}${esc(fill(V.taken, { id: f.id }))}</p>`);
+    body.push(foot(D, V.ok, !PV.kinds[f.kind] || !ID.test(String(f.id ?? '')) || taken || !String(f.name ?? '').trim()));
+  } else if (ed.id === 'pv-source' && d) {
+    const V = W['pv-source'], k = kindOf(D, d), pin = pinOf(d), src = readOf(D, d.kind, f);
+    // Pinning a newer release asks only for the fields it changes; one the source resolves itself (a library's lock) is named by the editor's words.
+    const fields = pin ? Object.keys(pin).map((n) => k.source.find((/** @type {any} */ x) => x.name === n) ?? { name: n, word: V.fields[n] ?? n, mono: true }) : k.source;
+    body.push(head(fill(pin ? V.pin : V.title, { name: d.name }), 'release'), note(pin ? fill(V.pinNote, { why: d.observed?.why ?? '' }) : V.note));
+    for (const x of fields) body.push(x.choices ? `<div class="fld"><span>${esc(x.word)}</span>${choices(S, x.name, Object.entries(PV[x.choices]).map(([value, c]) => ({ value, word: /** @type {any} */ (c).word })))}</div>` : input(S, x.name, x.word, { mono: x.mono, hint: x.hint }));
+    /** @type {[string, string, string?][]} */
+    const lines = [];
+    const typed = k.key ? String(f[k.key] ?? '').trim() : '';
+    if (typed && !src) lines.push(['alert', fill(V.none, { key: typed }), 'warn']);
+    if (src) {
+      lines.push([k.glyph, `${src.word} · ${src.registry}`]);
+      if (src.releases.length) lines.push(['release', fill(V.releases, { registry: src.registry, list: src.releases.join(', ') })]);
+      if (f.version && src.releases.length && !src.releases.includes(f.version)) lines.push(['alert', fill(V.noRelease, { registry: src.registry, version: f.version }), 'warn']);
+      if (src.models) lines.push(['sparkle', fill(V.models, { list: src.models.join(', ') })]);
+      if (src.answers) lines.push(['braces', fill(V.answersIn, { dialect: PV.dialects[src.answers]?.word ?? src.answers })]);
+      if (src.offers.length) lines.push(['plug', fill(V.offers, { n: src.offers.length })]);
+      if (src.lock) lines.push(['lock', fill(V.lock, { lock: f.lock ?? src.lock })]);
+    }
+    body.push(`<div class="fld"><span>${esc(V.reads)}</span>${reads(lines)}</div>`);
+    const missing = fields.some((/** @type {any} */ x) => !String(f[x.name] ?? '').trim());
+    const wrong = !src || (src.releases.length && f.version && !src.releases.includes(f.version)) || (src.models && f.model && !src.models.includes(f.model)) || (src.answers && f.dialect && src.answers !== f.dialect);
+    body.push(foot(D, pin ? V.okPin : V.ok, missing || !!wrong || (!!pin && Object.keys(pin).every((n) => f[n] === d.source[n]))));
+  } else if (ed.id === 'pv-port' && d) {
+    const V = W['pv-port'], src = readOf(D, d.kind, d.source), taken = partsOf(S, D).ports.filter((/** @type {any} */ x) => x.dependency === d.id).map((/** @type {any} */ x) => x.offer);
+    const offers = (src?.offers ?? []).filter((/** @type {any} */ o) => !taken.includes(o.id));
+    body.push(head(fill(V.title, { name: d.name }), 'plug'), note(fill(V.note, { registry: src?.registry ?? '' })));
+    if (!offers.length) body.push(note(V.none));
+    else {
+      body.push(`<div class="fld"><span>${esc(V.pick)}</span>${choices(S, 'offer', offers.map((/** @type {any} */ o) => ({ value: o.id, word: o.word, glyph: 'plug' })))}</div>`);
+      const o = offers.find((/** @type {any} */ x) => x.id === f.offer);
+      if (o) body.push(reads([['route', `${o.port} · ${o.provider}`], ['input-mark', `${V.given} · ${fieldsWord(o.given)}`], ['braces', `${V.answers} · ${o.answers.map((/** @type {any} */ a) => a.name).join(', ')}`], ['target', `${V.ends} · ${o.ends.map((/** @type {any} */ e) => e.id).join(', ')}`], ['refused', `${V.refusals} · ${o.refusals.join(', ') || V.noRefusals}`]]));
+    }
+    body.push(foot(D, V.ok, !offers.some((/** @type {any} */ o) => o.id === f.offer)));
+  } else if (ed.id === 'pv-credential' && d) {
+    const V = W['pv-credential'], k = kindOf(D, d), refused = findingOn(S, D, `dependency:${d.id}`, 'pv-credential');
+    if (refused && refused.rule.severity === 'danger' && d.credential) {
+      body.push(head(fill(V.rotate, { name: d.name }), 'key'), note(fill(V.rotateNote, { why: d.observed?.why ?? '' })));
+      body.push(reads([[PV.credentials[d.credential.store].glyph, `${V.ref} · ${d.credential.ref ?? d.credential.account ?? ''}`]]));
+      body.push(foot(D, V.okRotate));
+    } else {
+      body.push(head(fill(V.title, { name: d.name }), 'key'));
+      body.push(`<div class="fld"><span>${esc(V.store)}</span>${choices(S, 'store', k.credentials.map((/** @type {string} */ c) => ({ value: c, word: PV.credentials[c].word, glyph: PV.credentials[c].glyph })))}</div>`);
+      if (f.store) body.push(note(PV.credentials[f.store].about));
+      if (f.store === 'vault') body.push(input(S, 'ref', V.ref, { mono: true, hint: V.refHint }), input(S, 'header', V.header, { mono: true, hint: V.headerHint }));
+      if (f.store === 'workload') body.push(input(S, 'account', V.account, { mono: true, hint: V.accountHint }), input(S, 'role', V.role, { mono: true, hint: V.roleHint }));
+      const need = f.store === 'vault' ? ['ref'] : f.store === 'workload' ? ['account', 'role'] : [];
+      body.push(foot(D, V.ok, !f.store || need.some((n) => !String(f[n] ?? '').trim())));
+    }
+  } else if (ed.id === 'pv-settings' && d) {
+    const V = W['pv-settings'], sets = settingsOf(D, d), why = findingOn(S, D, `dependency:${d.id}`, 'pv-settings') ? d.observed?.why : null;
+    body.push(head(fill(V.title, { name: d.name }), 'sliders'), note(why ?? V.note));
+    for (const s of sets) body.push(input(S, s.name, s.word, { mono: true, hint: s.hint }));
+    // A setting may wait for what it names (a bucket the cutover creates); a number must read as one.
+    body.push(foot(D, V.ok, sets.every((s) => !String(f[s.name] ?? '').trim()) || sets.some((s) => s.number && !(Number(f[s.name]) > 0))));
+  } else if (ed.id === 'pv-scenario' && p) {
+    const V = W['pv-scenario'], need = p.given.filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name), a = argsIn(f.args);
+    body.push(head(fill(V.title, { word: p.word }), 'flask'), note(fill(V.note, { fields: fieldsWord(p.given) || '—' })));
+    body.push(input(S, 'title', V.name, { hint: V.nameHint }));
+    body.push(input(S, 'args', V.args, { mono: true, hint: fill(V.argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
+    body.push(input(S, 'then', V.then, { hint: V.thenHint }));
+    body.push(foot(D, V.ok, !String(f.title ?? '').trim() || !a || need.some((/** @type {string} */ n) => a[n] === undefined || a[n] === '') || !String(f.then ?? '').trim()));
+  } else if (ed.id === 'pv-verify') {
+    const V = W['pv-verify'], list = toVerify(S, D);
+    const name = d?.name ?? p?.word ?? '';
+    body.push(head(fill(V.title, { name }), 'verified'), note(V.note));
+    /** @type {[string, string, string?][]} */
+    const lines = [];
+    for (const q of list) { const b = verdictNow(S, D, q); for (const sc of q.scenarios) lines.push(b ? ['refused', `${sc.title} · ${fill(V.fails, { why: b.rule.title.toLowerCase() })}`, 'warn'] : ['verified', `${sc.title} · ${V.passes}`, 'ok']); }
+    body.push(lines.length ? reads(lines) : note(V.none));
+    body.push(foot(D, V.ok, !list.length));
+  } else if (ed.id === 'pv-scaffold' && p) {
+    const V = W['pv-scaffold'], dep = itemOf(S.E, null, 'dependency', p.dependency, D), o = offerOf(D, dep, p), taken = !!S.E.circuits[f.id];
+    body.push(head(fill(V.title, { word: p.word }), 'assembly'), note(V.note));
+    body.push(input(S, 'id', V.id, { mono: true, hint: V.idHint }));
+    if (o) body.push(reads([['input-mark', `${V.given} · ${o.words.intent}`], ['stages', `${V.when} · ${p.op} · ${p.provider}`], ['target', `${V.then} · ${o.words.outcome}`]]));
+    if (taken) body.push(`<p class="ed-note warn">${icon('alert')}${esc(fill(V.taken, { id: f.id }))}</p>`);
+    body.push(foot(D, V.ok, !ID.test(String(f.id ?? '')) || taken || !o));
+  } else if (ed.id === 'pv-refusal' && p) {
+    const V = W['pv-refusal'];
+    body.push(head(fill(V.title, { word: p.word }), 'refused'), note(fill(V.note, { why: p.observed?.why ?? '' })));
+    body.push(input(S, 'code', V.code, { mono: true, hint: V.codeHint }));
+    if (p.circuit) body.push(note(fill(V.circuit, { cap: p.circuit })));
+    body.push(foot(D, V.ok, !CODE.test(String(f.code ?? '')) || p.refusals.includes(f.code)));
+  } else if (ed.id === 'pv-api' && d) {
+    const V = W['pv-api'], obs = d.observed ?? {}, ports = partsOf(S, D).ports;
+    body.push(head(fill(V.title, { name: d.name }), 'difference'), note(fill(V.note, { why: obs.why ?? '' })));
+    body.push(reads([['release', fill(V.from, { was: d.source?.version ?? '—', now: obs.api?.version ?? '—' })], ...(obs.adds ?? []).map((/** @type {any} */ x) => /** @type {[string, string]} */ (['plus', fill(V.adds, { word: ports.find((/** @type {any} */ q) => q.id === x.port)?.word ?? x.port, name: x.name, type: x.type })]))]));
+    body.push(foot(D, V.ok));
+  }
+  return `<div class="editor" data-editor="${esc(ed.id)}">${body.join('')}</div>`;
+}
+
+/**
+ * What an editor's commit does: the edits it stages, the evidence it writes where it is kept (`direct`), what stays open, the circuit it opens
+ * and what it says.
+ * @param {any} S @param {any} D @returns {{ edits: any[], direct: { kind: string, key: string, patch: any }[], sel: string | null, open?: string, toast?: string }}
+ */
+export function pvCommit(S, D) {
+  const ed = S.editor, f = S.form ?? {}, home = homeOf(D), PV = D.providers, W = D.surface.providers.editors;
+  const d = ed.kind === 'dependency' ? itemOf(S.E, null, 'dependency', ed.key, D) : null;
+  const p = ed.kind === 'port' ? itemOf(S.E, null, 'port', ed.key, D) : null;
+  /** @type {any[]} */
+  const edits = [];
+  /** @type {{ kind: string, key: string, patch: any }[]} */
+  const direct = [];
+  const P = partsOf(S, D);
+  /** A port's verdict is kept for what it was verified on: a change to its provider's source sets it aside. @param {string} dep */
+  const unverify = (dep) => { for (const q of P.ports.filter((/** @type {any} */ x) => x.dependency === dep && x.verdict)) direct.push({ kind: 'port', key: q.id, patch: { verdict: null } }); };
+  /** A port declared from a template (a dialect's or an offer's), for a provider. @param {any} t @param {any} dep @param {string | null} offer */
+  const portOf = (t, dep, offer) => {
+    const v = /** @type {any} */ ({ id: fill(t.port ?? t.id, { id: dep.id }), dependency: dep.id, provider: fill(t.provider, { id: dep.id }), op: t.op ?? t.id, word: t.word, given: t.given, answers: t.answers, ends: t.ends, refusals: t.refusals, circuit: offer ? null : t.circuit, scenarios: [], verdict: null, observed: null, digest: null });
+    if (offer) Object.assign(v, { offer, domain: t.domain, contract: t.contract });
+    return v;
+  };
+  if (ed.id === 'pv-new') {
+    const k = PV.kinds[f.kind];
+    edits.push({ verb: 'add', cap: home, kind: 'dependency', value: { id: f.id, kind: f.kind, name: String(f.name).trim(), source: null, credential: k.credentials.length === 1 && k.credentials[0] === 'none' ? { store: 'none' } : null, settings: {}, about: k.about, listed: [], exposedBy: [], observed: null } });
+    return { edits, direct, sel: `dependency:${f.id}` };
+  }
+  if (ed.id === 'pv-source' && d) {
+    const k = kindOf(D, d), pin = pinOf(d);
+    const names = pin ? Object.keys(pin) : k.source.map((/** @type {any} */ x) => x.name);
+    const source = { ...(d.source ?? {}), ...Object.fromEntries(names.map((/** @type {string} */ n) => [n, String(f[n] ?? '').trim()])) };
+    const src = readOf(D, d.kind, source);
+    if (src?.lock && !source.lock) source.lock = src.lock;
+    edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'source', value: source });
+    // A source with settings starts with their defaults; a dialect names the one port the provider implements.
+    if (!d.source && src?.settings.length) edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'settings', value: Object.fromEntries(src.settings.map((/** @type {any} */ s) => [s.name, s.default ?? ''])) });
+    if (k.ports === 'dialect' && source.dialect && !P.ports.some((/** @type {any} */ q) => q.dependency === d.id)) edits.push({ verb: 'add', cap: home, kind: 'port', value: portOf(PV.dialects[source.dialect].port, d, null) });
+    unverify(d.id);
+    return { edits, direct, sel: `dependency:${d.id}` };
+  }
+  if (ed.id === 'pv-port' && d) {
+    const o = readOf(D, d.kind, d.source)?.offers.find((/** @type {any} */ x) => x.id === f.offer);
+    const v = portOf(o, d, o.id);
+    edits.push({ verb: 'add', cap: home, kind: 'port', value: v });
+    return { edits, direct, sel: `port:${v.id}` };
+  }
+  if (ed.id === 'pv-credential' && d) {
+    const refused = findingOn(S, D, `dependency:${d.id}`, 'pv-credential');
+    if (refused && refused.rule.severity === 'danger' && d.credential) edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'credential', value: { ...d.credential, rotated: d.observed.at } });
+    else {
+      const c = /** @type {any} */ ({ store: f.store });
+      if (f.store === 'vault') { c.ref = String(f.ref).trim(); if (String(f.header ?? '').trim()) c.header = String(f.header).trim(); }
+      if (f.store === 'workload') { c.account = String(f.account).trim(); c.role = String(f.role).trim(); }
+      edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'credential', value: c });
+    }
+    return { edits, direct, sel: `dependency:${d.id}` };
+  }
+  if (ed.id === 'pv-settings' && d) {
+    edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'settings', value: Object.fromEntries(settingsOf(D, d).map((s) => [s.name, String(f[s.name]).trim()])) });
+    return { edits, direct, sel: `dependency:${d.id}` };
+  }
+  if (ed.id === 'pv-scenario' && p) {
+    const V = W['pv-scenario'], dep = itemOf(S.E, null, 'dependency', p.dependency, D), args = argsIn(f.args) ?? {};
+    const sc = { id: `${p.id}/${slug(f.title)}`, title: String(f.title).trim(), arguments: args, given: fill(V.given, { name: dep?.name ?? p.dependency }), when: fill(V.when, { op: p.op, args: JSON.stringify(args) }), then: String(f.then).trim() };
+    edits.push({ verb: 'set', cap: home, kind: 'port', key: p.id, field: 'scenarios', value: [...(p.scenarios ?? []), sc] });
+    return { edits, direct, sel: `port:${p.id}` };
+  }
+  if (ed.id === 'pv-verify') {
+    const list = toVerify(S, D);
+    let pass = 0, n = 0;
+    for (const q of list) { const ok = !verdictNow(S, D, q); n += q.scenarios.length; if (ok) pass += q.scenarios.length; direct.push({ kind: 'port', key: q.id, patch: { verdict: ok ? 'PASS' : 'FAIL' } }); }
+    return { edits, direct, sel: S.sel, toast: fill(D.surface.toasts.verified, { p: pass, n }) };
+  }
+  if (ed.id === 'pv-scaffold' && p) {
+    const dep = itemOf(S.E, null, 'dependency', p.dependency, D), o = offerOf(D, dep, p), cap = String(f.id).trim(), slot = `${cap}-port`;
+    edits.push({ verb: 'create', cap });
+    for (const w of ['intent', 'outcome', 'promise']) edits.push({ verb: 'set', cap, kind: 'capability', field: `words.${w}`, value: o.words[w] });
+    edits.push({ verb: 'set', cap, kind: 'capability', field: 'words.actor', value: 'caller' });
+    edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.domain', value: p.domain ?? o.domain });
+    edits.push({ verb: 'set', cap, kind: 'then', field: 'contract', value: p.contract ?? o.contract });
+    for (const x of p.given) edits.push({ verb: 'add', cap, kind: 'field', value: { name: x.name, type: x.type, required: x.required } });
+    edits.push({ verb: 'add', cap, kind: 'slot', value: { id: slot, platform: p.id } });
+    edits.push({ verb: 'add', cap, kind: 'provider', value: { id: p.provider, name: `${dep.name} · ${p.word}`, role: 'platform', declared: true, fixture: false, via: null, emblem: null } });
+    edits.push({ verb: 'add', cap, kind: 'operation', value: { name: p.op, kind: 'other', slot, provider: p.provider, calls: null, dispatch: false, language: 'plain', binding: JSON.stringify({ providerId: p.provider, port: p.id, dependency: dep.id, authoritySource: 'DATABASE', requestPath: 'input', resultPath: 'result' }, null, 2), digest: null } });
+    for (const e of p.ends) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: e.id, classification: e.classification } });
+    for (const r of p.refusals) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: r, classification: 'failure' } });
+    edits.push({ verb: 'set', cap: home, kind: 'port', key: p.id, field: 'circuit', value: cap });
+    return { edits, direct, sel: null, open: cap };
+  }
+  if (ed.id === 'pv-refusal' && p) {
+    const code = String(f.code).trim();
+    edits.push({ verb: 'set', cap: home, kind: 'port', key: p.id, field: 'refusals', value: [...p.refusals, code] });
+    if (p.circuit && S.E.circuits[p.circuit]) edits.push({ verb: 'add', cap: p.circuit, kind: 'variant', value: { id: code, classification: 'failure' } });
+    direct.push({ kind: 'port', key: p.id, patch: { verdict: null } });
+    return { edits, direct, sel: `port:${p.id}` };
+  }
+  if (ed.id === 'pv-api' && d) {
+    const obs = d.observed ?? {};
+    edits.push({ verb: 'set', cap: home, kind: 'dependency', key: d.id, field: 'source', value: { ...d.source, ...(obs.api ?? {}) } });
+    for (const x of obs.adds ?? []) { const q = P.ports.find((/** @type {any} */ y) => y.id === x.port); if (q && !q.answers.some((/** @type {any} */ a) => a.name === x.name)) edits.push({ verb: 'set', cap: home, kind: 'port', key: q.id, field: 'answers', value: [...q.answers, { name: x.name, type: x.type }] }); }
+    unverify(d.id);
+    return { edits, direct, sel: `dependency:${d.id}` };
+  }
+  return { edits, direct, sel: S.sel };
+}
+
+/**
+ * Check a provider now: what its registry, its runs and its deployment show since it was declared (data/providers.json `observed`, the design's
+ * staged observations), written as evidence on it and its ports.
+ * @param {any} S @param {any} D @param {string} id @returns {{ E: any, toast: string }}
+ */
+export function pvCheck(S, D, id) {
+  const d = itemOf(S.E, null, 'dependency', id, D), o = D.providers.observed[id] ?? null, T = D.surface.toasts;
+  let E = writeDirect(S.E, D, 'dependency', id, { observed: o ? { at: o.at, ...o.dependency } : null });
+  for (const p of partsOf({ ...S, E }, D).ports.filter((/** @type {any} */ x) => x.dependency === id)) { const po = o?.ports[p.id]; E = writeDirect(E, D, 'port', p.id, { observed: po ?? null }); }
+  const n = estateFindingsOf(E, D, VIEW).filter((f) => f.t === `dependency:${id}` || partsOf({ ...S, E }, D).ports.some((/** @type {any} */ p) => p.dependency === id && f.t === `port:${p.id}`)).length;
+  return { E, toast: fill(o ? T.checked : T.checkedNone, { name: d?.name ?? id, n }) };
+}
+
+// ------------------------------------------------------------------ popups
+
+/** The popup a part of the providers view opens on hover or focus. @param {any} S @param {any} D @param {string} t */
+export function pvPopupOf(S, D, t) {
+  const W = D.surface.providers, Pw = W.pop, PV = D.providers;
+  const { kind, key } = partOf(t);
+  const found = providerFindingsOf(S, D).filter((f) => f.t === t);
+  /** @type {[string, string][]} */
+  const rows = [];
+  let title = key ?? '', g = 'cluster', go = Pw.open;
+  if (kind === 'dependency') {
+    const d = itemOf(S.E, null, 'dependency', key, D), k = kindOf(D, d);
+    title = d.name; g = k.glyph;
+    rows.push([Pw.kind, k.one], [Pw.source, d.source ? lineOf(D, d) || '—' : W.tiles.source.none]);
+    const src = readOf(D, d.kind, d.source);
+    if (src) rows.push([Pw.runs, src.runs]);
+    if (d.credential?.store) rows.push([Pw.credential, `${PV.credentials[d.credential.store].word}${d.credential.ref ? ` · ${d.credential.ref}` : d.credential.account ? ` · ${d.credential.account}` : ''}`]);
+    const ps = partsOf(S, D).ports.filter((/** @type {any} */ p) => p.dependency === d.id);
+    rows.push([Pw.ports, [...ps.map((/** @type {any} */ p) => `${p.word} · ${W.verdicts[standingOf(p)]}`), ...(d.listed ?? []).map((/** @type {any} */ l) => l.id)].join('\n') || W.card.noPort]);
+  } else if (kind === 'port') {
+    const p = itemOf(S.E, null, 'port', key, D);
+    title = p.word; g = W.verdictGlyphs[standingOf(p)];
+    rows.push([Pw.given, fieldsWord(p.given) || '—'], [Pw.answers, p.answers.map((/** @type {any} */ a) => a.name).join(', ') || '—'], [Pw.ends, p.ends.map((/** @type {any} */ e) => e.id).join(', ')], [Pw.refusals, p.refusals.join(', ') || '—'], [Pw.verdict, W.verdicts[standingOf(p)]], [Pw.circuit, p.circuit ?? W.tiles.circuit.none]);
+  } else if (kind === 'listed') {
+    const [dep, id] = String(key).split('#'), d = itemOf(S.E, null, 'dependency', dep, D), l = (d?.listed ?? []).find((/** @type {any} */ x) => x.id === id);
+    title = l?.word ?? id; g = W.verdictGlyphs.listed;
+    rows.push([Pw.verdict, W.verdicts.listed], [Pw.digest, l?.digest ?? '—'], [Pw.about, d?.name ?? dep]);
+  } else if (kind === 'add-pv') {
+    const k = PV.kinds[key ?? ''];
+    title = fill(W.add, { one: k.one.toLowerCase() }); g = 'plus'; go = Pw.add;
+    rows.push([Pw.about, k.about]);
+  }
+  return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}</p>`).join('')}<em>${esc(go)}</em>`;
+}

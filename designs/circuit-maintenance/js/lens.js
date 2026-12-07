@@ -6,7 +6,7 @@
  * estate. Returns markup strings.
  */
 import { esc, cut } from './draw.js';
-import { fill, findingsOf, impactOf, itemOf, itemsOf, live, outside, roleAt, roleOf, targetOf } from './model.js';
+import { estateFindingsOf, fill, findingsOf, impactOf, itemOf, itemsOf, live, modelsOf, outside, roleAt, roleOf, targetOf } from './model.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
@@ -81,7 +81,7 @@ function tilesOf(S, D, kind, key) {
       else if (!item.calls) t.push(['op-provider', { value: W.unbound, tone: item.kind === 'transformation' ? 'plain' : 'danger', sub: item.kind === 'transformation' ? W.inProcess : undefined }]);
       if (item.calls) t.push(['op-calls', { value: item.calls, go: (c.providers ?? []).some((/** @type {any} */ p) => p.id === item.calls) ? { sel: `provider:${item.calls}` } : E.circuits[item.calls] ? { open: item.calls } : undefined }]);
       const role = roleAt(E, cap, item.name) ?? roleOf(E, cap, item.name);
-      if (role) { const m = D.models.providers.find((/** @type {any} */ q) => q.id === role.selection); t.push(['op-model', { value: m ? m.model ?? m.name : role.selection, sub: `${m && m.model ? `${m.name} · ` : ''}${role.id}`, glyph: m?.glyph, tone: findingsOf(E, cap, D).some((f) => f.kind === 'model' && f.key === role.id) ? 'danger' : 'violet', go: { sel: `model:${role.id}` } }]); }
+      if (role) { const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === role.selection); t.push(['op-model', { value: m ? m.model ?? m.name : role.selection, sub: `${m && m.model ? `${m.name} · ` : ''}${role.id}`, glyph: m?.glyph, tone: findingsOf(E, cap, D).some((f) => f.kind === 'model' && f.key === role.id) ? 'danger' : 'violet', go: { sel: `model:${role.id}` } }]); }
       t.push(['op-binding', { value: fill(W.binding, { language: item.language ?? 'plain' }), sub: item.digest ? `${item.digest.slice(0, 19)}…` : W.drafted, pop: item.binding ?? '' }]);
       const ran = ranAt(S, item.name);
       if (ran) t.push(['op-run', { value: ran.result === 'ok' ? W.ran.ok : ran.result === 'fail' ? (ran.code ?? W.ran.fail) : W.ran.skip, sub: ran.ms != null ? fill(W.ms, { s: (ran.ms / 1000).toFixed(1) }) : W.simulated, tone: ran.result === 'ok' ? 'ok' : ran.result === 'fail' ? 'danger' : 'plain' }]);
@@ -111,7 +111,7 @@ function tilesOf(S, D, kind, key) {
       break;
     }
     case 'model': {
-      const m = D.models.providers.find((/** @type {any} */ q) => q.id === item.selection);
+      const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === item.selection);
       const bad = findingsOf(E, cap, D).filter((f) => f.kind === 'model' && f.key === key);
       t.push(['model-provider', { value: m ? m.name : item.selection, sub: m?.model ?? W.declaredModel, glyph: m?.glyph, tone: m?.tone ?? 'violet', go: { act: 'swap-model' } }]);
       t.push(['model-dialect', { value: m?.dialect ?? W.none, sub: fill(W.via, { id: item.via }) }]);
@@ -203,7 +203,7 @@ function headOf(S, D, kind, key) {
   if (item?._state) chips.push(`<span class="chip st-${item._state}">${icon(D.surface.states[item._state].glyph)}${esc(D.surface.states[item._state].word)}</span>`);
   for (const f of found) chips.push(btn(`finding:${f.rule.id}`, { fix: { rule: f.rule.id, key } }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(fill(f.rule.short, { n: (c.then?.named ?? []).length }))}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}</span><em>${esc(fill(W.repairWith, { word: f.rule.repair.word }))}</em></span>`, `chip sev-${f.rule.severity}`));
   const art = kind === 'capability' ? c.emblem : kind === 'provider' ? item?.emblem : null;
-  const medal = art ? `<img class="medal-img" alt="" src="${esc(fill(D.look.art, { sha256: art.sha256 }))}">` : icon(kind === 'model' ? D.models.providers.find((/** @type {any} */ q) => q.id === item?.selection)?.glyph ?? k.glyph : k.glyph);
+  const medal = art ? `<img class="medal-img" alt="" src="${esc(fill(D.look.art, { sha256: art.sha256 }))}">` : icon(kind === 'model' ? modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === item?.selection)?.glyph ?? k.glyph : k.glyph);
   return `<header class="lens-head tone-${k.tone}"><span class="medal">${medal}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
 }
 
@@ -388,7 +388,7 @@ export function roleOfSel(S, D) {
 /** The model providers as tiles, each one a role can be answered by, the rest with the reason they cannot. @param {any} S @param {any} D @param {string} via */
 function modelPicks(S, D, via) {
   const W = D.surface.editor.model;
-  return `<div class="picks models">${D.models.providers.map((/** @type {any} */ m) => {
+  return `<div class="picks models">${modelsOf(S.E, D).map((/** @type {any} */ m) => {
     const off = m.via !== via ? fill(W.off, { via: m.via }) : '';
     return btn(`use:${m.id}`, { opt: { name: 'model', value: m.id } }, `<span class="mtile tone-${m.tone}">${icon(m.glyph)}</span><b>${esc(m.name)}</b><small>${esc(m.model ?? W.declared)} · ${esc(m.dialect)}</small>${off ? `<em>${esc(off)}</em>` : ''}`, `pick model-pick${S.form.model === m.id ? ' on' : ''}`, !!off);
   }).join('')}</div>`;
@@ -410,13 +410,14 @@ export function cleanupOf(S, D) {
 export function changesOf(S, D) {
   const W = D.surface.panels.changes, K = D.kinds.kinds;
   const caps = [...new Set(S.changes.map((/** @type {any} */ ch) => ch.cap))];
-  const blocking = caps.flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.rule.severity === 'danger'));
+  const outsideTs = new Set(S.changes.filter((/** @type {any} */ ch) => outside(K[ch.kind]) && !K[ch.kind].scope && ch.key != null).map((/** @type {any} */ ch) => targetOf(ch.kind, ch.key)));
+  const blocking = [...caps.flatMap((cap) => findingsOf(S.E, cap, D).filter((f) => f.rule.severity === 'danger')), ...(outsideTs.size ? estateFindingsOf(S.E, D).filter((f) => f.rule.severity === 'danger' && outsideTs.has(f.t)) : [])];
   const ran = S.run?.result;
   const runOk = !!ran && ran.outcome.classification === 'success' && caps.includes(ran.cap);
   /** @param {any} v @returns {string} */
   const short = (v) => v == null ? '—' : Array.isArray(v) ? (v.length ? v.map((x) => (x && typeof x === 'object' ? x.title ?? short(x) : String(x))).join(', ') : '—') : typeof v === 'object' ? (v.id ?? v.name ?? v.contract ?? Object.entries(v).filter(([k, x]) => !k.startsWith('_') && (x === null || typeof x !== 'object' || Array.isArray(x))).slice(0, 4).map(([k, x]) => `${k} ${Array.isArray(x) ? x.length : x}`).join(', ')) : String(v);
   // A change to a part the estate keeps outside any capability (the MCP catalogue's) opens it in its own view.
-  const go = (/** @type {any} */ ch, /** @type {string} */ cap) => (ch.kind === 'capability' ? { open: cap } : outside(K[ch.kind]) && !K[ch.kind].scope ? { mcp: targetOf(ch.kind, ch.key) } : { open: cap, sel: targetOf(ch.kind, ch.key) });
+  const go = (/** @type {any} */ ch, /** @type {string} */ cap) => (ch.kind === 'capability' ? { open: cap } : outside(K[ch.kind]) && !K[ch.kind].scope ? { [K[ch.kind].view]: targetOf(ch.kind, ch.key) } : { open: cap, sel: targetOf(ch.kind, ch.key) });
   // A capability's changes go to the surface each part lives on: its declaration to the estate, its UI/UX contract to the API's catalogue.
   const surfaceOf = (/** @type {any} */ ch) => K[ch.kind]?.surface ?? 'estate';
   const row = (/** @type {any} */ ch, /** @type {string} */ cap) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, go(ch, cap), `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(named(cut(short(ch.before), 160, 11)))}</s>${icon('arrow-right')}<ins>${esc(named(cut(short(ch.after), 160, 11)))}</ins></span></li>`;
