@@ -290080,11 +290080,11 @@ validate7266.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract96 = validate7298;
-const schema1022 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/settings/v4.json","title":"Local video production policy","type":"object","additionalProperties":false,"required":["$schema","segmentSeconds","audio","captions","speech","titleCard","thumbnail","youtube"],"properties":{"$schema":{"type":"string"},"segmentSeconds":{"type":"integer","minimum":1},"audio":{"type":"object","additionalProperties":false,"required":["peakDb","rangeLu","dynamics"],"properties":{"peakDb":{"type":"number","minimum":-9,"maximum":0},"rangeLu":{"type":"number","minimum":1,"maximum":50},"dynamics":{"type":"object","additionalProperties":false,"required":["thresholdDb","ratio","attackMs","releaseMs"],"description":"How the narration is compressed before the track is measured and lifted by one gain to the film's loudness. A synthetic voice's syllable peaks sit about 22 dB over its average, which no single gain lifts to the target loudness without passing the peak level.","properties":{"thresholdDb":{"type":"number","minimum":-40,"maximum":0},"ratio":{"type":"number","minimum":1,"maximum":10},"attackMs":{"type":"number","minimum":0.1,"maximum":200},"releaseMs":{"type":"number","minimum":5,"maximum":2000}}}}},"captions":{"type":"object","additionalProperties":false,"required":["lineWidth","pauseSeconds","silenceDb"],"properties":{"lineWidth":{"type":"integer","minimum":1},"pauseSeconds":{"type":"number","exclusiveMinimum":0},"silenceDb":{"type":"number","maximum":0}}},"speech":{"type":"object","additionalProperties":false,"required":["standard","rules"],"description":"The language structure every line a film speaks holds, so a narrator sounds like a person talking a teammate through what is on screen, not a machine reading captions. Each rule is one measure of a small fixed set (scripts/video/speech.mjs), its bounds and its words data; a spoken edition whose lines break one is refused.","properties":{"standard":{"type":"string","pattern":"^designs/[a-z0-9-]+/[A-Z]+\\.md$","description":"The repository's writing standard these measures hold narration to."},"rules":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/speechRule"}}}},"titleCard":{"$ref":"#/$defs/card","description":"The house style of an edition's title card, laid over the picture as each frame is captured."},"thumbnail":{"type":"object","additionalProperties":false,"required":["width","height","quality","card"],"description":"A delivery's thumbnail: one still of the film at the edition's chosen second, its card set larger than the film's so it reads at a thumbnail's size, scaled down from the delivery's frame and kept as a JPEG.","properties":{"width":{"type":"integer","minimum":640,"maximum":3840},"height":{"type":"integer","minimum":360,"maximum":2160},"quality":{"type":"integer","minimum":2,"maximum":31,"description":"FFmpeg's JPEG quality scale: lower is finer and larger."},"card":{"$ref":"#/$defs/card"}}},"youtube":{"type":"object","additionalProperties":false,"required":["authorize","token","videos","thumbnails","captions","scope","chunkBytes","retries","limits","client","session","publications"],"description":"Where the publisher reaches the YouTube Data API and keeps what it holds on the owner's machine. The OAuth client and the session are the owner's, kept outside the repository; publication records sit beside the deliveries.","properties":{"authorize":{"$ref":"#/$defs/endpoint"},"token":{"$ref":"#/$defs/endpoint"},"videos":{"$ref":"#/$defs/endpoint","description":"The resumable upload endpoint for a video."},"thumbnails":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that sets a video's thumbnail."},"captions":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that adds a caption track."},"scope":{"type":"string","pattern":"^https://www\\.googleapis\\.com/auth/[a-z.-]+$","description":"The one scope the owner grants: uploading a video, setting its thumbnail and adding its captions."},"chunkBytes":{"type":"integer","minimum":262144,"multipleOf":262144,"description":"Bytes sent in each request of a resumable upload (a multiple of 256 KiB, as the API requires)."},"retries":{"type":"integer","minimum":0,"maximum":10,"description":"How many times in a row a dropped or failed upload request is tried again, each after twice the wait of the last, before the publisher stops."},"limits":{"type":"object","additionalProperties":false,"required":["descriptionBytes","chapters","chapterSeconds"],"description":"YouTube's own rules for what it accepts: a description's length, and the chapter list it turns into chapters (at least so many, the first at 0:00, each at least so long).","properties":{"descriptionBytes":{"type":"integer","minimum":1},"chapters":{"type":"integer","minimum":1},"chapterSeconds":{"type":"number","exclusiveMinimum":0}}},"client":{"$ref":"#/$defs/home","description":"The owner's OAuth client (a Desktop app client downloaded from Google Cloud), never in the repository."},"session":{"$ref":"#/$defs/home","description":"The owner's refresh token after sign-in, written readable by the owner alone."},"publications":{"type":"string","pattern":"^data/[a-z0-9/-]+$","description":"Where each published delivery's record is kept, under the repository's ignored data directory."}}}},"$defs":{"speechRule":{"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches the voice says rightly as written, which do not count."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]},"share":{"type":"number","exclusiveMinimum":0,"maximum":1},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"file":{"type":"string","pattern":"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"},"endpoint":{"type":"string","pattern":"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},"home":{"type":"string","pattern":"^~/[A-Za-z0-9/._-]+\\.json$"},"type":{"type":"object","additionalProperties":false,"required":["size","weight","tracking","color"],"properties":{"size":{"$ref":"#/$defs/share"},"weight":{"type":"integer","minimum":100,"maximum":900},"tracking":{"type":"number","minimum":-0.2,"maximum":1,"description":"Letter spacing, in ems."},"color":{"$ref":"#/$defs/color"}}},"card":{"type":"object","additionalProperties":false,"required":["at","mark","font","name","heading","subtitle","gap","scrim","shadow"],"description":"A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.","properties":{"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1},"description":"Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows."},"mark":{"type":"object","additionalProperties":false,"required":["src","size"],"properties":{"src":{"$ref":"#/$defs/file","description":"The site's mark, an SVG in the repository."},"size":{"$ref":"#/$defs/share"}}},"font":{"type":"object","additionalProperties":false,"required":["family","src"],"properties":{"family":{"type":"string","minLength":1},"src":{"$ref":"#/$defs/file","description":"The site's typeface, a WOFF2 in the repository."}}},"name":{"$ref":"#/$defs/type","description":"The site's name, beside its mark."},"heading":{"$ref":"#/$defs/type"},"subtitle":{"$ref":"#/$defs/type"},"gap":{"$ref":"#/$defs/share","description":"The space between the card's rows."},"scrim":{"type":"object","additionalProperties":false,"required":["color","opacity","reach"],"description":"A soft shade behind the card, darkest at its middle, so the words read over any picture.","properties":{"color":{"$ref":"#/$defs/color"},"opacity":{"type":"number","minimum":0,"maximum":1},"reach":{"$ref":"#/$defs/share","description":"How far the shade reaches beyond the card's edges."}}},"shadow":{"type":"object","additionalProperties":false,"required":["color","blur"],"properties":{"color":{"$ref":"#/$defs/color"},"blur":{"$ref":"#/$defs/share"}}}}}}};
+const schema1022 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/settings/v5.json","title":"Local video production policy","type":"object","additionalProperties":false,"required":["$schema","segmentSeconds","audio","captions","speech","titleCard","thumbnail","youtube"],"properties":{"$schema":{"type":"string"},"segmentSeconds":{"type":"integer","minimum":1},"audio":{"type":"object","additionalProperties":false,"required":["peakDb","rangeLu","dynamics"],"properties":{"peakDb":{"type":"number","minimum":-9,"maximum":0},"rangeLu":{"type":"number","minimum":1,"maximum":50},"dynamics":{"type":"object","additionalProperties":false,"required":["thresholdDb","ratio","attackMs","releaseMs"],"description":"How the narration is compressed before the track is measured and lifted by one gain to the film's loudness. A synthetic voice's syllable peaks sit about 22 dB over its average, which no single gain lifts to the target loudness without passing the peak level.","properties":{"thresholdDb":{"type":"number","minimum":-40,"maximum":0},"ratio":{"type":"number","minimum":1,"maximum":10},"attackMs":{"type":"number","minimum":0.1,"maximum":200},"releaseMs":{"type":"number","minimum":5,"maximum":2000}}}}},"captions":{"type":"object","additionalProperties":false,"required":["lineWidth","pauseSeconds","silenceDb"],"properties":{"lineWidth":{"type":"integer","minimum":1},"pauseSeconds":{"type":"number","exclusiveMinimum":0},"silenceDb":{"type":"number","maximum":0}}},"speech":{"type":"object","additionalProperties":false,"required":["standard","rules","says"],"description":"The language structure every line a film speaks holds, so a narrator sounds like a person talking a teammate through what is on screen, not a machine reading captions. Each rule is one measure of a small fixed set (scripts/video/speech.mjs), its bounds and its words data; a spoken edition whose lines break one is refused.","properties":{"standard":{"type":"string","pattern":"^designs/[a-z0-9-]+/[A-Z]+\\.md$","description":"The repository's writing standard these measures hold narration to."},"rules":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/speechRule"}},"says":{"type":"array","maxItems":80,"description":"Written forms the narrator is given another way: an acronym said letter by letter (AI as A I), a name said as it sounds. The voice is given the spoken form and the caption keeps the written one; the rules measure the line as it is said. Longest first where one holds another.","items":{"type":"object","additionalProperties":false,"required":["write","say"],"properties":{"write":{"type":"string","minLength":1,"maxLength":40,"description":"As a caption writes it, a whole word."},"say":{"type":"string","minLength":1,"maxLength":80,"description":"As the narrator is given it."}}}}}},"titleCard":{"$ref":"#/$defs/card","description":"The house style of an edition's title card, laid over the picture as each frame is captured."},"thumbnail":{"type":"object","additionalProperties":false,"required":["width","height","quality","card"],"description":"A delivery's thumbnail: one still of the film at the edition's chosen second, its card set larger than the film's so it reads at a thumbnail's size, scaled down from the delivery's frame and kept as a JPEG.","properties":{"width":{"type":"integer","minimum":640,"maximum":3840},"height":{"type":"integer","minimum":360,"maximum":2160},"quality":{"type":"integer","minimum":2,"maximum":31,"description":"FFmpeg's JPEG quality scale: lower is finer and larger."},"card":{"$ref":"#/$defs/card"}}},"youtube":{"type":"object","additionalProperties":false,"required":["authorize","token","videos","thumbnails","captions","scope","chunkBytes","retries","limits","client","session","publications"],"description":"Where the publisher reaches the YouTube Data API and keeps what it holds on the owner's machine. The OAuth client and the session are the owner's, kept outside the repository; publication records sit beside the deliveries.","properties":{"authorize":{"$ref":"#/$defs/endpoint"},"token":{"$ref":"#/$defs/endpoint"},"videos":{"$ref":"#/$defs/endpoint","description":"The resumable upload endpoint for a video."},"thumbnails":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that sets a video's thumbnail."},"captions":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that adds a caption track."},"scope":{"type":"string","pattern":"^https://www\\.googleapis\\.com/auth/[a-z.-]+$","description":"The one scope the owner grants: uploading a video, setting its thumbnail and adding its captions."},"chunkBytes":{"type":"integer","minimum":262144,"multipleOf":262144,"description":"Bytes sent in each request of a resumable upload (a multiple of 256 KiB, as the API requires)."},"retries":{"type":"integer","minimum":0,"maximum":10,"description":"How many times in a row a dropped or failed upload request is tried again, each after twice the wait of the last, before the publisher stops."},"limits":{"type":"object","additionalProperties":false,"required":["descriptionBytes","chapters","chapterSeconds"],"description":"YouTube's own rules for what it accepts: a description's length, and the chapter list it turns into chapters (at least so many, the first at 0:00, each at least so long).","properties":{"descriptionBytes":{"type":"integer","minimum":1},"chapters":{"type":"integer","minimum":1},"chapterSeconds":{"type":"number","exclusiveMinimum":0}}},"client":{"$ref":"#/$defs/home","description":"The owner's OAuth client (a Desktop app client downloaded from Google Cloud), never in the repository."},"session":{"$ref":"#/$defs/home","description":"The owner's refresh token after sign-in, written readable by the owner alone."},"publications":{"type":"string","pattern":"^data/[a-z0-9/-]+$","description":"Where each published delivery's record is kept, under the repository's ignored data directory."}}}},"$defs":{"speechRule":{"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches that do not count. An acronym is never one: it is said letter by letter, so its spoken form is listed under the speech policy's says."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]},"share":{"type":"number","exclusiveMinimum":0,"maximum":1},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"file":{"type":"string","pattern":"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"},"endpoint":{"type":"string","pattern":"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},"home":{"type":"string","pattern":"^~/[A-Za-z0-9/._-]+\\.json$"},"type":{"type":"object","additionalProperties":false,"required":["size","weight","tracking","color"],"properties":{"size":{"$ref":"#/$defs/share"},"weight":{"type":"integer","minimum":100,"maximum":900},"tracking":{"type":"number","minimum":-0.2,"maximum":1,"description":"Letter spacing, in ems."},"color":{"$ref":"#/$defs/color"}}},"card":{"type":"object","additionalProperties":false,"required":["at","mark","font","name","heading","subtitle","gap","scrim","shadow"],"description":"A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.","properties":{"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1},"description":"Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows."},"mark":{"type":"object","additionalProperties":false,"required":["src","size"],"properties":{"src":{"$ref":"#/$defs/file","description":"The site's mark, an SVG in the repository."},"size":{"$ref":"#/$defs/share"}}},"font":{"type":"object","additionalProperties":false,"required":["family","src"],"properties":{"family":{"type":"string","minLength":1},"src":{"$ref":"#/$defs/file","description":"The site's typeface, a WOFF2 in the repository."}}},"name":{"$ref":"#/$defs/type","description":"The site's name, beside its mark."},"heading":{"$ref":"#/$defs/type"},"subtitle":{"$ref":"#/$defs/type"},"gap":{"$ref":"#/$defs/share","description":"The space between the card's rows."},"scrim":{"type":"object","additionalProperties":false,"required":["color","opacity","reach"],"description":"A soft shade behind the card, darkest at its middle, so the words read over any picture.","properties":{"color":{"$ref":"#/$defs/color"},"opacity":{"type":"number","minimum":0,"maximum":1},"reach":{"$ref":"#/$defs/share","description":"How far the shade reaches beyond the card's edges."}}},"shadow":{"type":"object","additionalProperties":false,"required":["color","blur"],"properties":{"color":{"$ref":"#/$defs/color"},"blur":{"$ref":"#/$defs/share"}}}}}}};
 const pattern682 = new RegExp("^designs/[a-z0-9-]+/[A-Z]+\\.md$", "u");
 const pattern688 = new RegExp("^https://www\\.googleapis\\.com/auth/[a-z.-]+$", "u");
 const pattern690 = new RegExp("^data/[a-z0-9/-]+$", "u");
-const schema1023 = {"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches the voice says rightly as written, which do not count."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]};
+const schema1023 = {"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches that do not count. An acronym is never one: it is said letter by letter, so its spoken form is listed under the speech policy's says."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]};
 
 function validate7299(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -292096,7 +292096,7 @@ validate7327.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
 function validate7298(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/video/settings/v4.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/video/settings/v5.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate7298.evaluated;
@@ -292725,9 +292725,8 @@ vErrors.push(err53);
 }
 errors++;
 }
-for(const key4 in data14){
-if(!((key4 === "standard") || (key4 === "rules"))){
-const err54 = {instancePath:instancePath+"/speech",schemaPath:"#/properties/speech/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(data14.says === undefined){
+const err54 = {instancePath:instancePath+"/speech",schemaPath:"#/properties/speech/required",keyword:"required",params:{missingProperty: "says"},message:"must have required property '"+"says"+"'"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -292736,12 +292735,9 @@ vErrors.push(err54);
 }
 errors++;
 }
-}
-if(data14.standard !== undefined){
-let data15 = data14.standard;
-if(typeof data15 === "string"){
-if(!pattern682.test(data15)){
-const err55 = {instancePath:instancePath+"/speech/standard",schemaPath:"#/properties/speech/properties/standard/pattern",keyword:"pattern",params:{pattern: "^designs/[a-z0-9-]+/[A-Z]+\\.md$"},message:"must match pattern \""+"^designs/[a-z0-9-]+/[A-Z]+\\.md$"+"\""};
+for(const key4 in data14){
+if(!(((key4 === "standard") || (key4 === "rules")) || (key4 === "says"))){
+const err55 = {instancePath:instancePath+"/speech",schemaPath:"#/properties/speech/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -292751,8 +292747,11 @@ vErrors.push(err55);
 errors++;
 }
 }
-else {
-const err56 = {instancePath:instancePath+"/speech/standard",schemaPath:"#/properties/speech/properties/standard/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data14.standard !== undefined){
+let data15 = data14.standard;
+if(typeof data15 === "string"){
+if(!pattern682.test(data15)){
+const err56 = {instancePath:instancePath+"/speech/standard",schemaPath:"#/properties/speech/properties/standard/pattern",keyword:"pattern",params:{pattern: "^designs/[a-z0-9-]+/[A-Z]+\\.md$"},message:"must match pattern \""+"^designs/[a-z0-9-]+/[A-Z]+\\.md$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -292762,11 +292761,8 @@ vErrors.push(err56);
 errors++;
 }
 }
-if(data14.rules !== undefined){
-let data16 = data14.rules;
-if(Array.isArray(data16)){
-if(data16.length > 40){
-const err57 = {instancePath:instancePath+"/speech/rules",schemaPath:"#/properties/speech/properties/rules/maxItems",keyword:"maxItems",params:{limit: 40},message:"must NOT have more than 40 items"};
+else {
+const err57 = {instancePath:instancePath+"/speech/standard",schemaPath:"#/properties/speech/properties/standard/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -292775,13 +292771,27 @@ vErrors.push(err57);
 }
 errors++;
 }
-if(data16.length < 1){
-const err58 = {instancePath:instancePath+"/speech/rules",schemaPath:"#/properties/speech/properties/rules/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+}
+if(data14.rules !== undefined){
+let data16 = data14.rules;
+if(Array.isArray(data16)){
+if(data16.length > 40){
+const err58 = {instancePath:instancePath+"/speech/rules",schemaPath:"#/properties/speech/properties/rules/maxItems",keyword:"maxItems",params:{limit: 40},message:"must NOT have more than 40 items"};
 if(vErrors === null){
 vErrors = [err58];
 }
 else {
 vErrors.push(err58);
+}
+errors++;
+}
+if(data16.length < 1){
+const err59 = {instancePath:instancePath+"/speech/rules",schemaPath:"#/properties/speech/properties/rules/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
 }
 errors++;
 }
@@ -292794,24 +292804,167 @@ errors = vErrors.length;
 }
 }
 else {
-const err59 = {instancePath:instancePath+"/speech/rules",schemaPath:"#/properties/speech/properties/rules/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err60 = {instancePath:instancePath+"/speech/rules",schemaPath:"#/properties/speech/properties/rules/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
-vErrors = [err59];
+vErrors = [err60];
 }
 else {
-vErrors.push(err59);
+vErrors.push(err60);
+}
+errors++;
+}
+}
+if(data14.says !== undefined){
+let data18 = data14.says;
+if(Array.isArray(data18)){
+if(data18.length > 80){
+const err61 = {instancePath:instancePath+"/speech/says",schemaPath:"#/properties/speech/properties/says/maxItems",keyword:"maxItems",params:{limit: 80},message:"must NOT have more than 80 items"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+const len1 = data18.length;
+for(let i1=0; i1<len1; i1++){
+let data19 = data18[i1];
+if(data19 && typeof data19 == "object" && !Array.isArray(data19)){
+if(data19.write === undefined){
+const err62 = {instancePath:instancePath+"/speech/says/" + i1,schemaPath:"#/properties/speech/properties/says/items/required",keyword:"required",params:{missingProperty: "write"},message:"must have required property '"+"write"+"'"};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+if(data19.say === undefined){
+const err63 = {instancePath:instancePath+"/speech/says/" + i1,schemaPath:"#/properties/speech/properties/says/items/required",keyword:"required",params:{missingProperty: "say"},message:"must have required property '"+"say"+"'"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+for(const key5 in data19){
+if(!((key5 === "write") || (key5 === "say"))){
+const err64 = {instancePath:instancePath+"/speech/says/" + i1,schemaPath:"#/properties/speech/properties/says/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+}
+if(data19.write !== undefined){
+let data20 = data19.write;
+if(typeof data20 === "string"){
+if(func2(data20) > 40){
+const err65 = {instancePath:instancePath+"/speech/says/" + i1+"/write",schemaPath:"#/properties/speech/properties/says/items/properties/write/maxLength",keyword:"maxLength",params:{limit: 40},message:"must NOT have more than 40 characters"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+if(func2(data20) < 1){
+const err66 = {instancePath:instancePath+"/speech/says/" + i1+"/write",schemaPath:"#/properties/speech/properties/says/items/properties/write/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+}
+else {
+const err67 = {instancePath:instancePath+"/speech/says/" + i1+"/write",schemaPath:"#/properties/speech/properties/says/items/properties/write/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+}
+if(data19.say !== undefined){
+let data21 = data19.say;
+if(typeof data21 === "string"){
+if(func2(data21) > 80){
+const err68 = {instancePath:instancePath+"/speech/says/" + i1+"/say",schemaPath:"#/properties/speech/properties/says/items/properties/say/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+if(func2(data21) < 1){
+const err69 = {instancePath:instancePath+"/speech/says/" + i1+"/say",schemaPath:"#/properties/speech/properties/says/items/properties/say/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+}
+else {
+const err70 = {instancePath:instancePath+"/speech/says/" + i1+"/say",schemaPath:"#/properties/speech/properties/says/items/properties/say/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
 }
 errors++;
 }
 }
 }
 else {
-const err60 = {instancePath:instancePath+"/speech",schemaPath:"#/properties/speech/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err71 = {instancePath:instancePath+"/speech/says/" + i1,schemaPath:"#/properties/speech/properties/says/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err60];
+vErrors = [err71];
 }
 else {
-vErrors.push(err60);
+vErrors.push(err71);
+}
+errors++;
+}
+}
+}
+else {
+const err72 = {instancePath:instancePath+"/speech/says",schemaPath:"#/properties/speech/properties/says/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+}
+}
+else {
+const err73 = {instancePath:instancePath+"/speech",schemaPath:"#/properties/speech/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
 }
 errors++;
 }
@@ -292823,155 +292976,10 @@ errors = vErrors.length;
 }
 }
 if(data.thumbnail !== undefined){
-let data19 = data.thumbnail;
-if(data19 && typeof data19 == "object" && !Array.isArray(data19)){
-if(data19.width === undefined){
-const err61 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "width"},message:"must have required property '"+"width"+"'"};
-if(vErrors === null){
-vErrors = [err61];
-}
-else {
-vErrors.push(err61);
-}
-errors++;
-}
-if(data19.height === undefined){
-const err62 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "height"},message:"must have required property '"+"height"+"'"};
-if(vErrors === null){
-vErrors = [err62];
-}
-else {
-vErrors.push(err62);
-}
-errors++;
-}
-if(data19.quality === undefined){
-const err63 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "quality"},message:"must have required property '"+"quality"+"'"};
-if(vErrors === null){
-vErrors = [err63];
-}
-else {
-vErrors.push(err63);
-}
-errors++;
-}
-if(data19.card === undefined){
-const err64 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "card"},message:"must have required property '"+"card"+"'"};
-if(vErrors === null){
-vErrors = [err64];
-}
-else {
-vErrors.push(err64);
-}
-errors++;
-}
-for(const key5 in data19){
-if(!((((key5 === "width") || (key5 === "height")) || (key5 === "quality")) || (key5 === "card"))){
-const err65 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err65];
-}
-else {
-vErrors.push(err65);
-}
-errors++;
-}
-}
-if(data19.width !== undefined){
-let data20 = data19.width;
-if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
-const err66 = {instancePath:instancePath+"/thumbnail/width",schemaPath:"#/properties/thumbnail/properties/width/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err66];
-}
-else {
-vErrors.push(err66);
-}
-errors++;
-}
-if((typeof data20 == "number") && (isFinite(data20))){
-if(data20 > 3840 || isNaN(data20)){
-const err67 = {instancePath:instancePath+"/thumbnail/width",schemaPath:"#/properties/thumbnail/properties/width/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3840},message:"must be <= 3840"};
-if(vErrors === null){
-vErrors = [err67];
-}
-else {
-vErrors.push(err67);
-}
-errors++;
-}
-if(data20 < 640 || isNaN(data20)){
-const err68 = {instancePath:instancePath+"/thumbnail/width",schemaPath:"#/properties/thumbnail/properties/width/minimum",keyword:"minimum",params:{comparison: ">=", limit: 640},message:"must be >= 640"};
-if(vErrors === null){
-vErrors = [err68];
-}
-else {
-vErrors.push(err68);
-}
-errors++;
-}
-}
-}
-if(data19.height !== undefined){
-let data21 = data19.height;
-if(!(((typeof data21 == "number") && (!(data21 % 1) && !isNaN(data21))) && (isFinite(data21)))){
-const err69 = {instancePath:instancePath+"/thumbnail/height",schemaPath:"#/properties/thumbnail/properties/height/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err69];
-}
-else {
-vErrors.push(err69);
-}
-errors++;
-}
-if((typeof data21 == "number") && (isFinite(data21))){
-if(data21 > 2160 || isNaN(data21)){
-const err70 = {instancePath:instancePath+"/thumbnail/height",schemaPath:"#/properties/thumbnail/properties/height/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2160},message:"must be <= 2160"};
-if(vErrors === null){
-vErrors = [err70];
-}
-else {
-vErrors.push(err70);
-}
-errors++;
-}
-if(data21 < 360 || isNaN(data21)){
-const err71 = {instancePath:instancePath+"/thumbnail/height",schemaPath:"#/properties/thumbnail/properties/height/minimum",keyword:"minimum",params:{comparison: ">=", limit: 360},message:"must be >= 360"};
-if(vErrors === null){
-vErrors = [err71];
-}
-else {
-vErrors.push(err71);
-}
-errors++;
-}
-}
-}
-if(data19.quality !== undefined){
-let data22 = data19.quality;
-if(!(((typeof data22 == "number") && (!(data22 % 1) && !isNaN(data22))) && (isFinite(data22)))){
-const err72 = {instancePath:instancePath+"/thumbnail/quality",schemaPath:"#/properties/thumbnail/properties/quality/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err72];
-}
-else {
-vErrors.push(err72);
-}
-errors++;
-}
-if((typeof data22 == "number") && (isFinite(data22))){
-if(data22 > 31 || isNaN(data22)){
-const err73 = {instancePath:instancePath+"/thumbnail/quality",schemaPath:"#/properties/thumbnail/properties/quality/maximum",keyword:"maximum",params:{comparison: "<=", limit: 31},message:"must be <= 31"};
-if(vErrors === null){
-vErrors = [err73];
-}
-else {
-vErrors.push(err73);
-}
-errors++;
-}
-if(data22 < 2 || isNaN(data22)){
-const err74 = {instancePath:instancePath+"/thumbnail/quality",schemaPath:"#/properties/thumbnail/properties/quality/minimum",keyword:"minimum",params:{comparison: ">=", limit: 2},message:"must be >= 2"};
+let data23 = data.thumbnail;
+if(data23 && typeof data23 == "object" && !Array.isArray(data23)){
+if(data23.width === undefined){
+const err74 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "width"},message:"must have required property '"+"width"+"'"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -292980,17 +292988,8 @@ vErrors.push(err74);
 }
 errors++;
 }
-}
-}
-if(data19.card !== undefined){
-if(!(validate7301(data19.card, {instancePath:instancePath+"/thumbnail/card",parentData:data19,parentDataProperty:"card",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7301.errors : vErrors.concat(validate7301.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err75 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data23.height === undefined){
+const err75 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "height"},message:"must have required property '"+"height"+"'"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -292999,12 +292998,8 @@ vErrors.push(err75);
 }
 errors++;
 }
-}
-if(data.youtube !== undefined){
-let data24 = data.youtube;
-if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
-if(data24.authorize === undefined){
-const err76 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "authorize"},message:"must have required property '"+"authorize"+"'"};
+if(data23.quality === undefined){
+const err76 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "quality"},message:"must have required property '"+"quality"+"'"};
 if(vErrors === null){
 vErrors = [err76];
 }
@@ -293013,8 +293008,8 @@ vErrors.push(err76);
 }
 errors++;
 }
-if(data24.token === undefined){
-const err77 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "token"},message:"must have required property '"+"token"+"'"};
+if(data23.card === undefined){
+const err77 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/required",keyword:"required",params:{missingProperty: "card"},message:"must have required property '"+"card"+"'"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -293023,8 +293018,9 @@ vErrors.push(err77);
 }
 errors++;
 }
-if(data24.videos === undefined){
-const err78 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "videos"},message:"must have required property '"+"videos"+"'"};
+for(const key6 in data23){
+if(!((((key6 === "width") || (key6 === "height")) || (key6 === "quality")) || (key6 === "card"))){
+const err78 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -293033,8 +293029,11 @@ vErrors.push(err78);
 }
 errors++;
 }
-if(data24.thumbnails === undefined){
-const err79 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "thumbnails"},message:"must have required property '"+"thumbnails"+"'"};
+}
+if(data23.width !== undefined){
+let data24 = data23.width;
+if(!(((typeof data24 == "number") && (!(data24 % 1) && !isNaN(data24))) && (isFinite(data24)))){
+const err79 = {instancePath:instancePath+"/thumbnail/width",schemaPath:"#/properties/thumbnail/properties/width/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -293043,8 +293042,9 @@ vErrors.push(err79);
 }
 errors++;
 }
-if(data24.captions === undefined){
-const err80 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "captions"},message:"must have required property '"+"captions"+"'"};
+if((typeof data24 == "number") && (isFinite(data24))){
+if(data24 > 3840 || isNaN(data24)){
+const err80 = {instancePath:instancePath+"/thumbnail/width",schemaPath:"#/properties/thumbnail/properties/width/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3840},message:"must be <= 3840"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -293053,8 +293053,8 @@ vErrors.push(err80);
 }
 errors++;
 }
-if(data24.scope === undefined){
-const err81 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "scope"},message:"must have required property '"+"scope"+"'"};
+if(data24 < 640 || isNaN(data24)){
+const err81 = {instancePath:instancePath+"/thumbnail/width",schemaPath:"#/properties/thumbnail/properties/width/minimum",keyword:"minimum",params:{comparison: ">=", limit: 640},message:"must be >= 640"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -293063,8 +293063,12 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(data24.chunkBytes === undefined){
-const err82 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "chunkBytes"},message:"must have required property '"+"chunkBytes"+"'"};
+}
+}
+if(data23.height !== undefined){
+let data25 = data23.height;
+if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
+const err82 = {instancePath:instancePath+"/thumbnail/height",schemaPath:"#/properties/thumbnail/properties/height/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -293073,8 +293077,9 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(data24.retries === undefined){
-const err83 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "retries"},message:"must have required property '"+"retries"+"'"};
+if((typeof data25 == "number") && (isFinite(data25))){
+if(data25 > 2160 || isNaN(data25)){
+const err83 = {instancePath:instancePath+"/thumbnail/height",schemaPath:"#/properties/thumbnail/properties/height/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2160},message:"must be <= 2160"};
 if(vErrors === null){
 vErrors = [err83];
 }
@@ -293083,8 +293088,8 @@ vErrors.push(err83);
 }
 errors++;
 }
-if(data24.limits === undefined){
-const err84 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "limits"},message:"must have required property '"+"limits"+"'"};
+if(data25 < 360 || isNaN(data25)){
+const err84 = {instancePath:instancePath+"/thumbnail/height",schemaPath:"#/properties/thumbnail/properties/height/minimum",keyword:"minimum",params:{comparison: ">=", limit: 360},message:"must be >= 360"};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -293093,8 +293098,12 @@ vErrors.push(err84);
 }
 errors++;
 }
-if(data24.client === undefined){
-const err85 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "client"},message:"must have required property '"+"client"+"'"};
+}
+}
+if(data23.quality !== undefined){
+let data26 = data23.quality;
+if(!(((typeof data26 == "number") && (!(data26 % 1) && !isNaN(data26))) && (isFinite(data26)))){
+const err85 = {instancePath:instancePath+"/thumbnail/quality",schemaPath:"#/properties/thumbnail/properties/quality/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err85];
 }
@@ -293103,8 +293112,9 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(data24.session === undefined){
-const err86 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "session"},message:"must have required property '"+"session"+"'"};
+if((typeof data26 == "number") && (isFinite(data26))){
+if(data26 > 31 || isNaN(data26)){
+const err86 = {instancePath:instancePath+"/thumbnail/quality",schemaPath:"#/properties/thumbnail/properties/quality/maximum",keyword:"maximum",params:{comparison: "<=", limit: 31},message:"must be <= 31"};
 if(vErrors === null){
 vErrors = [err86];
 }
@@ -293113,8 +293123,8 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(data24.publications === undefined){
-const err87 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "publications"},message:"must have required property '"+"publications"+"'"};
+if(data26 < 2 || isNaN(data26)){
+const err87 = {instancePath:instancePath+"/thumbnail/quality",schemaPath:"#/properties/thumbnail/properties/quality/minimum",keyword:"minimum",params:{comparison: ">=", limit: 2},message:"must be >= 2"};
 if(vErrors === null){
 vErrors = [err87];
 }
@@ -293123,9 +293133,17 @@ vErrors.push(err87);
 }
 errors++;
 }
-for(const key6 in data24){
-if(!(func1.call(schema1022.properties.youtube.properties, key6))){
-const err88 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+}
+}
+if(data23.card !== undefined){
+if(!(validate7301(data23.card, {instancePath:instancePath+"/thumbnail/card",parentData:data23,parentDataProperty:"card",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7301.errors : vErrors.concat(validate7301.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err88 = {instancePath:instancePath+"/thumbnail",schemaPath:"#/properties/thumbnail/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err88];
 }
@@ -293135,41 +293153,11 @@ vErrors.push(err88);
 errors++;
 }
 }
-if(data24.authorize !== undefined){
-if(!(validate7321(data24.authorize, {instancePath:instancePath+"/youtube/authorize",parentData:data24,parentDataProperty:"authorize",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
-errors = vErrors.length;
-}
-}
-if(data24.token !== undefined){
-if(!(validate7321(data24.token, {instancePath:instancePath+"/youtube/token",parentData:data24,parentDataProperty:"token",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
-errors = vErrors.length;
-}
-}
-if(data24.videos !== undefined){
-if(!(validate7321(data24.videos, {instancePath:instancePath+"/youtube/videos",parentData:data24,parentDataProperty:"videos",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
-errors = vErrors.length;
-}
-}
-if(data24.thumbnails !== undefined){
-if(!(validate7321(data24.thumbnails, {instancePath:instancePath+"/youtube/thumbnails",parentData:data24,parentDataProperty:"thumbnails",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
-errors = vErrors.length;
-}
-}
-if(data24.captions !== undefined){
-if(!(validate7321(data24.captions, {instancePath:instancePath+"/youtube/captions",parentData:data24,parentDataProperty:"captions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
-errors = vErrors.length;
-}
-}
-if(data24.scope !== undefined){
-let data30 = data24.scope;
-if(typeof data30 === "string"){
-if(!pattern688.test(data30)){
-const err89 = {instancePath:instancePath+"/youtube/scope",schemaPath:"#/properties/youtube/properties/scope/pattern",keyword:"pattern",params:{pattern: "^https://www\\.googleapis\\.com/auth/[a-z.-]+$"},message:"must match pattern \""+"^https://www\\.googleapis\\.com/auth/[a-z.-]+$"+"\""};
+if(data.youtube !== undefined){
+let data28 = data.youtube;
+if(data28 && typeof data28 == "object" && !Array.isArray(data28)){
+if(data28.authorize === undefined){
+const err89 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "authorize"},message:"must have required property '"+"authorize"+"'"};
 if(vErrors === null){
 vErrors = [err89];
 }
@@ -293178,9 +293166,8 @@ vErrors.push(err89);
 }
 errors++;
 }
-}
-else {
-const err90 = {instancePath:instancePath+"/youtube/scope",schemaPath:"#/properties/youtube/properties/scope/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data28.token === undefined){
+const err90 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "token"},message:"must have required property '"+"token"+"'"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -293189,11 +293176,8 @@ vErrors.push(err90);
 }
 errors++;
 }
-}
-if(data24.chunkBytes !== undefined){
-let data31 = data24.chunkBytes;
-if(!(((typeof data31 == "number") && (!(data31 % 1) && !isNaN(data31))) && (isFinite(data31)))){
-const err91 = {instancePath:instancePath+"/youtube/chunkBytes",schemaPath:"#/properties/youtube/properties/chunkBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data28.videos === undefined){
+const err91 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "videos"},message:"must have required property '"+"videos"+"'"};
 if(vErrors === null){
 vErrors = [err91];
 }
@@ -293202,9 +293186,8 @@ vErrors.push(err91);
 }
 errors++;
 }
-if((typeof data31 == "number") && (isFinite(data31))){
-if(data31 < 262144 || isNaN(data31)){
-const err92 = {instancePath:instancePath+"/youtube/chunkBytes",schemaPath:"#/properties/youtube/properties/chunkBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 262144},message:"must be >= 262144"};
+if(data28.thumbnails === undefined){
+const err92 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "thumbnails"},message:"must have required property '"+"thumbnails"+"'"};
 if(vErrors === null){
 vErrors = [err92];
 }
@@ -293213,9 +293196,8 @@ vErrors.push(err92);
 }
 errors++;
 }
-let res0;
-if((262144 === 0 || (res0 = data31/262144, res0 !== parseInt(res0)))){
-const err93 = {instancePath:instancePath+"/youtube/chunkBytes",schemaPath:"#/properties/youtube/properties/chunkBytes/multipleOf",keyword:"multipleOf",params:{multipleOf: 262144},message:"must be multiple of 262144"};
+if(data28.captions === undefined){
+const err93 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "captions"},message:"must have required property '"+"captions"+"'"};
 if(vErrors === null){
 vErrors = [err93];
 }
@@ -293224,12 +293206,8 @@ vErrors.push(err93);
 }
 errors++;
 }
-}
-}
-if(data24.retries !== undefined){
-let data32 = data24.retries;
-if(!(((typeof data32 == "number") && (!(data32 % 1) && !isNaN(data32))) && (isFinite(data32)))){
-const err94 = {instancePath:instancePath+"/youtube/retries",schemaPath:"#/properties/youtube/properties/retries/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data28.scope === undefined){
+const err94 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "scope"},message:"must have required property '"+"scope"+"'"};
 if(vErrors === null){
 vErrors = [err94];
 }
@@ -293238,9 +293216,8 @@ vErrors.push(err94);
 }
 errors++;
 }
-if((typeof data32 == "number") && (isFinite(data32))){
-if(data32 > 10 || isNaN(data32)){
-const err95 = {instancePath:instancePath+"/youtube/retries",schemaPath:"#/properties/youtube/properties/retries/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10},message:"must be <= 10"};
+if(data28.chunkBytes === undefined){
+const err95 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "chunkBytes"},message:"must have required property '"+"chunkBytes"+"'"};
 if(vErrors === null){
 vErrors = [err95];
 }
@@ -293249,8 +293226,8 @@ vErrors.push(err95);
 }
 errors++;
 }
-if(data32 < 0 || isNaN(data32)){
-const err96 = {instancePath:instancePath+"/youtube/retries",schemaPath:"#/properties/youtube/properties/retries/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(data28.retries === undefined){
+const err96 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "retries"},message:"must have required property '"+"retries"+"'"};
 if(vErrors === null){
 vErrors = [err96];
 }
@@ -293259,13 +293236,8 @@ vErrors.push(err96);
 }
 errors++;
 }
-}
-}
-if(data24.limits !== undefined){
-let data33 = data24.limits;
-if(data33 && typeof data33 == "object" && !Array.isArray(data33)){
-if(data33.descriptionBytes === undefined){
-const err97 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/required",keyword:"required",params:{missingProperty: "descriptionBytes"},message:"must have required property '"+"descriptionBytes"+"'"};
+if(data28.limits === undefined){
+const err97 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "limits"},message:"must have required property '"+"limits"+"'"};
 if(vErrors === null){
 vErrors = [err97];
 }
@@ -293274,8 +293246,8 @@ vErrors.push(err97);
 }
 errors++;
 }
-if(data33.chapters === undefined){
-const err98 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/required",keyword:"required",params:{missingProperty: "chapters"},message:"must have required property '"+"chapters"+"'"};
+if(data28.client === undefined){
+const err98 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "client"},message:"must have required property '"+"client"+"'"};
 if(vErrors === null){
 vErrors = [err98];
 }
@@ -293284,8 +293256,8 @@ vErrors.push(err98);
 }
 errors++;
 }
-if(data33.chapterSeconds === undefined){
-const err99 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/required",keyword:"required",params:{missingProperty: "chapterSeconds"},message:"must have required property '"+"chapterSeconds"+"'"};
+if(data28.session === undefined){
+const err99 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "session"},message:"must have required property '"+"session"+"'"};
 if(vErrors === null){
 vErrors = [err99];
 }
@@ -293294,9 +293266,8 @@ vErrors.push(err99);
 }
 errors++;
 }
-for(const key7 in data33){
-if(!(((key7 === "descriptionBytes") || (key7 === "chapters")) || (key7 === "chapterSeconds"))){
-const err100 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
+if(data28.publications === undefined){
+const err100 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/required",keyword:"required",params:{missingProperty: "publications"},message:"must have required property '"+"publications"+"'"};
 if(vErrors === null){
 vErrors = [err100];
 }
@@ -293305,11 +293276,9 @@ vErrors.push(err100);
 }
 errors++;
 }
-}
-if(data33.descriptionBytes !== undefined){
-let data34 = data33.descriptionBytes;
-if(!(((typeof data34 == "number") && (!(data34 % 1) && !isNaN(data34))) && (isFinite(data34)))){
-const err101 = {instancePath:instancePath+"/youtube/limits/descriptionBytes",schemaPath:"#/properties/youtube/properties/limits/properties/descriptionBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+for(const key7 in data28){
+if(!(func1.call(schema1022.properties.youtube.properties, key7))){
+const err101 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err101];
 }
@@ -293318,9 +293287,42 @@ vErrors.push(err101);
 }
 errors++;
 }
-if((typeof data34 == "number") && (isFinite(data34))){
-if(data34 < 1 || isNaN(data34)){
-const err102 = {instancePath:instancePath+"/youtube/limits/descriptionBytes",schemaPath:"#/properties/youtube/properties/limits/properties/descriptionBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+if(data28.authorize !== undefined){
+if(!(validate7321(data28.authorize, {instancePath:instancePath+"/youtube/authorize",parentData:data28,parentDataProperty:"authorize",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
+errors = vErrors.length;
+}
+}
+if(data28.token !== undefined){
+if(!(validate7321(data28.token, {instancePath:instancePath+"/youtube/token",parentData:data28,parentDataProperty:"token",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
+errors = vErrors.length;
+}
+}
+if(data28.videos !== undefined){
+if(!(validate7321(data28.videos, {instancePath:instancePath+"/youtube/videos",parentData:data28,parentDataProperty:"videos",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
+errors = vErrors.length;
+}
+}
+if(data28.thumbnails !== undefined){
+if(!(validate7321(data28.thumbnails, {instancePath:instancePath+"/youtube/thumbnails",parentData:data28,parentDataProperty:"thumbnails",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
+errors = vErrors.length;
+}
+}
+if(data28.captions !== undefined){
+if(!(validate7321(data28.captions, {instancePath:instancePath+"/youtube/captions",parentData:data28,parentDataProperty:"captions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7321.errors : vErrors.concat(validate7321.errors);
+errors = vErrors.length;
+}
+}
+if(data28.scope !== undefined){
+let data34 = data28.scope;
+if(typeof data34 === "string"){
+if(!pattern688.test(data34)){
+const err102 = {instancePath:instancePath+"/youtube/scope",schemaPath:"#/properties/youtube/properties/scope/pattern",keyword:"pattern",params:{pattern: "^https://www\\.googleapis\\.com/auth/[a-z.-]+$"},message:"must match pattern \""+"^https://www\\.googleapis\\.com/auth/[a-z.-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err102];
 }
@@ -293330,11 +293332,8 @@ vErrors.push(err102);
 errors++;
 }
 }
-}
-if(data33.chapters !== undefined){
-let data35 = data33.chapters;
-if(!(((typeof data35 == "number") && (!(data35 % 1) && !isNaN(data35))) && (isFinite(data35)))){
-const err103 = {instancePath:instancePath+"/youtube/limits/chapters",schemaPath:"#/properties/youtube/properties/limits/properties/chapters/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+else {
+const err103 = {instancePath:instancePath+"/youtube/scope",schemaPath:"#/properties/youtube/properties/scope/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err103];
 }
@@ -293343,9 +293342,11 @@ vErrors.push(err103);
 }
 errors++;
 }
-if((typeof data35 == "number") && (isFinite(data35))){
-if(data35 < 1 || isNaN(data35)){
-const err104 = {instancePath:instancePath+"/youtube/limits/chapters",schemaPath:"#/properties/youtube/properties/limits/properties/chapters/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+if(data28.chunkBytes !== undefined){
+let data35 = data28.chunkBytes;
+if(!(((typeof data35 == "number") && (!(data35 % 1) && !isNaN(data35))) && (isFinite(data35)))){
+const err104 = {instancePath:instancePath+"/youtube/chunkBytes",schemaPath:"#/properties/youtube/properties/chunkBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err104];
 }
@@ -293354,13 +293355,9 @@ vErrors.push(err104);
 }
 errors++;
 }
-}
-}
-if(data33.chapterSeconds !== undefined){
-let data36 = data33.chapterSeconds;
-if((typeof data36 == "number") && (isFinite(data36))){
-if(data36 <= 0 || isNaN(data36)){
-const err105 = {instancePath:instancePath+"/youtube/limits/chapterSeconds",schemaPath:"#/properties/youtube/properties/limits/properties/chapterSeconds/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+if((typeof data35 == "number") && (isFinite(data35))){
+if(data35 < 262144 || isNaN(data35)){
+const err105 = {instancePath:instancePath+"/youtube/chunkBytes",schemaPath:"#/properties/youtube/properties/chunkBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 262144},message:"must be >= 262144"};
 if(vErrors === null){
 vErrors = [err105];
 }
@@ -293369,9 +293366,9 @@ vErrors.push(err105);
 }
 errors++;
 }
-}
-else {
-const err106 = {instancePath:instancePath+"/youtube/limits/chapterSeconds",schemaPath:"#/properties/youtube/properties/limits/properties/chapterSeconds/type",keyword:"type",params:{type: "number"},message:"must be number"};
+let res0;
+if((262144 === 0 || (res0 = data35/262144, res0 !== parseInt(res0)))){
+const err106 = {instancePath:instancePath+"/youtube/chunkBytes",schemaPath:"#/properties/youtube/properties/chunkBytes/multipleOf",keyword:"multipleOf",params:{multipleOf: 262144},message:"must be multiple of 262144"};
 if(vErrors === null){
 vErrors = [err106];
 }
@@ -293382,8 +293379,10 @@ errors++;
 }
 }
 }
-else {
-const err107 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data28.retries !== undefined){
+let data36 = data28.retries;
+if(!(((typeof data36 == "number") && (!(data36 % 1) && !isNaN(data36))) && (isFinite(data36)))){
+const err107 = {instancePath:instancePath+"/youtube/retries",schemaPath:"#/properties/youtube/properties/retries/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err107];
 }
@@ -293392,24 +293391,9 @@ vErrors.push(err107);
 }
 errors++;
 }
-}
-if(data24.client !== undefined){
-if(!(validate7327(data24.client, {instancePath:instancePath+"/youtube/client",parentData:data24,parentDataProperty:"client",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7327.errors : vErrors.concat(validate7327.errors);
-errors = vErrors.length;
-}
-}
-if(data24.session !== undefined){
-if(!(validate7327(data24.session, {instancePath:instancePath+"/youtube/session",parentData:data24,parentDataProperty:"session",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate7327.errors : vErrors.concat(validate7327.errors);
-errors = vErrors.length;
-}
-}
-if(data24.publications !== undefined){
-let data39 = data24.publications;
-if(typeof data39 === "string"){
-if(!pattern690.test(data39)){
-const err108 = {instancePath:instancePath+"/youtube/publications",schemaPath:"#/properties/youtube/properties/publications/pattern",keyword:"pattern",params:{pattern: "^data/[a-z0-9/-]+$"},message:"must match pattern \""+"^data/[a-z0-9/-]+$"+"\""};
+if((typeof data36 == "number") && (isFinite(data36))){
+if(data36 > 10 || isNaN(data36)){
+const err108 = {instancePath:instancePath+"/youtube/retries",schemaPath:"#/properties/youtube/properties/retries/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10},message:"must be <= 10"};
 if(vErrors === null){
 vErrors = [err108];
 }
@@ -293418,9 +293402,8 @@ vErrors.push(err108);
 }
 errors++;
 }
-}
-else {
-const err109 = {instancePath:instancePath+"/youtube/publications",schemaPath:"#/properties/youtube/properties/publications/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data36 < 0 || isNaN(data36)){
+const err109 = {instancePath:instancePath+"/youtube/retries",schemaPath:"#/properties/youtube/properties/retries/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err109];
 }
@@ -293431,8 +293414,11 @@ errors++;
 }
 }
 }
-else {
-const err110 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data28.limits !== undefined){
+let data37 = data28.limits;
+if(data37 && typeof data37 == "object" && !Array.isArray(data37)){
+if(data37.descriptionBytes === undefined){
+const err110 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/required",keyword:"required",params:{missingProperty: "descriptionBytes"},message:"must have required property '"+"descriptionBytes"+"'"};
 if(vErrors === null){
 vErrors = [err110];
 }
@@ -293441,15 +293427,182 @@ vErrors.push(err110);
 }
 errors++;
 }
-}
-}
-else {
-const err111 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data37.chapters === undefined){
+const err111 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/required",keyword:"required",params:{missingProperty: "chapters"},message:"must have required property '"+"chapters"+"'"};
 if(vErrors === null){
 vErrors = [err111];
 }
 else {
 vErrors.push(err111);
+}
+errors++;
+}
+if(data37.chapterSeconds === undefined){
+const err112 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/required",keyword:"required",params:{missingProperty: "chapterSeconds"},message:"must have required property '"+"chapterSeconds"+"'"};
+if(vErrors === null){
+vErrors = [err112];
+}
+else {
+vErrors.push(err112);
+}
+errors++;
+}
+for(const key8 in data37){
+if(!(((key8 === "descriptionBytes") || (key8 === "chapters")) || (key8 === "chapterSeconds"))){
+const err113 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err113];
+}
+else {
+vErrors.push(err113);
+}
+errors++;
+}
+}
+if(data37.descriptionBytes !== undefined){
+let data38 = data37.descriptionBytes;
+if(!(((typeof data38 == "number") && (!(data38 % 1) && !isNaN(data38))) && (isFinite(data38)))){
+const err114 = {instancePath:instancePath+"/youtube/limits/descriptionBytes",schemaPath:"#/properties/youtube/properties/limits/properties/descriptionBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err114];
+}
+else {
+vErrors.push(err114);
+}
+errors++;
+}
+if((typeof data38 == "number") && (isFinite(data38))){
+if(data38 < 1 || isNaN(data38)){
+const err115 = {instancePath:instancePath+"/youtube/limits/descriptionBytes",schemaPath:"#/properties/youtube/properties/limits/properties/descriptionBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err115];
+}
+else {
+vErrors.push(err115);
+}
+errors++;
+}
+}
+}
+if(data37.chapters !== undefined){
+let data39 = data37.chapters;
+if(!(((typeof data39 == "number") && (!(data39 % 1) && !isNaN(data39))) && (isFinite(data39)))){
+const err116 = {instancePath:instancePath+"/youtube/limits/chapters",schemaPath:"#/properties/youtube/properties/limits/properties/chapters/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err116];
+}
+else {
+vErrors.push(err116);
+}
+errors++;
+}
+if((typeof data39 == "number") && (isFinite(data39))){
+if(data39 < 1 || isNaN(data39)){
+const err117 = {instancePath:instancePath+"/youtube/limits/chapters",schemaPath:"#/properties/youtube/properties/limits/properties/chapters/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err117];
+}
+else {
+vErrors.push(err117);
+}
+errors++;
+}
+}
+}
+if(data37.chapterSeconds !== undefined){
+let data40 = data37.chapterSeconds;
+if((typeof data40 == "number") && (isFinite(data40))){
+if(data40 <= 0 || isNaN(data40)){
+const err118 = {instancePath:instancePath+"/youtube/limits/chapterSeconds",schemaPath:"#/properties/youtube/properties/limits/properties/chapterSeconds/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+if(vErrors === null){
+vErrors = [err118];
+}
+else {
+vErrors.push(err118);
+}
+errors++;
+}
+}
+else {
+const err119 = {instancePath:instancePath+"/youtube/limits/chapterSeconds",schemaPath:"#/properties/youtube/properties/limits/properties/chapterSeconds/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err119];
+}
+else {
+vErrors.push(err119);
+}
+errors++;
+}
+}
+}
+else {
+const err120 = {instancePath:instancePath+"/youtube/limits",schemaPath:"#/properties/youtube/properties/limits/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err120];
+}
+else {
+vErrors.push(err120);
+}
+errors++;
+}
+}
+if(data28.client !== undefined){
+if(!(validate7327(data28.client, {instancePath:instancePath+"/youtube/client",parentData:data28,parentDataProperty:"client",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7327.errors : vErrors.concat(validate7327.errors);
+errors = vErrors.length;
+}
+}
+if(data28.session !== undefined){
+if(!(validate7327(data28.session, {instancePath:instancePath+"/youtube/session",parentData:data28,parentDataProperty:"session",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate7327.errors : vErrors.concat(validate7327.errors);
+errors = vErrors.length;
+}
+}
+if(data28.publications !== undefined){
+let data43 = data28.publications;
+if(typeof data43 === "string"){
+if(!pattern690.test(data43)){
+const err121 = {instancePath:instancePath+"/youtube/publications",schemaPath:"#/properties/youtube/properties/publications/pattern",keyword:"pattern",params:{pattern: "^data/[a-z0-9/-]+$"},message:"must match pattern \""+"^data/[a-z0-9/-]+$"+"\""};
+if(vErrors === null){
+vErrors = [err121];
+}
+else {
+vErrors.push(err121);
+}
+errors++;
+}
+}
+else {
+const err122 = {instancePath:instancePath+"/youtube/publications",schemaPath:"#/properties/youtube/properties/publications/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err122];
+}
+else {
+vErrors.push(err122);
+}
+errors++;
+}
+}
+}
+else {
+const err123 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err123];
+}
+else {
+vErrors.push(err123);
+}
+errors++;
+}
+}
+}
+else {
+const err124 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err124];
+}
+else {
+vErrors.push(err124);
 }
 errors++;
 }
@@ -293839,7 +293992,7 @@ export const dataContracts = Object.freeze({
   "src/policy/scene-figure.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/scene-figure/v1.json", validate: contract89 })]),
   "src/policy/sfx-api.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/sfx-api/v6.json", validate: contract90 })]),
   "src/policy/storage.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/storage/v3.json", validate: contract91 })]),
-  "src/policy/video-production.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/video/settings/v4.json", validate: contract96 })]),
+  "src/policy/video-production.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/video/settings/v5.json", validate: contract96 })]),
   "src/policy/workbench-estate.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json", validate: contract92 })]),
   "src/policy/workbench.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/workbench/v16.json", validate: contract93 })]),
   "src/policy/workspace-coach.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/workspace-coach/v1.json", validate: contract94 })]),

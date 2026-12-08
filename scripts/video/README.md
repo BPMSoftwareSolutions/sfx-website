@@ -25,6 +25,10 @@ Omit `--edition` to render all editions. A worker can take a single edition per 
 
 ## Author an edition
 
+### A film has one production
+
+A film's production is one file, here in [productions](productions), named by its ID: `render`, `publish` and the speech rules all find it there. A new cut of a film replaces that file, carrying over what the old one held that the new one keeps (its narration, its YouTube details), and nothing else. It is never written beside it, in a design's folder or anywhere else, under the same ID. The owner, 2026-12-07, on the delayed bag film, whose design cut (the scene's own wide shots, its title card) was rendered and published from a design's folder while the 24-shot cut stayed here with the improved narration: “Version 1 was never replaced with version 2 and now agents don't know the difference (neither did I).” The delayed bag's [production](productions/delayed-bag.json) is now that one file: the design cut's picture with the improved lines.
+
 Start from the [station production](productions/architectural-sovereignty.json). The production, profile, policy and receipt schemas live in [contracts/video](../../contracts/video). Both the repository contract suite and the CLI validate production inputs. The resolved scene also passes the scene layer's schema, object references and rig checks before recording.
 
 | Choice | How the edition declares it |
@@ -57,17 +61,21 @@ The editorial regression checks run with `node --test scripts/video/production.t
 
 A narrator says what an edition's lines say, so a line is written the way an engineer talks a teammate through what is on screen ([the writing standard](../../designs/learning-studio/WRITING.md)), never as a caption to be read. The owner, 2026-12-07, on a narrated video whose lines were captions: “Why does the narration sound like a computer?? The language is choppy and doesn't read like a human being would speak it. We need governance contracts on the language structure of the narration.” And then, of the delayed bag film, whose lines read “Search. Find a route to the gate.”: “We need to do the same for the delayed bag video. That audio is a mess too.”
 
-The language structure is part of the production policy (`speech` in [video-production.json](../../src/policy/video-production.json), its contract `video/settings/v4`). Each rule is one measure of a small fixed set, with its bounds, its words and why a listener hears the line as a machine:
+The language structure is part of the production policy (`speech` in [video-production.json](../../src/policy/video-production.json), its contract `video/settings/v5`). Each rule is one measure of a small fixed set, with its bounds, its words and why a listener hears the line as a machine:
 
 - every line starts a sentence and ends one;
 - no mark written only for the eye (colon, semicolon, bracket, slash, ellipsis), no character a voice can't say, and no shortened form (05 Dec, v14, etc.);
-- no id, code or digest read out, and no capitals the voice can't say (a word it says rightly as written, such as AI, is listed under `except`);
+- no id, code or digest read out, and no capitals the voice can't say: an acronym is said letter by letter ([below](#an-acronym-is-said-letter-by-letter));
 - contractions where people use them (it's, doesn't, let's);
 - at most two commas in a sentence, and sentences of 4 to 24 words, never two short ones in a row;
 - no word but the small ones said three times in a sentence;
 - at most four sentences or 60 words in a line, and never three lines in a row opening the same way.
 
 [speech.mjs](speech.mjs) measures them. `check`, `scout` and `render` refuse a spoken edition whose lines break one, naming each finding, and the production tests hold every production in this folder to them. `node scripts/video/speech.mjs [<production>]` prints the findings. A rule is added or tuned in the policy, never in code. The measures hold the structure; whether a film sounds like a person is the owner's listening, so the narration goes to the owner first, as the track it will be.
+
+### An acronym is said letter by letter
+
+A voice reads capitals as a word: given “six ways AI can help”, the narrator said “six ways I can help”. The owner, 2026-12-07, on the delayed bag film: “Did I here it say, "That's six ways I reasons about one delayed bag?"” And: “AI is an acronym (two letters), not a word.” So no acronym is excepted from the capitals rule as something the voice says rightly. The policy's `speech.says` lists each written form the voice is given another way, an acronym as its letters (AI as A I, API as A P I) and a name as it sounds (JSON as Jason). The producer gives the voice the spoken form ([speech.mjs](speech.mjs) `said`), the caption keeps the written form, and the rules measure the line as it is said, so an acronym the list doesn't hold is a finding until its spoken form is added there. A spoken form is listened to before it is added: `node scripts/video/hear.mjs "<line>"` gives the line to the narrator as the producer does and prints what whisper.cpp heard (“AI” and “A.I.” come back as “I”, “A I” as “AI”; `--as-written` skips the list). The circuit-maintenance design reads the same list.
 
 ## Reuse, retake and delivery
 

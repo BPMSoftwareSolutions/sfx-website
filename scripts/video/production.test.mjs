@@ -88,8 +88,9 @@ test('an interrupted or excluded trip cannot trigger the reader', () => {
 });
 
 test('the narration, first monitor and cue sheet follow the same case when its belt timing changes', () => {
-  const film = readProduction('designs/ai-evolution-films/productions/delayed-bag.json');
-  const plan = resolveEdition(film, film.editions[0], layer);
+  // The scene's own narration, which follows the case: the film's edition speaks its own lines over the same scene.
+  const film = readProduction('delayed-bag');
+  const plan = resolveEdition(film, { ...film.editions[0], narration: { mode: 'spoken' } }, layer);
   const { scene, cuePlan } = plan;
   const line = scene.tracks.find(t => t.say && t.on?.cross === 'infeed-reader');
   const move = scene.tracks.find(t => t.move === line.on.mover && t.along?.way === 'leg-1');

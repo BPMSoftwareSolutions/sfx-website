@@ -511,10 +511,10 @@ The six techniques act on different evidence. Search compares routes, logic remo
 
 The shell combines structural bays, trusses, worklights, conduit, textured concrete and a blue-hour terminal beyond the modeled apron. The conveyor, readers, camera, cases and staging dollies are modeled objects. The monitors use the field guide’s VectorCraft artwork. PhotoCraft crossing markings and the two original ImageGen surfaces are retained in the scene artwork catalog.
 
-Render the eight-chapter design edition from the repository root. FilmCraft speaks the scene’s narration. The producer delivers the movie, timed subtitles, shot sheet and receipt together.
+Render the film from the repository root. Its one production, [scripts/video/productions/delayed-bag.json](../../scripts/video/productions/delayed-bag.json), films the scene's own shots under its title card and speaks its own eight lines, one for each chapter. The producer delivers the movie, timed subtitles, shot sheet, thumbnail and receipt together.
 
 ```sh
-node scripts/video/produce.mjs render designs/ai-evolution-films/productions/delayed-bag.json --edition full-film
+node scripts/video/produce.mjs render delayed-bag --edition full-film
 ```
 
 ## Great Lakes Motorworks' objects, in 3D

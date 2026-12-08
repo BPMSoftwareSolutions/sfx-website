@@ -7,6 +7,7 @@ import { cliOf, loadSuite } from '../../designs/craft-suite/scripts/suite.mjs';
 import { ROOT, DESIGN, clipFile, loadLayer, timeOf, soundBytes } from '../../designs/scene-layer/scripts/layer.mjs';
 
 import { settings } from './plan.mjs';
+import { said } from './speech.mjs';
 import { soundBytes as cueBytes } from '../../designs/scene-cues/scripts/pages.mjs';
 import { writeEffectStem } from '../../designs/scene-layer/scripts/effect-audio.mjs';
 
@@ -136,8 +137,10 @@ function cueList(scene, dir, options) {
     const voice = options.narration?.voice ?? v.natural,
       pitch = options.narration?.pitch ?? v.pitch ?? 'default',
       pace = options.narration?.pace ?? v.pace ?? 1;
-    const file = path.join(dir, clipFile(t.say, voice, pitch, pace));
-    return { text: t.say, start: t.start, file, voice, pitch, pace };
+    // The voice is given the line as it is said (an acronym letter by letter); the caption keeps it as written.
+    const spoken = said(t.say);
+    const file = path.join(dir, clipFile(spoken, voice, pitch, pace));
+    return { text: t.say, spoken, start: t.start, file, voice, pitch, pace };
   });
 }
 
@@ -179,7 +182,7 @@ export function prepareNarration(scene, dir, options = {}) {
         JSON.stringify({
           id: 'tts.preview',
           params: {
-            text: c.text,
+            text: c.spoken,
             path: path.join(batch, path.basename(c.file)),
             voice: c.voice,
             pitch: c.pitch,

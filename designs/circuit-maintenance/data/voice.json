@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/voice.draft.schema.json",
-  "about": "How a scene is narrated in its recording: each step's caption spoken by the narrator the repository's films use (the film settings named here, read where they are kept: the narrator's voice and pace, the voice gap, the sample rate and the loudness), spoken here by Kokoro directly, the open voice FilmCraft's narrator is (scripts/speak.py). A line is spoken as written, once it reads as speech (the production policy named here), except each written form listed, which is spoken as its spoken form.",
+  "about": "How a scene is narrated in its recording: each step's caption spoken by the narrator the repository's films use (the film settings named here, read where they are kept: the narrator's voice and pace, the voice gap, the sample rate and the loudness), spoken here by Kokoro directly, the open voice FilmCraft's narrator is (scripts/speak.py). A line is spoken as written, once it reads as speech (the production policy named here), except each written form the policy's says lists (an acronym, letter by letter), which is spoken as its spoken form.",
   "film": "src/content/learning-world-film.json",
   "policy": "src/policy/video-production.json",
   "narrator": "narrator",
@@ -10,6 +10,7 @@
     "kokoro-bella": "af_bella",
     "kokoro-sarah": "af_sarah"
   },
+<<<<<<< Updated upstream
   "lead": 0.25,
   "says": [
     {
@@ -69,4 +70,7 @@
       "say": "O V 3"
     }
   ]
+=======
+  "lead": 0.25
+>>>>>>> Stashed changes
 }

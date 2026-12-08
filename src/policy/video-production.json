@@ -58,10 +58,7 @@
         "per": "line",
         "max": 0,
         "finding": "Capitals the narrator has no way to say",
-        "why": "A word in capitals is spelled out or barked. Write it the way it is said; a word the voice says rightly as written is listed under except.",
-        "except": [
-          "AI"
-        ]
+        "why": "A voice reads capitals as a word, so AI comes out as I. An acronym is said letter by letter: its spoken form is listed under says, and the caption keeps it as written."
       },
       {
         "id": "contractions",
@@ -144,6 +141,18 @@
         "finding": "Lines opening the same way",
         "why": "Three lines in a row that start with Then sound like a list being read."
       }
+    ],
+    "says": [
+      { "write": "UI/UX", "say": "U I, U X" },
+      { "write": "OpenAI", "say": "Open A I" },
+      { "write": "API", "say": "A P I" },
+      { "write": "AI", "say": "A I" },
+      { "write": "FPA", "say": "F P A" },
+      { "write": "JSON", "say": "Jason" },
+      { "write": "MCP", "say": "M C P" },
+      { "write": "MCD", "say": "M C D" },
+      { "write": "Finance15", "say": "Finance 15" },
+      { "write": "OV3", "say": "O V 3" }
     ]
   },
   "titleCard": {

@@ -9,16 +9,18 @@
       "captions": "srt",
       "youtube": {
         "title": "The Delayed Bag | Six AI Techniques on the Transfer Line",
-        "description": [
-          "A yellow suitcase is delayed. Where was it last seen, and what can the airline tell its passenger?",
-          "Follow the bag through an airport transfer hall. Search finds a route, logic checks the routing rules, and probability updates the likely location after a scan. Classification flags the delay, a neural network detects the suitcase in a camera frame, and a language model turns the tracking record into a passenger update."
-        ],
+        "description": ["A yellow suitcase is delayed. Where was it last seen, and what can the airline tell its passenger?", "Follow the bag through an airport transfer hall. Search finds a route, logic checks the routing rules, and probability updates the likely location after a scan. Classification flags the delay, a neural network detects the suitcase in a camera frame, and a language model turns the tracking record into a passenger update."],
         "tags": ["SideFX", "AI techniques", "artificial intelligence", "baggage handling", "machine learning", "computer vision", "language models"],
         "category": "28",
         "language": "en",
         "privacy": "private",
         "madeForKids": false,
         "captionTrack": "Narration"
+      },
+      "thumbnail": {
+        "at": 42,
+        "title": "The Delayed Bag",
+        "subtitle": "Six AI techniques on the transfer line"
       },
       "narration": {
         "mode": "spoken",
@@ -57,280 +59,14 @@
           }
         ]
       },
-      "shots": [
-        {
-          "start": 0,
-          "seconds": 4,
-          "shot": [
-            "route",
-            "rules",
-            "camera",
-            "nn-belt",
-            "lm-belt",
-            "belt"
-          ],
-          "view": "high",
-          "zoom": 1.08,
-          "endZoom": 1.22,
-          "orbit": 2
-        },
-        {
-          "start": 4,
-          "seconds": 4,
-          "shot": [
-            "route",
-            "rules",
-            "hero"
-          ],
-          "view": "hall",
-          "zoom": 0.92,
-          "endZoom": 1.06
-        },
-        {
-          "start": 8,
-          "seconds": 2.2,
-          "shot": [
-            "route",
-            "search-belt"
-          ],
-          "view": "left",
-          "zoom": 0.38,
-          "endZoom": 1.05
-        },
-        {
-          "start": 10.2,
-          "seconds": 3.6,
-          "shot": [
-            "route"
-          ],
-          "view": "face-left",
-          "zoom": 1.04
-        },
-        {
-          "start": 13.8,
-          "seconds": 2.2,
-          "shot": [
-            "route",
-            "search-belt",
-            "hero"
-          ],
-          "view": "left",
-          "zoom": 1.02,
-          "endZoom": 0.42
-        },
-        {
-          "start": 16,
-          "seconds": 2.2,
-          "shot": [
-            "rules",
-            "logic-scanner"
-          ],
-          "view": "right",
-          "zoom": 0.4,
-          "endZoom": 1.05
-        },
-        {
-          "start": 18.2,
-          "seconds": 3.4,
-          "shot": [
-            "rules"
-          ],
-          "view": "face-right",
-          "zoom": 1.04
-        },
-        {
-          "start": 21.6,
-          "seconds": 2.4,
-          "shot": [
-            "logic-scanner",
-            "hero"
-          ],
-          "view": "right",
-          "zoom": 1.02,
-          "endZoom": 0.42
-        },
-        {
-          "start": 24,
-          "seconds": 6,
-          "shot": [
-            "hero",
-            "scan-arch",
-            "class-scanner",
-            "probability",
-            "xray"
-          ],
-          "view": "hall",
-          "zoom": 0.9,
-          "endZoom": 1.06
-        },
-        {
-          "start": 30,
-          "seconds": 2.8,
-          "shot": [
-            "scan-arch"
-          ],
-          "view": "left",
-          "zoom": 0.9,
-          "endZoom": 1.1
-        },
-        {
-          "start": 32.8,
-          "seconds": 3.6,
-          "shot": [
-            "probability"
-          ],
-          "view": "face-left",
-          "zoom": 1.04
-        },
-        {
-          "start": 36.4,
-          "seconds": 1.6,
-          "shot": [
-            "probability",
-            "scan-arch"
-          ],
-          "view": "left",
-          "zoom": 1.02,
-          "endZoom": 0.45
-        },
-        {
-          "start": 38,
-          "seconds": 2.2,
-          "shot": [
-            "class-scanner"
-          ],
-          "view": "right",
-          "zoom": 0.42,
-          "endZoom": 1.05
-        },
-        {
-          "start": 40.2,
-          "seconds": 3.2,
-          "shot": [
-            "xray"
-          ],
-          "view": "face-right",
-          "zoom": 1.04
-        },
-        {
-          "start": 43.4,
-          "seconds": 2.6,
-          "shot": [
-            "xray",
-            "class-scanner",
-            "hero"
-          ],
-          "view": "right",
-          "zoom": 1.02,
-          "endZoom": 0.42
-        },
-        {
-          "start": 46,
-          "seconds": 6,
-          "shot": [
-            "hero",
-            "detection",
-            "tracking",
-            "camera",
-            "post"
-          ],
-          "view": "hall",
-          "zoom": 0.9,
-          "endZoom": 1.06
-        },
-        {
-          "start": 52,
-          "seconds": 3.2,
-          "shot": [
-            "camera",
-            "nn-belt"
-          ],
-          "view": "face-left",
-          "zoom": 1.02
-        },
-        {
-          "start": 55.2,
-          "seconds": 3.2,
-          "shot": [
-            "detection"
-          ],
-          "view": "face-left",
-          "zoom": 1.04
-        },
-        {
-          "start": 58.4,
-          "seconds": 1.6,
-          "shot": [
-            "camera",
-            "detection",
-            "nn-belt"
-          ],
-          "view": "left",
-          "zoom": 1.02,
-          "endZoom": 0.45
-        },
-        {
-          "start": 60,
-          "seconds": 1.6,
-          "shot": [
-            "lm-belt",
-            "post"
-          ],
-          "view": "right",
-          "zoom": 0.45,
-          "endZoom": 1
-        },
-        {
-          "start": 61.6,
-          "seconds": 3.8,
-          "shot": [
-            "tracking"
-          ],
-          "view": "face-right",
-          "zoom": 1.04
-        },
-        {
-          "start": 65.4,
-          "seconds": 2.6,
-          "shot": [
-            "tracking",
-            "lm-belt",
-            "post"
-          ],
-          "view": "right",
-          "zoom": 1.02,
-          "endZoom": 0.42
-        },
-        {
-          "start": 68,
-          "seconds": 6,
-          "shot": [
-            "hero",
-            "post",
-            "nn-belt",
-            "lm-belt"
-          ],
-          "view": "hall",
-          "zoom": 1,
-          "endZoom": 0.9
-        },
-        {
-          "start": 74,
-          "seconds": 6,
-          "shot": [
-            "route",
-            "rules",
-            "camera",
-            "nn-belt",
-            "lm-belt",
-            "belt"
-          ],
-          "view": "high",
-          "zoom": 1.22,
-          "endZoom": 1,
-          "orbit": 3
-        }
-      ]
+      "titleCard": {
+        "title": "The delayed bag",
+        "subtitle": "Six AI techniques on the transfer line",
+        "start": 0,
+        "fadeIn": 0.5,
+        "hold": 2.2,
+        "fadeOut": 0.65
+      }
     }
   ]
 }
