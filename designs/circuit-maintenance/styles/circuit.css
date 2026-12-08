@@ -848,3 +848,6 @@ i.impure { font-style: normal; font-size: 10px; color: var(--amber); border: 1px
 pre.sej-out { margin: 0; max-height: 200px; overflow: auto; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--green); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); color: var(--ink); }
 p.sej-out.refused { display: flex; gap: 8px; align-items: center; color: var(--red); }
 .src-tx { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; grid-column: 1 / -1; margin: 0; font-size: 12.5px; }
+pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg2); color: var(--ink); font: 13px/1.55 var(--sans, system-ui, sans-serif); white-space: pre-wrap; }
+.v-agent .lens > .tiles + .tiles { margin-top: 10px; }
+.v-agent .lens > .acts { margin-top: 12px; align-items: center; }

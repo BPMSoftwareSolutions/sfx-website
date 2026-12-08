@@ -1,0 +1,617 @@
+{
+ "$schema": "../../../contracts/agent-session.draft.schema.json",
+ "id": "assess-dividend-safety",
+ "recorded": "2026-12-08T03:33:55.606Z",
+ "estate": "api-staging.sidefx.io",
+ "request": "Check whether MCD's dividend is safe",
+ "description": {
+  "file": "data/agent/descriptions/assess-dividend-safety.md",
+  "digest": "sha256:961be312330be1ad50d47e13f5967bef6ca48a2cc249f4a1447a24ba5b6d87c0"
+ },
+ "stations": [
+  {
+   "station": "choose",
+   "words": [
+    "check",
+    "whether",
+    "mcd",
+    "dividend",
+    "is",
+    "safe"
+   ],
+   "offered": [
+    {
+     "id": "check-api-session",
+     "does": ""
+    },
+    {
+     "id": "check-capability-feature-conformance",
+     "does": ""
+    },
+    {
+     "id": "estate-database-direct-check",
+     "does": ""
+    },
+    {
+     "id": "validator-is-email-port.v1",
+     "does": ""
+    },
+    {
+     "id": "ask-model",
+     "does": ""
+    },
+    {
+     "id": "ask-system-one",
+     "does": ""
+    },
+    {
+     "id": "sql-database-reader",
+     "does": ""
+    }
+   ],
+   "rounds": [
+    {
+     "run": "5c48410a-468f-956f-6bac-511546f7648b",
+     "digest": "sha256:167938898a2ab1c3da091e0e7eb067e3202f760810bf320cc7014b026791af25",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 14,
+     "tokens": {
+      "input": 370,
+      "output": 57
+     },
+     "findings": []
+    }
+   ],
+   "held": {
+    "capability": "none",
+    "why": "No candidate checks dividend safety or any financial metric; they cover API sessions, capability conformance, database estate/direct checks, email-port validation, and generic asking/reading of models or SQL, none of which assesses MCD's dividend."
+   },
+   "stop": "held"
+  },
+  {
+   "station": "look",
+   "rounds": [
+    {
+     "run": "b83a4623-3bba-5454-934e-00b07ead18eb",
+     "digest": "sha256:e2d45cab6ebd0448165d9daab9e4d649a40e8bf47971fda96efc9b60e45e13bf",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 15,
+     "tokens": {
+      "input": 897,
+      "output": 59
+     },
+     "findings": []
+    }
+   ],
+   "held": {
+    "phrases": [
+     "read financial statements",
+     "read cash flow statement",
+     "read income statement",
+     "ask a model",
+     "score a dividend",
+     "assess dividend safety",
+     "calculate payout ratio",
+     "derive free cash flow",
+     "evaluate dividend coverage",
+     "explain a verdict",
+     "generate an explanation",
+     "verify source periods"
+    ]
+   },
+   "stop": "held"
+  },
+  {
+   "station": "specify",
+   "offered": [
+    "read-financial-circuit-fanout",
+    "read-yahoo-financial-statements",
+    "analysis-read-active-estate-model",
+    "analysis-read-capability-model-invocation-declaration",
+    "analysis-read-capability-operator-bindings",
+    "analysis-read-capability-readiness",
+    "analysis-read-database-object-reachability",
+    "analysis-read-estate-model-brief",
+    "ask-model",
+    "move-capability-to-ask-model",
+    "analysis-read-estate-model-identity",
+    "score-financial-performance",
+    "derive-api-operation-graph",
+    "derive-canonical-execution-graph",
+    "derive-canonical-type-graph",
+    "derive-capability-proof-obligations",
+    "derive-cross-language-equivalence",
+    "derive-target-execution-graph",
+    "evaluate-sidefx-verification-coverage",
+    "evaluate-run-evidence-claim",
+    "evaluate-scenario-solution-candidate",
+    "evaluate-semantic-carrier-compilation-evidence",
+    "evaluate-sidefx-proof-binding",
+    "read-estate-execution-coverage",
+    "generate-capability-dsl-lineage-workbook",
+    "generate-engineering-change-report",
+    "generate-estate-markdown-report",
+    "generate-executable-capability-scaffold",
+    "generate-executive-financial-report",
+    "generate-executive-financial-report-v10",
+    "admit-consumer-source-facts",
+    "apply-data-source-revision",
+    "discover-source-listings",
+    "observe-csharp-source",
+    "operate-tooling-migration-verify",
+    "parse-csharp-source",
+    "ask-system-one",
+    "sql-database-reader"
+   ],
+   "rounds": [
+    {
+     "run": "b29500fa-800e-3bb6-81a3-2e334015ce87",
+     "digest": "sha256:20f2066cddaef7f4f81f6b0b2bc790a9db25f28664ec0a00074372e00f116ada",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 18,
+     "tokens": {
+      "input": 5594,
+      "output": 1822
+     },
+     "findings": [
+      "Step fetch-statements can answer PARTIAL (failure), and no outcome of scenario check-dividend-safety is selected by it."
+     ]
+    },
+    {
+     "run": "c32184de-58e7-849f-4a1b-cce42e3a61b2",
+     "digest": "sha256:b0005647931ddec42574422822d76421bdddb02ee0fcc65316df12cc8f7d4cc7",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 24,
+     "tokens": {
+      "input": 7471,
+      "output": 1923
+     },
+     "findings": [
+      "The blueprint, laid out, finds: Outcome word reads against its class (NO_DIVIDEND): The outcome's word is not an upper-case status, or reads as a refusal (NO_, NOT_) while it is classified a success."
+     ]
+    },
+    {
+     "run": "b74335b1-5727-c215-2c70-31c326e74b8f",
+     "digest": "sha256:ccb3917d4fb8843d144a15b56591d3ec6c8ff69f4c2387821a4eb4f60298af08",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 19,
+     "tokens": {
+      "input": 9471,
+      "output": 1923
+     },
+     "findings": []
+    }
+   ],
+   "held": {
+    "capability": {
+     "id": "check-dividend-safety",
+     "promise": "Tell you whether a company's dividend is safe, watch-worthy or at risk, and why, in plain language.",
+     "intent": "Read the company's latest financial statements, work out its payout ratio, free cash flow and FCF coverage, classify the dividend from those figures, and explain the verdict in two or three sentences citing the ratios it rests on.",
+     "outcome": "It answers SAFE, WATCH, AT_RISK or UNDISTRIBUTED with the three ratios, a short plain-language explanation, and the statements and periods the figures came from; or NO_STATEMENTS when nothing could be found, or PARTIAL when some figures were missing.",
+     "domain": "financial",
+     "inquiries": [
+      "Is MCD's dividend safe?",
+      "How many years of earnings does McDonald's dividend payout cover?",
+      "Does McDonald's free cash flow comfortably cover its dividend?"
+     ],
+     "offered": true
+    },
+    "providers": [
+     {
+      "id": "read-yahoo-financial-statements",
+      "use": "existing",
+      "for": "Fetch the income statement, balance sheet and cash flow statement for the ticker."
+     },
+     {
+      "id": "ask-model",
+      "use": "existing",
+      "for": "Write the plain-language explanation of the verdict from the computed ratios."
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "check-dividend-safety",
+      "given": {
+       "fields": [
+        {
+         "name": "ticker",
+         "type": "string",
+         "required": true,
+         "description": "The stock symbol as its exchange lists it.",
+         "example": "MCD"
+        },
+        {
+         "name": "period",
+         "type": "enum",
+         "required": false,
+         "description": "Whether to look at annual or quarterly statements.",
+         "values": [
+          "annual",
+          "quarterly"
+         ],
+         "default": "annual"
+        }
+       ]
+      },
+      "event": {
+       "steps": [
+        {
+         "name": "fetch-statements",
+         "kind": "invocation",
+         "does": "Fetch the income statement, balance sheet and cash flow statement for the ticker.",
+         "provider": "read-yahoo-financial-statements",
+         "passes": [
+          {
+           "to": "ticker",
+           "from": "ticker"
+          }
+         ]
+        },
+        {
+         "name": "work-ratios",
+         "kind": "transform",
+         "does": "Work out the payout ratio, free cash flow and FCF coverage from the statements, marking each unavailable when its inputs are missing.",
+         "uses": [
+          "fetch-statements",
+          "period"
+         ]
+        },
+        {
+         "name": "classify-dividend",
+         "kind": "transform",
+         "does": "Classify the dividend as undistributed, at risk, watch or safe from the ratios and the description's thresholds, marking it partial when a ratio needed for classification is unavailable.",
+         "uses": [
+          "work-ratios"
+         ]
+        },
+        {
+         "name": "explain-verdict",
+         "kind": "model",
+         "does": "Write two or three plain-language sentences explaining the verdict, citing the ratios it rests on.",
+         "provider": "ask-model",
+         "role": "explain-verdict",
+         "instructions": "You are explaining a dividend safety verdict to a retail investor in two or three plain sentences. Cite the payout ratio and FCF coverage the verdict rests on. Do not invent figures; use only those given, and say so plainly when a ratio is unavailable.",
+         "answers": [
+          {
+           "name": "explanation",
+           "type": "string",
+           "description": "Two or three plain-language sentences explaining the verdict."
+          }
+         ],
+         "uses": [
+          "classify-dividend",
+          "work-ratios"
+         ]
+        }
+       ]
+      },
+      "then": {
+       "outcomes": [
+        {
+         "id": "NO_STATEMENTS",
+         "classification": "failure",
+         "when": "No statements could be found for the ticker.",
+         "step": "fetch-statements",
+         "test": "equals",
+         "is": "NO_STATEMENTS"
+        },
+        {
+         "id": "STATEMENTS_PARTIAL",
+         "classification": "failure",
+         "when": "Only some of the statements could be fetched, so the figures are incomplete.",
+         "step": "fetch-statements",
+         "test": "equals",
+         "is": "PARTIAL"
+        },
+        {
+         "id": "SAFE",
+         "classification": "success",
+         "when": "The payout ratio is below 60% and FCF coverage is above 1.5x.",
+         "step": "classify-dividend",
+         "path": "verdict",
+         "test": "equals",
+         "is": "SAFE"
+        },
+        {
+         "id": "WATCH",
+         "classification": "success",
+         "when": "The payout ratio is between 60% and 90%, or FCF coverage is between 1.0x and 1.5x.",
+         "step": "classify-dividend",
+         "path": "verdict",
+         "test": "equals",
+         "is": "WATCH"
+        },
+        {
+         "id": "AT_RISK",
+         "classification": "success",
+         "when": "The payout ratio is above 90%, or FCF coverage is below 1.0x.",
+         "step": "classify-dividend",
+         "path": "verdict",
+         "test": "equals",
+         "is": "AT_RISK"
+        },
+        {
+         "id": "UNDISTRIBUTED",
+         "classification": "success",
+         "when": "The company paid no dividends in the period.",
+         "step": "classify-dividend",
+         "path": "verdict",
+         "test": "equals",
+         "is": "UNDISTRIBUTED"
+        },
+        {
+         "id": "PARTIAL",
+         "classification": "failure",
+         "when": "Some figures were missing, so not every ratio could be worked out.",
+         "step": "classify-dividend",
+         "path": "verdict",
+         "test": "equals",
+         "is": "PARTIAL"
+        }
+       ],
+       "carries": [
+        {
+         "name": "ticker",
+         "from": "ticker"
+        },
+        {
+         "name": "period",
+         "from": "period"
+        },
+        {
+         "name": "verdict",
+         "from": "classify-dividend",
+         "path": "verdict"
+        },
+        {
+         "name": "payoutRatio",
+         "from": "work-ratios",
+         "path": "payoutRatio"
+        },
+        {
+         "name": "freeCashFlow",
+         "from": "work-ratios",
+         "path": "freeCashFlow"
+        },
+        {
+         "name": "fcfCoverage",
+         "from": "work-ratios",
+         "path": "fcfCoverage"
+        },
+        {
+         "name": "explanation",
+         "from": "explain-verdict",
+         "path": "explanation"
+        },
+        {
+         "name": "sources",
+         "from": "fetch-statements",
+         "path": "sources"
+        }
+       ]
+      }
+     }
+    ],
+    "experience": {
+     "doing": "Checking {ticker}'s dividend safety…",
+     "steps": [
+      {
+       "step": "fetch-statements",
+       "doing": "Fetching {ticker}'s financial statements…",
+       "done": "Statements found.",
+       "failed": "No statements could be found for {ticker}."
+      },
+      {
+       "step": "work-ratios",
+       "doing": "Working out the payout ratio and free cash flow cover…",
+       "done": "Ratios worked out."
+      },
+      {
+       "step": "classify-dividend",
+       "doing": "Classifying the dividend…",
+       "done": "Dividend classified."
+      },
+      {
+       "step": "explain-verdict",
+       "doing": "Writing the explanation…",
+       "done": "Explanation ready."
+      }
+     ],
+     "outcomes": [
+      {
+       "outcome": "SAFE",
+       "say": "{ticker}'s dividend looks safe.",
+       "shows": [
+        {
+         "label": "Verdict",
+         "from": "verdict",
+         "as": "badge"
+        },
+        {
+         "label": "Payout ratio",
+         "from": "payoutRatio",
+         "as": "number",
+         "unit": "%"
+        },
+        {
+         "label": "FCF coverage",
+         "from": "fcfCoverage",
+         "as": "number",
+         "unit": "×"
+        },
+        {
+         "label": "Why",
+         "from": "explanation",
+         "as": "long"
+        },
+        {
+         "label": "Sources",
+         "from": "sources",
+         "as": "words"
+        }
+       ]
+      },
+      {
+       "outcome": "WATCH",
+       "say": "{ticker}'s dividend is worth watching.",
+       "shows": [
+        {
+         "label": "Verdict",
+         "from": "verdict",
+         "as": "badge"
+        },
+        {
+         "label": "Payout ratio",
+         "from": "payoutRatio",
+         "as": "number",
+         "unit": "%"
+        },
+        {
+         "label": "FCF coverage",
+         "from": "fcfCoverage",
+         "as": "number",
+         "unit": "×"
+        },
+        {
+         "label": "Why",
+         "from": "explanation",
+         "as": "long"
+        },
+        {
+         "label": "Sources",
+         "from": "sources",
+         "as": "words"
+        }
+       ]
+      },
+      {
+       "outcome": "AT_RISK",
+       "say": "{ticker}'s dividend is at risk.",
+       "shows": [
+        {
+         "label": "Verdict",
+         "from": "verdict",
+         "as": "badge"
+        },
+        {
+         "label": "Payout ratio",
+         "from": "payoutRatio",
+         "as": "number",
+         "unit": "%"
+        },
+        {
+         "label": "FCF coverage",
+         "from": "fcfCoverage",
+         "as": "number",
+         "unit": "×"
+        },
+        {
+         "label": "Why",
+         "from": "explanation",
+         "as": "long"
+        },
+        {
+         "label": "Sources",
+         "from": "sources",
+         "as": "words"
+        }
+       ]
+      },
+      {
+       "outcome": "UNDISTRIBUTED",
+       "say": "{ticker} paid no dividend in this period.",
+       "shows": [
+        {
+         "label": "Verdict",
+         "from": "verdict",
+         "as": "badge"
+        },
+        {
+         "label": "Why",
+         "from": "explanation",
+         "as": "long"
+        },
+        {
+         "label": "Sources",
+         "from": "sources",
+         "as": "words"
+        }
+       ]
+      },
+      {
+       "outcome": "PARTIAL",
+       "say": "Some figures were missing for {ticker}.",
+       "shows": [
+        {
+         "label": "Verdict",
+         "from": "verdict",
+         "as": "badge"
+        },
+        {
+         "label": "Payout ratio",
+         "from": "payoutRatio",
+         "as": "number",
+         "unit": "%"
+        },
+        {
+         "label": "FCF coverage",
+         "from": "fcfCoverage",
+         "as": "number",
+         "unit": "×"
+        },
+        {
+         "label": "Why",
+         "from": "explanation",
+         "as": "long"
+        },
+        {
+         "label": "Sources",
+         "from": "sources",
+         "as": "words"
+        }
+       ]
+      },
+      {
+       "outcome": "STATEMENTS_PARTIAL",
+       "say": "Only some of {ticker}'s statements could be fetched.",
+       "shows": [
+        {
+         "label": "Sources",
+         "from": "sources",
+         "as": "words"
+        }
+       ]
+      },
+      {
+       "outcome": "NO_STATEMENTS",
+       "say": "No statements could be found for {ticker}.",
+       "shows": [
+        {
+         "label": "Details",
+         "from": "explanation",
+         "as": "long"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "stop": "held"
+  }
+ ]
+}

@@ -15,7 +15,8 @@
     "theme": "Light or dark",
     "review": "Review {day}",
     "mcp": "MCP catalogue",
-    "providers": "Providers"
+    "providers": "Providers",
+    "agent": "Authoring agent"
   },
   "viewbar": {
     "estate": "In the estate",
@@ -30,7 +31,8 @@
       "around": "The capabilities that call it, on the left, and the ones it calls, on the right. Open one to go round it.",
       "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them.",
       "mcp": "What the estate offers its models as tools, and how a model chooses. Open one to keep it up.",
-      "providers": "Every provider the estate runs on, by kind. Open one to keep it up, or start a new one from its row."
+      "providers": "Every provider the estate runs on, by kind. Open one to keep it up, or start a new one from its row.",
+      "agent": "Ask to run a capability. When the catalogue has none, describe it, and the agent specifies its blueprint for you to approve."
     },
     "cam": {
       "zoom-out": "Zoom out",
@@ -39,7 +41,8 @@
       "expand": "Expand"
     },
     "mcp": "MCP catalogue",
-    "providers": "Providers"
+    "providers": "Providers",
+    "agent": "Authoring agent"
   },
   "circuit": {
     "aria": "Scenario circuit blueprint of {id}",
@@ -1017,6 +1020,8 @@
       "findHint": "Part of any capability's name or what it does",
       "shape": "{i} in · {o} steps · {t} out",
       "name": "Step name",
+      "nameHint": "Left empty: {name}",
+      "nameNone": "the capability's first word",
       "role": "Model role",
       "roleHint": "what the model is asked to do",
       "ok": "Add step",
@@ -2954,5 +2959,74 @@
       "directed-graph-closure": "What reaches what in a graph of nodes and edges, its cycles and what never ends.",
       "document-select": "Values selected from a program's pinned document."
     }
+  },
+  "agent": {
+    "view": "Authoring agent",
+    "hint": "Ask to run a capability. When the catalogue has none, describe it, and the agent specifies its blueprint for you to approve.",
+    "none": "No session yet: scripts/agent.mjs records one live.",
+    "you": "You",
+    "agent": "Agent",
+    "harness": "Harness",
+    "asked": "Asked to run",
+    "described": "Described it",
+    "stations": {
+      "choose": {
+        "word": "Chose among the catalogue",
+        "glyph": "catalog",
+        "doing": "Looking for a capability that does it"
+      },
+      "look": {
+        "word": "Looked for what to bind",
+        "glyph": "search",
+        "doing": "Looking in the catalogue for what it can bind"
+      },
+      "specify": {
+        "word": "Specified the blueprint",
+        "glyph": "route",
+        "doing": "Writing the scenario circuit blueprint"
+      },
+      "build": {
+        "word": "Built it",
+        "glyph": "wand",
+        "doing": "Building the circuit"
+      }
+    },
+    "none_chosen": "No capability does it. Describe it, and I’ll specify one.",
+    "chosen": "This one does it: {id}",
+    "phrases": "Looked for",
+    "candidates": "{n} candidates to bind",
+    "rounds": "{n} rounds",
+    "round": "Round {n}",
+    "held": "Held",
+    "mended": "{n} to mend",
+    "stop": {
+      "held": "Held",
+      "unchanged": "Stopped: a round changed nothing"
+    },
+    "run": "Run {id}",
+    "runPop": "{model} · {seconds} s · {input} in, {output} out",
+    "findings": "What the harness told it",
+    "holds": "It holds its contract, the harness’s rules and the design’s own checks.",
+    "tiles": {
+      "providers": "Providers",
+      "scenarios": "Scenarios",
+      "steps": "Steps",
+      "outcomes": "Outcomes",
+      "fields": "Given",
+      "experience": "Experience",
+      "runs": "Runs",
+      "tokens": "Tokens",
+      "time": "Time",
+      "newProvider": "new: the backend adds it",
+      "existing": "in the catalogue"
+    },
+    "approve": "Approve and build",
+    "approveNote": "Lays it out in the workbench with its changes staged, the way a person’s edits are.",
+    "change": "Ask for a change",
+    "changeHint": "What to change, in your words",
+    "approved": "Approved {id}: {n} changes staged",
+    "description": "The description",
+    "later": "Its later scenarios are written in its source: {list}.",
+    "roundOne": "1 round"
   }
 }

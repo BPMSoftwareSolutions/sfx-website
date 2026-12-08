@@ -341,9 +341,10 @@
       "additionalProperties": false,
       "required": [
         "default",
-        "byTarget"
+        "byTarget",
+        "values"
       ],
-      "description": "Where a step's answer decides an outcome when its editor names no member: by what the step calls, else the default. {step} is the step's name.",
+      "description": "Where a step's answer decides an outcome when its editor names no member: by what the step calls, else the default. {step} is the step's name. values: where, in the answer of a step that calls it, a model capability keeps the members its role was asked for, so a selection or a member the result carries reads the model's answer, not the evidence around it.",
       "properties": {
         "default": {
           "type": "string",
@@ -351,6 +352,14 @@
           "maxLength": 80
         },
         "byTarget": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "values": {
           "type": "object",
           "additionalProperties": {
             "type": "string",

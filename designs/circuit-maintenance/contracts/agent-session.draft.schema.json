@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/agent-session.draft.json",
+  "title": "One live session of the authoring agent, as scripts/agent.mjs landed it",
+  "description": "What the agent was asked, what it was given and what came of each station: every run by its id and digest, the model that answered, its time and tokens, and what the harness found in each answer, then the answer the harness held. The model's own text stays in the estate, by run id. The design replays a session from this and nothing else; the blueprint it draws is laid out from the held specification when the page loads.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "recorded", "estate", "request", "description", "stations"],
+  "$defs": {
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run", "digest", "state", "disposition", "model", "provider", "seconds", "tokens", "findings"],
+      "properties": {
+        "run": { "type": ["string", "null"], "description": "The ask-model run's id, as the person's run table lists it; null when nothing was admitted." },
+        "digest": { "type": ["string", "null"], "description": "The digest of the run's output as read." },
+        "state": { "type": "string", "minLength": 1, "description": "How the run ended: completed, failed, no-answer, or the admission's answer." },
+        "disposition": { "type": ["string", "null"], "description": "The model response evidence's disposition." },
+        "model": { "type": ["string", "null"] },
+        "provider": { "type": ["string", "null"] },
+        "seconds": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens": { "type": "object", "additionalProperties": false, "required": ["input", "output"], "properties": { "input": { "type": "integer", "minimum": 0 }, "output": { "type": "integer", "minimum": 0 } } },
+        "findings": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What the harness told the model about this answer, in data/agent.json's words. Empty: it held." }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "const": "../../../contracts/agent-session.draft.schema.json" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "recorded": { "type": "string", "format": "date-time" },
+    "estate": { "type": "string", "minLength": 1, "description": "The host of the API the runs were admitted to." },
+    "request": { "type": "string", "minLength": 1, "description": "What the person asked to run." },
+    "description": {
+      "type": "object", "additionalProperties": false, "required": ["file", "digest"],
+      "properties": { "file": { "type": "string", "minLength": 1, "description": "The description the person gave, kept beside the session (data/agent/descriptions)." }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+    },
+    "stations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["station", "rounds", "held", "stop"],
+        "properties": {
+          "station": { "enum": ["choose", "look", "specify", "build"] },
+          "words": { "type": "array", "items": { "type": "string" }, "description": "choose: the request's words, as the relevance rule reads them." },
+          "offered": { "type": "array", "items": {}, "description": "choose: each candidate with what it does. specify: the candidates' ids." },
+          "rounds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/round" } },
+          "held": { "description": "The answer the harness held, under the station's contract; null when it stopped first." },
+          "stop": { "type": "string", "minLength": 1, "description": "held, unchanged (a round changed nothing), or what stopped it." }
+        }
+      }
+    }
+  }
+}

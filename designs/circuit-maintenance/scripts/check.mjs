@@ -68,7 +68,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp', 'data/agent/sessions'].filter((d) => fs.existsSync(path.join(DESIGN, d))).flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }

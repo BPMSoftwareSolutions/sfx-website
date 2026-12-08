@@ -293,14 +293,14 @@ export function editorOf(S, D) {
           ...index.slice(0, Math.max(0, n - drawn.length)).map((/** @type {any} */ [id, ns, intent]) => btn(`pick:${id}`, { opt: { name: 'target', value: id } }, `${icon(K.kinds.capability.glyph)}<b>${esc(id)}</b><small>${esc(cut(intent || ns, 90, 8))}</small>`, `pick${S.form.target === id ? ' on' : ''}`))];
         body.push(`<div class="picks">${picks.join('')}</div>${more ? `<p class="ed-note">${esc(fill(W.step.more, { n: more, of: (D['catalogue-index']?.capabilities ?? []).length }))}</p>` : ''}`);
       }
-      if (st?.needs.includes('name')) body.push(input(S, 'name', W.step.name, { mono: true }));
+      if (st?.needs.includes('name') || st?.needs.includes('capability')) body.push(input(S, 'name', W.step.name, { mono: true, hint: st.needs.includes('name') ? undefined : fill(W.step.nameHint, { name: S.form.target ? String(S.form.target).split('-')[0] : W.step.nameNone }) }));
       if (st?.needs.includes('source')) body.push(`<div class="fld"><span>${esc(W.step.source)}</span>${choices(S, 'source', (st.sources ?? []).map((/** @type {string} */ s) => ({ value: s, word: s, glyph: 'database' })))}</div>`);
       if (st?.needs.includes('statement')) body.push(input(S, 'statement', W.step.statement, { area: true, mono: true, hint: W.step.statementHint }));
       if (st?.needs.includes('role')) {
         body.push(input(S, 'role', W.step.role, { mono: true, hint: W.step.roleHint }));
         body.push(`<div class="fld"><span>${esc(W.model.pick)}</span>${modelPicks(S, D, st.via)}</div>`);
       }
-      const ready = !!st && (!st.needs.includes('capability') || !!S.form.target) && (!st.needs.includes('name') || /^[a-z][a-z0-9-]*$/.test(S.form.name ?? '')) && (!st.needs.includes('role') || (/^[a-z][a-z0-9-]*$/.test(S.form.role ?? '') && !!S.form.model)) && (!st.needs.includes('source') || !!S.form.source) && (!st.needs.includes('statement') || !!String(S.form.statement ?? '').trim());
+      const ready = !!st && (!st.needs.includes('capability') || !!S.form.target) && (!st.needs.includes('name') || /^[a-z][a-z0-9-]*$/.test(S.form.name ?? '')) && (!String(S.form.name ?? '').trim() || /^[a-z][a-z0-9-]*$/.test(S.form.name)) && (!st.needs.includes('role') || (/^[a-z][a-z0-9-]*$/.test(S.form.role ?? '') && !!S.form.model)) && (!st.needs.includes('source') || !!S.form.source) && (!st.needs.includes('statement') || !!String(S.form.statement ?? '').trim());
       body.push(foot(D, W.step.ok, !ready));
       break;
     }

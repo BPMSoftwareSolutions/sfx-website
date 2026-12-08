@@ -59,7 +59,8 @@
     "provider-library",
     "provider-service",
     "provider-cloud",
-    "source"
+    "source",
+    "agent"
   ],
   "screens": [
     {

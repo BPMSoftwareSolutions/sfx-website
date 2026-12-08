@@ -99,7 +99,8 @@
               "arguments",
               "entries",
               "fixed",
-              "tools"
+              "tools",
+              "specified"
             ]
           },
           "word": {

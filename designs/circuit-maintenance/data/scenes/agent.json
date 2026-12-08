@@ -1,0 +1,171 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "agent",
+ "short": "Agent",
+ "title": "A capability authored by the agent loop from a description, live",
+ "about": "Someone asks to run a dividend safety check. The catalogue has none, so they paste a description written the way ChatGPT writes one. The agent loop looks in the catalogue for what it can bind, then writes the scenario circuit blueprint, and the harness holds every answer to the specification contract, its rules and the design's own checks, in the same conversation, until it holds. Every round here is a live ask-model run from the session in data/agent/sessions, named by its id. Approving lays the blueprint out in the workbench with its changes staged, the way a person's edits are.",
+ "covers": [
+  "agent",
+  "capability",
+  "changes"
+ ],
+ "start": {},
+ "chapters": [
+  {
+   "id": "ask",
+   "title": "Asked, and described",
+   "beats": [
+    {
+     "id": "open",
+     "say": "Someone asks to run a check on whether a company's dividend is safe. The agent looks through the catalogue first, and nothing there does it.",
+     "do": [
+      {
+       "click": "view:agent"
+      },
+      {
+       "wait": 900
+      },
+      {
+       "hover": "tile:agent:choose"
+      }
+     ]
+    },
+    {
+     "id": "described",
+     "say": "So they paste in a description of what they want, the way a chat assistant writes one. It has the inputs, three ratios, the thresholds and the edge cases.",
+     "do": [
+      {
+       "click": "agent:description"
+      },
+      {
+       "wait": 2600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specify",
+   "title": "Specified in a loop",
+   "beats": [
+    {
+     "id": "look",
+     "say": "The agent looks for what it can reuse. It writes a short phrase for each step, and the search turns up the capability that reads a company's statements.",
+     "do": [
+      {
+       "click": "tile:agent:look"
+      },
+      {
+       "wait": 1800
+      }
+     ]
+    },
+    {
+     "id": "rounds",
+     "say": "Then it writes the blueprint. The harness checks every answer against the contract and the rules, and sends back what it finds in the same conversation.",
+     "do": [
+      {
+       "click": "tile:agent:specify"
+      },
+      {
+       "wait": 900
+      },
+      {
+       "hover": "tile:round:1"
+      }
+     ]
+    },
+    {
+     "id": "mended",
+     "say": "The first answer didn't handle a partial read of the statements. The second gave a success a name that reads like a refusal. Each was fixed on the next turn.",
+     "do": [
+      {
+       "hover": "tile:round:2"
+      },
+      {
+       "wait": 1800
+      }
+     ]
+    },
+    {
+     "id": "held",
+     "say": "The third answer holds. Before you see it, it's laid out as a blueprint and held to the same checks your own edits are.",
+     "do": [
+      {
+       "hover": "tile:round:3"
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    },
+    {
+     "id": "steps",
+     "say": "It reuses the statements reader, and it works the ratios and the verdict out with expressions. A model only explains the verdict, so the same figures always get the same answer.",
+     "do": [
+      {
+       "hover": "tile:spec:steps"
+      },
+      {
+       "wait": 1800
+      }
+     ]
+    },
+    {
+     "id": "outcomes",
+     "say": "Every way it can end has an outcome of its own, including the missing and partial statements the description warned about.",
+     "do": [
+      {
+       "hover": "tile:spec:outcomes"
+      },
+      {
+       "wait": 1800
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "title": "Approved into the workbench",
+   "beats": [
+    {
+     "id": "approve",
+     "say": "You approve it, and it lands in the workbench as staged changes, just like edits you'd made by hand.",
+     "do": [
+      {
+       "click": "agent:approve"
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    },
+    {
+     "id": "part",
+     "say": "It's an ordinary circuit now, so any part of it opens and changes the usual way.",
+     "do": [
+      {
+       "click": "operation:work-ratios"
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    },
+    {
+     "id": "changes",
+     "say": "The change set holds the whole capability, ready for the catalogue to author and the estate to store.",
+     "do": [
+      {
+       "click": "top:changes"
+      },
+      {
+       "wait": 1800
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

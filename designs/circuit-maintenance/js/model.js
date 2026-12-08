@@ -236,7 +236,11 @@ function holds(t, item, E, cap, D) {
     const c = E.circuits[cap], page = c?.experience;
     if (!page || typeof page !== 'object' || page.source === 'declared' || !live(page)) return false;
     const names = new Set([...(get(c, t.carries.members) ?? []).filter(live).map((/** @type {any} */ m) => m.name), ...t.carries.base]);
-    return pointersIn(t.carries.pointers.map((/** @type {string} */ p) => get(c, p))).some((p) => !names.has(p.split('/')[1]));
+    // An outcome of a later scenario (one its source declares) reads that scenario's own result: its result contract's members.
+    /** @type {{ result: any, variants: string[] }[]} */
+    const later = (c.bundle?.scenarios ?? []).map((/** @type {any} */ s) => ({ result: c.bundle?.contracts?.[s.outcome?.contract?.contractId], variants: ((c.bundle?.scenarioOutcomes ?? []).find((/** @type {any} */ o) => o.scenarioId === s.scenarioId)?.variants ?? []).map((/** @type {any} */ v) => v.variantId) }));
+    const own = (/** @type {any} */ x) => { const l = x?.variant ? later.find((y) => y.variants.includes(x.variant)) : null; return l ? new Set([...Object.keys(l.result?.properties ?? {}), ...t.carries.base]) : names; };
+    return t.carries.pointers.flatMap((/** @type {string} */ p) => [].concat(get(c, p) ?? [])).filter(live).some((/** @type {any} */ x) => pointersIn(x).some((p) => !own(x).has(p.split('/')[1])));
   }
   throw new Error(`no test ${Object.keys(t)}`);
 }

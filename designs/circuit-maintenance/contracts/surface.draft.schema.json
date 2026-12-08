@@ -27,7 +27,8 @@
     "around",
     "mcp",
     "xp",
-    "providers"
+    "providers",
+    "agent"
   ],
   "properties": {
     "$schema": {
@@ -310,6 +311,10 @@
     "sej": {
       "type": "object",
       "description": "The guided SEJ editor's words: its titles, notes, members and hints, the sample values by type, what it finds, the groups the 48 operators are picked from (each operator in exactly one, checked by scripts/check.mjs), and what each operator does."
+    },
+    "agent": {
+      "$ref": "#/$defs/words",
+      "description": "The authoring agent's view: the conversation, each station and its rounds, the blueprint it specified, and approving it."
     }
   },
   "$defs": {

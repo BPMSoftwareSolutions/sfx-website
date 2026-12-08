@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/specification.draft.json",
+  "title": "A capability's scenario circuit blueprint, as the agent specifies it from a person's description",
+  "description": "What the agent writes from a description, before anything is built: the capability, the providers it binds, its scenarios (each a given, an event of steps bound to providers, and a then of outcomes) and its experience. It is written in the circuit maintenance design's own grammar (data/kinds.json: the step kinds, the field types, the outcome classes; data/experience.json: what a value is shown as), so the harness lays it out with the same commands a person's clicks send, and draws it as the blueprint the person approves. Nothing here is a binding: how each step composes its request, its expressions and its model's schema are written when the person has approved it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["capability", "providers", "scenarios", "experience"],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "minLength": 2, "maxLength": 64 },
+    "name": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$", "minLength": 1, "maxLength": 48 },
+    "outcomeId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$", "minLength": 2, "maxLength": 48 },
+    "sentence": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name", "description": "The field's name, in camelCase." },
+        "type": { "enum": ["string", "integer", "number", "boolean", "enum", "array", "object"], "description": "Its type. enum: one of the values listed in values." },
+        "required": { "type": "boolean", "description": "Whether a person must give it." },
+        "description": { "$ref": "#/$defs/sentence", "description": "What it is, as the person reads it beside the field." },
+        "values": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 64 }, "description": "An enum's values. Only for type enum." },
+        "default": { "type": "string", "maxLength": 64, "description": "The value it takes when it is not given, written as text. Only for a field that is not required." },
+        "pattern": { "type": "string", "minLength": 1, "maxLength": 200, "description": "A regular expression a string must match. Only for type string." },
+        "example": { "type": "string", "minLength": 1, "maxLength": 120, "description": "A value a person might give, written as text." }
+      }
+    },
+    "pass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to", "from"],
+      "properties": {
+        "to": { "type": "string", "minLength": 1, "maxLength": 64, "description": "The field of the called capability's input." },
+        "from": { "type": "string", "minLength": 1, "maxLength": 64, "description": "What fills it: a field of this scenario's given, or an earlier step's name." }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "type": { "enum": ["string", "integer", "number", "boolean", "enum", "array", "object"] },
+        "description": { "$ref": "#/$defs/sentence" },
+        "values": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1, "maxLength": 64 }, "description": "An enum's values. Only for type enum." }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "does"],
+      "properties": {
+        "name": { "$ref": "#/$defs/id", "description": "The step's name: lowercase words joined by hyphens, unique in the capability, never a field's name." },
+        "kind": { "enum": ["read", "invocation", "model", "system-one", "transform"], "description": "What it does (data/kinds.json steps): read the estate's database with a statement; call a capability; ask a model, which answers under the schema its answers describe; ask System One a question it answers with a probability; or work a value out of the given and earlier steps, with an expression and no provider." },
+        "does": { "$ref": "#/$defs/sentence", "description": "What it does, in one sentence." },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 64, "description": "invocation: the capability it calls. model: ask-model. system-one: ask-system-one. read: the database it reads (sfx-estate-database or sfx-identity-database). transform: none. Every provider named is listed in providers." },
+        "passes": { "type": "array", "items": { "$ref": "#/$defs/pass" }, "description": "invocation: what fills each field of the called capability's input. Every field it requires is filled." },
+        "role": { "$ref": "#/$defs/id", "description": "model and system-one: the model role's id, unique in the capability." },
+        "instructions": { "type": "string", "minLength": 1, "maxLength": 1200, "description": "model and system-one: what the model is told to do, or the question System One answers." },
+        "answers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/answer" }, "description": "model: what its answer holds, each member with its type." },
+        "statement": { "type": "string", "minLength": 1, "maxLength": 2000, "description": "read: the SQL statement, reading the request as @input." },
+        "uses": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 64 }, "description": "transform, model and system-one: the given's fields and earlier steps it works from." }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "classification", "when", "step", "test", "is"],
+      "properties": {
+        "id": { "$ref": "#/$defs/outcomeId", "description": "The outcome's id, in UPPER_SNAKE_CASE, unique in the capability." },
+        "classification": { "enum": ["success", "failure"], "description": "Whether the person got what they asked for." },
+        "when": { "$ref": "#/$defs/sentence", "description": "When it is the outcome, in words." },
+        "step": { "type": "string", "minLength": 1, "maxLength": 64, "description": "The step whose answer selects it." },
+        "path": { "type": "string", "maxLength": 120, "description": "Where in that step's answer the value is, as a dotted path (verdict, result.status). Absent: the step's status for an invocation, its answer for a model." },
+        "test": { "enum": ["equals", "not-equals", "greater-than", "less-than", "includes", "matches"], "description": "How the value is tested against is." },
+        "is": { "type": "string", "minLength": 1, "maxLength": 120, "description": "The value that selects it, written as text: an outcome of the called capability, an enum value, true, false or a number." },
+        "continues": { "$ref": "#/$defs/id", "description": "The scenario this outcome continues into, when it is not where the capability ends." }
+      }
+    },
+    "carry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "from"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name", "description": "The member of the result, in camelCase." },
+        "from": { "type": "string", "minLength": 1, "maxLength": 64, "description": "The step, or the given's field, it is taken from." },
+        "path": { "type": "string", "maxLength": 120, "description": "Where in it, as a dotted path. Absent: the whole of it." }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "given", "event", "then"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "The scenario's id. The first scenario's is the capability's id." },
+        "given": {
+          "type": "object", "additionalProperties": false, "required": ["fields"],
+          "properties": { "fields": { "type": "array", "items": { "$ref": "#/$defs/field" }, "description": "The input: the first scenario's is what a person gives; a later scenario's is what the scenario it continues from hands it." } }
+        },
+        "event": {
+          "type": "object", "additionalProperties": false, "required": ["steps"],
+          "properties": { "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" }, "description": "The steps, in the order they run, each bound to its provider." } }
+        },
+        "then": {
+          "type": "object", "additionalProperties": false, "required": ["outcomes", "carries"],
+          "properties": {
+            "outcomes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/outcome" }, "description": "Every way the scenario ends, each selected by a step's answer." },
+            "carries": { "type": "array", "items": { "$ref": "#/$defs/carry" }, "description": "What its result holds besides its status." }
+          }
+        }
+      }
+    },
+    "show": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "from", "as"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "from": { "type": "string", "minLength": 1, "maxLength": 120, "description": "A member the result carries, or a dotted path inside one (ratios.payoutRatio)." },
+        "as": { "enum": ["words", "number", "badge", "long", "document"], "description": "How it is shown (data/experience.json values): a few words, a number, a badge, paragraphs or a document." },
+        "unit": { "type": "string", "maxLength": 16, "description": "A number's unit, such as % or ×." }
+      }
+    }
+  },
+  "properties": {
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "promise", "intent", "outcome", "domain", "inquiries", "offered"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Its id: a verb first, lowercase words joined by hyphens, and none the catalogue already has." },
+        "domain": { "$ref": "#/$defs/id", "description": "The domain the catalogue groups it in: one of the domains given." },
+        "inquiries": { "type": "array", "minItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Three or more questions a person would ask that it answers, in their words." },
+        "offered": { "type": "boolean", "description": "Whether models are offered it as a tool (MCP)." },
+        "promise": { "$ref": "#/$defs/sentence", "description": "What it promises the person, in one sentence." },
+        "intent": { "$ref": "#/$defs/sentence", "description": "What it does: what it reads, what it works out and what it answers." },
+        "outcome": { "$ref": "#/$defs/sentence", "description": "What it answers, naming each outcome." }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "use", "for"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 64, "description": "The provider's id: a capability, a model capability or a database." },
+          "use": { "enum": ["existing", "new"], "description": "existing: one the catalogue declares (the candidates name them). new: one nothing declares yet, which the backend must add." },
+          "for": { "$ref": "#/$defs/sentence", "description": "What this capability uses it for." }
+        }
+      },
+      "description": "Every provider a step binds, once each."
+    },
+    "scenarios": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scenario" }, "description": "The first is where the capability starts. Any other is entered from an outcome that continues into it." },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doing", "steps", "outcomes"],
+      "properties": {
+        "doing": { "type": "string", "minLength": 1, "maxLength": 120, "description": "What the person reads while it runs; {field} puts a field of the given in." },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["step", "doing", "done"],
+            "properties": {
+              "step": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "doing": { "type": "string", "minLength": 1, "maxLength": 120, "description": "While the step runs." },
+              "done": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Once it is done." },
+              "failed": { "type": "string", "minLength": 1, "maxLength": 120, "description": "If it fails." }
+            }
+          },
+          "description": "What the person reads at each step worth showing."
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["outcome", "say", "shows"],
+            "properties": {
+              "outcome": { "$ref": "#/$defs/outcomeId" },
+              "say": { "type": "string", "minLength": 1, "maxLength": 160, "description": "The headline at that outcome; {field} puts a field of the given in." },
+              "shows": { "type": "array", "items": { "$ref": "#/$defs/show" }, "description": "What it shows there." }
+            }
+          },
+          "description": "What the person sees at each outcome."
+        }
+      }
+    }
+  }
+}

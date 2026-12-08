@@ -73,7 +73,8 @@
           "providers",
           "dependency",
           "port",
-          "source"
+          "source",
+          "agent"
         ]
       }
     },
