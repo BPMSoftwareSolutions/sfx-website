@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/component.draft.json",
+  "title": "A UI component made for a capability's experience",
+  "description": "A component the library doesn't hold yet, made for one capability's experience (by the authoring agent from a person's description, or by a person): a recipe of the grammar's parts, each reading the run's result by a pointer, drawn by one renderer for every component (js/components.js). It is data: making one writes no code. It travels with the UI/UX contract it is made for (the experience's components) and is authored with it through the API catalogue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "glyph", "about", "made", "parts"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 64 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "One of the app's glyphs." },
+    "about": { "type": "string", "minLength": 1, "maxLength": 300, "description": "What it shows, in a sentence." },
+    "made": { "enum": ["agent", "person"], "description": "Who made it." },
+    "parts": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/part" } }
+  },
+  "$defs": {
+    "pointer": { "type": "string", "pattern": "^(/[A-Za-z0-9_]+)+$", "description": "Where the run's result carries the value." },
+    "tone": { "enum": ["ok", "warn", "danger", "plain"] },
+    "part": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "label", "value", "tones"],
+          "description": "A word as a coloured badge, its colour picked by the word.",
+          "properties": {
+            "kind": { "const": "badge" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "value": { "$ref": "#/$defs/pointer" },
+            "tones": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/tone" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "label", "value", "show", "from", "to", "bands"],
+          "description": "A number on a scale cut into coloured bands, a marker where it falls and the figure as words beside it; each band's upper edge is labelled.",
+          "properties": {
+            "kind": { "const": "scale" },
+            "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "value": { "$ref": "#/$defs/pointer", "description": "The number the marker stands at." },
+            "show": { "$ref": "#/$defs/pointer", "description": "The figure as words, shown at the marker." },
+            "from": { "type": "number" },
+            "to": { "type": "number" },
+            "bands": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": { "type": "object", "additionalProperties": false, "required": ["to", "tone", "word"], "properties": { "to": { "type": "number" }, "tone": { "$ref": "#/$defs/tone" }, "word": { "type": "string", "minLength": 1, "maxLength": 12 } } }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "description": "A line of words from the result.",
+          "properties": { "kind": { "const": "note" }, "label": { "type": "string", "maxLength": 40 }, "value": { "$ref": "#/$defs/pointer" } }
+        }
+      ]
+    }
+  }
+}

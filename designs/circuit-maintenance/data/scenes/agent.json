@@ -3,7 +3,7 @@
  "id": "agent",
  "short": "Agent",
  "title": "A capability authored by the agent loop from a description",
- "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person does four things: asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, and runs what was built. The agent does the rest. It searches the catalogue and asks for a description; it reads the description, settles what it left open, chooses what to reuse and writes the blueprint, its feature in Gherkin and its provider bindings included. Approved, it builds the capability on the workbench with the workbench's own operations, its own cursor and its panel beside it: the circuit, its expressions mended in the loop, its outcomes, clean up, its experience, its whole source with a second scenario for the peers, a for-each and its transitions, a run on the description's example, its offer to models, and its authoring through the catalogue. Then it hands back Run it.",
+ "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, describes one change to the experience in the chat, approves the experience and runs the result. The agent does the rest, its thoughts beside the workbench at every altitude: it reads the description, settles what it left open and writes the blueprint; then it builds the circuit with the workbench's own operations, mends its expressions in the loop, generates the input and outcome experience, runs it on the example, makes the component the person describes, writes the source for the peers, offers it to models and authors it through the catalogue.",
  "covers": [
   "agent",
   "capability",
@@ -741,7 +741,7 @@
    "beats": [
     {
      "id": "derive",
-     "say": "It composes the experience from the circuit, then gives each part its words.",
+     "say": "It composes the experience from the circuit, then gives each input and step its words.",
      "do": [
       {
        "click": "experience"
@@ -765,6 +765,20 @@
       {
        "type": "input:help",
        "text": "The company as its exchange lists it."
+      },
+      {
+       "click": "ok"
+      },
+      {
+       "click": "xp:field:peers"
+      },
+      {
+       "type": "input:hint",
+       "text": "YUM, QSR, WEN"
+      },
+      {
+       "type": "input:help",
+       "text": "Up to ten peers, checked when the verdict is watch or at risk."
       },
       {
        "click": "ok"
@@ -983,7 +997,7 @@
     },
     {
      "id": "ends",
-     "say": "Each verdict ends on what it says and the verdict itself. Watch says the dividend is worth watching.",
+     "say": "Each outcome view says what it means. The verdicts show the verdict itself, and partial shows what it could work out.",
      "do": [
       {
        "click": "xp:variant:WATCH"
@@ -1057,6 +1071,44 @@
       },
       {
        "click": "ok"
+      },
+      {
+       "click": "xp:variant:ZERO_PAYOUT"
+      },
+      {
+       "type": "input:show-label",
+       "text": "From"
+      },
+      {
+       "type": "input:show-value",
+       "text": "/sources"
+      },
+      {
+       "click": "opt:show-as:words"
+      },
+      {
+       "click": "ok"
+      },
+      {
+       "click": "xp:variant:PARTIAL"
+      },
+      {
+       "type": "input:say",
+       "text": "Some figures were missing for {ticker}"
+      },
+      {
+       "type": "input:show-label",
+       "text": "Payout ratio"
+      },
+      {
+       "type": "input:show-value",
+       "text": "/payoutRatio"
+      },
+      {
+       "click": "opt:show-as:words"
+      },
+      {
+       "click": "ok"
       }
      ],
      "by": "agent"
@@ -1092,6 +1144,99 @@
       }
      ],
      "by": "agent"
+    }
+   ]
+  },
+  {
+   "id": "tried",
+   "title": "Its experience, approved",
+   "beats": [
+    {
+     "id": "run",
+     "say": "The agent runs the capability it just built on the description's own example, ticker MCD. It watches the run pass through every step it wrote.",
+     "do": [
+      {
+       "click": "top:run"
+      },
+      {
+       "type": "input:in-ticker",
+       "text": "MCD"
+      },
+      {
+       "click": "run:go"
+      },
+      {
+       "wait": 4500
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "watch",
+     "say": "The run says watch, with the ratios its expressions worked out and the explanation written from them.",
+     "do": [
+      {
+       "wait": 3000
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "xp-ready",
+     "say": "Now the agent shows the experience it generated, on the description's example, just as a person will see it. It waits for approval, and the chat stays open for anything.",
+     "do": [
+      {
+       "wait": 2600
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "xp-change",
+     "say": "They want the verdict to read at a glance, so they describe it in the chat. The ratios should sit on a gauge against the description's own lines.",
+     "do": [
+      {
+       "type": "input:agent-say",
+       "text": "Show the verdict as a gauge: the payout ratio against the 60 and 90 percent lines, and the cover against 1.0 and 1.5 times, in green, amber and red."
+      },
+      {
+       "click": "agent:send"
+      },
+      {
+       "wait": 700
+      }
+     ]
+    },
+    {
+     "id": "component",
+     "say": "Nothing in the library draws that, so the agent makes a component, as data in the component grammar. It puts it on the verdicts and runs the example again.",
+     "do": [
+      {
+       "turn": "agent"
+      },
+      {
+       "wait": 1600
+      },
+      {
+       "click": "run:go"
+      },
+      {
+       "wait": 3800
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "xp-approve",
+     "say": "Now the outcome reads at a glance, with McDonald's figures on it. They approve the experience.",
+     "do": [
+      {
+       "click": "agent:approve-xp"
+      },
+      {
+       "wait": 900
+      }
+     ]
     }
    ]
   },
@@ -1261,39 +1406,9 @@
    ]
   },
   {
-   "id": "tried",
-   "title": "Run on its example, offered to models",
+   "id": "authored",
+   "title": "Offered to models, and authored",
    "beats": [
-    {
-     "id": "run",
-     "say": "The agent runs the capability it just built on the description's own example, ticker MCD. It watches the run pass through every step it wrote.",
-     "do": [
-      {
-       "click": "top:run"
-      },
-      {
-       "type": "input:in-ticker",
-       "text": "MCD"
-      },
-      {
-       "click": "run:go"
-      },
-      {
-       "wait": 4500
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "watch",
-     "say": "The run says watch, with the ratios its expressions worked out and the explanation written from them.",
-     "do": [
-      {
-       "wait": 3000
-      }
-     ],
-     "by": "agent"
-    },
     {
      "id": "offered",
      "say": "Last, it checks that models can find it. Asked whether McDonald's dividend is safe, OV3's selection role is offered the new capability first.",
@@ -1316,13 +1431,7 @@
       }
      ],
      "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "authored",
-   "title": "Authored through the catalogue",
-   "beats": [
+    },
     {
      "id": "changes",
      "say": "Then it authors the capability. Its change set holds every part it built, and beside them, what the backend needs to add.",

@@ -151,7 +151,7 @@ function contactOf(rng, parentCap, pin) {
  * @param {any} D @param {any} r
  * @returns {{ t: number, kind: string, ex: number, op: number }[]}
  */
-function skeletonOf(D, r) {
+export function skeletonOf(D, r) {
   /** @type {{ t: number, n: number, kind: string, ex: number, op: number }[]} */
   const ev = [];
   let n = 0;
@@ -250,7 +250,7 @@ export function runOf(D, sp, ctx) {
     seq: sp.seq, id, cap: sp.capability, ns: F.namespace, by: sp.by, principal: principal.id, session: session.session_id,
     writer: sp.writer ?? F.writers[sp.seq % F.writers.length], admitted: sp.at, input: sp.input, story: sp.story ?? null, key: sp.key ?? null,
     invisible: !!sp.invisible, standIn: sp.standIn ?? null, derivedAt: !!sp.derivedAt, round: sp.round ?? null, never: !!sp.never,
-    version: c?.source?.authority?.version ?? null, definition: c?.source?.definition ?? null, model: pin?.id ?? null,
+    version: c?.source?.authority?.version ?? null, definition: c?.source?.definition ?? null, model: pin?.id ?? null, leaseClock: sp.leaseClock ?? null,
   };
   run.started = sp.at + Math.round(r.span(F.durations.queue) * PER_MS);
   if (!sp.never) {
@@ -268,8 +268,8 @@ export function runOf(D, sp, ctx) {
     run.outcome = root;
     run.failure = run.state === 'failed' ? (sp.denied ? sp.denied.code : root.classification === 'unmatched' ? 'RUN_FAILED' : 'OUTCOME_FAILURE') : null;
     run.completed = run.ended + Math.round(r.span(F.durations.persist) * PER_MS) + Math.round((sp.persistWait ?? 0) * PER_MS);
-    if (run.ended > now) { run.state = 'active'; run.completed = null; }
-    else if (!sp.story && r.next() < F.rare.incomplete && sp.at < now - 3 * PER_DAY) { run.state = 'incomplete'; run.cut = run.started + Math.floor((run.ended - run.started) * r.next()); run.completed = null; }
+    // A run still going at the fixture's clock keeps its end and completion: they arrive as the clock reaches them (stateOf, tablesAt).
+    if (run.ended <= now && !sp.story && r.next() < F.rare.incomplete && sp.at < now - 3 * PER_DAY) { run.state = 'incomplete'; run.cut = run.started + Math.floor((run.ended - run.started) * r.next()); run.completed = null; }
     run.attempts = [{ n: 1, started: run.started, ended: run.state === 'active' || run.state === 'incomplete' ? null : run.ended, state: run.state, worker: `sfx-kernel-${1 + (sp.seq % 6)}` }];
     if (!sp.story && run.state === 'completed' && r.next() < F.rare.retry) run.attempts.unshift({ n: 0, started: run.started - ms(r.span([200, 2000])), ended: run.started - ms(r.span([20, 150])), state: 'failed', worker: `sfx-kernel-${1 + ((sp.seq + 3) % 6)}`, failure: 'WORKER_LOST' });
     run.attempts.forEach((/** @type {any} */ a, /** @type {number} */ i) => { a.n = i + 1; });
@@ -300,6 +300,35 @@ function outcomeOf(D, cap, want, ok) {
 /**
  * The world: every run and every table row, from the fixture. @param {any} D the bundle: { fixture, circuits, dispatch, captured, objects }
  */
+/**
+ * The time each table's rows are placed at, by column, so the database can be shown as of any instant: a row is there once its time has
+ * come, and a column that says when something ended reads empty until then.
+ */
+export const ROW_TIME = {
+  'evidence.run': 'admitted_at', 'evidence.run_completion': 'completed_at', 'evidence.run_trace_chunk': 'received_at', 'evidence.run_call_chain_chunk': 'indexed_at',
+  'evidence.run_call_chain_call': 'event_at', 'evidence.run_capture_issue': 'recorded_at', 'evidence.access_audit': 'read_at', 'evidence.run_request': 'requested_at',
+  'evidence.run_attempt': 'started_at', 'evidence.lease_observation': 'observed_at', 'diagnostics.capture_interval': 'from_at', 'diagnostics.wait_capture': 'captured_at',
+  'analysis.claim': 'said_at', 'analysis.claim_finding': 'found_at', 'identity.session': 'created_at',
+};
+/** Columns that read empty until their time has come, and what else changes with them. @type {Record<string, (row: any, now: number) => any>} */
+const LATER = {
+  'evidence.run_attempt': (x, now) => (x.ended_at && ticksOf(x.ended_at) > now ? { ...x, ended_at: null, state: 'active', failure_code: null } : x),
+  'evidence.run_request': (x, now) => (x.responded_at && ticksOf(x.responded_at) > now ? { ...x, responded_at: null, response: 'PENDING', run_id: null } : x),
+  'identity.session': (x, now) => (ticksOf(x.last_seen_at) > now ? { ...x, last_seen_at: iso7(now) } : x),
+  'diagnostics.capture_interval': (x, now) => (ticksOf(x.to_at) > now ? { ...x, to_at: iso7(now), note: x.note ?? 'capturing' } : x),
+};
+/** The tables as the database holds them at an instant. @param {Record<string, any[]>} T @param {number} now */
+export function tablesAt(T, now) {
+  /** @type {Record<string, any[]>} */
+  const out = {};
+  for (const [t, rows] of Object.entries(T)) {
+    const col = /** @type {Record<string, string>} */ (ROW_TIME)[t];
+    const later = LATER[t];
+    out[t] = !col ? rows : rows.filter((x) => x[col] == null || ticksOf(x[col]) <= now).map((x) => (later ? later(x, now) : x));
+  }
+  return out;
+}
+
 export function world(D) {
   const F = D.fixture;
   const rng = rngOf(F.seed);
@@ -349,6 +378,14 @@ export function world(D) {
     back -= PER_S + rng.int(0, PER_S);
   }
   for (const r of S.agent.standIns) specs.push({ seq: seq++, id: r.id, capability: r.capability, by: S.agent.by, at: ticksOf(r.at), input: r.input ?? {}, want: r.outcome, story: 'agent-trial', standIn: r.because });
+  // A report OV3 is still running at the fixture's clock, and the runs that arrive after it as the clock moves on.
+  if (S.live) specs.push({ seq: seq++, id: S.live.id, capability: S.live.capability, by: S.live.by, at: ticksOf(S.live.at), input: S.live.input ?? {}, want: S.live.outcome ?? null, story: 'live', seconds: S.live.seconds });
+  const A = F.arrivals;
+  if (A) for (let t = now + rng.int(5, 40) * PER_S; t < now + A.minutes * 60 * PER_S; t += Math.round((60 / A.perMinute) * PER_S * (0.4 + rng.next() * 1.2))) {
+    const want = rng.pick(A.capabilities);
+    const m = F.mix.find((/** @type {any} */ x) => x.capability === want);
+    specs.push({ seq: seq++, capability: m.capability, by: rng.weighted(A.by), at: t, input: Object.fromEntries(Object.entries(m.input ?? {}).map(([kk, v]) => [kk, rng.pick(/** @type {any[]} */ (v))])), want: rng.weighted(m.outcomes), story: 'arrival' });
+  }
   for (let i = 0; i < S.agent.stopped.count; i += 1) specs.push({ seq: seq++, capability: S.agent.stopped.capability, by: S.agent.by, at: ticksOf(S.agent.stopped.from) + i * 47 * PER_S + rng.int(0, PER_S), input: {}, want: null, story: 'agent-stopped', never: true });
 
   // Each run laid out.
@@ -367,7 +404,7 @@ export function world(D) {
  * issue takes its chunk out, or breaks its digest or its content.
  * @param {any} run @param {any} r
  */
-function chunksOf(run, r) {
+export function chunksOf(run, r) {
   if (run.archived) return [];
   const ev = run.skeleton;
   /** @type {number[][]} */
@@ -414,30 +451,9 @@ function tablesOf(D, F, runs, sessions, rng, now) {
   for (const s of sessions) put('identity.session', { session_id: s.session_id, principal_id: s.principal_id, attempt_id: rng.uuid(), security_version: 3, credential_version: 2, verifier_hash: hex(rng.hex(64)), created_at: iso7(s.created_at), expires_at: iso7(s.created_at + 12 * 3600 * PER_S), last_seen_at: iso7(s.last), revoked_at: null, verifier_digest: null });
   for (const m of F.models) put('identity.inference_model', { model_id: m.id, provider_id: m.provider, declared_version: m.version, definition_json: JSON.stringify({ model: m.id, provider: m.provider }), definition_digest: hex(sha256(m.id)), registered_at: iso7(ticksOf(F.epoch)) });
   for (const r of F.roles) put('identity.inference_role', { role_id: r, description: r.replace(/-/g, ' ') });
-  let audit = 1, issueId = 1;
-  for (const r of runs) {
-    put('evidence.run', { run_id: r.id, principal_id: r.principal, session_id: r.session, capability_id: r.cap, namespace_id: r.ns, writer_id: r.writer, admitted_at: iso7(r.admitted), flight_recording_id: null });
-    if (r.completed != null) {
-      const runJson = { runId: r.id, state: r.state, exitCode: r.state === 'completed' ? 0 : 1, startedAt: iso3(r.started), endedAt: iso3(r.ended), partial: false, output: { available: r.state === 'completed' }, ...(r.failure ? { failure: { code: r.failure } } : {}), outcome: r.outcome, attempt: r.attempts.length, environment: F.environment, writer: r.writer, declaration: { capability: r.cap, version: r.version, definition: r.definition }, ...(r.model ? { model: r.model } : {}), ...(r.tokens ? { tokens: r.tokens } : {}) };
-      const output = { contractId: D.circuits[r.cap]?.then?.contract ?? null, outcomeVariant: r.outcome?.variant ?? null, ...(r.input?.ticker ? { ticker: r.input.ticker } : {}) };
-      const runText = JSON.stringify(runJson), outText = JSON.stringify(output);
-      put('evidence.run_completion', { run_id: r.id, run_json: runText, graph_json: null, output_json: r.state === 'completed' ? outText : null, latest_cursor: r.skeleton.length, trace_complete: r.issue || r.archived ? 0 : 1, material_digest: hex(sha256(runText + outText)), completed_at: iso7(r.completed), graphs_json: null });
-    }
-    for (const c of r.chunks) {
-      if (c.missing) continue;
-      put('evidence.run_trace_chunk', { run_id: r.id, first_cursor: c.first, last_cursor: c.last, record_count: c.count, content_digest: () => hex(chunkDigest(D, r, c)), content: () => ({ text: chunkText(D, r, c) }), received_at: iso7(c.received) });
-    }
-    const calls = r.skeleton.map((/** @type {any} */ e, /** @type {number} */ i) => ({ ...e, cursor: i + 1 })).filter((/** @type {any} */ e) => e.kind === 'nested-capability-invocation.v1');
-    for (const c of r.chunks.filter((/** @type {any} */ k) => !k.missing && calls.some((/** @type {any} */ e) => e.cursor >= k.first && e.cursor <= k.last))) {
-      put('evidence.run_call_chain_chunk', { run_id: r.id, first_cursor: c.first, last_cursor: c.last, record_count: c.count, source_digest: () => hex(chunkDigest(D, r, c)), indexed_at: iso7(c.received + 2 * PER_S) });
-      for (const e of calls.filter((/** @type {any} */ x) => x.cursor >= c.first && x.cursor <= c.last)) { const ex = r.execs[e.ex], p = r.execs[ex.parent]; put('evidence.run_call_chain_call', { run_id: r.id, cursor_id: e.cursor, first_cursor: c.first, source_digest: () => hex(chunkDigest(D, r, c)), event_at: iso7(e.t), capability_id: ex.cap, root_execution_id: ex.id, parent_execution_id: p.id, invoking_cell_id: `cell:mechanic:${p.cap}.${ex.viaOp}` }); }
-    }
-    for (const c of r.chunks.filter((/** @type {any} */ k) => k.issue)) put('evidence.run_capture_issue', { issue_id: issueId++, run_id: r.id, code: c.issue, first_cursor: c.first, last_cursor: c.last, recorded_at: iso7(c.received + PER_S) });
-    for (const a of r.reads) put('evidence.access_audit', { audit_id: audit++, principal_id: a.by, run_id: r.id, read_at: iso7(a.at) });
-    // Proposed: the request that asked for the run, its attempts.
-    put('evidence.run_request', { request_id: r.request.id, correlation_id: r.request.correlation, idempotency_key: r.request.idempotency, principal_id: r.principal, session_id: r.session, capability_id: r.cap, request_json: JSON.stringify(r.input ?? {}), request_digest: hex(sha256(`${r.cap}:${JSON.stringify(r.input ?? {})}`)), origin: r.request.origin, requested_at: iso7(r.request.requested), responded_at: iso7(r.admitted + ms(3)), response: 'ADMITTED', run_id: r.id, refusal_code: null });
-    for (const a of r.attempts) put('evidence.run_attempt', { run_id: r.id, attempt: a.n, worker_id: a.worker, started_at: at7(a.started), ended_at: at7(a.ended), state: a.state, failure_code: a.failure ?? (a.state === 'failed' ? r.failure : null) });
-  }
+  const ctr = { audit: 1, issue: 1 };
+  for (const r of runs) putRun(D, F, r, put, ctr);
+
   // Calls the index kept for runs the database has no row for.
   for (let i = 0; i < F.unknownRuns; i += 1) {
     const id = rng.uuid(), t = now - rng.int(5, 200) * PER_DAY;
@@ -457,9 +473,47 @@ function tablesOf(D, F, runs, sessions, rng, now) {
   return T;
 }
 
-/** Proposed evidence.lease_observation: each statements read's lease, and the story's denial and its other clock. */
-function leasesOf(/** @type {any} */ D, /** @type {any} */ F, /** @type {any[]} */ runs, /** @type {any} */ rng, /** @type {Function} */ put) {
-  let id = 1;
+/**
+ * Every row the database keeps for one run, written through put: the run, its completion, chunks, call index, capture issues, reads, and
+ * the proposed request and attempts. @param {any} D @param {any} F @param {any} r @param {Function} put @param {{ audit: number, issue: number }} ctr
+ */
+export function putRun(D, F, r, put, ctr) {
+  put('evidence.run', { run_id: r.id, principal_id: r.principal, session_id: r.session, capability_id: r.cap, namespace_id: r.ns, writer_id: r.writer, admitted_at: iso7(r.admitted), flight_recording_id: null });
+  if (r.completed != null) {
+    const runJson = { runId: r.id, state: r.state, exitCode: r.state === 'completed' ? 0 : 1, startedAt: iso3(r.started), endedAt: iso3(r.ended), partial: false, output: { available: r.state === 'completed' }, ...(r.failure ? { failure: { code: r.failure } } : {}), outcome: r.outcome, attempt: r.attempts.length, environment: F.environment, writer: r.writer, declaration: { capability: r.cap, version: r.version, definition: r.definition }, ...(r.model ? { model: r.model } : {}), ...(r.tokens ? { tokens: r.tokens } : {}) };
+    const output = { contractId: D.circuits[r.cap]?.then?.contract ?? null, outcomeVariant: r.outcome?.variant ?? null, ...(r.input?.ticker ? { ticker: r.input.ticker } : {}) };
+    const runText = JSON.stringify(runJson), outText = JSON.stringify(output);
+    put('evidence.run_completion', { run_id: r.id, run_json: runText, graph_json: null, output_json: r.state === 'completed' ? outText : null, latest_cursor: r.skeleton.length, trace_complete: r.issue || r.archived ? 0 : 1, material_digest: hex(sha256(runText + outText)), completed_at: iso7(r.completed), graphs_json: null });
+  }
+  for (const c of r.chunks) {
+    if (c.missing) continue;
+    put('evidence.run_trace_chunk', { run_id: r.id, first_cursor: c.first, last_cursor: c.last, record_count: c.count, content_digest: () => hex(chunkDigest(D, r, c)), content: () => ({ text: chunkText(D, r, c) }), received_at: iso7(c.received) });
+  }
+  const calls = r.skeleton.map((/** @type {any} */ e, /** @type {number} */ i) => ({ ...e, cursor: i + 1 })).filter((/** @type {any} */ e) => e.kind === 'nested-capability-invocation.v1');
+  for (const c of r.chunks.filter((/** @type {any} */ k) => !k.missing && calls.some((/** @type {any} */ e) => e.cursor >= k.first && e.cursor <= k.last))) {
+    put('evidence.run_call_chain_chunk', { run_id: r.id, first_cursor: c.first, last_cursor: c.last, record_count: c.count, source_digest: () => hex(chunkDigest(D, r, c)), indexed_at: iso7(c.received + 2 * PER_S) });
+    for (const e of calls.filter((/** @type {any} */ x) => x.cursor >= c.first && x.cursor <= c.last)) { const ex = r.execs[e.ex], p = r.execs[ex.parent]; put('evidence.run_call_chain_call', { run_id: r.id, cursor_id: e.cursor, first_cursor: c.first, source_digest: () => hex(chunkDigest(D, r, c)), event_at: iso7(e.t), capability_id: ex.cap, root_execution_id: ex.id, parent_execution_id: p.id, invoking_cell_id: `cell:mechanic:${p.cap}.${ex.viaOp}` }); }
+  }
+  for (const c of r.chunks.filter((/** @type {any} */ k) => k.issue)) put('evidence.run_capture_issue', { issue_id: ctr.issue++, run_id: r.id, code: c.issue, first_cursor: c.first, last_cursor: c.last, recorded_at: iso7(c.received + PER_S) });
+  for (const a of r.reads) put('evidence.access_audit', { audit_id: ctr.audit++, principal_id: a.by, run_id: r.id, read_at: iso7(a.at) });
+  // Proposed: the request that asked for the run, its attempts.
+  put('evidence.run_request', { request_id: r.request.id, correlation_id: r.request.correlation, idempotency_key: r.request.idempotency, principal_id: r.principal, session_id: r.session, capability_id: r.cap, request_json: JSON.stringify(r.input ?? {}), request_digest: hex(sha256(`${r.cap}:${JSON.stringify(r.input ?? {})}`)), origin: r.request.origin, requested_at: iso7(r.request.requested), responded_at: iso7(r.admitted + ms(3)), response: 'ADMITTED', run_id: r.id, refusal_code: null });
+  for (const a of r.attempts) put('evidence.run_attempt', { run_id: r.id, attempt: a.n, worker_id: a.worker, started_at: at7(a.started), ended_at: at7(a.ended), state: a.state, failure_code: a.failure ?? (a.state === 'failed' ? r.failure : null) });
+}
+
+/** One run's rows, by table, its lease observations numbered from `lease`. @param {any} D @param {any} r @param {{ audit: number, issue: number, lease: number }} ctr */
+export function rowsOfRun(D, r, ctr) {
+  /** @type {Record<string, any[]>} */
+  const T = {};
+  const put = (/** @type {string} */ t, /** @type {any} */ row) => (T[t] ??= []).push(row);
+  putRun(D, D.fixture, r, put, ctr);
+  ctr.lease = leasesOf(D, D.fixture, [r], null, put, ctr.lease);
+  return T;
+}
+
+/** Proposed evidence.lease_observation: each statements read's lease, and the story's denial and its other clock. Returns the next id. */
+function leasesOf(/** @type {any} */ D, /** @type {any} */ F, /** @type {any[]} */ runs, /** @type {any} */ rng, /** @type {Function} */ put, start = 1) {
+  let id = start;
   for (const r of runs.filter((x) => x.cap === 'read-yahoo-financial-statements' && x.execs?.length && !x.archived)) {
     const ops = r.execs[0].ops;
     const first = ops.find((/** @type {any} */ o) => o.name !== 'prepare' && o.start != null);
@@ -475,6 +529,7 @@ function leasesOf(/** @type {any} */ D, /** @type {any} */ F, /** @type {any[]} 
     put('evidence.lease_observation', { observation_id: id++, lease_key: key, event: 'acquired', run_id: r.id, attempt: r.attempts.length, holder_run_id: r.id, holder_attempt: r.attempts.length, observed_at: iso7(first.start + skew), expires_at: iso7(first.start + skew + 30 * PER_S), clock: 'lease-service' });
     if (last?.end != null && r.state !== 'active') put('evidence.lease_observation', { observation_id: id++, lease_key: key, event: 'released', run_id: r.id, attempt: r.attempts.length, holder_run_id: r.id, holder_attempt: r.attempts.length, observed_at: iso7(last.end + skew), expires_at: null, clock: 'lease-service' });
   }
+  return id;
 }
 
 /** Proposed diagnostics.capture_interval and wait_capture: an hour of coverage at a time for the last week, with its gaps, and the waits it saw. */

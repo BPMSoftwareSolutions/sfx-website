@@ -12,7 +12,7 @@
  *   import { agentCanvasOf, agentLensOf, agentDockOf, agentDrawingOf, agentStep, simulatedRunOf } from './agentview.js';
  */
 import { esc, cut } from './draw.js';
-import { fill, itemOf, findingsOf, blankOf } from './model.js';
+import { fill, itemOf, findingsOf, blankOf, apply, stage } from './model.js';
 import { btn, icon } from './lens.js';
 import { layoutOf, runBuilt } from './agent.js';
 import { circuitOf } from './app.js';
@@ -279,77 +279,118 @@ export function agentLensOf(S, D) {
 
 // ------------------------------------------------------------------ the agent at work, beside the workbench
 
+/** The requests the person has made and the agent has done, in order. @param {any} S @param {any} s */
+const doneRequests = (S, s) => (s.requests ?? []).filter((/** @type {any} */ r) => (S.agent?.applied ?? []).includes(r.id));
+
 /**
- * The agent's plan for the blueprint the person approved, each part ticked as it stands on the workbench: its fields, steps and expressions,
- * outcomes, what its result carries, its words, its experience, its later scenario with its for-each and transition, its named transformation,
- * a run of what it built on the description's own example, its offer to models, and its authoring through the catalogue. Worked out from the
- * state alone.
- * @param {any} S @param {any} D @param {any} s @returns {{ kind: string, label: string, done: boolean, gone?: boolean }[]}
+ * What the agent thinks as it builds the blueprint the person approved: one line for each altitude of the capability, in order, the ones done
+ * in the past tense and the one it is on now in the present, each worked out from the state alone: the capability, its input fields, its
+ * operations and their provider bindings, its expressions, its outcomes, what its result carries, its words, the input experience and the
+ * outcome experience, a run on the description's example, the person's approval of the experience, its source's later scenario, its offer to
+ * models and its authoring through the catalogue. An altitude is done only once the one before it is.
+ * @param {any} S @param {any} D @param {any} s @returns {{ id: string, glyph: string, done: boolean, text: string, k: number, n: number }[]}
  */
-export function planOf(S, D, s) {
-  const W = D.surface.agent.plan, spec = approvedOf(S, s), cap = spec.capability.id, c = S.E.circuits[cap], root = spec.scenarios[0];
+export function thoughtsOf(S, D, s) {
+  const W = D.surface.agent.thoughts, spec = approvedOf(S, s), cap = spec.capability.id, c = S.E.circuits[cap], root = spec.scenarios[0];
   const has = (/** @type {string} */ kind, /** @type {string} */ key) => !!c && live(itemOf(S.E, cap, kind, key, D));
-  // What the person's answers did to the parts they were asked about while it built: taken out, or renamed.
-  const asked = S.agent?.asks ?? {};
-  /** @type {Map<string, any>} */
-  const fate = new Map((s.says.asks ?? []).map((/** @type {any} */ a) => [a.about, a.options.find((/** @type {any} */ o) => o.id === asked[a.id])]).filter((/** @type {any[]} */ [, o]) => o && (o.removes || o.becomes)));
-  const row = (/** @type {string} */ kind, /** @type {string} */ key, /** @type {string} */ word) => { const o = fate.get(`${kind}:${key}`); if (o?.removes) return { kind, label: fill(word, { name: key, id: key }), done: !has(kind, key), gone: true }; const [k, now] = o?.becomes ? o.becomes.split(':') : [kind, key]; return { kind, label: fill(word, { name: now, id: now }), done: has(k, now) }; };
-  /** @type {{ kind: string, label: string, done: boolean, gone?: boolean }[]} */
-  const rows = [{ kind: 'capability', label: fill(W.capability, { id: cap }), done: !!c }];
-  for (const f of root.given.fields) rows.push(row('field', f.name, W.field));
-  for (const st of root.event.steps) {
-    rows.push({ kind: 'operation', label: fill(W.step, { name: opOf(st) }), done: has('operation', opOf(st)) });
-    if (st.kind === 'transform') { const op = itemOf(S.E, cap, 'operation', st.name, D); rows.push({ kind: 'expression', label: fill(W.expression, { name: st.name }), done: Object.keys(op?.configuration?.expression?.fields ?? {}).length > 0 || op?.configuration?.expression?.op === 'let' }); }
-  }
-  for (const o of root.then.outcomes) rows.push(row('variant', o.id, W.outcome));
-  rows.push({ kind: 'then', label: W.carries, done: !!c && (c.then?.members ?? []).filter(live).length > 0 });
-  rows.push({ kind: 'capability', label: W.words, done: !!c && !!c.words?.promise && !!c.identity?.domain && (c.inquiries ?? []).length > 0 });
-  rows.push({ kind: 'experience', label: W.experience, done: !!c?.experience && live(c.experience) });
-  for (const sc of spec.scenarios.slice(1)) {
-    rows.push({ kind: 'source', label: fill(W.scenario, { id: sc.id }), done: (c?.bundle?.scenarios ?? []).some((/** @type {any} */ x) => x.scenarioId === sc.id) });
-    rows.push({ kind: 'source', label: fill(W.forEach, { id: sc.id }), done: (c?.bundle?.executionAuthorities ?? []).some((/** @type {any} */ x) => x.owningScenarioId === sc.id && (x.operations ?? []).some((/** @type {any} */ o) => o.kind === 'for-each')) });
-    rows.push({ kind: 'source', label: fill(W.transition, { id: sc.id }), done: (c?.bundle?.transitions ?? []).some((/** @type {any} */ t) => t.to?.scenarioId === sc.id && t.edgeGroupId) });
-  }
-  rows.push({ kind: 'source', label: W.named, done: (c?.bundle?.semanticTransformations ?? []).length > 0 });
-  const ex = root.given.fields.find((/** @type {any} */ f) => f.example !== undefined);
-  rows.push({ kind: 'run', label: fill(W.tried, { field: ex?.name ?? '', value: ex?.example ?? '' }), done: !!S.last?.[cap] });
-  rows.push({ kind: 'entry', label: W.offered, done: !!c && c.mcp === true });
-  rows.push({ kind: 'proposal', label: W.authored, done: !!c && !!S.receipt && !S.changes.some((/** @type {any} */ ch) => ch.cap === cap) });
-  return rows;
+  const count = (/** @type {string[]} */ keys, /** @type {(k: string) => boolean} */ ok) => ({ k: keys.filter(ok).length, n: keys.length, list: keys.join(', ') });
+  const fields = root.given.fields.map((/** @type {any} */ f) => f.name), ops = root.event.steps.map(opOf);
+  const bound = root.event.steps.filter((/** @type {any} */ st) => st.provider).map((/** @type {any} */ st) => ({ op: opOf(st), provider: st.provider }));
+  const transforms = root.event.steps.filter((/** @type {any} */ st) => st.kind === 'transform').map((/** @type {any} */ st) => st.name);
+  const outs = root.then.outcomes.map((/** @type {any} */ o) => o.id), carries = root.then.carries.map((/** @type {any} */ m) => m.name);
+  const x = c?.experience && live(c.experience) ? c.experience : null;
+  const ends = spec.experience.outcomes.filter((/** @type {any} */ o) => o.shows.length && outs.includes(o.outcome)).map((/** @type {any} */ o) => o.outcome);
+  const later = spec.scenarios.slice(1), ex = root.given.fields.find((/** @type {any} */ f) => f.example !== undefined);
+  const expressed = (/** @type {string} */ n) => { const e = itemOf(S.E, cap, 'operation', n, D)?.configuration?.expression; return !!e && (e.op === 'let' || Object.keys(e.fields ?? {}).length > 0); };
+  const members = new Set((c?.then?.members ?? []).filter(live).map((/** @type {any} */ m) => m.name));
+  const b = c?.bundle ?? {};
+  /** @type {[string, string, { k: number, n: number, list: string }, Record<string, unknown>][]} */
+  const steps = [
+    ['capability', 'route', count([cap], () => !!c), { id: cap }],
+    ['fields', D.kinds.kinds.field.glyph, count(fields, (f) => has('field', f)), {}],
+    ['operations', 'stages', count(ops, (o) => has('operation', o)), {}],
+    ['bindings', 'connect', count(bound.map((/** @type {any} */ x) => x.provider), (p) => bound.some((/** @type {any} */ x) => x.provider === p && has('operation', x.op))), {}],
+    ['expressions', 'derive', count(transforms, expressed), {}],
+    ['outcomes', 'check-circle', count(outs, (o) => has('variant', o)), {}],
+    ['carries', D.kinds.kinds.then.glyph, count(carries, (m) => members.has(m)), {}],
+    ['words', 'pencil', count(['words'], () => !!c && !!c.words?.promise && !!c.identity?.domain && (c.inquiries ?? []).length > 0), {}],
+    ['inputXp', 'input-mark', count(fields, (f) => !!x && (x.inputs ?? []).some((/** @type {any} */ a) => a.field === f && a.hint)), {}],
+    ['outcomeXp', 'card', count(ends, (o) => !!x && (x.outcomes ?? []).filter(live).some((/** @type {any} */ e) => e.variant === o && (e.shows ?? []).length > 0)), {}],
+    ['tried', 'play', count(['run'], () => !!S.last?.[cap]), { field: ex?.name ?? '', value: ex?.example ?? '', outcome: S.last?.[cap]?.outcome?.id ?? '' }],
+    ['approval', 'eye', count(['xp'], () => !!S.agent?.xpApproved), {}],
+    ...later.map((/** @type {any} */ sc) => /** @type {[string, string, any, any]} */ (['scenario', 'layers', count(['scenario', 'each', 'transitions'], (k) => (k === 'scenario' ? (b.scenarios ?? []).some((/** @type {any} */ y) => y.scenarioId === sc.id) : k === 'each' ? (b.executionAuthorities ?? []).some((/** @type {any} */ y) => y.owningScenarioId === sc.id && (y.operations ?? []).some((/** @type {any} */ o) => o.kind === 'for-each')) : (b.transitions ?? []).some((/** @type {any} */ t) => t.to?.scenarioId === sc.id && t.edgeGroupId))), { id: sc.id }])),
+    ['named', 'derive', count(['named'], () => (b.semanticTransformations ?? []).length > 0), {}],
+    ['offered', D.kinds.kinds.entry.glyph, count(['offer'], () => !!c && c.mcp === true), {}],
+    ['authored', 'proposal', count(['authored'], () => !!c && !!S.receipt && !S.changes.some((/** @type {any} */ ch) => ch.cap === cap)), {}],
+  ];
+  let before = true;
+  return steps.map(([id, glyph, k, v]) => {
+    const done = before && k.k === k.n;
+    before = done;
+    return { id, glyph, done, k: k.k, n: k.n, text: fill(done ? W[id].done : W[id].doing, { ...v, n: k.n, k: k.k, list: k.list }) };
+  });
 }
 
-/** What the agent asks while it builds, once its part is reached. @param {any} S @param {any} D @param {any} s @param {string} cap */
-const asksOf = (S, D, s, cap) => (s.says.asks ?? []).filter((/** @type {any} */ a) => { const [kind, key] = a.after.split(':'); return !!S.E.circuits[cap] && live(itemOf(S.E, cap, kind, key, D)); });
-
-/** The agent's panel beside the workbench while it builds: what it says, the checks its loop answers, its plan, and at the end, Run it. @param {any} S @param {any} D */
+/** The agent's panel beside the workbench while it builds: its thoughts, what it says and asks for, the checks its loop answers, the chat. @param {any} S @param {any} D */
 export function agentDockOf(S, D) {
   if (!S.agent?.building || S.view === 'agent') return '';
   const W = D.surface.agent, s = sessionOf(S, D);
   if (!s) return '';
-  const spec = approvedOf(S, s), cap = spec.capability.id, rows = planOf(S, D, s), done = rows.filter((r) => r.done).length, built = done === rows.length;
+  const spec = approvedOf(S, s), cap = spec.capability.id, rows = thoughtsOf(S, D, s), done = rows.filter((r) => r.done).length, built = done === rows.length;
+  const now = rows.find((r) => !r.done);
   const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).length;
   const found = S.E.circuits[cap] ? findingsOf(S.E, cap, D) : [];
-  const now = rows.findIndex((r) => !r.done);
+  // What it has thought, the made request's thoughts after the run they followed, and what it is thinking now.
+  const asked = doneRequests(S, s);
+  const lines = rows.filter((r) => r.done).flatMap((r) => [`<li class="is-done">${icon('check')}<span>${esc(r.text)}</span></li>`, ...(r.id === 'tried' ? asked.flatMap((/** @type {any} */ q) => q.thoughts.map((/** @type {string} */ t) => `<li class="is-done is-asked">${icon('sparkle')}<span>${esc(t)}</span></li>`)) : [])]);
+  if (now) lines.push(`<li class="is-now">${icon(now.glyph)}<span>${esc(now.text)}</span></li>`);
+  // What it says: approved; the experience to approve; each request and its answer; approved; built, with Run it.
   const talk = [msg(D, 'agent', esc(s.says.approved))];
-  for (const a of asksOf(S, D, s, cap)) {
-    const answer = S.agent?.asks?.[a.id];
-    talk.push(msg(D, 'agent', `${esc(a.says)}${answer ? '' : `<span class="opts">${a.options.map((/** @type {any} */ o) => btn(`ask:${a.id}:${o.id}`, { agent: { asks: { [a.id]: o.id } } }, `<span>${esc(o.word)}</span>`, 'opt')).join('')}</span>`}`));
-    if (answer) talk.push(msg(D, 'you', esc(a.options.find((/** @type {any} */ o) => o.id === answer)?.word ?? answer)), msg(D, 'agent', esc(a.then)));
+  const reviewing = rows.find((r) => r.id === 'tried')?.done;
+  if (reviewing) {
+    const waiting = now?.id === 'approval';
+    talk.push(msg(D, 'agent', `${esc(s.says.xpReady)}${waiting ? `<span class="opts">${btn('agent:approve-xp', { agent: { xpApproved: true } }, `${icon('check')}<span>${esc(W.approveXp)}</span>`, 'act primary')}${btn('agent:configure', { open: cap, sel: 'experience' }, `${icon('pencil')}<span>${esc(W.configure)}</span>`, 'act ghost')}</span>` : ''}`));
+    for (const q of asked) talk.push(msg(D, 'you', esc(q.asks)), msg(D, 'agent', esc(q.says)));
+    const pending = (s.requests ?? []).find((/** @type {any} */ r) => r.id === S.agent?.pending);
+    if (pending) talk.push(msg(D, 'you', esc(S.agent?.pendingText ?? pending.asks)), msg(D, 'agent', `<span class="ag-thinking">${icon('sparkle')}${esc(W.thinking)}</span>`));
+    if (S.agent?.xpApproved) talk.push(msg(D, 'you', esc(W.approveXp)), msg(D, 'agent', esc(s.says.xpApproved)));
   }
   if (built) talk.push(msg(D, 'agent', `${esc(s.says.built)}<span class="opts">${btn('agent:run-it', { agent: { runIt: true } }, `${icon('play')}<span>${esc(W.runIt)}</span>`, 'act primary')}</span>`));
   const checks = found.length
     ? `<ul class="ag-checks">${found.slice(0, D.look.agent.checks).map((f) => `<li class="sev-${esc(f.severity)}">${icon(f.severity === 'danger' ? 'alert' : 'finding')}<span>${esc(f.rule.title)}</span><small>${esc(f.key ?? '')}</small></li>`).join('')}${found.length > D.look.agent.checks ? `<li class="more">${esc(fill(W.moreChecks, { n: found.length - D.look.agent.checks }))}</li>` : ''}</ul>`
     : `<p class="ag-clean">${icon('check-circle')}<span>${esc(S.E.circuits[cap] ? W.clean : W.nothingYet)}</span></p>`;
-  const plan = `<ol class="ag-plan">${rows.map((r, k) => `<li class="${r.done ? 'is-done' : k === now ? 'is-now' : 'is-later'}${r.gone ? ' is-gone' : ''}">${icon(r.done ? (r.gone ? 'trash' : 'check') : D.kinds.kinds[r.kind]?.glyph ?? (r.kind === 'expression' ? 'derive' : r.kind === 'source' ? 'layers' : r.kind === 'run' ? 'play' : r.kind === 'proposal' ? 'proposal' : 'dots'))}<span>${esc(r.label)}</span></li>`).join('')}</ol>`;
+  const text = String(S.form?.['agent-say'] ?? '');
+  const chat = `<div class="ag-compose"><textarea data-t="input:agent-say" data-form="agent-say" rows="2" placeholder="${esc(W.chat)}" spellcheck="false">${esc(text)}</textarea><div class="ag-compose-foot"><small>${esc(W.chatHint)}</small>${btn('agent:send', { agent: { send: true } }, `${icon('arrow-right')}<span>${esc(W.send)}</span>`, 'act primary', !text.trim())}</div></div>`;
   const open = S.E.circuits[cap] && !(S.view === 'circuit' && S.cap === cap) && !built ? btn('agent:open-built', { open: cap }, `${icon('route')}<span>${esc(W.openIt)}</span>`, 'act ghost') : '';
-  return `<aside class="ag-dock" aria-label="${esc(W.view)}"><header>${icon('sparkle')}<div><b>${esc(fill(built ? W.built : W.building, { id: cap }))}</b><small>${esc(fill(W.progress, { done, n: rows.length, changes: mine }))}</small></div>${open}</header><div class="ag-bar"><span style="width:${Math.round((100 * done) / rows.length)}%"></span></div><div class="ag-thread">${talk.reverse().join('')}</div><h4>${icon('finding')}${esc(found.length ? fill(W.toFix, { n: found.length }) : W.checks)}</h4>${checks}<h4>${icon('stages')}${esc(W.planHead)}</h4>${plan}</aside>`;
+  return `<aside class="ag-dock" aria-label="${esc(W.view)}"><header>${icon('sparkle')}<div><b>${esc(fill(built ? W.built : W.building, { id: cap }))}</b><small>${esc(fill(W.progress, { done, n: rows.length, changes: mine }))}</small></div>${open}</header><div class="ag-bar"><span style="width:${Math.round((100 * done) / rows.length)}%"></span></div><h4>${icon('sparkle')}${esc(W.thoughtsHead)}</h4><ol class="ag-thoughts">${lines.join('')}</ol><div class="ag-thread">${talk.reverse().join('')}</div><h4>${icon('finding')}${esc(found.length ? fill(W.toFix, { n: found.length }) : W.checks)}</h4>${checks}${chat}</aside>`;
 }
 
 // ------------------------------------------------------------------ commands and runs
 
 /**
+ * What a request the person made in the chat changes, made with the engine's own edits: the component the agent made, added to the
+ * experience's components and placed on the views it names in place of the value it draws, and what the result must carry for it.
+ * @param {any} S @param {any} D @param {string} cap @param {any} r
+ */
+function requestEditsOf(S, D, cap, r) {
+  const c = S.E.circuits[cap], x = c?.experience;
+  /** @type {any[]} */
+  const edits = [];
+  if (x && r.component) {
+    const show = { label: r.component.title, value: r.replaces ?? '', as: 'component', component: r.component.id, glyph: r.component.glyph };
+    const outcomes = (x.outcomes ?? []).map((/** @type {any} */ e) => ((r.places ?? []).includes(e.variant) ? { ...e, shows: [show, ...(e.shows ?? []).filter((/** @type {any} */ sh) => sh.value !== r.replaces)] } : e));
+    edits.push({ verb: 'set', cap, kind: 'experience', value: { ...x, components: [...(x.components ?? []).filter((/** @type {any} */ k) => k.id !== r.component.id), r.component], outcomes } });
+  }
+  const members = (c?.then?.members ?? []).filter(live);
+  const more = (r.carries ?? []).filter((/** @type {any} */ m) => !members.some((/** @type {any} */ y) => y.name === m.name));
+  if (more.length) edits.push({ verb: 'set', cap, kind: 'then', field: 'members', value: [...members.map((/** @type {any} */ m) => ({ name: m.name, from: m.from, ...(m.path ? { path: m.path } : {}) })), ...more] });
+  return edits;
+}
+
+/**
  * A command of the agent's view, on the state T the workbench has already made of S. The person sends the request and the description,
- * answers what it settled, opens what it shows and approves; the agent takes its turns (turn), from its reading to its blueprint.
+ * answers what it settled, opens what it shows and approves; while it builds they can ask for anything in the chat, approve the experience or
+ * configure it themselves. The agent takes its turns (turn): from its reading to its blueprint, and while it builds, each request it was given.
  * @param {any} S @param {any} T @param {any} D @param {any} c the command's agent member
  */
 export function agentStep(S, T, D, c) {
@@ -360,14 +401,24 @@ export function agentStep(S, T, D, c) {
     delete form['agent-say'];
     if (at === 'ready') return { ...T, form, agent: { ...A, at: 'searched', asked: text } };
     if (at === 'searched') return { ...T, form, sel: null, agent: { ...A, at: 'read', described: text, open: undefined } };
-    return T;
+    // While it builds, the next request the session holds is the one the agent works on, whatever the words (the design simulates).
+    const next = at === 'building' ? (s.requests ?? []).find((/** @type {any} */ r) => !(A.applied ?? []).includes(r.id)) : null;
+    return next ? { ...T, form, agent: { ...A, pending: next.id, pendingText: text } } : T;
   }
   if (c.paste && s) return { ...T, form: { ...form, 'agent-say': s.description.text } };
-  if (c.turn) { const i = ORDER.indexOf(at); return ['read', 'settled', 'reuse'].includes(at) ? { ...T, sel: null, agent: { ...A, at: ORDER[i + 1], open: undefined, take: null } } : T; }
+  if (c.turn) {
+    const i = ORDER.indexOf(at);
+    if (['read', 'settled', 'reuse'].includes(at)) return { ...T, sel: null, agent: { ...A, at: ORDER[i + 1], open: undefined, take: null } };
+    const r = at === 'building' ? (s?.requests ?? []).find((/** @type {any} */ x) => x.id === A.pending) : null;
+    if (!r) return T;
+    const cap = approvedOf(S, s).capability.id;
+    let E = T.E, changes = T.changes;
+    for (const e of requestEditsOf(T, D, cap, r)) { const out = apply(E, e, D); E = out.estate; changes = stage(changes, out.changes); }
+    return { ...T, E, changes, agent: { ...A, pending: null, pendingText: null, applied: [...(A.applied ?? []), r.id] } };
+  }
   if (c.approve) return { ...T, view: 'estate', cap: null, sel: null, trail: [], editor: null, panel: null, from: 'agent', agent: { ...A, at: 'building', building: true, open: undefined, doc: false }, toast: fill(D.surface.agent.approvedToast, { id: approvedOf(S, s)?.capability.id ?? '' }) };
   if (c.runIt) { const cap = approvedOf(S, s)?.capability.id; return cap && S.E.circuits[cap] ? { ...T, view: 'circuit', cap, trail: [cap], sel: null, editor: null, panel: 'run', form: {} } : T; }
   if (c.q) return { ...T, agent: { ...A, q: { ...(A.q ?? {}), ...c.q } } };
-  if (c.asks) return { ...T, agent: { ...A, asks: { ...(A.asks ?? {}), ...c.asks } } };
   const { sel, ...rest } = c;
   return { ...T, ...(sel !== undefined ? { sel } : {}), agent: { ...A, ...rest } };
 }

@@ -1013,3 +1013,32 @@ body.agent-hands .ripple { border-color: var(--violet); }
 .ag-bindings th { text-align: left; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); padding: 6px 8px; border-bottom: 1px solid var(--line2); }
 .ag-bindings td { padding: 7px 8px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
 .ag-bindings td code { color: var(--ink); font-size: 11.5px; } .ag-bindings td small { display: block; color: var(--ink3); font-size: 10.5px; }
+
+/* the agent's thoughts, the request it is working on, and the components it makes */
+.ag-thoughts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 260px; overflow: auto; }
+.ag-thoughts li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: start; font-size: 12px; padding: 4px 8px; border-radius: 7px; color: var(--ink2); }
+.ag-thoughts li .ic { width: 14px; height: 14px; margin-top: 2px; }
+.ag-thoughts li.is-done .ic { color: var(--green); }
+.ag-thoughts li.is-asked .ic { color: var(--violet); }
+.ag-thoughts li.is-now { color: var(--ink); background: color-mix(in srgb, var(--violet) 14%, var(--panel)); box-shadow: inset 2px 0 0 var(--violet); }
+.ag-thoughts li.is-now .ic { color: var(--violet); animation: busy-ic 1.2s ease-in-out infinite; }
+.ag-thinking { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); } .ag-thinking .ic { width: 14px; height: 14px; color: var(--violet); animation: busy-ic 1.2s ease-in-out infinite; }
+.ag-dock .ag-compose-foot small { line-height: 1.35; }
+.xp-comp { display: grid; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--violet) 40%, var(--line)); background: color-mix(in srgb, var(--violet) 5%, var(--panel)); }
+.xp-comp .cx-val-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xp-comp .cx-val-label > span { white-space: normal; }
+.xc-made { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--violet); } .xc-made .ic { width: 12px; height: 12px; }
+.xc-badge { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink2); }
+.xc-badge b { padding: 3px 10px; border-radius: 10px; font-size: 12px; letter-spacing: 0.04em; border: 1px solid var(--tone, var(--line2)); color: var(--tone, var(--ink)); background: color-mix(in srgb, var(--tone, var(--ink3)) 14%, transparent); }
+.xc-tone-ok { --tone: var(--green); } .xc-tone-warn { --tone: var(--amber); } .xc-tone-danger { --tone: var(--red); } .xc-tone-plain { --tone: var(--ink3); }
+.xc-scale { display: grid; gap: 4px; }
+.xc-l { font-size: 11.5px; color: var(--ink2); }
+.xc-bar { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: visible; margin-top: 18px; }
+.xc-band { height: 100%; background: color-mix(in srgb, var(--tone) 55%, transparent); }
+.xc-band:first-child { border-radius: 6px 0 0 6px; } .xc-band:last-of-type { border-radius: 0 6px 6px 0; }
+.xc-marker { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 6px color-mix(in srgb, var(--ink) 50%, transparent); }
+.xc-marker b { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: 11.5px; white-space: nowrap; color: var(--ink); }
+.xc-ticks { position: relative; height: 14px; }
+.xc-tick { position: absolute; transform: translateX(-50%); font-size: 10.5px; color: var(--ink3); white-space: nowrap; }
+.xc-tick:last-child { transform: translateX(-100%); }
+.xc-note { margin: 0; font-size: 12px; color: var(--ink2); }

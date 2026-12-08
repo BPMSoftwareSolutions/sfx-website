@@ -1,0 +1,3085 @@
+{
+ "$comment": "Vectors for the T-SQL engine in js/sql, run by scripts/sql-check.mjs. In sessions, spid is the logical session (1 = 51, 2 = 52, 3 = 53).",
+ "fixture": {
+  "objects": [
+   {
+    "schema": "evidence",
+    "name": "run",
+    "type": "table",
+    "created": "2026-10-06T15:26:22.693Z",
+    "modified": "2026-10-19T02:40:22.980Z",
+    "rows": 77493,
+    "columns": [
+     {
+      "name": "run_id",
+      "type": "varchar",
+      "length": 128,
+      "nullable": false
+     },
+     {
+      "name": "principal_id",
+      "type": "uniqueidentifier",
+      "nullable": false
+     },
+     {
+      "name": "session_id",
+      "type": "uniqueidentifier",
+      "nullable": false
+     },
+     {
+      "name": "capability_id",
+      "type": "nvarchar",
+      "length": 512,
+      "nullable": false
+     },
+     {
+      "name": "namespace_id",
+      "type": "nvarchar",
+      "length": 256,
+      "nullable": false
+     },
+     {
+      "name": "writer_id",
+      "type": "varchar",
+      "length": 64,
+      "nullable": false
+     },
+     {
+      "name": "admitted_at",
+      "type": "datetimeoffset",
+      "nullable": false
+     },
+     {
+      "name": "flight_recording_id",
+      "type": "uniqueidentifier",
+      "nullable": true
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PK_evidence_run",
+      "kind": "CLUSTERED",
+      "primary": true,
+      "unique": true,
+      "keys": [
+       "run_id"
+      ],
+      "includes": []
+     },
+     {
+      "name": "UX_evidence_run_principal",
+      "kind": "NONCLUSTERED",
+      "primary": false,
+      "unique": true,
+      "keys": [
+       "run_id",
+       "principal_id"
+      ],
+      "includes": []
+     }
+    ],
+    "foreignKeys": [
+     {
+      "name": "FK__run__principal_i__382F5661",
+      "references": "identity.principal",
+      "columns": [
+       "principal_id"
+      ],
+      "refColumns": [
+       "principal_id"
+      ],
+      "onDelete": "NO_ACTION"
+     },
+     {
+      "name": "FK__run__session_id__39237A9A",
+      "references": "identity.session",
+      "columns": [
+       "session_id"
+      ],
+      "refColumns": [
+       "session_id"
+      ],
+      "onDelete": "NO_ACTION"
+     },
+     {
+      "name": "FK_evidence_run_flight_recording",
+      "references": "evidence.flight_recording",
+      "columns": [
+       "flight_recording_id",
+       "principal_id"
+      ],
+      "refColumns": [
+       "flight_recording_id",
+       "principal_id"
+      ],
+      "onDelete": "NO_ACTION"
+     }
+    ],
+    "checks": [
+     {
+      "name": "CK_evidence_run_identity",
+      "definition": "(len([run_id])>(0) AND len([capability_id])>(0) AND len([writer_id])>(0))"
+     }
+    ]
+   },
+   {
+    "schema": "evidence",
+    "name": "run_completion",
+    "type": "table",
+    "created": "2026-10-06T15:26:22.700Z",
+    "modified": "2026-10-12T15:30:33.113Z",
+    "rows": 77295,
+    "columns": [
+     {
+      "name": "run_id",
+      "type": "varchar",
+      "length": 128,
+      "nullable": false
+     },
+     {
+      "name": "run_json",
+      "type": "nvarchar",
+      "length": "max",
+      "nullable": false
+     },
+     {
+      "name": "graph_json",
+      "type": "nvarchar",
+      "length": "max",
+      "nullable": true
+     },
+     {
+      "name": "output_json",
+      "type": "nvarchar",
+      "length": "max",
+      "nullable": true
+     },
+     {
+      "name": "latest_cursor",
+      "type": "bigint",
+      "nullable": false
+     },
+     {
+      "name": "trace_complete",
+      "type": "bit",
+      "nullable": false
+     },
+     {
+      "name": "material_digest",
+      "type": "binary",
+      "length": 32,
+      "nullable": false
+     },
+     {
+      "name": "completed_at",
+      "type": "datetimeoffset",
+      "nullable": false
+     },
+     {
+      "name": "graphs_json",
+      "type": "nvarchar",
+      "length": "max",
+      "nullable": true
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PK_evidence_completion",
+      "kind": "CLUSTERED",
+      "primary": true,
+      "unique": true,
+      "keys": [
+       "run_id"
+      ],
+      "includes": []
+     }
+    ],
+    "foreignKeys": [
+     {
+      "name": "FK__run_compl__run_i__41B8C09B",
+      "references": "evidence.run",
+      "columns": [
+       "run_id"
+      ],
+      "refColumns": [
+       "run_id"
+      ],
+      "onDelete": "NO_ACTION"
+     }
+    ],
+    "checks": [
+     {
+      "name": "CK__run_compl__graph__43A1090D",
+      "definition": "([graph_json] IS NULL OR isjson([graph_json])=(1))"
+     },
+     {
+      "name": "CK__run_compl__lates__4589517F",
+      "definition": "([latest_cursor]>=(0))"
+     },
+     {
+      "name": "CK__run_compl__outpu__44952D46",
+      "definition": "([output_json] IS NULL OR isjson([output_json])=(1))"
+     },
+     {
+      "name": "CK__run_compl__run_j__42ACE4D4",
+      "definition": "(isjson([run_json])=(1))"
+     },
+     {
+      "name": "CK_evidence_completion_graphs",
+      "definition": "([graphs_json] IS NULL OR isjson([graphs_json])=(1))"
+     }
+    ]
+   },
+   {
+    "schema": "evidence",
+    "name": "run_trace_chunk",
+    "type": "table",
+    "created": "2026-10-06T15:26:22.697Z",
+    "modified": "2026-10-06T15:26:22.697Z",
+    "rows": 346093,
+    "columns": [
+     {
+      "name": "run_id",
+      "type": "varchar",
+      "length": 128,
+      "nullable": false
+     },
+     {
+      "name": "first_cursor",
+      "type": "bigint",
+      "nullable": false
+     },
+     {
+      "name": "last_cursor",
+      "type": "bigint",
+      "nullable": false
+     },
+     {
+      "name": "record_count",
+      "type": "int",
+      "nullable": false
+     },
+     {
+      "name": "content_digest",
+      "type": "binary",
+      "length": 32,
+      "nullable": false
+     },
+     {
+      "name": "content",
+      "type": "varbinary",
+      "length": "max",
+      "nullable": false
+     },
+     {
+      "name": "received_at",
+      "type": "datetimeoffset",
+      "nullable": false
+     }
+    ],
+    "indexes": [
+     {
+      "name": "PK_evidence_trace",
+      "kind": "CLUSTERED",
+      "primary": true,
+      "unique": true,
+      "keys": [
+       "run_id",
+       "first_cursor"
+      ],
+      "includes": []
+     }
+    ],
+    "foreignKeys": [
+     {
+      "name": "FK__run_trace__run_i__3CF40B7E",
+      "references": "evidence.run",
+      "columns": [
+       "run_id"
+      ],
+      "refColumns": [
+       "run_id"
+      ],
+      "onDelete": "NO_ACTION"
+     }
+    ],
+    "checks": [
+     {
+      "name": "CK_evidence_trace_range",
+      "definition": "([first_cursor]>(0) AND [last_cursor]>=[first_cursor] AND [record_count]=(([last_cursor]-[first_cursor])+(1)))"
+     },
+     {
+      "name": "CK_evidence_trace_size",
+      "definition": "(datalength([content])>=(1) AND datalength([content])<=(1048576))"
+     }
+    ]
+   },
+   {
+    "schema": "evidence",
+    "name": "read_run",
+    "type": "procedure",
+    "created": "2026-11-07T04:26:26.790Z",
+    "modified": "2026-11-07T04:26:26.790Z",
+    "parameters": [
+     {
+      "name": "@run_id",
+      "type": "varchar"
+     }
+    ],
+    "definition": {
+     "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+     "bytes": 120
+    },
+    "references": [
+     "evidence.run"
+    ]
+   },
+   {
+    "schema": "evidence",
+    "name": "count_chunks",
+    "type": "procedure",
+    "created": "2026-11-07T04:26:26.790Z",
+    "modified": "2026-11-07T04:26:26.790Z",
+    "parameters": [
+     {
+      "name": "@run_id",
+      "type": "varchar"
+     },
+     {
+      "name": "@n",
+      "type": "int",
+      "output": true
+     }
+    ],
+    "definition": {
+     "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+     "bytes": 140
+    },
+    "references": [
+     "evidence.run_trace_chunk"
+    ]
+   },
+   {
+    "schema": "evidence",
+    "name": "complete_run",
+    "type": "procedure",
+    "created": "2026-11-07T04:26:26.790Z",
+    "modified": "2026-11-07T04:26:26.790Z",
+    "parameters": [
+     {
+      "name": "@run_id",
+      "type": "varchar"
+     }
+    ],
+    "definition": {
+     "sha256": "abababababababababababababababababababababababababababababababab",
+     "bytes": 9000
+    },
+    "references": [
+     "evidence.run"
+    ]
+   }
+  ],
+  "rows": {
+   "evidence.run": [
+    {
+     "run_id": "r1",
+     "principal_id": "11111111-1111-1111-1111-111111111111",
+     "session_id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+     "capability_id": "report.generate",
+     "namespace_id": "finance",
+     "writer_id": "wa",
+     "admitted_at": "2026-12-08T14:07:41.1234567Z",
+     "flight_recording_id": null
+    },
+    {
+     "run_id": "r2",
+     "principal_id": "11111111-1111-1111-1111-111111111111",
+     "session_id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+     "capability_id": "report.generate",
+     "namespace_id": "finance",
+     "writer_id": "wa",
+     "admitted_at": "2026-12-08T14:07:41.1234568Z",
+     "flight_recording_id": null
+    },
+    {
+     "run_id": "r3",
+     "principal_id": "22222222-2222-2222-2222-222222222222",
+     "session_id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+     "capability_id": "ledger.post",
+     "namespace_id": "finance",
+     "writer_id": "wb",
+     "admitted_at": "2026-12-08T09:07:41-05:00",
+     "flight_recording_id": null
+    },
+    {
+     "run_id": "r4",
+     "principal_id": "22222222-2222-2222-2222-222222222222",
+     "session_id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+     "capability_id": "ledger.post",
+     "namespace_id": "ops",
+     "writer_id": "wb",
+     "admitted_at": "2026-12-07T23:59:59Z",
+     "flight_recording_id": null
+    },
+    {
+     "run_id": "r5",
+     "principal_id": "33333333-3333-3333-3333-333333333333",
+     "session_id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+     "capability_id": "memory.read",
+     "namespace_id": "ops",
+     "writer_id": "wc",
+     "admitted_at": "2026-12-09T00:00:00Z",
+     "flight_recording_id": null
+    },
+    {
+     "run_id": "r6",
+     "principal_id": "33333333-3333-3333-3333-333333333333",
+     "session_id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA",
+     "capability_id": "memory.read",
+     "namespace_id": "ops",
+     "writer_id": "wc",
+     "admitted_at": "2026-12-09T10:30:00Z",
+     "flight_recording_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF"
+    }
+   ],
+   "evidence.run_completion": [
+    {
+     "run_id": "r1",
+     "run_json": "{\"state\":\"ok\",\"steps\":[{\"id\":\"s1\",\"ms\":120},{\"id\":\"s2\",\"ms\":80}]}",
+     "graph_json": null,
+     "output_json": "{\"total\":42}",
+     "latest_cursor": 6,
+     "trace_complete": 1,
+     "material_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "completed_at": "2026-12-08T14:08:10Z",
+     "graphs_json": null
+    },
+    {
+     "run_id": "r2",
+     "run_json": "{\"state\":\"ok\",\"steps\":[{\"id\":\"s1\",\"ms\":300}]}",
+     "graph_json": null,
+     "output_json": null,
+     "latest_cursor": 2,
+     "trace_complete": 1,
+     "material_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "completed_at": "2026-12-08T14:09:00Z",
+     "graphs_json": null
+    },
+    {
+     "run_id": "r3",
+     "run_json": "{\"state\":\"failed\",\"steps\":[{\"id\":\"s1\",\"ms\":50},{\"id\":\"s2\",\"ms\":900}]}",
+     "graph_json": null,
+     "output_json": null,
+     "latest_cursor": 6,
+     "trace_complete": 0,
+     "material_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "completed_at": "2026-12-08T14:10:00Z",
+     "graphs_json": null
+    },
+    {
+     "run_id": "r4",
+     "run_json": "{\"state\":\"ok\",\"steps\":[]}",
+     "graph_json": null,
+     "output_json": null,
+     "latest_cursor": 1,
+     "trace_complete": 1,
+     "material_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "completed_at": "2026-12-08T00:00:30Z",
+     "graphs_json": null
+    },
+    {
+     "run_id": "r99",
+     "run_json": "{\"state\":\"ok\",\"steps\":[]}",
+     "graph_json": null,
+     "output_json": null,
+     "latest_cursor": 0,
+     "trace_complete": 1,
+     "material_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "completed_at": "2026-12-08T00:00:30Z",
+     "graphs_json": null
+    }
+   ],
+   "evidence.run_trace_chunk": [
+    {
+     "run_id": "r1",
+     "first_cursor": 1,
+     "last_cursor": 3,
+     "record_count": 3,
+     "content_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "content": {
+      "text": "c-r1-1"
+     },
+     "received_at": "2026-12-08T14:07:50Z"
+    },
+    {
+     "run_id": "r1",
+     "first_cursor": 4,
+     "last_cursor": 5,
+     "record_count": 2,
+     "content_digest": "0x0404040404040404040404040404040404040404040404040404040404040404",
+     "content": {
+      "text": "c-r1-4"
+     },
+     "received_at": "2026-12-08T14:07:55Z"
+    },
+    {
+     "run_id": "r1",
+     "first_cursor": 6,
+     "last_cursor": 6,
+     "record_count": 1,
+     "content_digest": "0x0606060606060606060606060606060606060606060606060606060606060606",
+     "content": {
+      "text": "c-r1-6"
+     },
+     "received_at": "2026-12-08T14:08:00Z"
+    },
+    {
+     "run_id": "r2",
+     "first_cursor": 1,
+     "last_cursor": 2,
+     "record_count": 2,
+     "content_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "content": {
+      "text": "c-r2-1"
+     },
+     "received_at": "2026-12-08T14:08:30Z"
+    },
+    {
+     "run_id": "r3",
+     "first_cursor": 1,
+     "last_cursor": 4,
+     "record_count": 4,
+     "content_digest": "0x0101010101010101010101010101010101010101010101010101010101010101",
+     "content": {
+      "text": "c-r3-1"
+     },
+     "received_at": "2026-12-08T14:09:30Z"
+    },
+    {
+     "run_id": "r3",
+     "first_cursor": 5,
+     "last_cursor": 6,
+     "record_count": 2,
+     "content_digest": "0x0505050505050505050505050505050505050505050505050505050505050505",
+     "content": {
+      "text": "c-r3-5"
+     },
+     "received_at": "2026-12-08T14:09:45Z"
+    }
+   ]
+  },
+  "procedures": {
+   "evidence.read_run": {
+    "body": "SELECT r.run_id, r.capability_id\nFROM evidence.run r\nWHERE r.run_id = @run_id"
+   },
+   "evidence.count_chunks": {
+    "body": "SELECT @n = COUNT(*) FROM evidence.run_trace_chunk WHERE run_id = @run_id;\nRETURN 0;"
+   }
+  }
+ },
+ "vectors": [
+  {
+   "id": "select-order",
+   "sql": "SELECT run_id FROM evidence.run ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1"
+     ],
+     [
+      "r2"
+     ],
+     [
+      "r3"
+     ],
+     [
+      "r4"
+     ],
+     [
+      "r5"
+     ],
+     [
+      "r6"
+     ]
+    ],
+    "columns": [
+     "run_id"
+    ],
+    "message": "(6 rows affected)"
+   }
+  },
+  {
+   "id": "where-and-or",
+   "sql": "SELECT run_id FROM evidence.run WHERE (namespace_id='ops' AND writer_id='wb') OR run_id='r1' ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1"
+     ],
+     [
+      "r4"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "join-inner",
+   "sql": "SELECT r.run_id, c.first_cursor FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id ORDER BY r.run_id, c.first_cursor",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      1
+     ],
+     [
+      "r1",
+      4
+     ],
+     [
+      "r1",
+      6
+     ],
+     [
+      "r2",
+      1
+     ],
+     [
+      "r3",
+      1
+     ],
+     [
+      "r3",
+      5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "join-left-count",
+   "sql": "SELECT r.run_id, COUNT(c.first_cursor) n FROM evidence.run r LEFT JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id GROUP BY r.run_id ORDER BY r.run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      3
+     ],
+     [
+      "r2",
+      1
+     ],
+     [
+      "r3",
+      2
+     ],
+     [
+      "r4",
+      0
+     ],
+     [
+      "r5",
+      0
+     ],
+     [
+      "r6",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "join-right",
+   "sql": "SELECT c.run_id, r.capability_id FROM evidence.run_trace_chunk c RIGHT JOIN evidence.run r ON c.run_id = r.run_id WHERE r.run_id = 'r4'",
+   "expect": {
+    "rows": [
+     [
+      null,
+      "ledger.post"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "join-full",
+   "sql": "SELECT COALESCE(r.run_id, co.run_id) id, r.run_id, co.run_id FROM evidence.run_completion co FULL JOIN evidence.run r ON r.run_id = co.run_id WHERE r.run_id IS NULL OR co.run_id IS NULL ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r5",
+      "r5",
+      null
+     ],
+     [
+      "r6",
+      "r6",
+      null
+     ],
+     [
+      "r99",
+      null,
+      "r99"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "join-cross",
+   "sql": "SELECT COUNT(*) FROM (SELECT 1 a UNION ALL SELECT 2) x CROSS JOIN evidence.run",
+   "expect": {
+    "rows": [
+     [
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "id": "join-self",
+   "sql": "SELECT a.run_id, b.run_id FROM evidence.run a JOIN evidence.run b ON a.capability_id = b.capability_id AND a.run_id < b.run_id ORDER BY 1, 2",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      "r2"
+     ],
+     [
+      "r3",
+      "r4"
+     ],
+     [
+      "r5",
+      "r6"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "apply-openjson-default",
+   "sql": "SELECT co.run_id, j.[key], j.value FROM evidence.run_completion co CROSS APPLY OPENJSON(co.run_json, '$.steps') j WHERE co.run_id = 'r1' ORDER BY j.[key]",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      "0",
+      "{\"id\":\"s1\",\"ms\":120}"
+     ],
+     [
+      "r1",
+      "1",
+      "{\"id\":\"s2\",\"ms\":80}"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "apply-openjson-with",
+   "sql": "SELECT co.run_id, s.id, s.ms FROM evidence.run_completion co CROSS APPLY OPENJSON(co.run_json, '$.steps') WITH (id varchar(20) '$.id', ms int '$.ms') s ORDER BY co.run_id, s.id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      "s1",
+      120
+     ],
+     [
+      "r1",
+      "s2",
+      80
+     ],
+     [
+      "r2",
+      "s1",
+      300
+     ],
+     [
+      "r3",
+      "s1",
+      50
+     ],
+     [
+      "r3",
+      "s2",
+      900
+     ]
+    ]
+   }
+  },
+  {
+   "id": "apply-outer",
+   "sql": "SELECT co.run_id, s.id FROM evidence.run_completion co OUTER APPLY OPENJSON(co.run_json, '$.steps') WITH (id varchar(20) '$.id') s WHERE co.run_id IN ('r4', 'r1') ORDER BY 1, 2",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      "s1"
+     ],
+     [
+      "r1",
+      "s2"
+     ],
+     [
+      "r4",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "apply-derived",
+   "sql": "SELECT r.run_id, x.cursor_max FROM evidence.run r CROSS APPLY (SELECT MAX(c.last_cursor) cursor_max FROM evidence.run_trace_chunk c WHERE c.run_id = r.run_id) x WHERE r.run_id IN ('r1','r4') ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      6
+     ],
+     [
+      "r4",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cte-simple",
+   "sql": "WITH bad AS (SELECT run_id FROM evidence.run_completion WHERE JSON_VALUE(run_json, '$.state') = 'failed') SELECT r.run_id FROM evidence.run r JOIN bad ON bad.run_id = r.run_id",
+   "expect": {
+    "rows": [
+     [
+      "r3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cte-two",
+   "sql": "WITH a AS (SELECT run_id FROM evidence.run WHERE writer_id='wa'), b AS (SELECT run_id FROM a WHERE run_id <> 'r1') SELECT run_id FROM b",
+   "expect": {
+    "rows": [
+     [
+      "r2"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cte-recursive",
+   "sql": "WITH n AS (SELECT 1 i UNION ALL SELECT i + 1 FROM n WHERE i < 5) SELECT SUM(i) FROM n",
+   "expect": {
+    "rows": [
+     [
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "id": "values-derived",
+   "sql": "SELECT t.a FROM (VALUES (1,'x'),(2,'y')) AS t(a,b) WHERE t.b = 'y'",
+   "expect": {
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-row-number",
+   "sql": "SELECT run_id, ROW_NUMBER() OVER (PARTITION BY principal_id ORDER BY admitted_at DESC, run_id) rn FROM evidence.run ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      2
+     ],
+     [
+      "r2",
+      1
+     ],
+     [
+      "r3",
+      1
+     ],
+     [
+      "r4",
+      2
+     ],
+     [
+      "r5",
+      2
+     ],
+     [
+      "r6",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-rank-ties",
+   "sql": "SELECT run_id, RANK() OVER (ORDER BY namespace_id) rk, DENSE_RANK() OVER (ORDER BY namespace_id) dr FROM evidence.run WHERE run_id IN ('r1','r2','r4','r5') ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      1,
+      1
+     ],
+     [
+      "r2",
+      1,
+      1
+     ],
+     [
+      "r4",
+      3,
+      2
+     ],
+     [
+      "r5",
+      3,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-lag-lead",
+   "sql": "SELECT run_id, LAG(run_id) OVER (ORDER BY run_id) p, LEAD(run_id, 2, 'none') OVER (ORDER BY run_id) nx FROM evidence.run WHERE run_id <= 'r4' ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      null,
+      "r3"
+     ],
+     [
+      "r2",
+      "r1",
+      "r4"
+     ],
+     [
+      "r3",
+      "r2",
+      "none"
+     ],
+     [
+      "r4",
+      "r3",
+      "none"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-running-sum",
+   "sql": "SELECT first_cursor, SUM(record_count) OVER (ORDER BY first_cursor ROWS UNBOUNDED PRECEDING) s FROM evidence.run_trace_chunk WHERE run_id = 'r1' ORDER BY first_cursor",
+   "expect": {
+    "rows": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-percentile-cont",
+   "sql": "SELECT DISTINCT run_id, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY record_count) OVER (PARTITION BY run_id) m FROM evidence.run_trace_chunk ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      2
+     ],
+     [
+      "r2",
+      2
+     ],
+     [
+      "r3",
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-ntile",
+   "sql": "SELECT first_cursor, NTILE(2) OVER (ORDER BY first_cursor) t FROM evidence.run_trace_chunk WHERE run_id='r1' ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      1,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      6,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "window-over-total",
+   "sql": "SELECT run_id, COUNT(*) OVER () n FROM evidence.run WHERE run_id IN ('r1','r2') ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      2
+     ],
+     [
+      "r2",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "agg-group-having",
+   "sql": "SELECT r.run_id, SUM(c.record_count) t FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id GROUP BY r.run_id HAVING SUM(c.record_count) > 5 ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      6
+     ],
+     [
+      "r3",
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "agg-count-distinct",
+   "sql": "SELECT COUNT(DISTINCT capability_id), COUNT(*), MIN(admitted_at), MAX(run_id) FROM evidence.run",
+   "expect": {
+    "rows": [
+     [
+      3,
+      6,
+      "2026-12-07 23:59:59.0000000 +00:00",
+      "r6"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "agg-group-expression",
+   "sql": "SELECT CAST(admitted_at AS date) d, COUNT(*) n FROM evidence.run GROUP BY CAST(admitted_at AS date) ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "2026-12-07",
+      1
+     ],
+     [
+      "2026-12-08",
+      3
+     ],
+     [
+      "2026-12-09",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "agg-not-grouped-error",
+   "sql": "SELECT capability_id, COUNT(*) FROM evidence.run",
+   "expect": {
+    "error": 8120
+   }
+  },
+  {
+   "id": "agg-empty-count",
+   "sql": "SELECT COUNT(*), MAX(run_id), SUM(latest_cursor) FROM evidence.run_completion WHERE 1 = 0",
+   "expect": {
+    "rows": [
+     [
+      0,
+      null,
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "id": "string-agg",
+   "sql": "SELECT STRING_AGG(run_id, ',') WITHIN GROUP (ORDER BY run_id DESC) FROM evidence.run WHERE principal_id = '11111111-1111-1111-1111-111111111111'",
+   "expect": {
+    "rows": [
+     [
+      "r2,r1"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "dup-rows-after-join",
+   "sql": "SELECT COUNT(*) n, COUNT(DISTINCT r.run_id) d FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id",
+   "expect": {
+    "rows": [
+     [
+      6,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "distinct-after-join",
+   "sql": "SELECT DISTINCT r.capability_id FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "ledger.post"
+     ],
+     [
+      "report.generate"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "offset-fetch-tiebreak",
+   "sql": "SELECT run_id FROM evidence.run ORDER BY admitted_at, run_id OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY",
+   "expect": {
+    "rows": [
+     [
+      "r3"
+     ],
+     [
+      "r1"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "top-order",
+   "sql": "SELECT TOP 2 run_id FROM evidence.run ORDER BY run_id DESC",
+   "expect": {
+    "rows": [
+     [
+      "r6"
+     ],
+     [
+      "r5"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "top-percent",
+   "sql": "SELECT TOP 50 PERCENT run_id FROM evidence.run ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1"
+     ],
+     [
+      "r2"
+     ],
+     [
+      "r3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "union-distinct",
+   "sql": "SELECT capability_id FROM evidence.run UNION SELECT capability_id FROM evidence.run ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "ledger.post"
+     ],
+     [
+      "memory.read"
+     ],
+     [
+      "report.generate"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "union-all-count",
+   "sql": "SELECT COUNT(*) FROM (SELECT run_id FROM evidence.run UNION ALL SELECT run_id FROM evidence.run) u",
+   "expect": {
+    "rows": [
+     [
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "id": "except",
+   "sql": "SELECT run_id FROM evidence.run EXCEPT SELECT run_id FROM evidence.run_completion ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r5"
+     ],
+     [
+      "r6"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "intersect",
+   "sql": "SELECT COUNT(*) FROM (SELECT run_id FROM evidence.run INTERSECT SELECT run_id FROM evidence.run_completion) x",
+   "expect": {
+    "rows": [
+     [
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "id": "subquery-correlated",
+   "sql": "SELECT r.run_id, (SELECT COUNT(*) FROM evidence.run_trace_chunk c WHERE c.run_id = r.run_id) n FROM evidence.run r ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      3
+     ],
+     [
+      "r2",
+      1
+     ],
+     [
+      "r3",
+      2
+     ],
+     [
+      "r4",
+      0
+     ],
+     [
+      "r5",
+      0
+     ],
+     [
+      "r6",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "subquery-exists-in",
+   "sql": "SELECT run_id FROM evidence.run r WHERE EXISTS (SELECT 1 FROM evidence.run_trace_chunk c WHERE c.run_id = r.run_id) AND run_id IN (SELECT run_id FROM evidence.run_completion WHERE trace_complete = 1) ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1"
+     ],
+     [
+      "r2"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "derived-table",
+   "sql": "SELECT x.cap, x.n FROM (SELECT capability_id cap, COUNT(*) n FROM evidence.run GROUP BY capability_id) x WHERE x.n = 2 ORDER BY x.cap",
+   "expect": {
+    "rows": [
+     [
+      "ledger.post",
+      2
+     ],
+     [
+      "memory.read",
+      2
+     ],
+     [
+      "report.generate",
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "case-expression",
+   "sql": "SELECT run_id, CASE WHEN admitted_at >= '2026-12-09' THEN 'new' WHEN admitted_at >= '2026-12-08' THEN 'today' ELSE 'old' END b FROM evidence.run ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      "today"
+     ],
+     [
+      "r2",
+      "today"
+     ],
+     [
+      "r3",
+      "today"
+     ],
+     [
+      "r4",
+      "old"
+     ],
+     [
+      "r5",
+      "new"
+     ],
+     [
+      "r6",
+      "new"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "coalesce-iif-nullif",
+   "sql": "SELECT COALESCE(NULL, NULL, 'x'), ISNULL(NULL, 5), NULLIF(3, 3), IIF(1 > 2, 'a', 'b')",
+   "expect": {
+    "rows": [
+     [
+      "x",
+      5,
+      null,
+      "b"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "string-functions",
+   "sql": "SELECT LEN('abc  '), LEFT('abcdef',2), RIGHT('abcdef',2), SUBSTRING('abcdef',2,3), REPLACE('a-b-c','-','+'), UPPER('x')+LOWER('Y'), CHARINDEX('c','abc'), REPLICATE('ab',2), LTRIM('  x'), CONCAT('a',NULL,'b'), CONCAT_WS('-','a','b')",
+   "expect": {
+    "rows": [
+     [
+      3,
+      "ab",
+      "ef",
+      "bcd",
+      "a+b+c",
+      "Xy",
+      3,
+      "abab",
+      "x",
+      "ab",
+      "a-b"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "arithmetic-types",
+   "sql": "SELECT 7/2, 7.0/2, 7%4, CAST(1 AS decimal(10,2)) + 1.5, 'x' + 'y'",
+   "expect": {
+    "rows": [
+     [
+      3,
+      3.5,
+      3,
+      2.5,
+      "xy"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "format-numbers",
+   "sql": "SELECT FORMAT(1234567.891, 'N0'), FORMAT(1234567.891, 'N2'), FORMAT(2.5, '0.00')",
+   "expect": {
+    "rows": [
+     [
+      "1,234,568",
+      "1,234,567.89",
+      "2.50"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "like-escape",
+   "sql": "SELECT CASE WHEN 'a_b' LIKE 'a\\_b' ESCAPE '\\' THEN 1 ELSE 0 END, CASE WHEN 'axb' LIKE 'a\\_b' ESCAPE '\\' THEN 1 ELSE 0 END, (SELECT COUNT(*) FROM evidence.run WHERE capability_id LIKE 'report.%')",
+   "expect": {
+    "rows": [
+     [
+      1,
+      0,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "three-valued-logic",
+   "sql": "SELECT (SELECT COUNT(*) FROM evidence.run WHERE flight_recording_id = NULL), (SELECT COUNT(*) FROM evidence.run WHERE flight_recording_id IS NULL), (SELECT COUNT(*) FROM evidence.run WHERE run_id NOT IN ('r1', NULL))",
+   "expect": {
+    "rows": [
+     [
+      0,
+      5,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "json-functions",
+   "sql": "SELECT run_id, JSON_VALUE(run_json,'$.state') st, JSON_VALUE(run_json,'$.steps[0].ms') ms, ISJSON(run_json) j FROM evidence.run_completion WHERE run_id IN ('r1','r3') ORDER BY run_id",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      "ok",
+      "120",
+      1
+     ],
+     [
+      "r3",
+      "failed",
+      "50",
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cast-error",
+   "sql": "SELECT CAST('abc' AS int)",
+   "expect": {
+    "error": 245,
+    "message": "Conversion failed when converting the varchar value 'abc' to data type int."
+   }
+  },
+  {
+   "id": "try-cast",
+   "sql": "SELECT TRY_CAST('abc' AS int), TRY_CONVERT(int, '12')",
+   "expect": {
+    "rows": [
+     [
+      null,
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hashbytes-known-answer",
+   "sql": "SELECT HASHBYTES('SHA2_256', 'abc'), CONVERT(varchar(64), HASHBYTES('SHA2_256', 'abc'), 2)",
+   "expect": {
+    "rows": [
+     [
+      "0xBA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD",
+      "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hashbytes-nvarchar-utf16",
+   "sql": "SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', N'abc'), 2)",
+   "expect": {
+    "rows": [
+     [
+      "13E228567E8249FCE53337F25D7970DE3BD68AB2653424C7B8F9FD05E33CAEDF"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "binary-cast-text",
+   "sql": "SELECT c.content_digest, CAST(c.content AS nvarchar(max)), DATALENGTH(c.content_digest) FROM evidence.run_trace_chunk c WHERE c.run_id='r2'",
+   "expect": {
+    "rows": [
+     [
+      "0x0101010101010101010101010101010101010101010101010101010101010101",
+      "c-r2-1",
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-equal-across-offset",
+   "sql": "SELECT run_id FROM evidence.run WHERE admitted_at = '2026-12-08T14:07:41Z'",
+   "expect": {
+    "rows": [
+     [
+      "r3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-offset-literal",
+   "sql": "SELECT run_id FROM evidence.run WHERE admitted_at >= '2026-12-08T09:07:41-05:00' AND admitted_at < '2026-12-08T09:07:41.5-05:00'",
+   "expect": {
+    "rows": [
+     [
+      "r1"
+     ],
+     [
+      "r2"
+     ],
+     [
+      "r3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-seven-digits",
+   "sql": "SELECT run_id FROM evidence.run WHERE admitted_at > '2026-12-08T14:07:41.1234567Z' AND admitted_at < '2026-12-08T14:07:41.1234569Z'",
+   "expect": {
+    "rows": [
+     [
+      "r2"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-order-seven-digits",
+   "sql": "SELECT run_id FROM evidence.run WHERE principal_id = '11111111-1111-1111-1111-111111111111' ORDER BY admitted_at DESC",
+   "expect": {
+    "rows": [
+     [
+      "r2"
+     ],
+     [
+      "r1"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-between-day",
+   "sql": "SELECT run_id FROM evidence.run WHERE admitted_at BETWEEN '2026-12-08 00:00:00' AND '2026-12-08 23:59:59.9999999' ORDER BY 1",
+   "expect": {
+    "rows": [
+     [
+      "r1"
+     ],
+     [
+      "r2"
+     ],
+     [
+      "r3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-display-format",
+   "sql": "SELECT admitted_at FROM evidence.run WHERE run_id = 'r1'",
+   "expect": {
+    "rows": [
+     [
+      "2026-12-08 14:07:41.1234567 +00:00"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-dateadd-datediff",
+   "sql": "SELECT DATEDIFF(minute, '2026-12-08T14:00:00Z', '2026-12-08T14:07:41Z'), DATEDIFF(day, '2026-12-31', '2027-01-01'), CONVERT(varchar(30), DATEADD(month, 1, CAST('2026-01-31T00:00:00' AS datetime2)), 126)",
+   "expect": {
+    "rows": [
+     [
+      7,
+      1,
+      "2026-02-28T00:00:00.0000000"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-switchoffset",
+   "sql": "SELECT SWITCHOFFSET(admitted_at, '-05:00') FROM evidence.run WHERE run_id = 'r3'",
+   "expect": {
+    "rows": [
+     [
+      "2026-12-08 09:07:41.0000000 -05:00"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-at-time-zone",
+   "sql": "SELECT CAST('2026-12-08T14:07:41' AS datetime2) AT TIME ZONE 'Eastern Standard Time'",
+   "expect": {
+    "rows": [
+     [
+      "2026-12-08 14:07:41.0000000 -05:00"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-clock-functions",
+   "sql": "SELECT SYSUTCDATETIME(), SYSDATETIMEOFFSET(), DATEDIFF(second, '2026-12-08T14:59:00Z', SYSUTCDATETIME())",
+   "expect": {
+    "rows": [
+     [
+      "2026-12-08 15:00:00.0000000",
+      "2026-12-08 15:00:00.0000000 +00:00",
+      60
+     ]
+    ]
+   }
+  },
+  {
+   "id": "time-datepart",
+   "sql": "SELECT DATEPART(weekday, '2026-12-08'), DATENAME(weekday, '2026-12-08'), DATEPART(year, '2026-12-08'), DATETRUNC(month, CAST('2026-12-08T14:07:41' AS datetime2))",
+   "expect": {
+    "rows": [
+     [
+      3,
+      "Tuesday",
+      2026,
+      "2026-12-01 00:00:00.0000000"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "error-divide-line",
+   "sql": "SELECT 1;\nSELECT 1/0;",
+   "expect": {
+    "error": 8134,
+    "line": 2,
+    "message": "Divide by zero error encountered.",
+    "state": "error"
+   }
+  },
+  {
+   "id": "error-invalid-column-line",
+   "sql": "SELECT 1\n\n\nSELECT bad_col FROM evidence.run",
+   "expect": {
+    "error": 207,
+    "line": 4,
+    "message": "Invalid column name 'bad_col'."
+   }
+  },
+  {
+   "id": "error-invalid-object",
+   "sql": "SELECT * FROM evidence.nonexistent",
+   "expect": {
+    "error": 208,
+    "message": "Invalid object name 'evidence.nonexistent'."
+   }
+  },
+  {
+   "id": "error-syntax",
+   "sql": "SELECT * FRM evidence.run",
+   "expect": {
+    "error": 102
+   }
+  },
+  {
+   "id": "error-ambiguous",
+   "sql": "SELECT run_id FROM evidence.run r JOIN evidence.run_completion c ON c.run_id = r.run_id",
+   "expect": {
+    "error": 209
+   }
+  },
+  {
+   "id": "error-throw",
+   "sql": "THROW 50001, 'boom', 1; SELECT 'after'",
+   "expect": {
+    "error": 50001,
+    "message": "boom",
+    "sets": 0
+   }
+  },
+  {
+   "id": "try-catch",
+   "sql": "BEGIN TRY SELECT 1/0; END TRY BEGIN CATCH SELECT ERROR_NUMBER() n, ERROR_MESSAGE() m; END CATCH",
+   "expect": {
+    "rows": [
+     [
+      8134,
+      "Divide by zero error encountered."
+     ]
+    ],
+    "state": "done"
+   }
+  },
+  {
+   "id": "variables",
+   "sql": "DECLARE @a int = 5, @b varchar(10) = 'x'; SET @a += 2; SELECT @a, @b + 'y'",
+   "expect": {
+    "rows": [
+     [
+      7,
+      "xy"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "while-loop",
+   "sql": "DECLARE @i int = 0, @s int = 0; WHILE @i < 5 BEGIN SET @i += 1; SET @s += @i; END; SELECT @s",
+   "expect": {
+    "rows": [
+     [
+      15
+     ]
+    ]
+   }
+  },
+  {
+   "id": "if-else",
+   "sql": "IF EXISTS (SELECT 1 FROM evidence.run WHERE run_id = 'r1') SELECT 'yes' ELSE SELECT 'no'",
+   "expect": {
+    "rows": [
+     [
+      "yes"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "select-assign",
+   "sql": "DECLARE @n int; SELECT @n = COUNT(*) FROM evidence.run; SELECT @n, @@ROWCOUNT",
+   "expect": {
+    "rows": [
+     [
+      6,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "print-message",
+   "sql": "PRINT 'hello'",
+   "expect": {
+    "print": "hello"
+   }
+  },
+  {
+   "id": "set-nocount",
+   "sql": "SET NOCOUNT ON; SELECT 1 a",
+   "expect": {
+    "rows": [
+     [
+      1
+     ]
+    ],
+    "noRowsMessage": true
+   }
+  },
+  {
+   "id": "statistics-io",
+   "sql": "SET STATISTICS IO ON; SELECT COUNT(*) FROM evidence.run",
+   "expect": {
+    "message": "Table 'run'. Scan count 1, logical reads"
+   }
+  },
+  {
+   "id": "dynamic-exec",
+   "sql": "EXEC('SELECT 40 + 2')",
+   "expect": {
+    "rows": [
+     [
+      42
+     ]
+    ]
+   }
+  },
+  {
+   "id": "object-id-names",
+   "sql": "SELECT OBJECT_ID('evidence.run'), OBJECT_ID('evidence.nope'), OBJECT_NAME(OBJECT_ID('evidence.run_completion')), DB_NAME(), @@SPID",
+   "expect": {
+    "rows": [
+     [
+      1000003,
+      null,
+      "run_completion",
+      "sfx-identity",
+      51
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proc-named-arg",
+   "sql": "EXEC evidence.read_run @run_id = 'r2'",
+   "expect": {
+    "rows": [
+     [
+      "r2",
+      "report.generate"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proc-output-param",
+   "sql": "DECLARE @c int; EXEC evidence.count_chunks 'r1', @c OUTPUT; SELECT @c",
+   "expect": {
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "proc-without-body",
+   "sql": "EXEC evidence.complete_run @run_id = 'r1'",
+   "expect": {
+    "error": 50000,
+    "message": "is not available in this design"
+   }
+  },
+  {
+   "id": "sp-helptext-body",
+   "sql": "EXEC sp_helptext 'evidence.read_run'",
+   "expect": {
+    "rows": [
+     [
+      "SELECT r.run_id, r.capability_id\n"
+     ],
+     [
+      "FROM evidence.run r\n"
+     ],
+     [
+      "WHERE r.run_id = @run_id\n"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sp-helptext-digest",
+   "sql": "EXEC sp_helptext 'evidence.complete_run'",
+   "expect": {
+    "error": 50000,
+    "message": "kept by its digest (sha256 abababababababababababababababababababababababababababababababab"
+   }
+  },
+  {
+   "id": "sp-help-table",
+   "sql": "EXEC sp_help 'evidence.run'",
+   "expect": {
+    "rowCounts": [
+     1,
+     8,
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "sp-who2",
+   "sql": "EXEC sp_who2",
+   "expect": {
+    "rowCounts": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "sys-tables-columns",
+   "sql": "SELECT c.name FROM sys.columns c JOIN sys.tables t ON t.object_id = c.object_id WHERE t.name = 'run_completion' ORDER BY c.column_id",
+   "expect": {
+    "rows": [
+     [
+      "run_id"
+     ],
+     [
+      "run_json"
+     ],
+     [
+      "graph_json"
+     ],
+     [
+      "output_json"
+     ],
+     [
+      "latest_cursor"
+     ],
+     [
+      "trace_complete"
+     ],
+     [
+      "material_digest"
+     ],
+     [
+      "completed_at"
+     ],
+     [
+      "graphs_json"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sys-counts",
+   "sql": "SELECT (SELECT COUNT(*) FROM sys.tables), (SELECT COUNT(*) FROM sys.procedures), (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'run'), (SELECT rows FROM sys.partitions WHERE object_id = OBJECT_ID('evidence.run'))",
+   "expect": {
+    "rows": [
+     [
+      3,
+      3,
+      8,
+      6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sys-indexes",
+   "sql": "SELECT i.name, i.is_primary_key FROM sys.indexes i WHERE i.object_id = OBJECT_ID('evidence.run') ORDER BY i.index_id",
+   "expect": {
+    "rows": [
+     [
+      "PK_evidence_run",
+      1
+     ],
+     [
+      "UX_evidence_run_principal",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "insert-and-count",
+   "sql": "INSERT INTO evidence.run (run_id, principal_id, session_id, capability_id, namespace_id, writer_id, admitted_at) VALUES ('r7', '11111111-1111-1111-1111-111111111111', 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA', 'x', 'ops', 'wz', '2026-12-10T00:00:00Z'); SELECT COUNT(*) FROM evidence.run",
+   "expect": {
+    "rows": [
+     [
+      7
+     ]
+    ]
+   }
+  },
+  {
+   "id": "insert-pk-violation",
+   "sql": "INSERT INTO evidence.run (run_id, principal_id, session_id, capability_id, namespace_id, writer_id, admitted_at) VALUES ('r1', '11111111-1111-1111-1111-111111111111', 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA', 'x', 'ops', 'wz', '2026-12-10T00:00:00Z')",
+   "expect": {
+    "error": 2627,
+    "message": "Violation of PRIMARY KEY constraint 'PK_evidence_run'. Cannot insert duplicate key in object 'evidence.run'. The duplicate key value is (r1)."
+   }
+  },
+  {
+   "id": "insert-not-null",
+   "sql": "INSERT INTO evidence.run (run_id, principal_id, session_id, namespace_id, writer_id, admitted_at) VALUES ('r8', '11111111-1111-1111-1111-111111111111', 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA', 'ops', 'wz', '2026-12-10T00:00:00Z')",
+   "expect": {
+    "error": 515,
+    "message": "Cannot insert the value NULL into column 'capability_id', table 'sfx-identity.evidence.run'; column does not allow nulls. INSERT fails."
+   }
+  },
+  {
+   "id": "insert-truncation",
+   "sql": "CREATE TABLE #t (a varchar(3)); INSERT #t VALUES ('abcd')",
+   "expect": {
+    "error": 2628
+   }
+  },
+  {
+   "id": "update-many",
+   "sql": "UPDATE evidence.run SET writer_id = 'zz' WHERE principal_id = '11111111-1111-1111-1111-111111111111'; SELECT COUNT(*) FROM evidence.run WHERE writer_id = 'zz'",
+   "expect": {
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "update-from-join",
+   "sql": "UPDATE r SET r.writer_id = 'fail' FROM evidence.run r JOIN evidence.run_completion co ON co.run_id = r.run_id WHERE JSON_VALUE(co.run_json, '$.state') = 'failed'; SELECT run_id FROM evidence.run WHERE writer_id = 'fail'",
+   "expect": {
+    "rows": [
+     [
+      "r3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "delete-where",
+   "sql": "DELETE FROM evidence.run_trace_chunk WHERE run_id = 'r1'; SELECT COUNT(*) FROM evidence.run_trace_chunk",
+   "expect": {
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "temp-identity",
+   "sql": "CREATE TABLE #i (id int IDENTITY(1,1) PRIMARY KEY, v varchar(5)); INSERT #i (v) VALUES ('a'), ('b'); SELECT id, v FROM #i ORDER BY id",
+   "expect": {
+    "rows": [
+     [
+      1,
+      "a"
+     ],
+     [
+      2,
+      "b"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "temp-across-batches",
+   "setup": [
+    "CREATE TABLE #t (a int, b varchar(10))",
+    "INSERT #t VALUES (1,'x'),(2,'y')"
+   ],
+   "sql": "SELECT SUM(a) FROM #t",
+   "expect": {
+    "rows": [
+     [
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "select-into-temp",
+   "sql": "SELECT run_id INTO #x FROM evidence.run WHERE principal_id = '11111111-1111-1111-1111-111111111111'; SELECT COUNT(*) FROM #x",
+   "expect": {
+    "rows": [
+     [
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rollback-restores-update",
+   "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='changed' WHERE run_id='r1'; SELECT capability_id FROM evidence.run WHERE run_id = 'r1'; ROLLBACK; SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+   "expect": {
+    "sets": [
+     [
+      [
+       "changed"
+      ]
+     ],
+     [
+      [
+       "report.generate"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rollback-restores-delete",
+   "sql": "BEGIN TRAN; DELETE FROM evidence.run_trace_chunk WHERE run_id = 'r1'; SELECT COUNT(*) FROM evidence.run_trace_chunk; ROLLBACK; SELECT COUNT(*) FROM evidence.run_trace_chunk",
+   "expect": {
+    "sets": [
+     [
+      [
+       3
+      ]
+     ],
+     [
+      [
+       6
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rollback-removes-insert",
+   "sql": "BEGIN TRAN; INSERT INTO evidence.run (run_id, principal_id, session_id, capability_id, namespace_id, writer_id, admitted_at) VALUES ('r9', '11111111-1111-1111-1111-111111111111', 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA', 'x', 'ops', 'wz', '2026-12-10T00:00:00Z'); ROLLBACK; SELECT COUNT(*) FROM evidence.run; SELECT @@TRANCOUNT",
+   "expect": {
+    "sets": [
+     [
+      [
+       6
+      ]
+     ],
+     [
+      [
+       0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rollback-undoes-ddl",
+   "sql": "BEGIN TRAN; CREATE TABLE #d (a int); INSERT #d VALUES (1); ROLLBACK; SELECT COUNT(*) FROM #d",
+   "expect": {
+    "error": 208
+   }
+  },
+  {
+   "id": "save-tran-partial",
+   "sql": "BEGIN TRAN; UPDATE evidence.run SET writer_id='w1' WHERE run_id='r1'; SAVE TRAN sp1; UPDATE evidence.run SET writer_id='w2' WHERE run_id='r1'; ROLLBACK TRAN sp1; SELECT writer_id, @@TRANCOUNT FROM evidence.run WHERE run_id = 'r1'; COMMIT; SELECT writer_id, @@TRANCOUNT FROM evidence.run WHERE run_id = 'r1'",
+   "expect": {
+    "sets": [
+     [
+      [
+       "w1",
+       1
+      ]
+     ],
+     [
+      [
+       "w1",
+       0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "nested-tran-count",
+   "sql": "BEGIN TRAN; BEGIN TRAN; SELECT @@TRANCOUNT; COMMIT; SELECT @@TRANCOUNT; COMMIT; SELECT @@TRANCOUNT",
+   "expect": {
+    "sets": [
+     [
+      [
+       2
+      ]
+     ],
+     [
+      [
+       1
+      ]
+     ],
+     [
+      [
+       0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "xact-abort-rolls-back",
+   "setup": [
+    "SET XACT_ABORT ON; BEGIN TRAN; UPDATE evidence.run SET capability_id='lost' WHERE run_id='r1'; SELECT 1/0; SELECT 'not reached'"
+   ],
+   "sql": "SELECT capability_id, @@TRANCOUNT FROM evidence.run WHERE run_id = 'r1'",
+   "expect": {
+    "rows": [
+     [
+      "report.generate",
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "id": "no-xact-abort-continues",
+   "setup": [
+    "BEGIN TRAN; UPDATE evidence.run SET capability_id='kept' WHERE run_id='r1'; SELECT 1/0; COMMIT"
+   ],
+   "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+   "expect": {
+    "rows": [
+     [
+      "kept"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "plan-seek",
+   "planMode": "actual",
+   "sql": "SELECT * FROM evidence.run WHERE run_id = 'r1'",
+   "expect": {
+    "plan": {
+     "has": [
+      "Clustered Index Seek"
+     ],
+     "rootActual": 1,
+     "estimate": {
+      "Clustered Index Seek": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-seek-range",
+   "planMode": "actual",
+   "sql": "SELECT run_id FROM evidence.run WHERE run_id >= 'r3'",
+   "expect": {
+    "plan": {
+     "has": [
+      "Clustered Index Seek"
+     ],
+     "rootActual": 4,
+     "estimate": {
+      "Clustered Index Seek": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-scan",
+   "planMode": "actual",
+   "sql": "SELECT * FROM evidence.run WHERE capability_id = 'ledger.post'",
+   "expect": {
+    "plan": {
+     "has": [
+      "Clustered Index Scan"
+     ],
+     "rootActual": 2,
+     "estimate": {
+      "Clustered Index Scan": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "plan-hash-join",
+   "planMode": "actual",
+   "sql": "SELECT r.run_id, c.first_cursor FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id",
+   "expect": {
+    "plan": {
+     "has": [
+      "Hash Match",
+      "Clustered Index Scan"
+     ],
+     "rootActual": 6,
+     "logical": "Inner Join"
+    }
+   }
+  },
+  {
+   "id": "plan-estimated-only",
+   "planMode": "estimated",
+   "sql": "SELECT r.run_id FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id",
+   "expect": {
+    "plan": {
+     "has": [
+      "Hash Match"
+     ],
+     "noActual": true
+    },
+    "sets": 0
+   }
+  },
+  {
+   "id": "plan-apply-nested-loops",
+   "planMode": "actual",
+   "sql": "SELECT co.run_id FROM evidence.run_completion co CROSS APPLY OPENJSON(co.run_json, '$.steps') j",
+   "expect": {
+    "plan": {
+     "has": [
+      "Nested Loops",
+      "Table-valued function"
+     ],
+     "logical": "Cross Apply"
+    }
+   }
+  },
+  {
+   "id": "lazy-count-star",
+   "lazy": true,
+   "sql": "SELECT COUNT(*) FROM evidence.run_trace_chunk",
+   "expect": {
+    "rows": [
+     [
+      6
+     ]
+    ],
+    "lazyCalls": 0
+   }
+  },
+  {
+   "id": "lazy-other-columns",
+   "lazy": true,
+   "sql": "SELECT run_id, first_cursor FROM evidence.run_trace_chunk WHERE run_id = 'r1' ORDER BY first_cursor",
+   "expect": {
+    "rows": [
+     [
+      "r1",
+      1
+     ],
+     [
+      "r1",
+      4
+     ],
+     [
+      "r1",
+      6
+     ]
+    ],
+    "lazyCalls": 0
+   }
+  },
+  {
+   "id": "lazy-through-join",
+   "lazy": true,
+   "sql": "SELECT r.run_id, c.first_cursor FROM evidence.run r JOIN evidence.run_trace_chunk c ON c.run_id = r.run_id WHERE c.run_id = 'r2'",
+   "expect": {
+    "rows": [
+     [
+      "r2",
+      1
+     ]
+    ],
+    "lazyCalls": 0
+   }
+  },
+  {
+   "id": "lazy-called-once-when-read-twice",
+   "lazy": true,
+   "sql": "SELECT CAST(content AS nvarchar(max)) a, DATALENGTH(content) b FROM evidence.run_trace_chunk WHERE run_id = 'r2'",
+   "expect": {
+    "rows": [
+     [
+      "lazy-content",
+      12
+     ]
+    ],
+    "lazyCalls": 1
+   }
+  },
+  {
+   "id": "rcsi-reader-not-blocked",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='dirty' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "report.generate"
+       ]
+      ],
+      "state": "done"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "ROLLBACK",
+     "expect": {
+      "state": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "writers-wait-then-commit-releases",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting",
+      "waiting": {
+       "blockedBy": 1,
+       "waitType": "LCK_M_U"
+      }
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "COMMIT",
+     "expect": {
+      "state": "done",
+      "released": [
+       {
+        "spid": 2,
+        "state": "done"
+       }
+      ]
+     }
+    },
+    {
+     "spid": 3,
+     "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "second"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "writer-waits-rollback-releases",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; DELETE FROM evidence.run WHERE run_id = 'r2'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='second' WHERE run_id='r2'; SELECT capability_id FROM evidence.run WHERE run_id = 'r2'",
+     "expect": {
+      "state": "waiting"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "ROLLBACK",
+     "expect": {
+      "released": [
+       {
+        "spid": 2,
+        "state": "done",
+        "rows": [
+         [
+          "second"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "deadlock-victim",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET writer_id='a1' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET writer_id='b1' WHERE run_id='r2'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "UPDATE evidence.run SET writer_id='a2' WHERE run_id='r2'",
+     "expect": {
+      "state": "waiting",
+      "waiting": {
+       "blockedBy": 2
+      }
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET writer_id='b2' WHERE run_id='r1'",
+     "expect": {
+      "state": "error",
+      "error": 1205,
+      "deadlock": {
+       "victim": 2
+      },
+      "released": [
+       {
+        "spid": 1,
+        "state": "done"
+       }
+      ]
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "COMMIT; SELECT run_id, writer_id FROM evidence.run WHERE run_id IN ('r1','r2') ORDER BY 1",
+     "expect": {
+      "rows": [
+       [
+        "r1",
+        "a1"
+       ],
+       [
+        "r2",
+        "a2"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "dm-exec-requests-blocking",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting"
+     }
+    },
+    {
+     "spid": 3,
+     "sql": "SELECT session_id, blocking_session_id, wait_type FROM sys.dm_exec_requests WHERE blocking_session_id > 0",
+     "expect": {
+      "rows": [
+       [
+        52,
+        51,
+        "LCK_M_U"
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 3,
+     "sql": "SELECT request_session_id, request_mode, request_status FROM sys.dm_tran_locks WHERE resource_type = 'KEY' ORDER BY request_session_id, request_status",
+     "expect": {
+      "rows": [
+       [
+        51,
+        "X",
+        "GRANT"
+       ],
+       [
+        52,
+        "U",
+        "WAIT"
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 3,
+     "sql": "SELECT s.session_id, s.status, s.open_transaction_count FROM sys.dm_exec_sessions s ORDER BY 1",
+     "expect": {
+      "rows": [
+       [
+        51,
+        "sleeping",
+        1
+       ],
+       [
+        52,
+        "suspended",
+        0
+       ],
+       [
+        53,
+        "running",
+        0
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "ROLLBACK",
+     "expect": {
+      "released": [
+       {
+        "spid": 2,
+        "state": "done"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "locks-api",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done",
+      "locks": [
+       {
+        "spid": 51,
+        "resource": "KEY: evidence.run (run_id = 'r1')",
+        "mode": "X",
+        "status": "GRANT"
+       }
+      ]
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting",
+      "locks": [
+       {
+        "spid": 52,
+        "resource": "KEY: evidence.run (run_id = 'r1')",
+        "mode": "U",
+        "status": "WAIT"
+       }
+      ]
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "COMMIT",
+     "expect": {
+      "released": [
+       {
+        "spid": 2,
+        "state": "done"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "lock-timeout",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SET LOCK_TIMEOUT 500; UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting"
+     }
+    },
+    {
+     "clock": "2026-12-08T15:00:01.0000000Z"
+    },
+    {
+     "tick": true,
+     "expect": {
+      "released": [
+       {
+        "spid": 2,
+        "state": "error",
+        "error": 1222
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "lock-timeout-not-yet",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SET LOCK_TIMEOUT 5000; UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting"
+     }
+    },
+    {
+     "clock": "2026-12-08T15:00:01.0000000Z"
+    },
+    {
+     "tick": true,
+     "expect": {
+      "released": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "cancel-waiting",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting"
+     }
+    },
+    {
+     "cancel": 2,
+     "expect": {
+      "state": "canceled",
+      "message": "Query was canceled by user."
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "SELECT @@TRANCOUNT",
+     "expect": {
+      "rows": [
+       [
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "report.generate"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "close-session-releases",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='first' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='second' WHERE run_id='r1'",
+     "expect": {
+      "state": "waiting"
+     }
+    },
+    {
+     "close": 1
+    },
+    {
+     "tick": true,
+     "expect": {
+      "released": [
+       {
+        "spid": 2,
+        "state": "done"
+       }
+      ]
+     }
+    },
+    {
+     "spid": 3,
+     "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "second"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "snapshot-reads-start-version",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "SET TRANSACTION ISOLATION LEVEL SNAPSHOT; BEGIN TRAN; SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "report.generate"
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "UPDATE evidence.run SET capability_id='newer' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "report.generate"
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "COMMIT; SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "newer"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "repeatable-read-waits-on-writer",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='pending' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "state": "waiting",
+      "waiting": {
+       "blockedBy": 2,
+       "waitType": "LCK_M_S"
+      }
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "ROLLBACK",
+     "expect": {
+      "released": [
+       {
+        "spid": 1,
+        "state": "done",
+        "rows": [
+         [
+          "report.generate"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "read-committed-lock-hint-waits",
+   "sessions": [
+    {
+     "spid": 2,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='pending' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "SELECT capability_id FROM evidence.run WITH (READCOMMITTEDLOCK) WHERE run_id = 'r1'",
+     "expect": {
+      "state": "waiting",
+      "waiting": {
+       "blockedBy": 2,
+       "waitType": "LCK_M_S"
+      }
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "COMMIT",
+     "expect": {
+      "released": [
+       {
+        "spid": 1,
+        "state": "done",
+        "rows": [
+         [
+          "pending"
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "read-uncommitted-sees-dirty",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; UPDATE evidence.run SET capability_id='dirty' WHERE run_id='r1'",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; SELECT capability_id FROM evidence.run WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "dirty"
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SELECT capability_id FROM evidence.run WITH (NOLOCK) WHERE run_id = 'r1'",
+     "expect": {
+      "rows": [
+       [
+        "dirty"
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "ROLLBACK",
+     "expect": {
+      "state": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "temp-table-absent-in-other-session",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "CREATE TABLE #t (a int); INSERT #t VALUES (1)",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "SELECT COUNT(*) FROM #t",
+     "expect": {
+      "rows": [
+       [
+        1
+       ]
+      ]
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SELECT * FROM #t",
+     "expect": {
+      "error": 208
+     }
+    }
+   ]
+  },
+  {
+   "id": "global-temp-visible-everywhere",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "CREATE TABLE ##g (a int); INSERT ##g VALUES (7)",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "SELECT a FROM ##g",
+     "expect": {
+      "rows": [
+       [
+        7
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "insert-same-key-waits",
+   "sessions": [
+    {
+     "spid": 1,
+     "sql": "BEGIN TRAN; INSERT INTO evidence.run (run_id, principal_id, session_id, capability_id, namespace_id, writer_id, admitted_at) VALUES ('r7', '11111111-1111-1111-1111-111111111111', 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA', 'x', 'ops', 'wz', '2026-12-10T00:00:00Z')",
+     "expect": {
+      "state": "done"
+     }
+    },
+    {
+     "spid": 2,
+     "sql": "INSERT INTO evidence.run (run_id, principal_id, session_id, capability_id, namespace_id, writer_id, admitted_at) VALUES ('r7', '11111111-1111-1111-1111-111111111111', 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA', 'y', 'ops', 'wz', '2026-12-10T00:00:00Z')",
+     "expect": {
+      "state": "waiting",
+      "waiting": {
+       "blockedBy": 1
+      }
+     }
+    },
+    {
+     "spid": 1,
+     "sql": "ROLLBACK",
+     "expect": {
+      "released": [
+       {
+        "spid": 2,
+        "state": "done"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

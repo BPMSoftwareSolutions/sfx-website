@@ -9,6 +9,7 @@
  * the panels its steps show and the sources it consulted, drawn by the capability experience's own engines with the kept run's figures
  * (js/panels.js). Pure: returns markup and edits.
  */
+import { componentOf } from './components.js';
 import { esc, cut } from './draw.js';
 import { fill, findingsOf, itemOf, live, roleAt, roleOf } from './model.js';
 import { btn, choices, foot, icon, input, partOf } from './lens.js';
@@ -188,7 +189,7 @@ export function previewOf(S, D, cap, o) {
     const t = id === X.derive.unmatched ? 'unmatched' : `variant:${id}`;
     if (!e) return part(t, 'exp-end', `<header class="xp-end-h">${icon('finding')}<b>${esc(W.noOutcome)}</b><small>${esc(id)}</small></header>`, 'xp-end is-missing');
     const offers = (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]).filter(Boolean).map((/** @type {any} */ of) => `<span class="xp-offer">${icon(of.glyph)}<span>${esc(of.word)}</span></span>`).join('');
-    const inner = `<header class="xp-end-h">${icon(e.glyph, 'cx-end-glyph')}<b class="xp-end-say">${esc(voice(e.say, vals))}</b><small>${esc(id)}</small></header>${(e.shows ?? []).map((/** @type {any} */ sh) => (isPanel(D, sh) ? `<div class="xp-end-panel">${panelOf(D, sh, { state: design || reached === id ? 'done' : 'wait' })}</div>` : valueBox(D, sh, design || reached === id, own))).join('')}${offers ? `<div class="xp-offers">${offers}</div>` : ''}${design ? popOf(fill(W.pop.end, { id }), fill(W.pop.endBody, { tone: W.tones[e.tone], say: voice(e.say, {}), shows: (e.shows ?? []).map((/** @type {any} */ s) => `${s.label} ← ${s.value}`).join(', ') || '—', offers: (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—' })) : ''}`;
+    const inner = `<header class="xp-end-h">${icon(e.glyph, 'cx-end-glyph')}<b class="xp-end-say">${esc(voice(e.say, vals))}</b><small>${esc(id)}</small></header>${(e.shows ?? []).map((/** @type {any} */ sh) => (sh.as === 'component' ? componentOf(D, (x.components ?? []).find((/** @type {any} */ k) => k.id === sh.component), own, !design && reached === id) : isPanel(D, sh) ? `<div class="xp-end-panel">${panelOf(D, sh, { state: design || reached === id ? 'done' : 'wait' })}</div>` : valueBox(D, sh, design || reached === id, own))).join('')}${offers ? `<div class="xp-offers">${offers}</div>` : ''}${design ? popOf(fill(W.pop.end, { id }), fill(W.pop.endBody, { tone: W.tones[e.tone], say: voice(e.say, {}), shows: (e.shows ?? []).map((/** @type {any} */ s) => `${s.label} ← ${s.value}`).join(', ') || '—', offers: (e.offers ?? []).map((/** @type {string} */ k) => X.offers[k]?.word ?? k).join(', ') || '—' })) : ''}`;
     return part(t, 'exp-end', inner, `xp-end cx-tone-${esc(e.tone)}${reached === id ? ' is-reached' : ''}`);
   }).join('');
   const outs = `<div class="xp-col xp-col-outcomes">${head('outcomes')}<div class="xp-ends${reached ? ' has-reached' : ''}">${ends}</div></div>`;

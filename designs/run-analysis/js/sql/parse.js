@@ -62,7 +62,7 @@ class Parser {
       case 'BEGIN': {
         this.p++;
         if (this.isKw('TRAN') || this.isKw('TRANSACTION')) { this.p++; let name = null; if (this.plainName()) name = this.next().v; return { k: 'begintran', name }; }
-        if (this.isKw('TRY')) { this.p++; const body = this.block(); this.expectKw('BEGIN'); this.expectKw('CATCH'); return { k: 'try', body, catch: this.block() }; }
+        if (this.isKw('TRY')) { this.p++; const body = this.block(); this.expectKw('TRY'); this.expectKw('BEGIN'); this.expectKw('CATCH'); const cb = this.block(); this.expectKw('CATCH'); return { k: 'try', body, catch: cb }; }
         return { k: 'block', body: this.block() };
       }
       case 'COMMIT': { this.p++; this.eatKw('TRAN') || this.eatKw('TRANSACTION'); if (this.plainName()) this.p++; return { k: 'commit' }; }

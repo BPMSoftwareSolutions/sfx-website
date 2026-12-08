@@ -2242,7 +2242,14 @@
       "gathers": "Gathers {caps}",
       "calls": "Called ×{n}"
     },
-    "stagesHead": "Stages"
+    "stagesHead": "Stages",
+    "component": {
+      "unread": "—",
+      "made": {
+        "agent": "by the agent",
+        "person": "by you"
+      }
+    }
   },
   "providers": {
     "aria": "The providers the estate runs on, by kind",
@@ -3082,24 +3089,6 @@
     "approveNote": "The agent builds it on your workbench, with your own tools. Every change waits in your change set until you submit.",
     "approvedToast": "Approved {id}: the agent is building it",
     "back": "Back",
-    "plan": {
-      "capability": "Capability {id}",
-      "field": "Field {name}",
-      "step": "Step {name}",
-      "expression": "Expression for {name}",
-      "outcome": "Outcome {id}",
-      "carries": "What its result carries",
-      "words": "Its words, domain and questions",
-      "experience": "Its experience",
-      "scenario": "Scenario {id}",
-      "forEach": "For-each in {id}",
-      "transition": "Transition into {id}",
-      "named": "Named transformation",
-      "offered": "Offered to models",
-      "tried": "Run on the description's example, {field} {value}",
-      "authored": "Authored through the catalogue"
-    },
-    "planHead": "Its plan",
     "building": "Building {id}",
     "built": "Built {id}",
     "progress": "{done} of {n} parts · {changes} changes staged",
@@ -3169,6 +3158,78 @@
     "forEachWord": "For each",
     "forEachReq": "each of {over}, {bound} at most",
     "uses": "works from {list}",
-    "runIt": "Run it"
+    "runIt": "Run it",
+    "thoughts": {
+      "capability": {
+        "doing": "Creating capability {id}…",
+        "done": "Created capability {id}"
+      },
+      "fields": {
+        "doing": "Creating {n} input fields: {list}…",
+        "done": "Created {n} input fields: {list}"
+      },
+      "operations": {
+        "doing": "Creating {n} operations: {list}… ({k} of {n})",
+        "done": "Created {n} operations: {list}"
+      },
+      "bindings": {
+        "doing": "Creating {n} provider bindings: {list}…",
+        "done": "Created {n} provider bindings: {list}"
+      },
+      "expressions": {
+        "doing": "Writing {n} expressions: {list}…",
+        "done": "Wrote {n} expressions, checked on the example: {list}"
+      },
+      "outcomes": {
+        "doing": "Creating {n} outcomes… ({k} of {n})",
+        "done": "Created {n} outcomes"
+      },
+      "carries": {
+        "doing": "Carrying {n} members in the result…",
+        "done": "The result carries {n} members"
+      },
+      "words": {
+        "doing": "Writing its words, domain and questions…",
+        "done": "Wrote its words, domain and questions"
+      },
+      "inputXp": {
+        "doing": "Generating the input experience… ({k} of {n} fields)",
+        "done": "Generated the input experience: {list}"
+      },
+      "outcomeXp": {
+        "doing": "Generating the outcome experience… ({k} of {n} views)",
+        "done": "Generated the outcome experience: {n} views"
+      },
+      "tried": {
+        "doing": "Running it on the description's example, {field} {value}…",
+        "done": "Ran it on the description's example, {field} {value}: {outcome}"
+      },
+      "approval": {
+        "doing": "Waiting for you to approve the experience",
+        "done": "You approved the experience"
+      },
+      "scenario": {
+        "doing": "Writing scenario {id} into the source: its contracts, for-each and transitions… ({k} of {n})",
+        "done": "Wrote scenario {id}: its for-each and transitions"
+      },
+      "named": {
+        "doing": "Writing the named transformation that makes its request…",
+        "done": "Wrote the named transformation that makes its request"
+      },
+      "offered": {
+        "doing": "Offering it to models…",
+        "done": "Offered it to models"
+      },
+      "authored": {
+        "doing": "Authoring it through the catalogue…",
+        "done": "Authored it through the catalogue"
+      }
+    },
+    "thoughtsHead": "Its thoughts",
+    "thinking": "Working on it…",
+    "approveXp": "Approve the experience",
+    "configure": "Configure it yourself",
+    "chat": "Ask the agent for anything",
+    "chatHint": "A field, a step, an outcome, the experience or a new component: anything you can do on the workbench."
   }
 }

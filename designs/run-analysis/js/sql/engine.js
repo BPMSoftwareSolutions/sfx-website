@@ -1,6 +1,6 @@
 // @ts-check
 import { SqlError, DT, T, parseDT, sha256, utf8, typeName, mkType } from './values.js';
-import { Table, Rec, colFromObject } from './storage.js';
+import { Table, Rec, colFromObject, convertRows } from './storage.js';
 import { virtualViews, TYPE_NAMES } from './catalog.js';
 import { setDbName, tableRef } from './dml.js';
 import { runRequest, executeBatch } from './exec.js';
@@ -194,6 +194,24 @@ export class Database {
   tranRows() { return [...this.sessionMap.values()].filter((s) => s.tran).map((s) => ({ spid: s.spid, id: s.tran.id, name: s.tran.name || 'user_transaction', begin: this.now('datetime2') })); }
   whoRows(rt) { return [...this.sessionMap.values()].map((s) => [String(s.spid).padStart(3, ' '), s.status === 'suspended' ? 'SUSPENDED' : s.req ? 'RUNNABLE' : 'sleeping', s.login, s.host, s.req && s.req.waiting ? String(s.req.waiting.blockedBy) : '  .', this.name, s.req ? 'UPDATE' : 'AWAITING COMMAND', 0, 0, s.lastBatch, s.program]); }
   // ---------- execution ----------
+  /**
+   * Rows the API host's writer committed since the database was opened, as committed versions: a row new by its key is added, a row whose
+   * key is held gets a newer version (an attempt that ended, a request answered). Sessions reading under a snapshot keep what they saw.
+   * @param {string} key schema.table @param {any[]} src rows as the fixture keeps them @returns {number}
+   */
+  ingest(key, src) {
+    const t = this.tables.get(lc(key));
+    if (!t || !src.length) return 0;
+    const conv = convertRows(src, t.cols);
+    const rows = t.own(), idx = t.pkIndex();
+    for (const d of conv) {
+      const seq = ++this.seq, k = t.pkKey(d), i = k == null ? undefined : idx.get(k);
+      if (i === undefined) { rows.push(new Rec(d, [{ seq, data: d }], 0)); if (k != null) idx.set(k, rows.length - 1); continue; }
+      const e = rows[i];
+      if (e instanceof Rec) { e.hist.push({ seq, data: d }); if (!e.writer) e.cur = d; } else rows[i] = new Rec(d, [{ seq: 0, data: e }, { seq, data: d }], 0);
+    }
+    return conv.length;
+  }
   execute(spid, sql, o = {}) { return executeBatch(this, spid, sql, o); }
   tick() { const out = this.pending.splice(0); out.push(...this.drain()); return out; }
   cancel(spid) {
@@ -236,7 +254,7 @@ export class Database {
     for (const [k, t] of this.tables) d.tables.set(k, t.fork());
     for (const [k, t] of this.globalTemps) d.globalTemps.set(k, t.fork());
     d.seq = this.seq; d.nextTid = this.nextTid; d.nextSpid = this.nextSpid; d.guid = this.guid; d.objSeq = this.objSeq;
-    for (const [k, hs] of this.lockTable) d.locks.set(k, hs.map((h) => ({ ...h })));
+    for (const [k, hs] of this.lockTable) d.lockTable.set(k, hs.map((h) => ({ ...h })));
     for (const s of this.sessionMap.values()) d.sessionMap.set(s.spid, cloneSession(s, d));
     d.pending = this.pending.slice();
     return d;

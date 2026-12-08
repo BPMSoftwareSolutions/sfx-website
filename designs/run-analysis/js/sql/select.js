@@ -83,11 +83,13 @@ function prepareFrom(node, fx) {
     case 'derived': {
       const prep = prepareQuery(node.q, fx.parentScope, { rt, ctes: fx.ctes });
       const cols = prep.cols.map((c, i) => ({ name: node.cols ? node.cols[i] ?? c.name : c.name, alias: node.alias, t: c.t }));
+      if (prep.correlated) fx.flag.v = true;
       return { cols, run: (env) => prep.run(env) };
     }
     case 'values': {
       const sc = { cols: [], parent: fx.parentScope };
       const rows = node.rows.map((r) => r.map((e) => compile(e, { rt, scope: sc, prepSub: (q, s) => prepareQuery(q, s, { rt, ctes: fx.ctes }) })));
+      if (sc.outerRef) fx.flag.v = true;
       const ncol = rows[0].length;
       const cols = Array.from({ length: ncol }, (_, i) => ({ name: node.cols ? node.cols[i] : `Column${i + 1}`, alias: node.alias, t: rows[0][i].t }));
       return { cols, run: (env) => ({ rows: rows.map((r) => r.map((f) => f([], env))), plan: mkNode(rt, 'Constant Scan', { est: rows.length, actual: rows.length }) }) };
@@ -127,6 +129,7 @@ function prepareTable(node, fx) {
       cj.used = true; pushed.push({ ast: cj.ast, f: fnode });
     }
   }
+  if (scope.outerRef) fx.flag.v = true;
   // seek analysis on the primary key's leading column
   const pkNames = tbl.pk.map((i) => lc(tbl.cols[i].name));
   const colOfLead = (e) => e && e.k === 'col' && lc(e.parts[e.parts.length - 1]) === pkNames[0] && (e.parts.length === 1 || lc(e.parts[e.parts.length - 2]) === lc(alias) || lc(e.parts[e.parts.length - 2]) === lc(tbl.name));
@@ -181,6 +184,7 @@ function prepareFunc(node, fx) {
   const sc = { cols: [], parent: fx.parentScope };
   const cx = { rt, scope: sc, prepSub: (q, s) => prepareQuery(q, s, { rt, ctes: fx.ctes }) };
   const args = node.args.map((a) => compile(a, cx));
+  if (sc.outerRef) fx.flag.v = true;
   const alias = node.alias || name;
   const plan = (n) => mkNode(rt, 'Table-valued function', { object: name.toUpperCase(), est: 10, actual: n, own: 0.0001 + n * 0.00001 });
   if (name === 'string_split') {
@@ -235,6 +239,7 @@ function prepareJoin(node, fx) {
   const cols = L.cols.concat(R.cols);
   const scope = { cols, parent: fx.parentScope };
   const cx = { rt, scope, prepSub: (q, s) => prepareQuery(q, s, { rt, ctes: fx.ctes }) };
+  if (apply) fx.flag.v = true;
   const nl = L.cols.length, nr = R.cols.length;
   const nullR = new Array(nr).fill(null), nullL = new Array(nl).fill(null);
   const mk = (a, b) => concatRows(a, b);
@@ -261,6 +266,7 @@ function prepareJoin(node, fx) {
     resid.push(cj);
   }
   const residF = resid.length ? compile(resid.reduce((a, b) => ({ k: 'and', l: a, r: b })), cx) : null;
+  if (scope.outerRef || lsc.outerRef || rsc.outerRef) fx.flag.v = true;
   const jt = node.jt;
   const predText = node.on ? exprSql(node.on) : undefined;
   return {
@@ -387,11 +393,12 @@ function prepareSelect(sel, q, parentScope, cx, opts) {
   const prepSubFor = (scope) => (qq, s) => { const p = prepareQuery(qq, s, { rt, ctes }); return p; };
   // ---- FROM
   let source;
+  const flag = { v: false };
   const conj = conjuncts(sel.where).map((ast) => ({ ast, used: false }));
   let srcs = [];
   if (sel.from) {
     srcs = describeFrom(sel.from, rt, ctes, false, false);
-    source = prepareFrom(sel.from, { rt, parentScope, ctes, conj, srcs, track: opts.track || null });
+    source = prepareFrom(sel.from, { rt, parentScope, ctes, conj, srcs, track: opts.track || null, flag });
   } else source = { cols: [], run: () => ({ rows: [[]], plan: mkNode(rt, 'Constant Scan', { est: 1, actual: 1, own: 0.0000001 }) }) };
   const sc = { cols: source.cols, parent: parentScope };
   const base = { rt, scope: sc, q: null, prepSub: prepSubFor(sc) };
@@ -436,7 +443,7 @@ function prepareSelect(sel, q, parentScope, cx, opts) {
   const cols = items.map((i, n) => ({ name: i.name, alias: null, t: itemF[n].t || T.unk }));
   const assign = items.some((i) => i.assign) ? items.map((i) => i.assign || null) : undefined;
   const hasWins = qi.wins.length > 0;
-  const correlatedNow = () => !!sc.outerRef;
+  const correlatedNow = () => !!sc.outerRef || flag.v;
   const prep = {
     cols: opts.raw ? source.cols : cols, assign, into: sel.into || undefined,
     get correlated() { return correlatedNow(); },

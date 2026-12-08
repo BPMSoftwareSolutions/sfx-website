@@ -16,7 +16,8 @@
     "reading",
     "binding",
     "drafts",
-    "runs"
+    "runs",
+    "requests"
   ],
   "properties": {
     "$schema": {
@@ -130,6 +131,8 @@
         "reuse",
         "blueprint",
         "approved",
+        "xpReady",
+        "xpApproved",
         "built"
       ],
       "description": "What the agent says at each point of the conversation: once it has searched, read, settled what was left open, chosen what to reuse and written the blueprint; once the person approves; and when it hands the built capability back.",
@@ -153,6 +156,13 @@
           "$ref": "#/$defs/say"
         },
         "approved": {
+          "$ref": "#/$defs/say"
+        },
+        "xpReady": {
+          "$ref": "#/$defs/say",
+          "description": "Once it has generated the input and outcome experience and run it on the description's example: here it is, approve it, describe a change, or configure it yourself."
+        },
+        "xpApproved": {
           "$ref": "#/$defs/say"
         },
         "asks": {
@@ -443,6 +453,81 @@
             "additionalProperties": {
               "type": "object"
             }
+          }
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "description": "What the person asks the agent to change while it builds, by describing it in the chat, in order: what the agent thinks as it works on it, says when it's done, the component it makes when the library has none, where it places it, and what the result must carry for it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "asks",
+          "thoughts",
+          "says"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "asks": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "What the person writes."
+          },
+          "thoughts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/line"
+            },
+            "description": "What the agent thinks as it works on it, each done."
+          },
+          "says": {
+            "$ref": "#/$defs/say"
+          },
+          "component": {
+            "$ref": "component.draft.json"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "description": "The outcomes whose view shows the component, in place of what showed the value it draws."
+          },
+          "replaces": {
+            "type": "string",
+            "pattern": "^(/[A-Za-z0-9_]+)+$",
+            "description": "The value the component takes the place of, on each view it is placed on."
+          },
+          "carries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "from"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Members the result must carry for the component."
           }
         }
       }

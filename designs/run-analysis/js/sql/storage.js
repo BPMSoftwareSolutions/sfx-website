@@ -42,7 +42,7 @@ export function concatRows(a, b) {
 }
 
 /** @param {any[]} src raw fixture rows @param {{name:string,t:any}[]} cols */
-function convertRows(src, cols) {
+export function convertRows(src, cols) {
   let done = CONVERTED.get(src);
   if (done && done.cols === cols.map((c) => c.name).join('|')) return done.rows;
   const need = cols.map((c) => needsLoad(c.t));

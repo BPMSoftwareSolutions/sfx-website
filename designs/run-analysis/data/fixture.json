@@ -6,83 +6,421 @@
   "epoch": "2025-12-08T00:00:00Z",
   "now": "2026-12-08T15:00:00.0000000Z",
   "namespace": "sidefx:capabilities",
-  "writers": ["sfx-api-host-a", "sfx-api-host-b", "sfx-api-host-c"],
+  "writers": [
+    "sfx-api-host-a",
+    "sfx-api-host-b",
+    "sfx-api-host-c"
+  ],
   "environment": "production",
   "retainedDays": 270,
   "principals": [
-    { "key": "you", "id": "6f1c2a90-3b4e-4c1d-9a7e-0d2b6c8e4f11", "identifier": "you@sidefx.example", "name": "You", "me": true },
-    { "key": "ben", "id": "b2e7d413-8c55-4f0a-a6b1-7f3e9d20c5a8", "identifier": "ben.okafor@sidefx.example", "name": "Ben Okafor" },
-    { "key": "ov3", "id": "0d94c6e8-21aa-4b37-8f62-5c1e7a9b3d02", "identifier": "ov3-scheduler@sidefx.example", "name": "OV3 scheduler", "agent": true }
+    {
+      "key": "you",
+      "id": "6f1c2a90-3b4e-4c1d-9a7e-0d2b6c8e4f11",
+      "identifier": "you@sidefx.example",
+      "name": "You",
+      "me": true
+    },
+    {
+      "key": "ben",
+      "id": "b2e7d413-8c55-4f0a-a6b1-7f3e9d20c5a8",
+      "identifier": "ben.okafor@sidefx.example",
+      "name": "Ben Okafor"
+    },
+    {
+      "key": "ov3",
+      "id": "0d94c6e8-21aa-4b37-8f62-5c1e7a9b3d02",
+      "identifier": "ov3-scheduler@sidefx.example",
+      "name": "OV3 scheduler",
+      "agent": true
+    }
   ],
   "models": [
-    { "id": "deepseek-flash", "provider": "deepseek/deepseek-flash", "version": "2026-10" },
-    { "id": "gpt-5-mini", "provider": "openai/gpt-5-mini", "version": "2026-11" },
-    { "id": "system-one", "provider": "typesafe-ai/system-one", "version": "1.4" }
+    {
+      "id": "deepseek-flash",
+      "provider": "deepseek/deepseek-flash",
+      "version": "2026-10"
+    },
+    {
+      "id": "gpt-5-mini",
+      "provider": "openai/gpt-5-mini",
+      "version": "2026-11"
+    },
+    {
+      "id": "system-one",
+      "provider": "typesafe-ai/system-one",
+      "version": "1.4"
+    }
   ],
-  "roles": ["explain-verdict", "objective-selection", "report-commentary", "report-review", "claim-explanation"],
+  "roles": [
+    "explain-verdict",
+    "objective-selection",
+    "report-commentary",
+    "report-review",
+    "claim-explanation"
+  ],
   "mix": [
-    { "capability": "read-yahoo-financial-statements", "perDay": 2.2, "by": { "you": 3, "ben": 2, "ov3": 5 }, "input": { "ticker": ["MCD", "YUM", "QSR", "WEN", "SBUX", "CMG", "DPZ"] }, "outcomes": { "RETURNED": 82, "STATEMENTS_READ": 5, "PARTIAL": 8, "NO_STATEMENTS": 3, "": 2 } },
-    { "capability": "ask-model", "perDay": 2.5, "by": { "you": 4, "ben": 2, "ov3": 4 }, "outcomes": { "RETURNED": 95, "": 5 } },
-    { "capability": "ask-system-one", "perDay": 0.8, "by": { "ov3": 1 }, "outcomes": { "ANSWERED": 90, "RATE_LIMITED": 4, "OVERLOADED": 3, "CONTEXT_EXCEEDED": 3 } },
-    { "capability": "sql-database-reader", "perDay": 1.5, "by": { "you": 2, "ben": 5, "ov3": 3 }, "outcomes": { "READ": 97, "": 3 } },
-    { "capability": "scrape-web-page", "perDay": 0.6, "by": { "you": 1, "ben": 1, "ov3": 2 }, "outcomes": { "RETURNED": 92, "": 8 } },
-    { "capability": "http-exchange", "perDay": 0.4, "by": { "ben": 1, "ov3": 2 }, "outcomes": { "EXCHANGED": 93, "HTTP_ERROR": 7 } },
-    { "capability": "analyze-financial-position", "perDay": 0.5, "by": { "you": 2, "ov3": 3 }, "outcomes": { "VALIDATED": 86, "REFUSED": 6, "NO_EVIDENCE": 8 } },
-    { "capability": "request-capability-from-objective-v3", "perDay": 0.06, "by": { "you": 3, "ov3": 1 }, "outcomes": { "CONTINUE": 70, "STOP": 25, "": 5 }, "deep": true },
-    { "capability": "generate-executive-financial-report-v12", "perDay": 2.0, "from": "2026-10-01T00:00:00Z", "to": "2026-11-20T00:00:00Z", "by": { "you": 2, "ov3": 3 }, "outcomes": { "RETURNED": 96, "": 4 }, "depth": 2 },
-    { "capability": "generate-executive-financial-report-v13", "perDay": 2.4, "from": "2026-11-20T00:00:00Z", "by": { "you": 2, "ov3": 3 }, "outcomes": { "RETURNED": 95, "": 5 }, "depth": 2 }
+    {
+      "capability": "read-yahoo-financial-statements",
+      "perDay": 2.2,
+      "by": {
+        "you": 3,
+        "ben": 2,
+        "ov3": 5
+      },
+      "input": {
+        "ticker": [
+          "MCD",
+          "YUM",
+          "QSR",
+          "WEN",
+          "SBUX",
+          "CMG",
+          "DPZ"
+        ]
+      },
+      "outcomes": {
+        "RETURNED": 82,
+        "STATEMENTS_READ": 5,
+        "PARTIAL": 8,
+        "NO_STATEMENTS": 3,
+        "": 2
+      }
+    },
+    {
+      "capability": "ask-model",
+      "perDay": 2.5,
+      "by": {
+        "you": 4,
+        "ben": 2,
+        "ov3": 4
+      },
+      "outcomes": {
+        "RETURNED": 95,
+        "": 5
+      }
+    },
+    {
+      "capability": "ask-system-one",
+      "perDay": 0.8,
+      "by": {
+        "ov3": 1
+      },
+      "outcomes": {
+        "ANSWERED": 90,
+        "RATE_LIMITED": 4,
+        "OVERLOADED": 3,
+        "CONTEXT_EXCEEDED": 3
+      }
+    },
+    {
+      "capability": "sql-database-reader",
+      "perDay": 1.5,
+      "by": {
+        "you": 2,
+        "ben": 5,
+        "ov3": 3
+      },
+      "outcomes": {
+        "READ": 97,
+        "": 3
+      }
+    },
+    {
+      "capability": "scrape-web-page",
+      "perDay": 0.6,
+      "by": {
+        "you": 1,
+        "ben": 1,
+        "ov3": 2
+      },
+      "outcomes": {
+        "RETURNED": 92,
+        "": 8
+      }
+    },
+    {
+      "capability": "http-exchange",
+      "perDay": 0.4,
+      "by": {
+        "ben": 1,
+        "ov3": 2
+      },
+      "outcomes": {
+        "EXCHANGED": 93,
+        "HTTP_ERROR": 7
+      }
+    },
+    {
+      "capability": "analyze-financial-position",
+      "perDay": 0.5,
+      "by": {
+        "you": 2,
+        "ov3": 3
+      },
+      "outcomes": {
+        "VALIDATED": 86,
+        "REFUSED": 6,
+        "NO_EVIDENCE": 8
+      }
+    },
+    {
+      "capability": "request-capability-from-objective-v3",
+      "perDay": 0.06,
+      "by": {
+        "you": 3,
+        "ov3": 1
+      },
+      "outcomes": {
+        "CONTINUE": 70,
+        "STOP": 25,
+        "": 5
+      },
+      "deep": true
+    },
+    {
+      "capability": "generate-executive-financial-report-v12",
+      "perDay": 2,
+      "from": "2026-10-01T00:00:00Z",
+      "to": "2026-11-20T00:00:00Z",
+      "by": {
+        "you": 2,
+        "ov3": 3
+      },
+      "outcomes": {
+        "RETURNED": 96,
+        "": 4
+      },
+      "depth": 2
+    },
+    {
+      "capability": "generate-executive-financial-report-v13",
+      "perDay": 2.4,
+      "from": "2026-11-20T00:00:00Z",
+      "by": {
+        "you": 2,
+        "ov3": 3
+      },
+      "outcomes": {
+        "RETURNED": 95,
+        "": 5
+      },
+      "depth": 2
+    }
   ],
   "growth": 1.6,
   "depth": 3,
   "durations": {
-    "statement": [3, 40],
-    "transformation": [1, 8],
-    "other": [2, 24],
-    "read": [12, 700],
-    "http": [160, 1900],
-    "model": [2400, 11000],
-    "scrape": [700, 3400],
-    "queue": [4, 380],
-    "persist": [60, 900],
-    "overhead": [1, 9]
+    "statement": [
+      3,
+      40
+    ],
+    "transformation": [
+      1,
+      8
+    ],
+    "other": [
+      2,
+      24
+    ],
+    "read": [
+      12,
+      700
+    ],
+    "http": [
+      160,
+      1900
+    ],
+    "model": [
+      2400,
+      11000
+    ],
+    "scrape": [
+      700,
+      3400
+    ],
+    "queue": [
+      4,
+      380
+    ],
+    "persist": [
+      60,
+      900
+    ],
+    "overhead": [
+      1,
+      9
+    ]
   },
   "slow": [
-    { "about": "Yahoo's pages answered slower for four days; nothing in a declaration changed.", "capability": "scrape-web-page", "op": "exchange", "from": "2026-11-24T00:00:00Z", "to": "2026-11-28T00:00:00Z", "factor": 2.3 }
+    {
+      "about": "Yahoo's pages answered slower for four days; nothing in a declaration changed.",
+      "capability": "scrape-web-page",
+      "op": "exchange",
+      "from": "2026-11-24T00:00:00Z",
+      "to": "2026-11-28T00:00:00Z",
+      "factor": 2.3
+    }
   ],
   "pins": {
-    "generate-executive-financial-report-v12": { "operation.3": { "model": "deepseek-flash", "factor": 1.0 } },
-    "generate-executive-financial-report-v13": { "operation.3": { "model": "gpt-5-mini", "factor": 2.1 } }
+    "generate-executive-financial-report-v12": {
+      "operation.3": {
+        "model": "deepseek-flash",
+        "factor": 1
+      }
+    },
+    "generate-executive-financial-report-v13": {
+      "operation.3": {
+        "model": "gpt-5-mini",
+        "factor": 2.1
+      }
+    }
   },
   "parallel": {
-    "normalize-financial-position": ["fetch-financial-data", "fetch-statistics", "read-statements", "scrape-price", "scrape-key-statistics"]
+    "normalize-financial-position": [
+      "fetch-financial-data",
+      "fetch-statistics",
+      "read-statements",
+      "scrape-price",
+      "scrape-key-statistics"
+    ]
   },
-  "rare": { "incomplete": 0.003, "issues": 0.012, "retry": 0.02, "refused": 0.025, "reads": [0, 3] },
-  "refusals": ["INPUT_INVALID", "CAPABILITY_NOT_DECLARED", "THROTTLED", "EVIDENCE_SESSION_REQUIRED"],
-  "issues": ["CHUNK_MISSING", "DIGEST_MISMATCH", "DECODE_FAILED"],
+  "rare": {
+    "incomplete": 0.003,
+    "issues": 0.012,
+    "retry": 0.02,
+    "refused": 0.025,
+    "reads": [
+      0,
+      3
+    ]
+  },
+  "refusals": [
+    "INPUT_INVALID",
+    "CAPABILITY_NOT_DECLARED",
+    "THROTTLED",
+    "EVIDENCE_SESSION_REQUIRED"
+  ],
+  "issues": [
+    "CHUNK_MISSING",
+    "DIGEST_MISMATCH",
+    "DECODE_FAILED"
+  ],
   "unknownRuns": 4,
-  "local": { "principal": "you", "recent": 36 },
-  "captures": { "every": "PT1H", "days": 7, "gaps": [{ "from": "2026-12-08T13:58:30Z", "to": "2026-12-08T14:01:00Z", "why": "The capture agent restarted." }] },
+  "local": {
+    "principal": "you",
+    "recent": 36
+  },
+  "captures": {
+    "every": "PT1H",
+    "days": 7,
+    "gaps": [
+      {
+        "from": "2026-12-08T13:58:30Z",
+        "to": "2026-12-08T14:01:00Z",
+        "why": "The capture agent restarted."
+      }
+    ]
+  },
   "stories": {
     "ties": {
       "about": "Five runs the scheduler admitted in one tick, one of them Ben's, months before anyone here opened it.",
       "at": "2026-03-14T18:22:07.4417300Z",
       "writer": "sfx-api-host-b",
       "runs": [
-        { "id": "7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48", "capability": "sql-database-reader", "by": "ben", "invisible": true },
-        { "id": "7c1e4b02-0b44-4c90-8d1f-6a3e2b9c0e11", "capability": "sql-database-reader", "by": "ov3" },
-        { "id": "2f86d0a9-41c7-4b2e-9e50-8d1a7c3f6b25", "capability": "ask-model", "by": "ov3" },
-        { "id": "9a04c7e1-d23b-4f68-a1c9-5e7b0d2f8c36", "capability": "read-yahoo-financial-statements", "by": "ov3", "input": { "ticker": "WEN" } },
-        { "id": "e1b5f382-6a9d-4c07-b4e2-1f8c3a6d9b47", "capability": "http-exchange", "by": "ov3" }
+        {
+          "id": "7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48",
+          "capability": "sql-database-reader",
+          "by": "ben",
+          "invisible": true
+        },
+        {
+          "id": "7c1e4b02-0b44-4c90-8d1f-6a3e2b9c0e11",
+          "capability": "sql-database-reader",
+          "by": "ov3"
+        },
+        {
+          "id": "2f86d0a9-41c7-4b2e-9e50-8d1a7c3f6b25",
+          "capability": "ask-model",
+          "by": "ov3"
+        },
+        {
+          "id": "9a04c7e1-d23b-4f68-a1c9-5e7b0d2f8c36",
+          "capability": "read-yahoo-financial-statements",
+          "by": "ov3",
+          "input": {
+            "ticker": "WEN"
+          }
+        },
+        {
+          "id": "e1b5f382-6a9d-4c07-b4e2-1f8c3a6d9b47",
+          "capability": "http-exchange",
+          "by": "ov3"
+        }
       ]
     },
     "blocker": {
       "about": "Four reads of McDonald's statements in nine minutes on the morning of the 8th, and a model that blamed the wrong one.",
       "lease": "lease:read-yahoo-financial-statements/MCD",
       "runs": [
-        { "key": "r101", "id": "a3f10c62-5d1e-4b8a-9c37-1e0d4f6a2b81", "capability": "read-yahoo-financial-statements", "by": "ov3", "at": "2026-12-08T13:59:02.1180344Z", "input": { "ticker": "MCD" }, "gap": { "after": "prepare", "ms": 9400 }, "issue": { "code": "CHUNK_MISSING", "cursors": [6, 9] }, "leaseClock": -2900 },
-        { "key": "r102", "id": "b7c2e914-0a6f-4d53-8e21-6f9a3c5d7e02", "capability": "read-yahoo-financial-statements", "by": "ov3", "at": "2026-12-08T14:07:39.8251106Z", "input": { "ticker": "MCD" } },
-        { "key": "r103", "id": "c41d8a27-93be-4f10-b5c6-2d7e8f0a1b93", "capability": "read-yahoo-financial-statements", "by": "you", "at": "2026-12-08T14:07:41.2097718Z", "input": { "ticker": "MCD" }, "denied": { "holder": "r102", "after": "prepare", "code": "LEASE_HELD" } },
-        { "key": "r104", "id": "d58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14", "capability": "read-yahoo-financial-statements", "by": "you", "at": "2026-12-08T14:08:03.0412935Z", "input": { "ticker": "MCD" }, "outcome": "RETURNED" }
+        {
+          "key": "r101",
+          "id": "a3f10c62-5d1e-4b8a-9c37-1e0d4f6a2b81",
+          "capability": "read-yahoo-financial-statements",
+          "by": "ov3",
+          "at": "2026-12-08T13:59:02.1180344Z",
+          "input": {
+            "ticker": "MCD"
+          },
+          "gap": {
+            "after": "prepare",
+            "ms": 9400
+          },
+          "issue": {
+            "code": "CHUNK_MISSING",
+            "cursors": [
+              6,
+              9
+            ]
+          },
+          "leaseClock": -2900
+        },
+        {
+          "key": "r102",
+          "id": "b7c2e914-0a6f-4d53-8e21-6f9a3c5d7e02",
+          "capability": "read-yahoo-financial-statements",
+          "by": "ov3",
+          "at": "2026-12-08T14:07:39.8251106Z",
+          "input": {
+            "ticker": "MCD"
+          }
+        },
+        {
+          "key": "r103",
+          "id": "c41d8a27-93be-4f10-b5c6-2d7e8f0a1b93",
+          "capability": "read-yahoo-financial-statements",
+          "by": "you",
+          "at": "2026-12-08T14:07:41.2097718Z",
+          "input": {
+            "ticker": "MCD"
+          },
+          "denied": {
+            "holder": "r102",
+            "after": "prepare",
+            "code": "LEASE_HELD"
+          }
+        },
+        {
+          "key": "r104",
+          "id": "d58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14",
+          "capability": "read-yahoo-financial-statements",
+          "by": "you",
+          "at": "2026-12-08T14:08:03.0412935Z",
+          "input": {
+            "ticker": "MCD"
+          },
+          "outcome": "RETURNED"
+        }
       ],
       "claim": {
         "id": "c0a1e5d2-7b3f-4e68-9a14-2c5d8f0b6e73",
@@ -94,12 +432,26 @@
         "harness": "ov3-entry",
         "version": "request-capability-from-objective-v3",
         "text": "Run d58e2b30 never reached the provider because the run was locked.",
-        "references": ["d58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14"]
+        "references": [
+          "d58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14"
+        ]
       },
       "blocking": {
         "at": "2026-12-08T11:42:16.2034417Z",
-        "waiter": { "session": 63, "run": "0f3b9d27-5e1a-4c88-b6d2-7a0e4f9c1b58", "statement": "EXEC evidence.complete_run @run_id = @p0", "wait": "LCK_M_U", "ms": 6420, "resource": "KEY: evidence.run_call_chain_chunk (run_id = '0f3b9d27-5e1a-4c88-b6d2-7a0e4f9c1b58', first_cursor = 1)" },
-        "holder": { "session": 71, "statement": "EXEC evidence.index_run_call_chain_chunk @run_id = @p0, @first_cursor = @p1", "mode": "X", "transactionMs": 7105 }
+        "waiter": {
+          "session": 63,
+          "run": "0f3b9d27-5e1a-4c88-b6d2-7a0e4f9c1b58",
+          "statement": "EXEC evidence.complete_run @run_id = @p0",
+          "wait": "LCK_M_U",
+          "ms": 6420,
+          "resource": "KEY: evidence.run_call_chain_chunk (run_id = '0f3b9d27-5e1a-4c88-b6d2-7a0e4f9c1b58', first_cursor = 1)"
+        },
+        "holder": {
+          "session": 71,
+          "statement": "EXEC evidence.index_run_call_chain_chunk @run_id = @p0, @first_cursor = @p1",
+          "mode": "X",
+          "transactionMs": 7105
+        }
       }
     },
     "agent": {
@@ -107,17 +459,77 @@
       "captured": "data/captured/assess-dividend-safety.json",
       "by": "you",
       "standIns": [
-        { "id": "4eab16ad-1d2e-4f30-8a51-6b7c8d9e0f12", "capability": "read-yahoo-financial-statements", "at": "2026-12-08T04:21:12.3310457Z", "input": { "ticker": "MCD" }, "outcome": "RETURNED", "because": "The design's README names the trial's statements read as run 4eab16ad. Its full id wasn't recorded, so this row stands in for it." },
-        { "id": "2210803b-4a5b-4c6d-9e7f-8091a2b3c4d5", "capability": "ask-model", "at": "2026-12-08T04:21:51.0902215Z", "outcome": "RETURNED", "because": "The design's README names the trial's model call as run 2210803b. Its full id wasn't recorded, so this row stands in for it." }
+        {
+          "id": "4eab16ad-1d2e-4f30-8a51-6b7c8d9e0f12",
+          "capability": "read-yahoo-financial-statements",
+          "at": "2026-12-08T04:21:12.3310457Z",
+          "input": {
+            "ticker": "MCD"
+          },
+          "outcome": "RETURNED",
+          "because": "The design's README names the trial's statements read as run 4eab16ad. Its full id wasn't recorded, so this row stands in for it."
+        },
+        {
+          "id": "2210803b-4a5b-4c6d-9e7f-8091a2b3c4d5",
+          "capability": "ask-model",
+          "at": "2026-12-08T04:21:51.0902215Z",
+          "outcome": "RETURNED",
+          "because": "The design's README names the trial's model call as run 2210803b. Its full id wasn't recorded, so this row stands in for it."
+        }
       ],
-      "stopped": { "from": "2026-12-08T04:55:00Z", "count": 3, "capability": "ask-model", "because": "Staging admitted runs and never executed them: each has an id and an admission, and nothing after." }
+      "stopped": {
+        "from": "2026-12-08T04:55:00Z",
+        "count": 3,
+        "capability": "ask-model",
+        "because": "Staging admitted runs and never executed them: each has an id and an admission, and nothing after."
+      }
     },
     "claims": {
       "about": "A month of claims models made about runs, each checked or still waiting, so repeated unsupported blocker reports can be counted.",
       "count": 64,
       "from": "2026-11-08T00:00:00Z",
-      "types": { "blocked": 34, "never-reached": 12, "timed-out": 10, "succeeded": 8 },
-      "findings": { "supported": 29, "contradicted": 17, "unresolved": 9, "conflicting": 3, "unreviewed": 6 }
+      "types": {
+        "blocked": 34,
+        "never-reached": 12,
+        "timed-out": 10,
+        "succeeded": 8
+      },
+      "findings": {
+        "supported": 29,
+        "contradicted": 17,
+        "unresolved": 9,
+        "conflicting": 3,
+        "unreviewed": 6
+      }
+    },
+    "live": {
+      "about": "A report OV3 started a minute and a half before the fixture's clock; it is still running, and its trace keeps arriving as the clock moves on.",
+      "id": "f2a7c915-3e8b-4d06-b1c4-7a9e2d5f0c63",
+      "capability": "generate-executive-financial-report-v13",
+      "by": "ov3",
+      "at": "2026-12-08T14:58:31.6604127Z",
+      "input": {
+        "ticker": "MCD"
+      },
+      "outcome": null,
+      "seconds": 300
     }
+  },
+  "arrivals": {
+    "about": "Runs admitted after the fixture's clock, which arrive as the workspace's clock moves on: the scheduler's mostly, at about one every two minutes, for ninety minutes.",
+    "minutes": 90,
+    "perMinute": 0.5,
+    "by": {
+      "ov3": 6,
+      "ben": 2,
+      "you": 1
+    },
+    "capabilities": [
+      "ask-model",
+      "http-exchange",
+      "sql-database-reader",
+      "read-yahoo-financial-statements",
+      "scrape-web-page"
+    ]
   }
 }

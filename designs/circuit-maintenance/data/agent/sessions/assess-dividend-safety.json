@@ -43,6 +43,8 @@
   "reuse": "Two steps reuse capabilities from the catalogue, and checking the peers reuses this same check. Expressions work out the ratios and the verdict, a model writes the explanation, and System One checks it.",
   "blueprint": "Here's the blueprint: its feature written up, its provider bindings, two scenarios with their outcomes, and its experience. Approve it, and I'll build it.",
   "approved": "Building it now on your workbench, with the same tools you use. Every change waits in your change set until I author it through the catalogue.",
+  "xpReady": "I've generated the input and outcome experience. Here it is on the description's example, ticker MCD, just as a person will see it. Approve it, tell me what to change, or configure it yourself.",
+  "xpApproved": "Approved. Next, the source for the peers, then the offer to models and the catalogue.",
   "built": "It's built, checked and authored through the catalogue. On the description's own example, ticker MCD, it says watch. It's offered to models too. Run it whenever you're ready."
  },
  "reading": {
@@ -978,6 +980,109 @@
      "probability": 0.96
     }
    }
+  }
+ ],
+ "requests": [
+  {
+   "id": "cover-gauge",
+   "asks": "Show the verdict as a gauge: the payout ratio against the 60 and 90 percent lines, and the cover against 1.0 and 1.5 times, in green, amber and red.",
+   "thoughts": [
+    "Looked through the 12 chart forms and the kept panels: none draws a figure against bands of its own",
+    "Made a component, dividend-cover-gauge: the verdict as a badge and two banded scales",
+    "Carried payoutBp and coverX100 in the result, for its markers",
+    "Placed it on the safe, watch and at risk views, in place of the verdict",
+    "Ran the example again, ticker MCD"
+   ],
+   "says": "There wasn't a component for that, so I made one, dividend-cover-gauge, and put it on the safe, watch and at risk views. I ran the example again so you can see it with McDonald's figures.",
+   "component": {
+    "id": "dividend-cover-gauge",
+    "title": "Dividend cover",
+    "glyph": "gauge",
+    "about": "The verdict, with the payout ratio against the 60% and 90% lines and free cash flow cover against 1.0 and 1.5 times, in the verdict's colours.",
+    "made": "agent",
+    "parts": [
+     {
+      "kind": "badge",
+      "label": "Verdict",
+      "value": "/verdict",
+      "tones": {
+       "SAFE": "ok",
+       "WATCH": "warn",
+       "AT_RISK": "danger",
+       "PARTIAL": "plain",
+       "NO_DIVIDEND": "plain"
+      }
+     },
+     {
+      "kind": "scale",
+      "label": "Payout ratio",
+      "value": "/payoutBp",
+      "show": "/payoutRatio",
+      "from": 0,
+      "to": 12000,
+      "bands": [
+       {
+        "to": 6000,
+        "tone": "ok",
+        "word": "60%"
+       },
+       {
+        "to": 9000,
+        "tone": "warn",
+        "word": "90%"
+       },
+       {
+        "to": 12000,
+        "tone": "danger",
+        "word": "120%"
+       }
+      ]
+     },
+     {
+      "kind": "scale",
+      "label": "Free cash flow cover",
+      "value": "/coverX100",
+      "show": "/fcfCoverage",
+      "from": 0,
+      "to": 300,
+      "bands": [
+       {
+        "to": 100,
+        "tone": "danger",
+        "word": "1.0×"
+       },
+       {
+        "to": 150,
+        "tone": "warn",
+        "word": "1.5×"
+       },
+       {
+        "to": 300,
+        "tone": "ok",
+        "word": "3.0×"
+       }
+      ]
+     }
+    ]
+   },
+   "places": [
+    "SAFE",
+    "WATCH",
+    "AT_RISK"
+   ],
+   "replaces": "/verdict",
+   "carries": [
+    {
+     "name": "payoutBp",
+     "from": "work-ratios",
+     "path": "payoutBp"
+    },
+    {
+     "name": "coverX100",
+     "from": "work-ratios",
+     "path": "coverX100"
+    }
+   ]
   }
  ]
 }

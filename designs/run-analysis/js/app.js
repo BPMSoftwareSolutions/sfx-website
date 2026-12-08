@@ -5,13 +5,15 @@
  * evidence inspector shows, the investigation, the clock and the sessions of the design's database engine. Every tab and selection is kept
  * through every move. Pure but for the engine's sessions, which the state owns and a replay makes afresh.
  */
-import { world, runOf } from './fixture.js';
+import { world, runOf, tablesAt, ROW_TIME } from './fixture.js';
 import { answer, sqlOf, ROLLING } from './runs.js';
 import { iso7, ticksOf, PER_S, fromWall } from './time.js';
 import { createDatabase } from './sql/engine.js';
+import { joinsOf } from './views/sql.js';
 import { shell } from './shell.js';
 import { submitOf, controlOf } from './control.js';
 import { findingsOf } from './claims.js';
+import { cursorOf } from './views/run.js';
 
 /** @type {WeakMap<any, any>} */
 const WORLDS = new WeakMap();
@@ -27,12 +29,51 @@ export function worldOf(S, D) {
   const W = baseOf(D);
   if (!S.added.length) return W;
   if (!MERGED.has(S.added)) {
-    const runs = [...W.runs, ...S.added.map((/** @type {any} */ a) => a.run)];
+    const runs = [...W.runs, ...S.added.map((/** @type {any} */ a) => a.run).filter(Boolean)];
     const tables = { ...W.tables };
     for (const a of S.added) for (const [t, rows] of Object.entries(a.rows)) tables[t] = [...(tables[t] ?? []), .../** @type {any[]} */ (rows)];
     MERGED.set(S.added, { ...W, runs, byId: new Map(runs.map((r) => [r.id, r])), tables });
   }
   return MERGED.get(S.added);
+}
+
+/** @type {WeakMap<any, any[]>} */
+const FUTURE = new WeakMap();
+/** Columns whose value comes later than the row, by table. */
+const LATER_COLS = { 'evidence.run_attempt': 'ended_at', 'evidence.run_request': 'responded_at' };
+/**
+ * What the database will be written after the fixture's clock, in order: each row when its time comes, and each row again when a column
+ * that comes later (an attempt's end, a request's answer) does. @param {any} W @returns {{ t: number, table: string, row: any }[]}
+ */
+function futureOf(W) {
+  if (FUTURE.has(W)) return /** @type {any[]} */ (FUTURE.get(W));
+  /** @type {{ t: number, table: string, row: any }[]} */
+  const out = [];
+  for (const [table, col] of Object.entries(ROW_TIME)) {
+    const later = /** @type {Record<string, string>} */ (LATER_COLS)[table];
+    for (const row of W.tables[table] ?? []) {
+      const t = row[col] == null ? null : ticksOf(row[col]);
+      if (t != null && t > W.now) out.push({ t, table, row });
+      const l = later && row[later] != null ? ticksOf(row[later]) : null;
+      if (l != null && l > W.now && l > (t ?? 0)) out.push({ t: l, table, row });
+    }
+  }
+  out.sort((a, b) => a.t - b.t);
+  FUTURE.set(W, out);
+  return out;
+}
+/** Bring the database up to the clock: what the writer committed since it last caught up. @param {any} S @param {any} D */
+function ingest(S, D) {
+  const db = S.engine.db;
+  if (!db || S.now <= S.engine.to) return;
+  const W = worldOf(S, D), F = futureOf(W), from = S.engine.to, to = S.now;
+  let lo = 0, hi = F.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t <= from) lo = m + 1; else hi = m; }
+  /** @type {Map<string, any[]>} */
+  const by = new Map();
+  for (let i = lo; i < F.length && F[i].t <= to; i += 1) { const e = F[i]; const row = tablesAt({ [e.table]: [e.row] }, to)[e.table][0]; if (!row) continue; if (!by.has(e.table)) by.set(e.table, []); /** @type {any[]} */ (by.get(e.table)).push(row); }
+  for (const [table, rows] of by) db.ingest(table, rows);
+  S.engine.to = to;
 }
 
 /** The design's database engine for this state, made when first used, its first session the API host's writer. @param {any} S @param {any} D */
@@ -41,10 +82,11 @@ export function dbOf(S, D) {
     const W = worldOf(S, D);
     const clock = S.engine.clock;
     S.engine.db = createDatabase({
-      name: D.objects.read.database, objects: [...D.objects.objects, ...D.proposed.objects], rows: W.tables, procedures: D.proposed.procedures ?? {},
+      name: D.objects.read.database, objects: [...D.objects.objects, ...D.proposed.objects], rows: tablesAt(W.tables, S.now), procedures: D.proposed.procedures ?? {},
       functions: { 'evidence.brotli_decompress': (/** @type {any[]} */ args) => args[0] }, clock: () => iso7(clock.t), engine: D.objects.engine,
     });
     S.engine.writer = S.engine.db.open({ login: 'sfx-api-host-a', program: 'sfx-api evidence writer', host: 'sfx-api-host-a' }).spid;
+    S.engine.to = S.now;
   }
   return S.engine.db;
 }
@@ -66,7 +108,8 @@ export function initial(D, start = {}) {
     now: W.now, zone: start.zone ?? 'utc', utc: false, next: 1, tabs: [], active: null,
     layout: { ...D.look.layout.start }, sel: null, form: {}, palette: null, menu: null, toast: null,
     inv: { name: null, versions: [], notes: [], cohorts: [], snapshots: [], packages: [] },
-    added: [], engine: { db: null, writer: null, clock: { t: W.now } }, sessions: {}, fresh: false,
+    added: [], engine: { db: null, writer: null, to: W.now, clock: { t: W.now } }, sessions: {}, fresh: false,
+    tree: { open: [...D.look.tree.open] }, density: 'compact',
   };
   const tabs = start.tabs ?? [{ kind: 'explorer', scope: 'all' }];
   let s = S;
@@ -90,12 +133,18 @@ export function step(S, c, D) {
   const tick = c.wait != null ? Math.round(c.wait * PER_S) : D.look.clock.step * PER_S;
   S = { ...S, now: S.now + tick, menu: c.menuKeep ? S.menu : null, toast: null };
   S.engine.clock.t = S.now;
+  ingest(S, D);
   if (S.engine.db && c.wait != null) S = settle(S, D);
   if (c.wait != null) return S;
   if (c.form) return { ...S, form: { ...S.form, ...c.form } };
   if (c.tab) return { ...S, active: c.tab, palette: null };
   if (c.close) return closeTab(S, c.close, D);
-  if (c.open) return openTab(S, c.open, D);
+  if (c.open) { const O = openTab(S, c.open, D); return c.select ? { ...O, sel: c.select } : O; }
+  if (c.treeToggle) return { ...S, tree: { ...S.tree, open: S.tree.open.includes(c.treeToggle) ? S.tree.open.filter((/** @type {string} */ k) => k !== c.treeToggle) : [...S.tree.open, c.treeToggle] } };
+  if (c.density) return { ...S, density: c.density };
+  if (c.theme || c.cam) return S;
+  if (c.copy) return { ...S, toast: { kind: 'copied', text: c.copy } };
+  if (c.refreshCatalog) return { ...S, toast: { kind: 'catalog', at: D.objects.read.at } };
   if (c.palette !== undefined) return { ...S, palette: c.palette ? { q: '' } : null };
   if (c.menu !== undefined) return { ...S, menu: c.menu };
   if (c.zone) return { ...S, zone: c.zone === 'toggle' ? (S.zone === 'utc' ? 'local' : 'utc') : c.zone };
@@ -106,13 +155,19 @@ export function step(S, c, D) {
   if (c.pane) return { ...S, layout: { ...S.layout, pane: c.pane } };
   if (c.narrow !== undefined) return { ...S, layout: { ...S.layout, narrow: !!c.narrow } };
   if (c.detach) return withTab(S, c.detach, (x) => ({ ...x, detached: !x.detached }));
-  if (c.select) return { ...S, sel: c.select };
+  if (c.select && Object.keys(c).length === 1) return { ...S, sel: c.select };
   if (c.saveInvestigation) return saveInvestigation(S, D);
   if (c.package) return packageOf(S, D);
   if (c.reopen) return reopen(S, D, c.reopen);
   if (c.note) return { ...S, inv: { ...S.inv, notes: [...S.inv.notes, { at: S.now, text: S.form[c.note] ?? '' }] }, form: { ...S.form, [c.note]: '' } };
   if (c.asSql) return openTab(S, { kind: 'sql', from: S.active, text: sqlFor(S, D, t) }, D);
   if (!t) return S;
+  const N = kindStep(S, t, c, D);
+  return c.select ? { ...N, sel: c.select } : N;
+}
+
+/** A command for the active document. @param {any} S @param {any} t @param {any} c @param {any} D */
+function kindStep(S, t, c, D) {
   switch (t.kind) {
     case 'explorer': return explorerStep(S, t, c, D);
     case 'run': return runStep(S, t, c, D);
@@ -152,7 +207,7 @@ function openTab(S, o, D) {
     const q = { ...queryOf(D, o.scope ?? 'all'), ...(o.q ?? {}) };
     tab = { id, kind: 'explorer', q, checked: [], focus: null, cols: null, charts: true, origin: o.origin ?? null };
   } else if (o.kind === 'run') {
-    tab = { id, kind: 'run', run: o.run, view: o.view ?? 'circuit', exec: o.exec ?? 'root', cursor: null, playing: false, part: o.part ?? null, lens: 'tree', overlay: false, zoom: 'run', follow: { connected: true, freezeAt: null, lastCursor: null } };
+    tab = { id, kind: 'run', run: o.run, view: o.view ?? 'circuit', exec: o.exec ?? 'root', cursor: o.cursor ?? null, attempt: o.attempt ?? null, playing: false, part: o.part ?? null, lens: 'tree', overlay: false, zoom: 'run', follow: { connected: true, freezeAt: null, lastCursor: null } };
   } else if (o.kind === 'sql') {
     const db = dbOf(S, D);
     const from = S.tabs.find((/** @type {any} */ x) => x.id === o.from);
@@ -293,14 +348,17 @@ import { sha256 as sha } from './digest.js';
 /** @param {any} S @param {any} t @param {any} c @param {any} D */
 function runStep(S, t, c, D) {
   if (c.view) return withTab(S, t.id, (x) => ({ ...x, view: c.view }));
-  if (c.exec !== undefined) return withTab(S, t.id, (x) => ({ ...x, exec: c.exec, part: null }));
-  if (c.sel !== undefined) return { ...withTab(S, t.id, (x) => ({ ...x, part: x.part === c.sel ? null : c.sel })), sel: { kind: 'part', run: t.run, exec: t.exec, part: c.sel } };
-  if (c.cursor !== undefined) return withTab(S, t.id, (x) => ({ ...x, cursor: c.cursor, playing: false }));
+  let N = S;
+  if (c.cursor !== undefined) { const k = cursorOf(S, D, t, c.cursor); N = withTab(N, t.id, (x) => ({ ...x, cursor: k, playing: c.keepPlaying ? x.playing : false })); }
+  if (c.exec !== undefined) N = withTab(N, t.id, (x) => ({ ...x, exec: c.exec, part: c.part ?? null }));
+  if (c.exec !== undefined && c.part) N = { ...N, sel: { kind: 'part', run: t.run, exec: c.exec, part: c.part } };
+  if (c.cursor !== undefined || c.exec !== undefined) return N;
+  if (c.sel !== undefined) { const off = t.part === c.sel; return { ...withTab(S, t.id, (x) => ({ ...x, part: off ? null : c.sel })), sel: off ? null : { kind: 'part', run: t.run, exec: t.exec, part: c.sel } }; }
   if (c.play !== undefined) return withTab(S, t.id, (x) => ({ ...x, playing: !!c.play }));
   if (c.lens) return withTab(S, t.id, (x) => ({ ...x, lens: c.lens }));
   if (c.overlay !== undefined) return withTab(S, t.id, (x) => ({ ...x, overlay: !!c.overlay }));
   if (c.zoom) return withTab(S, t.id, (x) => ({ ...x, zoom: c.zoom }));
-  if (c.follow) return withTab(S, t.id, (x) => ({ ...x, follow: { ...x.follow, ...c.follow, ...(c.follow.freeze ? { freezeAt: S.now } : c.follow.freeze === false ? { freezeAt: null } : {}) } }));
+  if (c.follow) return withTab(S, t.id, (x) => { const { freeze, ...f } = c.follow; return { ...x, follow: { ...x.follow, ...f, ...(freeze ? { freezeAt: S.now } : freeze === false ? { freezeAt: null } : {}) } }; });
   if (c.attempt) return withTab(S, t.id, (x) => ({ ...x, attempt: c.attempt }));
   return S;
 }
@@ -357,6 +415,26 @@ function sqlStep(S, t, c, D) {
     return i < 0 ? S : withTab(S, t.id, (x) => ({ ...x, sel: [i, i + c.selectText.length] }));
   }
   if (c.toggleResults) return withTab(S, t.id, (x) => ({ ...x, resultsOpen: !x.resultsOpen }));
+  if (c.set) return withTab(S, t.id, (x) => ({ ...x, ...c.set }));
+  if (c.joinKind) {
+    const text = S.form[key] ?? '';
+    const j = joinsOf(text)[c.joinKind.index];
+    if (!j || j.kind === 'from') return S;
+    const words = /** @type {Record<string, string>} */ ({ inner: 'INNER JOIN', left: 'LEFT JOIN', right: 'RIGHT JOIN', full: 'FULL JOIN', cross: 'CROSS JOIN' })[c.joinKind.kind];
+    let next = text.slice(0, j.at) + words + text.slice(j.at + j.len);
+    // A cross join has no predicate: its ON goes with it.
+    if (c.joinKind.kind === 'cross' && j.on) { const i = next.indexOf(` ON ${j.on}`, j.at); if (i >= 0) next = next.slice(0, i) + next.slice(i + ` ON ${j.on}`.length); }
+    return { ...S, form: { ...S.form, [key]: next } };
+  }
+  if (c.addJoin) {
+    const text = S.form[key] ?? '';
+    const J = joinsOf(text);
+    const last = J[J.length - 1];
+    const end = last ? text.indexOf('\n', last.at + last.len) : -1;
+    const line = `\nLEFT JOIN ${c.addJoin.table} AS ${c.addJoin.alias} ON ${c.addJoin.on}`;
+    const next = end < 0 ? text.replace(/;?\s*$/, `${line};`) : text.slice(0, end) + line + text.slice(end);
+    return { ...S, form: { ...S.form, [key]: next } };
+  }
   if (c.actualPlan) return withTab(S, t.id, (x) => ({ ...x, actualPlan: !x.actualPlan }));
   if (c.resultsView) return withTab(S, t.id, (x) => ({ ...x, view: c.resultsView }));
   if (c.snippet) return { ...S, form: { ...S.form, [key]: `${S.form[key] ?? ''}${D.surface.sql.snippets[c.snippet]}` } };
