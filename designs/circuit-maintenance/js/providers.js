@@ -256,7 +256,7 @@ export function providersLensOf(S, D) {
     }
     tiles.push(tile('found', { ...T.found, value: String(found.length), sub: fill(T.found.sub, { danger: by[0], warn: by[1], info: by[2] }), tone: by[0] ? 'danger' : by[1] ? 'warn' : 'ok', go: found[0] ? { providers: found[0].t } : undefined, pop: [...new Set(found.map((f) => f.rule.title))].map((tt) => `${tt} · ${found.filter((f) => f.rule.title === tt).length}`).join('\n') || fill(T.found.sub, { danger: 0, warn: 0, info: 0 }) }));
     tiles.push(tile('declared', { ...T.declared, value: fill(T.declared.value, { n: P.ports.length }), sub: fill(T.declared.sub, { v: P.ports.filter((/** @type {any} */ p) => p.verdict === 'PASS').length }) }));
-    acts.push(act(S, D, 'pv-new', { providers: null, ed: 'pv-new' }));
+    acts.push(act(S, D, 'pv-new', { providers: null, ed: 'pv-new' }), act(S, D, 'pv-import', { providers: null, ed: 'pv-import' }));
   }
   const ed = S.editor ? pvEditorOf(S, D) : '';
   return `<section class="lens" aria-label="${esc(W.lensAria)}">${head}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
@@ -288,6 +288,7 @@ export function pvFormOf(S, D, id, kind, key) {
   if (id === 'pv-port' && d) { const taken = partsOf(S, D).ports.filter((/** @type {any} */ x) => x.dependency === d.id).map((/** @type {any} */ x) => x.offer); return { offer: readOf(D, d.kind, d.source)?.offers.find((/** @type {any} */ o) => !taken.includes(o.id))?.id ?? '' }; }
   if (id === 'pv-scenario') return { title: '', args: '', then: '' };
   if (id === 'pv-scaffold' && p) { const o = offerOf(D, itemOf(S.E, null, 'dependency', p.dependency, D), p); return { id: o?.circuit ?? '' }; }
+  if (id === 'pv-import') return { json: JSON.stringify({ provider: { id: '', kind: PV.order[0], name: '', source: {}, credential: { store: 'none' }, settings: {} }, ports: [] }, null, 2) };
   if (id === 'pv-host' && d) return { json: JSON.stringify(d.host ?? { overlayBindings: [], declaredProviders: [], schedulerProviders: [] }, null, 2) };
   if (id === 'pv-port-raw' && d) return { json: JSON.stringify({ id: `${d.id}-port.v1`, op: 'call', word: '', given: [], answers: [], ends: [{ id: 'ANSWERED', classification: 'success' }], refusals: [] }, null, 2) };
   if (id === 'pv-entry' && p) {
@@ -401,6 +402,14 @@ export function pvEditorOf(S, D) {
     for (const q of list) { const b = verdictNow(S, D, q); for (const sc of q.scenarios) lines.push(b ? ['refused', `${sc.title} · ${fill(V.fails, { why: b.rule.title.toLowerCase() })}`, 'warn'] : ['verified', `${sc.title} · ${V.passes}`, 'ok']); }
     body.push(lines.length ? reads(lines) : note(V.none));
     body.push(foot(D, V.ok, !list.length));
+  } else if (ed.id === 'pv-import') {
+    const V = W['pv-import'];
+    let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
+    const errs = v === undefined ? [{ at: '', message: W['pv-entry'].unreadable }] : importErrorsOf(v, S, D);
+    body.push(head(V.title, 'download'), note(V.note));
+    body.push(`<label class="fld"><span>${esc(V.json)}</span><textarea data-t="input:json" data-form="json" rows="12" class="mono" spellcheck="false">${esc(f.json ?? '')}</textarea></label>`);
+    body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon('alert')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(V.holds)}</p>`);
+    body.push(foot(D, V.ok, errs.length > 0));
   } else if ((ed.id === 'pv-host' || ed.id === 'pv-port-raw') && d) {
     const V = W[ed.id];
     let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
@@ -516,6 +525,12 @@ export function pvCommit(S, D) {
     let pass = 0, n = 0;
     for (const q of list) { const ok = !verdictNow(S, D, q); n += q.scenarios.length; if (ok) pass += q.scenarios.length; direct.push({ kind: 'port', key: q.id, patch: { verdict: ok ? 'PASS' : 'FAIL' } }); }
     return { edits, direct, sel: S.sel, toast: fill(D.surface.toasts.verified, { p: pass, n }) };
+  }
+  if (ed.id === 'pv-import') {
+    const v = JSON.parse(f.json), p = v.provider;
+    edits.push({ verb: 'add', cap: p.id, kind: 'dependency', value: { source: null, credential: null, settings: {}, about: PV.kinds[p.kind]?.about ?? '', listed: [], exposedBy: [], observed: null, ...p } });
+    for (const q of v.ports ?? []) edits.push({ verb: 'add', cap: p.id, kind: 'port', value: { provider: p.id, circuit: null, scenarios: [], verdict: null, observed: null, digest: null, refusals: [], ...q, dependency: p.id } });
+    return { edits, direct, sel: `dependency:${p.id}` };
   }
   if (ed.id === 'pv-host' && d) { edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'host', value: JSON.parse(f.json) }); return { edits, direct, sel: `dependency:${d.id}` }; }
   if (ed.id === 'pv-port-raw' && d) { const v = JSON.parse(f.json); edits.push({ verb: 'add', cap: d.id, kind: 'port', value: { provider: d.id, circuit: null, scenarios: [], verdict: null, observed: null, digest: null, ...v, dependency: d.id } }); return { edits, direct, sel: `port:${v.id}` }; }
@@ -737,5 +752,20 @@ function portErrorsOf(v, S, D) {
   for (const m of ['given', 'answers']) (Array.isArray(v[m]) ? v[m] : [null]).forEach((/** @type {any} */ x, /** @type {number} */ i) => { if (!x || typeof x.name !== 'string' || typeof x.type !== 'string') out.push({ at: `/${m}/${i}`, message: W.portField }); });
   if (!Array.isArray(v.ends) || !v.ends.length || v.ends.some((/** @type {any} */ e) => !/^[A-Z][A-Z0-9_]*$/.test(e?.id ?? '') || !['success', 'failure'].includes(e?.classification))) out.push({ at: '/ends', message: W.portEnds });
   if (!Array.isArray(v.refusals) || v.refusals.some((/** @type {any} */ r) => !/^[A-Z][A-Z0-9_]*$/.test(String(r)))) out.push({ at: '/refusals', message: W.portRefusals });
+  return out;
+}
+
+/** What is wrong in a provider contract imported whole: the provider's id, kind and name, and each port as a port declared by hand is held. @param {any} v @param {any} S @param {any} D @returns {{at: string, message: string}[]} */
+function importErrorsOf(v, S, D) {
+  const W = D.surface.providers.entry;
+  if (!v || typeof v !== 'object' || !v.provider || typeof v.provider !== 'object') return [{ at: '/provider', message: W.notImport }];
+  /** @type {{at: string, message: string}[]} */
+  const out = [];
+  const p = v.provider;
+  if (!/^[a-z][a-z0-9-]*$/.test(String(p.id ?? ''))) out.push({ at: '/provider/id', message: W.importId });
+  else if ((S.E.providers?.list ?? []).some((/** @type {any} */ x) => x.id === p.id && live(x))) out.push({ at: '/provider/id', message: W.importTaken });
+  if (!D.providers.kinds[p.kind]) out.push({ at: '/provider/kind', message: fill(W.importKind, { kinds: Object.keys(D.providers.kinds).join(', ') }) });
+  if (typeof p.name !== 'string' || !p.name.trim()) out.push({ at: '/provider/name', message: fill(W.portNeeds, { member: 'name' }) });
+  (Array.isArray(v.ports) ? v.ports : []).forEach((/** @type {any} */ q, /** @type {number} */ i) => { for (const e of portErrorsOf(q, S, D)) out.push({ at: `/ports/${i}${e.at}`, message: e.message }); });
   return out;
 }

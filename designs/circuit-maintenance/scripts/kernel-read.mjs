@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT } from './circuit-of.mjs';
 
 const argv = process.argv.slice(2);
@@ -43,6 +44,26 @@ const sejAuthority = json(`${SCHEMAS}/semantic-transformation-authority.schema.j
 const pure = json('kernel/semantic-authority/consumer/sej-pure-profile.v2.json');
 const opNames = sejAuthority.$defs.expression.properties.op.enum;
 const opMembers = Object.keys(sejAuthority.$defs.expression.properties).filter((k) => k !== 'op');
+// Each operator's members, as the evaluator reads them: evaluated (an expression), mapped over (a list of expressions), entries of (a map of
+// expressions), or read as written (text, a flag or a value). Read from the evaluator's own source, the case of each operator, so no shape is typed here.
+const evaluatorFile = `${NODE}/semantic-transformation-evaluator.mjs`;
+const evaluator = text(evaluatorFile);
+const core = evaluator.slice(evaluator.indexOf('function evaluateExpressionCore'));
+/** @type {Record<string, {expressions: string[], lists: string[], maps: string[], raw: string[]}>} */
+const shapes = {};
+{
+  const cases = [...core.matchAll(/case "([a-z0-9-]+)":/g)];
+  cases.forEach((m, i) => {
+    let j = i, body = '';
+    // A case with no body of its own shares the next one's (add, subtract, multiply, divide and modulo).
+    while (!body.trim() && j < cases.length) { body = core.slice(cases[j].index + cases[j][0].length, j + 1 < cases.length ? cases[j + 1].index : core.indexOf('default:', cases[j].index)); j += 1; }
+    const all = [...new Set([...body.matchAll(/expression[.]([A-Za-z]+)/g)].map((x) => x[1]))].filter((k) => k !== 'op');
+    const lists = all.filter((k) => body.includes(`expression.${k}.map(`) && !body.includes(`evaluate(expression.${k})`));
+    const maps = all.filter((k) => body.includes(`Object.entries(expression.${k})`));
+    const expressions = all.filter((k) => body.includes(`evaluate(expression.${k}`) && !lists.includes(k) && !maps.includes(k));
+    shapes[m[1]] = { expressions, lists, maps, raw: all.filter((k) => !expressions.includes(k) && !lists.includes(k) && !maps.includes(k)) };
+  });
+}
 const collectionCap = Number(/compile\([^)]*sha256\(transformation\), ([\d_]+),/.exec(compiler)?.[1]?.replace(/_/g, '') ?? 0);
 // Topology, groups, recurrence, dispatch and budget, and the operations.
 const transition = json(`${SCHEMAS}/scenario-transition.v2.schema.json`);
@@ -110,12 +131,29 @@ const out = {
   recurrence: { fields: Object.keys(graph1.properties.recurrenceAuthorities?.items?.properties ?? {}) },
   dispatch: { fields: Object.keys(graph2.properties.dispatchAuthorities?.items?.properties ?? {}) },
   budget: { fields: Object.keys(graph2.properties.executionBudget?.properties ?? {}) },
-  sej: { operators: opNames.map((/** @type {string} */ n) => ({ op: n, pure: !!pure.operations[n], shape: pure.operations[n] ?? null })), members: opMembers, limits: pure.limits, collectionCap },
+  sej: { operators: opNames.map((/** @type {string} */ n) => ({ op: n, pure: !!pure.operations[n], shape: pure.operations[n] ?? null, reads: shapes[n] ?? null })), members: opMembers, limits: pure.limits, collectionCap, evaluator: { file: evaluatorFile, digest: sha(evaluator) } },
   keywords,
   ...facts,
   schemas,
 };
 files['data/kernel.json'] = `${JSON.stringify(out, null, 1)}\n`;
+
+// The design's evaluator against the kernels': every vector, the same value or the same refusal code, and every operator covered.
+{
+  const { evaluateExpression } = await import(pathToFileURL(path.join(SDA, evaluatorFile)).href);
+  const { evaluate } = await import(pathToFileURL(path.join(DESIGN, 'js/sej.js')).href);
+  const vec = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej-vectors.json'), 'utf8'));
+  const run = (/** @type {(x: any) => any} */ f, /** @type {any} */ x) => { try { return JSON.stringify({ value: f(x) }); } catch (e) { return JSON.stringify({ refused: /** @type {any} */ (e).code ?? String(/** @type {Error} */ (e).message) }); } };
+  const bad = [];
+  for (const v of vec.vectors) {
+    const theirs = run((x) => evaluateExpression(x, { input: vec.input }), v.expression), ours = run((x) => evaluate(x, { input: vec.input }), v.expression);
+    if (theirs !== ours) bad.push(`${v.id}: the kernels answer ${theirs.slice(0, 160)}, the design ${ours.slice(0, 160)}`);
+  }
+  const covered = new Set(vec.vectors.map((/** @type {any} */ v) => v.expression.op));
+  for (const n of opNames) if (!covered.has(n)) bad.push(`no vector exercises ${n}`);
+  if (bad.length) { for (const b of bad) console.error(b); process.exit(1); }
+  console.log(`js/sej.js answers all ${vec.vectors.length} vectors as the kernels' evaluator does, every one of the ${opNames.length} operators exercised`);
+}
 
 let differs = 0;
 for (const [rel, t] of Object.entries(files)) {

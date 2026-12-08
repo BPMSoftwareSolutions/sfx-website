@@ -12,6 +12,7 @@ import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outs
 import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
 import { profileOf, providerRequestOf, requestOf } from './declaration.js';
 import { rawCommit, rawFormOf, sourcePanelOf } from './raw.js';
+import { sejCommit, sejFormOf, sejStep, sejTyped } from './sejed.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
@@ -164,6 +165,7 @@ function commit(S, D) {
     return { ...next, editor: null, form: {}, sel: r.sel, toast: r.toast ?? null };
   }
   if (isXpEditor(ed.id)) { const r = xpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel }; }
+  if (ed.id === 'sej') { const r = sejCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel ?? S.sel }; }
   if (ed.id === 'raw' || ed.id === 'raw-member') { const r = rawCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: ed.id === 'raw-member' ? S.sel : r.sel }; }
   /** @type {any[]} */
   let edits = [];
@@ -391,6 +393,7 @@ export function step(S, c, D) {
     if (!A) return T;
     if (A.view === 'mcp') return step(S, { mcp: S.sel, ed: A.editor }, D);
     if (A.view === 'providers') return step(S, { providers: S.sel, ed: A.editor }, D);
+    if (A.editor === 'sej') { const { kind, key } = partOf(S.sel); const target = kind === 'variant' ? `when:${key}` : `op:${key}`; return { ...T, editor: { id: 'sej', kind, key: target, after: null }, form: sejFormOf(S, D, target) }; }
     if (A.move) { const { kind, key } = partOf(S.sel); return { ...edit(T, [{ verb: 'move', cap: S.cap, kind, key, by: A.move }], D), sel: S.sel }; }
     if (A.panel) return { ...T, panel: A.panel, editor: A.editor ? { id: A.editor, kind: null, key: null } : null, form: {} };
     if (c.act === 'open-circuit') return step(S, { open: partOf(S.sel).key }, D);
@@ -407,7 +410,7 @@ export function step(S, c, D) {
     if (c.opt.name === 'step') { delete form.target; delete form.model; delete form.find; }
     return { ...T, form };
   }
-  if (c.form) return { ...T, form: { ...S.form, ...c.form } };
+  if (c.form) return { ...T, form: sejTyped({ ...S.form, ...c.form }, D) };
   if (c.commit) return { toast: null, ...commit(T, D) };
   if (c.cancel) return { ...T, editor: null, form: S.view === 'mcp' ? keepOf(S) : {} };
   if (c.fix) {
@@ -425,6 +428,9 @@ export function step(S, c, D) {
     const result = runOf(S.E, D, S.cap, key);
     return { ...T, panel: 'run', run: { cap: S.cap, result, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
   }
+  // The expression editor: its own commands, what is typed into a node, and where it opens (a step, an outcome, a named transformation).
+  if (c.sej) return { ...T, form: sejStep(S.form, D, c.sej) };
+  if (c.sejOpen) return { ...T, editor: { id: 'sej', kind: null, key: c.sejOpen, after: null }, form: sejFormOf(S, D, c.sejOpen) };
   if (c.raw) return { ...T, panel: 'source', editor: { id: 'raw-member', kind: null, key: c.raw, after: null }, form: rawFormOf(S, D, 'raw-member', null, c.raw) };
   if (c.declaration) return { ...T, view: 'circuit', cap: c.declaration, trail: S.trail.includes(c.declaration) ? S.trail.slice(0, S.trail.indexOf(c.declaration) + 1) : [c.declaration], sel: null, editor: null, panel: 'declaration', form: {} };
   if (c.submit) {

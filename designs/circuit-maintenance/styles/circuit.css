@@ -821,3 +821,30 @@ pre.decl { margin: 0; max-height: 360px; overflow: auto; padding: 12px 14px; bor
 .cs-needs .need:hover .pop, .cs-needs .need:focus .pop { display: block; }
 .raw-errors li.sev-need .ic { color: var(--blue); }
 .raw-errors li.sev-need { color: var(--ink); }
+
+/* The guided SEJ editor: the tree, the open node's operator and members, the preview. */
+.editor.sej .sej-cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+.sej-tree, .sej-tree ul { list-style: none; margin: 0; padding: 0; }
+.sej-tree ul { margin-left: 18px; border-left: 1px dashed var(--line); padding-left: 8px; }
+.sej-at { display: flex; gap: 6px; align-items: center; width: 100%; text-align: left; padding: 4px 8px; margin: 2px 0; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ink); font-size: 12.5px; }
+.sej-at:hover { background: var(--panel); }
+.sej-at.on { border-color: var(--blue); background: var(--panel); }
+.sej-at small { color: var(--ink3); min-width: 64px; }
+.sej-at code { color: var(--ink2); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sej-n.g-values > .sej-at .ic { color: var(--blue); } .sej-n.g-collections > .sej-at .ic { color: var(--green); } .sej-n.g-compare > .sej-at .ic { color: var(--amber); }
+.sej-n.g-control > .sej-at .ic { color: var(--red); } .sej-n.g-text > .sej-at .ic, .sej-n.g-encode > .sej-at .ic { color: var(--violet, #a78bfa); }
+i.impure { font-style: normal; font-size: 10px; color: var(--amber); border: 1px solid var(--amber); border-radius: 6px; padding: 0 4px; margin-left: 4px; }
+.sej-node-panel { margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); }
+.sej-node-panel .ed-note { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.sej-picker { display: grid; gap: 6px; margin: 6px 0 10px; }
+.sej-g { display: grid; grid-template-columns: 150px 1fr; gap: 6px; align-items: start; }
+.sej-g > span { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--ink2); }
+.sej-g > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.sej-pick { position: relative; font: 11.5px var(--mono, ui-monospace, monospace); padding: 3px 7px; }
+.sej-pick:hover .pop, .sej-pick:focus .pop { display: block; }
+.sej-m { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.sej-m > span { min-width: 70px; color: var(--ink2); font-size: 12px; }
+.sej-m input { width: 120px; }
+pre.sej-out { margin: 0; max-height: 200px; overflow: auto; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--green); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); color: var(--ink); }
+p.sej-out.refused { display: flex; gap: 8px; align-items: center; color: var(--red); }
+.src-tx { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; grid-column: 1 / -1; margin: 0; font-size: 12.5px; }

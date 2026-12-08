@@ -82,6 +82,7 @@
     {
       "id": "author-capability",
       "kind": "catalogue",
+      "capability": "author-capability",
       "detect": "authoring",
       "word": "author-capability",
       "what": "Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back."
@@ -89,6 +90,7 @@
     {
       "id": "read-declaration",
       "kind": "catalogue",
+      "capability": "read-declaration",
       "detect": "opened",
       "word": "read-declaration",
       "what": "Reads a capability's whole retained source or document by its digest, so a circuit read from the estate opens whole and saves without loss."
@@ -96,6 +98,7 @@
     {
       "id": "search-catalogue",
       "kind": "catalogue",
+      "capability": "search-catalogue",
       "detect": "searched",
       "word": "search-catalogue",
       "what": "Searches every capability, provider, port, mechanic and contract the catalogue reads, for every picker."
@@ -103,6 +106,7 @@
     {
       "id": "trial",
       "kind": "catalogue",
+      "capability": "trial",
       "detect": "tried",
       "word": "trial",
       "what": "Runs a staged source under a candidate while the live one stays, so nothing is stored."
@@ -110,6 +114,7 @@
     {
       "id": "author-provider",
       "kind": "catalogue",
+      "capability": "author-provider",
       "detect": "provider",
       "word": "author-provider",
       "what": "Takes a provider's whole pin chain, its entries per language and its host authority, and has the estate store each level in order against its expected digest."
@@ -117,6 +122,7 @@
     {
       "id": "verify",
       "kind": "catalogue",
+      "capability": "verify",
       "detect": "verified",
       "word": "verify",
       "what": "Runs a port's scenarios against what its provider is pinned to, in each language it has an entry for."
@@ -124,6 +130,7 @@
     {
       "id": "re-pin",
       "kind": "catalogue",
+      "capability": "re-pin",
       "detect": "repinned",
       "word": "re-pin",
       "what": "Re-pins every level above a digest that moved, in order, as one operation."
@@ -138,6 +145,7 @@
     {
       "id": "store-declaration",
       "kind": "estate",
+      "capability": "store-declaration",
       "detect": "stored",
       "word": "store-declaration",
       "what": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic."
@@ -204,6 +212,20 @@
       "detect": "entries",
       "word": "Entries the estate pins",
       "what": "The estate's pin chain carries a provider's entries, which is how the kernels resolve it, beside the sda-provider-profile.v2 profile no kernel reads."
+    },
+    {
+      "id": "role-tools",
+      "kind": "estate",
+      "detect": "tools",
+      "word": "A role's own tool choice",
+      "what": "The objective's agent step reads each role's tool choice from its model-selection data: the servers whose verified tools it names to the model, verified tools only, how it ranks them and how many a page. Today the page is a literal 64 and a model is offered estate capabilities only."
+    },
+    {
+      "id": "uiux-extension",
+      "kind": "catalogue",
+      "detect": "experience",
+      "word": "The UI/UX contract, extended",
+      "what": "The capability experience's contract takes what this design composes a page with: its controls, value kinds and offers, how a contract is derived from a circuit, and panels filled while the run streams."
     }
   ]
 }

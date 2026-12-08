@@ -839,6 +839,17 @@
         "glyph": "plug",
         "editor": "pv-port-raw",
         "view": "providers"
+      },
+      "sej": {
+        "word": "Its expression",
+        "glyph": "derive",
+        "editor": "sej"
+      },
+      "pv-import": {
+        "word": "Import a provider contract",
+        "glyph": "download",
+        "editor": "pv-import",
+        "view": "providers"
       }
     },
     "values": {
@@ -2516,6 +2527,13 @@
         "json": "The port",
         "holds": "It holds what a port declares.",
         "ok": "Declare it"
+      },
+      "pv-import": {
+        "title": "Import a provider contract",
+        "note": "A provider written elsewhere, whole: the provider itself and its ports, with their entries if it has them. It is staged in the change set like one made here, and every finding a provider has finds it.",
+        "json": "The provider contract",
+        "holds": "It holds what a provider declares.",
+        "ok": "Import it"
       }
     },
     "pop": {
@@ -2572,7 +2590,11 @@
       "portNeeds": "it names its {member}",
       "portField": "each field names its name and its type",
       "portEnds": "it ends at least one way, each an upper-case id, success or failure",
-      "portRefusals": "each refusal is an upper-case code"
+      "portRefusals": "each refusal is an upper-case code",
+      "notImport": "a provider contract holds the provider and its ports",
+      "importId": "its id is lower-case, like market-holidays",
+      "importTaken": "a provider already has this id",
+      "importKind": "its kind is one of {kinds}"
     }
   },
   "source": {
@@ -2700,7 +2722,9 @@
       "serial": "serial dispatch runs exactly one branch at a time",
       "concurrent": "concurrent dispatch runs more than one branch",
       "ceiling": "is over the host's ceiling of 8 active branches or 8 effects in flight"
-    }
+    },
+    "named": "Named transformations",
+    "newNamed": "A new one"
   },
   "needs": {
     "title": "What the backend must add",
@@ -2713,5 +2737,222 @@
       "policies": "its execution policies"
     },
     "workbench": "Authored on the workbench; no scene plays it yet"
+  },
+  "sej": {
+    "titles": {
+      "op": "The expression of {key}",
+      "when": "What selects {key}",
+      "tx": "The named transformation",
+      "tx-new": "A new named transformation"
+    },
+    "note": "An expression as a tree of the 48 operators the kernels evaluate. Pick a node, then its operator, then fill what it reads: an expression is a node of its own, a list or a map holds nodes, and the rest is written as it is. The preview runs it on the sample input the way the kernels do.",
+    "root": "the expression",
+    "at": "Open: {at}",
+    "up": "The node above",
+    "member": "{member}",
+    "give": "Give it one",
+    "addItem": "Add one",
+    "addEntry": "Add",
+    "keyHint": "a name",
+    "remove": "Remove",
+    "impureMark": "not pure",
+    "input": "Sample input",
+    "result": "What it answers",
+    "refused": "Refused with {code}",
+    "noPreview": "The expression or the sample input is not JSON yet.",
+    "holds": "The kernels evaluate all of it.",
+    "calls": "It calls {list}.",
+    "json": "As JSON",
+    "txId": "Its id",
+    "txHint": "a lower-case id, like peer-request",
+    "ok": "Save it",
+    "optional": [
+      "from",
+      "stripBom",
+      "separator"
+    ],
+    "hints": {
+      "from": "input, or a name a map, let or filter binds",
+      "path": "a dotted path, like ticker or result.value",
+      "as": "the name each item is bound to",
+      "separator": "what goes between",
+      "template": "text with {names}",
+      "pattern": "a regular expression",
+      "code": "an upper-case code",
+      "target": "a named transformation",
+      "document": "a pinned document",
+      "value": "any JSON",
+      "stripBom": "true or false"
+    },
+    "samples": {
+      "string": "text",
+      "integer": 1,
+      "number": 1.5,
+      "boolean": true,
+      "enum": null,
+      "object": {},
+      "array": [],
+      "const": null,
+      "any": null
+    },
+    "found": {
+      "unknown": "{op} is not an operator the kernels evaluate",
+      "lacks": "{op} needs its {member}",
+      "impure": "{op} is outside the pure profile: a loaded program can't use it",
+      "call": "It calls {target}, which is no named transformation of this source",
+      "depth": "It nests {n} deep; the pure profile allows {of}",
+      "nodes": "It has {n} nodes; the pure profile allows {of}",
+      "unreadable": "It isn't JSON yet: {why}",
+      "txId": "A named transformation needs a lower-case id"
+    },
+    "groups": [
+      {
+        "id": "values",
+        "word": "Values",
+        "glyph": "braces",
+        "ops": [
+          "literal",
+          "path",
+          "bind-path",
+          "object",
+          "array",
+          "merge",
+          "object-values",
+          "object-entries",
+          "object-from-entries",
+          "lookup",
+          "let"
+        ]
+      },
+      {
+        "id": "collections",
+        "word": "Collections",
+        "glyph": "rows",
+        "ops": [
+          "map",
+          "flat-map",
+          "filter",
+          "find",
+          "some",
+          "every",
+          "includes",
+          "intersects",
+          "unique",
+          "length"
+        ]
+      },
+      {
+        "id": "compare",
+        "word": "Compare and count",
+        "glyph": "calc",
+        "ops": [
+          "equals",
+          "structural-equals",
+          "greater-than",
+          "add",
+          "subtract",
+          "multiply",
+          "divide",
+          "modulo"
+        ]
+      },
+      {
+        "id": "control",
+        "word": "Control",
+        "glyph": "route",
+        "ops": [
+          "if",
+          "call",
+          "refuse",
+          "type"
+        ]
+      },
+      {
+        "id": "text",
+        "word": "Text",
+        "glyph": "pilcrow",
+        "ops": [
+          "join",
+          "format",
+          "trim",
+          "lower-case",
+          "escape-html",
+          "matches"
+        ]
+      },
+      {
+        "id": "encode",
+        "word": "Encodings and digests",
+        "glyph": "digest",
+        "ops": [
+          "json-stringify",
+          "parse-json",
+          "try-parse-json",
+          "canonicalize",
+          "json-canonical",
+          "sha256",
+          "base64-decode-utf8"
+        ]
+      },
+      {
+        "id": "graph",
+        "word": "Graphs and documents",
+        "glyph": "network",
+        "ops": [
+          "directed-graph-closure",
+          "document-select"
+        ]
+      }
+    ],
+    "ops": {
+      "literal": "A value as written: text, a number, true or false, null, a list or an object.",
+      "path": "The value at a dotted path, in the input or in a name bound around it. Absent is null.",
+      "bind-path": "A copy of an object with a value set at a dotted path.",
+      "object": "An object with a member for each field, each an expression.",
+      "array": "A list with an item for each expression.",
+      "merge": "Objects merged left to right; null adds nothing.",
+      "object-values": "An object's values, by its keys in order.",
+      "object-entries": "An object's members as key and value pairs, by key.",
+      "object-from-entries": "An object from key and value pairs; a key twice is refused.",
+      "lookup": "The value at a path computed while it runs.",
+      "let": "Names bound in order, then an expression that reads them.",
+      "map": "Each item of a list, turned into a new value.",
+      "flat-map": "Each item of a list turned into a list, all of them joined.",
+      "filter": "The items of a list a condition holds for.",
+      "find": "The first item a condition holds for, or null.",
+      "some": "Whether a condition holds for any item.",
+      "every": "Whether a condition holds for every item.",
+      "includes": "Whether a list holds a value.",
+      "intersects": "Whether two lists share an item.",
+      "unique": "A list with each value once; only plain values.",
+      "length": "The length of a list or a text.",
+      "equals": "Whether two plain values are the same.",
+      "structural-equals": "Whether two values are the same, deep.",
+      "greater-than": "Whether one number or text orders after another.",
+      "add": "Two whole numbers added, exactly.",
+      "subtract": "One whole number less another, exactly.",
+      "multiply": "Two whole numbers multiplied, exactly.",
+      "divide": "One whole number divided by another, toward zero.",
+      "modulo": "What is left dividing one whole number by another.",
+      "if": "One expression when a condition holds, another when it does not. Empty is false.",
+      "call": "A named transformation of this source, run on a value.",
+      "refuse": "A refusal with its code: the run ends there.",
+      "type": "The kind of a value: null, array, object, string, number or boolean.",
+      "join": "The items of a list joined into a text.",
+      "format": "A template with each name filled.",
+      "trim": "A text without the spaces around it.",
+      "lower-case": "A text in lower case.",
+      "escape-html": "A text made safe to put in HTML.",
+      "matches": "Whether a whole text matches a pattern.",
+      "json-stringify": "A value written as JSON text.",
+      "parse-json": "JSON text read as a value; text that is not JSON is refused.",
+      "try-parse-json": "JSON text read as a value, or not, with which it was.",
+      "canonicalize": "A value with every object's keys in order.",
+      "json-canonical": "A value as canonical JSON text.",
+      "sha256": "The SHA-256 of a text, in hex.",
+      "base64-decode-utf8": "Base64 text decoded as UTF-8.",
+      "directed-graph-closure": "What reaches what in a graph of nodes and edges, its cycles and what never ends.",
+      "document-select": "Values selected from a program's pinned document."
+    }
   }
 }

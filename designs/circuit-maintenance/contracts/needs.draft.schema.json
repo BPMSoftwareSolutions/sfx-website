@@ -98,7 +98,8 @@
               "calls",
               "arguments",
               "entries",
-              "fixed"
+              "fixed",
+              "tools"
             ]
           },
           "word": {
@@ -110,6 +111,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 400
+          },
+          "capability": {
+            "description": "The capability the need is, by its id, where the need is one capability for the backend to add: a design that calls it finds it as a need, not as a capability nothing declares.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
           }
         }
       }

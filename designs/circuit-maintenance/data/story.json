@@ -304,6 +304,12 @@
     },
     {
       "scene": "source",
+      "after": "preview",
+      "title": "The guided expression editor",
+      "note": "A tree of the 48 operators the kernels evaluate, each member edited by its shape, previewed on a sample input the way the kernels would answer."
+    },
+    {
+      "scene": "source",
       "after": "keyword",
       "title": "A raw editor for every part",
       "note": "A field's whole schema in JSON Schema. A keyword the kernels don't admit yet goes on the list of what the backend must add."
@@ -828,7 +834,7 @@
     {
       "kind": "capability",
       "word": "Its source",
-      "does": "Author every member the kernels compile: more scenarios and their operations, transitions, edge groups, recurrence, dispatch, budget, named transformations, event ports and contracts, each checked as the kernels check it",
+      "does": "Author every member the kernels compile: more scenarios and their operations, transitions, edge groups, recurrence, dispatch, budget, named transformations (in the guided expression editor), event ports and contracts, each checked as the kernels check it",
       "beats": [
         [
           "source",
@@ -853,6 +859,18 @@
         [
           "source",
           "group"
+        ],
+        [
+          "source",
+          "named"
+        ],
+        [
+          "source",
+          "map"
+        ],
+        [
+          "source",
+          "preview"
         ]
       ]
     },
@@ -898,7 +916,7 @@
   "real": [
     {
       "glyph": "database",
-      "text": "The 15 circuits are the estate's declarations as the capability console captured them on 2026-12-03 (scripts/seed.mjs reads them; nothing is copied but what is drawn, named by its definition, version and digest)."
+      "text": "The 55 circuits are the estate's declarations: the 15 the run reached, as the capability console captured them on 2026-12-03 (scripts/seed.mjs), and 40 more the review, the MCP view and the Providers view open, read on 2026-12-07 with SELECTs only (scripts/capture.mjs). Nothing is copied but what is drawn, each named by its definition, version and digest."
     },
     {
       "glyph": "network",

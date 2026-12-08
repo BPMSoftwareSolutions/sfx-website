@@ -50,12 +50,14 @@ export function stateOf(S, g) {
 /** The lists a command is checked against (checks.json `lists`). @param {any} E @param {any} D */
 export function listsOf(E, D) {
   const C = D.catalogue;
-  const known = new Set([...D.estate, ...C.bootstrap.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]);
+  const needed = D.needed.filter((/** @type {string} */ id) => !D.estate.includes(id));
+  const known = new Set([...D.estate, ...needed, ...C.bootstrap.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]);
   return {
     bootstrap: C.bootstrap.map((/** @type {any} */ b) => b.id),
     routes: C.bootstrap.flatMap((/** @type {any} */ b) => b.routes.map(routeKey)),
     installed: C.installed,
     known: [...known],
+    needed,
     governed: C.governed.capabilities,
   };
 }

@@ -162,6 +162,9 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   for (const x of T.screens) if (!beat(x.scene, x.after)) found.push(`story screen ${x.title}: ${x.scene} has no beat ${x.after}`);
   for (const p of T.parts) { if (!K.kinds[p.kind]) found.push(`story part ${p.kind}: no such kind`); for (const [s, b] of p.beats) if (!beat(s, b)) found.push(`story part ${p.word ?? p.kind}: ${s} has no beat ${b}`); }
   for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const id of ids) if (ids.indexOf(id) !== ids.lastIndexOf(id)) found.push(`scene ${s.id}: two beats are ${id}`); }
+  const grouped = D.surface.sej.groups.flatMap((/** @type {any} */ g) => g.ops);
+  for (const o of D.kernel.sej.operators) { const n = grouped.filter((/** @type {string} */ x) => x === o.op).length; if (n !== 1) found.push(`sej operator ${o.op} is in ${n} groups`); if (!D.surface.sej.ops[o.op]) found.push(`sej operator ${o.op} says nothing of what it does`); }
+  for (const x of grouped) if (!D.kernel.sej.operators.some((/** @type {any} */ o) => o.op === x)) found.push(`sej group names ${x}, which the kernels don't evaluate`);
   report('every role, kind, check, run, step and story reference resolves', found);
 }
 

@@ -226,7 +226,8 @@
         "operators",
         "members",
         "limits",
-        "collectionCap"
+        "collectionCap",
+        "evaluator"
       ],
       "properties": {
         "operators": {
@@ -238,7 +239,8 @@
             "required": [
               "op",
               "pure",
-              "shape"
+              "shape",
+              "reads"
             ],
             "properties": {
               "op": {
@@ -258,6 +260,50 @@
                     "type": "null"
                   }
                 ]
+              },
+              "reads": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "expressions",
+                      "lists",
+                      "maps",
+                      "raw"
+                    ],
+                    "properties": {
+                      "expressions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "lists": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "maps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "raw": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The operator's members as the kernels' evaluator reads them: evaluated, mapped over, entries of, or read as written. Read from the evaluator's source."
               }
             }
           }
@@ -279,6 +325,24 @@
         "collectionCap": {
           "type": "integer",
           "minimum": 1
+        },
+        "evaluator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "digest"
+          ],
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "description": "The kernels' evaluator the design's own (js/sej.js) is held to, by its file and digest."
         }
       }
     },

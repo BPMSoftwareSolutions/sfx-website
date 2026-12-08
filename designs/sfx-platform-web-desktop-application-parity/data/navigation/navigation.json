@@ -209,8 +209,8 @@
    "glyph": "plug",
    "group": "main",
    "address": "/circuit/providers",
-   "title": "Provider workspace",
-   "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out.",
+   "title": "Providers",
+   "about": "Every provider the estate runs on, by kind: create one from its source, part by part, or import a provider contract; write its entry in each language it runs in; verify its ports; keep it up when what it runs on changes. Changes wait in the one change set until Submit, and a draft is kept while signed out.",
    "needs": "none"
   },
   {

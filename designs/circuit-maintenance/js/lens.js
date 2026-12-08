@@ -8,6 +8,7 @@
 import { esc, cut } from './draw.js';
 import { estateFindingsOf, fill, findingsOf, impactOf, itemOf, itemsOf, live, modelsOf, outside, pointersIn, roleAt, roleOf, targetOf } from './model.js';
 import { rawEditorOf } from './raw.js';
+import { sejEditorOf } from './sejed.js';
 import { capabilityNeedsOf, providerNeedsOf } from './needs.js';
 import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, requestOf, retainedOf, schemaOf } from './declaration.js';
 import { shortPort } from './layout.js';
@@ -196,6 +197,7 @@ function actionsOf(S, D, kind, key) {
     'mcp-tools': () => kind === 'model' && !!item?.tools,
     'compose-request': () => kind === 'operation' && !!item && (!!item.compose || !!item.request || (item.kind === 'invocation' && item._state === 'added')),
     configure: () => kind === 'operation' && !!item?.configuration,
+    sej: () => (kind === 'operation' && !!item && (!!item.compose || !!item.configuration?.expression)) || kind === 'variant',
     crossing: () => kind === 'operation' && !!item?.calls && item.kind === 'invocation',
     'move-up': () => kind === 'operation' && !!item && !item.for && (c.operations ?? []).filter((/** @type {any} */ o) => live(o) && !o.for).indexOf(item) > 0,
     'move-down': () => kind === 'operation' && !!item && !item.for && (() => { const heads = (c.operations ?? []).filter((/** @type {any} */ o) => live(o) && !o.for); return heads.indexOf(item) < heads.length - 1; })(),
@@ -252,6 +254,7 @@ export function editorOf(S, D) {
   const ed = S.editor;
   const xp = xpEditorOf(S, D);
   if (xp != null) return xp;
+  if (S.editor?.id === 'sej') return sejEditorOf(S, D);
   const raw = rawEditorOf(S, D);
   if (raw != null) return raw;
   const head = (/** @type {string} */ word, /** @type {string} */ g) => `<h3>${icon(g)}${esc(word)}</h3>`;

@@ -168,12 +168,31 @@
      "required": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "value"
+     ]
     }
    },
    {
     "op": "bind-path",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "from",
+      "path"
+     ]
+    }
    },
    {
     "op": "path",
@@ -189,6 +208,15 @@
       "path",
       "from"
      ]
+    },
+    "reads": {
+     "expressions": [],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "from",
+      "path"
+     ]
     }
    },
    {
@@ -201,6 +229,14 @@
      "maps": [
       "fields"
      ]
+    },
+    "reads": {
+     "expressions": [],
+     "lists": [],
+     "maps": [
+      "fields"
+     ],
+     "raw": []
     }
    },
    {
@@ -213,17 +249,41 @@
      "lists": [
       "items"
      ]
+    },
+    "reads": {
+     "expressions": [],
+     "lists": [
+      "items"
+     ],
+     "maps": [],
+     "raw": []
     }
    },
    {
     "op": "object-values",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "merge",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [],
+     "lists": [
+      "values"
+     ],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "map",
@@ -241,12 +301,34 @@
       "from",
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "from",
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "as"
+     ]
     }
    },
    {
     "op": "flat-map",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "from",
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "as"
+     ]
+    }
    },
    {
     "op": "filter",
@@ -263,6 +345,17 @@
      "expressions": [
       "from",
       "where"
+     ]
+    },
+    "reads": {
+     "expressions": [
+      "from",
+      "where"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "as"
      ]
     }
    },
@@ -282,6 +375,17 @@
       "from",
       "where"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "from",
+      "where"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "as"
+     ]
     }
    },
    {
@@ -299,6 +403,17 @@
      "expressions": [
       "from",
       "where"
+     ]
+    },
+    "reads": {
+     "expressions": [
+      "from",
+      "where"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "as"
      ]
     }
    },
@@ -318,6 +433,17 @@
       "from",
       "where"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "from",
+      "where"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "as"
+     ]
     }
    },
    {
@@ -332,12 +458,30 @@
       "in",
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "in",
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
     "op": "intersects",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "right",
+      "left"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "equals",
@@ -351,6 +495,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -363,6 +516,14 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -377,6 +538,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -391,6 +561,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -405,6 +584,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -419,6 +607,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -433,6 +630,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -447,6 +653,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -463,6 +678,16 @@
       "then",
       "else"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "when",
+      "then",
+      "else"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -475,6 +700,14 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -493,6 +726,16 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "separator"
+     ]
     }
    },
    {
@@ -509,52 +752,134 @@
      "maps": [
       "values"
      ]
+    },
+    "reads": {
+     "expressions": [],
+     "lists": [],
+     "maps": [
+      "values"
+     ],
+     "raw": [
+      "template"
+     ]
     }
    },
    {
     "op": "trim",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "lower-case",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "escape-html",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "sha256",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "base64-decode-utf8",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "json-stringify",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "canonicalize",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "directed-graph-closure",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "parse-json",
     "pure": false,
-    "shape": null
+    "shape": null,
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
+    }
    },
    {
     "op": "try-parse-json",
@@ -572,6 +897,16 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "stripBom"
+     ]
     }
    },
    {
@@ -588,6 +923,16 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [
+      "bindings"
+     ],
+     "raw": []
     }
    },
    {
@@ -602,6 +947,15 @@
       "left",
       "right"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "left",
+      "right"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -616,6 +970,15 @@
       "value",
       "path"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value",
+      "path"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -632,6 +995,16 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "target"
+     ]
     }
    },
    {
@@ -642,6 +1015,14 @@
       "code"
      ],
      "strings": [
+      "code"
+     ]
+    },
+    "reads": {
+     "expressions": [],
+     "lists": [],
+     "maps": [],
+     "raw": [
       "code"
      ]
     }
@@ -660,6 +1041,16 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "pattern"
+     ]
     }
    },
    {
@@ -672,6 +1063,14 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -684,6 +1083,14 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -696,6 +1103,14 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -708,6 +1123,14 @@
      "expressions": [
       "value"
      ]
+    },
+    "reads": {
+     "expressions": [
+      "value"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": []
     }
    },
    {
@@ -729,6 +1152,17 @@
      ],
      "expressions": [
       "selections"
+     ]
+    },
+    "reads": {
+     "expressions": [
+      "selections"
+     ],
+     "lists": [],
+     "maps": [],
+     "raw": [
+      "document",
+      "stripBom"
      ]
     }
    }
@@ -765,7 +1199,11 @@
    "stringLength": 262144,
    "documentBytes": 16777216
   },
-  "collectionCap": 10000
+  "collectionCap": 10000,
+  "evaluator": {
+   "file": "languages/typescript/runtimes/node/semantic-transformation-evaluator.mjs",
+   "digest": "sha256:2c960d0cc70862e818f0185ad7bd1fbbebf21a47b1a24ae1db1b6849a7fd9348"
+  }
  },
  "keywords": [
   "$schema",

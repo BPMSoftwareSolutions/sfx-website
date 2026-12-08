@@ -40,5 +40,7 @@ export function bundle() {
   const tools = JSON.parse(fs.readFileSync(at(E.estate.tools), 'utf8')).tooling.map((/** @type {any} */ t) => t.id);
   const circuits = fs.readdirSync(at(E.estate.circuits)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
   D.estate = [...new Set([...circuits, ...tools])].sort();
+  // The capabilities the backend must add, as that design lists them (each need that is one capability, by its ID).
+  D.needed = JSON.parse(fs.readFileSync(at('data/needs.json'), 'utf8')).needs.filter((/** @type {any} */ n) => n.capability).map((/** @type {any} */ n) => n.capability);
   return D;
 }

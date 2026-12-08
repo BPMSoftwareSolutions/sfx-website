@@ -306,6 +306,10 @@
     "needs": {
       "$ref": "#/$defs/words",
       "description": "The words of what the backend must add: the review page's list, and the needs each change set relies on."
+    },
+    "sej": {
+      "type": "object",
+      "description": "The guided SEJ editor's words: its titles, notes, members and hints, the sample values by type, what it finds, the groups the 48 operators are picked from (each operator in exactly one, checked by scripts/check.mjs), and what each operator does."
     }
   },
   "$defs": {

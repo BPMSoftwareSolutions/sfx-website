@@ -44,7 +44,7 @@
 .ac-who { color: var(--ink2) !important; }
 .ac-fx { color: var(--green) !important; }
 .ac-flag { stroke: var(--bg); stroke-width: 1; }
-.ac-flag.sev-warn { fill: var(--amber); } .ac-flag.sev-danger { fill: var(--red); } .ac-flag.sev-info { fill: var(--blue); }
+.ac-flag.sev-warn { fill: var(--amber); } .ac-flag.sev-danger { fill: var(--red); } .ac-flag.sev-info { fill: var(--blue); } .ac-flag.sev-need { fill: var(--blue); }
 .chip-n.mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
 
 /* The bootstrap the image keeps: a locked dot for each capability, solid where it answers a route. */
@@ -64,6 +64,7 @@
 .ac-would li span { color: var(--ink2); }
 .ac-would .sev-danger { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); } .ac-would .sev-danger .ic, .ac-would .sev-danger b { color: var(--red); }
 .ac-would .sev-warn .ic, .ac-would .sev-warn b { color: var(--amber); }
+.ac-would .sev-need .ic, .ac-would .sev-need b { color: var(--blue); }
 .ac-pick .opt span { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; }
 
 /* A route in a tile reads as a path: the method and its path in the code face, wrapped where it must. */

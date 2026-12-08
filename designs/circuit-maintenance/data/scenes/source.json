@@ -3,7 +3,7 @@
   "id": "source",
   "short": "Source",
   "title": "A capability's whole source authored: scenarios, transitions, a for-each and what the kernels admit",
-  "about": "The analysis capability opened on its source, the whole bundle the four kernels compile, beyond its one lane. A second scenario that analyzes a company's peers, its contracts in the kernels' own keywords, its one operation a for-each over the peers' tickers, bound to at most 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A field's schema written with an exclusive maximum, a keyword the kernels don't admit yet, so it goes on the list of what the backend must add. A step's own outcomes. The change set, against the capability's retained source, submitted to the catalogue's author-capability with the whole source.",
+  "about": "The analysis capability opened on its source, the whole bundle the four kernels compile, beyond its one lane. A second scenario that analyzes a company's peers, its contracts in the kernels' own keywords, its one operation a for-each over the peers' tickers, bound to at most 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A named transformation built in the guided expression editor, a map over the peers that answers their tickers, previewed on a sample the way the kernels evaluate it. A field's schema written with an exclusive maximum, a keyword the kernels don't admit yet, so it goes on the list of what the backend must add. A step's own outcomes. The change set, against the capability's retained source, submitted to the catalogue's author-capability with the whole source.",
   "covers": [
     "capability",
     "field",
@@ -152,6 +152,115 @@
             },
             {
               "wait": 1200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Its expressions",
+      "beats": [
+        {
+          "id": "named",
+          "say": "A step can compose its request with a named transformation, written in the expression editor. We start one that turns the peers into the request for their tickers.",
+          "do": [
+            {
+              "click": "src-tx-new"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "type": "input:txId",
+              "text": "peer-request"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "say": "Its answer is an object, and we give it one field, the tickers. Each part is a node we pick an operator for.",
+          "do": [
+            {
+              "type": "input:sejKey",
+              "text": "tickers"
+            },
+            {
+              "click": "sej-add:fields"
+            },
+            {
+              "wait": 700
+            }
+          ]
+        },
+        {
+          "id": "map",
+          "say": "The tickers are a map over the peers, each one bound as peer. Each peer answers the ticker it holds.",
+          "do": [
+            {
+              "click": "sej-op:map"
+            },
+            {
+              "type": "input:sej@fields/tickers@as",
+              "text": "peer"
+            },
+            {
+              "click": "sej-go:fields/tickers/from"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@fields/tickers/from@path",
+              "text": "peers"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:fields/tickers/value"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@fields/tickers/value@from",
+              "text": "peer"
+            },
+            {
+              "type": "input:sej@fields/tickers/value@path",
+              "text": "ticker"
+            },
+            {
+              "wait": 700
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "say": "On a sample of three peers, the preview answers their three tickers, the way the kernels would.",
+          "do": [
+            {
+              "type": "input:sejInput",
+              "text": "{\"peers\":[{\"ticker\":\"YUM\"},{\"ticker\":\"QSR\"},{\"ticker\":\"WEN\"}]}"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "sej-result"
+            }
+          ]
+        },
+        {
+          "id": "saved",
+          "say": "We save it, and it joins the source as a named transformation that any step can call.",
+          "do": [
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
             }
           ]
         }

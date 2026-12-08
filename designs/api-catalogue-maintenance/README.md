@@ -61,7 +61,7 @@ Beneath the canvas sits the **lens** for whatever is open: a few big tiles with 
 - **Route and callers**: the method and path, and who may call it.
 - **A new command**, from one of two shapes:
   - **answering from an estate capability**, the shape the ontology commands have, with estate capabilities suggested as you type;
-  - **authoring a declaration in the catalogue**, the shape the catalogue's authoring capabilities have (author-capability, author-provider). It compiles and composes the declaration whole, mints its digests and checks its completeness with the host's own operations, then has the estate store it through its one persistence contract, `store-declaration`, against its expected digest. Nothing in it calls an estate writer. Until the estate declares `store-declaration`, its circuit is refused as calling a capability the estate does not declare, and the screen says so.
+  - **authoring a declaration in the catalogue**, the shape the catalogue's authoring capabilities have (author-capability, author-provider). It compiles and composes the declaration whole, mints its digests and checks its completeness with the host's own operations, then has the estate store it through its one persistence contract, `store-declaration`, against its expected digest. Nothing in it calls an estate writer. `store-declaration` is not declared yet, so a command that calls it is found as what the backend must add, not refused: it is published and tried as if it were there, and the need beside it says what it calls for.
 - **Retire it**: publish and activate a catalogue that does not name the command.
 
 The route and new-command editors show, as you type, the refusal the activation would meet: a route the image keeps, a provider it does not install, a capability the estate does not declare, or authoring through the estate's own writers.
@@ -89,7 +89,7 @@ Only then does the pointer move. Otherwise it is refused with the publisher's ow
 - **The design's:**
   - the screens;
   - the checks that find a refusal before anything is published (`data/checks.json`, one rule for each refusal the publisher declares, and one that refuses authoring through the estate's own writers);
-  - the authoring shape of a new command, and its `store-declaration` contract, which neither sfx-api nor the estate has yet;
+  - the authoring shape of a new command, and its `store-declaration` contract, which neither sfx-api nor the estate has yet: the backend must add it, as the circuit maintenance design's list of needs says (`designs/circuit-maintenance/data/needs.json`, read by reference; a command that calls a capability on that list is found as a need, never refused);
   - a try, a publication, an activation and a rollback, each simulated by those rules, so nothing is published or served and no run ID is made up.
 - **The circuit maintenance design's, by reference:**
   - the drawing, layout, lights, camera, morph and run engine (`designs/circuit-maintenance/js`);

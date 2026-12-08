@@ -179,6 +179,7 @@
   "maintenance-estate": "/designs/circuit-maintenance/prototype.html?framed=1",
   "maintenance-review": "/designs/circuit-maintenance/prototype.html?view=review&framed=1",
   "maintenance-mcp": "/designs/circuit-maintenance/prototype.html?view=mcp&framed=1",
+  "providers": "/designs/circuit-maintenance/prototype.html?view=providers&framed=1",
   "api-catalogue": "/designs/api-catalogue-maintenance/prototype.html?framed=1"
  },
  "modes": {

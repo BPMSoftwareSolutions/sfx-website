@@ -426,8 +426,9 @@
    "place": "providers",
    "section": "none",
    "view": "none",
-   "body": "head",
-   "subject": "Provider workspace",
+   "body": "held",
+   "frame": "/designs/circuit-maintenance/prototype.html?view=providers&framed=1",
+   "subject": "Providers",
    "path": "circuit/providers",
    "href": "shell?page=providers&",
    "steps": [
@@ -440,8 +441,8 @@
    "head": {
     "eyebrow": "Providers",
     "glyph": "plug",
-    "title": "Provider workspace",
-    "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out.",
+    "title": "Providers",
+    "about": "Every provider the estate runs on, by kind: create one from its source, part by part, or import a provider contract; write its entry in each language it runs in; verify its ports; keep it up when what it runs on changes. Changes wait in the one change set until Submit, and a draft is kept while signed out.",
     "note": "Its page stands here, under this same shell, once you confirm the pages drawn whole. Its address is {address} in both apps."
    }
   },
