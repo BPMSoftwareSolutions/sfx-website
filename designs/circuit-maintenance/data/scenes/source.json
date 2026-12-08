@@ -3,7 +3,7 @@
   "id": "source",
   "short": "Source",
   "title": "A capability's whole source authored: scenarios, transitions, a for-each and what the kernels admit",
-  "about": "The analysis capability opened on its source, the whole bundle the four kernels compile, beyond its one lane. A second scenario that analyzes a company's peers, its contracts in the kernels' own keywords, its one operation a for-each over the peers' tickers, bound to at most 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A field's schema with a keyword no kernel admits, refused, then written with one that is. A step's own outcomes. The change set, against the capability's retained source, submitted to the catalogue's author-capability with the whole source.",
+  "about": "The analysis capability opened on its source, the whole bundle the four kernels compile, beyond its one lane. A second scenario that analyzes a company's peers, its contracts in the kernels' own keywords, its one operation a for-each over the peers' tickers, bound to at most 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A field's schema written with an exclusive maximum, a keyword the kernels don't admit yet, so it goes on the list of what the backend must add. A step's own outcomes. The change set, against the capability's retained source, submitted to the catalogue's author-capability with the whole source.",
   "covers": [
     "capability",
     "field",
@@ -163,7 +163,7 @@
       "beats": [
         {
           "id": "keyword",
-          "say": "A field's schema takes every keyword the kernels admit. Exclusive maximum isn't one of them, so the editor won't save it until we write a plain maximum instead.",
+          "say": "A field's schema takes the whole of JSON Schema, an exclusive maximum included. The kernels don't admit that keyword yet, so it goes on the list of what the backend must add.",
           "do": [
             {
               "click": "field:scenarioCount"
@@ -173,17 +173,10 @@
             },
             {
               "type": "input:json",
-              "text": "{\"type\":\"integer\",\"minimum\":1,\"exclusiveMaximum\":1001}"
+              "text": "{\"type\":\"integer\",\"minimum\":1,\"exclusiveMaximum\":1001,\"description\":\"How many price scenarios to simulate\"}"
             },
             {
               "wait": 1800
-            },
-            {
-              "type": "input:json",
-              "text": "{\"type\":\"integer\",\"minimum\":1,\"maximum\":1000,\"description\":\"How many price scenarios to simulate\"}"
-            },
-            {
-              "wait": 900
             },
             {
               "click": "ok"
@@ -220,13 +213,16 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds every member we wrote, against the source the estate keeps for it. The catalogue's author capability reads that source whole by its digest, then applies them.",
+          "say": "The change set holds every member we wrote, against the source the estate keeps for it. Beside it are its needs from the backend, the exclusive maximum among them.",
           "do": [
             {
               "click": "top:changes"
             },
             {
               "wait": 1500
+            },
+            {
+              "hover": "need:keywords"
             }
           ]
         },

@@ -88,6 +88,24 @@
           ]
         },
         {
+          "id": "entry",
+          "say": "A library runs inside a kernel, so its port needs an entry in Python. It imports NumPy Financial and calls its internal rate of return on the cash flows.",
+          "do": [
+            {
+              "click": "finding:pv-entry-missing"
+            },
+            {
+              "click": "opt:language:python"
+            },
+            {
+              "wait": 1800
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
           "id": "scenario",
           "say": "Our scenario pays out a hundred and takes back fifty, then sixty. That series should earn about six point four percent.",
           "do": [

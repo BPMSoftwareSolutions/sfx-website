@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/providers.draft.schema.json",
-  "about": "The providers the estate runs on, as the Providers view draws them, and what a new one is made from. A provider is a DEPENDENCY of sidefx:dependencies (a hosted model, a browser, a library in its runtime, a service, a cloud API), the ports it implements (the mechanic a circuit's slot binds), the credential it signs in with, its settings, and the scenarios that verify each port. Every change to one is authored by the API catalogue's author-provider, its whole pin chain in order, and verified by the catalogue's verify. Its kinds follow the provider registry's binding archetypes. `list` is the estate's own, as the kept catalogue names them (docs/gcp-integration/catalogue-baseline-2026-11-11.json, data/models.json), a listed port by the definition digest the catalogue keeps. `sources` is what reading a new source finds, and `observed` what checking a provider finds later (a refused credential, a newer release, a slow page, an unnamed ending, a changed API, a bucket the cutover reads): both are the design's, staged so the scenes can create and keep up a provider; the build reads them from the registry's Inspect and Verify stages and from the provider's runs.",
+  "about": "The providers the estate runs on, as the Providers view draws them, and what a new one is made from. A provider is a DEPENDENCY of sidefx:dependencies (a hosted model, a browser, a library in its runtime, a service, a cloud API), the ports it implements, the credential it signs in with, its settings, and the scenarios that verify each port. One that runs inside a kernel has an entry for each port in each language it runs in, in the kernels' own shape; each offer stages a starting program for the languages its library ships in. Every change to one is authored by the API catalogue's author-provider, its whole pin chain in order, and verified by the catalogue's verify. Its kinds follow the provider registry's binding archetypes. `list` is the estate's own, as the kept catalogue names them. `sources` is what reading a new source finds, and `observed` what checking a provider finds later: both are the design's, staged so the scenes can create and keep up a provider; the build reads them from the registry and the provider's runs.",
   "circuits": {
     "list": "list-providers"
   },
@@ -47,7 +47,8 @@
       "via": "ask-model",
       "credentials": [
         "vault"
-      ]
+      ],
+      "languages": []
     },
     "scraper": {
       "word": "Web scrapers",
@@ -78,6 +79,12 @@
       "credentials": [
         "vault",
         "none"
+      ],
+      "languages": [
+        "node",
+        "python",
+        "java",
+        "csharp"
       ]
     },
     "library": {
@@ -114,6 +121,9 @@
       "ports": "offers",
       "credentials": [
         "none"
+      ],
+      "languages": [
+        "python"
       ]
     },
     "service": {
@@ -151,7 +161,8 @@
       "credentials": [
         "none",
         "vault"
-      ]
+      ],
+      "languages": []
     },
     "cloud": {
       "word": "Cloud services",
@@ -193,6 +204,12 @@
       "ports": "offers",
       "credentials": [
         "workload"
+      ],
+      "languages": [
+        "node",
+        "python",
+        "java",
+        "csharp"
       ]
     },
     "estate": {
@@ -207,7 +224,8 @@
       "pin": [],
       "ports": "listed",
       "credentials": [],
-      "new": false
+      "new": false,
+      "languages": []
     }
   },
   "credentials": {
@@ -225,6 +243,35 @@
       "word": "Nothing to sign in with",
       "glyph": "shield",
       "about": "It runs in process, or it is reached only inside the cluster, so it holds no secret."
+    },
+    "data-source": {
+      "word": "A data source's connection",
+      "glyph": "database",
+      "about": "The credential is the connection a declared DATA_SOURCE holds, found from the input by its id and read from the member that names it, as the kernels' credential parameters read it.",
+      "fields": [
+        {
+          "name": "idPath",
+          "word": "Where the input names the data source",
+          "hint": "dataSource"
+        },
+        {
+          "name": "connectionPath",
+          "word": "The member holding its connection",
+          "hint": "connection"
+        }
+      ]
+    },
+    "binding": {
+      "word": "An external credential binding",
+      "glyph": "link",
+      "about": "A credential the host binds from outside the estate, named by its binding, released into the call and never into a run.",
+      "fields": [
+        {
+          "name": "binding",
+          "word": "Its binding",
+          "hint": "the host credential binding it names"
+        }
+      ]
     }
   },
   "runtimes": {
@@ -428,7 +475,264 @@
             "What does this page say once its scripts have run?",
             "Fetch the title, text and links of a page that builds itself"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "node": {
+              "language": "node",
+              "module": "node:module",
+              "export": "createRequire",
+              "operations": [
+                {
+                  "operationId": "render",
+                  "parameters": [
+                    {
+                      "name": "url",
+                      "source": "input",
+                      "path": "url"
+                    },
+                    {
+                      "name": "wait",
+                      "source": "configuration",
+                      "path": "navigationTimeoutMs"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "load",
+                      "invocation": "createRequire",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": "/"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "pw",
+                      "invocation": "load.call",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": null
+                        },
+                        {
+                          "op": "literal",
+                          "value": "playwright-core"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "browser",
+                      "invocation": "pw.chromium.launch",
+                      "await": true,
+                      "release": {
+                        "invocation": "browser.close",
+                        "await": true
+                      }
+                    },
+                    {
+                      "bind": "page",
+                      "invocation": "browser.newPage",
+                      "await": true
+                    },
+                    {
+                      "invocation": "page.setDefaultNavigationTimeout",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "wait"
+                        }
+                      ]
+                    },
+                    {
+                      "invocation": "page.goto",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "url"
+                        }
+                      ],
+                      "await": true
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "page.evaluate",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": "({ title: document.title, text: document.body.innerText, links: [...document.links].map((a) => a.href) })"
+                        }
+                      ],
+                      "await": true
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            },
+            "python": {
+              "language": "python",
+              "module": "playwright.sync_api",
+              "export": "sync_playwright",
+              "operations": [
+                {
+                  "operationId": "render",
+                  "parameters": [
+                    {
+                      "name": "url",
+                      "source": "input",
+                      "path": "url"
+                    },
+                    {
+                      "name": "wait",
+                      "source": "configuration",
+                      "path": "navigationTimeoutMs"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "context",
+                      "invocation": "sync_playwright"
+                    },
+                    {
+                      "bind": "pw",
+                      "invocation": "context.start",
+                      "release": {
+                        "invocation": "pw.stop"
+                      }
+                    },
+                    {
+                      "bind": "browser",
+                      "invocation": "pw.chromium.launch",
+                      "release": {
+                        "invocation": "browser.close"
+                      }
+                    },
+                    {
+                      "bind": "page",
+                      "invocation": "browser.new_page"
+                    },
+                    {
+                      "invocation": "page.set_default_navigation_timeout",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "wait"
+                        }
+                      ]
+                    },
+                    {
+                      "invocation": "page.goto",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "url"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "page.evaluate",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": "({ title: document.title, text: document.body.innerText, links: [...document.links].map((a) => a.href) })"
+                        }
+                      ]
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            },
+            "java": {
+              "language": "java",
+              "type": "com.microsoft.playwright.Playwright",
+              "export": "create",
+              "operations": [
+                {
+                  "operationId": "render",
+                  "parameters": [
+                    {
+                      "name": "url",
+                      "source": "input",
+                      "path": "url"
+                    },
+                    {
+                      "name": "wait",
+                      "source": "configuration",
+                      "path": "navigationTimeoutMs"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "pw",
+                      "invocation": "create",
+                      "release": {
+                        "invocation": "pw.close"
+                      }
+                    },
+                    {
+                      "bind": "chromium",
+                      "invocation": "pw.chromium"
+                    },
+                    {
+                      "bind": "browser",
+                      "invocation": "chromium.launch",
+                      "release": {
+                        "invocation": "browser.close"
+                      }
+                    },
+                    {
+                      "bind": "page",
+                      "invocation": "browser.newPage"
+                    },
+                    {
+                      "invocation": "page.setDefaultNavigationTimeout",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "wait"
+                        }
+                      ]
+                    },
+                    {
+                      "invocation": "page.navigate",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "url"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "page.evaluate",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": "({ title: document.title, text: document.body.innerText, links: [...document.links].map((a) => a.href) })"
+                        }
+                      ]
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "id": "screenshot",
@@ -478,7 +782,85 @@
             "Show me what this page looks like when it loads",
             "Capture an image of a page in a headless browser"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "node": {
+              "language": "node",
+              "module": "node:module",
+              "export": "createRequire",
+              "operations": [
+                {
+                  "operationId": "screenshot",
+                  "parameters": [
+                    {
+                      "name": "url",
+                      "source": "input",
+                      "path": "url"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "load",
+                      "invocation": "createRequire",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": "/"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "pw",
+                      "invocation": "load.call",
+                      "arguments": [
+                        {
+                          "op": "literal",
+                          "value": null
+                        },
+                        {
+                          "op": "literal",
+                          "value": "playwright-core"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "browser",
+                      "invocation": "pw.chromium.launch",
+                      "await": true,
+                      "release": {
+                        "invocation": "browser.close",
+                        "await": true
+                      }
+                    },
+                    {
+                      "bind": "page",
+                      "invocation": "browser.newPage",
+                      "await": true
+                    },
+                    {
+                      "invocation": "page.goto",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "url"
+                        }
+                      ],
+                      "await": true
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "page.screenshot",
+                      "await": true
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -539,7 +921,42 @@
             "Compute the rate at which these cash flows break even",
             "Find the yield of an investment from its cash flows"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "python": {
+              "language": "python",
+              "module": "numpy_financial",
+              "export": "irr",
+              "operations": [
+                {
+                  "operationId": "irr",
+                  "parameters": [
+                    {
+                      "name": "values",
+                      "source": "input",
+                      "path": "values"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "value",
+                      "invocation": "irr",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "values"
+                        }
+                      ]
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "id": "npv",
@@ -593,7 +1010,52 @@
             "Compute the net present value of a series of cash flows",
             "Discount these cash flows back to today"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "python": {
+              "language": "python",
+              "module": "numpy_financial",
+              "export": "npv",
+              "operations": [
+                {
+                  "operationId": "npv",
+                  "parameters": [
+                    {
+                      "name": "rate",
+                      "source": "input",
+                      "path": "rate"
+                    },
+                    {
+                      "name": "values",
+                      "source": "input",
+                      "path": "values"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "value",
+                      "invocation": "npv",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "rate"
+                        },
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "values"
+                        }
+                      ]
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "id": "pmt",
@@ -647,7 +1109,62 @@
             "Compute the periodic payment for this principal",
             "How much is each installment on this loan?"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "python": {
+              "language": "python",
+              "module": "numpy_financial",
+              "export": "pmt",
+              "operations": [
+                {
+                  "operationId": "pmt",
+                  "parameters": [
+                    {
+                      "name": "rate",
+                      "source": "input",
+                      "path": "rate"
+                    },
+                    {
+                      "name": "periods",
+                      "source": "input",
+                      "path": "periods"
+                    },
+                    {
+                      "name": "principal",
+                      "source": "input",
+                      "path": "principal"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "value",
+                      "invocation": "pmt",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "rate"
+                        },
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "periods"
+                        },
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "principal"
+                        }
+                      ]
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -874,7 +1391,183 @@
             "Fetch the bytes of a stored file by its name",
             "What does this object in the bucket hold?"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "node": {
+              "language": "node",
+              "module": "@google-cloud/storage",
+              "export": "Storage",
+              "operations": [
+                {
+                  "operationId": "read-object",
+                  "parameters": [
+                    {
+                      "name": "bucket",
+                      "source": "input",
+                      "path": "bucket"
+                    },
+                    {
+                      "name": "object",
+                      "source": "input",
+                      "path": "object"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "storage",
+                      "invocation": "new Storage"
+                    },
+                    {
+                      "bind": "bucketRef",
+                      "invocation": "storage.bucket",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "bucket"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "file",
+                      "invocation": "bucketRef.file",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "downloaded",
+                      "invocation": "file.download",
+                      "await": true
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "downloaded.$computed.$read",
+                      "selector": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            },
+            "python": {
+              "language": "python",
+              "module": "google.cloud.storage",
+              "export": "Client",
+              "operations": [
+                {
+                  "operationId": "read-object",
+                  "parameters": [
+                    {
+                      "name": "bucket",
+                      "source": "input",
+                      "path": "bucket"
+                    },
+                    {
+                      "name": "object",
+                      "source": "input",
+                      "path": "object"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "client",
+                      "invocation": "Client"
+                    },
+                    {
+                      "bind": "bucketRef",
+                      "invocation": "client.bucket",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "bucket"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "blob",
+                      "invocation": "bucketRef.blob",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "blob.download_as_bytes"
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            },
+            "java": {
+              "language": "java",
+              "type": "com.google.cloud.storage.StorageOptions",
+              "export": "getDefaultInstance",
+              "operations": [
+                {
+                  "operationId": "read-object",
+                  "parameters": [
+                    {
+                      "name": "bucket",
+                      "source": "input",
+                      "path": "bucket"
+                    },
+                    {
+                      "name": "object",
+                      "source": "input",
+                      "path": "object"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "options",
+                      "invocation": "getDefaultInstance"
+                    },
+                    {
+                      "bind": "storage",
+                      "invocation": "options.getService"
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "storage.readAllBytes",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "bucket"
+                        },
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "object"
+                        }
+                      ]
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "id": "write-object",
@@ -935,7 +1628,79 @@
             "Store this file in a bucket under a name",
             "Save an object to Cloud Storage"
           ],
-          "mcp": true
+          "mcp": true,
+          "entries": {
+            "node": {
+              "language": "node",
+              "module": "@google-cloud/storage",
+              "export": "Storage",
+              "operations": [
+                {
+                  "operationId": "write-object",
+                  "parameters": [
+                    {
+                      "name": "bucket",
+                      "source": "input",
+                      "path": "bucket"
+                    },
+                    {
+                      "name": "object",
+                      "source": "input",
+                      "path": "object"
+                    },
+                    {
+                      "name": "bytes",
+                      "source": "input",
+                      "path": "bytes"
+                    }
+                  ],
+                  "program": [
+                    {
+                      "bind": "storage",
+                      "invocation": "new Storage"
+                    },
+                    {
+                      "bind": "bucketRef",
+                      "invocation": "storage.bucket",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "bucket"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "file",
+                      "invocation": "bucketRef.file",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "object"
+                        }
+                      ]
+                    },
+                    {
+                      "bind": "value",
+                      "invocation": "file.save",
+                      "arguments": [
+                        {
+                          "op": "path",
+                          "from": "scope",
+                          "path": "bytes"
+                        }
+                      ],
+                      "await": true
+                    }
+                  ],
+                  "result": {
+                    "from": "value"
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     }

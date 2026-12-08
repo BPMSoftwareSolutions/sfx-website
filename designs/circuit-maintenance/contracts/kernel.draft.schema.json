@@ -21,7 +21,9 @@
     "differences",
     "unread",
     "ceilings",
-    "schemas"
+    "schemas",
+    "program",
+    "host"
   ],
   "properties": {
     "$schema": {
@@ -343,6 +345,111 @@
         "type": "string",
         "pattern": "^sha256:[0-9a-f]{64}$"
       }
+    },
+    "program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "expressions",
+        "from",
+        "instruction",
+        "result"
+      ],
+      "description": "What an entry's operation program is made of: where a parameter comes from, the expressions an argument may use, what a path reads from, an instruction's members and the result's.",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "instruction": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registryType",
+        "members",
+        "overlay",
+        "evidence"
+      ],
+      "properties": {
+        "registryType": {
+          "type": "string"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "overlay": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "contains"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "contains": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -392,6 +499,17 @@
               "maxLength": 200
             }
           }
+        },
+        "test": {
+          "enum": [
+            "bare",
+            "static",
+            "new-other",
+            "release",
+            "module-root",
+            "expression"
+          ],
+          "description": "The test an entry or an instruction is held to for this difference (js/providers.js entryFindingsOf)."
         }
       }
     }

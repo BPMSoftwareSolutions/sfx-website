@@ -12,6 +12,8 @@ import { btn, foot, icon, input } from './lens.js';
 import { MEMBERS, checkMember, checkOperation, kernelFindingsOf, sourceOf } from './source.js';
 import { configurationOf } from './declaration.js';
 import { keywordsOutside, validate } from './schema.js';
+import { capabilityNeedsOf } from './needs.js';
+import { needsLineOf } from './lens.js';
 
 /** The parts of the lane a raw editor opens on, and what each holds. */
 export const RAW_KINDS = ['field', 'operation', 'event', 'variant', 'then'];
@@ -34,7 +36,7 @@ export function rawValueOf(S, D, kind, key) {
 /** What is wrong with a part's raw JSON, the way the kernels judge it. @param {any} D @param {string} kind @param {any} v @returns {{at: string, message: string}[]} */
 export function rawErrorsOf(D, kind, v) {
   const K = D.kernel, files = D.kernelSchemas ?? {};
-  const kw = (/** @type {any} */ s, /** @type {string} */ at) => (s && typeof s === 'object' ? keywordsOutside(s, K.keywords).map((x) => ({ at: `${at}${x.at === '/' ? '' : x.at}`, message: fill(D.surface.source.raw.keyword, { keyword: x.keyword }) })) : []);
+  const kw = (/** @type {any} */ s, /** @type {string} */ at) => (s && typeof s === 'object' ? keywordsOutside(s, D.needs.jsonSchema).map((x) => ({ at: `${at}${x.at === '/' ? '' : x.at}`, message: fill(D.surface.source.raw.keyword, { keyword: x.keyword }) })) : []);
   if (kind === 'field') return v && typeof v === 'object' && !Array.isArray(v) ? kw(v, '') : [{ at: '', message: D.surface.source.raw.notObject }];
   if (kind === 'operation') {
     return [
@@ -59,13 +61,16 @@ export function rawFormOf(S, D, id, kind, key) {
 
 /** The raw editors. @param {any} S @param {any} D @returns {string | null} */
 export function rawEditorOf(S, D) {
-  const ed = S.editor, W = D.surface.source;
+  const ed = S.editor, W = D.surface.source, K0 = D.kernel;
   if (ed?.id !== 'raw' && ed?.id !== 'raw-member') return null;
   const p = parsed(S.form.json ?? '');
   const errors = !p.ok ? [{ at: '', message: fill(W.raw.unreadable, { why: p.why ?? '' }) }] : ed.id === 'raw-member' ? checkMember(D, ed.key, p.v) : rawErrorsOf(D, ed.kind, p.v);
   const title = ed.id === 'raw-member' ? fill(W.raw.member, { member: W.members[ed.key]?.word ?? ed.key }) : fill(W.raw.part, { part: `${D.kinds.kinds[ed.kind]?.label ?? ed.kind}${ed.key ? ` · ${ed.key}` : ''}` });
   const note = ed.id === 'raw-member' ? W.members[ed.key]?.about ?? '' : W.raw.notes[ed.kind] ?? '';
-  return `<div class="editor" data-editor="${esc(ed.id)}"><h3>${icon('braces')}${esc(title)}</h3><p class="ed-note">${esc(note)}</p>${input(S, 'json', W.raw.json, { area: true, mono: true })}${errors.length ? `<ul class="raw-errors">${errors.slice(0, 12).map((e) => `<li>${icon('alert')}<code>${esc(e.at || '/')}</code><span>${esc(e.message)}</span></li>`).join('')}${errors.length > 12 ? `<li>${esc(fill(W.raw.more, { n: errors.length - 12 }))}</li>` : ''}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.raw.holds)}</p>`}${foot(D, W.raw.ok, errors.length > 0)}</div>`;
+  // What the backend must add for what is typed here: the keywords the kernels don't admit yet.
+  const beyond = p.ok ? [...new Set(JSON.stringify(p.v ?? null).match(/"[$A-Za-z]+":/g)?.map((x) => x.slice(1, -2)) ?? [])].filter((k) => D.needs.jsonSchema.includes(k) && !K0.keywords.includes(k)) : [];
+  const needs = beyond.length ? `<ul class="raw-errors needs">${beyond.map((k) => `<li class="sev-need">${icon('catalog')}<span>${esc(fill(W.raw.need, { keyword: k }))}</span></li>`).join('')}</ul>` : '';
+  return `<div class="editor" data-editor="${esc(ed.id)}"><h3>${icon('braces')}${esc(title)}</h3><p class="ed-note">${esc(note)}</p>${input(S, 'json', W.raw.json, { area: true, mono: true })}${needs}${errors.length ? `<ul class="raw-errors">${errors.slice(0, 12).map((e) => `<li>${icon('alert')}<code>${esc(e.at || '/')}</code><span>${esc(e.message)}</span></li>`).join('')}${errors.length > 12 ? `<li>${esc(fill(W.raw.more, { n: errors.length - 12 }))}</li>` : ''}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.raw.holds)}</p>`}${foot(D, W.raw.ok, errors.length > 0)}</div>`;
 }
 
 /** The edits a raw editor's save makes: the member as authored, or the part's own fields. @param {any} S @param {any} D @returns {{ edits: any[], sel: string | null }} */
@@ -134,5 +139,5 @@ export function sourcePanelOf(S, D) {
     return `<li class="src-m${mine.length ? ' no' : ''}">${btn(`src-edit:${m}`, { raw: m }, `${icon(W.members[m]?.glyph ?? 'braces')}<b>${esc(W.members[m]?.word ?? m)}</b><small>${esc(fill(W.count, { n: count(m) }))}</small>${mine.length ? `<em>${icon('alert')}${esc(fill(W.found, { n: mine.length }))}</em>` : ''}<span class="pop" role="tooltip"><b>${esc(W.members[m]?.word ?? m)}</b><span>${esc(mine.length ? mine.slice(0, 6).map((f) => `${f.at} ${f.message}`).join('\n') : W.members[m]?.about ?? '')}</span></span>`, 'src-at')}</li>`;
   }).join('');
   const limits = [...D.kernel.unread.map((/** @type {any} */ u) => u.word), fill(W.ceilings, D.kernel.ceilings)];
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('layers')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: S.cap }))}</h2><p>${esc(fill(W.sub, { n: s.scenarios.length, t: s.transitions.length, commit: D.kernel.read.commit }))}</p></div></header><div class="src">${graphOf(s, D)}<ul class="src-members">${rows}</ul><ul class="cs-checks"><li class="${found.length ? 'no' : 'ok'}">${icon(found.length ? 'alert' : 'check-circle')}<span>${esc(found.length ? fill(W.findings, { n: found.length }) : W.holds)}</span></li><li class="note">${icon('info')}<span>${esc(fill(W.shown, { list: limits.join('; ') }))}</span></li></ul></div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('layers')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: S.cap }))}</h2><p>${esc(fill(W.sub, { n: s.scenarios.length, t: s.transitions.length, commit: D.kernel.read.commit }))}</p></div></header><div class="src">${graphOf(s, D)}<ul class="src-members">${rows}</ul>${needsLineOf(S, D, capabilityNeedsOf(S, D, S.cap)) || `<p class="cs-needs">${icon('catalog')}${esc(D.surface.needs.none)}</p>`}<ul class="cs-checks"><li class="${found.length ? 'no' : 'ok'}">${icon(found.length ? 'alert' : 'check-circle')}<span>${esc(found.length ? fill(W.findings, { n: found.length }) : W.holds)}</span></li><li class="note">${icon('info')}<span>${esc(fill(W.shown, { list: limits.join('; ') }))}</span></li></ul></div></section>`;
 }

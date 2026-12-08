@@ -13,7 +13,7 @@ import { configurationOf, schemaOf } from './declaration.js';
 import { keywordsOutside, validate } from './schema.js';
 
 /** The members authored beyond the lane, and the kernel schema each is checked against (a file and a pointer into it, or the 44 keywords). */
-export const MEMBERS = /** @type {Record<string, {file: string | null, at: string, many: boolean}>} */ ({
+export const MEMBERS = /** @type {Record<string, {file: string | null, at: string, many: boolean, schema?: any}>} */ ({
   scenarios: { file: null, at: '', many: true },
   scenarioOutcomes: { file: null, at: '', many: true },
   executionAuthorities: { file: 'consumer-execution-authorities.v2.schema.json', at: '#/properties/executionAuthorities/items', many: true },
@@ -25,7 +25,9 @@ export const MEMBERS = /** @type {Record<string, {file: string | null, at: strin
   executionBudget: { file: 'semantic-execution-graph.v2.schema.json', at: '#/properties/executionBudget', many: false },
   requiredExecutionFeatures: { file: 'semantic-execution-graph.v2.schema.json', at: '#/properties/requiredExecutionFeatures', many: false },
   semanticTransformations: { file: 'semantic-transformation-authority.schema.json', at: '#/properties/transformations/items', many: true },
-  eventPorts: { file: null, at: '', many: true },
+  eventPorts: { file: null, at: '', many: true, schema: { type: 'object', required: ['platformCapabilityId', 'invocation'], properties: { platformCapabilityId: { type: 'string', minLength: 1 }, invocation: { type: 'string', minLength: 1 } } } },
+  crossings: { file: 'delivery-crossings.v1.schema.json', at: '#/items', many: true },
+  executionPolicies: { file: 'physical-execution-policy.schema.json', at: '', many: true },
   contracts: { file: null, at: '', many: false },
 });
 
@@ -96,9 +98,16 @@ export function sourceOf(E, D, cap) {
     ...(b.requiredExecutionFeatures ? { requiredExecutionFeatures: b.requiredExecutionFeatures } : {}),
     semanticTransformations: b.semanticTransformations ?? [],
     eventPorts: b.eventPorts ?? [],
+    crossings: b.crossings ?? [],
+    executionPolicies: b.executionPolicies ?? [],
     contracts: contractsOf(E, D, cap),
   };
 }
+
+/** A dispatch authority's members the kernels hold to one value today (readyOrder, branchFailure, ownership): what is left out is that value, a mechanic, and another value written is a need (needs.js), not an error. @param {any} D */
+export const fixedDispatchOf = (D) => Object.fromEntries(Object.entries(D.kernelSchemas?.['semantic-execution-graph.v2.schema.json']?.properties?.dispatchAuthorities?.items?.properties ?? {}).filter(([, p]) => 'const' in /** @type {any} */ (p)).map(([k, p]) => [k, /** @type {any} */ (p).const]));
+/** @param {any} D @param {any} v */
+const withFixed = (D, v) => ({ ...v, ...fixedDispatchOf(D) });
 
 /** The kernel schemas the design keeps, by file name. @param {any} D */
 const kernelFiles = (D) => D.kernelSchemas ?? {};
@@ -106,6 +115,7 @@ const kernelFiles = (D) => D.kernelSchemas ?? {};
 /** The schema a member's entry is checked against, or null where the kernels judge it by the contract keywords alone. @param {any} D @param {string} member */
 export function memberSchemaOf(D, member) {
   const m = MEMBERS[member];
+  if (m?.schema) return m.schema;
   if (!m?.file) return null;
   const doc = kernelFiles(D)[m.file];
   if (!doc) return null;
@@ -121,7 +131,7 @@ export function checkMember(D, member, value) {
   const K = D.kernel;
   if (member === 'contracts') {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return [{ at: '', message: 'is not a catalogue of contracts by id' }];
-    return Object.entries(value).flatMap(([id, s]) => keywordsOutside(s, K.keywords).map((x) => ({ at: `/${id}${x.at === '/' ? '' : x.at}`, message: `uses ${x.keyword}, a keyword no kernel admits` })));
+    return Object.entries(value).flatMap(([id, s]) => keywordsOutside(s, D.needs.jsonSchema).map((x) => ({ at: `/${id}${x.at === '/' ? '' : x.at}`, message: `uses ${x.keyword}, which is not a JSON Schema keyword` })));
   }
   const schema = memberSchemaOf(D, member);
   const m = MEMBERS[member];
@@ -135,7 +145,9 @@ export function checkMember(D, member, value) {
       return [...shell, ...ops];
     }
     const x = member === 'executionAuthorities' ? v
-      : member === 'transitions' ? { transitionType: 'scenario-transition.v2', ...v }
+      : member === 'transitions' ? (({ joinSlotId: _slot, ...rest }) => ({ transitionType: 'scenario-transition.v2', ...rest }))(v)
+      : member === 'dispatchAuthorities' ? withFixed(D, v)
+      : member === 'executionPolicies' ? { policyType: 'physical-execution-policy.v1', ...v }
       : member === 'recurrenceAuthorities' ? { authorityDigest: `sha256:${'0'.repeat(64)}`, ...v }
       : v;
     return validate(schema, x, kernelFiles(D)).map((e) => ({ at: `${m?.many ? `/${i}` : ''}${e.at}`, message: e.message }));
@@ -156,13 +168,11 @@ export function kernelFindingsOf(E, D, cap) {
   s.transitions.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
     for (const end of ['from', 'to']) if (!ids.has(t[end]?.scenarioId)) out.push({ member: 'transitions', at: `/${i}/${end}`, message: W.noScenario, kind: 'endpoint' });
     if (t.topologyKind === 'selection' && (!t.selectsVariant || !t.edgeGroupId)) out.push({ member: 'transitions', at: `/${i}`, message: W.selection, kind: 'selection' });
-    if (t.topologyKind === 'join') out.push({ member: 'transitions', at: `/${i}`, message: W.join, kind: 'join' });
   });
   (s.dispatchAuthorities ?? []).forEach((/** @type {any} */ d, /** @type {number} */ i) => {
     const n = d.maximumActiveBranches;
     if (d.mode === 'serial' && n !== 1) out.push({ member: 'dispatchAuthorities', at: `/${i}`, message: W.serial, kind: 'dispatch' });
     if (d.mode === 'concurrent' && !(n > 1)) out.push({ member: 'dispatchAuthorities', at: `/${i}`, message: W.concurrent, kind: 'dispatch' });
-    if (n > K.ceilings.activeBranches || d.maximumInFlightEffects > K.ceilings.inFlightEffects) out.push({ member: 'dispatchAuthorities', at: `/${i}`, message: W.ceiling, kind: 'dispatch' });
   });
   // A binding read from the estate is held as its opening only, so only the ones held whole are checked: composed here, or authored beyond the lane.
   const c = E.circuits[cap], whole = new Set((c.operations ?? []).filter(live).filter((/** @type {any} */ o) => o.configuration || o.compose).map((/** @type {any} */ o) => o.slot));

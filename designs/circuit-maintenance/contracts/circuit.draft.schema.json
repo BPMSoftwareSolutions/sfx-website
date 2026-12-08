@@ -40,7 +40,8 @@
     "namespace": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$"
     },
     "source": {
       "type": "object",
@@ -1204,8 +1205,7 @@
                 "additionalProperties": false,
                 "required": [
                   "step",
-                  "path",
-                  "is"
+                  "path"
                 ],
                 "description": "What selects this outcome: the step whose answer decides it, the member of that answer, and the value that selects it. An outcome read from the estate is selected as its declaration says; one declared on the workbench always names it.",
                 "properties": {
@@ -1219,7 +1219,21 @@
                     "minLength": 1,
                     "maxLength": 120
                   },
-                  "is": {}
+                  "is": {},
+                  "op": {
+                    "enum": [
+                      "equals",
+                      "not-equals",
+                      "greater-than",
+                      "less-than",
+                      "includes",
+                      "matches"
+                    ]
+                  },
+                  "expression": {
+                    "type": "object",
+                    "description": "An SEJ expression over the answers, true when it selects this outcome."
+                  }
                 }
               },
               "schema": {

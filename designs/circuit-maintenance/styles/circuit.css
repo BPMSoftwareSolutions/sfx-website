@@ -812,3 +812,12 @@ pre.decl { margin: 0; max-height: 360px; overflow: auto; padding: 12px 14px; bor
 .raw-errors li .ic { color: var(--red); }
 .raw-errors code { color: var(--ink); }
 .ed-note.ok .ic { color: var(--green); }
+
+/* What the backend must add, where it is relied on. */
+.cs-needs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--ink2); }
+.cs-needs-l { display: inline-flex; gap: 6px; align-items: center; margin-right: 4px; }
+.cs-needs .need { position: relative; display: inline-flex; gap: 6px; align-items: center; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.cs-needs .need.k-catalogue .ic { color: var(--blue); } .cs-needs .need.k-kernel .ic { color: var(--violet, #a78bfa); } .cs-needs .need.k-host .ic, .cs-needs .need.k-estate .ic { color: var(--amber); }
+.cs-needs .need:hover .pop, .cs-needs .need:focus .pop { display: block; }
+.raw-errors li.sev-need .ic { color: var(--blue); }
+.raw-errors li.sev-need { color: var(--ink); }

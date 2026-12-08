@@ -21,6 +21,7 @@ node designs/circuit-maintenance/scripts/review-read.mjs --into <dir> [--all]   
 node designs/circuit-maintenance/scripts/review.mjs --read <dir> [--check]       lay the review's documents (data/review) out of a kept read
 node designs/circuit-maintenance/scripts/capture.mjs [<id> ...] [--check]       read the circuits the review lands on from the estate database (SELECT only)
 node designs/circuit-maintenance/scripts/declarations.mjs [--check]           read how the estate keeps each circuit's whole declaration (SELECT only: digests, sizes and dates) into data/declarations.json
+node designs/circuit-maintenance/scripts/catalogue-read.mjs [--check]           read the estate's whole capability catalogue (SELECT only: ids, namespaces, the opening of each intent) into data/catalogue-index.json
 node designs/circuit-maintenance/scripts/kernel-read.mjs [--sda <folder>] [--check]   read what the four kernels compile (members, operators, keywords, their schemas by digest) from scenario-driven-architecture into data/kernel.json and data/kernel/
 node designs/circuit-maintenance/scripts/mcp-read.mjs [--check]                read the MCP catalogue from the estate database (SELECT only) into data/mcp/catalogue.json
 ```
@@ -116,36 +117,47 @@ The owner asked whether these screens let a person author any capability the fou
 - **A graph of its scenarios** (*Its source*, on the capability). Each scenario is a box in the column of its distance from the root. Each transition is an arrow named by its topology kind and the variant it selects, and the lane above stays the view inside the root scenario.
 - **A raw editor for every part**, *Edit as JSON*: a field's whole schema, a step and its binding, the event and its contract, an outcome and its schema, the result, and every member of the source. Whatever the kernels admit can be typed before a guided control exists for it.
 
-**Checked the way the kernels check it**, as it is typed and before Submit:
+**What is written wrong is refused; what the backend can't run yet is a need.** The backend serves the frontend, so nothing a person should be able to author is left out or refused because the API catalogue, the kernels, the host or the estate can't serve it today. The owner, 2026-12-07: “The backend serves the frontend so we are not to limit our demonstration on what's there. We are to expand our demonstration to support the maximum flexibility so that we can know exactly what API catalogue capabilities to add to support what we need.”
 
-- each member against the kernels' own schema, kept beside the design by its digest (`data/kernel/`, read by `scripts/kernel-read.mjs` at `d7727c36`), with the mechanics the compiler fills in (a cell id, a source pointer, a provider slot) filled the same way;
-- every schema against the 44 keywords contract admission accepts (`js/schema.js`);
+*Refused*, as it is typed and before Submit (the blocking finding *Part of its source is written wrong*, in the completeness profile):
+
+- a member that doesn't hold the shape the kernels read, against their own schemas kept beside the design by digest (`data/kernel/`, read by `scripts/kernel-read.mjs` at `d7727c36`), with the mechanics the compiler fills in filled the same way;
+- a schema that uses something that isn't JSON Schema;
 - a transition that names a scenario the capability doesn't declare;
 - a selection with no variant or no edge group;
-- serial dispatch with other than one active branch, concurrent with one, or more than the host's ceiling of 8.
+- serial dispatch with other than one active branch, or concurrent with one;
+- in a provider's entry, a call to nothing it bound, or a result it never binds.
 
-What it finds is the blocking finding *The kernels would refuse part of its source*. It is in the completeness profile, so Submit waits for it.
+*A need* (`data/needs.json`, detected in what is authored by `js/needs.js`), shown where it arises and never blocking:
 
-**Shown, never offered.** A join needs a `joinSlotId` that `scenario-transition.v2` does not admit, so no kernel compiles one yet. It shows as a warning, not a refusal the design invents. The members the kernels declare but none runs are named on the source, never offered as controls: `dependsOnOperationIds`, `bodyConfiguration`, and only a provider's first operation running.
+- a JSON Schema keyword beyond the 44 contract admission accepts today;
+- a join, whose `joinSlotId` `scenario-transition.v2` doesn't admit yet;
+- more than the host's 8 active branches or 8 effects in flight;
+- a dispatch order, branch failure or ownership other than the one value each has today;
+- `dependsOnOperationIds`, `bodyConfiguration` and the physical execution policy (retry, backoff, deadlines, circuit breaker, compensation), which the kernels declare and none runs yet;
+- in a provider's entry, a call form its language's kernel doesn't resolve yet, an argument beyond path, literal, array and join, or more than one operation;
+- and the catalogue's own capabilities a change relies on: author-capability, read-declaration, search-catalogue, trial, author-provider, verify, re-pin, a UI/UX contract entry, and the estate's store-declaration.
+
+Each change set lists the needs its changes rely on. The review page lists every need, with the scenes that rely on it, so the design itself says exactly what the backend must add.
 
 **Submit carries the whole source.** author-capability is admitted with the source and its digest, beside the declaration the catalogue composes from it. The catalogue fills in mechanics only.
 
-**The source scene** plays it on a capability already in the estate. It opens the analysis capability on its source and adds a second scenario that analyzes the company's peers, with its contracts in the kernels' own keywords and one for-each step. A selection carries a validated analysis on to the peers, and is refused until it names an edge group. A field's schema is refused for a keyword no kernel admits, then written with one that is. A step names its own outcomes, and the change set goes to author-capability against the capability's retained DSL source.
+**The source scene** plays it on a capability already in the estate. It opens the analysis capability on its source and adds a second scenario that analyzes the company's peers, with its contracts in JSON Schema and one for-each step. A selection carries a validated analysis on to the peers, and is refused until it names an edge group. A field's schema is written with an exclusive maximum, a keyword the kernels don't admit yet, so it goes on the list of what the backend must add. A step names its own outcomes, and the change set goes to author-capability against the capability's retained DSL source, with its needs beside it.
 
-**Against the review's 30 constructs**, as this design reads them:
+**Everything the review counted can be authored**, guided or as JSON, all 30 constructs:
 
-| | Count | Which |
-|---|---|---|
-| Yes, guided or raw | 17 | several scenarios; transitions; edge groups; recurrence; dispatch; budget; any invoke-port; invoke-scenario; for-each; a step's own outcomes; a binding's SEJ expression or named transformation; named transformations; a read's statement; the input contract in any of the 44 keywords; the event's contract; outcomes and their classification; provider slots on steps |
-| In part | 9 | the capability's namespace (fixed) and its root's terminal flag (no control); the lane's order (insert and remove, no reorder); event ports (authored raw, not checked against a schema); nested invocation (its target picked from the bundled circuits); an outcome's selection (equality only); contract ids (the lane's are fixed); a provider's language (one runtime); credentials (three stores) |
-| Not yet | 4 | cross-language crossings; a provider entry per language; a provider's operation program; overlay bindings and the host provider authority |
+- the capability's namespace, its root scenario and whether the root ends it;
+- several scenarios, transitions of every topology kind, edge groups, recurrence, dispatch and budget;
+- the lane reordered (*Move it earlier*, *Move it later*, each step with the step that composes its request);
+- operations of every kind with their own outcomes, bindings with an SEJ expression or a named transformation, and named transformations;
+- event ports, checked as the compiler reads them;
+- cross-language crossings (*Run its target in a language*);
+- nested invocation of any capability, picked from the estate's whole catalogue (`data/catalogue-index.json`, 862 capabilities read by `scripts/catalogue-read.mjs`), with its paths in its configuration;
+- contracts in the whole of JSON Schema, every contract id editable, the event's schema and each outcome's;
+- an outcome selected by a comparison (equals, is not, more than, less than, includes, matches) or by any SEJ expression;
+- a provider's entries per language with their programs, its credentials in any store, its host authority's overlays written on their own, and a port declared by hand.
 
-**Still to build, in this order:**
-
-1. a provider entry per language with its operation program and overlays, in the Providers view, with where the kernels differ (`data/kernel.json` `differences`) flagged against the chosen language;
-2. a guided SEJ editor over the 48 operators, flagging what falls outside the pure profile;
-3. pickers that search the whole catalogue rather than the bundled circuits;
-4. reordering the lane, the root's terminal flag, and selection by any expression.
+**Still to build:** a guided SEJ editor over the 48 operators, where today an expression is written as JSON.
 
 ## The ontology review, on the circuits
 
@@ -271,6 +283,7 @@ Each provider is a card with a pip for every port it implements, the pip's glyph
 - **its settings**, such as the longest a browser waits for a page, or the bucket each cluster reads;
 - **an operation** its source offers, which becomes a port: the mechanic a circuit's slot binds, with its input, its answer, how it ends and what it refuses. A model's dialect gives it its one port, a call through `ask-model`;
 - **a scenario** that verifies the port, run by the catalogue's `verify`. Its verdict is evidence, kept where it is kept, so it is not a change to submit;
+- **its entry in each language it runs in**, for a provider that runs inside a kernel (a browser, a library, a cloud client). The entry is in the kernels' own shape: node and python name a module and an export, C# a type, method and assembly, and Java a type with a method or export, with an optional factory. Its one operation is a program: parameters from the input, the binding's configuration or a credential, then member calls that bind what they return, release it after and await it where the language does, then a result. Each source stages a starting program for the languages its library ships in, written against the library's real calls: Playwright in Node, Python and Java, NumPy Financial in Python, and Cloud Storage in Node, Python and Java. The editor holds the entry as JSON and checks it the way that language's resolver reads it (`entryFindingsOf`, from `data/kernel.json` `languages`, `program` and `differences`). Where a language's kernel doesn't resolve something yet, the entry is still saved, and the need goes on the list of what the backend must add: C# refusing a bare call, only Java taking `static Class.method`, Node and Python constructing only their own export, only path, literal, array and join as an argument, and only an entry's first operation running. A program that's written wrong, a call to nothing it bound or a result it never binds, is refused. Every credential store is offered to every kind, a data source's connection and an external binding among them. *Its host authority* writes overlay bindings, declared providers and scheduler providers on their own, and *Declare a port by hand* adds any operation the source doesn't offer. A model, asked through `ask-model`, and a service, called over HTTP, have no entry of their own;
 - **the circuit that exposes it**, scaffolded whole: one step on the port, bound by a typed reference to the provider's dependency; an input field for each of the port's, with its schema; an outcome for each way it ends and each refusal, each selected by the status the port answers; a result that carries every member of its answer; and its three inquiries. The circuit opens once it is made, to run.
 
 **Kept up**, *Check it now* reads what changed since it was declared, and each change is a finding with its repair: a refused credential (it blocks: a role that selects the provider answers its call refused, so a run shows it), a newer release, pages slower than its wait, a setting the estate now needs, an API whose new release adds to an answer, and runs that ended in a way no outcome names. A change to what a provider is pinned to sets its ports' verdicts aside until they are verified again.
@@ -279,15 +292,16 @@ Each provider is a card with a pip for every port it implements, the pip's glyph
 
 1. its dependency, what it runs, pinned to its release and lock;
 2. its mechanics;
-3. its identity and `sda-provider-profile.v2` profile, whose digest the catalogue mints;
-4. its role and label;
-5. its host registry entry and overlay bindings;
-6. its ports with their provider, endpoint and credential authorities;
-7. its data source (a provider that reads a database);
-8. its slots and bindings;
-9. its model lane (a model provider).
+3. its entries, one for each port in each language it runs in, which is how the kernels resolve it;
+4. its identity and `sda-provider-profile.v2` profile, the estate's own pin, whose digest the catalogue mints. No kernel resolves a provider through it;
+5. its role and label;
+6. its host registry entry: its entries declared in the host's provider authority, with an overlay binding routing each port's mechanic to its entry in each language;
+7. its ports with their provider, endpoint and credential authorities;
+8. its data source (a provider that reads a database);
+9. its slots and bindings;
+10. its model lane (a model provider).
 
-*Its pin chain* on the provider's lens shows each level, whole or what it lacks. A release pinned moves its dependency and every level that pins on it. In the scraper scene, raising the wait and pinning Playwright 1.57.0 re-pin six of the browser's eight levels and leave its mechanics as they were. A provider change that leaves a blocking finding on the provider holds the set back. A circuit it scaffolds goes to author-capability beside it, and a role swapped to a new model provider is a change to that role's capability. An MCP server's connection and its tools are authored as the provider the server is; an estate tool's inquiries and keywords are its capability's.
+*Its pin chain* on the provider's lens shows each level, whole or what it lacks. A release pinned moves its dependency and every level that pins on it. In the scraper scene, raising the wait and pinning Playwright 1.57.0 re-pin seven of the browser's eight levels and leave its mechanics as they were. *Its host authority*, on the provider's lens, shows what its entries declare. A provider change that leaves a blocking finding on the provider holds the set back. A circuit it scaffolds goes to author-capability beside it, and a role swapped to a new model provider is a change to that role's capability. An MCP server's connection and its tools are authored as the provider the server is; an estate tool's inquiries and keywords are its capability's.
 
 ## The scenes
 
@@ -298,11 +312,11 @@ Each provider is a card with a pip for every port it implements, the pip's glyph
 | **Ontology**: the ontology review, repaired on the circuits | The review of 05 Dec, by level, its trend behind its tile. Template words are opened on `list-providers` and rewritten there, and its listed provider is given a role. Its levels are traced. Garbled text opens `generate-executive-financial-report-v14`, its words are rewritten, its family's versions are compared and it is reconciled as a version. Relationships unpublished opens `sql-database-reader` in Around it, among its callers. The change set clears four findings, and keeps template words from coming back with a block, and garbled text and a missing role with a warning. | 21 |
 | **MCP catalogue**: the catalogue kept up, and a model set to choose from it | The catalogue: its circuits, the registry, two connected servers and the estate's tools. The NWS server's instructions and six tool descriptions are read again as UTF-8. `geocode` gets a scenario that verifies it. On OV3's selection role, "weather forecast for Washington, DC" matches nothing, so `call-mcp-tool` sits at 60 by its ID. It gets keywords and then leads the page. The role names both servers to its model, verified tools only, and reaches `weather_forecast` and `nws_get_forecast`. `weather_forecast` is called through its circuit and answers. The change set is submitted. | 20 |
 | **Model provider**: created from its endpoint, kept up when its key is revoked and its model retired | Mistral, from the models row. Its endpoint read: two models, the OpenAI chat completions dialect. Large 2411 pinned, which gives it its one port through `ask-model`. Its key named by reference in the host vault, a scenario declared and verified. The objective turn of `request-capability-from-objective-v3` swapped to it and run, and submitted. Then checked: refused since December 5th, and Large 2512 named in its place. The refusal shown in a run, the key rotated, the newer model pinned and verified again, the run answered and submitted. | 24 |
-| **Web scraper**: created from its package, kept up when a release lands and pages slow down | A headless browser, Playwright 1.56.1 read from npm, waiting 15 seconds by default, signed with the scraper's user agent from the vault. Rendering a page added as its port, a scenario on a page that builds itself declared and verified, `render-web-page` scaffolded, run and submitted. Then checked: Playwright 1.57.0 and four pages slower than its wait, the slowest 24 seconds. The wait raised to 30, the release pinned, verified again and submitted. | 17 |
-| **Python library**: created from its package, kept up when its lock moves and its runs end unnamed | NumPy Financial 1.0.0 from PyPI in the CPython 3.12 closure, holding no secret. Its internal rate of return added as a port, a scenario on -100, 50 and 60 (about 6.39%) declared and verified, `compute-internal-rate-of-return` scaffolded, run and submitted. Then checked: the lock resolves NumPy 2.3.5, and three runs answered no rate. NO_RATE named on the port and as its circuit's failure, the lock pinned, verified again and submitted. | 15 |
+| **Web scraper**: created from its package, kept up when a release lands and pages slow down | A headless browser, Playwright 1.56.1 read from npm, waiting 15 seconds by default, signed with the scraper's user agent from the vault. Rendering a page added as its port, its Node entry written (Chromium launched, the page opened and read, the browser closed after), a scenario on a page that builds itself declared and verified, `render-web-page` scaffolded, run and submitted. Then checked: Playwright 1.57.0 and four pages slower than its wait, the slowest 24 seconds. The wait raised to 30, the release pinned, verified again and submitted. | 18 |
+| **Python library**: created from its package, kept up when its lock moves and its runs end unnamed | NumPy Financial 1.0.0 from PyPI in the CPython 3.12 closure, holding no secret. Its internal rate of return added as a port, its Python entry written, a scenario on -100, 50 and 60 (about 6.39%) declared and verified, `compute-internal-rate-of-return` scaffolded, run and submitted. Then checked: the lock resolves NumPy 2.3.5, and three runs answered no rate. NO_RATE named on the port and as its circuit's failure, the lock pinned, verified again and submitted. | 16 |
 | **Spring Boot service**: created from its image, kept up when a new release changes its API | A market calendar on the cluster: its image in Artifact Registry at 1.2.0, its address inside the cluster, no secret. The last session before a date added as a port from the OpenAPI description it serves, a scenario before Thanksgiving (the 25th) declared and verified, `read-last-market-session` scaffolded, run and submitted. Then checked: 1.3.0 deployed, its description adding `closesEarly`. The new description taken, verified again and submitted. | 15 |
-| **Source**: a capability's whole source authored, beyond its one lane | The analysis capability opened on its source, the bundle the kernels compile. A second scenario that analyzes the company's peers, its request and result as contracts in the kernels' own keywords, and its one step a for-each over the peers' tickers, bounded to 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A field's schema refused for `exclusiveMaximum`, a keyword no kernel admits, then written with `maximum`. A step names its own outcomes. The change set goes to author-capability against the capability's DSL source, with the whole source. | 11 |
-| **GCP provider**: created from its API, kept up at the cutover | Cloud Storage through `@google-cloud/storage` 7.17.2 in project `sidefx-514513`, signed in with Workload Identity as a service account granted only object reading, development's bucket as its setting. Reading an object added as a port, a scenario on one of the estate's kept images (its name its digest) declared and verified, `read-bucket-object` scaffolded, run and submitted. Then checked at the cutover: production's bucket to read and client 7.18.0. The bucket saved, the release pinned, verified again and submitted. | 16 |
+| **Source**: a capability's whole source authored, beyond its one lane | The analysis capability opened on its source, the bundle the kernels compile. A second scenario that analyzes the company's peers, its request and result as contracts in the kernels' own keywords, and its one step a for-each over the peers' tickers, bounded to 25. A selection carries a validated analysis on to it, refused until it names an edge group, then given one whose policy is first match. A field's schema written with `exclusiveMaximum`, which the kernels don't admit yet, so it goes on the list of what the backend must add. A step names its own outcomes. The change set goes to author-capability against the capability's DSL source, with the whole source. | 11 |
+| **GCP provider**: created from its API, kept up at the cutover | Cloud Storage through `@google-cloud/storage` 7.17.2 in project `sidefx-514513`, signed in with Workload Identity as a service account granted only object reading, development's bucket as its setting. Reading an object added as a port, its Node entry written, a scenario on one of the estate's kept images (its name its digest) declared and verified, `read-bucket-object` scaffolded, run and submitted. Then checked at the cutover: production's bucket to read and client 7.18.0. The bucket saved, the release pinned, verified again and submitted. | 17 |
 
 A scene is data (`data/scenes/<id>.json`): chapters of steps, each with what is said and what the person does (click, type, hover, wait). A step acts only through what the screen draws: a click is the clicked part's own command, the one your click sends. So a scene does nothing a person could not, and `scripts/check.mjs` replays every step against the screen the state before it draws. Any state is the scene replayed to that point, so stepping back and forward is exact.
 
@@ -348,7 +362,9 @@ The language structure is the repository's, for every narration it speaks: the s
 | File | What it is |
 |---|---|
 | `data/kinds.json` | Every kind of part: label, glyph, tone, where it lives, what it refers to (so a removal shows its impact and takes what it leaves), the lens's actions, the step templates and the input types with their controls |
-| `data/kernel.json`, `data/kernel/*.schema.json`, `scripts/kernel-read.mjs` | What the four kernels compile, read from scenario-driven-architecture by its commit: the source bundle's members, operation kinds, transition kinds, group policies, recurrence, dispatch and budget, the 48 SEJ operators and the pure profile, the 44 contract keywords, the provider entry each language reads, where the kernels differ and what none runs, each with its evidence; and the kernel schemas the raw editors check against, by their digests |
+| `data/needs.json`, `js/needs.js` | What the backend must add for what the design lets a person author: the whole of JSON Schema, the kinds of backend, and each need with what it calls for and the detector that finds where what is authored relies on it |
+| `data/catalogue-index.json`, `scripts/catalogue-read.mjs` | The estate's whole capability catalogue as an index for the pickers: every capability's id, namespace and the opening of its intent, read with SELECTs only |
+| `data/kernel.json`, `data/kernel/*.schema.json`, `scripts/kernel-read.mjs` | What the four kernels compile, read from scenario-driven-architecture by its commit: the source bundle's members, operation kinds, transition kinds, group policies, recurrence, dispatch and budget, the 48 SEJ operators and the pure profile, the 44 contract keywords, the provider entry each language reads and what a program is made of, the host's provider authority, where the four resolvers part and what none runs, each with the file and text that show it; and the kernel schemas the raw editors check against, by their digests |
 | `js/source.js`, `js/raw.js`, `js/schema.js` | A capability's whole source bundle composed from its lane and its authored members, each member checked the kernels' way; the source panel with its scenario graph and the raw editors; JSON Schema in the kernels' 44 keywords |
 | `data/authoring.json`, `data/declarations.json` | How a change is authored: the API catalogue's authoring capabilities, the stages author-capability runs, the estate's persistence contract, the completeness profile, a provider's pin chain, how a declaration is retained, and the ports a composed declaration binds. And how the estate keeps each circuit's declaration, by its digests |
 | `js/declaration.js`, `contracts/authority.draft.schema.json` | A circuit composed whole as a `sidefx-capability-authority.v1` document, the request author-capability and author-provider are admitted with, a provider's pin chain, SHA-256 and canonical JSON; and the document's draft contract |

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/catalogue-index.draft.json",
+  "title": "The estate's whole capability catalogue, as an index for the pickers",
+  "description": "data/catalogue-index.json, read by scripts/catalogue-read.mjs (SELECTs only): every capability the current model declares, as [id, namespace, the opening of its intent]. The design's pickers search all of it; the build searches the catalogue itself through the catalogue's search.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "read",
+    "capabilities"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/catalogue-index.draft.schema.json"
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "by"
+      ],
+      "properties": {
+        "model": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by": {
+          "type": "string"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "string",
+            "maxLength": 200
+          }
+        ],
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@
 import { esc, cut } from './draw.js';
 import { estateFindingsOf, fill, findingsOf, impactOf, itemOf, itemsOf, live, modelsOf, outside, pointersIn, roleAt, roleOf, targetOf } from './model.js';
 import { rawEditorOf } from './raw.js';
+import { capabilityNeedsOf, providerNeedsOf } from './needs.js';
 import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, requestOf, retainedOf, schemaOf } from './declaration.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
@@ -140,7 +141,8 @@ function tilesOf(S, D, kind, key) {
     }
     case 'variant': {
       t.push(['variant-class', { value: W.cls[item.classification], tone: item.classification == null ? 'warn' : item.classification === 'failure' ? 'danger' : 'ok', go: { act: 'classify' } }]);
-      t.push(['variant-when', { value: item.when ? fill(W.selectedBy, { step: item.when.step, path: item.when.path, is: JSON.stringify(item.when.is) }) : item._state === 'added' ? W.unselected : W.asDeclared, tone: item.when ? 'ok' : item._state === 'added' ? 'danger' : 'plain', pop: item.when ? fill(W.selectedBy, { step: item.when.step, path: item.when.path, is: JSON.stringify(item.when.is) }) : item._state === 'added' ? W.unselectedAbout : W.asDeclaredAbout, go: { act: 'selected-when' } }]);
+      const said = item.when ? (item.when.expression ? W.selectedByExpression : fill(W.selectedByOp, { step: item.when.step, path: item.when.path, op: D.surface.editor.selected.ops[item.when.op ?? 'equals'], is: JSON.stringify(item.when.is) })) : '';
+      t.push(['variant-when', { value: item.when ? said : item._state === 'added' ? W.unselected : W.asDeclared, tone: item.when ? 'ok' : item._state === 'added' ? 'danger' : 'plain', pop: item.when ? (item.when.expression ? JSON.stringify(item.when.expression, null, 1) : said) : item._state === 'added' ? W.unselectedAbout : W.asDeclaredAbout, go: { act: 'selected-when' } }]);
       const tm = termOf(D, item.id);
       t.push(['variant-word', { value: tm ? fill(W.uses, { n: tm.term.uses }) : W.uncontrolled, sub: tm ? tm.set.label : fill(W.ofDistinct, D.review.vocabulary), tone: !tm || tm.term.uses === 1 || findingsOf(E, cap, D).some((f) => f.kind === 'variant' && f.key === key && f.rule.id === 'outcome-slip') ? 'warn' : 'ok', pop: tm ? tm.set.terms.map((/** @type {any} */ x) => `${x.term} · ${x.uses}`).join('\n') : W.uncontrolledAbout, go: { act: 'outcome-word' } }]);
       const o = S.last?.[cap]?.outcome ?? null;
@@ -194,6 +196,9 @@ function actionsOf(S, D, kind, key) {
     'mcp-tools': () => kind === 'model' && !!item?.tools,
     'compose-request': () => kind === 'operation' && !!item && (!!item.compose || !!item.request || (item.kind === 'invocation' && item._state === 'added')),
     configure: () => kind === 'operation' && !!item?.configuration,
+    crossing: () => kind === 'operation' && !!item?.calls && item.kind === 'invocation',
+    'move-up': () => kind === 'operation' && !!item && !item.for && (c.operations ?? []).filter((/** @type {any} */ o) => live(o) && !o.for).indexOf(item) > 0,
+    'move-down': () => kind === 'operation' && !!item && !item.for && (() => { const heads = (c.operations ?? []).filter((/** @type {any} */ o) => live(o) && !o.for); return heads.indexOf(item) < heads.length - 1; })(),
     reread: () => kind === 'operation' && findingsOf(E, cap, D).some((f) => f.kind === 'operation' && f.key === key && f.rule.repair.editor === 'reread'),
   });
   const A = D.surface.lens.actions;
@@ -277,8 +282,13 @@ export function editorOf(S, D) {
       if (st?.needs.includes('capability')) {
         body.push(input(S, 'find', W.step.find, { hint: W.step.findHint }));
         const q = String(S.form.find ?? '').toLowerCase();
-        const found = Object.values(E.circuits).filter((/** @type {any} */ x) => x.id !== cap && live(x) && (!q || x.id.includes(q))).slice(0, D.look.pickers.capabilities);
-        body.push(`<div class="picks">${found.map((/** @type {any} */ x) => btn(`pick:${x.id}`, { opt: { name: 'target', value: x.id } }, `${x.emblem ? `<img alt="" src="${esc(fill(D.look.art, { sha256: x.emblem.sha256 }))}">` : icon(K.kinds.capability.glyph)}<b>${esc(x.id)}</b><small>${esc(fill(W.step.shape, { i: (x.given?.fields ?? []).length, o: (x.operations ?? []).length, t: (x.then?.variants ?? []).length }))}</small>`, `pick${S.form.target === x.id ? ' on' : ''}`)).join('')}</div>`);
+        // The whole catalogue: the circuits held here first, then every capability the estate declares, matched by its id or its intent.
+        const drawn = Object.values(E.circuits).filter((/** @type {any} */ x) => x.id !== cap && live(x) && (!q || x.id.includes(q)));
+        const index = (D['catalogue-index']?.capabilities ?? []).filter((/** @type {any} */ [id, , intent]) => id !== cap && !E.circuits[id] && (!q || id.includes(q) || String(intent).toLowerCase().includes(q)));
+        const n = D.look.pickers.capabilities, more = Math.max(0, drawn.length + index.length - n);
+        const picks = [...drawn.slice(0, n).map((/** @type {any} */ x) => btn(`pick:${x.id}`, { opt: { name: 'target', value: x.id } }, `${x.emblem ? `<img alt="" src="${esc(fill(D.look.art, { sha256: x.emblem.sha256 }))}">` : icon(K.kinds.capability.glyph)}<b>${esc(x.id)}</b><small>${esc(fill(W.step.shape, { i: (x.given?.fields ?? []).length, o: (x.operations ?? []).length, t: (x.then?.variants ?? []).length }))}</small>`, `pick${S.form.target === x.id ? ' on' : ''}`)),
+          ...index.slice(0, Math.max(0, n - drawn.length)).map((/** @type {any} */ [id, ns, intent]) => btn(`pick:${id}`, { opt: { name: 'target', value: id } }, `${icon(K.kinds.capability.glyph)}<b>${esc(id)}</b><small>${esc(cut(intent || ns, 90, 8))}</small>`, `pick${S.form.target === id ? ' on' : ''}`))];
+        body.push(`<div class="picks">${picks.join('')}</div>${more ? `<p class="ed-note">${esc(fill(W.step.more, { n: more, of: (D['catalogue-index']?.capabilities ?? []).length }))}</p>` : ''}`);
       }
       if (st?.needs.includes('name')) body.push(input(S, 'name', W.step.name, { mono: true }));
       if (st?.needs.includes('source')) body.push(`<div class="fld"><span>${esc(W.step.source)}</span>${choices(S, 'source', (st.sources ?? []).map((/** @type {string} */ s) => ({ value: s, word: s, glyph: 'database' })))}</div>`);
@@ -327,6 +337,31 @@ export function editorOf(S, D) {
       for (const m of carriedOf(S, D)) body.push(`<div class="row">${btn(`carry:${m.name}`, { opt: { name: `carry-${m.name}`, value: S.form[`carry-${m.name}`] === 'no' ? 'yes' : 'no' } }, `${icon(S.form[`carry-${m.name}`] === 'no' ? 'dots' : 'check-circle')}<b>${esc(m.name)}</b><small>${esc(m.from === 'input' ? W.result.fromInput : m.from ? fill(W.result.fromStep, { step: m.from, path: m.path || W.result.whole }) : W.result.fromNone)}</small>`, `opt${S.form[`carry-${m.name}`] === 'no' ? '' : ' on'}`)}</div>`);
       body.push('</div>');
       body.push(foot(D, W.result.ok, carriedOf(S, D).some((m) => !m.from && S.form[`carry-${m.name}`] !== 'no')));
+      break;
+    }
+    case 'namespace': {
+      body.push(head(fill(W.namespace.title, { id: cap }), 'catalog'), `<p class="ed-note">${esc(W.namespace.note)}</p>`, ...namespaceFields(S, D));
+      body.push(foot(D, W.save, S.form.namespace === c.namespace || !/^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$/.test(S.form.namespace || D.kinds.blank.namespace)));
+      break;
+    }
+    case 'terminal': {
+      body.push(head(W.terminal.title, K.kinds.then.glyph), `<p class="ed-note">${esc(W.terminal.note)}</p>`);
+      body.push(`<div class="fld">${choices(S, 'terminal', [{ value: 'yes', word: W.terminal.yes, glyph: 'check-circle' }, { value: 'no', word: W.terminal.no, glyph: 'connect' }])}</div>`);
+      body.push(foot(D, W.save, (S.form.terminal === 'yes') === (c.terminal !== false)));
+      break;
+    }
+    case 'contract-id': {
+      const was = ed.kind === 'given' ? c.given?.contract : ed.kind === 'then' ? c.then?.contract : c.event?.contract ?? '';
+      body.push(head(fill(W.contractId.title, { was: was || W.contractId.none }), 'braces'), `<p class="ed-note">${esc(W.contractId.note)}</p>`);
+      body.push(input(S, 'contract', W.contractId.id, { mono: true, hint: W.contractId.hint }));
+      body.push(foot(D, W.save, S.form.contract === was || !/^[a-z0-9][a-z0-9._:-]*$/.test(S.form.contract ?? '')));
+      break;
+    }
+    case 'crossing': {
+      const op = itemOf(E, cap, 'operation', ed.key, D);
+      body.push(head(fill(W.crossing.title, { target: op?.calls ?? '' }), 'connect'), `<p class="ed-note">${esc(W.crossing.note)}</p>`);
+      body.push(`<div class="fld">${choices(S, 'language', [...Object.keys(D.kernel.languages).map((l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: 'braces' })), { value: '', word: W.crossing.same, glyph: 'dots' }])}</div>`);
+      body.push(foot(D, W.save));
       break;
     }
     case 'rebind': {
@@ -444,7 +479,8 @@ export function editorOf(S, D) {
       body.push(head(W.create.title, K.kinds.capability.glyph));
       body.push(`<p class="ed-note">${esc(W.create.note)}</p>`);
       body.push(input(S, 'id', W.create.id, { mono: true, hint: W.create.hint }));
-      body.push(foot(D, W.create.ok, !/^[a-z][a-z0-9-]*$/.test(S.form.id ?? '') || !!E.circuits[S.form.id]));
+      body.push(...namespaceFields(S, D));
+      body.push(foot(D, W.create.ok, !/^[a-z][a-z0-9-]*$/.test(S.form.id ?? '') || !!E.circuits[S.form.id] || !/^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$/.test(S.form.namespace || D.kinds.blank.namespace)));
       break;
     }
     default:
@@ -460,8 +496,16 @@ function whenFields(S, D) {
   return [
     `<div class="fld"><span>${esc(W.step)}</span>${choices(S, 'wstep', steps.map((/** @type {any} */ o) => ({ value: o.name, word: o.name, glyph: D.kinds.opKinds[o.kind]?.glyph ?? 'stages' })))}</div>`,
     input(S, 'wpath', W.path, { mono: true, hint: S.form.wstep ? answerPathOf(S, D, S.form.wstep) : W.pathHint }),
-    input(S, 'wis', W.is, { mono: true, hint: W.isHint }),
+    `<div class="fld"><span>${esc(W.op)}</span>${choices(S, 'wop', Object.entries(W.ops).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: 'target' })))}</div>`,
+    S.form.wop === 'expression' ? input(S, 'wexpr', W.expression, { area: true, mono: true, hint: W.expressionHint }) : input(S, 'wis', W.is, { mono: true, hint: W.isHint }),
   ];
+}
+
+/** The namespaces a capability may live in: the ones the estate's circuits use, and one typed. @param {any} S @param {any} D */
+function namespaceFields(S, D) {
+  const W = D.surface.editor.namespace;
+  const known = [...new Set(Object.values(S.E.circuits).map((/** @type {any} */ c) => c.namespace).filter(Boolean))].sort().slice(0, D.look.pickers.capabilities);
+  return [`<div class="fld"><span>${esc(W.pick)}</span>${choices(S, 'namespace', known.map((n) => ({ value: n, word: n, glyph: 'catalog' })))}</div>`, input(S, 'namespace', W.typed, { mono: true, hint: W.hint })];
 }
 
 /** Where a step's answer decides an outcome when the editor names no member: as data/authoring.json `answers` says for what the step calls. @param {any} S @param {any} D @param {string} step */
@@ -564,6 +608,13 @@ function providerLineOf(S, D, id) {
   return `<p class="cs-author">${icon(A.catalogue['author-provider'].glyph)}<b>${esc(A.catalogue['author-provider'].word)}</b><span>${esc(what)}</span></p><p class="cs-profile">${chips}</p>`;
 }
 
+/** What the backend must add for one group's changes: each need a chip, its words and where it is relied on in its popup. @param {any} S @param {any} D @param {{need: any, details: string[]}[]} list */
+export function needsLineOf(S, D, list) {
+  const W = D.surface.needs, N = D.needs;
+  if (!list.length) return '';
+  return `<p class="cs-needs"><span class="cs-needs-l">${icon('catalog')}${esc(W.line)}</span>${list.map(({ need, details }) => `<span class="need k-${esc(need.kind)}" tabindex="0" data-t="need:${esc(need.id)}">${icon(N.kinds[need.kind].glyph)}<span>${esc(need.word)}</span><span class="pop" role="tooltip"><b>${esc(`${N.kinds[need.kind].word} · ${need.word}`)}</b><span>${esc(need.what)}</span>${details.length ? `<em>${esc(details.join(', '))}</em>` : ''}</span></span>`).join('')}</p>`;
+}
+
 /** The change set: every staged change, by capability, what author-capability is admitted with for each, and what must hold before it is submitted. @param {any} S @param {any} D */
 export function changesOf(S, D) {
   const W = D.surface.panels.changes, K = D.kinds.kinds;
@@ -584,7 +635,7 @@ export function changesOf(S, D) {
     const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap);
     const on = [...new Set(mine.map(surfaceOf))];
     const by = K[mine[0].kind]?.author ?? 'author-capability';
-    const author = by === 'author-provider' ? providerLineOf(S, D, cap) : on.includes('estate') && (S.E.circuits[cap] || mine[0].kind === 'entry' || mine[0].kind === 'model') ? authorLineOf(S, D, cap) : '';
+    const author = (by === 'author-provider' ? providerLineOf(S, D, cap) : on.includes('estate') && (S.E.circuits[cap] || mine[0].kind === 'entry' || mine[0].kind === 'model') ? authorLineOf(S, D, cap) : '') + needsLineOf(S, D, by === 'author-provider' ? providerNeedsOf(S, D, cap) : capabilityNeedsOf(S, D, cap));
     const rows = (/** @type {string} */ sf) => mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).map((/** @type {any} */ ch) => row(ch, cap)).join('');
     const body = on.length === 1 && on[0] === 'estate' ? `${author}<ul>${rows('estate')}</ul>` : ['estate', 'api'].filter((sf) => on.includes(sf)).map((sf) => `<div class="cs-surface cs-on-${sf}"><h5 data-t="cs-surface:${sf}">${icon(D.experience.surfaces[sf].glyph)}<span>${esc(D.surface.xp.surfaces[sf].word)}</span><small>${esc(fill(W.count, { n: mine.filter((/** @type {any} */ ch) => surfaceOf(ch) === sf).length }))}</small></h5><p class="cs-how">${esc(D.surface.xp.surfaces[sf].how)}</p>${sf === 'estate' ? author : ''}<ul>${rows(sf)}</ul></div>`).join('');
     const pv = by === 'author-provider' ? (S.E.providers?.list ?? []).find((/** @type {any} */ x) => x.id === cap) ?? (S.E.mcp?.servers ?? []).find((/** @type {any} */ x) => x.id === cap) : null;

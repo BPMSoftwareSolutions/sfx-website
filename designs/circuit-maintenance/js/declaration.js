@@ -94,12 +94,24 @@ export function configurationOf(E, D, cap, op) {
 /** The text a step's binding shows: its configuration whole, as JSON. @param {any} E @param {any} D @param {string} cap @param {any} op */
 export const bindingText = (E, D, cap, op) => (op.compose || op.configuration ? JSON.stringify(configurationOf(E, D, cap, op)) : op.binding);
 
+/** What selects an outcome, as an expression: one the author wrote, else the step's answer compared with the value. @param {any} w */
+export function selectsOf(w) {
+  if (w.expression) return w.expression;
+  const a = at('input', `${w.step}.${w.path}`), b = lit(w.is);
+  if (w.op === 'greater-than') return { op: 'greater-than', left: a, right: b };
+  if (w.op === 'less-than') return { op: 'greater-than', left: b, right: a };
+  if (w.op === 'not-equals') return { op: 'if', when: { op: 'equals', left: a, right: b }, then: lit(false), else: lit(true) };
+  if (w.op === 'includes') return { op: 'includes', in: a, value: b };
+  if (w.op === 'matches') return { op: 'matches', value: a, pattern: String(w.is) };
+  return { op: 'equals', left: a, right: b };
+}
+
 /** The expression that maps the answers onto the result: its status by what selects each outcome, and each member from where it comes. @param {any} c */
 function returnOf(c) {
   const variants = (c.then?.variants ?? []).filter(live).filter((/** @type {any} */ v) => v.when);
   /** @type {any} */
   let status = lit(null);
-  for (const v of [...variants].reverse()) status = { op: 'if', when: { op: 'equals', left: at('input', `${v.when.step}.${v.when.path}`), right: lit(v.when.is) }, then: lit(v.id), else: status };
+  for (const v of [...variants].reverse()) status = { op: 'if', when: selectsOf(v.when), then: lit(v.id), else: status };
   const members = (c.then?.members ?? []).filter(live);
   return { op: 'object', fields: { contractId: lit(c.then.contract), status, ...Object.fromEntries(members.map((/** @type {any} */ m) => [m.name, at('input', m.from === 'input' ? m.path ?? m.name : `${m.from}${m.path ? `.${m.path}` : ''}`)])) } };
 }
@@ -181,6 +193,7 @@ function providerPart(E, d, name) {
   const ports = (E.providers?.ports ?? []).filter((/** @type {any} */ p) => live(p) && p.dependency === d.id);
   if (name === 'ports') return ports.map((/** @type {any} */ p) => bare({ id: p.id, op: p.op, provider: p.provider, given: p.given, answers: p.answers, ends: p.ends, refusals: p.refusals, scenarios: (p.scenarios ?? []).map((/** @type {any} */ s) => ({ id: s.id, arguments: s.arguments })) }));
   if (name === 'circuits') return ports.map((/** @type {any} */ p) => p.circuit).filter(Boolean).sort();
+  if (name === 'entries') return ports.flatMap((/** @type {any} */ p) => bare(p.entries ?? []).map((/** @type {any} */ e) => ({ port: p.id, ...e })));
   const v = d[name];
   return v === undefined ? null : bare(v);
 }
@@ -196,7 +209,9 @@ export function chainOf(E, D, d) {
   const dig = {};
   return D.authoring.chain.filter((/** @type {any} */ l) => !l.kinds || l.kinds.includes(d.kind)).map((/** @type {any} */ l) => {
     const inputs = Object.fromEntries(l.from.map((/** @type {string} */ n) => [n, providerPart(E, d, n)]));
-    const missing = l.from.filter((/** @type {string} */ n) => n !== 'circuits' && n !== 'settings' && (inputs[n] == null || (Array.isArray(inputs[n]) && !inputs[n].length)));
+    // A provider called another way (a model through ask-model, a service over HTTP) has no entry of its own to lack.
+    const runs = (D.providers.kinds[d.kind]?.languages ?? []).length > 0;
+    const missing = l.from.filter((/** @type {string} */ n) => n !== 'circuits' && n !== 'settings' && !(n === 'entries' && !runs) && (inputs[n] == null || (Array.isArray(inputs[n]) && !inputs[n].length)));
     const digest = sha256(canonical({ level: l.id, inputs, after: l.after.map((/** @type {string} */ a) => dig[a] ?? null) }));
     dig[l.id] = digest;
     return { ...l, digest, missing };

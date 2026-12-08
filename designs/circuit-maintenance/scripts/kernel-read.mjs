@@ -52,32 +52,48 @@ const execution = json(`${SCHEMAS}/consumer-execution-authorities.v2.schema.json
 const op = execution.$defs.operation;
 
 /** Where the four kernels differ, and what no kernel runs: each fact with the file and the text that shows it. */
+const CS = 'languages/csharp/src/ScenarioKernel.Adapters/Graph/DeclaredProviderResolver.cs';
+const JAVA = 'languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java';
+const PY = 'languages/python/src/scenario_kernel/adapters/declared_provider_operation.py';
 const facts = {
+  // The entry each language's resolver reads (the declared-provider-operation conformance suite), and what a program is made of.
   languages: {
     node: { entry: ['module', 'export'], factory: true },
     python: { entry: ['module', 'export'], factory: true },
     csharp: { entry: ['type', 'method', 'assembly'], factory: true },
-    java: { entry: ['type', 'method', 'export'], factory: true, also: 'a .java type or a .jar' },
+    java: { entry: ['type'], factory: true, also: 'a .java type or a .jar, with method or export' },
   },
+  program: {
+    sources: ['input', 'configuration', 'credential'],
+    expressions: ['path', 'literal', 'array', 'join'],
+    from: ['input', 'scope'],
+    instruction: ['invocation', 'arguments', 'bind', 'release', 'await', 'selector'],
+    result: ['from', 'encoding'],
+  },
+  // Where the four resolvers part: each a test an instruction or an entry is held to, the languages that resolve it, and the file and text that show it.
   differences: [
-    { id: 'bare-provider-name', word: 'A provider called by its bare name', resolves: ['node', 'python', 'java'], evidence: { file: 'languages/csharp/src/ScenarioKernel.Adapters/Graph/DeclaredProviderResolver.cs', contains: 'provider' } },
-    { id: 'static-method', word: 'A static Class.method call', resolves: ['java'], evidence: { file: 'languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java', contains: 'static' } },
-    { id: 'new-any-type', word: 'new of any type', resolves: ['csharp', 'java'], evidence: { file: 'languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java', contains: 'new' } },
-    { id: 'missing-release', word: 'A release method the provider lacks', resolves: ['node', 'python', 'java'], evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'release' } },
-    { id: 'module-root', word: 'providerModuleRoot', resolves: ['node', 'java'], evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'providerModuleRoot' } },
+    { id: 'bare-provider-name', word: 'A call of the export by its bare name', test: 'bare', resolves: ['node', 'python', 'java'], evidence: { file: CS, contains: 'if (segments.Length < 2)' } },
+    { id: 'static-method', word: 'A static Class.method call', test: 'static', resolves: ['java'], evidence: { file: JAVA, contains: 'if (invocation.startsWith("static ")) {' } },
+    { id: 'new-any-type', word: 'new of a type other than the export', test: 'new-other', resolves: ['csharp', 'java'], evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'DECLARED_PROVIDER_CONSTRUCTOR_MISSING' } },
+    { id: 'missing-release', word: 'A release the provider lacks: csharp throws, the others skip it', test: 'release', resolves: ['node', 'python', 'java'], evidence: { file: CS, contains: 'DECLARED_PROVIDER_RELEASE_MISSING' } },
+    { id: 'module-root', word: 'providerModuleRoot', test: 'module-root', resolves: ['node', 'java'], evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'providerModuleRoot' } },
+    { id: 'python-expressions', word: 'Only path, literal, array and join in an argument', test: 'expression', resolves: [], evidence: { file: PY, contains: 'DECLARED_PROVIDER_EXPRESSION_UNSUPPORTED' } },
   ],
+  // The host's provider authority: the providers it declares, and the overlay bindings that route a mechanic to one.
+  host: { registryType: 'host-provider-authority.v1', members: ['declaredProviders', 'schedulerProviders', 'overlayBindings'], overlay: ['mechanicId', 'providerProfileId', 'providerProfileDigest', 'implementationRef'], evidence: { file: 'conformance/suites/provider-registry.v1.json', contains: 'host-provider-authority.v1' } },
   unread: [
+    { id: 'profile-v2', word: "The sda-provider-profile.v2 profile, which the estate's pin chain carries and no kernel resolves a provider through", evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'providerProfileId' } },
     { id: 'depends-on', word: "An operation's dependsOnOperationIds and bodyConfiguration", evidence: { file: `${SCHEMAS}/consumer-execution-authorities.v2.schema.json`, contains: 'dependsOnOperationIds' } },
     { id: 'first-operation', word: "Only a provider's first operation runs", evidence: { file: `${NODE}/declared-provider-operation.mjs`, contains: 'operations' } },
     { id: 'join-slot', word: 'A join needs a joinSlotId, which scenario-transition.v2 does not admit', evidence: { file: `${SCHEMAS}/scenario-transition.v2.schema.json`, contains: '"additionalProperties":false' } },
   ],
   ceilings: { activeBranches: 8, inFlightEffects: 8 },
 };
-const missing = [...facts.differences, ...facts.unread].filter((f) => { try { return !text(f.evidence.file).replace(/\s+/g, '').includes(f.evidence.contains.replace(/\s+/g, '')); } catch { return true; } });
+const missing = [...facts.differences, ...facts.unread, { id: 'host', evidence: facts.host.evidence }].filter((f) => { try { return !text(f.evidence.file).replace(/\s+/g, '').includes(f.evidence.contains.replace(/\s+/g, '')); } catch { return true; } });
 if (missing.length) { for (const f of missing) console.error(`no evidence for ${f.id}: ${f.evidence.file} holds no ${f.evidence.contains}`); process.exit(1); }
 
 // The kernel schemas the raw editor checks members against, kept under their own names.
-const KEEP = ['consumer-execution-authorities.v2', 'consumer-interface-authority', 'semantic-transformation-authority', 'scenario-transition.v2', 'scenario-transition', 'semantic-execution-graph.v2', 'semantic-execution-graph', 'semantic-primitives'];
+const KEEP = ['consumer-execution-authorities.v2', 'consumer-interface-authority', 'semantic-transformation-authority', 'scenario-transition.v2', 'scenario-transition', 'semantic-execution-graph.v2', 'semantic-execution-graph', 'semantic-primitives', 'delivery-crossings.v1', 'physical-execution-policy'];
 /** @type {Record<string, string>} */
 const files = {};
 /** @type {Record<string, string>} */

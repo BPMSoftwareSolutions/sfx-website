@@ -298,6 +298,13 @@
         },
         "digest": {
           "$ref": "#/$defs/digest"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          },
+          "description": "One entry for each language the port runs in."
         }
       }
     },
@@ -392,6 +399,21 @@
         "mcp": {
           "type": "boolean",
           "description": "Whether models are offered the circuit it scaffolds as an MCP tool."
+        },
+        "entries": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "node",
+              "python",
+              "csharp",
+              "java"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/entry"
+          },
+          "description": "A starting entry for each language the library ships in, written against its real API: the design's, staged, a start the author edits."
         }
       }
     },
@@ -505,6 +527,51 @@
           "$ref": "#/$defs/words"
         }
       }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "language",
+        "operations"
+      ],
+      "description": "A provider entry as a kernel's resolver reads it (the declared-provider-operation conformance suite): its language; node and python its module and export, csharp its type, method and assembly, java its type with a method or export; an optional factory; and its operations, of which the first runs: parameters from the input, the binding's configuration or a credential, a program of member calls (invocation, arguments, bind, release, await, selector) and a result. js/providers.js checks it the way its language's resolver does.",
+      "properties": {
+        "providerProfileId": {
+          "type": "string"
+        },
+        "language": {
+          "enum": [
+            "node",
+            "python",
+            "csharp",
+            "java"
+          ]
+        },
+        "module": {
+          "type": "string"
+        },
+        "export": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "assembly": {
+          "type": "string"
+        },
+        "factory": {
+          "type": "boolean"
+        },
+        "providerModuleRoot": {
+          "type": "string"
+        },
+        "operations": {
+          "type": "array"
+        }
+      }
     }
   },
   "properties": {
@@ -554,7 +621,8 @@
           "key",
           "pin",
           "ports",
-          "credentials"
+          "credentials",
+          "languages"
         ],
         "properties": {
           "word": {
@@ -633,6 +701,19 @@
           "new": {
             "type": "boolean",
             "description": "False for a kind no one creates here."
+          },
+          "languages": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "node",
+                "python",
+                "csharp",
+                "java"
+              ]
+            },
+            "description": "The languages a provider of this kind runs in inside a kernel, each with an entry per port. Empty where it is called another way: a model through ask-model, a service over HTTP."
           }
         }
       }
@@ -665,6 +746,34 @@
             },
             "about": {
               "$ref": "#/$defs/words"
+            },
+            "fields": {
+              "type": "array",
+              "description": "What a person writes to name it, beyond its store: each field's name, its words and a hint.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "word",
+                  "hint"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z][A-Za-z0-9]*$"
+                  },
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "hint": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                }
+              }
             }
           }
         }
@@ -888,6 +997,10 @@
           },
           "observed": {
             "type": "null"
+          },
+          "host": {
+            "type": "object",
+            "description": "Its host provider authority as written on its own: overlay bindings, declared providers and scheduler providers, beside what its entries make."
           }
         }
       }

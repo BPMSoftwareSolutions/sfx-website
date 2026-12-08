@@ -9,6 +9,7 @@ import { beatsOf, replay } from './scene.js';
 import { fill } from './model.js';
 import { icon } from './lens.js';
 import { framing, setBox } from './camera.js';
+import { capabilityNeedsOf, providerNeedsOf } from './needs.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -41,6 +42,18 @@ const parts = T.parts.map((/** @type {any} */ p) => {
   return `<tr class="tone-${esc(k.tone)}"><td>${icon(p.glyph ?? k.glyph)}${esc(p.word ?? k.label)}</td><td>${esc(p.does)}</td><td><div class="beats">${links}</div></td></tr>`;
 }).join('');
 
+// What the backend must add: every need, with the scenes whose changes rely on it as they are submitted.
+const usedBy = /** @type {Record<string, string[]>} */ ({});
+for (const id of T.scenes) {
+  const beats = beatsOf(D.scenes[id]);
+  const at_ = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'changes:submit'));
+  if (at_ < 0) continue;
+  const S = replay(D, D.scenes[id], at_);
+  const subjects = [...new Set(S.changes.map((/** @type {any} */ ch) => ch.cap))];
+  for (const cap of subjects) for (const { need } of [...capabilityNeedsOf(S, D, cap), ...providerNeedsOf(S, D, cap)]) (usedBy[need.id] ??= []).includes(id) || usedBy[need.id].push(id);
+}
+const needs = D.needs.needs.map((/** @type {any} */ n) => `<tr class="k-${esc(n.kind)}"><td>${icon(D.needs.kinds[n.kind].glyph)}${esc(D.needs.kinds[n.kind].word)}</td><td><b>${esc(n.word)}</b><p>${esc(n.what)}</p></td><td><div class="beats">${(usedBy[n.id] ?? []).map((s) => `<a href="${at(s, 0)}">${esc(D.scenes[s].short)}</a>`).join('') || `<span>${esc(D.surface.needs.workbench)}</span>`}</div></td></tr>`).join('');
+
 const page = /** @type {HTMLElement} */ (document.getElementById('review'));
 page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand')}<b>${esc(D.surface.top.brand)}</b><span>${esc(T.title)}</span></span><a class="act primary" href="prototype.html">${icon('route')}<span>${esc(W.open)}</span></a><button type="button" class="tb icon-only" id="theme" aria-label="${esc(D.surface.top.theme)}">${icon('eye')}</button></header>`
   + `<h1>${esc(T.title)}</h1><p class="lede">${esc(T.lede)}</p>`
@@ -48,6 +61,7 @@ page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand')}<b>
   + `<h2>${esc(W.scenes)}</h2><p class="sub">${esc(W.scenesSub)}</p><div class="cards">${scenes}</div>`
   + `<h2>${esc(W.screens)}</h2><p class="sub">${esc(W.screensSub)}</p><div class="shots">${shots}</div>`
   + `<h2>${esc(W.parts)}</h2><p class="sub">${esc(W.partsSub)}</p><table class="parts"><tbody>${parts}</tbody></table>`
+  + `<h2>${esc(D.surface.needs.title)}</h2><p class="sub">${esc(D.surface.needs.sub)}</p><table class="parts needs"><tbody>${needs}</tbody></table>`
   + `<h2>${esc(W.next)}</h2><p class="sub">${esc(W.nextSub)}</p><div class="nexts">${T.next.map((/** @type {any} */ n) => `<div><b>${icon(n.glyph)}${esc(n.title)}</b><p>${esc(n.text)}</p></div>`).join('')}</div>`
   + `<h2>${esc(W.real)}</h2><ul class="real">${T.real.map((/** @type {any} */ r) => `<li>${icon(r.glyph)}<span>${esc(r.text)}</span></li>`).join('')}</ul>`;
 

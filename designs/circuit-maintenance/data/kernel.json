@@ -838,18 +838,46 @@
   },
   "java": {
    "entry": [
-    "type",
-    "method",
-    "export"
+    "type"
    ],
    "factory": true,
-   "also": "a .java type or a .jar"
+   "also": "a .java type or a .jar, with method or export"
   }
+ },
+ "program": {
+  "sources": [
+   "input",
+   "configuration",
+   "credential"
+  ],
+  "expressions": [
+   "path",
+   "literal",
+   "array",
+   "join"
+  ],
+  "from": [
+   "input",
+   "scope"
+  ],
+  "instruction": [
+   "invocation",
+   "arguments",
+   "bind",
+   "release",
+   "await",
+   "selector"
+  ],
+  "result": [
+   "from",
+   "encoding"
+  ]
  },
  "differences": [
   {
    "id": "bare-provider-name",
-   "word": "A provider called by its bare name",
+   "word": "A call of the export by its bare name",
+   "test": "bare",
    "resolves": [
     "node",
     "python",
@@ -857,48 +885,52 @@
    ],
    "evidence": {
     "file": "languages/csharp/src/ScenarioKernel.Adapters/Graph/DeclaredProviderResolver.cs",
-    "contains": "provider"
+    "contains": "if (segments.Length < 2)"
    }
   },
   {
    "id": "static-method",
    "word": "A static Class.method call",
+   "test": "static",
    "resolves": [
     "java"
    ],
    "evidence": {
     "file": "languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java",
-    "contains": "static"
+    "contains": "if (invocation.startsWith(\"static \")) {"
    }
   },
   {
    "id": "new-any-type",
-   "word": "new of any type",
+   "word": "new of a type other than the export",
+   "test": "new-other",
    "resolves": [
     "csharp",
     "java"
    ],
    "evidence": {
-    "file": "languages/java/src/main/java/scenario/kernel/adapters/DeclaredProviderOperation.java",
-    "contains": "new"
+    "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
+    "contains": "DECLARED_PROVIDER_CONSTRUCTOR_MISSING"
    }
   },
   {
    "id": "missing-release",
-   "word": "A release method the provider lacks",
+   "word": "A release the provider lacks: csharp throws, the others skip it",
+   "test": "release",
    "resolves": [
     "node",
     "python",
     "java"
    ],
    "evidence": {
-    "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
-    "contains": "release"
+    "file": "languages/csharp/src/ScenarioKernel.Adapters/Graph/DeclaredProviderResolver.cs",
+    "contains": "DECLARED_PROVIDER_RELEASE_MISSING"
    }
   },
   {
    "id": "module-root",
    "word": "providerModuleRoot",
+   "test": "module-root",
    "resolves": [
     "node",
     "java"
@@ -907,9 +939,45 @@
     "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
     "contains": "providerModuleRoot"
    }
+  },
+  {
+   "id": "python-expressions",
+   "word": "Only path, literal, array and join in an argument",
+   "test": "expression",
+   "resolves": [],
+   "evidence": {
+    "file": "languages/python/src/scenario_kernel/adapters/declared_provider_operation.py",
+    "contains": "DECLARED_PROVIDER_EXPRESSION_UNSUPPORTED"
+   }
   }
  ],
+ "host": {
+  "registryType": "host-provider-authority.v1",
+  "members": [
+   "declaredProviders",
+   "schedulerProviders",
+   "overlayBindings"
+  ],
+  "overlay": [
+   "mechanicId",
+   "providerProfileId",
+   "providerProfileDigest",
+   "implementationRef"
+  ],
+  "evidence": {
+   "file": "conformance/suites/provider-registry.v1.json",
+   "contains": "host-provider-authority.v1"
+  }
+ },
  "unread": [
+  {
+   "id": "profile-v2",
+   "word": "The sda-provider-profile.v2 profile, which the estate's pin chain carries and no kernel resolves a provider through",
+   "evidence": {
+    "file": "languages/typescript/runtimes/node/declared-provider-operation.mjs",
+    "contains": "providerProfileId"
+   }
+  },
   {
    "id": "depends-on",
    "word": "An operation's dependsOnOperationIds and bodyConfiguration",
@@ -947,6 +1015,8 @@
   "scenario-transition": "sha256:3ec25f448a769e3032ad65cef0e1aa58bd2cbbf2e218171f381a80ee10837707",
   "semantic-execution-graph.v2": "sha256:d776451df01d14ed2f539991d8f5b8464e93fc47c5e7a7aba2754d2042fda958",
   "semantic-execution-graph": "sha256:2dc41a672e3649e7a1fb1e56b30968bb81d0320847c5e555bf5bda738585c64b",
-  "semantic-primitives": "sha256:6bb1bfc17690e3258dae6bf7cf3d9178cbc911c2a095ecb6d33960cb66455476"
+  "semantic-primitives": "sha256:6bb1bfc17690e3258dae6bf7cf3d9178cbc911c2a095ecb6d33960cb66455476",
+  "delivery-crossings.v1": "sha256:ad78fb8d079b9b20d77696d0b630c211fd8cdac57bd891af82d0d2ceaaa28667",
+  "physical-execution-policy": "sha256:f7eb42a0ddb636b4b9640adc9e9a872a83982217e001194060df0f144c5aab28"
  }
 }

@@ -2,10 +2,10 @@
   "$schema": "../contracts/kinds.draft.schema.json",
   "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit (or in one of the estate's own collections), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and its lens's actions. Also the kinds of step, the field types with the schema facets each declares, the outcome glyphs, the blank a new capability starts from, and the step templates. Every template is the shape the estate's own capabilities use: a step that composes its request and one that sends it, whole (a database read through sql-database-reader on a declared data source, never SDA's built-in SQL reader; a capability called through the generic invocation port; a model asked through ask-model; System One through ask-system-one). A kind outside the circuits (a model role, the MCP catalogue's servers and tools, the providers and their ports) names the view it is kept in. A kind's surface is where its changes go: the estate's declarations unless it says the API catalogue. Nothing here names a capability but those a template asks.",
   "kinds": {
-    "capability": { "label": "The capability", "glyph": "cube", "tone": "blue", "where": "", "many": false, "actions": ["run", "trace", "words", "source", "declaration", "domain", "reconcile", "cleanup", "changes"] },
-    "given": { "label": "Input contract", "glyph": "input-mark", "tone": "gold", "where": "given", "many": false, "actions": ["add-field"] },
+    "capability": { "label": "The capability", "glyph": "cube", "tone": "blue", "where": "", "many": false, "actions": ["run", "trace", "words", "namespace", "source", "declaration", "domain", "reconcile", "cleanup", "changes"] },
+    "given": { "label": "Input contract", "glyph": "input-mark", "tone": "gold", "where": "given", "many": false, "actions": ["add-field", "contract-id"] },
     "field": { "label": "Input field", "glyph": "pilcrow", "tone": "gold", "where": "given.fields", "many": true, "key": "name", "cascade": [{ "kind": "ask", "field": "field" }], "actions": ["edit-field", "raw", "exp-ask", "remove"] },
-    "event": { "label": "Event", "glyph": "bolt", "tone": "blue", "where": "event", "many": false, "actions": ["exp-event", "rename-event", "raw"] },
+    "event": { "label": "Event", "glyph": "bolt", "tone": "blue", "where": "event", "many": false, "actions": ["exp-event", "rename-event", "contract-id", "raw"] },
     "operation": {
       "label": "Operation", "glyph": "stages", "tone": "blue", "where": "operations", "many": true, "key": "name",
       "refs": [
@@ -14,12 +14,12 @@
         { "field": "calls", "kind": "provider", "how": "calls" }
       ],
       "cascade": [{ "kind": "model", "field": "ops" }, { "kind": "beat", "field": "on" }, { "kind": "operation", "field": "for" }],
-      "actions": ["compose-request", "configure", "raw", "reread", "swap-model", "instructions", "exp-event", "exp-panel", "insert-after", "remove"]
+      "actions": ["compose-request", "configure", "raw", "crossing", "move-up", "move-down", "reread", "swap-model", "instructions", "exp-event", "exp-panel", "insert-after", "remove"]
     },
     "slot": { "label": "Slot", "glyph": "plug", "tone": "blue", "where": "slots", "many": true, "key": "id", "actions": ["rebind", "remove"] },
     "provider": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "providers", "many": true, "key": "id", "actions": ["open-circuit", "provider-role", "provider-identity", "remove"] },
     "model": { "label": "Inference model", "glyph": "sparkle", "tone": "magenta", "where": "@roles", "scope": "capability", "many": true, "key": "id", "refs": [{ "field": "ops", "kind": "operation", "how": "dispatched-by" }], "actions": ["swap-model", "instructions", "mcp-tools"] },
-    "then": { "label": "Outcome contract", "glyph": "target", "tone": "green", "where": "then", "many": false, "actions": ["add-variant", "result", "raw", "declare-named", "exp-end"] },
+    "then": { "label": "Outcome contract", "glyph": "target", "tone": "green", "where": "then", "many": false, "actions": ["add-variant", "result", "terminal", "contract-id", "raw", "declare-named", "exp-end"] },
     "variant": { "label": "Outcome", "glyph": "check-circle", "tone": "green", "where": "then.variants", "many": true, "key": "id", "cascade": [{ "kind": "end", "field": "variant" }], "actions": ["selected-when", "classify", "raw", "outcome-word", "exp-end", "exp-panel", "remove"] },
     "experience": { "label": "UI/UX contract", "glyph": "layout", "tone": "cyan", "where": "experience", "many": false, "surface": "api", "actions": ["derive", "exp-component", "exp-region", "exp-panel"] },
     "ask": { "label": "Form input", "glyph": "input-mark", "tone": "cyan", "where": "experience.inputs", "many": true, "key": "field", "surface": "api", "actions": ["exp-ask"] },
@@ -29,8 +29,8 @@
     "server": { "label": "MCP server", "glyph": "protocol", "tone": "violet", "where": "@mcp.servers", "view": "mcp", "author": "author-provider", "many": true, "key": "id", "actions": ["mcp-reread", "mcp-open"] },
     "tool": { "label": "Server tool", "glyph": "plug", "tone": "violet", "where": "@mcp.tools", "view": "mcp", "author": "author-provider", "many": true, "key": "id", "refs": [{ "field": "server", "kind": "server", "how": "listed-by" }], "actions": ["mcp-scenario", "mcp-call"] },
     "entry": { "label": "Estate tool", "glyph": "cube", "tone": "blue", "where": "@mcp.tooling", "view": "mcp", "many": true, "key": "id", "actions": ["mcp-examples", "mcp-keywords", "mcp-open"] },
-    "dependency": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "@providers.list", "view": "providers", "author": "author-provider", "many": true, "key": "id", "actions": ["pv-source", "pv-port", "pv-credential", "pv-settings", "pv-check", "pv-verify", "pv-open"] },
-    "port": { "label": "Port", "glyph": "plug", "tone": "blue", "where": "@providers.ports", "view": "providers", "author": "author-provider", "many": true, "key": "id", "refs": [{ "field": "dependency", "kind": "dependency", "how": "implemented-by" }], "actions": ["pv-scenario", "pv-verify", "pv-scaffold", "pv-open", "pv-refusal", "pv-api"] }
+    "dependency": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "@providers.list", "view": "providers", "author": "author-provider", "many": true, "key": "id", "actions": ["pv-source", "pv-port", "pv-port-raw", "pv-credential", "pv-settings", "pv-host", "pv-check", "pv-verify", "pv-open"] },
+    "port": { "label": "Port", "glyph": "plug", "tone": "blue", "where": "@providers.ports", "view": "providers", "author": "author-provider", "many": true, "key": "id", "refs": [{ "field": "dependency", "kind": "dependency", "how": "implemented-by" }], "actions": ["pv-entry", "pv-scenario", "pv-verify", "pv-scaffold", "pv-open", "pv-refusal", "pv-api"] }
   },
   "estate": { "roles": "models.roles", "mcp.servers": "mcp.servers", "mcp.tools": "mcp.tools", "mcp.tooling": "mcp.tooling", "providers.list": "providers.list", "providers.ports": "providers.ports" },
   "opKinds": {

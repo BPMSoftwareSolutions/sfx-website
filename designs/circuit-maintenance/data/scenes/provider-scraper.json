@@ -114,6 +114,24 @@
           ]
         },
         {
+          "id": "entry",
+          "say": "A browser runs inside a kernel, so its port needs an entry for each language it runs in. Playwright ships for four, and we write the Node one. It launches Chromium, opens the page, reads it and closes the browser after.",
+          "do": [
+            {
+              "click": "finding:pv-entry-missing"
+            },
+            {
+              "click": "opt:language:node"
+            },
+            {
+              "wait": 1800
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
           "id": "scenario",
           "say": "Our scenario renders a page that builds itself in the browser. It expects the text to hold the headline a person sees.",
           "do": [

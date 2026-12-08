@@ -209,12 +209,15 @@ export function providersLensOf(S, D) {
     for (const l of d.listed ?? []) tiles.push(tile(`pv-listed:${l.id}`, { ...T.listed, value: l.word, sub: l.id, pop: `${l.id}\n${l.digest ?? ''}` }));
     for (const id of d.exposedBy ?? []) tiles.push(tile(`pv-exposed:${id}`, { ...T.exposed, value: id, go: S.E.circuits[id] ? { open: id, from: VIEW } : undefined }));
     for (const r of rolesOf(S, k)) tiles.push(tile(`role:${r.id}`, { ...T.role, value: r.id, sub: fill(T.role.sub, { cap: r.capability, model: r.selection }), tone: r.selection === d.id ? 'ok' : 'plain', go: { open: r.capability, sel: `model:${r.id}`, from: VIEW }, pop: r.instructions ?? r.id }));
+    if (k.languages.length) { const h = hostAuthorityOf(S.E, D, d.id); tiles.push(tile('pv-host', { ...T.host, value: fill(T.host.value, { n: h.declaredProviders.length }), sub: fill(T.host.sub, { n: h.overlayBindings.length, langs: k.languages.map((/** @type {string} */ l) => W.languages[l] ?? l).join(', ') }), tone: h.declaredProviders.length ? 'plain' : 'warn', pop: JSON.stringify(h, null, 1).slice(0, 1800) })); }
     // Its pin chain: every level author-provider composes, whole or what it lacks, and what the staged changes move.
     { const rq = providerRequestOf(S.E, D, d.id, S.changes), whole = rq.levels.filter((/** @type {any} */ l) => !l.missing.length).length, moved = rq.levels.filter((/** @type {any} */ l) => l.moved && (S.changes ?? []).some((/** @type {any} */ ch) => ch.cap === d.id)).length;
       tiles.push(tile('pv-chain', { ...T.chain, value: fill(T.chain.value, { n: whole, of: rq.levels.length }), sub: moved ? fill(T.chain.moved, { n: moved }) : T.chain.sub, tone: whole === rq.levels.length ? 'ok' : 'warn', pop: rq.levels.map((/** @type {any} */ l) => `${l.n} · ${l.word} · ${l.missing.length ? fill(T.chain.lacks, { what: l.missing.join(', ') }) : `${l.digest.slice(0, 19)}…`}`).join('\n') })); }
     const obs = d.observed;
     tiles.push(tile('pv-checked', { ...T.checked, value: obs ? fill(T.checked.value, obs) : T.checked.none, sub: obs ? fill(T.checked.sub, { n: fs.length }) : '', tone: obs ? toneOf(fs) : 'plain', pop: obs?.why ?? T.checked.none }));
     if (k.source.length) acts.push(act(S, D, 'pv-source'));
+    acts.push(act(S, D, 'pv-port-raw'));
+    if (k.languages.length) acts.push(act(S, D, 'pv-host'));
     if (k.ports === 'offers' && src) acts.push(act(S, D, 'pv-port'));
     if (k.credentials.length) acts.push(act(S, D, 'pv-credential'));
     if (sets.length) acts.push(act(S, D, 'pv-settings'));
@@ -231,8 +234,13 @@ export function providersLensOf(S, D) {
     tiles.push(tile('pt-ends', { ...T.ends, value: p.ends.map((/** @type {any} */ e) => e.id).join(', '), sub: p.refusals.length ? fill(T.ends.refuses, { codes: p.refusals.join(', ') }) : '', tone: fs.some((f) => f.rule.repair.editor === 'pv-refusal') ? 'warn' : 'plain', pop: [...p.ends.map((/** @type {any} */ e) => `${e.id} · ${D.surface.lens.values.cls[e.classification]}`), ...p.refusals.map((/** @type {string} */ r) => `${r} · ${D.surface.lens.values.cls.failure}`)].join('\n') }));
     for (const sc of p.scenarios ?? []) tiles.push(tile(`pt-sc:${sc.id}`, { ...T.scenario, glyph: p.verdict === 'PASS' ? 'verified' : 'flask', value: fill(T.scenario.value, { verdict: W.verdicts[st] }), sub: sc.title, tone: p.verdict === 'PASS' ? 'ok' : p.verdict === 'FAIL' ? 'danger' : 'plain', pop: `${sc.given}\n${sc.when}\n${sc.then}` }));
     if (!(p.scenarios ?? []).length) tiles.push(tile('pt-sc-none', { ...T.scenario, glyph: 'flask', value: T.scenario.none, sub: T.scenario.noneSub, tone: 'warn' }));
+    if (k.languages.length) {
+      const es = p.entries ?? [], bad = es.filter((/** @type {any} */ e) => entryFindingsOf(e, D).some((x) => x.severity === 'danger'));
+      tiles.push(tile('pt-entries', { ...T.entries, value: es.length ? es.map((/** @type {any} */ e) => W.languages[e.language] ?? e.language).join(', ') : T.entries.none, sub: fill(T.entries.sub, { langs: k.languages.map((/** @type {string} */ l) => W.languages[l] ?? l).join(', ') }), tone: !es.length || bad.length ? 'danger' : 'ok', pop: es.length ? es.map((/** @type {any} */ e) => `${W.languages[e.language] ?? e.language} · ${e.module ?? e.type ?? ''}${e.export ? ` · ${e.export}` : e.method ? ` · ${e.method}` : ''} · ${fill(T.entries.steps, { n: e.operations?.[0]?.program?.length ?? 0 })}`).join('\n') : T.entries.noneAbout, go: { providers: S.sel, ed: 'pv-entry' } }));
+    }
     tiles.push(tile('pt-circuit', { ...T.circuit, value: p.circuit ?? T.circuit.none, tone: p.circuit ? 'plain' : 'warn', go: p.circuit && S.E.circuits[p.circuit] ? { open: p.circuit, from: VIEW } : undefined }));
     if (p.observed) tiles.push(tile('pt-observed', { ...T.observed, value: p.observed.unmatched ? `${p.observed.unmatched.code} · ${p.observed.unmatched.runs}` : '—', tone: fs.length ? 'warn' : 'ok', pop: p.observed.why ?? '' }));
+    if (k.languages.length) acts.push(act(S, D, 'pv-entry'));
     acts.push(act(S, D, 'pv-scenario'));
     if ((p.scenarios ?? []).length) acts.push(act(S, D, 'pv-verify'));
     if (fs.some((f) => f.rule.repair.editor === 'pv-refusal')) acts.push(act(S, D, 'pv-refusal'));
@@ -280,6 +288,14 @@ export function pvFormOf(S, D, id, kind, key) {
   if (id === 'pv-port' && d) { const taken = partsOf(S, D).ports.filter((/** @type {any} */ x) => x.dependency === d.id).map((/** @type {any} */ x) => x.offer); return { offer: readOf(D, d.kind, d.source)?.offers.find((/** @type {any} */ o) => !taken.includes(o.id))?.id ?? '' }; }
   if (id === 'pv-scenario') return { title: '', args: '', then: '' };
   if (id === 'pv-scaffold' && p) { const o = offerOf(D, itemOf(S.E, null, 'dependency', p.dependency, D), p); return { id: o?.circuit ?? '' }; }
+  if (id === 'pv-host' && d) return { json: JSON.stringify(d.host ?? { overlayBindings: [], declaredProviders: [], schedulerProviders: [] }, null, 2) };
+  if (id === 'pv-port-raw' && d) return { json: JSON.stringify({ id: `${d.id}-port.v1`, op: 'call', word: '', given: [], answers: [], ends: [{ id: 'ANSWERED', classification: 'success' }], refusals: [] }, null, 2) };
+  if (id === 'pv-entry' && p) {
+    const k = kindOf(D, itemOf(S.E, null, 'dependency', p.dependency, D)), has = (p.entries ?? []).map((/** @type {any} */ e) => e.language);
+    const lang = k.languages.find((/** @type {string} */ l) => !has.includes(l)) ?? k.languages[0];
+    const kept = (p.entries ?? []).find((/** @type {any} */ e) => e.language === lang);
+    return { language: lang, json: JSON.stringify(kept ?? startEntryOf(S, D, p, lang), null, 2) };
+  }
   if (id === 'pv-refusal' && p) return { code: p.observed?.unmatched?.code ?? '' };
   return {};
 }
@@ -354,12 +370,14 @@ export function pvEditorOf(S, D) {
       body.push(foot(D, V.okRotate));
     } else {
       body.push(head(fill(V.title, { name: d.name }), 'key'));
-      body.push(`<div class="fld"><span>${esc(V.store)}</span>${choices(S, 'store', k.credentials.map((/** @type {string} */ c) => ({ value: c, word: PV.credentials[c].word, glyph: PV.credentials[c].glyph })))}</div>`);
+      const stores = [...k.credentials, ...Object.keys(PV.credentials).filter((c) => !k.credentials.includes(c))];
+      body.push(`<div class="fld"><span>${esc(V.store)}</span>${choices(S, 'store', stores.map((/** @type {string} */ c) => ({ value: c, word: PV.credentials[c].word, glyph: PV.credentials[c].glyph })))}</div>`);
       if (f.store) body.push(note(PV.credentials[f.store].about));
       if (f.store === 'vault') body.push(input(S, 'ref', V.ref, { mono: true, hint: V.refHint }), input(S, 'header', V.header, { mono: true, hint: V.headerHint }));
       if (f.store === 'workload') body.push(input(S, 'account', V.account, { mono: true, hint: V.accountHint }), input(S, 'role', V.role, { mono: true, hint: V.roleHint }));
-      const need = f.store === 'vault' ? ['ref'] : f.store === 'workload' ? ['account', 'role'] : [];
-      body.push(foot(D, V.ok, !f.store || need.some((n) => !String(f[n] ?? '').trim())));
+      for (const x of PV.credentials[f.store]?.fields ?? []) body.push(input(S, x.name, x.word, { mono: true, hint: x.hint }));
+      const need = f.store === 'vault' ? ['ref'] : f.store === 'workload' ? ['account', 'role'] : (PV.credentials[f.store]?.fields ?? []).map((/** @type {any} */ x) => x.name);
+      body.push(foot(D, V.ok, !f.store || need.some((/** @type {string} */ n) => !String(f[n] ?? '').trim())));
     }
   } else if (ed.id === 'pv-settings' && d) {
     const V = W['pv-settings'], sets = settingsOf(D, d), why = findingOn(S, D, `dependency:${d.id}`, 'pv-settings') ? d.observed?.why : null;
@@ -383,6 +401,25 @@ export function pvEditorOf(S, D) {
     for (const q of list) { const b = verdictNow(S, D, q); for (const sc of q.scenarios) lines.push(b ? ['refused', `${sc.title} · ${fill(V.fails, { why: b.rule.title.toLowerCase() })}`, 'warn'] : ['verified', `${sc.title} · ${V.passes}`, 'ok']); }
     body.push(lines.length ? reads(lines) : note(V.none));
     body.push(foot(D, V.ok, !list.length));
+  } else if ((ed.id === 'pv-host' || ed.id === 'pv-port-raw') && d) {
+    const V = W[ed.id];
+    let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
+    const errs = v === undefined ? [{ at: '', message: W['pv-entry'].unreadable }] : ed.id === 'pv-host' ? hostErrorsOf(v, D) : portErrorsOf(v, S, D);
+    body.push(head(fill(V.title, { name: d.name }), ed.id === 'pv-host' ? 'catalog' : 'plug'), note(V.note));
+    body.push(`<label class="fld"><span>${esc(V.json)}</span><textarea data-t="input:json" data-form="json" rows="12" class="mono" spellcheck="false">${esc(f.json ?? '')}</textarea></label>`);
+    body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon('alert')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(V.holds)}</p>`);
+    body.push(foot(D, V.ok, errs.length > 0));
+  } else if (ed.id === 'pv-entry' && p) {
+    const V = W['pv-entry'], k = kindOf(D, itemOf(S.E, null, 'dependency', p.dependency, D)), text = entryTextOf(S, D, p);
+    let v = null; try { v = JSON.parse(text); } catch { v = undefined; }
+    const found = v === undefined ? [{ severity: 'danger', at: '', message: V.unreadable }] : entryFindingsOf(v, D);
+    const staged = Object.keys(offerOf(D, itemOf(S.E, null, 'dependency', p.dependency, D), p)?.entries ?? {});
+    body.push(head(fill(V.title, { word: p.word }), 'braces'), note(V.note));
+    body.push(`<div class="fld"><span>${esc(V.language)}</span>${choices(S, 'language', k.languages.map((/** @type {string} */ l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: 'braces', off: '' })))}</div>`);
+    body.push(note(staged.includes(f.language) ? fill(V.staged, { lang: D.surface.providers.languages[f.language] ?? f.language }) : fill(V.blank, { lang: D.surface.providers.languages[f.language] ?? f.language })));
+    body.push(`<label class="fld"><span>${esc(V.json)}</span><textarea data-t="input:json" data-form="json" rows="14" class="mono" spellcheck="false">${esc(text)}</textarea></label>`);
+    body.push(found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity}">${icon(x.severity === 'danger' ? 'alert' : x.severity === 'need' ? 'catalog' : 'finding')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(fill(V.holds, { lang: D.surface.providers.languages[f.language] ?? f.language }))}</p>`);
+    body.push(foot(D, V.ok, found.some((x) => x.severity === 'danger')));
   } else if (ed.id === 'pv-scaffold' && p) {
     const V = W['pv-scaffold'], dep = itemOf(S.E, null, 'dependency', p.dependency, D), o = offerOf(D, dep, p), taken = !!S.E.circuits[f.id];
     body.push(head(fill(V.title, { word: p.word }), 'assembly'), note(V.note));
@@ -459,6 +496,7 @@ export function pvCommit(S, D) {
       const c = /** @type {any} */ ({ store: f.store });
       if (f.store === 'vault') { c.ref = String(f.ref).trim(); if (String(f.header ?? '').trim()) c.header = String(f.header).trim(); }
       if (f.store === 'workload') { c.account = String(f.account).trim(); c.role = String(f.role).trim(); }
+      for (const x of PV.credentials[f.store]?.fields ?? []) c[x.name] = String(f[x.name] ?? '').trim();
       edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'credential', value: c });
     }
     return { edits, direct, sel: `dependency:${d.id}` };
@@ -478,6 +516,14 @@ export function pvCommit(S, D) {
     let pass = 0, n = 0;
     for (const q of list) { const ok = !verdictNow(S, D, q); n += q.scenarios.length; if (ok) pass += q.scenarios.length; direct.push({ kind: 'port', key: q.id, patch: { verdict: ok ? 'PASS' : 'FAIL' } }); }
     return { edits, direct, sel: S.sel, toast: fill(D.surface.toasts.verified, { p: pass, n }) };
+  }
+  if (ed.id === 'pv-host' && d) { edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'host', value: JSON.parse(f.json) }); return { edits, direct, sel: `dependency:${d.id}` }; }
+  if (ed.id === 'pv-port-raw' && d) { const v = JSON.parse(f.json); edits.push({ verb: 'add', cap: d.id, kind: 'port', value: { provider: d.id, circuit: null, scenarios: [], verdict: null, observed: null, digest: null, ...v, dependency: d.id } }); return { edits, direct, sel: `port:${v.id}` }; }
+  if (ed.id === 'pv-entry' && p) {
+    const v = JSON.parse(entryTextOf(S, D, p));
+    edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'entries', value: [...(p.entries ?? []).filter((/** @type {any} */ e) => e.language !== v.language), v] });
+    direct.push({ kind: 'port', key: p.id, patch: { verdict: null } });
+    return { edits, direct, sel: `port:${p.id}` };
   }
   if (ed.id === 'pv-scaffold' && p) {
     const dep = itemOf(S.E, null, 'dependency', p.dependency, D), o = offerOf(D, dep, p), cap = String(f.id).trim(), slot = `${cap}-port`;
@@ -564,4 +610,132 @@ export function pvPopupOf(S, D, t) {
     rows.push([Pw.about, k.about]);
   }
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}</p>`).join('')}<em>${esc(go)}</em>`;
+}
+
+// ------------------------------------------------------------------ entries, per language
+
+/**
+ * What a kernel's resolver would refuse or warn about in one provider entry, the way its language's resolver reads it (data/kernel.json
+ * `languages`, `program` and `differences`): its shape for its language, its first operation's parameters, program and result, and each place the
+ * four resolvers part. Each finding with its severity, where it is, and what it says.
+ * A kernel that doesn't resolve something yet is a need (severity need, with the need it calls for), never a refusal: only an authoring error refuses.
+ * @param {any} entry @param {any} D @returns {{severity: string, at: string, message: string, need?: string}[]}
+ */
+export function entryFindingsOf(entry, D) {
+  const K = D.kernel, W = D.surface.providers.entry;
+  /** @type {{severity: string, at: string, message: string, need?: string}[]} */
+  const out = [];
+  const no = (/** @type {string} */ at, /** @type {string} */ message, severity = 'danger') => out.push({ severity, at, message });
+  const needs = (/** @type {string} */ at, /** @type {string} */ message, /** @type {string} */ need) => out.push({ severity: 'need', at, message, need });
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) { no('', W.notEntry); return out; }
+  const lang = entry.language, shape = K.languages[lang];
+  if (!shape) { no('/language', fill(W.language, { langs: Object.keys(K.languages).join(', ') })); return out; }
+  if (typeof entry.providerProfileId !== 'string' || !entry.providerProfileId) no('/providerProfileId', W.profile);
+  for (const m of shape.entry) if (typeof entry[m] !== 'string' || !entry[m]) no(`/${m}`, fill(W.needs, { lang, member: m }));
+  if (lang === 'java' && !entry.method && !entry.export && !(entry.operations ?? []).length) no('', W.javaNeeds);
+  /** @param {string} id */
+  const diff = (id) => K.differences.find((/** @type {any} */ x) => x.test === id);
+  /** @param {string} id */
+  const refuses = (id) => { const x = diff(id); return !!x && !x.resolves.includes(lang); };
+  if (entry.providerModuleRoot !== undefined && refuses('module-root')) needs('/providerModuleRoot', fill(W.differs, { word: diff('module-root').word, lang }), 'entry-calls');
+  const ops = entry.operations;
+  if (!Array.isArray(ops) || !ops.length) { no('/operations', W.noOperation); return out; }
+  if (ops.length > 1) needs('/operations', W.firstOnly, 'entry-operations');
+  const op = ops[0] ?? {};
+  const names = new Set();
+  (Array.isArray(op.parameters) ? op.parameters : []).forEach((/** @type {any} */ p, /** @type {number} */ i) => {
+    if (typeof p?.name !== 'string' || !p.name) no(`/operations/0/parameters/${i}`, W.paramName);
+    else names.add(p.name);
+    if (!K.program.sources.includes(p?.source)) no(`/operations/0/parameters/${i}/source`, fill(W.source, { sources: K.program.sources.join(', ') }));
+  });
+  if (!Array.isArray(op.program)) { no('/operations/0/program', W.noProgram); return out; }
+  /** @param {any} x @param {string} at */
+  const expr = (x, at) => {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) return;
+    if (!K.program.expressions.includes(x.op)) { if (K.sej.operators.some((/** @type {any} */ o) => o.op === x.op)) needs(at, fill(W.expressionNeed, { op: String(x.op), ops: K.program.expressions.join(', ') }), 'entry-arguments'); else no(at, fill(W.expression, { op: String(x.op) })); return; }
+    if (x.op === 'path' && x.from !== undefined && !K.program.from.includes(x.from)) no(`${at}/from`, fill(W.from, { from: K.program.from.join(', ') }));
+    if (x.op === 'path' && (x.from ?? 'scope') === 'scope' && !names.has(String(x.path ?? '').split('.')[0])) no(`${at}/path`, fill(W.unbound, { name: String(x.path ?? '') }), 'warn');
+    for (const y of x.items ?? []) expr(y, `${at}/items`);
+    if (x.value && typeof x.value === 'object' && x.op === 'join') expr(x.value, `${at}/value`);
+  };
+  op.program.forEach((/** @type {any} */ ins, /** @type {number} */ i) => {
+    const at = `/operations/0/program/${i}`;
+    const inv = ins?.invocation;
+    if (typeof inv !== 'string' || !inv) { no(`${at}/invocation`, W.invocation); return; }
+    (Array.isArray(ins.arguments) ? ins.arguments : []).forEach((/** @type {any} */ a, /** @type {number} */ j) => expr(a, `${at}/arguments/${j}`));
+    if (ins.selector) expr(ins.selector, `${at}/selector`);
+    const isNew = inv.startsWith('new '), isStatic = inv.startsWith('static ');
+    if (isStatic && refuses('static')) needs(`${at}/invocation`, fill(W.differs, { word: diff('static').word, lang }), 'entry-calls');
+    else if (isNew && inv.slice(4).trim() !== entry.export && inv.slice(4).trim() !== entry.type && refuses('new-other')) needs(`${at}/invocation`, fill(W.differs, { word: diff('new-other').word, lang }), 'entry-calls');
+    else if (!isNew && !isStatic && !inv.includes('.') && refuses('bare')) needs(`${at}/invocation`, fill(W.differs, { word: diff('bare').word, lang }), 'entry-calls');
+    else if (!isNew && !isStatic && inv.includes('.') && !names.has(inv.split('.')[0])) no(`${at}/invocation`, fill(W.target, { name: inv.split('.')[0] }));
+    if (ins.release && typeof ins.release.invocation !== 'string') no(`${at}/release`, W.invocation);
+    if (ins.release && refuses('release')) needs(`${at}/release`, fill(W.release, { lang }), 'entry-calls');
+    if (typeof ins.bind === 'string' && ins.bind) names.add(ins.bind);
+  });
+  const from = op.result?.from ?? 'value';
+  if (!names.has(from)) no('/operations/0/result/from', fill(W.result, { name: from }));
+  return out;
+}
+
+/** A port's starting entry for a language: what its offer stages for that language, else the language's own shape, empty, to fill. @param {any} S @param {any} D @param {any} p @param {string} lang */
+export function startEntryOf(S, D, p, lang) {
+  const d = itemOf(S.E, null, 'dependency', p.dependency, D);
+  const staged = offerOf(D, d, p)?.entries?.[lang];
+  const id = `${String(p.id).replace(/\.v\d+$/, '')}.${lang}`;
+  if (staged) return { providerProfileId: id, ...staged };
+  const shape = Object.fromEntries((D.kernel.languages[lang]?.entry ?? []).map((/** @type {string} */ m) => [m, '']));
+  return { providerProfileId: id, language: lang, ...shape, operations: [{ operationId: p.op, parameters: p.given.map((/** @type {any} */ g) => ({ name: g.name, source: 'input', path: g.name })), program: [], result: { from: 'value' } }] };
+}
+
+/** The host's provider authority a provider's entries make: every entry declared, and an overlay binding routing each port's mechanic to its entry in each language. @param {any} E @param {any} D @param {string} id */
+export function hostAuthorityOf(E, D, id) {
+  const ports = (E.providers?.ports ?? []).filter((/** @type {any} */ p) => live(p) && p.dependency === id);
+  const entries = ports.flatMap((/** @type {any} */ p) => (p.entries ?? []).map((/** @type {any} */ e) => ({ port: p, e })));
+  const own = (E.providers?.list ?? []).find((/** @type {any} */ x) => x.id === id)?.host ?? {};
+  const made = entries.map((/** @type {any} */ x) => ({ mechanicId: x.port.id, providerProfileId: x.e.providerProfileId, targetId: x.e.language }));
+  const written = own.overlayBindings ?? [];
+  const key = (/** @type {any} */ b) => `${b.mechanicId}|${b.targetId ?? ''}`;
+  return {
+    registryType: D.kernel.host.registryType,
+    declaredProviders: [...entries.map((/** @type {any} */ x) => x.e), ...(own.declaredProviders ?? [])],
+    ...(own.schedulerProviders ? { schedulerProviders: own.schedulerProviders } : {}),
+    overlayBindings: [...made.filter((/** @type {any} */ b) => !written.some((/** @type {any} */ w) => key(w) === key(b))), ...written],
+  };
+}
+
+/** What is wrong in a host authority written on its own: each overlay routes a mechanic to a provider profile, each declared provider names its profile and language. @param {any} h @param {any} D @returns {{at: string, message: string}[]} */
+export function hostErrorsOf(h, D) {
+  const W = D.surface.providers.entry;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) return [{ at: '', message: W.notHost }];
+  /** @type {{at: string, message: string}[]} */
+  const out = [];
+  for (const m of Object.keys(h)) if (!D.kernel.host.members.includes(m)) out.push({ at: `/${m}`, message: fill(W.hostMember, { members: D.kernel.host.members.join(', ') }) });
+  (h.overlayBindings ?? []).forEach((/** @type {any} */ b, /** @type {number} */ i) => { if (typeof b?.mechanicId !== 'string' || typeof b?.providerProfileId !== 'string') out.push({ at: `/overlayBindings/${i}`, message: W.overlay }); });
+  [...(h.declaredProviders ?? []), ...(h.schedulerProviders ?? [])].forEach((/** @type {any} */ p, /** @type {number} */ i) => { if (typeof p?.providerProfileId !== 'string') out.push({ at: `/providers/${i}`, message: W.profile }); });
+  return out;
+}
+
+/** The entry the editor holds: as edited for the chosen language, else that language's own (kept, staged or empty). @param {any} S @param {any} D @param {any} p */
+function entryTextOf(S, D, p) {
+  const f = S.form ?? {};
+  let v = null; try { v = JSON.parse(f.json ?? ''); } catch { return String(f.json ?? ''); }
+  if (v && v.language === f.language) return String(f.json);
+  const kept = (p.entries ?? []).find((/** @type {any} */ e) => e.language === f.language);
+  return JSON.stringify(kept ?? startEntryOf(S, D, p, f.language), null, 2);
+}
+
+/** What is wrong in a port declared by hand: its id, its operation, its word, its input and answer as named fields, how it ends and what it refuses. @param {any} v @param {any} S @param {any} D @returns {{at: string, message: string}[]} */
+function portErrorsOf(v, S, D) {
+  const W = D.surface.providers.entry;
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return [{ at: '', message: W.notPort }];
+  /** @type {{at: string, message: string}[]} */
+  const out = [];
+  if (!/^[a-z0-9][a-z0-9._:-]*$/.test(String(v.id ?? ''))) out.push({ at: '/id', message: W.portId });
+  else if ((S.E.providers?.ports ?? []).some((/** @type {any} */ p) => p.id === v.id && live(p))) out.push({ at: '/id', message: W.portTaken });
+  for (const m of ['op', 'word']) if (typeof v[m] !== 'string' || !v[m].trim()) out.push({ at: `/${m}`, message: fill(W.portNeeds, { member: m }) });
+  for (const m of ['given', 'answers']) (Array.isArray(v[m]) ? v[m] : [null]).forEach((/** @type {any} */ x, /** @type {number} */ i) => { if (!x || typeof x.name !== 'string' || typeof x.type !== 'string') out.push({ at: `/${m}/${i}`, message: W.portField }); });
+  if (!Array.isArray(v.ends) || !v.ends.length || v.ends.some((/** @type {any} */ e) => !/^[A-Z][A-Z0-9_]*$/.test(e?.id ?? '') || !['success', 'failure'].includes(e?.classification))) out.push({ at: '/ends', message: W.portEnds });
+  if (!Array.isArray(v.refusals) || v.refusals.some((/** @type {any} */ r) => !/^[A-Z][A-Z0-9_]*$/.test(String(r)))) out.push({ at: '/refusals', message: W.portRefusals });
+  return out;
 }

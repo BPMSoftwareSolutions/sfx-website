@@ -30,7 +30,7 @@
     },
     {
       "glyph": "proposal",
-      "text": "Every change waits in one change set, across circuits, until it is submitted for approval as one authoring request."
+      "text": "Every change waits in one change set, across circuits, until it is submitted: the API catalogue authors each capability and provider whole, and the estate only stores it."
     }
   ],
   "sections": {
@@ -306,7 +306,7 @@
       "scene": "source",
       "after": "keyword",
       "title": "A raw editor for every part",
-      "note": "A field's whole schema in the 44 keywords the kernels admit, refused until it holds."
+      "note": "A field's whole schema in JSON Schema. A keyword the kernels don't admit yet goes on the list of what the backend must add."
     }
   ],
   "parts": [
@@ -797,11 +797,15 @@
     },
     {
       "kind": "port",
-      "does": "Add one from what its source offers; declare a scenario and verify it; scaffold the circuit that exposes it; name an ending its runs found",
+      "does": "Add one from what its source offers; write its entry in each language it runs in; declare a scenario and verify it; scaffold the circuit that exposes it; name an ending its runs found",
       "beats": [
         [
           "provider-library",
           "port"
+        ],
+        [
+          "provider-scraper",
+          "entry"
         ],
         [
           "provider-scraper",
@@ -910,7 +914,7 @@
     },
     {
       "glyph": "proposal",
-      "text": "Submit makes one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added."
+      "text": "Submit admits the API catalogue's author-capability and author-provider through POST /sfx/v1/runs, each capability with its whole source, and the estate only stores what they compose. Those capabilities, and everything else the backend must add for what the design lets a person author, are listed above, each with the scenes that rely on it. No sfx-api operation is added."
     }
   ]
 }

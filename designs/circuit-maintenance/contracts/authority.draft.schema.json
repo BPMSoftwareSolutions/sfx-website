@@ -338,8 +338,7 @@
                   "additionalProperties": false,
                   "required": [
                     "step",
-                    "path",
-                    "is"
+                    "path"
                   ],
                   "properties": {
                     "step": {
@@ -352,7 +351,13 @@
                       "minLength": 1,
                       "maxLength": 120
                     },
-                    "is": {}
+                    "is": {},
+                    "op": {
+                      "type": "string"
+                    },
+                    "expression": {
+                      "type": "object"
+                    }
                   }
                 }
               }

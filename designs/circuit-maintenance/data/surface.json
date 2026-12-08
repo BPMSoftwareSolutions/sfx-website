@@ -140,6 +140,10 @@
     "create": {
       "word": "Create",
       "glyph": "sparkle"
+    },
+    "move": {
+      "word": "Moved",
+      "glyph": "move"
     }
   },
   "lens": {
@@ -785,6 +789,56 @@
         "word": "Its source",
         "glyph": "layers",
         "panel": "source"
+      },
+      "pv-entry": {
+        "word": "Its entry, per language",
+        "glyph": "braces",
+        "editor": "pv-entry",
+        "view": "providers"
+      },
+      "namespace": {
+        "word": "Its namespace",
+        "glyph": "catalog",
+        "editor": "namespace",
+        "sel": "capability"
+      },
+      "terminal": {
+        "word": "Whether it ends",
+        "glyph": "target",
+        "editor": "terminal",
+        "sel": "then"
+      },
+      "contract-id": {
+        "word": "Its contract id",
+        "glyph": "braces",
+        "editor": "contract-id"
+      },
+      "crossing": {
+        "word": "Run its target in a language",
+        "glyph": "connect",
+        "editor": "crossing"
+      },
+      "move-up": {
+        "word": "Move it earlier",
+        "glyph": "arrow-up",
+        "move": -1
+      },
+      "move-down": {
+        "word": "Move it later",
+        "glyph": "chev-down",
+        "move": 1
+      },
+      "pv-host": {
+        "word": "Its host authority",
+        "glyph": "catalog",
+        "editor": "pv-host",
+        "view": "providers"
+      },
+      "pv-port-raw": {
+        "word": "Declare a port by hand",
+        "glyph": "plug",
+        "editor": "pv-port-raw",
+        "view": "providers"
       }
     },
     "values": {
@@ -885,7 +939,9 @@
       "fromInput": "the input",
       "selectedBy": "{step} answers {path} = {is}",
       "unselected": "Nothing selects it",
-      "unselectedAbout": "No step's answer decides it, so a run can never end here."
+      "unselectedAbout": "No step's answer decides it, so a run can never end here.",
+      "selectedByExpression": "selected by its own expression",
+      "selectedByOp": "{step} answers {path} {op} {is}"
     }
   },
   "editor": {
@@ -947,7 +1003,7 @@
       "after": "Insert a step after {op}",
       "kind": "What it does",
       "find": "Find the capability",
-      "findHint": "type part of its name",
+      "findHint": "Part of any capability's name or what it does",
       "shape": "{i} in · {o} steps · {t} out",
       "name": "Step name",
       "role": "Model role",
@@ -955,7 +1011,8 @@
       "ok": "Add step",
       "source": "Data source",
       "statement": "Statement",
-      "statementHint": "The whole statement, run with the input as @input"
+      "statementHint": "The whole statement, run with the input as @input",
+      "more": "{n} more match, among the {of} capabilities the estate declares. Keep typing to narrow them."
     },
     "model": {
       "swap": "Swap the model for {role}",
@@ -1067,7 +1124,19 @@
       "path": "Member of its answer",
       "pathHint": "Pick the step first",
       "is": "Is",
-      "isHint": "true, false, a number or a word"
+      "isHint": "true, false, a number or a word",
+      "op": "Compared by",
+      "ops": {
+        "equals": "equals",
+        "not-equals": "is not",
+        "greater-than": "is more than",
+        "less-than": "is less than",
+        "includes": "includes",
+        "matches": "matches",
+        "expression": "any expression"
+      },
+      "expression": "Expression",
+      "expressionHint": "An SEJ expression over the answers, true when it selects this outcome"
     },
     "result": {
       "title": "What {contract} returns",
@@ -1102,6 +1171,31 @@
       "note": "Its statement moves as it was declared, by its digest, into a request for sql-database-reader on the data source you pick. A step before it composes that request, and the step sends it through the generic invocation port.",
       "source": "Data source",
       "ok": "Move it"
+    },
+    "namespace": {
+      "title": "The namespace of {id}",
+      "note": "Where the capability lives in the catalogue. Pick one the estate uses, or write another.",
+      "pick": "In use",
+      "typed": "Namespace",
+      "hint": "sidefx:capabilities"
+    },
+    "terminal": {
+      "title": "Whether the root scenario ends it",
+      "note": "Ending is the default. A capability that carries on through a transition to another scenario does not end here.",
+      "yes": "It ends the capability",
+      "no": "It carries on"
+    },
+    "contractId": {
+      "title": "The contract {was}",
+      "none": "with no id yet",
+      "note": "The id the contract is declared under. Every part that names it follows.",
+      "id": "Contract id",
+      "hint": "a lower-case id ending in its version, like orders-request.v2"
+    },
+    "crossing": {
+      "title": "Where {target} runs",
+      "note": "A call can run its target on a kernel of another language through the host. The crossing is kept in the source with the capability it names.",
+      "same": "Its own language"
     }
   },
   "panels": {
@@ -2271,6 +2365,20 @@
         "sub": "authored by author-provider",
         "moved": "{n} levels move in this change set",
         "lacks": "lacks its {what}"
+      },
+      "entries": {
+        "word": "Runs in",
+        "glyph": "braces",
+        "none": "No language yet",
+        "noneAbout": "No entry yet: no kernel can resolve this port.",
+        "sub": "its library ships in {langs}",
+        "steps": "{n} calls"
+      },
+      "host": {
+        "word": "Its host authority",
+        "glyph": "catalog",
+        "value": "{n} entries declared",
+        "sub": "{n} overlay bindings · {langs}"
       }
     },
     "editors": {
@@ -2352,7 +2460,7 @@
       },
       "pv-verify": {
         "title": "Verify {name}",
-        "note": "Each scenario runs through verify-provider-scenario, and what it showed is kept as evidence.",
+        "note": "Each scenario runs through the API catalogue's verify, and what it showed is kept as evidence.",
         "passes": "It will pass",
         "fails": "It will fail now, {why}",
         "none": "No scenario to run yet",
@@ -2383,6 +2491,31 @@
         "adds": "{word} adds {name}, a {type}",
         "from": "Pinned now to {was}, deployed {now}",
         "ok": "Take the new description"
+      },
+      "pv-entry": {
+        "title": "{word}, as a kernel runs it",
+        "note": "An entry for one language: its module and export, or its type, method and assembly, and its one operation's program. Its parameters come from the input, the binding's configuration or a credential; its calls bind what they return, release it after, and await it where the language does. The host's authority routes the port's mechanic to it.",
+        "language": "Language",
+        "staged": "The {lang} library's own calls, as a start. Change anything.",
+        "blank": "{lang}'s shape, empty. Write its program.",
+        "json": "Its entry",
+        "holds": "The {lang} resolver reads all of it.",
+        "unreadable": "It isn't JSON yet.",
+        "ok": "Save it"
+      },
+      "pv-host": {
+        "title": "{name}'s host authority",
+        "note": "The host's provider authority, beside what the entries make: overlay bindings routing a mechanic to a provider profile in a target language, providers it declares and scheduler providers. A binding written here replaces the one the entries make for the same mechanic and language.",
+        "json": "Its host authority",
+        "holds": "Every overlay names its mechanic and profile.",
+        "ok": "Save it"
+      },
+      "pv-port-raw": {
+        "title": "A port of {name}, declared by hand",
+        "note": "Any operation the provider has, whether its source offers it or not: its id, its operation, its input and answer, how it ends and what it refuses.",
+        "json": "The port",
+        "holds": "It holds what a port declares.",
+        "ok": "Declare it"
       }
     },
     "pop": {
@@ -2403,6 +2536,43 @@
       "open": "Click to open it",
       "openCircuit": "Click to open its circuit",
       "add": "Click to create one"
+    },
+    "languages": {
+      "node": "Node",
+      "python": "Python",
+      "csharp": "C#",
+      "java": "Java"
+    },
+    "entry": {
+      "notEntry": "is not an entry",
+      "language": "names no language a kernel runs: {langs}",
+      "profile": "names no provider profile",
+      "needs": "{lang} reads its {member}",
+      "javaNeeds": "Java reads a method, an export or a program",
+      "differs": "{word}: the {lang} kernel must add it",
+      "noOperation": "has no operation to run",
+      "firstOnly": "only its first operation runs today: the kernels must run the one the port names",
+      "paramName": "a parameter names nothing",
+      "source": "a parameter comes from {sources}",
+      "noProgram": "has no program",
+      "expression": "{op} is not an SEJ operator",
+      "from": "a path reads from {from}",
+      "unbound": "{name} is bound by no call or parameter before it",
+      "invocation": "names no call",
+      "target": "{name} is bound by no call or parameter before it",
+      "result": "its result is {name}, which nothing binds",
+      "release": "{lang} throws if the provider has no such release method today: the kernels must skip it as the others do",
+      "expressionNeed": "{op} as an argument: the kernels take only {ops} there yet",
+      "notHost": "is not a host authority",
+      "hostMember": "a host authority holds {members}",
+      "overlay": "an overlay names its mechanicId and its providerProfileId",
+      "notPort": "is not a port",
+      "portId": "its id is lower-case, like market-calendar-holidays-port.v1",
+      "portTaken": "a port already has this id",
+      "portNeeds": "it names its {member}",
+      "portField": "each field names its name and its type",
+      "portEnds": "it ends at least one way, each an upper-case id, success or failure",
+      "portRefusals": "each refusal is an upper-case code"
     }
   },
   "source": {
@@ -2414,7 +2584,7 @@
     "findings": "The kernels would refuse or bound {n} of what is here. Hover a member to see each.",
     "holds": "Every member holds what the kernels admit.",
     "ceilings": "at most {activeBranches} active branches and {inFlightEffects} effects in flight",
-    "shown": "The kernels declare these but run none of them, so they're shown, never offered: {list}.",
+    "shown": "What the kernels don't run yet is offered here all the same, and listed as what the backend must add: {list}.",
     "members": {
       "scenarios": {
         "word": "Scenarios",
@@ -2488,7 +2658,7 @@
       "part": "{part}, as the kernels read it",
       "holds": "It holds what the kernels admit.",
       "unreadable": "It isn't JSON yet: {why}",
-      "keyword": "uses {keyword}, a keyword no kernel admits",
+      "keyword": "uses {keyword}, which is not a JSON Schema keyword",
       "notObject": "is not a schema",
       "notList": "is not a list",
       "noContract": "names no contract",
@@ -2504,7 +2674,8 @@
         "then": "The result contract's own schema, merged over what the lane composes, and the members it carries."
       },
       "badVariant": "is neither an outcome id nor a variant with its classification",
-      "noOperations": "has no operations; a scenario runs at least one"
+      "noOperations": "has no operations; a scenario runs at least one",
+      "need": "The kernels admit {keyword} once contract admission takes it. It is on the list of what the backend must add."
     },
     "graph": {
       "aria": "The scenarios of the capability and the transitions between them",
@@ -2530,5 +2701,17 @@
       "concurrent": "concurrent dispatch runs more than one branch",
       "ceiling": "is over the host's ceiling of 8 active branches or 8 effects in flight"
     }
+  },
+  "needs": {
+    "title": "What the backend must add",
+    "sub": "Everything here the design lets a person author, and what the API catalogue, the kernels, the host and the estate must add to serve it. The backend serves the frontend.",
+    "line": "Needs from the backend",
+    "none": "Nothing beyond what the backend has today.",
+    "usedBy": "Relied on by",
+    "inScenes": "{n} scenes",
+    "details": {
+      "policies": "its execution policies"
+    },
+    "workbench": "Authored on the workbench; no scene plays it yet"
   }
 }

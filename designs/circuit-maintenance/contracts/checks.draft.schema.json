@@ -820,6 +820,22 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entries"
+          ],
+          "description": "A port's entries, where its provider's kind runs inside a kernel: none yet (missing), or one its language's resolver would refuse (refused).",
+          "properties": {
+            "entries": {
+              "enum": [
+                "missing",
+                "refused"
+              ]
+            }
+          }
         }
       ]
     }

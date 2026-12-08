@@ -1477,9 +1477,9 @@
       "level": "execution",
       "severity": "danger",
       "profile": "kernel-admits",
-      "title": "The kernels would refuse part of its source",
-      "short": "Kernels refuse it",
-      "about": "A member of its source doesn't hold the kernels' own schema, uses a keyword contract admission doesn't accept, names a scenario it doesn't declare, selects with no variant or group, or dispatches outside the bounds. Its source shows each one.",
+      "title": "Part of its source is written wrong",
+      "short": "Source written wrong",
+      "about": "A member of its source doesn't hold the shape the kernels read, a contract uses something that isn't JSON Schema, a transition names a scenario it doesn't declare, a selection names no variant or group, or serial and concurrent dispatch disagree with their branches. What the backend can't run yet is a need, listed with it, not this.",
       "test": {
         "all": [
           {
@@ -1505,13 +1505,13 @@
       }
     },
     {
-      "id": "kernel-join",
-      "kind": "capability",
-      "level": "execution",
-      "severity": "warn",
-      "title": "A join the kernels can't compile yet",
-      "short": "Join not compilable",
-      "about": "A join needs a joinSlotId, and scenario-transition.v2 does not admit one, so no kernel compiles a join yet. It is the kernels' limit, shown here rather than hidden.",
+      "id": "pv-entry-missing",
+      "kind": "port",
+      "level": "physical",
+      "severity": "danger",
+      "title": "No language runs it yet",
+      "short": "No language runs it",
+      "about": "A provider that runs inside a kernel has an entry for each language it runs in: its module and export, or its type, method and assembly, and its one operation's program. Without one, no kernel can resolve the port.",
       "test": {
         "all": [
           {
@@ -1520,17 +1520,29 @@
             }
           },
           {
-            "kernel": {
-              "kinds": [
-                "join"
-              ]
-            }
+            "entries": "missing"
           }
         ]
       },
       "repair": {
-        "word": "Open its source",
-        "editor": "source"
+        "word": "Write its entry",
+        "editor": "pv-entry"
+      }
+    },
+    {
+      "id": "pv-entry-refused",
+      "kind": "port",
+      "level": "physical",
+      "severity": "danger",
+      "title": "A kernel's resolver would refuse its entry",
+      "short": "Entry refused",
+      "about": "Its entry for a language doesn't hold what that language's resolver reads: its shape, its parameters, its program's calls and arguments, or a call only another language resolves.",
+      "test": {
+        "entries": "refused"
+      },
+      "repair": {
+        "word": "Fix its entry",
+        "editor": "pv-entry"
       }
     }
   ],

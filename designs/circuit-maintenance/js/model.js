@@ -6,6 +6,16 @@
  */
 
 import { kernelFindingsOf } from './source.js';
+import { entryFindingsOf } from './providers.js';
+
+/** A port's entries against what its provider's kind runs in: none yet, or one a resolver would refuse. @param {any} p @param {any} E @param {any} D @param {string} is */
+function entriesTest(p, E, D, is) {
+  const d = (E.providers?.list ?? []).find((/** @type {any} */ x) => x.id === p.dependency);
+  const langs = D.providers.kinds[d?.kind]?.languages ?? [];
+  if (!langs.length) return false;
+  if (is === 'missing') return !(p.entries ?? []).length;
+  return (p.entries ?? []).some((/** @type {any} */ e) => entryFindingsOf(e, D).some((x) => x.severity === 'danger'));
+}
 
 /** @param {any} v */
 export const clone = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.stringify(v)));
@@ -124,6 +134,20 @@ export function apply(E, e, D) {
     changes.push({ cap: e.cap, kind: e.kind, key: e.key ?? null, verb: 'set', field: e.field ?? null, before, after: clone(e.value) });
     return { estate: next, changes };
   }
+  if (e.verb === 'move') {
+    // A step moves with the steps that compose its request: they are one block, swapped with the block before or after it.
+    if (!item || !list) throw new Error(`no ${e.kind} ${e.key} in ${e.cap}`);
+    const blockOf = (/** @type {any} */ x) => [...list.filter((/** @type {any} */ y) => y.for === x[k.key] && live(y)), x];
+    const heads = list.filter((/** @type {any} */ x) => live(x) && !(x.for && list.some((/** @type {any} */ y) => y[k.key] === x.for && live(y))));
+    const at = heads.indexOf(item), to = at + (e.by < 0 ? -1 : 1);
+    if (at < 0 || to < 0 || to >= heads.length) return { estate: next, changes };
+    const order = heads.flatMap((/** @type {any} */ h, /** @type {number} */ i) => blockOf(i === at ? heads[to] : i === to ? heads[at] : h));
+    const rest = list.filter((/** @type {any} */ x) => !order.includes(x));
+    list.splice(0, list.length, ...order, ...rest);
+    if (item._state !== 'added') item._state = 'edited';
+    changes.push({ cap: e.cap, kind: e.kind, key: e.key, verb: 'move', field: 'order', before: at + 1, after: to + 1 });
+    return { estate: next, changes };
+  }
   if (e.verb === 'remove') {
     if (!item) throw new Error(`no ${e.kind} ${e.key} in ${e.cap}`);
     if (list && item._state === 'added') list.splice(list.indexOf(item), 1);
@@ -205,6 +229,7 @@ function holds(t, item, E, cap, D) {
     const names = (E.circuits[cap]?.given?.fields ?? []).filter(live).map((/** @type {any} */ x) => x.name);
     return Object.values(get(item, t.dangling.map) ?? {}).some((v) => v && typeof v === 'object' && t.dangling.from in v && v[t.dangling.from] !== '' && !names.includes(String(v[t.dangling.from]).split('.')[0]));
   }
+  if (t.entries) return entriesTest(item, E, D, t.entries);
   if (t.kernel) return kernelFindingsOf(E, D, cap).some((f) => t.kernel.kinds.includes(f.kind));
   if (t.carries) {
     // Paths of the capability's own circuit: what its page reads, against what its result carries.

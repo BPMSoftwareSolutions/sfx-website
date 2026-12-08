@@ -125,6 +125,24 @@
           ]
         },
         {
+          "id": "entry",
+          "say": "Cloud Storage's client runs inside a kernel too, and it ships for all four languages. Its Node entry makes a storage client, finds the bucket and the object, and downloads it.",
+          "do": [
+            {
+              "click": "finding:pv-entry-missing"
+            },
+            {
+              "click": "opt:language:node"
+            },
+            {
+              "wait": 1800
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
           "id": "scenario",
           "say": "Our scenario reads one of the estate's kept images. Its name is its digest, so the answer has to match it.",
           "do": [

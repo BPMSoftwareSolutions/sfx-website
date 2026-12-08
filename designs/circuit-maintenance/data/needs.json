@@ -1,0 +1,209 @@
+{
+  "$schema": "../contracts/needs.draft.schema.json",
+  "about": "What the backend must add for what the design lets a person author. The backend serves the frontend: the design never narrows what it offers to what the API catalogue, the kernels, the host or the estate do today. Each place one falls short is a need, detected in what is authored (js/needs.js), with what it calls for. The review page lists every one with the scenes that rely on it, and each change set lists the ones its changes rely on. An authoring error, something wrong in what the person wrote, is still refused.",
+  "jsonSchema": [
+    "$schema",
+    "$id",
+    "$ref",
+    "$anchor",
+    "$dynamicRef",
+    "$dynamicAnchor",
+    "$vocabulary",
+    "$comment",
+    "$defs",
+    "allOf",
+    "anyOf",
+    "oneOf",
+    "not",
+    "if",
+    "then",
+    "else",
+    "dependentSchemas",
+    "prefixItems",
+    "items",
+    "contains",
+    "properties",
+    "patternProperties",
+    "additionalProperties",
+    "propertyNames",
+    "unevaluatedItems",
+    "unevaluatedProperties",
+    "type",
+    "enum",
+    "const",
+    "multipleOf",
+    "maximum",
+    "exclusiveMaximum",
+    "minimum",
+    "exclusiveMinimum",
+    "maxLength",
+    "minLength",
+    "pattern",
+    "maxItems",
+    "minItems",
+    "uniqueItems",
+    "maxContains",
+    "minContains",
+    "maxProperties",
+    "minProperties",
+    "required",
+    "dependentRequired",
+    "format",
+    "contentEncoding",
+    "contentMediaType",
+    "contentSchema",
+    "title",
+    "description",
+    "default",
+    "deprecated",
+    "readOnly",
+    "writeOnly",
+    "examples"
+  ],
+  "kinds": {
+    "catalogue": {
+      "word": "API catalogue",
+      "glyph": "catalog"
+    },
+    "kernel": {
+      "word": "The kernels",
+      "glyph": "braces"
+    },
+    "host": {
+      "word": "The host",
+      "glyph": "network"
+    },
+    "estate": {
+      "word": "The estate",
+      "glyph": "database"
+    }
+  },
+  "needs": [
+    {
+      "id": "author-capability",
+      "kind": "catalogue",
+      "detect": "authoring",
+      "word": "author-capability",
+      "what": "Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back."
+    },
+    {
+      "id": "read-declaration",
+      "kind": "catalogue",
+      "detect": "opened",
+      "word": "read-declaration",
+      "what": "Reads a capability's whole retained source or document by its digest, so a circuit read from the estate opens whole and saves without loss."
+    },
+    {
+      "id": "search-catalogue",
+      "kind": "catalogue",
+      "detect": "searched",
+      "word": "search-catalogue",
+      "what": "Searches every capability, provider, port, mechanic and contract the catalogue reads, for every picker."
+    },
+    {
+      "id": "trial",
+      "kind": "catalogue",
+      "detect": "tried",
+      "word": "trial",
+      "what": "Runs a staged source under a candidate while the live one stays, so nothing is stored."
+    },
+    {
+      "id": "author-provider",
+      "kind": "catalogue",
+      "detect": "provider",
+      "word": "author-provider",
+      "what": "Takes a provider's whole pin chain, its entries per language and its host authority, and has the estate store each level in order against its expected digest."
+    },
+    {
+      "id": "verify",
+      "kind": "catalogue",
+      "detect": "verified",
+      "word": "verify",
+      "what": "Runs a port's scenarios against what its provider is pinned to, in each language it has an entry for."
+    },
+    {
+      "id": "re-pin",
+      "kind": "catalogue",
+      "detect": "repinned",
+      "word": "re-pin",
+      "what": "Re-pins every level above a digest that moved, in order, as one operation."
+    },
+    {
+      "id": "uiux-entry",
+      "kind": "catalogue",
+      "detect": "experience",
+      "word": "A UI/UX contract entry",
+      "what": "A catalogue entry kind for a capability's UI/UX contract, published by its digest beside the capability."
+    },
+    {
+      "id": "store-declaration",
+      "kind": "estate",
+      "detect": "stored",
+      "word": "store-declaration",
+      "what": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic."
+    },
+    {
+      "id": "keywords",
+      "kind": "kernel",
+      "detect": "keyword",
+      "word": "Every JSON Schema keyword",
+      "what": "Contract admission accepts the whole of JSON Schema. Today it accepts 44 keywords and fails the rest closed."
+    },
+    {
+      "id": "join-slot",
+      "kind": "kernel",
+      "detect": "join",
+      "word": "A join with its slot",
+      "what": "scenario-transition.v2 admits joinSlotId, which a join needs, so a join compiles."
+    },
+    {
+      "id": "branch-ceiling",
+      "kind": "host",
+      "detect": "ceiling",
+      "word": "More than 8 branches",
+      "what": "The host's ceiling of 8 active branches and 8 effects in flight becomes a setting a dispatch authority can raise."
+    },
+    {
+      "id": "dispatch-values",
+      "kind": "kernel",
+      "detect": "fixed",
+      "word": "Other dispatch orders and failure handling",
+      "what": "A dispatch authority's ready order, branch failure and ownership take other values than the one each has today (declared-edge-order, collect, join-before-return)."
+    },
+    {
+      "id": "unread",
+      "kind": "kernel",
+      "detect": "unread",
+      "word": "What the kernels declare but none runs",
+      "what": "The kernels honor an operation's dependsOnOperationIds and bodyConfiguration, and the physical execution policy: retry, backoff, deadlines, a circuit breaker and compensation."
+    },
+    {
+      "id": "entry-operations",
+      "kind": "kernel",
+      "detect": "operations",
+      "word": "Every operation of an entry",
+      "what": "A provider entry runs the operation the port names, not only its first."
+    },
+    {
+      "id": "entry-calls",
+      "kind": "kernel",
+      "detect": "calls",
+      "word": "Every call form in every language",
+      "what": "Each kernel resolves every call form its language has: a bare call in C#, a static method beyond Java, new of any type in Node and Python, providerModuleRoot in Python and C#, and a release C# finds missing."
+    },
+    {
+      "id": "entry-arguments",
+      "kind": "kernel",
+      "detect": "arguments",
+      "word": "Any expression as an argument",
+      "what": "A provider program's arguments take any SEJ expression, not only path, literal, array and join."
+    },
+    {
+      "id": "entry-profile",
+      "kind": "kernel",
+      "detect": "entries",
+      "word": "Entries the estate pins",
+      "what": "The estate's pin chain carries a provider's entries, which is how the kernels resolve it, beside the sda-provider-profile.v2 profile no kernel reads."
+    }
+  ]
+}

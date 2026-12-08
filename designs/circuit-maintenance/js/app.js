@@ -52,9 +52,14 @@ function formOf(S, D, id, kind, key) {
     for (const fc of D.kinds.types[form.type]?.facets ?? []) { const v = f?.schema?.[fc.id]; if (v != null) form[`f-${fc.id}`] = Array.isArray(v) ? v.join(', ') : fc.id === 'properties' ? Object.keys(v).join(', ') : fc.id === 'items' ? Object.entries(D.kinds.types).find(([, x]) => /** @type {any} */ (x).json === v.type)?.[0] ?? '' : String(v); }
     return form;
   }
-  if (id === 'selected-when') { const v = itemOf(E, cap, 'variant', key, D); return v?.when ? { wstep: v.when.step, wpath: v.when.path, wis: typeof v.when.is === 'string' ? v.when.is : JSON.stringify(v.when.is) } : {}; }
+  if (id === 'selected-when') { const v = itemOf(E, cap, 'variant', key, D); return v?.when ? { wstep: v.when.step, wpath: v.when.path, wop: v.when.expression ? 'expression' : v.when.op ?? 'equals', wexpr: v.when.expression ? JSON.stringify(v.when.expression, null, 2) : '', wis: typeof v.when.is === 'string' ? v.when.is : JSON.stringify(v.when.is ?? '') } : { wop: 'equals' }; }
+  if (id === 'variant') return { classification: 'success', wop: 'equals' };
   if (id === 'result') return {};
   if (id === 'rebind') return {};
+  if (id === 'namespace') return { namespace: c.namespace };
+  if (id === 'terminal') return { terminal: c.terminal === false ? 'no' : 'yes' };
+  if (id === 'contract-id') return { contract: kind === 'given' ? c.given?.contract ?? '' : kind === 'then' ? c.then?.contract ?? '' : c.event?.contract ?? '' };
+  if (id === 'crossing') { const op = itemOf(E, cap, 'operation', key, D); return { language: (c.bundle?.crossings ?? []).find((/** @type {any} */ x) => x.capabilityId === op?.calls)?.language ?? '' }; }
   if (id === 'configure') { const op = itemOf(E, cap, 'operation', key, D); return { config: JSON.stringify(op?.configuration ?? {}, null, 2) }; }
   if (id === 'reread') return { source: D.kinds.steps.find((/** @type {any} */ x) => x.needs.includes('source'))?.sources?.[0] ?? '' };
   if (id === 'compose-request') {
@@ -64,7 +69,6 @@ function formOf(S, D, id, kind, key) {
   }
   if (id === 'rename') return { id: c.event?.id ?? '' };
   if (id === 'swap-model' || id === 'instructions') { const r = roleOfSel(S, D); return { model: r.selection, instructions: r.instructions ?? '', schema: r.schema ?? '' }; }
-  if (id === 'variant') return { classification: 'success' };
   if (id === 'classify') return { classification: itemOf(E, cap, 'variant', key, D)?.classification };
   if (id === 'words') return { intent: c.words?.intent ?? '', outcome: c.words?.outcome ?? '', promise: c.words?.promise ?? '', ...Object.fromEntries([1, 2, 3].map((i) => [`inquiry-${i}`, (c.inquiries ?? [])[i - 1] ?? ''])), mcp: c.mcp == null ? '' : c.mcp ? 'yes' : 'no' };
   if (id === 'domain') return { domain: c.identity?.domain ?? c.identity?.proposed ?? '' };
@@ -96,8 +100,12 @@ function schemaFrom(f, D) {
 /** A value as a person types it: true, false, a number, or the text. @param {string} v */
 const typed = (v) => { const x = String(v ?? '').trim(); return x === 'true' ? true : x === 'false' ? false : x !== '' && !Number.isNaN(Number(x)) ? Number(x) : x; };
 
-/** What selects an outcome, from its editor. @param {any} S @param {any} D */
-const whenFrom = (S, D) => ({ step: S.form.wstep, path: String(S.form.wpath ?? '').trim() || answerPathOf(S, D, S.form.wstep), is: typed(S.form.wis) });
+/** What selects an outcome, from its editor: the step, the member and how it compares with the value, or any expression. @param {any} S @param {any} D */
+const whenFrom = (S, D) => {
+  const base = { step: S.form.wstep, path: String(S.form.wpath ?? '').trim() || answerPathOf(S, D, S.form.wstep) };
+  if (S.form.wop === 'expression') { try { return { ...base, is: null, expression: JSON.parse(S.form.wexpr) }; } catch { return { ...base, is: null }; } }
+  return { ...base, is: typed(S.form.wis), ...(S.form.wop && S.form.wop !== 'equals' ? { op: S.form.wop } : {}) };
+};
 
 /** Open an editor on the open part. @param {any} S @param {any} D @param {string} id @param {any} [o] */
 function openEditor(S, D, id, o = {}) {
@@ -273,9 +281,18 @@ function commit(S, D) {
       break;
     }
     case 'remove': edits.push({ verb: 'remove', cap, kind: ed.kind, key: ed.key }); sel = null; break;
+    case 'namespace': edits.push({ verb: 'set', cap, kind: 'capability', field: 'namespace', value: f.namespace }); sel = null; break;
+    case 'terminal': edits.push({ verb: 'set', cap, kind: 'capability', field: 'terminal', value: f.terminal === 'yes' }); sel = 'then'; break;
+    case 'contract-id': edits.push({ verb: 'set', cap, kind: ed.kind, field: 'contract', value: f.contract }); sel = ed.kind; break;
+    case 'crossing': {
+      const op = itemOf(S.E, cap, 'operation', ed.key, D), was = S.E.circuits[cap].bundle?.crossings ?? [];
+      edits.push({ verb: 'set', cap, kind: 'capability', field: 'bundle.crossings', value: [...was.filter((/** @type {any} */ x) => x.capabilityId !== op.calls), ...(f.language ? [{ capabilityId: op.calls, language: f.language }] : [])] });
+      sel = `operation:${ed.key}`;
+      break;
+    }
     case 'new': {
       const id = f.id;
-      const next = edit(S, [{ verb: 'create', cap: id }], D);
+      const next = edit(S, [{ verb: 'create', cap: id }, ...(f.namespace && f.namespace !== D.kinds.blank.namespace ? [{ verb: 'set', cap: id, kind: 'capability', field: 'namespace', value: f.namespace }] : [])], D);
       return { ...next, view: 'circuit', cap: id, trail: [id], sel: null, editor: null, panel: null, form: {} };
     }
     default:
@@ -374,6 +391,7 @@ export function step(S, c, D) {
     if (!A) return T;
     if (A.view === 'mcp') return step(S, { mcp: S.sel, ed: A.editor }, D);
     if (A.view === 'providers') return step(S, { providers: S.sel, ed: A.editor }, D);
+    if (A.move) { const { kind, key } = partOf(S.sel); return { ...edit(T, [{ verb: 'move', cap: S.cap, kind, key, by: A.move }], D), sel: S.sel }; }
     if (A.panel) return { ...T, panel: A.panel, editor: A.editor ? { id: A.editor, kind: null, key: null } : null, form: {} };
     if (c.act === 'open-circuit') return step(S, { open: partOf(S.sel).key }, D);
     const o = /** @type {any} */ ({});

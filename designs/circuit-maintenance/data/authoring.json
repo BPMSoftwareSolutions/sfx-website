@@ -33,7 +33,7 @@
     { "id": "page-carried", "word": "What the page reads, returned", "glyph": "layout", "by": "rules" },
     { "id": "inquiries", "word": "Three example inquiries", "glyph": "chat", "by": "rules" },
     { "id": "mcp-flag", "word": "Offered to models, or not", "glyph": "protocol", "by": "rules" },
-    { "id": "kernel-admits", "word": "What the kernels admit", "glyph": "braces", "by": "rules" },
+    { "id": "kernel-admits", "word": "Its source written as the kernels read it", "glyph": "braces", "by": "rules" },
     { "id": "feature", "word": "Its feature, from given, when and then", "glyph": "file", "by": "composed" },
     { "id": "envelope", "word": "Its envelope, from its contracts and scenario", "glyph": "layers", "by": "composed" },
     { "id": "label", "word": "Its label and debt classification", "glyph": "pin", "by": "composed" }
@@ -47,13 +47,14 @@
   "chain": [
     {"id":"dependency","n":1,"word":"Its dependency","glyph":"assembly","from":["kind","source"],"after":[],"kinds":null,"about":"A DEPENDENCY of sidefx:dependencies, per language and code first: what the provider runs, pinned to its release and its lock."},
     {"id":"mechanic","n":2,"word":"Its mechanics","glyph":"stages","from":["ports"],"after":[],"kinds":null,"about":"The platform capability each port is a mechanic of: the mechanic a circuit's slot binds, with what it takes and what it answers."},
-    {"id":"identity","n":3,"word":"Its identity and profile","glyph":"badge","from":["kind","name"],"after":["dependency","mechanic"],"kinds":null,"about":"The PROVIDER and its sda-provider-profile.v2 profile: the language, module, export and factory it is built from, a capability for each projection target, the dependency's digest, and the profile's own digest, which the catalogue mints."},
-    {"id":"role","n":4,"word":"Its role and label","glyph":"pin","from":["kind"],"after":["identity"],"kinds":null,"about":"The role the topology gate requires of it, and the label of its current definition."},
-    {"id":"registry","n":5,"word":"Its host registry entry","glyph":"catalog","from":["ports"],"after":["identity"],"kinds":null,"about":"Its entry in the host's registry, and the overlay bindings that route run-declared-graph-execute to it."},
-    {"id":"ports","n":6,"word":"Its ports and authorities","glyph":"plug","from":["ports","credential","settings"],"after":["identity","mechanic"],"kinds":null,"about":"Each port's configuration and implementation, with its provider, endpoint and credential authorities: the credential by reference only, the endpoint by the digest the catalogue mints."},
-    {"id":"data-source","n":7,"word":"Its data source","glyph":"database","from":["settings","credential"],"after":["ports"],"kinds":["estate"],"about":"A DATA_SOURCE with its vault connection and command timeout, for a provider that reads a database."},
-    {"id":"slots","n":8,"word":"Its slots and bindings","glyph":"connect","from":["circuits"],"after":["ports"],"kinds":null,"about":"A slot for each circuit that binds one of its ports, and the binding family that ties the slot to it."},
-    {"id":"model","n":9,"word":"Its model lane","glyph":"sparkle","from":["source"],"after":["identity"],"kinds":["model"],"about":"Its MODEL_PROVIDER and MODEL_SELECTION rows of sidefx:model-providers: the model it answers with and the dialect it speaks."}
+    {"id":"entries","n":3,"word":"Its entries, per language","glyph":"braces","from":["entries"],"after":["dependency","mechanic"],"kinds":["scraper","library","cloud"],"about":"One entry for each port in each language it runs in, as the kernels' resolvers read it: the module and export, or the type, method and assembly, and its operation's program. The kernels resolve a provider through these."},
+    {"id":"identity","n":4,"word":"Its identity and profile","glyph":"badge","from":["kind","name"],"after":["dependency","mechanic"],"kinds":null,"about":"The PROVIDER and its sda-provider-profile.v2 profile, the estate's own pin with its digest. No kernel resolves a provider through it; they resolve it through its entries."},
+    {"id":"role","n":5,"word":"Its role and label","glyph":"pin","from":["kind"],"after":["identity"],"kinds":null,"about":"The role the topology gate requires of it, and the label of its current definition."},
+    {"id":"registry","n":6,"word":"Its host registry entry","glyph":"catalog","from":["entries","ports"],"after":["identity","entries"],"kinds":null,"about":"Its entries declared in the host's provider authority, with an overlay binding routing each port's mechanic to its entry in each language."},
+    {"id":"ports","n":7,"word":"Its ports and authorities","glyph":"plug","from":["ports","credential","settings"],"after":["identity","mechanic"],"kinds":null,"about":"Each port's configuration and implementation, with its provider, endpoint and credential authorities: the credential by reference only, the endpoint by the digest the catalogue mints."},
+    {"id":"data-source","n":8,"word":"Its data source","glyph":"database","from":["settings","credential"],"after":["ports"],"kinds":["estate"],"about":"A DATA_SOURCE with its vault connection and command timeout, for a provider that reads a database."},
+    {"id":"slots","n":9,"word":"Its slots and bindings","glyph":"connect","from":["circuits"],"after":["ports"],"kinds":null,"about":"A slot for each circuit that binds one of its ports, and the binding family that ties the slot to it."},
+    {"id":"model","n":10,"word":"Its model lane","glyph":"sparkle","from":["source"],"after":["identity"],"kinds":["model"],"about":"Its MODEL_PROVIDER and MODEL_SELECTION rows of sidefx:model-providers: the model it answers with and the dialect it speaks."}
   ],
   "ports": { "compose": "sda-authority-transformation-port.v1", "invoke": "generic-capability-invocation.v1", "return": "sda-authority-transformation-port.v1" },
   "debt": [
