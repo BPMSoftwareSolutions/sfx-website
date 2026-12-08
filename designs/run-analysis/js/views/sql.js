@@ -6,9 +6,12 @@
  * and actual plans, the sessions and locks of the engine, and each execution's own text kept apart from later edits. The visual join editor
  * and the text are one document: the diagram is drawn from the text's FROM and JOINs and a change to it rewrites only the words it owns.
  * Any column that names a run, attempt or event opens it. The engine is the design's own (js/sql/engine.js), standing in for Azure SQL.
+ * Beside the editor, the agent composes a query from the person's words or repairs one the database refused, every draft checked by the
+ * harness before it is offered (js/views/sqlagent.js, js/sqlagent.js).
  */
 import { esc, icon, btn, field, word, when, pill, toneOf } from '../ui.js';
 import { dbOf } from '../app.js';
+import { agentPane } from './sqlagent.js';
 
 /** @param {any} S @param {any} D @param {any} t */
 export function sqlView(S, D, t) {
@@ -20,7 +23,7 @@ export function sqlView(S, D, t) {
   const waiting = last?.state === 'waiting';
   const edited = last && last.whole && last.text !== text;
   const shared = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql' && x.session === t.session).length > 1;
-  const out = [`<section class="sq${t.resultsOpen ? '' : ' no-results'} split-${S.layout.split}">`];
+  const out = [`<section class="sq${t.resultsOpen ? '' : ' no-results'}${t.agent?.open ? ' with-agent' : ''} split-${S.layout.split}">`];
   out.push(`<div class="sq-bar">
     <span class="sq-target">${icon('database')}<b>${esc(D.objects.read.database)}</b></span>
     <span class="sq-sess" title="${esc(Q.sessionTitle)}">${icon('link')}<code>${esc(word(D, 'sql.spid', { spid: t.session }))}</code><span>${esc(sess.login)}</span>${shared ? pill(Q.shared, 'violet') : ''}</span>
@@ -39,6 +42,7 @@ export function sqlView(S, D, t) {
     <span class="grow"></span>
     <label class="sel-l">${esc(Q.snippet)} <select data-t="snippet" data-cmd-select="snippet"><option value="">${esc(Q.snippetPick)}</option>${Object.keys(D.surface.sql.snippets).map((k) => `<option value="${esc(k)}">${esc(Q.snippetWords[k] ?? k)}</option>`).join('')}</select></label>
     ${btn('format', { format: true }, icon('outline'), 'tb icon-only sm', { title: Q.format, key: 'Ctrl+K Ctrl+D' })}
+    ${btn('sq:agent', { agentPane: 'toggle' }, `${icon('ask')}<span>${esc(D.surface.sqlAgent.title)}</span>`, `tb sm${t.agent?.open ? ' on' : ''}`, { title: D.surface.sqlAgent.toggle, key: 'Ctrl+I', pressed: !!t.agent?.open })}
   </div>`);
   if (mode === 'diagram') out.push(diagramOf(S, D, t, text));
   else {
@@ -50,7 +54,9 @@ export function sqlView(S, D, t) {
   out.push('</div>');
   // Results.
   if (t.resultsOpen) out.push(`<div class="splitter h" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="${esc(Q.splitter)}" data-split="results" data-t="split:results"></div>${resultsOf(S, D, t, db)}`);
-  out.push('</div></section>');
+  out.push('</div>');
+  if (t.agent?.open) out.push(agentPane(S, D, t));
+  out.push('</section>');
   const rows = last ? last.answers.reduce((/** @type {number} */ s, /** @type {any} */ a) => s + (a.results ?? []).reduce((/** @type {number} */ k, /** @type {any} */ r) => k + r.rows.length, 0), 0) : null;
   return { html: out.join(''), rows: rows == null ? null : word(D, 'sql.statusRows', { n: rows.toLocaleString('en-US') }), complete: last ? (last.state === 'done' ? true : D.surface.words[last.state] ?? last.state) : null, at: last?.at ?? S.now };
 }
@@ -67,7 +73,7 @@ function resultsOf(S, D, t, db) {
   const head = `<div class="sq-rtabs" role="tablist">${tabs.map(([k, g, w]) => btn(`res:${k}`, { resultsView: k }, `${icon(g)}<span>${esc(w)}</span>`, `seg-b${t.view === k ? ' on' : ''}${k === 'messages' && errs ? ' bad' : ''}`, { role: 'tab', pressed: t.view === k })).join('')}<span class="grow"></span>${last ? `<span class="sq-exec">${esc(word(D, 'sql.executed', { n: last.n, spid: last.session }))} ${when(D, S, last.at, { short: true })} ${pill(D.surface.words[last.state] ?? last.state, toneOf(last.state === 'done' ? (errs ? 'failed' : 'ok') : last.state === 'waiting' ? 'active' : 'failed'))}${last.whole ? '' : pill(Q.selection, 'cyan')}</span>` : ''}</div>`;
   let body = '';
   if (t.view === 'results') body = !last ? `<p class="muted pad">${esc(Q.noRun)}</p>` : sets.length ? sets.map((r, i) => gridOf(S, D, t, r, i)).join('') : `<p class="muted pad">${esc(Q.noResults)}</p>`;
-  if (t.view === 'messages') body = `<pre class="msgs mono">${msgs.map((/** @type {any} */ m) => (m.kind === 'error' ? `<span class="m-err">${esc(m.header?.replace(/Line \d+/, `Line ${m.line}`) ?? '')}\n${esc(m.text)}</span>` : `<span class="m-${esc(m.kind)}">${esc(m.text)}</span>`)).join('\n') || esc(Q.noMessages)}${last ? `\n\n<span class="m-info">${esc(word(D, 'sql.completionAt'))} ${when(D, S, last.at)}</span>` : ''}${last?.state === 'canceled' ? `\n<span class="m-err">${esc(Q.canceledMsg)}</span>` : ''}</pre>`;
+  if (t.view === 'messages') body = `<pre class="msgs mono">${msgs.map((/** @type {any} */ m) => (m.kind === 'error' ? `<span class="m-err">${esc(m.header?.replace(/Line \d+/, `Line ${m.line}`) ?? '')}\n${esc(m.text)}</span>` : `<span class="m-${esc(m.kind)}">${esc(m.text)}</span>`)).join('\n') || esc(Q.noMessages)}${last ? `\n\n<span class="m-info">${esc(word(D, 'sql.completionAt'))} ${when(D, S, last.at)}</span>` : ''}${last?.state === 'canceled' ? `\n<span class="m-err">${esc(Q.canceledMsg)}</span>` : ''}</pre>${errs ? `<div class="msg-acts">${btn('msg:repair', { agentRepair: true }, `${icon('ask')}<span>${esc(D.surface.sqlAgent.repairAsk)}</span>`, 'tb sm', { title: D.surface.sqlAgent.repairTitle })}</div>` : ''}`;
   if (t.view === 'plan') body = plans.length ? `<div class="plans">${plans.map((/** @type {any} */ p, /** @type {number} */ i) => `<div class="plan"><h5>${esc(word(D, 'sql.planOf', { n: p.statement ?? i + 1, kind: last.plan === 'estimated' ? Q.estimated : Q.actual }))}</h5>${planNode(D, p, last.plan !== 'estimated')}</div>`).join('')}</div>` : `<p class="muted pad">${esc(Q.noPlan)}</p>`;
   if (t.view === 'sessions') body = sessionsOf(S, D, t, db);
   if (t.view === 'history') body = `<ol class="hist">${t.runs.map((/** @type {any} */ r) => `<li>${when(D, S, r.at, { short: true })} <code>${esc(word(D, 'sql.spid', { spid: r.session }))}</code> ${pill(D.surface.words[r.state] ?? r.state, toneOf(r.state === 'done' ? 'ok' : r.state === 'waiting' ? 'active' : 'failed'))} ${r.whole ? '' : pill(Q.selection, 'cyan')}<pre class="mono">${esc(r.text)}</pre>${Object.keys(r.bindings ?? {}).length ? `<p class="muted">${esc(Q.bindings)} ${Object.entries(r.bindings).map(([k, v]) => `<code>${esc(k)}=${esc(v)}</code>`).join(' ')}</p>` : ''}</li>`).reverse().join('')}</ol>`;

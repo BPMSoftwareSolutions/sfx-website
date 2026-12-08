@@ -73,3 +73,15 @@ for (const [i, el] of screens.entries()) {
   for (const b of el.querySelectorAll('button, input, textarea, select, [tabindex]')) /** @type {any} */ (b).tabIndex = -1;
 }
 scale();
+// Each screen shows what its step points at, as the player does: the step's last target scrolled into view inside the workspace's panes.
+for (const [i, el] of screens.entries()) {
+  const x = T.screens[i];
+  const beat = beatsOf(D.scenes[x.scene])[indexOf(x.scene, x.after)];
+  const t = [...beat.do].reverse().map((/** @type {any} */ a) => a.hover ?? a.click ?? a.type ?? a.select ?? a.choose).find(Boolean);
+  const target = t ? el.querySelector(`[data-t="${CSS.escape(t)}"]`) : null;
+  const k = el.getBoundingClientRect().width / 1600 || 1;
+  for (let a = target?.parentElement ?? null; a && a !== el; a = a.parentElement) {
+    const o = getComputedStyle(a).overflowY;
+    if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight) a.scrollTop += (/** @type {Element} */ (target).getBoundingClientRect().top - a.getBoundingClientRect().top) / k - 16;
+  }
+}

@@ -8,6 +8,8 @@
  *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&theme=light|dark][&doc=<the open command, JSON>][&narrow=1]
  */
 import { initial, step, view, activeOf, selectCmd } from './app.js';
+import { busyOf } from './sqlagent.js';
+import { PER_S } from './time.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
 import { setBox, wholeOf, framing } from '../../circuit-maintenance/js/camera.js';
 
@@ -225,12 +227,15 @@ function pace() {
   // While a scene plays, only the scene moves the clock and the cursor, so its every state is the one its replay draws.
   const playing = !hooks.scene && t?.kind === 'run' && t.playing;
   const live = !playing && !hooks.scene && t?.kind === 'run' && t.follow.connected && t.follow.freezeAt == null && S.tabs.length && app.querySelector('.ri-live');
-  const key = playing ? `play:${t.id}` : live ? `live:${t.id}` : '';
+  // While the SQL agent works, the clock moves on its own so its rounds arrive as they would.
+  const agent = !playing && !hooks.scene && t?.kind === 'sql' && busyOf(t, (S.now - (t.agent?.at ?? S.now)) / PER_S);
+  const key = playing ? `play:${t.id}` : live ? `live:${t.id}` : agent ? `agent:${t.id}` : '';
   if (key === timerKey) return;
   clearInterval(timer);
   timerKey = key;
   if (playing) timer = setInterval(() => { const x = activeOf(S); if (!x?.playing) return; dispatch({ cursor: 'next', keepPlaying: true }); if (activeOf(S)?.cursor == null) dispatch({ play: false }); }, D.look.clock.play / hooks.speed);
   else if (live) timer = setInterval(() => dispatch({ wait: D.look.clock.live }), D.look.clock.live * 1000);
+  else if (agent) timer = setInterval(() => dispatch({ wait: D.look.clock.agent }), D.look.clock.agent * 1000);
 }
 
 render();

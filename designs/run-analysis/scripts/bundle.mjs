@@ -2,7 +2,7 @@
 /**
  * Everything the run analysis pages read, as one document: the fixture's seed and stories, the identity database's objects as its catalog
  * gave them, the proposed objects, the captured agent session, the words, the look, the commands, the grains and columns, the claim rules,
- * the needs, the scenes and the review page; and, by reference, what circuit maintenance keeps (every circuit a fixture run walks, how run
+ * the needs, the SQL agent's recorded conversations and the contract its replies hold, the scenes and the review page; and, by reference, what circuit maintenance keeps (every circuit a fixture run walks, how run
  * 321bffd5 dispatched the calls a circuit doesn't name, and the words, kinds, layout and model providers its blueprint drawing reads). Read
  * as they are, never copied. The server answers bundle.json with it and scripts/check.mjs holds it.
  *
@@ -17,7 +17,7 @@ export const ROOT = path.resolve(DESIGN, '../..');
 /** Circuit maintenance, the design this one reads its circuits and blueprint drawing from. */
 export const CM = path.join(ROOT, 'designs/circuit-maintenance');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['fixture', 'proposed', 'surface', 'look', 'commands', 'grains', 'claims', 'needs', 'story', 'recipes'];
+export const DOCUMENTS = ['fixture', 'proposed', 'surface', 'look', 'commands', 'grains', 'claims', 'needs', 'story', 'recipes', 'sqlagent'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} p */
@@ -30,6 +30,8 @@ export function bundle() {
   for (const n of DOCUMENTS) if (fs.existsSync(path.join(DESIGN, `data/${n}.json`))) D[n] = readJson(`data/${n}.json`);
   D.objects = readJson('data/identity/objects.json');
   D.captured = readJson('data/captured/assess-dividend-safety.json');
+  // The contracts the page itself holds data to: the SQL agent's reply (js/sqlagent.js).
+  D.contracts = { 'sql-draft': readJson('contracts/sql-draft.draft.schema.json') };
   const dir = path.join(DESIGN, 'data/scenes');
   D.scenes = fs.existsSync(dir) ? Object.fromEntries(fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => [f.slice(0, -5), readJson(`data/scenes/${f}`)])) : {};
   // The calls run 321bffd5 made from operations whose circuit names no callee: (capability, operation) → the capability it reached.

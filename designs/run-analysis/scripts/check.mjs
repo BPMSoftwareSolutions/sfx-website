@@ -3,6 +3,7 @@
 /**
  * The run analysis design's checks, all cheap and deterministic (no browser, no network, no model):
  *   - the draft contracts compile, each under its own $id, and every data file holds the contract its $schema names;
+ *   - every reply the SQL agent's recording holds the contract its harness holds it to, read alike by ajv and the page;
  *   - what the data names exists: the story's scenes and steps, the needs' scenes and steps, every need the inventory and the proposed
  *     objects name, every family and kind;
  *   - every glyph named, in the data and in the code, is one of the app's sprite (src/views/workbench/icons.js);
@@ -15,7 +16,7 @@
  *
  *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
  *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
- *   sections: contracts data names glyphs words scenes speech steps sql engine
+ *   sections: contracts data agent names glyphs words scenes speech steps sql engine
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +44,7 @@ ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
 /** @type {Map<string, any>} */
 const validators = new Map();
-if (on('contracts') || on('data')) {
+if (on('contracts') || on('data') || on('agent')) {
   const found = [];
   const files = fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'));
   const schemas = files.map((f) => /** @type {[string, any]} */ ([f, JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'))]));
@@ -69,6 +70,22 @@ if (on('data')) {
 }
 
 const D = bundle();
+
+// ------------------------------------------------------------------ the SQL agent's replies
+if (on('agent')) {
+  // Every recorded reply holds its contract, and the page's harness reads the contract the same way ajv does: a reply the page would pass,
+  // ajv passes. (Whether a reply's statements hold is worked out in the page, by the scenes.)
+  const { holdsTo } = await import('../js/sqlagent.js');
+  const v = validators.get(path.join(CONTRACTS, 'sql-draft.draft.schema.json'));
+  const found = [];
+  if (!v) found.push('contracts/sql-draft.draft.schema.json did not compile');
+  else for (const c of D.sqlagent.conversations) c.turns.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
+    const ajvSays = v(t.reply), pageSays = holdsTo(D.contracts['sql-draft'], t.reply).length === 0;
+    if (!ajvSays) found.push(`${c.id} round ${i + 1}: ${(v.errors ?? []).map((/** @type {any} */ e) => `${e.instancePath} ${e.message}`).join('; ')}`);
+    if (ajvSays !== pageSays) found.push(`${c.id} round ${i + 1}: ajv says ${ajvSays ? 'holds' : 'fails'}, the page's harness says ${pageSays ? 'holds' : 'fails'}`);
+  });
+  report(`every recorded reply of the SQL agent holds its contract, read alike by ajv and the page`, found);
+}
 const { beatsOf, replay, act } = await import('../js/scene.js');
 const { view, activeOf, worldOf, dbOf, sqlFor, batchesOf } = await import('../js/app.js');
 const { answer } = await import('../js/runs.js');

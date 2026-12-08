@@ -4,12 +4,16 @@
   "short": "Like SSMS",
   "title": "Work like SSMS",
   "question": "Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX?",
-  "about": "The identity database worked the way a database console works: an object the run model leaves out, found in the object explorer and scripted; a join built from the catalog's keys; a selection executed on its own; two results and a plan; a temp table carried across batches in one session and missing from another; a change made in a transaction, read from the other session and rolled back; and a result row opened on its circuit. The engine is the design's own, running on the fixture: no model is called and no run admitted.",
+  "about": "The identity database worked the way a database console works, with an agent beside the editor. An object the run model leaves out, found in the object explorer and scripted; a join built from the catalog's keys and refused by the database; the agent's repair, checked by the harness on the database and turned back once before it holds; a query composed by the agent from the person's words, checked the same way and turned back twice; a selection executed on its own; two results and a plan; a temp table carried across batches in one session and missing from another; a change made in a transaction, read from the other session and rolled back; and a result row opened on its circuit. The engine and the agent's replies are the design's own, running on the fixture: no model is called and no run admitted, and every check the harness makes runs in the page.",
   "covers": [
     "tree",
     "object",
     "script",
     "join",
+    "agent",
+    "repair",
+    "compose",
+    "harness",
     "sql",
     "selection",
     "results",
@@ -82,17 +86,110 @@
       ]
     },
     {
-      "id": "query",
-      "title": "A query of your own",
+      "id": "repair",
+      "title": "Repaired by the agent",
       "beats": [
         {
-          "id": "custom",
-          "say": "So you write the query you actually want. The first statement lists every read of a statements run, and the second counts the reads by person.",
+          "id": "repair",
+          "say": "Ask the agent to repair it. It reads both tables and qualifies the column the message names, and the harness runs the repair before you see it. The database refuses again, this time on the other id.",
           "do": [
             {
-              "type": "input:sql:t3",
+              "click": "msg:repair"
+            },
+            {
+              "clock": 5
+            },
+            {
+              "hover": "agent:check:1:binds"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "say": "That finding goes back into the same conversation. The second round qualifies the other id as well, and every check holds, including one that proves nothing else changed.",
+          "do": [
+            {
+              "clock": 4
+            },
+            {
+              "hover": "agent:check:2:minimal"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "say": "You apply the repair and execute it. A hundred reads come back, each with its reader and its run.",
+          "do": [
+            {
+              "click": "agent:use"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "title": "Composed by the agent",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "Now describe what you actually want, in your own words. The agent reads the catalog's columns and keys first. Then it probes which capabilities mention statements, so it filters on a name that exists.",
+          "do": [
+            {
+              "click": "agent:new"
+            },
+            {
+              "type": "input:agent:t3",
               "paste": true,
-              "text": "SELECT a.read_at, p.identifier AS reader, r.capability_id, a.run_id\nFROM [evidence].[access_audit] AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nJOIN evidence.run AS r ON r.run_id = a.run_id\nWHERE r.capability_id = N'read-yahoo-financial-statements'\nORDER BY a.read_at DESC;\n\nSELECT p.identifier AS reader, COUNT(*) AS reads, COUNT(DISTINCT a.run_id) AS runs\nFROM evidence.access_audit AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nGROUP BY p.identifier;\n"
+              "text": "Every read of a statements run's evidence, newest first, with when it was read, who read it and which run. Then how many reads each person has made, and of how many runs."
+            },
+            {
+              "click": "agent:ask"
+            },
+            {
+              "clock": 6
+            }
+          ]
+        },
+        {
+          "id": "turned",
+          "say": "Its first draft is turned back for two reasons. The principal table has no name column, and the draft reaches the reader through the run. That's whoever ran it, not whoever read it.",
+          "do": [
+            {
+              "clock": 2
+            },
+            {
+              "hover": "agent:check:1:lineage"
+            }
+          ]
+        },
+        {
+          "id": "alias",
+          "say": "The second draft fixes both but drops a column alias. The harness compares the result with the columns the agent declared, so the draft goes back once more.",
+          "do": [
+            {
+              "clock": 5
+            },
+            {
+              "hover": "agent:check:2:shape"
+            }
+          ]
+        },
+        {
+          "id": "custom",
+          "say": "The third draft holds every check, and the harness has already run it on the database. You use it, and its two statements land in the editor and run.",
+          "do": [
+            {
+              "clock": 2
+            },
+            {
+              "hover": "agent:holds"
+            },
+            {
+              "click": "agent:use"
             },
             {
               "key": "F5"

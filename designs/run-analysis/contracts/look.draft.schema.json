@@ -51,11 +51,12 @@
       }
     },
     "clock": {
-      "type": "object", "additionalProperties": false, "required": ["step", "play", "live"],
+      "type": "object", "additionalProperties": false, "required": ["step", "play", "live", "agent"],
       "properties": {
         "step": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds the clock moves on with each command." },
         "play": { "type": "number", "exclusiveMinimum": 0, "description": "Milliseconds between steps when a run's replay plays." },
-        "live": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between arrivals when following live." }
+        "live": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds between arrivals when following live." },
+        "agent": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds the clock moves on, each that many seconds, while SQL Studio's agent works." }
       }
     },
     "explorer": {

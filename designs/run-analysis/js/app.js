@@ -14,6 +14,7 @@ import { shell } from './shell.js';
 import { submitOf, controlOf } from './control.js';
 import { findingsOf } from './claims.js';
 import { cursorOf } from './views/run.js';
+import { loopOf, conversationFor } from './sqlagent.js';
 
 /** @type {WeakMap<any, any>} */
 const WORLDS = new WeakMap();
@@ -76,15 +77,17 @@ function ingest(S, D) {
   S.engine.to = to;
 }
 
+/** What a database of the design's is made from at the state's moment, on a clock. @param {any} S @param {any} D @param {{ t: number }} clock */
+const dbOptsOf = (S, D, clock) => ({
+  name: D.objects.read.database, objects: [...D.objects.objects, ...D.proposed.objects], rows: tablesAt(worldOf(S, D).tables, S.now), procedures: D.proposed.procedures ?? {},
+  functions: { 'evidence.brotli_decompress': (/** @type {any[]} */ args) => args[0] }, clock: () => iso7(clock.t), engine: D.objects.engine,
+});
+/** A database of the design's made afresh from the world at the state's moment, which the agent's harness reads on its own, so its sessions never show among the workspace's. @param {any} S @param {any} D */
+export const scratchDbOf = (S, D) => createDatabase(dbOptsOf(S, D, { t: S.now }));
 /** The design's database engine for this state, made when first used, its first session the API host's writer. @param {any} S @param {any} D */
 export function dbOf(S, D) {
   if (!S.engine.db) {
-    const W = worldOf(S, D);
-    const clock = S.engine.clock;
-    S.engine.db = createDatabase({
-      name: D.objects.read.database, objects: [...D.objects.objects, ...D.proposed.objects], rows: tablesAt(W.tables, S.now), procedures: D.proposed.procedures ?? {},
-      functions: { 'evidence.brotli_decompress': (/** @type {any[]} */ args) => args[0] }, clock: () => iso7(clock.t), engine: D.objects.engine,
-    });
+    S.engine.db = createDatabase(dbOptsOf(S, D, S.engine.clock));
     S.engine.writer = S.engine.db.open({ login: 'sfx-api-host-a', program: 'sfx-api evidence writer', host: 'sfx-api-host-a' }).spid;
     S.engine.to = S.now;
   }
@@ -448,6 +451,27 @@ function sqlStep(S, t, c, D) {
     return i < 0 ? S : withTab(S, t.id, (x) => ({ ...x, sel: [i, i + c.selectText.length] }));
   }
   if (c.toggleResults) return withTab(S, t.id, (x) => ({ ...x, resultsOpen: !x.resultsOpen }));
+  if (c.agentPane !== undefined) return withTab(S, t.id, (x) => ({ ...x, agent: { ...(x.agent ?? {}), open: c.agentPane === 'toggle' ? !x.agent?.open : !!c.agentPane } }));
+  if (c.agentNew) return withTab(S, t.id, (x) => ({ ...x, agent: { open: true } }));
+  if (c.agentPick) return { ...S, form: { ...S.form, [`agent:${t.id}`]: D.sqlagent.conversations.find((/** @type {any} */ x) => x.id === c.agentPick)?.request ?? '' } };
+  if (c.agentAsk || c.agentRepair) {
+    const last = t.runs[t.runs.length - 1] ?? null;
+    const error = c.agentRepair ? last?.answers.flatMap((/** @type {any} */ a) => a.messages ?? []).find((/** @type {any} */ m) => m.kind === 'error') ?? null : null;
+    if (c.agentRepair && !error) return S;
+    const kind = c.agentRepair ? 'repair' : 'compose';
+    const request = c.agentRepair ? last.text : String(S.form[`agent:${t.id}`] ?? '').trim();
+    if (!request) return S;
+    const conv = conversationFor(D, kind, request);
+    const given = { text: c.agentRepair ? last.text : S.form[key] ?? '', error };
+    const loop = conv ? loopOf(D, conv, given, scratchDbOf(S, D)) : null;
+    return withTab(S, t.id, (x) => ({ ...x, agent: { open: true, kind, request, error, given: given.text, at: S.now, conv: conv?.id ?? null, loop, used: false } }));
+  }
+  if (c.agentUse) {
+    const L = t.agent?.loop;
+    if (!L?.held) return S;
+    const text = `${L.rounds[L.rounds.length - 1].turn.reply.statements.map((/** @type {any} */ x) => x.sql).join('\n\n')}\n`;
+    return withTab({ ...S, form: { ...S.form, [key]: text } }, t.id, (x) => ({ ...x, sel: null, agent: { ...x.agent, used: true } }));
+  }
   if (c.set) return withTab(S, t.id, (x) => ({ ...x, ...c.set }));
   if (c.joinKind) {
     const text = S.form[key] ?? '';

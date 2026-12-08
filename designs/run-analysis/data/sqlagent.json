@@ -1,0 +1,170 @@
+{
+  "$schema": "../contracts/sqlagent.draft.schema.json",
+  "about": "SQL Studio's agent, as the design records it: one repair of a statement the database refused, and one query composed from a request in the person's words. Only the model's side is recorded (each round's thought, the tools it asked for and its reply). The harness answers the tools and checks each reply in the page, on the design's database and the identity database's catalog, and sends what it finds back into the same conversation.",
+  "model": { "capability": "ask-model", "model": "deepseek-flash", "provider": "api.deepseek.com" },
+  "harnessSeconds": 0.4,
+  "checks": [
+    { "id": "contract", "glyph": "contract" },
+    { "id": "readonly", "glyph": "lock" },
+    { "id": "binds", "glyph": "database" },
+    { "id": "keys", "glyph": "key" },
+    { "id": "lineage", "glyph": "route" },
+    { "id": "shape", "glyph": "rows" },
+    { "id": "minimal", "glyph": "difference", "kinds": ["repair"] }
+  ],
+  "conversations": [
+    {
+      "id": "repair-audit-ambiguous",
+      "kind": "repair",
+      "given": "SELECT TOP (100) [audit_id], [principal_id], [run_id], [read_at]\nFROM [evidence].[access_audit]\nJOIN identity.principal AS p ON p.principal_id = access_audit.principal_id\nJOIN evidence.run AS r ON r.run_id = access_audit.run_id;",
+      "turns": [
+        {
+          "run": "3f9c2a71-58d4-4b0e-9a6c-1e7d2b5f8a03",
+          "seconds": 3.8,
+          "tokens": { "in": 1912, "out": 164 },
+          "thought": "Msg 209 names principal_id. Both access_audit and principal have it, and the select list means the audit's, so I'll qualify it with the table it comes from.",
+          "tools": [
+            { "kind": "columns", "of": "evidence.access_audit" },
+            { "kind": "columns", "of": "identity.principal" }
+          ],
+          "reply": {
+            "statements": [
+              {
+                "sql": "SELECT TOP (100) [audit_id], [access_audit].[principal_id], [run_id], [read_at]\nFROM [evidence].[access_audit]\nJOIN identity.principal AS p ON p.principal_id = access_audit.principal_id\nJOIN evidence.run AS r ON r.run_id = access_audit.run_id;",
+                "returns": [
+                  { "name": "audit_id", "is": "evidence.access_audit.audit_id" },
+                  { "name": "principal_id", "is": "evidence.access_audit.principal_id" },
+                  { "name": "run_id", "is": "evidence.access_audit.run_id" },
+                  { "name": "read_at", "is": "evidence.access_audit.read_at" }
+                ]
+              }
+            ],
+            "note": "Qualified principal_id with access_audit, the table the select list reads it from."
+          }
+        },
+        {
+          "run": "7b1e9d42-0c6a-4f3b-8e21-5a9c4d7e2f16",
+          "seconds": 2.9,
+          "tokens": { "in": 2240, "out": 171 },
+          "thought": "The harness ran it and the server now names run_id, which evidence.run has too. I'll qualify it the same way and leave everything else as it was.",
+          "tools": [],
+          "reply": {
+            "statements": [
+              {
+                "sql": "SELECT TOP (100) [audit_id], [access_audit].[principal_id], [access_audit].[run_id], [read_at]\nFROM [evidence].[access_audit]\nJOIN identity.principal AS p ON p.principal_id = access_audit.principal_id\nJOIN evidence.run AS r ON r.run_id = access_audit.run_id;",
+                "returns": [
+                  { "name": "audit_id", "is": "evidence.access_audit.audit_id" },
+                  { "name": "principal_id", "is": "evidence.access_audit.principal_id" },
+                  { "name": "run_id", "is": "evidence.access_audit.run_id" },
+                  { "name": "read_at", "is": "evidence.access_audit.read_at" }
+                ]
+              }
+            ],
+            "note": "Qualified run_id the same way. Nothing else changed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "compose-statements-readers",
+      "kind": "compose",
+      "request": "Every read of a statements run's evidence, newest first, with when it was read, who read it and which run. Then how many reads each person has made, and of how many runs.",
+      "turns": [
+        {
+          "run": "9e4a6c13-2d7b-4c58-a1f0-6b3e8d2c5a97",
+          "seconds": 6.4,
+          "tokens": { "in": 3480, "out": 402 },
+          "thought": "The access audit keeps who read and which run, both keyed. Statements runs are named by their capability, so I'll check which capability ids mention statements before I filter on one.",
+          "tools": [
+            { "kind": "columns", "of": "evidence.access_audit" },
+            { "kind": "columns", "of": "identity.principal" },
+            { "kind": "columns", "of": "evidence.run" },
+            { "kind": "probe", "sql": "SELECT DISTINCT capability_id FROM evidence.run WHERE capability_id LIKE N'%statements%';" }
+          ],
+          "reply": {
+            "statements": [
+              {
+                "sql": "SELECT a.read_at, p.name AS reader, r.capability_id, a.run_id\nFROM [evidence].[access_audit] AS a\nJOIN evidence.run AS r ON r.run_id = a.run_id\nJOIN identity.principal AS p ON p.principal_id = r.principal_id\nWHERE r.capability_id = N'read-yahoo-financial-statements'\nORDER BY a.read_at DESC;",
+                "returns": [
+                  { "name": "read_at", "is": "evidence.access_audit.read_at" },
+                  { "name": "reader", "is": "identity.principal.name", "through": "evidence.access_audit.principal_id" },
+                  { "name": "capability_id", "is": "evidence.run.capability_id", "through": "evidence.access_audit.run_id" },
+                  { "name": "run_id", "is": "evidence.access_audit.run_id" }
+                ]
+              },
+              {
+                "sql": "SELECT p.identifier AS reader, COUNT(*) AS reads, COUNT(DISTINCT a.run_id) AS runs\nFROM evidence.access_audit AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nGROUP BY p.identifier;",
+                "returns": [
+                  { "name": "reader", "is": "identity.principal.identifier", "through": "evidence.access_audit.principal_id" },
+                  { "name": "reads" },
+                  { "name": "runs" }
+                ]
+              }
+            ],
+            "note": "Each read from the access audit, joined to its run for the capability and to the reader's principal, kept to read-yahoo-financial-statements. Then reads and runs counted by reader."
+          }
+        },
+        {
+          "run": "1c7f3e58-9a2d-4b6e-8c04-3d5a7e9b1f62",
+          "seconds": 4.1,
+          "tokens": { "in": 4105, "out": 388 },
+          "thought": "Principal has no name column. Its readable name is identifier. And the reader is the audit's principal, not the run's, so principal joins on access_audit.principal_id.",
+          "tools": [
+            { "kind": "columns", "of": "identity.principal" }
+          ],
+          "reply": {
+            "statements": [
+              {
+                "sql": "SELECT a.read_at, p.identifier, r.capability_id, a.run_id\nFROM [evidence].[access_audit] AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nJOIN evidence.run AS r ON r.run_id = a.run_id\nWHERE r.capability_id = N'read-yahoo-financial-statements'\nORDER BY a.read_at DESC;",
+                "returns": [
+                  { "name": "read_at", "is": "evidence.access_audit.read_at" },
+                  { "name": "reader", "is": "identity.principal.identifier", "through": "evidence.access_audit.principal_id" },
+                  { "name": "capability_id", "is": "evidence.run.capability_id", "through": "evidence.access_audit.run_id" },
+                  { "name": "run_id", "is": "evidence.access_audit.run_id" }
+                ]
+              },
+              {
+                "sql": "SELECT p.identifier AS reader, COUNT(*) AS reads, COUNT(DISTINCT a.run_id) AS runs\nFROM evidence.access_audit AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nGROUP BY p.identifier;",
+                "returns": [
+                  { "name": "reader", "is": "identity.principal.identifier", "through": "evidence.access_audit.principal_id" },
+                  { "name": "reads" },
+                  { "name": "runs" }
+                ]
+              }
+            ],
+            "note": "The reader's principal now joins on the audit's principal_id, and its name is identifier."
+          }
+        },
+        {
+          "run": "5d2b8f94-6e1c-4a73-b9d5-0f8a2c6e4b31",
+          "seconds": 2.7,
+          "tokens": { "in": 4560, "out": 391 },
+          "thought": "I lost the alias when I changed the column. Putting reader back so the result matches what I declared.",
+          "tools": [],
+          "reply": {
+            "statements": [
+              {
+                "sql": "SELECT a.read_at, p.identifier AS reader, r.capability_id, a.run_id\nFROM [evidence].[access_audit] AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nJOIN evidence.run AS r ON r.run_id = a.run_id\nWHERE r.capability_id = N'read-yahoo-financial-statements'\nORDER BY a.read_at DESC;",
+                "returns": [
+                  { "name": "read_at", "is": "evidence.access_audit.read_at" },
+                  { "name": "reader", "is": "identity.principal.identifier", "through": "evidence.access_audit.principal_id" },
+                  { "name": "capability_id", "is": "evidence.run.capability_id", "through": "evidence.access_audit.run_id" },
+                  { "name": "run_id", "is": "evidence.access_audit.run_id" }
+                ]
+              },
+              {
+                "sql": "SELECT p.identifier AS reader, COUNT(*) AS reads, COUNT(DISTINCT a.run_id) AS runs\nFROM evidence.access_audit AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nGROUP BY p.identifier;",
+                "returns": [
+                  { "name": "reader", "is": "identity.principal.identifier", "through": "evidence.access_audit.principal_id" },
+                  { "name": "reads" },
+                  { "name": "runs" }
+                ]
+              }
+            ],
+            "note": "Named the reader column again. Both statements return what they declare."
+          }
+        }
+      ]
+    }
+  ]
+}

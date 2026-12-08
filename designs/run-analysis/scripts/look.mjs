@@ -17,7 +17,8 @@
  *   claim       the claim about R104, checked
  *   session     the authoring agent's session, a round opened
  *   newrun      a fork of R103, submitted with its response lost
- *   beats-<id>  every beat of a scene, paused at it
+ *   beats-<id>  every beat of a scene, paused at it, the beat's last target scrolled into view as the player scrolls it
+ *               (--at 4,8 shoots only those beats)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +31,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const steps = (option('--do') ?? '').split(';').map((x) => x.trim()).filter(Boolean).map((x) => { const [verb, ...t] = x.split(' '); return { verb, t: t.join(' ') }; });
+const atBeats = option('--at')?.split(',').map(Number);
 const only = option('--only')?.split(','), themeArg = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1600), height = Number(option('--height') ?? 1000);
 const out = args[0];
 if (!out) { console.error('usage: node designs/run-analysis/scripts/look.mjs <out-dir> [--only explorer,run,…] [--theme dark|light|both]'); process.exit(2); }
@@ -71,9 +73,16 @@ const LOOKS = [
 ];
 for (const f of fs.existsSync(path.join(DESIGN, 'data/scenes')) ? fs.readdirSync(path.join(DESIGN, 'data/scenes')) : []) {
   const id = f.replace(/\.json$/, '');
-  const n = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/scenes', f), 'utf8')).chapters.flatMap((/** @type {any} */ c) => c.beats).length;
+  const beats = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/scenes', f), 'utf8')).chapters.flatMap((/** @type {any} */ c) => c.beats);
   LOOKS.push({ name: `beats-${id}`, address: '', async take(page, shot) {
-    for (let k = 1; k <= n; k += 1) { await page.goto(`${page.base}prototype.html?scene=${id}&play=0&at=${k}&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(700); await shot(String(k).padStart(2, '0')); }
+    for (let k = 1; k <= beats.length; k += 1) {
+      if (atBeats && !atBeats.includes(k)) continue;
+      await page.goto(`${page.base}prototype.html?scene=${id}&play=0&at=${k}&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(700);
+      // The beat's last target, brought into view the way the player brings it when it acts.
+      const last = [...beats[k - 1].do].reverse().map((/** @type {any} */ a) => a.hover ?? a.click ?? a.type ?? a.select ?? a.choose).find(Boolean);
+      if (last) { await page.evaluate(`document.querySelector('[data-t="' + CSS.escape(${JSON.stringify(last)}) + '"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })`); await page.sleep(200); }
+      await shot(String(k).padStart(2, '0'));
+    }
   } });
 }
 

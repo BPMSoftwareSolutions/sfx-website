@@ -16,7 +16,7 @@
   },
   "inventory": [
     { "family": "discover", "contract": "sfx-identity catalog views", "holds": "Every schema, table, column, key, index, procedure and dependency of the identity database, read with SELECTs on the catalog views only (scripts/objects-read.mjs, 139 objects across 7 schemas).", "lacks": null },
-    { "family": "execute", "contract": "sql-database-reader-request.v1", "holds": "One statement against a named data source, answered as one result column (READ).", "lacks": "N-08" },
+    { "family": "execute", "contract": "sql-database-reader-request.v1", "holds": "One statement against a named data source, answered as one result column (READ).", "lacks": "N-08, N-12" },
     { "family": "resolve", "contract": "evidence schema of sfx-identity", "holds": "Runs, completions, trace and call-chain chunks with digests, call-chain snapshots, capture issues, output stages, access audit, flight plans and recordings; read_run, read_trace_chunks, read_run_call_chain, inspect_run_trace and list_runs.", "lacks": "N-01, N-02, N-11" },
     { "family": "capture", "contract": "evidence.run_capture_issue", "holds": "What a run's own capture lost, by run.", "lacks": "N-03, N-04, N-05" },
     { "family": "submit", "contract": "open-api-run-stream", "holds": "A run's events streamed as they are persisted (RETURNED), which the workbench attaches to and resumes by cursor.", "lacks": "N-01, N-09" },
@@ -176,6 +176,20 @@
       "evidence": "The round's run, opened in the flight recorder, and the approval record",
       "scene": "agent",
       "beat": "approval"
+    },
+    {
+      "id": "N-12",
+      "family": "execute",
+      "kind": "catalogue",
+      "word": "A statement described without running it",
+      "what": "A capability that answers, for T-SQL text and a data source, whether it changes anything, the server's own refusal when a name doesn't bind, and each result set's columns with the table and column each one comes from. SQL Studio's agent loop checks every draft this way before the person sees it, and runs only the probes the model asks for, through the database session commands. Each round of the model is an ask-model run, which the estate already declares. Read first: the catalogue's 862 entries (circuit maintenance's index) hold sql-database-reader, run-declared-query, database-query-provider and the sfx-sqlserver read, execute and statement ports, and none says in its name or description that it describes a statement without running it. The build reads the statement port's declaration before adding anything.",
+      "objects": [],
+      "screen": "SQL Studio, the agent's checks on a draft (agent:check:…): binds, reaches each column as declared, returns what it declares",
+      "request": "POST /runs { capabilityId: describe-sql-statement, input: { dataSource, text } }",
+      "response": "{ writes: false, error: { number, level, line, text } | null, results: [ { columns: [ { name, type, sourceTable, sourceColumn } ] } ] }",
+      "evidence": "The describe run's output beside the agent's round, by run id, so a finding cites what the database said",
+      "scene": "ssms",
+      "beat": "turned"
     }
   ]
 }

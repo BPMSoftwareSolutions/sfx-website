@@ -37,7 +37,7 @@ Each scene starts with the engineer's question, works only through controls the 
 | Find the invisible run | Ben ran a database read in March. Where is it, and is the count I export the count the database holds? | Ben's run, found by its whole id and played from request to completion, after the database counts the same 45 the explorer and the export do | 15 | None |
 | Challenge the blocker | A model said a statements read never reached its provider because it was locked. Is that what the rows show? | The claim with a finding on each proposition: one contradicted, one moved to the run it belongs to, one unresolved where capture missed it; then packaged with the rows it cites | 14 | N-03, N-04, N-05, N-06, N-07 |
 | Follow the authoring agent | The authoring agent says it built a dividend check in five model runs. What did each round see and find, where did authoring end, and did anything execute? | The approved capability's run: admitted, never executed | 13 | N-11 |
-| Work like SSMS | Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX? | A custom join, its plan, a transaction rolled back, and a returned run followed onto its circuit | 13 | N-08 |
+| Work like SSMS | Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX? | The join the database refused, repaired by the agent in two rounds; a query composed by the agent from the person's words, turned back twice before it holds; its plan, a transaction rolled back, and a returned run followed onto its circuit | 19 | N-08, N-12 |
 | Recover an uncertain submission | I submitted a run and the answer never came back. Did it run, and can I attach to it without running it twice? | The request found by its correlation, the stream resumed by cursor with repeated records dropped and counted, and a request refused at admission with no run | 8 | N-01 |
 | Explain a regression | The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain? | Three runs aligned by revision: the fork with operation.3 bound back to deepseek-flash recovers its share, and operation.2's slowdown at the same provider stays unexplained | 13 | N-09 |
 | Prove portability | If someone else opens this investigation tomorrow, can they reproduce every row I cite, and see what has changed since? | A fresh workspace: the package's digest verified, 27 of 28 cited rows as packed and one changed, the query rerun with both observations kept | 9 | N-02, N-10 |
@@ -57,12 +57,35 @@ One workspace at 1600 × 1000: a connection strip, document tabs, a command bar,
 | Explorer | Every run, request, attempt, event or sample at its grain, filtered, ordered with ties broken by identity, continued by key, live as rows arrive, exported with the count the database holds, and opened as SQL |
 | Run | A run on its scenario circuit, its operations and calls, its attempts, its evidence whole or with gaps, and its documents |
 | Check a claim | A claim split into propositions, each held to lines of evidence (lease, database, provider, capture), with findings kept beside it |
-| SQL Studio | T-SQL against the identity database: execute a statement or a selection, results, messages, an actual plan, sessions, temp tables, transactions and isolation |
+| SQL Studio | T-SQL against the identity database: execute a statement or a selection, results, messages, an actual plan, sessions, temp tables, transactions and isolation. Beside the editor, the agent composes a query from the person's words or repairs one the database refused, and the harness checks every draft before it is offered (below) |
 | Agent session | The authoring agent's stations and rounds, what each found, where authoring ended, and the runs it admitted |
 | New run | A run from a capability or forked from one, with its inputs, model, per-operation bindings and controls; the submission, its correlation and recovery |
 | Analyze | Runs over time as a distribution, brushed, split by a dimension, with each revision marked and the time accounted |
 | Compare | Runs aligned by identity or by revision, step by step, with each step's provider testimony and the configuration that differs |
 | Evidence package | A frozen investigation reopened: its digest, its cited rows reproduced against the database, and its queries rerun beside what they returned |
+
+## SQL Studio's agent
+
+Beside the editor (Ctrl+I, or Repair with the agent on a message the database refused), an agent writes T-SQL and a harness checks it before the person sees it. Each round is an `ask-model` run. The model returns JSON under [sql-draft](contracts/sql-draft.draft.schema.json): its statements, each with the columns it returns, which catalog column each one is and the column its table is joined through, and a note. The harness ([js/sqlagent.js](js/sqlagent.js)) answers the tools the model asks for: a table's columns and keys from the catalog, and a probe that changes nothing, run on the database. Then it makes its checks, in order:
+
+| Check | What it holds |
+|---|---|
+| Holds its contract | The reply is the JSON its contract asks for |
+| Changes nothing | Each statement is one query that writes nothing |
+| Binds on the database | Each statement ran on a session of the harness's own, and a refusal is the server's own message |
+| Joins on declared keys | Every join pairs columns a foreign key in the catalog relates |
+| Reaches each column as declared | Each declared column is that column, and its table is joined on the column the reply names |
+| Returns what it declares | Each result's columns are the ones the reply declares, in order |
+| Changes only what was named | A repair qualifies the names the server refused and changes nothing else |
+
+What fails goes back into the same conversation as the next round's given. The loop stops when a reply holds every check, when a reply changes nothing, or when the recording ends, with no cap on rounds. The person does one thing at the end: use the statements that held, or apply the repair.
+
+The design records only the model's side ([data/sqlagent.json](data/sqlagent.json), contract [sqlagent](contracts/sqlagent.draft.schema.json)): two conversations, the repair of the statement the SSMS scene's join produces and the query its next chapter asks for. Whether a round holds is worked out in the page on the design's database, never recorded. The checks catch real mistakes:
+- the repair's first round qualifies only the name the server named, and the database then refuses the other one;
+- the composition's first draft names a column the principal table doesn't have, and reaches the reader through `evidence.run.principal_id`, who ran the run, rather than `evidence.access_audit.principal_id`, who read it;
+- its second drops the reader's alias.
+
+In the build, the loop lives in the consumer, the model rounds are `ask-model` runs, and the harness describes each statement through N-12 and runs probes through N-08.
 
 ## What is real, and what is the design's
 
@@ -72,6 +95,7 @@ Every screen labels its source.
 - **Captured.** The authoring agent's session for assess-dividend-safety, read from circuit maintenance's record at the commit that reported it (21408921), identities only (`scripts/session-read.mjs`).
 - **Circuits by reference.** Every capability's scenario circuit is circuit maintenance's own data and drawing, read where it is kept, never copied.
 - **Synthetic.** Every run, request, event and sample is made from one seed by `js/fixture.js`, the same way every time, in the database's own tables and columns. The SQL engine (`js/sql`) runs in the page over those rows.
+- **Recorded.** The SQL agent's replies, the model's side of its two conversations ([data/sqlagent.json](data/sqlagent.json)). The harness's tools and checks on them run in the page.
 - **Proposed.** The tables and procedure the run model needs and the database doesn't have, each marked by the need that adds it ([data/proposed.json](data/proposed.json)).
 
 ## The contracts the design meets
@@ -81,7 +105,7 @@ The six families of operation the commission names, held against what exists tod
 | Family | Today's contract | What it holds | What it lacks |
 |---|---|---|---|
 | Discover | sfx-identity catalog views | Every object of the identity database, read with SELECTs on the catalog views (139 objects across 7 schemas) | Nothing |
-| Execute | `sql-database-reader-request.v1` | One statement against a named data source, answered as one result column (READ) | N-08 |
+| Execute | `sql-database-reader-request.v1` | One statement against a named data source, answered as one result column (READ) | N-08, N-12 |
 | Resolve | The evidence schema of sfx-identity | Runs, completions, trace and call-chain chunks with digests, call-chain snapshots, capture issues, output stages, access audit, flight plans and recordings, through its read procedures | N-02, N-11 |
 | Capture | `evidence.run_capture_issue` | What a run's own capture lost, by run | N-03, N-04, N-05 |
 | Submit | `open-api-run-stream` | A run's events streamed as they are persisted (RETURNED), attached to and resumed by cursor | N-01, N-09 |
@@ -104,12 +128,14 @@ Each need is named by the screen that triggers it, the request it makes, the res
 | N-09 | Kernel | An operation's model binding, per run | New run, Fork and run, Bindings | Regression, `bind` |
 | N-10 | Estate | Investigations and evidence packages kept | Save, Package evidence, the tree's investigations | Portable, `package` |
 | N-11 | Estate | An authoring session linked to its runs | Agent session: a round's run, the blueprint, the approval | Agent, `approval` |
+| N-12 | Catalogue | A statement described without running it | SQL Studio, the agent's checks on a draft | SSMS, `turned` |
 
 ## The build handoff
 
 - **Screen states.** The review page draws 21 screens, each a scene's state at a named step, replayed rather than captured ([data/story.json](data/story.json), `screens`), so a screen can't drift from the scene that reaches it.
 - **Interaction checks.** `scripts/check.mjs` holds the following. A finding exits 1.
   - Every data file meets its contract, and each contract compiles under its own `$id`.
+  - Every reply in the SQL agent's recording holds its contract, and the page's harness reads that contract the same way ajv does.
   - Everything the story and the needs name exists, and every glyph is in the app's sprite.
   - Every word every scene step draws is in `data/surface.json`.
   - All seven scenes hold, acting only through the screen.
@@ -117,7 +143,7 @@ Each need is named by the screen that triggers it, the request it makes, the res
   - At every explorer step, Open as SQL returns the explorer's page and count.
   - The SQL engine answers its vectors.
 - **Contract mappings.** These are the inventory above, the proposed objects with their needs, and the request and response each need names against `POST /runs`, the reader request and the run stream.
-- **Outstanding needs.** These are N-01 to N-11.
+- **Outstanding needs.** These are N-01 to N-12.
 - **From each scene to its proof.** Each scene's card on the review page names its question, the steps it holds, the evidence it ends on and the needs it relies on. Each need names the step that accepts it, and `check.mjs` replays every step.
 
 ## How it is built

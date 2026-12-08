@@ -7,7 +7,7 @@
     { "glyph": "history", "text": "The whole history, never a sample: every grain (runs, requests, attempts, calls, events, sessions, claims) filtered, paged by key across tied timestamps, and counted by the database beside the page." },
     { "glyph": "route", "text": "A run opens on its circuit with the path lit, its waterfall and events beneath, a cursor through what it recorded, and every value traced to the row and column it came from." },
     { "glyph": "explanation", "text": "A claim is split into propositions, each held to the rows that settle it, with coverage gaps and conflicting sources kept, and findings recorded beside the claim, never over it." },
-    { "glyph": "database", "text": "SQL Studio on the identity database itself: objects the run model doesn't know, custom joins, selected batches, several results, plans, temp tables, independent sessions and transactions." },
+    { "glyph": "database", "text": "SQL Studio on the identity database itself: objects the run model doesn't know, custom joins, selected batches, several results, plans, temp tables, independent sessions and transactions. Beside the editor, an agent composes a query from your words or repairs one the database refused, and a harness checks every draft on the database before you see it." },
     { "glyph": "play", "text": "New run says what it contacts: play, replay, run pinned, fork and run, run current. A request is kept by correlation and idempotency, so a lost answer is found and never run twice." },
     { "glyph": "comparison", "text": "Compare aligns the same operation across runs and revisions, names the first configuration difference apart from the first divergence and the first different outcome, and sums what changed." },
     { "glyph": "receipt", "text": "An investigation saves in versions and packs its evidence under one digest; opened in a fresh workspace, every cited row reproduces and every query runs again beside what it found." }
@@ -56,7 +56,9 @@
     { "scene": "agent", "after": "first", "title": "A round turned back", "note": "The harness's findings beside the round's run, model and tokens." },
     { "scene": "agent", "after": "approval", "title": "Authoring ended here", "note": "A held blueprint isn't a capability that ran." },
     { "scene": "agent", "after": "stopped", "title": "Admitted, never executed", "note": "The recorder shows exactly how far it got." },
-    { "scene": "ssms", "after": "custom", "title": "A custom join", "note": "Written by hand against an object the run model doesn't know." },
+    { "scene": "ssms", "after": "again", "title": "Repaired in two rounds", "note": "The agent's repair, checked by the harness on the database and turned back once." },
+    { "scene": "ssms", "after": "turned", "title": "A draft turned back", "note": "The harness finds a name that doesn't bind and a reader reached through the wrong table." },
+    { "scene": "ssms", "after": "custom", "title": "Composed and checked", "note": "The query the person described, holding every check, in the editor and run." },
     { "scene": "ssms", "after": "plan", "title": "Results and a plan", "note": "Several result sets and the plan the engine chose." },
     { "scene": "ssms", "after": "rollback", "title": "Changed and rolled back", "note": "A transaction on the fixture, seen from a second session." },
     { "scene": "recover", "after": "recover", "title": "Found by correlation", "note": "The request was admitted, and its run is already running." },
@@ -73,7 +75,7 @@
     { "glyph": "history", "word": "Explorer", "does": "Every grain of the history, filtered, grouped, paged by key, exported and opened as SQL", "beats": [["invisible", "ask"], ["invisible", "window"], ["invisible", "page"], ["invisible", "as-sql"]] },
     { "glyph": "route", "word": "Run", "does": "The run on its circuit, its waterfall, events and cursor, its request and live follow", "beats": [["agent", "its-run"], ["agent", "stopped"], ["recover", "attach"], ["recover", "resume"]] },
     { "glyph": "explanation", "word": "Check a claim", "does": "Propositions held to their rows, coverage, conflicting sources, findings and citations", "beats": [["blocker", "reached"], ["blocker", "reattribute"], ["blocker", "conflicting"], ["blocker", "package"]] },
-    { "glyph": "database", "word": "SQL Studio", "does": "Objects, joins, batches, results, plans, sessions and transactions on the identity database", "beats": [["ssms", "object"], ["ssms", "custom"], ["ssms", "temp"], ["ssms", "rollback"], ["invisible", "execute"], ["portable", "query"]] },
+    { "glyph": "database", "word": "SQL Studio", "does": "Objects, joins, batches, results, plans, sessions and transactions on the identity database", "beats": [["ssms", "object"], ["ssms", "again"], ["ssms", "custom"], ["ssms", "temp"], ["ssms", "rollback"], ["invisible", "execute"], ["portable", "query"]] },
     { "glyph": "chat", "word": "Agent session", "does": "An authoring agent's stations and rounds, each round's run, where authoring ended", "beats": [["agent", "open"], ["agent", "third"], ["agent", "approval"]] },
     { "glyph": "play", "word": "New run", "does": "Play, replay, run pinned, fork with changed bindings, run current; submissions and recovery", "beats": [["recover", "submit"], ["recover", "recover"], ["regression", "bind"], ["regression", "run"]] },
     { "glyph": "trend", "word": "Analyze", "does": "The whole population by bucket and dimension, a revision's marker, contributors that add up", "beats": [["regression", "brush"], ["regression", "revision"], ["regression", "account"]] },
@@ -86,7 +88,7 @@
     { "glyph": "rows", "tone": "synthetic", "text": "Synthetic rows: every run, request, event and sample is made from one seed by js/fixture.js, the same way every time, in the database's own tables and columns." },
     { "glyph": "blocks", "tone": "proposed", "text": "Proposed objects: the tables and procedure the run model needs and the database doesn't have, each marked by the need that adds it (data/proposed.json)." },
     { "glyph": "route", "tone": "catalog", "text": "Circuits by reference: every capability's scenario circuit is circuit maintenance's own data and drawing, read where it is kept, never copied." },
-    { "glyph": "flask", "tone": "synthetic", "text": "Simulated: the SQL engine runs in the page over the synthetic rows, runs are laid out by the fixture, and no model is called and no run is admitted." }
+    { "glyph": "flask", "tone": "synthetic", "text": "Simulated: the SQL engine runs in the page over the synthetic rows, runs are laid out by the fixture, and no model is called and no run is admitted. The SQL agent's replies are recorded, and its harness answers its tools and checks every reply in the page." }
   ],
   "next": [
     { "glyph": "layers", "title": "One workspace in Workbench", "text": "The approved design is built as one Run Analysis workspace in Workbench, and every existing Runs link opens the equivalent view there, with one inspector." },

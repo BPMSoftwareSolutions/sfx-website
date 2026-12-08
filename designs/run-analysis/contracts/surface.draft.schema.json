@@ -19,7 +19,7 @@
     "tree": { "$ref": "#/$defs/group", "description": "The object tree." },
     "explorer": { "$ref": "#/$defs/group" }, "run": { "$ref": "#/$defs/group" }, "sql": { "$ref": "#/$defs/group" }, "claim": { "$ref": "#/$defs/group" },
     "compare": { "$ref": "#/$defs/group" }, "analyze": { "$ref": "#/$defs/group" }, "newrun": { "$ref": "#/$defs/group" }, "session": { "$ref": "#/$defs/group" },
-    "object": { "$ref": "#/$defs/group" }, "package": { "$ref": "#/$defs/group" }, "inspector": { "$ref": "#/$defs/group" }, "player": { "$ref": "#/$defs/group" }
+    "object": { "$ref": "#/$defs/group" }, "package": { "$ref": "#/$defs/group" }, "sqlAgent": { "$ref": "#/$defs/group" }, "inspector": { "$ref": "#/$defs/group" }, "player": { "$ref": "#/$defs/group" }
   },
   "$defs": {
     "group": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/words" } },

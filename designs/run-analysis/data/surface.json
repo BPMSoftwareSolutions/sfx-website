@@ -1505,5 +1505,112 @@
       "guided": "pointer",
       "close": "x"
     }
+  },
+  "sqlAgent": {
+    "title": "Agent",
+    "toggle": "Ask the agent to compose a query or repair one",
+    "model": "{model} · {capability}",
+    "modelTitle": "Each round is an {capability} run, reaching {provider}",
+    "newConv": "New conversation",
+    "close": "Close the agent",
+    "about": "Describe what you want from the database in your own words. The agent writes the T-SQL, and the harness checks every draft on the database before you see it. What fails goes back to the agent.",
+    "hint": "What do you want to know?",
+    "compose": "Compose",
+    "carried": "Recorded in this design",
+    "repairHow": "To repair a statement the database refused, choose Repair with the agent beside its message.",
+    "repairAsk": "Repair with the agent",
+    "repairTitle": "The agent repairs the statement this message refused, and the harness checks the repair before it is offered",
+    "unknown": "This design carries a recording only for the requests below. Pick one, or describe it the same way.",
+    "unknownRepair": "This design carries a recording only for the statement its SSMS scene refuses. Nothing else is repaired here.",
+    "roundN": "Round {n}",
+    "cost": "{s} s · {in} in · {out} out",
+    "given": "Given what the harness found in the round before",
+    "draft": "The draft",
+    "checkingNow": "The harness is checking the draft on the database",
+    "sentBack1": "Sent back to the agent with 1 finding",
+    "sentBackN": "Sent back to the agent with {n} findings",
+    "holds1": "Holds every check in its first round",
+    "holdsN": "Holds every check in round {n}",
+    "answered": "The harness ran it on the database. {answered}",
+    "answeredOne": "Statement {n} returned {rows} rows",
+    "use": "Use these statements",
+    "useTitle": "Replaces the editor's text with the statements that held",
+    "apply": "Apply the repair",
+    "applyTitle": "Replaces the refused statement with the repair that held",
+    "used": "In the editor",
+    "noName": "(No column name)",
+    "simulated": "Simulated. The agent's replies are this design's recording, and every tool and check runs here, on the design's database.",
+    "states": {
+      "working": "Writing",
+      "checking": "Checking",
+      "holds": "Holds",
+      "back": "Turned back"
+    },
+    "checkStates": {
+      "held": "Held",
+      "failed": "Failed",
+      "skipped": "Not checked"
+    },
+    "declined": {
+      "unchanged": "The agent's reply changed nothing, so the loop stopped without a statement that holds.",
+      "recording": "The recording ends here, without a reply that holds."
+    },
+    "checks": {
+      "contract": {
+        "word": "Holds its contract",
+        "about": "The reply is the JSON its contract asks for: its statements, each with the columns it returns, and a note."
+      },
+      "readonly": {
+        "word": "Changes nothing",
+        "about": "Each statement is one query that writes nothing and keeps no table beyond its session."
+      },
+      "binds": {
+        "word": "Binds on the database",
+        "about": "The database ran each statement on a session of the harness's own and refused none. A refusal is the server's own message."
+      },
+      "keys": {
+        "word": "Joins on declared keys",
+        "about": "Every join pairs columns that a foreign key in the catalog relates."
+      },
+      "lineage": {
+        "word": "Reaches each column as declared",
+        "about": "Each column the reply says is a catalog column is that column, and its table is joined on the column the reply names."
+      },
+      "shape": {
+        "word": "Returns what it declares",
+        "about": "Each statement's result has the columns the reply declares, in order."
+      },
+      "minimal": {
+        "word": "Changes only what was named",
+        "about": "The repair qualifies the names the server refused and changes nothing else."
+      }
+    },
+    "found": {
+      "type": "{at} is {is}, where the contract asks for {want}",
+      "const": "{at} must be {want}",
+      "enum": "{at} must be one of {want}",
+      "short": "{at} is shorter than {n} characters",
+      "long": "{at} is longer than {n} characters",
+      "pattern": "{at} doesn't match {want}",
+      "few": "{at} has fewer than {n} items",
+      "required": "{at} has no {name}",
+      "extra": "{at} has {name}, which the contract doesn't allow",
+      "one": "Statement {n} holds {k} statements",
+      "writes": "Statement {n} writes, with {what}",
+      "server": "Statement {n} was refused",
+      "nokey": "{table} is joined without a pair of columns",
+      "unkeyed": "No key relates {a} and {b}",
+      "isnot": "{name} is declared as {is}, and the statement returns {got}",
+      "through": "{name} is declared as reached through {through}, and the statement joins {table} on {got}",
+      "shape": "Statement {n} returns {got}, and the reply declares {want}",
+      "more": "The repair changes more than qualifying {names}"
+    },
+    "tools": {
+      "columns": "Read {table}",
+      "columnsN": "{n} columns · {k} keys",
+      "probe": "Probed",
+      "rows1": "1 row",
+      "rows": "{n} rows"
+    }
   }
 }

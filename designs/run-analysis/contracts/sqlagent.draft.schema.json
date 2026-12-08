@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/sqlagent.draft.json",
+  "title": "The SQL agent's recorded conversations",
+  "description": "What SQL Studio's agent says in this design, recorded: for each conversation, what it answers (a request in the person's words, or a statement the database refused) and each round the model takes: the ask-model run it is, its time and tokens, what it thought, the tools it used and its reply. The design simulates the model only. The harness's tools and checks run in the page, on the design's database and the identity database's catalog (js/sqlagent.js), so whether a round holds is worked out, never recorded. The loop stops when a reply holds every check, when a reply changes nothing, or when the recording ends.",
+  "type": "object",
+  "required": ["$schema", "about", "model", "harnessSeconds", "checks", "conversations"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "model": {
+      "type": "object",
+      "required": ["capability", "model", "provider"],
+      "additionalProperties": false,
+      "description": "The estate capability each round is a run of, and the model it reaches.",
+      "properties": {
+        "capability": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "provider": { "type": "string", "minLength": 1 }
+      }
+    },
+    "harnessSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "How long the harness takes to check a reply, in the simulation's seconds." },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The harness's checks, in the order it makes them. Their words are in data/surface.json under sqlAgent.checks.",
+      "items": {
+        "type": "object",
+        "required": ["id", "glyph"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["contract", "readonly", "binds", "keys", "lineage", "shape", "minimal"] },
+          "glyph": { "type": "string", "minLength": 1 },
+          "kinds": { "type": "array", "items": { "enum": ["compose", "repair"] }, "minItems": 1, "description": "The conversations it applies to, when not all of them." }
+        }
+      }
+    },
+    "conversations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "turns"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "kind": { "enum": ["compose", "repair"] },
+          "request": { "type": "string", "minLength": 1, "description": "A compose conversation's request, in the person's words. A request typed the same way, case and spacing aside, plays this conversation." },
+          "given": { "type": "string", "minLength": 1, "description": "A repair conversation's statement, as the database refused it. A refusal of the same statement, case and spacing aside, plays this conversation." },
+          "turns": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["run", "seconds", "tokens", "thought", "tools", "reply"],
+              "additionalProperties": false,
+              "properties": {
+                "run": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "description": "The ask-model run this round is (synthetic)." },
+                "seconds": { "type": "number", "exclusiveMinimum": 0 },
+                "tokens": {
+                  "type": "object",
+                  "required": ["in", "out"],
+                  "additionalProperties": false,
+                  "properties": { "in": { "type": "integer", "minimum": 0 }, "out": { "type": "integer", "minimum": 0 } }
+                },
+                "thought": { "type": "string", "minLength": 1, "description": "What the model said it was doing, streamed to the pane as it works." },
+                "tools": {
+                  "type": "array",
+                  "description": "What the model asked the harness for before it replied. The harness answers each in the page.",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": ["kind", "of"],
+                        "additionalProperties": false,
+                        "properties": { "kind": { "const": "columns" }, "of": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$", "description": "A table, as schema.table: its columns and keys, from the catalog." } }
+                      },
+                      {
+                        "type": "object",
+                        "required": ["kind", "sql"],
+                        "additionalProperties": false,
+                        "properties": { "kind": { "const": "probe" }, "sql": { "type": "string", "minLength": 1, "description": "A statement that changes nothing, run on the database." } }
+                      }
+                    ]
+                  }
+                },
+                "reply": { "$ref": "sql-draft.draft.json" }
+              }
+            }
+          }
+        },
+        "allOf": [
+          { "if": { "properties": { "kind": { "const": "compose" } } }, "then": { "required": ["request"] } },
+          { "if": { "properties": { "kind": { "const": "repair" } } }, "then": { "required": ["given"] } }
+        ]
+      }
+    }
+  }
+}

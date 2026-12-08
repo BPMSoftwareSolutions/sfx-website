@@ -123,6 +123,21 @@
       }
     },
     {
+      "id": "agent",
+      "word": "Ask the agent",
+      "glyph": "ask",
+      "key": "Ctrl+I",
+      "in": [
+        "sql"
+      ],
+      "cmd": {
+        "agentPane": "toggle"
+      },
+      "keys": [
+        "Ctrl+I"
+      ]
+    },
+    {
       "id": "explorer",
       "word": "All history",
       "glyph": "history",
