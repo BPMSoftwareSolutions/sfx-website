@@ -235,3 +235,4 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
 .rv .beats { display: flex; flex-wrap: wrap; gap: 6px; }
 .rv .beats a { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--accent-3); }
 .rv .needs td:first-child { color: var(--accent-3); width: 220px; }
+.rv .needs td:first-child .where { display: block; margin-top: 4px; font: 400 11.5px var(--font); color: var(--muted-2); }

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/identity.draft.json",
+  "title": "What the identity database has for conversations today",
+  "description": "The conversation schema of the SFX identity database as scripts/conversation-read.mjs read it from the catalog views: each table with its columns, check rules and defaults, and each procedure with its parameters, its definition named by SHA-256 and size (never its text), the actions its input names and the refusal codes it answers. No row is read. Reference for the backend team; nothing in the design is decided by it. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "read", "tables", "procedures"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["server", "database", "at", "by", "statement", "rows"],
+      "properties": {
+        "server": { "type": "string", "minLength": 1 },
+        "database": { "type": "string", "minLength": 1 },
+        "at": { "type": "string", "format": "date-time" },
+        "by": { "type": "string", "minLength": 1 },
+        "statement": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "rows": { "const": "none: catalog views only" }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "created", "columns", "checks", "defaults"],
+        "properties": {
+          "name": { "$ref": "#/$defs/name" },
+          "created": { "type": "string", "format": "date-time" },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type", "nullable"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "type": { "type": "string", "minLength": 1 },
+                "length": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "max" }] },
+                "nullable": { "type": "boolean" }
+              }
+            }
+          },
+          "checks": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "defaults": { "type": "object", "additionalProperties": { "type": "string" } }
+        }
+      }
+    },
+    "procedures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "created", "modified", "parameters", "definition", "operations", "codes"],
+        "properties": {
+          "name": { "$ref": "#/$defs/name" },
+          "created": { "type": "string", "format": "date-time" },
+          "modified": { "type": "string", "format": "date-time" },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type"],
+              "properties": { "name": { "type": "string", "pattern": "^@" }, "type": { "type": "string" }, "output": { "const": true } }
+            }
+          },
+          "definition": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sha256", "bytes"],
+            "properties": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "bytes": { "type": "integer", "minimum": 1 } }
+          },
+          "operations": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" } },
+          "codes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" }
+  }
+}

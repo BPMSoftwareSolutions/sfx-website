@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/coding-agent/needs.draft.json",
-  "title": "What the build needs from the platform",
-  "description": "Each need is a capability the API capability catalogue publishes (admitted through the existing admission, output and evidence operations) or a change to something that exists; never an sfx-api operation. A need circuit maintenance already records is named by its ID (shared, or a need's shares) and read there. `seen` names scene#beat. Draft: the design's, never shipped.",
+  "title": "What the build needs from the platform, and where each lands",
+  "description": "What the screens need from the backend, from what the conversation lets a person do, never from what the backend does today; the backend team decides how each is met. Each is a command the API capability catalogue publishes (answered by its route when it only reads, admitted through POST /runs when it changes something) or a change: what the identity database keeps, what OV3 does, or the app's routing. Never an sfx-api operation. A need circuit maintenance already records is named by its ID (shared, or a need's shares) and read there. `seen` names scene#beat; `today` names the app's source that does it today where the design doesn't draw it yet. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "about", "needs", "shared"],
@@ -15,21 +15,28 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "kind", "word", "what", "seen"],
+        "required": ["id", "kind", "where", "word", "what"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
-          "kind": { "enum": ["capability", "change"] },
-          "capability": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["command", "change"] },
+          "command": { "$ref": "#/$defs/id" },
+          "where": { "enum": ["catalogue", "identity", "agent", "app"] },
+          "via": { "type": "string", "minLength": 1 },
           "word": { "type": "string", "minLength": 1 },
           "what": { "type": "string", "minLength": 1 },
           "shares": { "$ref": "#/$defs/id" },
-          "seen": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$" } }
+          "seen": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$" } },
+          "today": { "type": "string", "pattern": "^src/[a-z0-9/.-]+$" }
         },
-        "if": { "properties": { "kind": { "const": "capability" } } },
-        "then": { "required": ["capability"] }
+        "anyOf": [{ "required": ["seen"] }, { "required": ["today"] }],
+        "if": { "properties": { "kind": { "const": "command" } } },
+        "then": { "required": ["command", "via"], "properties": { "where": { "const": "catalogue" } } },
+        "else": { "not": { "anyOf": [{ "required": ["command"] }, { "required": ["via"] }] } }
       }
     },
     "shared": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }
   },
-  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+  }
 }

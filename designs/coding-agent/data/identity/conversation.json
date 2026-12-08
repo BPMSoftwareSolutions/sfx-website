@@ -1,0 +1,434 @@
+{
+  "$schema": "../../contracts/identity.draft.schema.json",
+  "read": {
+    "server": "bpmsoftwaresolutions.database.windows.net",
+    "database": "sfx-identity",
+    "at": "2026-12-08T19:22:54.989Z",
+    "by": "designs/coding-agent/scripts/conversation-read.mjs",
+    "statement": "sha256:77ab78db07c91bef60b09752b0b51fe4a8979dec20e86c21f46066bab603b8e9",
+    "rows": "none: catalog views only"
+  },
+  "tables": [
+    {
+      "name": "conversation.conversation",
+      "created": "2026-11-07T04:26:26.707Z",
+      "columns": [
+        {
+          "name": "conversation_id",
+          "type": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "principal_id",
+          "type": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "objective",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "source_refs_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "varchar",
+          "length": 16,
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "completion_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetimeoffset",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetimeoffset",
+          "nullable": false
+        }
+      ],
+      "checks": [
+        "(isjson([source_refs_json])=(1))",
+        "([state]='CANCELLED' OR [state]='COMPLETED' OR [state]='WAITING' OR [state]='OPEN')",
+        "([revision]>(0))",
+        "([completion_json] IS NULL OR isjson([completion_json])=(1))"
+      ],
+      "defaults": {}
+    },
+    {
+      "name": "conversation.installation",
+      "created": "2026-11-07T04:26:26.750Z",
+      "columns": [
+        {
+          "name": "package_id",
+          "type": "varchar",
+          "length": 64,
+          "nullable": false
+        },
+        {
+          "name": "installed_at",
+          "type": "datetimeoffset",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "nvarchar",
+          "length": 1000,
+          "nullable": false
+        }
+      ],
+      "checks": [],
+      "defaults": {}
+    },
+    {
+      "name": "conversation.thread",
+      "created": "2026-11-07T04:26:26.730Z",
+      "columns": [
+        {
+          "name": "thread_id",
+          "type": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "conversation_id",
+          "type": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "parent_thread_id",
+          "type": "uniqueidentifier",
+          "nullable": true
+        },
+        {
+          "name": "responsibility",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "agent_id",
+          "type": "nvarchar",
+          "length": 255,
+          "nullable": true
+        },
+        {
+          "name": "binding_id",
+          "type": "uniqueidentifier",
+          "nullable": true
+        },
+        {
+          "name": "inherited_context_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "checkpoint_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "covered_through_sequence",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "next_sequence",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "varchar",
+          "length": 16,
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetimeoffset",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "datetimeoffset",
+          "nullable": false
+        }
+      ],
+      "checks": [
+        "(isjson([inherited_context_json])=(1))",
+        "(isjson([checkpoint_json])=(1))",
+        "([state]='CANCELLED' OR [state]='COMPLETED' OR [state]='WAITING' OR [state]='OPEN')",
+        "([revision]>(0))",
+        "([parent_thread_id] IS NULL OR [parent_thread_id]<>[thread_id])"
+      ],
+      "defaults": {
+        "covered_through_sequence": "((0))",
+        "next_sequence": "((1))"
+      }
+    },
+    {
+      "name": "conversation.turn",
+      "created": "2026-11-07T04:26:26.747Z",
+      "columns": [
+        {
+          "name": "turn_id",
+          "type": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "thread_id",
+          "type": "uniqueidentifier",
+          "nullable": false
+        },
+        {
+          "name": "sequence_number",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "request_digest",
+          "type": "binary",
+          "length": 32,
+          "nullable": false
+        },
+        {
+          "name": "message",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "context_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "ov3_request_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": false
+        },
+        {
+          "name": "response_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": true
+        },
+        {
+          "name": "response_digest",
+          "type": "binary",
+          "length": 32,
+          "nullable": true
+        },
+        {
+          "name": "inference_evidence_json",
+          "type": "nvarchar",
+          "length": "max",
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "type": "varchar",
+          "length": 24,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "datetimeoffset",
+          "nullable": false
+        },
+        {
+          "name": "completed_at",
+          "type": "datetimeoffset",
+          "nullable": true
+        }
+      ],
+      "checks": [
+        "(isjson([context_json])=(1))",
+        "(isjson([ov3_request_json])=(1))",
+        "([response_json] IS NULL OR isjson([response_json])=(1))",
+        "([inference_evidence_json] IS NULL OR isjson([inference_evidence_json])=(1))",
+        "([state]='RECONCILIATION_REQUIRED' OR [state]='RETURNED' OR [state]='PREPARED')"
+      ],
+      "defaults": {}
+    }
+  ],
+  "procedures": [
+    {
+      "name": "conversation.manage",
+      "created": "2026-11-07T04:26:26.790Z",
+      "modified": "2026-11-07T04:26:26.790Z",
+      "parameters": [
+        {
+          "name": "@input",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@result",
+          "type": "nvarchar",
+          "output": true
+        }
+      ],
+      "definition": {
+        "sha256": "362656c6749137cf9e6ece91693a11ee3d4726b62809677557d30f0abc1b3776",
+        "bytes": 40178
+      },
+      "operations": [
+        "open",
+        "fork",
+        "read",
+        "list",
+        "checkpoint",
+        "prepare",
+        "record",
+        "interrupt",
+        "reconcile",
+        "resume",
+        "close"
+      ],
+      "codes": [
+        "CM_ACTION_INVALID",
+        "CM_ACTIVE_PRINCIPAL_REQUIRED",
+        "CM_CHECKPOINT_ARRAYS_REQUIRED",
+        "CM_CHECKPOINT_CANNOT_COVER_UNRECONCILED_TURN",
+        "CM_CHECKPOINT_INVALID",
+        "CM_COMPLETION_EVIDENCE_AND_OBLIGATIONS_REQUIRED",
+        "CM_CONTEXT_BUDGET_INVALID",
+        "CM_CONTEXT_SELECTION_REQUIRED_CHECKPOINT_OR_FORK_NO_TRUNCATION",
+        "CM_CONVERSATION_BUSY",
+        "CM_CONVERSATION_ID_CONFLICT",
+        "CM_CONVERSATION_ID_REQUIRED",
+        "CM_CONVERSATION_NOT_ACCESSIBLE",
+        "CM_EXPLICIT_CLOSURE_BASIS_REQUIRED",
+        "CM_FORK_INPUT_INVALID",
+        "CM_JSON_REQUIRED",
+        "CM_OBJECTIVE_AND_SOURCE_ARRAY_REQUIRED",
+        "CM_OPEN_CHILD_THREADS",
+        "CM_PAGE_INPUT_INVALID",
+        "CM_PAGE_SIZE_INVALID",
+        "CM_PARENT_THREAD_NOT_OPEN",
+        "CM_RECONCILE_TURN_BEFORE_CLOSE",
+        "CM_RECONCILE_TURN_BEFORE_RESUME",
+        "CM_RECONCILIATION_EVIDENCE_REQUIRED",
+        "CM_RESPONSE_CONFLICT",
+        "CM_RESPONSE_LINEAGE_MISMATCH",
+        "CM_RESPONSE_OBJECT_REQUIRED",
+        "CM_STALE_THREAD_REVISION",
+        "CM_THREAD_CLOSED",
+        "CM_THREAD_ID_ALREADY_EXISTS_READ_BEFORE_RETRY",
+        "CM_THREAD_NOT_ACCESSIBLE",
+        "CM_TURN_ALREADY_RETURNED",
+        "CM_TURN_ID_AND_MESSAGE_REQUIRED",
+        "CM_TURN_ID_CONFLICT",
+        "CM_TURN_NOT_FOUND",
+        "CM_TURN_RECONCILIATION_REQUIRED_NO_AUTOMATIC_REPLAY",
+        "CM_UNRESOLVED_TURN_REQUIRED",
+        "CM_UNRESOLVED_TURN_REQUIRES_RECONCILIATION"
+      ]
+    },
+    {
+      "name": "identity.register_conversation_binding",
+      "created": "2026-11-07T04:26:26.773Z",
+      "modified": "2026-11-07T04:26:26.773Z",
+      "parameters": [
+        {
+          "name": "@binding_id",
+          "type": "uniqueidentifier"
+        },
+        {
+          "name": "@workflow_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@workflow_revision",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@scenario_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@operation_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@role_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@model_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@binding_json",
+          "type": "nvarchar"
+        }
+      ],
+      "definition": {
+        "sha256": "56e06f6aea731223b35859d7bc10ccb07ca7813b723254d20ca266880beb2bd8",
+        "bytes": 4214
+      },
+      "operations": [],
+      "codes": [
+        "CM_BINDING_ID_CONFLICT",
+        "CM_BINDING_INPUT_INVALID",
+        "CM_MODEL_OR_ROLE_NOT_REGISTERED"
+      ]
+    },
+    {
+      "name": "identity.register_conversation_model",
+      "created": "2026-11-07T04:26:26.760Z",
+      "modified": "2026-11-07T04:26:26.760Z",
+      "parameters": [
+        {
+          "name": "@model_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@provider_id",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@declared_version",
+          "type": "nvarchar"
+        },
+        {
+          "name": "@definition_json",
+          "type": "nvarchar"
+        }
+      ],
+      "definition": {
+        "sha256": "727bd97a945ce153e680bbe945effdc237d38e8a25d66a6fed19ad37d6ff6da5",
+        "bytes": 3082
+      },
+      "operations": [],
+      "codes": [
+        "CM_MODEL_ID_CONFLICT",
+        "CM_MODEL_INPUT_INVALID"
+      ]
+    }
+  ]
+}

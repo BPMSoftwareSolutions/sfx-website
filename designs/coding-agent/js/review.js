@@ -32,7 +32,7 @@ const shots = T.screens.map((/** @type {any} */ x, /** @type {number} */ i) => {
 }).join('');
 
 const acceptance = T.acceptance.map((/** @type {any} */ a) => `<tr><td>${a.n}</td><td>${esc(a.text)}</td><td><div class="beats">${a.beats.map((/** @type {[string, string]} */ [s, b]) => beatLink(s, b)).join('')}</div></td></tr>`).join('');
-const needs = D.needs.needs.map((/** @type {any} */ n) => `<tr><td>${esc(n.word)}</td><td>${esc(n.what)}</td><td><div class="beats">${n.seen.map((/** @type {string} */ s) => { const [a, b] = s.split('#'); return beatLink(a, b); }).join('')}</div></td></tr>`).join('')
+const needs = D.needs.needs.map((/** @type {any} */ n) => `<tr><td>${esc(n.word)}<small class="where">${esc([W.where[n.where], n.via].filter(Boolean).join(' · '))}</small></td><td>${esc(n.what)}</td><td>${n.today ? `<span class="meta">${esc(fill(W.today, { path: n.today }))}</span>` : ''}<div class="beats">${(n.seen ?? []).map((/** @type {string} */ s) => { const [a, b] = s.split('#'); return beatLink(a, b); }).join('')}</div></td></tr>`).join('')
   + Object.entries(D.needs.shared).map(([id, n]) => `<tr><td>${esc(id)}</td><td>${esc(/** @type {any} */ (n)?.what ?? '')}</td><td><span class="meta">${esc(W.shared)}</span></td></tr>`).join('');
 
 const page = /** @type {HTMLElement} */ (document.getElementById('review'));

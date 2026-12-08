@@ -18,14 +18,16 @@
     "acceptanceSub": "Each item of the brief's repository design acceptance, and the steps of the scenes that show it. The design's checks hold each one (scripts/check.mjs).",
     "real": "What is the platform's, and what is the design's",
     "needs": "What the build needs",
-    "needsSub": "What the conversation needs that the platform doesn't do yet. Each is a capability the API catalogue publishes or a change to something that exists, never an sfx-api operation.",
+    "needsSub": "What the conversation needs that the platform doesn't do yet, and where each one lands: a command of the API capability catalogue, what the identity database keeps, what OV3 does, or the app's routing. Each starts from what the screens let a person do, never from what the backend does today, and the backend team decides how to meet it. None is an sfx-api operation. The README says how they fit together.",
     "open": "Open the conversation",
     "play": "Play",
     "closed": "Play with details closed",
     "steps": "{n} steps",
     "chapters": "{n} chapters",
     "at": "Step {n}",
-    "shared": "Recorded by circuit maintenance"
+    "shared": "Recorded by circuit maintenance",
+    "where": { "catalogue": "API capability catalogue", "identity": "Identity database", "agent": "OV3", "app": "The app" },
+    "today": "Done by the Workbench today ({path}); the design doesn't draw it yet"
   },
   "scenes": ["question", "pickup", "correction", "blocked", "dividend", "resilience"],
   "screens": [

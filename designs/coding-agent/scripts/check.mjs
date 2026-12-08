@@ -65,7 +65,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes', 'data/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -150,7 +150,11 @@ const C = D.conversations;
   if (C[T.fallback] && C[T.fallback].replies[0].when.length) found.push(`story: the fallback's first reply has patterns`);
   for (const x of T.examples) { const [c, r] = x.reply.split('#'); const y = C[c]?.replies.find((/** @type {any} */ z) => z.id === r); if (!y?.example) found.push(`story/examples: ${x.reply} offers no example`); }
   for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const d of ids.filter((/** @type {string} */ x, /** @type {number} */ i) => ids.indexOf(x) !== i)) found.push(`scenes/${s.id}: a second beat ${d}`); }
-  for (const n of D.needs.needs) { for (const s of n.seen) { const [a, b] = s.split('#'); beat(a, b, `needs/${n.id}`); } if (n.shares && !(n.shares in D.needs.shared)) found.push(`needs/${n.id}: shares ${n.shares}, which isn't listed as shared`); }
+  for (const n of D.needs.needs) {
+    for (const s of n.seen ?? []) { const [a, b] = s.split('#'); beat(a, b, `needs/${n.id}`); }
+    if (n.shares && !(n.shares in D.needs.shared)) found.push(`needs/${n.id}: shares ${n.shares}, which isn't listed as shared`);
+    if (n.today && !fs.existsSync(path.join(ROOT, n.today))) found.push(`needs/${n.id}: today names ${n.today}, which isn't in the repository`);
+  }
   for (const [id, n] of Object.entries(D.needs.shared)) if (!n) found.push(`needs/shared: ${id} is no need circuit maintenance records`);
   report('every reference resolves', found);
 }
