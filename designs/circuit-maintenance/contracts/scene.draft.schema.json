@@ -159,6 +159,13 @@
                   "items": {
                     "$ref": "#/$defs/action"
                   }
+                },
+                "by": {
+                  "enum": [
+                    "person",
+                    "agent"
+                  ],
+                  "description": "Whose hands the beat is in: the person (the default), or the authoring agent, which works the workbench with the same operations and its own cursor."
                 }
               }
             }
@@ -235,6 +242,28 @@
               "type": "integer",
               "minimum": 100,
               "maximum": 10000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "write",
+            "text"
+          ],
+          "description": "The agent writes a value it has already worked out (an expression, a member of a source, a contract) into a field, whole, filling in at its own pace. Only an agent's beat writes; a person types.",
+          "properties": {
+            "write": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
+              "maxLength": 160,
+              "description": "A target the screen draws (its data-t): a part (operation:model), a tile (tile:op-model), an action (act:remove), a field (input:schema), a choice (opt:step:model) or a control (top:run, ok)."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12000
             }
           }
         }

@@ -24,12 +24,19 @@ const hostOf = (url) => String(url ?? '').replace(/^https?:\/\//, '').split('/')
 
 // ------------------------------------------------------------------ the catalogue as staged
 
-/** The catalogue's parts as staged: its servers, their tools, the estate's own tools, and the roles that select from it. @param {any} S @param {any} D */
+/**
+ * The catalogue's parts as staged: its servers, their tools, the estate's own tools, and the roles that select from it. A capability composed on
+ * the workbench and offered to models is one of the estate's tools as soon as it is staged: its intent, its questions and its input, selectable.
+ * @param {any} S @param {any} D
+ */
 export function partsOf(S, D) {
+  const entries = itemsOf(S.E, null, 'entry', D).filter(live);
+  const offered = Object.values(S.E.circuits).filter((/** @type {any} */ c) => c.mcp === true && c.source !== 'declared' && !entries.some((/** @type {any} */ e) => e.id === c.id))
+    .map((/** @type {any} */ c) => ({ id: c.id, intent: c.words?.intent ?? '', inquiries: c.inquiries ?? [], keywords: [], roots: 1, inputs: (c.given?.fields ?? []).filter(live).length, selectable: true, excluded: false, composed: true }));
   return {
     servers: itemsOf(S.E, null, 'server', D).filter(live),
     tools: itemsOf(S.E, null, 'tool', D).filter(live),
-    entries: itemsOf(S.E, null, 'entry', D).filter(live),
+    entries: [...entries, ...offered],
     roles: (S.E.roles ?? []).filter((/** @type {any} */ r) => live(r) && r.tools),
   };
 }

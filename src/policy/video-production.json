@@ -143,6 +143,10 @@
       }
     ],
     "says": [
+      { "write": "npm", "say": "N P M" },
+      { "write": "PyPI", "say": "Pie P I" },
+      { "write": "NumPy", "say": "Num Pie" },
+      { "write": "CPython", "say": "C Python" },
       { "write": "UI/UX", "say": "U I, U X" },
       { "write": "OpenAI", "say": "Open A I" },
       { "write": "API", "say": "A P I" },

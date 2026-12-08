@@ -19,7 +19,8 @@
     "mcp",
     "xp",
     "providers",
-    "source"
+    "source",
+    "agent"
   ],
   "properties": {
     "$schema": {
@@ -182,7 +183,10 @@
         "perWord",
         "gap",
         "speeds",
-        "height"
+        "height",
+        "agentCps",
+        "writeSteps",
+        "writeMs"
       ],
       "properties": {
         "speed": {
@@ -232,6 +236,21 @@
         "height": {
           "type": "number",
           "minimum": 0
+        },
+        "agentCps": {
+          "type": "number",
+          "minimum": 1,
+          "description": "How fast the agent types, in characters a second, when a beat is the agent's own (beat by: agent): it writes what it has already worked out."
+        },
+        "writeSteps": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many runs an agent's write fills in over."
+        },
+        "writeMs": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How long an agent's write takes to fill in, whatever its length."
         }
       }
     },
@@ -432,6 +451,21 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1000
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checks"
+      ],
+      "description": "The authoring agent's panel beside the workbench.",
+      "properties": {
+        "checks": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many of the checks it answers are listed before the rest are counted."
         }
       }
     }

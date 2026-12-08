@@ -165,6 +165,12 @@ function closure(value) {
  * @returns {any}
  */
 export function evaluate(x, scope, named = {}) {
+  // What it answers is the kernels'; a refusal also names the innermost node it came from, so a harness can say where.
+  try { return evaluateNode(x, scope, named); } catch (e) { if (e && typeof e === 'object' && /** @type {any} */ (e).code && !(/** @type {any} */ (e).node)) /** @type {any} */ (e).node = x; throw e; }
+}
+
+/** One node, evaluated: the operators as the kernels' evaluator answers them. @param {any} x @param {any} scope @param {Record<string, any>} named @returns {any} */
+function evaluateNode(x, scope, named) {
   if (x === null || typeof x !== 'object' || Array.isArray(x)) return x;
   const ev = (/** @type {any} */ v, next = scope) => evaluate(v, next, named);
   const each = (/** @type {any} */ item, /** @type {number} */ i) => ({ ...scope, [x.as]: item, [`${x.as}Index`]: i });
@@ -232,7 +238,7 @@ export function evaluate(x, scope, named = {}) {
   }
 }
 
-/** Evaluate, answering a value or the code it was refused with. @param {any} x @param {Record<string, any>} scope @param {Record<string, any>} [named] @returns {{value?: any, refused?: string}} */
+/** Evaluate, answering a value or the code it was refused with. @param {any} x @param {Record<string, any>} scope @param {Record<string, any>} [named] @returns {{value?: any, refused?: string, node?: any}} */
 export function preview(x, scope, named = {}) {
-  try { return { value: evaluate(x, scope, named) }; } catch (e) { return { refused: /** @type {any} */ (e).code ?? /** @type {Error} */ (e).message }; }
+  try { return { value: evaluate(x, scope, named) }; } catch (e) { return { refused: /** @type {any} */ (e).code ?? /** @type {Error} */ (e).message, node: /** @type {any} */ (e).node ?? null }; }
 }

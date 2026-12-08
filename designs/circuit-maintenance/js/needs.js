@@ -35,7 +35,7 @@ export function capabilityNeedsOf(S, D, cap) {
     opened: changed && c._state !== 'added' ? [] : null,
     searched: (c.operations ?? []).some((/** @type {any} */ o) => live(o) && o._state === 'added' && o.calls) ? [] : null,
     tried: S.run?.result?.cap === cap ? [] : null,
-    specified: Object.values(D.sessions ?? {}).some((/** @type {any} */ x) => x.stations.some((/** @type {any} */ st) => st.station === 'specify' && st.held?.capability?.id === cap)) ? [] : null,
+    specified: Object.values(D.sessions ?? {}).some((/** @type {any} */ x) => x.drafts.some((/** @type {any} */ d) => d.specification.capability.id === cap)) ? [] : null,
     experience: c.experience && live(c.experience) && c.experience.source !== 'declared' ? [] : null,
     tools: (() => { const t = (S.E.roles ?? []).filter((/** @type {any} */ r) => r.capability === cap && live(r) && r.tools && ((r.tools.servers ?? []).length || r.tools.page !== D.models.roles.find((/** @type {any} */ x) => x.id === r.id)?.tools?.page)).map((/** @type {any} */ r) => r.id); return t.length ? t : null; })(),
     keyword: (() => { const k = [...new Set(schemasIn(s).flatMap((x) => keywordsBeyond(x, D)))]; return k.length ? k : null; })(),

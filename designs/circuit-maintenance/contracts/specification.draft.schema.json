@@ -52,9 +52,11 @@
       "required": ["name", "kind", "does"],
       "properties": {
         "name": { "$ref": "#/$defs/id", "description": "The step's name: lowercase words joined by hyphens, unique in the capability, never a field's name." },
-        "kind": { "enum": ["read", "invocation", "model", "system-one", "transform"], "description": "What it does (data/kinds.json steps): read the estate's database with a statement; call a capability; ask a model, which answers under the schema its answers describe; ask System One a question it answers with a probability; or work a value out of the given and earlier steps, with an expression and no provider." },
+        "kind": { "enum": ["read", "invocation", "model", "system-one", "transform", "for-each"], "description": "What it does (data/kinds.json steps): read the estate's database with a statement; call a capability; ask a model, which answers under the schema its answers describe; ask System One a question it answers with a probability; work a value out of the given and earlier steps, with an expression and no provider; or, in a later scenario, call a capability once for each item of a list (the kernels' for-each, written into the source)." },
         "does": { "$ref": "#/$defs/sentence", "description": "What it does, in one sentence." },
         "provider": { "type": "string", "minLength": 1, "maxLength": 64, "description": "invocation: the capability it calls. model: ask-model. system-one: ask-system-one. read: the database it reads (sfx-estate-database or sfx-identity-database). transform: none. Every provider named is listed in providers." },
+        "over": { "type": "string", "minLength": 1, "maxLength": 64, "description": "for-each: the given field that holds the list it runs over." },
+        "bound": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "for-each: the most times it runs, whatever the list holds." },
         "passes": { "type": "array", "items": { "$ref": "#/$defs/pass" }, "description": "invocation: what fills each field of the called capability's input. Every field it requires is filled." },
         "role": { "$ref": "#/$defs/id", "description": "model and system-one: the model role's id, unique in the capability." },
         "instructions": { "type": "string", "minLength": 1, "maxLength": 1200, "description": "model and system-one: what the model is told to do, or the question System One answers." },

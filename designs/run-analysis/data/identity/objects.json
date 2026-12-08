@@ -1,0 +1,7237 @@
+{
+ "$schema": "../../contracts/objects.draft.schema.json",
+ "read": {
+  "server": "bpmsoftwaresolutions.database.windows.net",
+  "database": "sfx-identity",
+  "at": "2026-12-08T12:53:08.822Z",
+  "by": "designs/run-analysis/scripts/objects-read.mjs",
+  "statement": "sha256:84ab12007f5cbb0407f3da0ed684a3d2675a33c2286c7a4fc89b873550bb27f8",
+  "rows": "none: catalog views only"
+ },
+ "engine": {
+  "compatibility": 170,
+  "collation": "SQL_Latin1_General_CP1_CI_AS",
+  "readCommittedSnapshot": true,
+  "snapshotIsolation": "ON",
+  "edition": "5",
+  "version": "Microsoft SQL Azure (RTM) - 12.0.2000.8"
+ },
+ "schemas": [
+  "conversation",
+  "evidence",
+  "identity",
+  "ledger",
+  "memory",
+  "report",
+  "wildlife"
+ ],
+ "objects": [
+  {
+   "schema": "conversation",
+   "name": "conversation",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.707Z",
+   "modified": "2026-11-07T04:26:26.750Z",
+   "rows": 2,
+   "columns": [
+    {
+     "name": "conversation_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "objective",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "source_refs_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "state",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "completion_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__conversa__311E7E9A35B4F9E6",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "conversation_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "ix_cm_owner_updated",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": false,
+     "keys": [
+      "principal_id",
+      "updated_at DESC"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__conversat__princ__0B7CAB7B",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__conversat__compl__0F4D3C5F",
+     "definition": "([completion_json] IS NULL OR isjson([completion_json])=(1))"
+    },
+    {
+     "name": "CK__conversat__revis__0E591826",
+     "definition": "([revision]>(0))"
+    },
+    {
+     "name": "CK__conversat__sourc__0C70CFB4",
+     "definition": "(isjson([source_refs_json])=(1))"
+    },
+    {
+     "name": "CK__conversat__state__0D64F3ED",
+     "definition": "([state]='CANCELLED' OR [state]='COMPLETED' OR [state]='WAITING' OR [state]='OPEN')"
+    }
+   ]
+  },
+  {
+   "schema": "conversation",
+   "name": "installation",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.750Z",
+   "modified": "2026-11-07T04:26:26.750Z",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "package_id",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "installed_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "description",
+     "type": "nvarchar",
+     "length": 1000,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__installa__63846AE87A288588",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "package_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "conversation",
+   "name": "manage",
+   "type": "procedure",
+   "created": "2026-11-07T04:26:26.790Z",
+   "modified": "2026-11-07T04:26:26.790Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "362656c6749137cf9e6ece91693a11ee3d4726b62809677557d30f0abc1b3776",
+    "bytes": 40178
+   },
+   "references": [
+    "conversation.conversation",
+    "conversation.thread",
+    "conversation.turn",
+    "identity.principal",
+    "identity.workflow_model_binding"
+   ]
+  },
+  {
+   "schema": "conversation",
+   "name": "thread",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.730Z",
+   "modified": "2026-11-07T04:26:26.753Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "thread_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "conversation_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "parent_thread_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "responsibility",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    },
+    {
+     "name": "binding_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "inherited_context_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "checkpoint_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "covered_through_sequence",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "next_sequence",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "state",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__thread__7411E2F05B93C0CD",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "thread_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_cm_thread_conversation",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "conversation_id",
+      "thread_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "ix_cm_threads",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": false,
+     "keys": [
+      "conversation_id",
+      "parent_thread_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__thread__binding___1411F17C",
+     "references": "identity.workflow_model_binding",
+     "columns": [
+      "binding_id"
+     ],
+     "refColumns": [
+      "binding_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK__thread__conversa__131DCD43",
+     "references": "conversation.conversation",
+     "columns": [
+      "conversation_id"
+     ],
+     "refColumns": [
+      "conversation_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_cm_thread_parent",
+     "references": "conversation.thread",
+     "columns": [
+      "conversation_id",
+      "parent_thread_id"
+     ],
+     "refColumns": [
+      "conversation_id",
+      "thread_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__thread__checkpoi__15FA39EE",
+     "definition": "(isjson([checkpoint_json])=(1))"
+    },
+    {
+     "name": "CK__thread__inherite__150615B5",
+     "definition": "(isjson([inherited_context_json])=(1))"
+    },
+    {
+     "name": "CK__thread__revision__19CACAD2",
+     "definition": "([revision]>(0))"
+    },
+    {
+     "name": "CK__thread__state__18D6A699",
+     "definition": "([state]='CANCELLED' OR [state]='COMPLETED' OR [state]='WAITING' OR [state]='OPEN')"
+    },
+    {
+     "name": "ck_cm_thread_parent",
+     "definition": "([parent_thread_id] IS NULL OR [parent_thread_id]<>[thread_id])"
+    }
+   ]
+  },
+  {
+   "schema": "conversation",
+   "name": "turn",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.747Z",
+   "modified": "2026-11-07T04:26:26.747Z",
+   "rows": 4,
+   "columns": [
+    {
+     "name": "turn_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "thread_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "sequence_number",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "request_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "message",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "context_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "ov3_request_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "response_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "response_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": true
+    },
+    {
+     "name": "inference_evidence_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "state",
+     "type": "varchar",
+     "length": 24,
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "completed_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__turn__40E368307A464A00",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "turn_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_cm_turn_sequence",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "thread_id",
+      "sequence_number"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__turn__thread_id__1F83A428",
+     "references": "conversation.thread",
+     "columns": [
+      "thread_id"
+     ],
+     "refColumns": [
+      "thread_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__turn__context_js__2077C861",
+     "definition": "(isjson([context_json])=(1))"
+    },
+    {
+     "name": "CK__turn__inference___2354350C",
+     "definition": "([inference_evidence_json] IS NULL OR isjson([inference_evidence_json])=(1))"
+    },
+    {
+     "name": "CK__turn__ov3_reques__216BEC9A",
+     "definition": "(isjson([ov3_request_json])=(1))"
+    },
+    {
+     "name": "CK__turn__response_j__226010D3",
+     "definition": "([response_json] IS NULL OR isjson([response_json])=(1))"
+    },
+    {
+     "name": "CK__turn__state__24485945",
+     "definition": "([state]='RECONCILIATION_REQUIRED' OR [state]='RETURNED' OR [state]='PREPARED')"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "access_audit",
+   "type": "table",
+   "created": "2026-10-06T15:26:22.703Z",
+   "modified": "2026-10-06T15:26:22.703Z",
+   "rows": 1071764,
+   "columns": [
+    {
+     "name": "audit_id",
+     "type": "bigint",
+     "nullable": false,
+     "identity": true
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "read_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_audit",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "audit_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__access_au__princ__4B422AD5",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK__access_au__run_i__4C364F0E",
+     "references": "evidence.run",
+     "columns": [
+      "run_id"
+     ],
+     "refColumns": [
+      "run_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "append_trace_chunk",
+   "type": "procedure",
+   "created": "2026-10-06T15:26:22.710Z",
+   "modified": "2026-10-06T15:26:25.453Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@writer_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@first_cursor",
+     "type": "bigint"
+    },
+    {
+     "name": "@last_cursor",
+     "type": "bigint"
+    },
+    {
+     "name": "@record_count",
+     "type": "int"
+    },
+    {
+     "name": "@content_digest",
+     "type": "varbinary"
+    },
+    {
+     "name": "@content",
+     "type": "varbinary"
+    }
+   ],
+   "definition": {
+    "sha256": "9a474eb246efccbd580743eb78f2eaab8495e5e081ede5c29ce759629f54fb00",
+    "bytes": 3902
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_completion",
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "attach_run_to_recording",
+   "type": "procedure",
+   "created": "2026-10-19T02:40:23.030Z",
+   "modified": "2026-10-19T02:42:39.500Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@flight_recording_id",
+     "type": "uniqueidentifier"
+    }
+   ],
+   "definition": {
+    "sha256": "331920f87b6a62eba03c38175d35d67644d4697ddc98b897646af4541a045165",
+    "bytes": 2902
+   },
+   "references": [
+    "evidence.flight_recording",
+    "evidence.run"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "begin_flight_recording",
+   "type": "procedure",
+   "created": "2026-10-19T02:40:23.027Z",
+   "modified": "2026-10-25T21:11:32.220Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@agent_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@flight_recording_id",
+     "type": "uniqueidentifier"
+    }
+   ],
+   "definition": {
+    "sha256": "7b79a80d9815bf622b7b8862013e6608da07698e17afc3dab76c9922bd808138",
+    "bytes": 10018
+   },
+   "references": [
+    "evidence.flight_plan",
+    "evidence.flight_recording",
+    "evidence.run",
+    "evidence.run_completion",
+    "identity.principal",
+    "identity.worker_flight_binding"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "brotli_decompress",
+   "type": "procedure",
+   "created": "2026-11-09T19:17:49.677Z",
+   "modified": "2026-11-09T19:17:49.677Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "varbinary"
+    },
+    {
+     "name": "@output",
+     "type": "varbinary",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "c0f83a3730a4b6cea115124c96a8196caff5753e91e423751e7f30941da56239",
+    "bytes": 104926
+   },
+   "references": [
+    "evidence.brotli_dictionary"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "brotli_dictionary",
+   "type": "procedure",
+   "created": "2026-11-09T19:17:49.477Z",
+   "modified": "2026-11-09T19:17:49.477Z",
+   "parameters": [
+    {
+     "name": "@bytes",
+     "type": "varbinary",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "6f929d473415e5981713edef25cb0de45b59edce83219885543f9c70a19e761f",
+    "bytes": 497752
+   }
+  },
+  {
+   "schema": "evidence",
+   "name": "complete_flight_recording",
+   "type": "procedure",
+   "created": "2026-10-19T02:40:23.030Z",
+   "modified": "2026-10-19T02:42:39.503Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@flight_recording_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@frontier_response",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "424fd082a0741ddc009d6651b3319cdf2333e82a4423b5e7ade4ef27bf3463c5",
+    "bytes": 3064
+   },
+   "references": [
+    "evidence.flight_recording"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "complete_run",
+   "type": "procedure",
+   "created": "2026-10-06T15:26:22.713Z",
+   "modified": "2026-10-12T15:35:37.590Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@writer_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@run_json",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@graph_json",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@output_json",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@latest_cursor",
+     "type": "bigint"
+    },
+    {
+     "name": "@graphs_json",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "730b0d5167a192067a68da4e7f2e03e7ddb8abbf1ad2e9d467709cb8ea0119fe",
+    "bytes": 5516
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_capture_issue",
+    "evidence.run_completion",
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "complete_staged_run",
+   "type": "procedure",
+   "created": "2026-10-31T00:12:21.240Z",
+   "modified": "2026-10-31T00:12:21.240Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "7d76596b5602f1a4ee5bba09bd4d8ffbd9a5419b6273783db646966bfbd61806",
+    "bytes": 2932
+   },
+   "references": [
+    "evidence.complete_run",
+    "evidence.run_output_stage"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "flight_plan",
+   "type": "table",
+   "created": "2026-10-19T02:40:22.870Z",
+   "modified": "2026-10-19T02:40:22.877Z",
+   "rows": 185,
+   "columns": [
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": false
+    },
+    {
+     "name": "plan_revision",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "objective",
+     "type": "nvarchar",
+     "length": 2000,
+     "nullable": false
+    },
+    {
+     "name": "steps_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "plan_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_flight_plan",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "principal_id",
+      "agent_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_evidence_flight_plan_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK_evidence_flight_plan_revision",
+     "definition": "([plan_revision]>(0))"
+    },
+    {
+     "name": "CK_evidence_flight_plan_steps",
+     "definition": "(isjson([steps_json])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "flight_recording",
+   "type": "table",
+   "created": "2026-10-19T02:40:22.873Z",
+   "modified": "2026-10-25T18:29:51.600Z",
+   "rows": 710,
+   "columns": [
+    {
+     "name": "flight_recording_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": false
+    },
+    {
+     "name": "plan_revision",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "objective_snapshot",
+     "type": "nvarchar",
+     "length": 2000,
+     "nullable": false
+    },
+    {
+     "name": "steps_snapshot",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "plan_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "started_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "completed_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "frontier_response",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "response_recorded_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "session_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "workflow_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "workflow_capability_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "workflow_declaration_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "workflow_run_key",
+     "type": "nvarchar",
+     "length": 64,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_flight_recording",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "flight_recording_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ_evidence_flight_recording_principal",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "flight_recording_id",
+      "principal_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_evidence_flight_recording_plan",
+     "references": "evidence.flight_plan",
+     "columns": [
+      "principal_id",
+      "agent_id"
+     ],
+     "refColumns": [
+      "principal_id",
+      "agent_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK_evidence_flight_recording_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK_evidence_flight_recording_session",
+     "references": "identity.session",
+     "columns": [
+      "session_id"
+     ],
+     "refColumns": [
+      "session_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK_evidence_flight_recording_revision",
+     "definition": "([plan_revision]>(0))"
+    },
+    {
+     "name": "CK_evidence_flight_recording_steps",
+     "definition": "(isjson([steps_snapshot])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "index_run_call_chain_chunk",
+   "type": "procedure",
+   "created": "2026-11-09T16:27:29.207Z",
+   "modified": "2026-11-09T19:07:41.247Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@first_cursor",
+     "type": "bigint"
+    },
+    {
+     "name": "@last_cursor",
+     "type": "bigint"
+    },
+    {
+     "name": "@record_count",
+     "type": "int"
+    },
+    {
+     "name": "@source_digest",
+     "type": "binary"
+    },
+    {
+     "name": "@events_json",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@source_input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "f45fac208a5add34be25af812ab1a30da188e299a63d90f67d3056af97fc0578",
+    "bytes": 4266
+   },
+   "references": [
+    "evidence.run_call_chain_call",
+    "evidence.run_call_chain_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "inspect_run_call_chain",
+   "type": "procedure",
+   "created": "2026-11-09T16:11:34.803Z",
+   "modified": "2026-11-09T19:07:41.353Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    }
+   ],
+   "definition": {
+    "sha256": "04572191f64f8f243dc04f99c10359205298065471449fb96882296faf88146f",
+    "bytes": 5832
+   },
+   "references": [
+    "evidence.c",
+    "evidence.run",
+    "evidence.run_call_chain_call",
+    "evidence.run_call_chain_chunk",
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "inspect_run_trace",
+   "type": "procedure",
+   "created": "2026-11-09T16:12:24.690Z",
+   "modified": "2026-11-09T16:12:24.690Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    }
+   ],
+   "definition": {
+    "sha256": "6790d88af43da67f8301f1999a71055be6d38cb6b3e9397fec1ac1e8ef1e0b53",
+    "bytes": 31940
+   },
+   "references": [
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "list_run_summaries",
+   "type": "procedure",
+   "created": "2026-12-03T20:03:06.333Z",
+   "modified": "2026-12-03T20:03:06.333Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "bf114f438b0b8e067434305c191d0e17b63078291ff72d8b49ba6571247df4c5",
+    "bytes": 7292
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_completion"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "list_runs",
+   "type": "procedure",
+   "created": "2026-10-06T15:26:22.713Z",
+   "modified": "2026-10-06T15:26:25.463Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    }
+   ],
+   "definition": {
+    "sha256": "18e34992fbe9242e49614adfeb90be4ca48f188c6ab3a806260c1ebce270fa81",
+    "bytes": 1516
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_completion"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "read_flight_recording",
+   "type": "procedure",
+   "created": "2026-10-19T02:40:23.033Z",
+   "modified": "2026-10-19T02:42:39.503Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@flight_recording_id",
+     "type": "uniqueidentifier"
+    }
+   ],
+   "definition": {
+    "sha256": "09c554ab6f8984d978c78cbe875d7bf5c80401ee4f6e26801e22ddbe4a867888",
+    "bytes": 2740
+   },
+   "references": [
+    "evidence.flight_recording",
+    "evidence.run",
+    "evidence.run_completion"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "read_run",
+   "type": "procedure",
+   "created": "2026-10-06T15:26:22.717Z",
+   "modified": "2026-10-12T15:35:37.597Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    }
+   ],
+   "definition": {
+    "sha256": "26e25cc281980195ebc7f1187ff975337bfcc207030249a524706540fe8ee317",
+    "bytes": 2088
+   },
+   "references": [
+    "evidence.access_audit",
+    "evidence.run",
+    "evidence.run_completion"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "read_run_call_chain",
+   "type": "procedure",
+   "created": "2026-11-09T19:07:25.730Z",
+   "modified": "2026-11-09T19:17:49.733Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    }
+   ],
+   "definition": {
+    "sha256": "8534ef9b4486c0d6210e2e174e8753b6b4eb94be5e26a1ed9ccbba6e97a5dae9",
+    "bytes": 12176
+   },
+   "references": [
+    "evidence.brotli_decompress",
+    "evidence.run",
+    "evidence.run_completion",
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "read_run_timing",
+   "type": "procedure",
+   "created": "2026-12-05T18:54:05.837Z",
+   "modified": "2026-12-05T18:54:05.837Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "b0b4bd9f0459faa21e95106e32416097f6e51476e07ea26872084e3f831604c2",
+    "bytes": 2016
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_completion"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "read_trace_chunks",
+   "type": "procedure",
+   "created": "2026-10-06T15:26:22.717Z",
+   "modified": "2026-10-06T15:26:25.467Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@after_cursor",
+     "type": "bigint"
+    }
+   ],
+   "definition": {
+    "sha256": "df8f969ad6f381169ed6e9d2064888ca8f967471e56d4b417e276de9dca6cf96",
+    "bytes": 1446
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "register_run",
+   "type": "procedure",
+   "created": "2026-10-06T15:26:22.707Z",
+   "modified": "2026-10-19T02:42:39.507Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@session_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@capability_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@namespace_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@writer_id",
+     "type": "varchar"
+    }
+   ],
+   "definition": {
+    "sha256": "726805b5f29ae9ed81967702eea9f17215c2f675d03aa9b0b30c8e3e0ce26be7",
+    "bytes": 3266
+   },
+   "references": [
+    "evidence.run",
+    "identity.principal",
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "retain_run_call_chain_snapshot",
+   "type": "procedure",
+   "created": "2026-11-09T16:11:34.670Z",
+   "modified": "2026-11-09T16:11:34.670Z",
+   "parameters": [
+    {
+     "name": "@run_id",
+     "type": "varchar"
+    },
+    {
+     "name": "@snapshot_json",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "44c249e5a2b4627dd8ea03a22e00c60e3fe4582722fb0ae7b35a8907cc4c8c16",
+    "bytes": 3984
+   },
+   "references": [
+    "evidence.run",
+    "evidence.run_call_chain_snapshot",
+    "evidence.run_trace_chunk"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run",
+   "type": "table",
+   "created": "2026-10-06T15:26:22.693Z",
+   "modified": "2026-10-19T02:40:22.980Z",
+   "rows": 77493,
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "session_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "capability_id",
+     "type": "nvarchar",
+     "length": 512,
+     "nullable": false
+    },
+    {
+     "name": "namespace_id",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": false
+    },
+    {
+     "name": "writer_id",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "admitted_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "flight_recording_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_run",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "run_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UX_evidence_run_principal",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "run_id",
+      "principal_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__run__principal_i__382F5661",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK__run__session_id__39237A9A",
+     "references": "identity.session",
+     "columns": [
+      "session_id"
+     ],
+     "refColumns": [
+      "session_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK_evidence_run_flight_recording",
+     "references": "evidence.flight_recording",
+     "columns": [
+      "flight_recording_id",
+      "principal_id"
+     ],
+     "refColumns": [
+      "flight_recording_id",
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK_evidence_run_identity",
+     "definition": "(len([run_id])>(0) AND len([capability_id])>(0) AND len([writer_id])>(0))"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_call_chain_call",
+   "type": "table",
+   "created": "2026-11-09T16:27:29.147Z",
+   "modified": "2026-11-09T16:27:29.147Z",
+   "rows": 58808,
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "cursor_id",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "first_cursor",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "source_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "event_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "capability_id",
+     "type": "nvarchar",
+     "length": 1024,
+     "nullable": true
+    },
+    {
+     "name": "root_execution_id",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "parent_execution_id",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "invoking_cell_id",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_run_call_chain_call",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "run_id",
+      "cursor_id",
+      "source_digest"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_call_chain_chunk",
+   "type": "table",
+   "created": "2026-11-09T16:27:29.073Z",
+   "modified": "2026-11-09T16:27:29.073Z",
+   "rows": 257052,
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "first_cursor",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "last_cursor",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "record_count",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "source_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "indexed_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_run_call_chain_chunk",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "run_id",
+      "first_cursor",
+      "source_digest"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_call_chain_snapshot",
+   "type": "table",
+   "created": "2026-11-09T16:11:34.587Z",
+   "modified": "2026-11-09T16:11:34.587Z",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "snapshot_id",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "prepared_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "snapshot_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_run_call_chain_snapshot",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "run_id",
+      "snapshot_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_capture_issue",
+   "type": "table",
+   "created": "2026-10-06T15:26:22.700Z",
+   "modified": "2026-10-06T15:26:22.700Z",
+   "rows": 39,
+   "columns": [
+    {
+     "name": "issue_id",
+     "type": "bigint",
+     "nullable": false,
+     "identity": true
+    },
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "code",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "first_cursor",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "last_cursor",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "recorded_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_issue",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "issue_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__run_captu__run_i__4865BE2A",
+     "references": "evidence.run",
+     "columns": [
+      "run_id"
+     ],
+     "refColumns": [
+      "run_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_completion",
+   "type": "table",
+   "created": "2026-10-06T15:26:22.700Z",
+   "modified": "2026-10-12T15:30:33.113Z",
+   "rows": 77295,
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "run_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "graph_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "output_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "latest_cursor",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "trace_complete",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "material_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "completed_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "graphs_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_completion",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "run_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__run_compl__run_i__41B8C09B",
+     "references": "evidence.run",
+     "columns": [
+      "run_id"
+     ],
+     "refColumns": [
+      "run_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__run_compl__graph__43A1090D",
+     "definition": "([graph_json] IS NULL OR isjson([graph_json])=(1))"
+    },
+    {
+     "name": "CK__run_compl__lates__4589517F",
+     "definition": "([latest_cursor]>=(0))"
+    },
+    {
+     "name": "CK__run_compl__outpu__44952D46",
+     "definition": "([output_json] IS NULL OR isjson([output_json])=(1))"
+    },
+    {
+     "name": "CK__run_compl__run_j__42ACE4D4",
+     "definition": "(isjson([run_json])=(1))"
+    },
+    {
+     "name": "CK_evidence_completion_graphs",
+     "definition": "([graphs_json] IS NULL OR isjson([graphs_json])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_output_stage",
+   "type": "table",
+   "created": "2026-10-31T00:12:21.223Z",
+   "modified": "2026-11-10T11:56:18.117Z",
+   "rows": 22,
+   "columns": [
+    {
+     "name": "content_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "content",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "staged_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_run_output_stage",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "content_digest"
+     ],
+     "includes": []
+    },
+    {
+     "name": "IX_evidence_run_output_stage_staged_at",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": false,
+     "keys": [
+      "staged_at"
+     ],
+     "includes": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK_evidence_run_output_stage_content",
+     "definition": "(isjson([content])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "run_trace_chunk",
+   "type": "table",
+   "created": "2026-10-06T15:26:22.697Z",
+   "modified": "2026-10-06T15:26:22.697Z",
+   "rows": 346093,
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "first_cursor",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "last_cursor",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "record_count",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "content_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "content",
+     "type": "varbinary",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "received_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_evidence_trace",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "run_id",
+      "first_cursor"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__run_trace__run_i__3CF40B7E",
+     "references": "evidence.run",
+     "columns": [
+      "run_id"
+     ],
+     "refColumns": [
+      "run_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK_evidence_trace_range",
+     "definition": "([first_cursor]>(0) AND [last_cursor]>=[first_cursor] AND [record_count]=(([last_cursor]-[first_cursor])+(1)))"
+    },
+    {
+     "name": "CK_evidence_trace_size",
+     "definition": "(datalength([content])>=(1) AND datalength([content])<=(1048576))"
+    }
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "stage_run_output",
+   "type": "procedure",
+   "created": "2026-10-31T00:12:21.227Z",
+   "modified": "2026-11-10T11:56:18.137Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "a7da10d2b614c33c92676fbaee52ac57469596de80c5a19fb737e2d3d339275b",
+    "bytes": 2288
+   },
+   "references": [
+    "evidence.run_output_stage"
+   ]
+  },
+  {
+   "schema": "evidence",
+   "name": "upsert_flight_plan",
+   "type": "procedure",
+   "created": "2026-10-19T02:40:23.027Z",
+   "modified": "2026-10-19T02:42:39.497Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@agent_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@objective",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@steps_json",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "b42e41867875d3dea932234a17525f08cae0313d5d58b651e9c52a5e5341c2de",
+    "bytes": 4350
+   },
+   "references": [
+    "evidence.flight_plan",
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "accept_worker_handoff",
+   "type": "procedure",
+   "created": "2026-10-25T03:19:28.913Z",
+   "modified": "2026-10-25T05:25:51.667Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "9364d3989324177b2598f5aaea7a59a2d2d90f9b6a07c58863bc47756fa94361",
+    "bytes": 6172
+   },
+   "references": [
+    "evidence.attach_run_to_recording",
+    "evidence.run",
+    "identity.watcher_message",
+    "identity.watcher_profile",
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "assign_watcher_worker",
+   "type": "procedure",
+   "created": "2026-10-25T05:00:46.760Z",
+   "modified": "2026-10-25T21:11:21.520Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "d81529c1cc3f9ffdea84fab196675f54d574553599d569a97a0b521b2a90ba50",
+    "bytes": 11780
+   },
+   "references": [
+    "identity.declare_watcher_profile",
+    "identity.watcher",
+    "identity.watcher_profile",
+    "identity.watcher_scope",
+    "identity.worker_assignment",
+    "identity.worker_definition"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "authentication_attempt",
+   "type": "table",
+   "created": "2026-10-03T15:02:20.000Z",
+   "modified": "2026-10-03T15:02:20.017Z",
+   "rows": 1080,
+   "columns": [
+    {
+     "name": "attempt_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "realm",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "normalized_identifier",
+     "type": "nvarchar",
+     "length": 254,
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "security_version",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "credential_version",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "state",
+     "type": "tinyint",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "expires_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_authentication_attempt",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "attempt_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_identity_attempt_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__authentic__state__7EF6D905",
+     "definition": "([state]>=(0) AND [state]<=(4))"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "authentication_audit",
+   "type": "table",
+   "created": "2026-10-03T15:02:20.013Z",
+   "modified": "2026-10-03T15:02:20.013Z",
+   "rows": 2621,
+   "columns": [
+    {
+     "name": "audit_id",
+     "type": "bigint",
+     "nullable": false,
+     "identity": true
+    },
+    {
+     "name": "attempt_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "event_kind",
+     "type": "varchar",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "occurred_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_authentication_audit",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "audit_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_identity_audit_attempt",
+     "references": "identity.authentication_attempt",
+     "columns": [
+      "attempt_id"
+     ],
+     "refColumns": [
+      "attempt_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK_identity_audit_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__authentic__event__0D44F85C",
+     "definition": "([event_kind]='throttled' OR [event_kind]='credential_provisioned' OR [event_kind]='session_revoked' OR [event_kind]='session_established' OR [event_kind]='credential_rejected' OR [event_kind]='credential_accepted')"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "authentication_throttle",
+   "type": "table",
+   "created": "2026-10-03T15:02:20.010Z",
+   "modified": "2026-10-03T15:02:20.010Z",
+   "rows": 214,
+   "columns": [
+    {
+     "name": "scope",
+     "type": "tinyint",
+     "nullable": false
+    },
+    {
+     "name": "key_hash",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "window_start",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "attempt_count",
+     "type": "int",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_authentication_throttle",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "scope",
+      "key_hash"
+     ],
+     "includes": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__authentic__attem__02C769E9",
+     "definition": "([attempt_count]>=(0))"
+    },
+    {
+     "name": "CK__authentic__scope__01D345B0",
+     "definition": "([scope]=(2) OR [scope]=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "begin_api_login",
+   "type": "procedure",
+   "created": "2026-10-31T04:40:49.550Z",
+   "modified": "2026-10-31T04:40:49.550Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "e0827ddc313142ffd9b8f2f5341764532bd6f77e693d6394b4ca359bb8cfe7e1",
+    "bytes": 5872
+   },
+   "references": [
+    "identity.begin_authentication_attempt",
+    "identity.login_policy",
+    "identity.read_password_verifier",
+    "identity.resolve_login_principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "begin_authentication_attempt",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.033Z",
+   "modified": "2026-10-03T15:23:20.117Z",
+   "parameters": [
+    {
+     "name": "@realm",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@identifier",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@source_key",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@expires_at",
+     "type": "datetimeoffset"
+    }
+   ],
+   "definition": {
+    "sha256": "6f189b3941bf03dbcdd6e99b4afd53a7db7382f1c8d3b117852074d7ec34dadd",
+    "bytes": 7714
+   },
+   "references": [
+    "identity.authentication_attempt",
+    "identity.authentication_audit",
+    "identity.authentication_throttle",
+    "identity.login_policy",
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "bind_worker_flight",
+   "type": "procedure",
+   "created": "2026-10-25T03:05:41.210Z",
+   "modified": "2026-10-25T03:17:58.023Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "3c82e4503b428d610d7daf5ca8c60f8f9d6c58b53be5be5e47b09038a07847b9",
+    "bytes": 4084
+   },
+   "references": [
+    "evidence.flight_recording",
+    "identity.bind_worker_flight_core",
+    "identity.watcher_profile",
+    "identity.worker_definition"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "bind_worker_flight_core",
+   "type": "procedure",
+   "created": "2026-10-25T03:17:58.017Z",
+   "modified": "2026-10-25T03:17:58.017Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@worker_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@routing_key",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@binding_id",
+     "type": "uniqueidentifier",
+     "output": true
+    },
+    {
+     "name": "@flight_recording_id",
+     "type": "uniqueidentifier",
+     "output": true
+    },
+    {
+     "name": "@agent_id",
+     "type": "nvarchar",
+     "output": true
+    },
+    {
+     "name": "@plan_revision",
+     "type": "bigint",
+     "output": true
+    },
+    {
+     "name": "@reused",
+     "type": "bit",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "1c566dbc31a1b3881d09eb0ee10c92b7fe57a9feda05a93115cf560d7485866d",
+    "bytes": 7644
+   },
+   "references": [
+    "evidence.flight_plan",
+    "evidence.flight_recording",
+    "evidence.upsert_flight_plan",
+    "identity.watcher_profile",
+    "identity.worker_definition",
+    "identity.worker_flight_binding"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "complete_api_login",
+   "type": "procedure",
+   "created": "2026-10-31T04:40:49.553Z",
+   "modified": "2026-10-31T04:40:49.553Z",
+   "parameters": [
+    {
+     "name": "@attempt_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@allowed",
+     "type": "bit"
+    },
+    {
+     "name": "@equals",
+     "type": "bit"
+    },
+    {
+     "name": "@verifier_hash",
+     "type": "varbinary"
+    }
+   ],
+   "definition": {
+    "sha256": "26190c3b8887517779442b7a71b8225e00c5ecf4b09b25ca4931e39a49cd5716",
+    "bytes": 3846
+   },
+   "references": [
+    "identity.authentication_attempt",
+    "identity.complete_credential_verification",
+    "identity.establish_session",
+    "identity.login_policy"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "complete_credential_verification",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.040Z",
+   "modified": "2026-10-03T15:23:20.123Z",
+   "parameters": [
+    {
+     "name": "@attempt_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@security_version",
+     "type": "bigint"
+    },
+    {
+     "name": "@credential_version",
+     "type": "bigint"
+    },
+    {
+     "name": "@matched",
+     "type": "bit"
+    }
+   ],
+   "definition": {
+    "sha256": "d7820407422c47cf47b346da81e405c00466ba4ef5afd0e30033496a8c2b71da",
+    "bytes": 3522
+   },
+   "references": [
+    "identity.authentication_attempt",
+    "identity.authentication_audit",
+    "identity.password_credential",
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "declare_watcher_profile",
+   "type": "procedure",
+   "created": "2026-10-25T02:49:48.433Z",
+   "modified": "2026-10-25T21:11:18.710Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "97c42f8acd857834dc28da69051ece703bb9a03349accd1101620186d91f9cff",
+    "bytes": 23660
+   },
+   "references": [
+    "identity.watcher_profile",
+    "identity.watcher_scope",
+    "identity.worker_assignment",
+    "identity.worker_definition"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "establish_session",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.040Z",
+   "modified": "2026-10-03T15:23:20.127Z",
+   "parameters": [
+    {
+     "name": "@attempt_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@security_version",
+     "type": "bigint"
+    },
+    {
+     "name": "@credential_version",
+     "type": "bigint"
+    },
+    {
+     "name": "@verifier_hash",
+     "type": "varbinary"
+    },
+    {
+     "name": "@expires_at",
+     "type": "datetimeoffset"
+    }
+   ],
+   "definition": {
+    "sha256": "25cd1048c9d5490239046a2e4649783e0b00a903d9823dde79409c59dc292a2a",
+    "bytes": 4840
+   },
+   "references": [
+    "identity.authentication_attempt",
+    "identity.authentication_audit",
+    "identity.login_policy",
+    "identity.password_credential",
+    "identity.principal",
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "inference_model",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.663Z",
+   "modified": "2026-11-07T04:26:26.707Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "model_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": false
+    },
+    {
+     "name": "provider_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": false
+    },
+    {
+     "name": "declared_version",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    },
+    {
+     "name": "definition_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "definition_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "registered_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__inferenc__DC39CAF4F4A842BF",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "model_id"
+     ],
+     "includes": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__inference__defin__000AF8CF",
+     "definition": "(isjson([definition_json])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "inference_role",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.690Z",
+   "modified": "2026-11-07T04:26:26.707Z",
+   "rows": 12,
+   "columns": [
+    {
+     "name": "role_id",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "description",
+     "type": "nvarchar",
+     "length": 1000,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__inferenc__760965CCBF31518B",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "role_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "list_capability_references",
+   "type": "procedure",
+   "created": "2026-10-25T17:22:16.383Z",
+   "modified": "2026-10-25T17:22:16.383Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "8d0c6de9d1bff8d3fe9e808e1d615403883e593c35553b9adc3559cf50c7d6c7",
+    "bytes": 2612
+   },
+   "references": [
+    "identity.watcher_profile",
+    "identity.worker_assignment",
+    "identity.worker_definition"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "login_policy",
+   "type": "table",
+   "created": "2026-10-03T15:02:19.990Z",
+   "modified": "2026-10-03T15:02:19.990Z",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "policy_id",
+     "type": "tinyint",
+     "nullable": false
+    },
+    {
+     "name": "attempt_seconds",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "session_seconds",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "idle_seconds",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "throttle_seconds",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "account_limit",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "source_limit",
+     "type": "int",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_login_policy",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "policy_id"
+     ],
+     "includes": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__login_pol__accou__72910220",
+     "definition": "([account_limit]>=(1) AND [account_limit]<=(1000))"
+    },
+    {
+     "name": "CK__login_pol__attem__6EC0713C",
+     "definition": "([attempt_seconds]>=(1) AND [attempt_seconds]<=(600))"
+    },
+    {
+     "name": "CK__login_pol__idle___70A8B9AE",
+     "definition": "([idle_seconds]>=(1) AND [idle_seconds]<=(86400))"
+    },
+    {
+     "name": "CK__login_pol__polic__6DCC4D03",
+     "definition": "([policy_id]=(1))"
+    },
+    {
+     "name": "CK__login_pol__sessi__6FB49575",
+     "definition": "([session_seconds]>=(1) AND [session_seconds]<=(86400))"
+    },
+    {
+     "name": "CK__login_pol__sourc__73852659",
+     "definition": "([source_limit]>=(1) AND [source_limit]<=(10000))"
+    },
+    {
+     "name": "CK__login_pol__throt__719CDDE7",
+     "definition": "([throttle_seconds]>=(1) AND [throttle_seconds]<=(3600))"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "orchestrate_scoped_worker_flights",
+   "type": "procedure",
+   "created": "2026-10-25T03:19:28.900Z",
+   "modified": "2026-10-25T21:11:23.740Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "815603ad3a5ac81ed05114ddf15fc9976cc3824e7db490dc194421c8bdd7048f",
+    "bytes": 18712
+   },
+   "references": [
+    "evidence.flight_recording",
+    "evidence.run_completion",
+    "identity.bind_worker_flight_core",
+    "identity.watcher",
+    "identity.watcher_message",
+    "identity.watcher_profile",
+    "identity.watcher_scope",
+    "identity.worker_assignment",
+    "identity.worker_definition",
+    "identity.worker_flight_binding",
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "password_credential",
+   "type": "table",
+   "created": "2026-10-03T15:02:19.997Z",
+   "modified": "2026-10-03T15:02:19.997Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "verifier",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": false
+    },
+    {
+     "name": "credential_version",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_password_credential",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "principal_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_identity_credential_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__password___crede__7B264821",
+     "definition": "([credential_version]>(0))"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "principal",
+   "type": "table",
+   "created": "2026-10-03T15:02:19.997Z",
+   "modified": "2026-11-07T04:26:26.717Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "realm",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "identifier",
+     "type": "nvarchar",
+     "length": 254,
+     "nullable": false
+    },
+    {
+     "name": "normalized_identifier",
+     "type": "nvarchar",
+     "length": 254,
+     "nullable": true,
+     "computed": true
+    },
+    {
+     "name": "active",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "security_version",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_principal",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "principal_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ_identity_principal_identifier",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "realm",
+      "normalized_identifier"
+     ],
+     "includes": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__principal__secur__7755B73D",
+     "definition": "([security_version]>(0))"
+    }
+   ],
+   "references": [
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "provision_principal_credential",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.047Z",
+   "modified": "2026-10-03T15:23:20.137Z",
+   "parameters": [
+    {
+     "name": "@realm",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@identifier",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@verifier",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "4560c4e38881277dc15948b785c9dcca9b7ea5b8c69017f63c7952aec88c1593",
+    "bytes": 2830
+   },
+   "references": [
+    "identity.authentication_audit",
+    "identity.password_credential",
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "read_password_verifier",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.037Z",
+   "modified": "2026-10-03T15:23:20.123Z",
+   "parameters": [
+    {
+     "name": "@attempt_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@credential_version",
+     "type": "bigint"
+    }
+   ],
+   "definition": {
+    "sha256": "427067e8bc7094cb587317259f609030ad9dde142857484d3ec8d9debca8921a",
+    "bytes": 1838
+   },
+   "references": [
+    "identity.authentication_attempt",
+    "identity.password_credential",
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "read_provider_evidence",
+   "type": "procedure",
+   "created": "2026-10-26T05:10:22.357Z",
+   "modified": "2026-10-26T05:10:22.357Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "32f041e325a01f25e3574a1a45e0e3b71e8820806b196ef74e85a29e18112234",
+    "bytes": 9392
+   },
+   "references": [
+    "evidence.flight_recording",
+    "evidence.run",
+    "evidence.run_completion"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "read_watcher_profile",
+   "type": "procedure",
+   "created": "2026-10-25T02:49:48.447Z",
+   "modified": "2026-10-25T21:11:27.327Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "ed57861c84595c1ade8d3a7bc0d02af84b884a84a737cf9aae9152adf429dd08",
+    "bytes": 8626
+   },
+   "references": [
+    "identity.watcher",
+    "identity.watcher_profile",
+    "identity.watcher_scope",
+    "identity.worker_assignment",
+    "identity.worker_definition"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "read_watcher_worker",
+   "type": "procedure",
+   "created": "2026-10-25T05:00:44.697Z",
+   "modified": "2026-10-25T21:11:30.190Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "36b13489822abd0aced01be53317fcc4e5587c6d37add32d3d8e791649995dbe",
+    "bytes": 12222
+   },
+   "references": [
+    "evidence.flight_recording",
+    "evidence.run",
+    "evidence.run_completion",
+    "identity.watcher",
+    "identity.watcher_message",
+    "identity.watcher_profile",
+    "identity.watcher_scope",
+    "identity.worker_assignment",
+    "identity.worker_definition",
+    "identity.worker_flight_binding",
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "read_workflow_run",
+   "type": "procedure",
+   "created": "2026-10-25T21:11:34.307Z",
+   "modified": "2026-10-25T21:11:34.307Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "b558ef8e6957ddcbc3479edecfc1e2362cf7d0b81491322571df6b24f7b1dc09",
+    "bytes": 7406
+   },
+   "references": [
+    "evidence.flight_plan",
+    "evidence.flight_recording",
+    "identity.worker_flight_binding",
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "read_workflow_run_record",
+   "type": "procedure",
+   "created": "2026-10-26T00:47:28.267Z",
+   "modified": "2026-10-26T00:47:28.267Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "3937ca27bdfbbfcb20f8bd0c49c0af69d23509742b6b1f9f28188ea83b4580f6",
+    "bytes": 5704
+   },
+   "references": [
+    "evidence.flight_plan",
+    "evidence.flight_recording",
+    "identity.worker_assignment",
+    "identity.worker_definition",
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "record_capability_references",
+   "type": "procedure",
+   "created": "2026-10-25T17:22:21.297Z",
+   "modified": "2026-10-25T17:22:21.297Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "3b7a5d7a71deb5acc026c6db8b72e4c5957d9a647c222d25792be223b2e1dec7",
+    "bytes": 7224
+   },
+   "references": [
+    "identity.watcher_profile",
+    "identity.worker_assignment",
+    "identity.worker_definition"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "register_conversation_binding",
+   "type": "procedure",
+   "created": "2026-11-07T04:26:26.773Z",
+   "modified": "2026-11-07T04:26:26.773Z",
+   "parameters": [
+    {
+     "name": "@binding_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@workflow_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@workflow_revision",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@scenario_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@operation_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@role_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@model_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@binding_json",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "56e06f6aea731223b35859d7bc10ccb07ca7813b723254d20ca266880beb2bd8",
+    "bytes": 4214
+   },
+   "references": [
+    "identity.inference_model",
+    "identity.inference_role",
+    "identity.workflow_model_binding"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "register_conversation_model",
+   "type": "procedure",
+   "created": "2026-11-07T04:26:26.760Z",
+   "modified": "2026-11-07T04:26:26.760Z",
+   "parameters": [
+    {
+     "name": "@model_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@provider_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@declared_version",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@definition_json",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "727bd97a945ce153e680bbe945effdc237d38e8a25d66a6fed19ad37d6ff6da5",
+    "bytes": 3082
+   },
+   "references": [
+    "identity.inference_model"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "resolve_api_session",
+   "type": "procedure",
+   "created": "2026-10-31T00:50:16.860Z",
+   "modified": "2026-10-31T02:42:04.400Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "5a8239238bca232d6fa2f00cc4ff89328022d0f32a33abbbf71354c53a99886e",
+    "bytes": 4326
+   },
+   "references": [
+    "identity.login_policy",
+    "identity.password_credential",
+    "identity.principal",
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "resolve_login_principal",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.037Z",
+   "modified": "2026-10-03T15:23:20.120Z",
+   "parameters": [
+    {
+     "name": "@attempt_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@realm",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@identifier",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "a990396cc2191ce0c9fd9c48b5ab445367dd62a5ac658f27a84a28df806703b6",
+    "bytes": 3020
+   },
+   "references": [
+    "identity.authentication_attempt",
+    "identity.password_credential",
+    "identity.principal"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "revoke_api_session",
+   "type": "procedure",
+   "created": "2026-10-31T01:13:16.703Z",
+   "modified": "2026-10-31T01:13:16.703Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "e7a48c6266aed24e69376858e56cebd926cb2e27df2e28b1671434243f0606e8",
+    "bytes": 2754
+   },
+   "references": [
+    "identity.authentication_audit",
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "revoke_session",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.047Z",
+   "modified": "2026-10-03T15:23:20.133Z",
+   "parameters": [
+    {
+     "name": "@verifier_hash",
+     "type": "varbinary"
+    }
+   ],
+   "definition": {
+    "sha256": "1f4091d37976c210e24cd0b26c06450631b49264cc7d28a188011cc01c80d323",
+    "bytes": 1886
+   },
+   "references": [
+    "identity.authentication_audit",
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "session",
+   "type": "table",
+   "created": "2026-10-03T15:02:20.010Z",
+   "modified": "2026-10-31T00:50:16.857Z",
+   "rows": 897,
+   "columns": [
+    {
+     "name": "session_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "attempt_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "security_version",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "credential_version",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "verifier_hash",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "expires_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "last_seen_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "revoked_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "verifier_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": true,
+     "computed": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_identity_session",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "session_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ_identity_session_verifier",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "verifier_hash"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ_identity_session_attempt",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "attempt_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ_identity_session_verifier_digest",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "verifier_digest"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_identity_session_attempt",
+     "references": "identity.authentication_attempt",
+     "columns": [
+      "attempt_id"
+     ],
+     "refColumns": [
+      "attempt_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK_identity_session_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "references": [
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "settle_workflow_unit",
+   "type": "procedure",
+   "created": "2026-10-25T21:11:38.227Z",
+   "modified": "2026-10-26T00:47:30.600Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "57e54c52cfd355de1725d046c201ddc0dc9d04f5605c7fca5cfcfd7a3fdfaee8",
+    "bytes": 5964
+   },
+   "references": [
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "shutdown_watcher_worker",
+   "type": "procedure",
+   "created": "2026-10-25T05:00:48.800Z",
+   "modified": "2026-10-25T05:00:48.800Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "ab7f4bd096bf236cdf9b6847eb9b2687047eee7f43756bff74a0afeefe934041",
+    "bytes": 6982
+   },
+   "references": [
+    "evidence.complete_flight_recording",
+    "evidence.flight_recording",
+    "identity.watcher_profile",
+    "identity.worker_assignment",
+    "identity.worker_definition",
+    "identity.worker_flight_binding"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "take_workflow_unit",
+   "type": "procedure",
+   "created": "2026-10-25T21:11:36.293Z",
+   "modified": "2026-10-25T21:11:36.293Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "f7f070d8b112c89512fc50cbe7579b99d0d86ae7b81237bd731da74378147111",
+    "bytes": 7044
+   },
+   "references": [
+    "evidence.run_completion",
+    "identity.watcher_message",
+    "identity.watcher_profile",
+    "identity.worker_flight_handoff"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "validate_session",
+   "type": "procedure",
+   "created": "2026-10-03T15:02:20.043Z",
+   "modified": "2026-10-03T15:23:20.130Z",
+   "parameters": [
+    {
+     "name": "@verifier_hash",
+     "type": "varbinary"
+    }
+   ],
+   "definition": {
+    "sha256": "ff2591776af435299381bf71c2fb33ba43f199a7e14d39aa2122e65ed3bafce3",
+    "bytes": 2634
+   },
+   "references": [
+    "identity.login_policy",
+    "identity.password_credential",
+    "identity.principal",
+    "identity.session"
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "watcher",
+   "type": "table",
+   "created": "2026-10-24T17:40:44.190Z",
+   "modified": "2026-10-25T03:17:58.003Z",
+   "rows": 11,
+   "columns": [
+    {
+     "name": "watcher_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "session_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "workspace_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "root",
+     "type": "nvarchar",
+     "length": 1024,
+     "nullable": false
+    },
+    {
+     "name": "is_default",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "machine_id",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": false
+    },
+    {
+     "name": "host_name",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": false
+    },
+    {
+     "name": "pid",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "status",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "cursor_run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": true
+    },
+    {
+     "name": "cursor_admitted_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "started_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "heartbeat_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "stop_requested_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "stopped_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "watcher_profile_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_watcher",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "watcher_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "ix_identity_watcher_principal",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": false,
+     "keys": [
+      "principal_id",
+      "status"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_watcher_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_watcher_profile",
+     "references": "identity.watcher_profile",
+     "columns": [
+      "watcher_profile_id"
+     ],
+     "refColumns": [
+      "watcher_profile_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_identity_watcher_status",
+     "definition": "([status]='STOPPED' OR [status]='STOP_REQUESTED' OR [status]='RUNNING')"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "watcher_message",
+   "type": "table",
+   "created": "2026-10-25T03:17:58.000Z",
+   "modified": "2026-10-25T03:17:58.010Z",
+   "rows": 52,
+   "columns": [
+    {
+     "name": "message_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "watcher_profile_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "watcher_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "event_type",
+     "type": "nvarchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "source_run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "source_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "paths_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "payload_ref",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "correlation_id",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": true
+    },
+    {
+     "name": "received_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_watcher_message",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "message_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_identity_watcher_message_source",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "watcher_profile_id",
+      "source_run_id",
+      "event_type"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_watcher_message_profile",
+     "references": "identity.watcher_profile",
+     "columns": [
+      "watcher_profile_id"
+     ],
+     "refColumns": [
+      "watcher_profile_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_watcher_message_watcher",
+     "references": "identity.watcher",
+     "columns": [
+      "watcher_id"
+     ],
+     "refColumns": [
+      "watcher_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "watcher_profile",
+   "type": "table",
+   "created": "2026-10-25T02:49:44.897Z",
+   "modified": "2026-10-25T04:18:33.363Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "watcher_profile_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "profile_key",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "workspace_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "root",
+     "type": "nvarchar",
+     "length": 1024,
+     "nullable": false
+    },
+    {
+     "name": "is_enabled",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "memory_scope",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_watcher_profile",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "watcher_profile_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_identity_watcher_profile_key",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "principal_id",
+      "profile_key"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_watcher_profile_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "watcher_scope",
+   "type": "table",
+   "created": "2026-10-25T02:49:44.907Z",
+   "modified": "2026-10-25T02:49:44.920Z",
+   "rows": 8,
+   "columns": [
+    {
+     "name": "scope_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "watcher_profile_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "scope_key",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "parent_scope_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "relative_path",
+     "type": "nvarchar",
+     "length": 1024,
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_watcher_scope",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "scope_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_identity_watcher_scope_key",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "watcher_profile_id",
+      "scope_key"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_watcher_scope_parent",
+     "references": "identity.watcher_scope",
+     "columns": [
+      "parent_scope_id"
+     ],
+     "refColumns": [
+      "scope_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_watcher_scope_profile",
+     "references": "identity.watcher_profile",
+     "columns": [
+      "watcher_profile_id"
+     ],
+     "refColumns": [
+      "watcher_profile_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "worker_assignment",
+   "type": "table",
+   "created": "2026-10-25T02:49:44.920Z",
+   "modified": "2026-10-25T21:11:15.630Z",
+   "rows": 13,
+   "columns": [
+    {
+     "name": "assignment_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "watcher_profile_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "assignment_key",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "scope_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "worker_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "event_type",
+     "type": "nvarchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "source_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "match_mode",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "routing_key_source",
+     "type": "varchar",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "is_enabled",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "materialize_mode",
+     "type": "varchar",
+     "length": 16,
+     "nullable": true
+    },
+    {
+     "name": "source_capability_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "unit_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "unit_capability_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "delivery_mode",
+     "type": "varchar",
+     "length": 8,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_worker_assignment",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "assignment_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_identity_worker_assignment_key",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "watcher_profile_id",
+      "assignment_key"
+     ],
+     "includes": []
+    },
+    {
+     "name": "ix_identity_worker_assignment_scope",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": false,
+     "keys": [
+      "scope_id",
+      "event_type"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_worker_assignment_profile",
+     "references": "identity.watcher_profile",
+     "columns": [
+      "watcher_profile_id"
+     ],
+     "refColumns": [
+      "watcher_profile_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_worker_assignment_scope",
+     "references": "identity.watcher_scope",
+     "columns": [
+      "scope_id"
+     ],
+     "refColumns": [
+      "scope_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_worker_assignment_worker",
+     "references": "identity.worker_definition",
+     "columns": [
+      "worker_id"
+     ],
+     "refColumns": [
+      "worker_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_identity_worker_assignment_match",
+     "definition": "([match_mode]='SUBTREE' OR [match_mode]='EXACT')"
+    },
+    {
+     "name": "ck_identity_worker_assignment_materialize",
+     "definition": "([materialize_mode]='OUTPUT' OR [materialize_mode]='DELIVERABLE')"
+    },
+    {
+     "name": "ck_identity_worker_assignment_routing",
+     "definition": "([routing_key_source]='SOURCE_CAPABILITY' OR [routing_key_source]='WORKER')"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "worker_definition",
+   "type": "table",
+   "created": "2026-10-25T02:49:44.913Z",
+   "modified": "2026-10-25T17:15:02.317Z",
+   "rows": 11,
+   "columns": [
+    {
+     "name": "worker_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "watcher_profile_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "worker_key",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "flight_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": false
+    },
+    {
+     "name": "flight_policy",
+     "type": "varchar",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "is_enabled",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "flight_capability_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_worker_definition",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "worker_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_identity_worker_definition_key",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "watcher_profile_id",
+      "worker_key"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_worker_definition_profile",
+     "references": "identity.watcher_profile",
+     "columns": [
+      "watcher_profile_id"
+     ],
+     "refColumns": [
+      "watcher_profile_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_identity_worker_definition_policy",
+     "definition": "([flight_policy]='START_PER_MESSAGE' OR [flight_policy]='REUSE_OR_START')"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "worker_flight_binding",
+   "type": "table",
+   "created": "2026-10-25T03:05:41.190Z",
+   "modified": "2026-10-25T03:17:58.010Z",
+   "rows": 12,
+   "columns": [
+    {
+     "name": "binding_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "worker_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "routing_key",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": false
+    },
+    {
+     "name": "flight_recording_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "binding_status",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "closed_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_worker_flight_binding",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "binding_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "ix_identity_worker_flight_binding_key",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": false,
+     "keys": [
+      "worker_id",
+      "routing_key",
+      "binding_status"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_worker_flight_binding_recording",
+     "references": "evidence.flight_recording",
+     "columns": [
+      "flight_recording_id"
+     ],
+     "refColumns": [
+      "flight_recording_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_worker_flight_binding_worker",
+     "references": "identity.worker_definition",
+     "columns": [
+      "worker_id"
+     ],
+     "refColumns": [
+      "worker_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_identity_worker_flight_binding_status",
+     "definition": "([binding_status]='CLOSED' OR [binding_status]='OPEN')"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "worker_flight_handoff",
+   "type": "table",
+   "created": "2026-10-25T03:17:58.007Z",
+   "modified": "2026-10-25T21:11:15.647Z",
+   "rows": 56,
+   "columns": [
+    {
+     "name": "handoff_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "message_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "assignment_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "binding_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "flight_recording_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "status",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "run_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": true
+    },
+    {
+     "name": "attached",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "detail",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "accepted_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "flight_capability_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "unit_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "workflow_capability_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "workflow_capability_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "workflow_declaration_digest",
+     "type": "nvarchar",
+     "length": 80,
+     "nullable": true
+    },
+    {
+     "name": "workflow_run_agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    },
+    {
+     "name": "workflow_run_key",
+     "type": "nvarchar",
+     "length": 64,
+     "nullable": true
+    },
+    {
+     "name": "workflow_recording_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "stage_id",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    },
+    {
+     "name": "stage_ordinal",
+     "type": "int",
+     "nullable": true
+    },
+    {
+     "name": "authority_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "unit_named_at",
+     "type": "datetimeoffset",
+     "nullable": true
+    },
+    {
+     "name": "unit_outcome_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_identity_worker_flight_handoff",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "handoff_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_identity_worker_flight_handoff_assignment",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "message_id",
+      "assignment_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_identity_worker_flight_handoff_assignment",
+     "references": "identity.worker_assignment",
+     "columns": [
+      "assignment_id"
+     ],
+     "refColumns": [
+      "assignment_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_worker_flight_handoff_binding",
+     "references": "identity.worker_flight_binding",
+     "columns": [
+      "binding_id"
+     ],
+     "refColumns": [
+      "binding_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_worker_flight_handoff_message",
+     "references": "identity.watcher_message",
+     "columns": [
+      "message_id"
+     ],
+     "refColumns": [
+      "message_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "fk_identity_worker_flight_handoff_recording",
+     "references": "evidence.flight_recording",
+     "columns": [
+      "flight_recording_id"
+     ],
+     "refColumns": [
+      "flight_recording_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_identity_worker_flight_handoff_status",
+     "definition": "([status]='FAILED' OR [status]='ACCEPTED' OR [status]='PENDING')"
+    }
+   ]
+  },
+  {
+   "schema": "identity",
+   "name": "workflow_model_binding",
+   "type": "table",
+   "created": "2026-11-07T04:26:26.700Z",
+   "modified": "2026-11-07T04:26:26.733Z",
+   "rows": 7,
+   "columns": [
+    {
+     "name": "binding_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "workflow_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": false
+    },
+    {
+     "name": "workflow_revision",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "scenario_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": false
+    },
+    {
+     "name": "operation_id",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": false
+    },
+    {
+     "name": "role_id",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "model_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": false
+    },
+    {
+     "name": "binding_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "binding_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "registered_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__workflow__E7E0E77767A85D6B",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "binding_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__workflow___model__06B7F65E",
+     "references": "identity.inference_model",
+     "columns": [
+      "model_id"
+     ],
+     "refColumns": [
+      "model_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK__workflow___role___05C3D225",
+     "references": "identity.inference_role",
+     "columns": [
+      "role_id"
+     ],
+     "refColumns": [
+      "role_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__workflow___bindi__07AC1A97",
+     "definition": "(isjson([binding_json])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "authority_ref",
+   "type": "table",
+   "created": "2026-10-06T16:36:11.650Z",
+   "modified": "2026-10-06T16:36:11.660Z",
+   "rows": 2,
+   "columns": [
+    {
+     "name": "definition_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "semantic_address",
+     "type": "nvarchar",
+     "length": 512,
+     "nullable": false
+    },
+    {
+     "name": "authority_kind",
+     "type": "varchar",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "content",
+     "type": "varbinary",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "retained_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_ledger_authority_ref",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "definition_digest"
+     ],
+     "includes": []
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK_ledger_authority_content",
+     "definition": "(hashbytes('SHA2_256',[content])=[definition_digest] AND datalength([content])>(0))"
+    },
+    {
+     "name": "CK_ledger_authority_kind",
+     "definition": "([authority_kind]='evaluator' OR [authority_kind]='policy')"
+    }
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "claim_kind",
+   "type": "table",
+   "created": "2026-10-06T16:36:11.653Z",
+   "modified": "2026-10-06T16:36:11.663Z",
+   "rows": 2,
+   "columns": [
+    {
+     "name": "policy_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "kind_id",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "kind_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_ledger_claim_kind",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "policy_digest",
+      "kind_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__claim_kin__polic__74444068",
+     "references": "ledger.authority_ref",
+     "columns": [
+      "policy_digest"
+     ],
+     "refColumns": [
+      "definition_digest"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__claim_kin__kind___753864A1",
+     "definition": "(isjson([kind_json])=(1))"
+    }
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "evaluation_rule",
+   "type": "table",
+   "created": "2026-10-06T16:36:11.660Z",
+   "modified": "2026-10-06T16:39:41.550Z",
+   "rows": 2,
+   "columns": [
+    {
+     "name": "policy_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "rule_id",
+     "type": "varchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "claim_kind",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "scope",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "target_state",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "available",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "rule_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "rule_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_ledger_rule",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "policy_digest",
+      "rule_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK_ledger_rule_claim",
+     "references": "ledger.claim_kind",
+     "columns": [
+      "policy_digest",
+      "claim_kind"
+     ],
+     "refColumns": [
+      "policy_digest",
+      "kind_id"
+     ],
+     "onDelete": "NO_ACTION"
+    },
+    {
+     "name": "FK_ledger_rule_state",
+     "references": "ledger.trust_state",
+     "columns": [
+      "policy_digest",
+      "target_state"
+     ],
+     "refColumns": [
+      "policy_digest",
+      "state_name"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "CK__evaluatio__rule___7814D14C",
+     "definition": "(isjson([rule_json])=(1))"
+    },
+    {
+     "name": "CK_ledger_rule_reference",
+     "definition": "([rule_id]=(json_value([rule_json],'$.id')) collate Latin1_General_100_BIN2 AND json_value([rule_json],'$.id') IS NOT NULL AND [claim_kind]=(json_value([rule_json],'$.claimKind')) collate Latin1_General_100_BIN2 AND json_value([rule_json],'$.claimKind') IS NOT NULL AND [scope]=(json_value([rule_json],'$.scope')) collate Latin1_General_100_BIN2 AND json_value([rule_json],'$.scope') IS NOT NULL AND [target_state]=(json_value([rule_json],'$.target')) collate Latin1_General_100_BIN2 AND json_value([rule_json],'$.target') IS NOT NULL AND [available]=case when json_value([rule_json],'$.available')='false' then (0) else (1) end AND [rule_digest]=hashbytes('SHA2_256',CONVERT([varbinary](max),CONVERT([varchar](max),([rule_json]) collate Latin1_General_100_BIN2_UTF8))))"
+    }
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "evidence_class",
+   "type": "table",
+   "created": "2026-10-06T16:36:11.653Z",
+   "modified": "2026-10-06T16:36:11.653Z",
+   "rows": 8,
+   "columns": [
+    {
+     "name": "policy_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "class_name",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_ledger_evidence_class",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "policy_digest",
+      "class_name"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__evidence___polic__7167D3BD",
+     "references": "ledger.authority_ref",
+     "columns": [
+      "policy_digest"
+     ],
+     "refColumns": [
+      "definition_digest"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "read_evaluation_authority",
+   "type": "procedure",
+   "created": "2026-10-06T16:36:11.737Z",
+   "modified": "2026-10-06T16:39:44.043Z",
+   "parameters": [
+    {
+     "name": "@policy_digest",
+     "type": "varbinary"
+    },
+    {
+     "name": "@evaluator_digest",
+     "type": "varbinary"
+    }
+   ],
+   "definition": {
+    "sha256": "af34b5ee49d4b23254d6b7cff35d1d4c2b623c1c738ba3e7ded15c9eba0dd6a1",
+    "bytes": 1360
+   },
+   "references": [
+    "ledger.authority_ref"
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "read_evaluation_rules",
+   "type": "procedure",
+   "created": "2026-10-06T16:36:11.737Z",
+   "modified": "2026-10-06T16:39:44.043Z",
+   "parameters": [
+    {
+     "name": "@policy_digest",
+     "type": "varbinary"
+    }
+   ],
+   "definition": {
+    "sha256": "0e226ff7aa5939a5280f206b9ad204a98c5e0cf05058bb3ed40b98e6a26f1d7c",
+    "bytes": 758
+   },
+   "references": [
+    "ledger.evaluation_rule"
+   ]
+  },
+  {
+   "schema": "ledger",
+   "name": "trust_state",
+   "type": "table",
+   "created": "2026-10-06T16:36:11.650Z",
+   "modified": "2026-10-06T16:36:11.663Z",
+   "rows": 9,
+   "columns": [
+    {
+     "name": "policy_digest",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "state_id",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "state_name",
+     "type": "varchar",
+     "length": 64,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK_ledger_trust_state",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "policy_digest",
+      "state_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ_ledger_trust_state_name",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "policy_digest",
+      "state_name"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "FK__trust_sta__polic__6E8B6712",
+     "references": "ledger.authority_ref",
+     "columns": [
+      "policy_digest"
+     ],
+     "refColumns": [
+      "definition_digest"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "agent_memory",
+   "type": "table",
+   "created": "2026-10-24T18:16:29.053Z",
+   "modified": "2026-10-24T18:16:29.110Z",
+   "rows": 107,
+   "columns": [
+    {
+     "name": "memory_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "scope",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "title",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    },
+    {
+     "name": "description",
+     "type": "nvarchar",
+     "length": 1000,
+     "nullable": false
+    },
+    {
+     "name": "memory_type",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "body",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "body_digest",
+     "type": "char",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "is_deleted",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_by_agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    },
+    {
+     "name": "updated_from_machine_id",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": true
+    },
+    {
+     "name": "updated_in_session_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_memory_agent_memory",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "memory_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "uq_memory_agent_memory_name",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "principal_id",
+      "scope",
+      "name"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_memory_agent_memory_principal",
+     "references": "identity.principal",
+     "columns": [
+      "principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ],
+   "checks": [
+    {
+     "name": "ck_memory_agent_memory_type",
+     "definition": "([memory_type]='reference' OR [memory_type]='project' OR [memory_type]='feedback' OR [memory_type]='user')"
+    }
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "agent_memory_file_text",
+   "type": "scalar-function",
+   "created": "2026-10-24T18:28:32.570Z",
+   "modified": "2026-10-24T18:28:32.570Z",
+   "parameters": [
+    {
+     "name": "@memory_id",
+     "type": "uniqueidentifier"
+    }
+   ],
+   "definition": {
+    "sha256": "7f5b5191b3e19905598ce64134bb9261745f1aeeec829726c542df4de14a8b75",
+    "bytes": 744
+   },
+   "references": [
+    "memory.agent_memory"
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "agent_memory_index_text",
+   "type": "scalar-function",
+   "created": "2026-10-24T18:28:32.580Z",
+   "modified": "2026-10-24T18:28:32.580Z",
+   "parameters": [
+    {
+     "name": "@principal_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@scope",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "9b3043817b48c4540cf2625d488390d4680e05e526dcda31a3b92844248797f6",
+    "bytes": 848
+   },
+   "references": [
+    "memory.agent_memory"
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "agent_memory_revision",
+   "type": "table",
+   "created": "2026-10-24T18:16:29.110Z",
+   "modified": "2026-10-24T18:16:29.110Z",
+   "rows": 181,
+   "columns": [
+    {
+     "name": "memory_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "title",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    },
+    {
+     "name": "description",
+     "type": "nvarchar",
+     "length": 1000,
+     "nullable": false
+    },
+    {
+     "name": "memory_type",
+     "type": "varchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "body",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "body_digest",
+     "type": "char",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "is_deleted",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "recorded_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    },
+    {
+     "name": "machine_id",
+     "type": "nvarchar",
+     "length": 256,
+     "nullable": true
+    },
+    {
+     "name": "session_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_memory_agent_memory_revision",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "memory_id",
+      "revision"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_memory_agent_memory_revision_memory",
+     "references": "memory.agent_memory",
+     "columns": [
+      "memory_id"
+     ],
+     "refColumns": [
+      "memory_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "read_violation_ledger",
+   "type": "procedure",
+   "created": "2026-10-25T13:47:30.437Z",
+   "modified": "2026-10-25T13:47:30.437Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "e00b15f04064252bb5cbbba6c9810cb6936a4e151dc81b05d916f9476f4ebd23",
+    "bytes": 3218
+   },
+   "references": [
+    "memory.violation_ledger_entry"
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "record_violation_ledger_entries",
+   "type": "procedure",
+   "created": "2026-10-25T13:47:26.343Z",
+   "modified": "2026-10-25T13:47:26.343Z",
+   "parameters": [
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "7f36b27117fe65e2f767cd70a50a574f1d71f194c6a2bc4606128e7e0968dea5",
+    "bytes": 13126
+   },
+   "references": [
+    "memory.violation_ledger_entry",
+    "memory.violation_ledger_entry_revision"
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "violation_ledger_entry",
+   "type": "table",
+   "created": "2026-10-25T13:47:21.810Z",
+   "modified": "2026-10-25T13:47:21.820Z",
+   "rows": 28,
+   "columns": [
+    {
+     "name": "violation_id",
+     "type": "nvarchar",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "ledger",
+     "type": "nvarchar",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "category",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": false
+    },
+    {
+     "name": "title",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": false
+    },
+    {
+     "name": "law",
+     "type": "nvarchar",
+     "length": 400,
+     "nullable": true
+    },
+    {
+     "name": "summary",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "binds_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "measure_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "footprint_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "disposition",
+     "type": "nvarchar",
+     "length": 64,
+     "nullable": true
+    },
+    {
+     "name": "exit_criteria",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "tracker_task_id",
+     "type": "nvarchar",
+     "length": 128,
+     "nullable": true
+    },
+    {
+     "name": "entry_status",
+     "type": "nvarchar",
+     "length": 16,
+     "nullable": false
+    },
+    {
+     "name": "evidence_md",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "entry_digest",
+     "type": "char",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "created_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "updated_by_principal_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "updated_by_agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_memory_violation_ledger_entry",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "violation_id"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_memory_violation_ledger_entry_principal",
+     "references": "identity.principal",
+     "columns": [
+      "updated_by_principal_id"
+     ],
+     "refColumns": [
+      "principal_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "violation_ledger_entry_revision",
+   "type": "table",
+   "created": "2026-10-25T13:47:21.817Z",
+   "modified": "2026-10-25T13:47:21.817Z",
+   "rows": 28,
+   "columns": [
+    {
+     "name": "violation_id",
+     "type": "nvarchar",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "entry_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "entry_digest",
+     "type": "char",
+     "length": 64,
+     "nullable": false
+    },
+    {
+     "name": "recorded_at",
+     "type": "datetimeoffset",
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "agent_id",
+     "type": "nvarchar",
+     "length": 255,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pk_memory_violation_ledger_entry_revision",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "violation_id",
+      "revision"
+     ],
+     "includes": []
+    }
+   ],
+   "foreignKeys": [
+    {
+     "name": "fk_memory_violation_ledger_entry_revision_entry",
+     "references": "memory.violation_ledger_entry",
+     "columns": [
+      "violation_id"
+     ],
+     "refColumns": [
+      "violation_id"
+     ],
+     "onDelete": "NO_ACTION"
+    }
+   ]
+  },
+  {
+   "schema": "memory",
+   "name": "violation_ledger_text",
+   "type": "scalar-function",
+   "created": "2026-10-25T13:47:34.277Z",
+   "modified": "2026-10-25T13:47:34.277Z",
+   "parameters": [],
+   "definition": {
+    "sha256": "aea89fe0b3b907b7603d48a8a186b9f0b5338be48f7f80dd30ecf06d8b12eade",
+    "bytes": 7050
+   },
+   "references": [
+    "memory.violation_ledger_entry"
+   ]
+  },
+  {
+   "schema": "report",
+   "name": "project_plan_text",
+   "type": "scalar-function",
+   "created": "2026-10-25T16:00:56.747Z",
+   "modified": "2026-10-25T16:00:56.747Z",
+   "parameters": [
+    {
+     "name": "@tracker",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "fe7c55755dd8a67ceed76783b4359586271245fc0afecc9221256f93f5007f08",
+    "bytes": 9240
+   }
+  },
+  {
+   "schema": "wildlife",
+   "name": "add_animal_attribute",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.260Z",
+   "modified": "2026-11-03T16:46:28.260Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "dee9aae86d8a84f00d822cb646368b2e2711ed559dede78e5a36c49057f65137",
+    "bytes": 8738
+   },
+   "references": [
+    "wildlife.attribute",
+    "wildlife.attribute_value",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "add_animal_definition",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.673Z",
+   "modified": "2026-11-03T03:11:55.673Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "214e4f9006175ea1dc3c6b90112155a0bc77095e561140ecc117966c45c48010",
+    "bytes": 16070
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.animal_type",
+    "wildlife.attribute",
+    "wildlife.attribute_value",
+    "wildlife.county",
+    "wildlife.definition_attribute_value",
+    "wildlife.definition_county",
+    "wildlife.definition_type",
+    "wildlife.photo",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "animal_definition",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.233Z",
+   "modified": "2026-11-03T03:11:55.233Z",
+   "rows": 4,
+   "columns": [
+    {
+     "name": "definition_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "active",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "common_name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "scientific_name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "avatar_photo_ref",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "collection_number",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "range_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "types_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "stats_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "attributes_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__animal_d__95FF5EB66AA7283F",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "definition_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ__animal_d__0BC4DB2E00F1A5FD",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "collection_number"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "animal_type",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.230Z",
+   "modified": "2026-11-03T03:11:55.230Z",
+   "rows": 15,
+   "columns": [
+    {
+     "name": "type_name",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "ordinal",
+     "type": "int",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__animal_t__543C4FD89594BD98",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "type_name"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "app_user",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.170Z",
+   "modified": "2026-11-03T03:11:55.200Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "principal_id",
+     "type": "uniqueidentifier",
+     "nullable": true
+    },
+    {
+     "name": "identity_subject",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "first_name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "last_name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "email",
+     "type": "nvarchar",
+     "length": 320,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__app_user__B9BE370FA674066A",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "user_id"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ__app_user__AB6E61647EEFC588",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "email"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ__app_user__FDD414C5630BD73E",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "identity_subject"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UX_wildlife_app_user_principal",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "principal_id"
+     ],
+     "includes": []
+    }
+   ],
+   "references": [
+    "wildlife.app_user"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "attribute",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.230Z",
+   "modified": "2026-11-03T03:11:55.230Z",
+   "rows": 2,
+   "columns": [
+    {
+     "name": "attribute_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "active",
+     "type": "bit",
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "description",
+     "type": "nvarchar",
+     "length": 2000,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__attribut__9090C9BB32FC765D",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "attribute_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "attribute_value",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.233Z",
+   "modified": "2026-11-03T03:11:55.233Z",
+   "rows": 4,
+   "columns": [
+    {
+     "name": "attribute_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "value_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "label",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    },
+    {
+     "name": "ordinal",
+     "type": "int",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__attribut__A06E079396746476",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "attribute_id",
+      "value_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "browse_animal_collection",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.297Z",
+   "modified": "2026-11-03T03:11:55.297Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "ce23842210518a89b8119ac3cbcad69da16923cfcc56e7805ac63e7dcbaea066",
+    "bytes": 4998
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.encounter"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "county",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.213Z",
+   "modified": "2026-11-03T03:11:55.213Z",
+   "rows": 2,
+   "columns": [
+    {
+     "name": "county_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__county__D8D3B27D95FD4851",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "county_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "definition_attribute_value",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.237Z",
+   "modified": "2026-11-03T03:11:55.237Z",
+   "rows": 6,
+   "columns": [
+    {
+     "name": "definition_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "attribute_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "value_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__definiti__BFF9BECF2A64D1DF",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "definition_id",
+      "attribute_id",
+      "value_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "definition_county",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.237Z",
+   "modified": "2026-11-03T03:11:55.237Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "definition_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "county_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__definiti__587265910F47E4BD",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "definition_id",
+      "county_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "definition_type",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.237Z",
+   "modified": "2026-11-03T03:11:55.237Z",
+   "rows": 5,
+   "columns": [
+    {
+     "name": "definition_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "type_name",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__definiti__00BC9A4B0BB7A045",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "definition_id",
+      "type_name"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "encounter",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.243Z",
+   "modified": "2026-11-03T03:11:55.243Z",
+   "rows": 7,
+   "columns": [
+    {
+     "name": "owner_user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "encounter_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "definition_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "location_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": false
+    },
+    {
+     "name": "photo_ref",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "nickname",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__encounte__62F678DBF7D31337",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "owner_user_id",
+      "encounter_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "identity_response",
+   "type": "table",
+   "created": "2026-11-03T19:46:42.480Z",
+   "modified": "2026-11-03T19:46:42.480Z",
+   "rows": 5,
+   "columns": [
+    {
+     "name": "response_ref",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "validation",
+     "type": "nvarchar",
+     "length": 20,
+     "nullable": false
+    },
+    {
+     "name": "subject",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    },
+    {
+     "name": "first_name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    },
+    {
+     "name": "last_name",
+     "type": "nvarchar",
+     "length": 200,
+     "nullable": true
+    },
+    {
+     "name": "email",
+     "type": "nvarchar",
+     "length": 320,
+     "nullable": true
+    },
+    {
+     "name": "roles_json",
+     "type": "nvarchar",
+     "length": "max",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__identity__F577CF5DA8336840",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "response_ref"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "invoke_operation",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.720Z",
+   "modified": "2026-11-03T19:46:42.913Z",
+   "parameters": [
+    {
+     "name": "@operation",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    },
+    {
+     "name": "@session_id",
+     "type": "uniqueidentifier"
+    }
+   ],
+   "definition": {
+    "sha256": "c9f2f11ce05b47c688b33d6cb01f249ac28c49ef7a292b1f44a81084d661f0ba",
+    "bytes": 9916
+   },
+   "references": [
+    "wildlife.add_animal_attribute",
+    "wildlife.add_animal_definition",
+    "wildlife.browse_animal_collection",
+    "wildlife.record_animal_encounter",
+    "wildlife.register_wildlife_user",
+    "wildlife.remove_animal_attribute",
+    "wildlife.remove_animal_definition",
+    "wildlife.resolve_wildlife_access",
+    "wildlife.set_animal_team",
+    "wildlife.sign_in_wildlife_user",
+    "wildlife.update_animal_attribute",
+    "wildlife.update_animal_definition",
+    "wildlife.upload_encounter_photo",
+    "wildlife.view_animal_definition",
+    "wildlife.view_catalog_for_maintenance",
+    "wildlife.view_collected_animal",
+    "wildlife.view_collected_animals",
+    "wildlife.view_wildlife_home"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "photo",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.237Z",
+   "modified": "2026-11-03T03:11:55.237Z",
+   "rows": 11,
+   "columns": [
+    {
+     "name": "photo_ref",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "owner_user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": true
+    },
+    {
+     "name": "purpose",
+     "type": "nvarchar",
+     "length": 20,
+     "nullable": false
+    },
+    {
+     "name": "media_type",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "content_sha256",
+     "type": "binary",
+     "length": 32,
+     "nullable": false
+    },
+    {
+     "name": "content_bytes",
+     "type": "varbinary",
+     "length": "max",
+     "nullable": true
+    },
+    {
+     "name": "byte_length",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "durable",
+     "type": "bit",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__photo__2B35A4FC6A163291",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "photo_ref"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "record_animal_encounter",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.553Z",
+   "modified": "2026-11-03T03:11:55.553Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "7bbbf2ab46b1473c91ac7e18ce46291d8d69b1500ab1fdbbf7ee959c70b693f0",
+    "bytes": 10598
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.encounter",
+    "wildlife.photo"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "register_wildlife_user",
+   "type": "procedure",
+   "created": "2026-11-03T19:46:42.853Z",
+   "modified": "2026-11-03T19:46:42.853Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "54374b52b3ca12a684ac0e9d5a13c40ae7e1f5fd6ac8e33fa338f53f1e227f03",
+    "bytes": 6948
+   },
+   "references": [
+    "wildlife.app_user",
+    "wildlife.identity_response",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "remove_animal_attribute",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.377Z",
+   "modified": "2026-11-03T16:46:28.377Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "faaf27a26146a3658adceb1a1cfd6ab191a7e87ecc76abc8e04235f0ebfec7ba",
+    "bytes": 5660
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.attribute",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "remove_animal_definition",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.200Z",
+   "modified": "2026-11-03T16:46:28.200Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "deb283adfce8808d66171975c8c82a3a181ae53830e038b90f58b70d5ac8a7ec",
+    "bytes": 6024
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.encounter",
+    "wildlife.team_member",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "resolve_wildlife_access",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.490Z",
+   "modified": "2026-11-03T16:46:28.490Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "42a00763879d0a0f44737e3c0b81cb11490177bd89d51e8abb1c7acbb8605dfb",
+    "bytes": 4488
+   },
+   "references": [
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "serve",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.770Z",
+   "modified": "2026-11-03T19:46:42.977Z",
+   "parameters": [
+    {
+     "name": "@operation",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@input",
+     "type": "nvarchar"
+    }
+   ],
+   "definition": {
+    "sha256": "3e3cc83a670512d8a287044ad9f9f9ad5c257f37c44db5be29ad15f1cf3f68b1",
+    "bytes": 3364
+   },
+   "references": [
+    "identity.principal",
+    "identity.session",
+    "wildlife.app_user",
+    "wildlife.invoke_operation",
+    "wildlife.signed_in_session"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "set_animal_team",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.607Z",
+   "modified": "2026-11-03T03:11:55.607Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "3f80282b42c64d75c01c89aeed52b904300f374a737f202380ae4f0d48259b71",
+    "bytes": 7950
+   },
+   "references": [
+    "wildlife.encounter",
+    "wildlife.team",
+    "wildlife.team_member"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "sign_in_wildlife_user",
+   "type": "procedure",
+   "created": "2026-11-03T19:46:42.777Z",
+   "modified": "2026-11-03T19:46:42.777Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@session_id",
+     "type": "uniqueidentifier"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "570516e6fe8f52f2654cd82a0a0d7cc93f603b2f9b27bfcd6aa4baec29971c20",
+    "bytes": 4990
+   },
+   "references": [
+    "wildlife.app_user",
+    "wildlife.identity_response",
+    "wildlife.signed_in_session",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "signed_in_session",
+   "type": "table",
+   "created": "2026-11-03T19:46:42.517Z",
+   "modified": "2026-11-03T19:46:42.517Z",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "session_id",
+     "type": "uniqueidentifier",
+     "nullable": false
+    },
+    {
+     "name": "user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "signed_in_at",
+     "type": "datetime2",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__signed_i__69B13FDCDEE4F9D5",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "session_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "team",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.243Z",
+   "modified": "2026-11-03T03:11:55.243Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "owner_user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "revision",
+     "type": "int",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__team__8E296B9BA8B1C64B",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "owner_user_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "team_member",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.250Z",
+   "modified": "2026-11-03T03:11:55.250Z",
+   "rows": 5,
+   "columns": [
+    {
+     "name": "owner_user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "ordinal",
+     "type": "int",
+     "nullable": false
+    },
+    {
+     "name": "encounter_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__team_mem__38858002C83F89E9",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "owner_user_id",
+      "ordinal"
+     ],
+     "includes": []
+    },
+    {
+     "name": "UQ__team_mem__62F678DA51DC23D4",
+     "kind": "NONCLUSTERED",
+     "primary": false,
+     "unique": true,
+     "keys": [
+      "owner_user_id",
+      "encounter_id"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "update_animal_attribute",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.330Z",
+   "modified": "2026-11-03T16:46:28.330Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "e59f8b08918b04d910174b87071bec6f148eecd7738f3892c8d16eeca6862f60",
+    "bytes": 8716
+   },
+   "references": [
+    "wildlife.attribute",
+    "wildlife.attribute_value",
+    "wildlife.definition_attribute_value",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "update_animal_definition",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.147Z",
+   "modified": "2026-11-03T16:46:28.147Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "f6be8c457810ee3401b08eb6a1f00ce43eed0614c878b4af50755cf215f2a166",
+    "bytes": 18150
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.animal_type",
+    "wildlife.attribute",
+    "wildlife.attribute_value",
+    "wildlife.county",
+    "wildlife.definition_attribute_value",
+    "wildlife.definition_county",
+    "wildlife.definition_type",
+    "wildlife.photo",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "upload_encounter_photo",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.503Z",
+   "modified": "2026-11-03T03:11:55.503Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "03cda0b53809ecf046fbeecd51416e87c6dabb93c67d42d03e1eab8d75de0777",
+    "bytes": 5766
+   },
+   "references": [
+    "wildlife.photo"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "user_role",
+   "type": "table",
+   "created": "2026-11-03T03:11:55.200Z",
+   "modified": "2026-11-03T03:11:55.200Z",
+   "rows": 3,
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "nvarchar",
+     "length": 100,
+     "nullable": false
+    },
+    {
+     "name": "role",
+     "type": "nvarchar",
+     "length": 40,
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PK__user_rol__31DDE51BD5DB2ACA",
+     "kind": "CLUSTERED",
+     "primary": true,
+     "unique": true,
+     "keys": [
+      "user_id",
+      "role"
+     ],
+     "includes": []
+    }
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "view_animal_definition",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.370Z",
+   "modified": "2026-11-03T03:11:55.370Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "afd6ba2ae136ceffd4c3c1d149b5b0908bde7b1a83a3ce39f180f6e68d0bc6b5",
+    "bytes": 6912
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.attribute",
+    "wildlife.attribute_value",
+    "wildlife.definition_attribute_value",
+    "wildlife.encounter"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "view_catalog_for_maintenance",
+   "type": "procedure",
+   "created": "2026-11-03T16:46:28.433Z",
+   "modified": "2026-11-03T16:46:28.433Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "af1d4fb3f8ffbf7572ed3e6b074a602b9ffdeefac6e95fcd3ca526c64f9a9f58",
+    "bytes": 6198
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.animal_type",
+    "wildlife.attribute",
+    "wildlife.attribute_value",
+    "wildlife.county",
+    "wildlife.photo",
+    "wildlife.user_role"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "view_collected_animal",
+   "type": "procedure",
+   "created": "2026-11-03T13:12:43.980Z",
+   "modified": "2026-11-03T13:12:43.980Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "085e46909c295bdc8362a860da794c9b53b8618153d6b675a25cdddf757bc69b",
+    "bytes": 4360
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.encounter",
+    "wildlife.photo"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "view_collected_animals",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.410Z",
+   "modified": "2026-11-03T03:11:55.410Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "215dcd9ba40e77fd84d7b52ebf26d3e759e354ffe3c257ecf203789158477e59",
+    "bytes": 3030
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.encounter"
+   ]
+  },
+  {
+   "schema": "wildlife",
+   "name": "view_wildlife_home",
+   "type": "procedure",
+   "created": "2026-11-03T03:11:55.453Z",
+   "modified": "2026-11-03T03:11:55.453Z",
+   "parameters": [
+    {
+     "name": "@request",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@user_id",
+     "type": "nvarchar"
+    },
+    {
+     "name": "@result",
+     "type": "nvarchar",
+     "output": true
+    }
+   ],
+   "definition": {
+    "sha256": "9b1be2d2b50d56d40c46376d8d7cf2ba3a042cceff564baead26edd85518cd47",
+    "bytes": 3206
+   },
+   "references": [
+    "wildlife.animal_definition",
+    "wildlife.encounter",
+    "wildlife.team",
+    "wildlife.team_member"
+   ]
+  }
+ ]
+}

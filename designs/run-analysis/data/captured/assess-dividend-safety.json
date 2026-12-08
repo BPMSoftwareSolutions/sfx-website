@@ -1,0 +1,170 @@
+{
+ "$schema": "../../contracts/captured-session.draft.schema.json",
+ "source": {
+  "commit": "21408921",
+  "file": "designs/circuit-maintenance/data/agent/sessions/assess-dividend-safety.json",
+  "sha256": "ba68e255a18d581e9a9735967c3da0202efba37a051fc28101728c2be25d952b",
+  "by": "designs/run-analysis/scripts/session-read.mjs"
+ },
+ "id": "assess-dividend-safety",
+ "recorded": "2026-12-08T03:33:55.606Z",
+ "estate": "api-staging.sidefx.io",
+ "request": "Check whether MCD's dividend is safe",
+ "description": {
+  "digest": "sha256:961be312330be1ad50d47e13f5967bef6ca48a2cc249f4a1447a24ba5b6d87c0"
+ },
+ "stations": [
+  {
+   "station": "choose",
+   "offered": 7,
+   "rounds": [
+    {
+     "run": "5c48410a-468f-956f-6bac-511546f7648b",
+     "digest": "sha256:167938898a2ab1c3da091e0e7eb067e3202f760810bf320cc7014b026791af25",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 14,
+     "tokens": {
+      "input": 370,
+      "output": 57
+     },
+     "findings": []
+    }
+   ],
+   "held": {
+    "capability": "none"
+   },
+   "stop": "held"
+  },
+  {
+   "station": "look",
+   "offered": 0,
+   "rounds": [
+    {
+     "run": "b83a4623-3bba-5454-934e-00b07ead18eb",
+     "digest": "sha256:e2d45cab6ebd0448165d9daab9e4d649a40e8bf47971fda96efc9b60e45e13bf",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 15,
+     "tokens": {
+      "input": 897,
+      "output": 59
+     },
+     "findings": []
+    }
+   ],
+   "held": {
+    "phrases": 12
+   },
+   "stop": "held"
+  },
+  {
+   "station": "specify",
+   "offered": 38,
+   "rounds": [
+    {
+     "run": "b29500fa-800e-3bb6-81a3-2e334015ce87",
+     "digest": "sha256:20f2066cddaef7f4f81f6b0b2bc790a9db25f28664ec0a00074372e00f116ada",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 18,
+     "tokens": {
+      "input": 5594,
+      "output": 1822
+     },
+     "findings": [
+      "Step fetch-statements can answer PARTIAL (failure), and no outcome of scenario check-dividend-safety is selected by it."
+     ]
+    },
+    {
+     "run": "c32184de-58e7-849f-4a1b-cce42e3a61b2",
+     "digest": "sha256:b0005647931ddec42574422822d76421bdddb02ee0fcc65316df12cc8f7d4cc7",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 24,
+     "tokens": {
+      "input": 7471,
+      "output": 1923
+     },
+     "findings": [
+      "The blueprint, laid out, finds: Outcome word reads against its class (NO_DIVIDEND): The outcome's word is not an upper-case status, or reads as a refusal (NO_, NOT_) while it is classified a success."
+     ]
+    },
+    {
+     "run": "b74335b1-5727-c215-2c70-31c326e74b8f",
+     "digest": "sha256:ccb3917d4fb8843d144a15b56591d3ec6c8ff69f4c2387821a4eb4f60298af08",
+     "state": "completed",
+     "disposition": "MODEL_RESPONSE_OBTAINED",
+     "model": "deepseek-flash",
+     "provider": "deepseek/deepseek-flash",
+     "seconds": 19,
+     "tokens": {
+      "input": 9471,
+      "output": 1923
+     },
+     "findings": []
+    }
+   ],
+   "held": {
+    "capability": "check-dividend-safety",
+    "providers": [
+     {
+      "id": "read-yahoo-financial-statements",
+      "use": "existing"
+     },
+     {
+      "id": "ask-model",
+      "use": "existing"
+     }
+    ],
+    "scenarios": [
+     {
+      "id": "check-dividend-safety",
+      "fields": [
+       "ticker",
+       "period"
+      ],
+      "steps": [
+       {
+        "name": "fetch-statements",
+        "kind": "invocation",
+        "provider": "read-yahoo-financial-statements"
+       },
+       {
+        "name": "work-ratios",
+        "kind": "transform"
+       },
+       {
+        "name": "classify-dividend",
+        "kind": "transform"
+       },
+       {
+        "name": "explain-verdict",
+        "kind": "model",
+        "provider": "ask-model"
+       }
+      ],
+      "outcomes": [
+       "NO_STATEMENTS",
+       "STATEMENTS_PARTIAL",
+       "SAFE",
+       "WATCH",
+       "AT_RISK",
+       "UNDISTRIBUTED",
+       "PARTIAL"
+      ]
+     }
+    ]
+   },
+   "stop": "held"
+  }
+ ]
+}

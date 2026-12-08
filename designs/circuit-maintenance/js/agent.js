@@ -1,217 +1,24 @@
 // @ts-check
 /**
- * The authoring agent's harness (data/agent.json, AGENTS.md rule 20): what it searches the catalogue for, what it offers the agent, and what it
- * finds wrong with what the agent writes, in data/agent.json's words. Pure: scripts/agent.mjs runs it live and the design replays its sessions with
- * it, so what a person is shown is what the loop told the model.
+ * The authoring agent's blueprint, laid out, and what it builds, run. Pure. The agent's specification (contracts/specification.draft.schema.json)
+ * is laid out as the blueprint with the engine's own edits, so the screens draw the agent's draft with the workbench's own drawing; and a
+ * capability built on the workbench is run the way the kernels run it, on a simulated run's answers (data/agent/sessions), so every figure a
+ * screen shows is worked out by the circuit's own expressions. The design simulates: nothing here calls a model or admits a run.
  *
- *   import { searchOf, candidatesOf, choiceFindingsOf, specFindingsOf } from './agent.js';
- *   const found = searchOf(D, A, words);                 // the catalogue ranked by the estate's relevance rule
- *   const offered = candidatesOf(D, A, [found], n);      // what the agent is offered: each candidate's intent, input fields and outcomes
- *   const findings = specFindingsOf(spec, D, A);         // what the harness tells the agent about a specification, [] when it holds
- *   const { S: laid, findings } = layoutOf(S, D, A, spec); // the specification laid out as the blueprint, with the engine's own edits
+ *   import { layoutOf, runBuilt } from './agent.js';
+ *   const { S: laid, findings } = layoutOf(S, D, spec);   // the specification laid out as the blueprint, its changes staged
+ *   const ran = runBuilt(E, D, cap, given, answer);         // the built capability run on a given input, each call answered by answer(op)
  */
-import { wordsOf, matchOf } from './mcp.js';
-import { apply, stage, itemOf, findingsOf, blankOf } from './model.js';
-import { sourceOf, kernelFindingsOf } from './source.js';
+import { apply, stage, itemOf, blankOf } from './model.js';
+import { sourceOf } from './source.js';
 import { stepEditsOf } from './app.js';
 import { deriveOf } from './experience.js';
+import { configurationOf, returnOf } from './declaration.js';
+import { preview } from './sej.js';
 
 /** @param {string} s @param {Record<string, unknown>} v */
-const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
-/** @param {string} a @param {string} b */
-const bin = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const fill = (s, v) => String(s).replace(/{(w+)}/g, (m, k) => (k in v ? String(v[k]) : m));
 const live = (/** @type {any} */ i) => !!i && i._state !== 'removed';
-
-/**
- * The catalogue ranked for some words by the estate's own relevance rule (data/mcp/catalogue.json ranking, ported in js/mcp.js): each capability
- * matched on its declared keywords and the words of its id, ranked by how many of the words it holds, then by id.
- * @param {any} D @param {any} A @param {string} text
- * @returns {{ words: string[], ranked: { id: string, namespace: string, intent: string, hit: string[] }[] }}
- */
-export function searchOf(D, A, text) {
-  const R = D.mcp.ranking, words = wordsOf(text, R);
-  const keywords = new Map((D.mcp.tooling ?? []).map((/** @type {any} */ t) => [t.id, t.keywords ?? []]));
-  const ranked = (D['catalogue-index']?.capabilities ?? []).map((/** @type {any[]} */ [id, namespace, intent]) => {
-    const own = matchOf({ id, keywords: keywords.get(id) ?? [] }, R);
-    return { id, namespace, intent, hit: words.filter((w) => own.has(w)) };
-  }).filter((/** @type {any} */ x) => x.hit.length).sort((/** @type {any} */ a, /** @type {any} */ b) => b.hit.length - a.hit.length || bin(a.id, b.id));
-  return { words, ranked };
-}
-
-/** The words the catalogue's ids begin with, the most used first (data/agent.json search.verbs of them): what a phrase the search can match starts with. @param {any} D @param {any} A */
-export function verbsOf(D, A) {
-  /** @type {Map<string, number>} */
-  const n = new Map();
-  for (const [id] of D['catalogue-index']?.capabilities ?? []) { const w = String(id).split(D.mcp.ranking.idSplit)[0]; n.set(w, (n.get(w) ?? 0) + 1); }
-  return [...n].sort((a, b) => b[1] - a[1] || bin(a[0], b[0])).slice(0, A.search.verbs).map(([w]) => w);
-}
-
-/**
- * A model's answer with closers it wrote past the end of a whole JSON value taken off: an object written whole, then a } or ] too many, has one
- * mend only, so the harness makes it and the model's rounds go to what needs judgment (AGENTS.md rule 20). The consumer's reader
- * (src/lib/learning-scene-agent.js parseModelObject) mends an object closed one brace early; the build adds this mend beside it. Any other text
- * is answered as it is.
- * @param {string} text @returns {string}
- */
-export function closersMended(text) {
-  const t = text.trim();
-  try { JSON.parse(t); return t; } catch (e) {
-    const at = Number(/position (\d+)/.exec(/** @type {Error} */ (e).message)?.[1] ?? -1);
-    if (at > 0 && /^[\s\]}]+$/.test(t.slice(at))) { try { JSON.parse(t.slice(0, at)); return t.slice(0, at); } catch { /* not whole before it either */ } }
-    return t;
-  }
-}
-
-/**
- * What the design holds of a capability's contract: its input fields and its outcomes, from its circuit; null where it holds no circuit.
- * @param {any} D @param {string} id
- * @returns {{ input: { name: string, type: string, required: boolean }[], outcomes: { id: string, classification: string }[] } | null}
- */
-export function contractOf(D, id) {
-  const c = D.circuits?.[id];
-  if (!c) return null;
-  return {
-    input: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, required: !!f.required })),
-    outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification })),
-  };
-}
-
-/**
- * What the agent is offered: the first capabilities each search found (n of each), then the step kinds' own providers, each once, with its intent
- * and, where the design holds it, its contract.
- * @param {any} D @param {any} A @param {{ ranked: { id: string, intent: string }[] }[]} found @param {number} n
- */
-export function candidatesOf(D, A, found, n) {
-  const intentOf = (/** @type {string} */ id) => (D['catalogue-index']?.capabilities ?? []).find((/** @type {any[]} */ r) => r[0] === id)?.[2] ?? D.circuits?.[id]?.words?.intent ?? '';
-  const ids = [...new Set([...found.flatMap((f) => f.ranked.slice(0, n).map((x) => x.id)), ...A.search.always])];
-  return ids.map((id) => { const k = contractOf(D, id); return { id, does: intentOf(id), ...(k ? k : {}) }; });
-}
-
-/** The domains a capability can be placed in, as the review proposes them (data/review checks.domains): each id with its label. @param {any} D @returns {{ id: string, label: string }[]} */
-export const domainsOf = (D) => (D.review?.checks?.domains ?? []).map((/** @type {any} */ d) => ({ id: d.id, label: d.label }));
-
-/** Whether the catalogue declares a capability, or the design holds its circuit. @param {any} D @param {string} id */
-export const declared = (D, id) => !!D.circuits?.[id] || (D['catalogue-index']?.capabilities ?? []).some((/** @type {any[]} */ r) => r[0] === id);
-
-/** What the harness finds in a choice: a capability that is no candidate. @param {any} v @param {any[]} offered @param {any} A @returns {string[]} */
-export function choiceFindingsOf(v, offered, A) {
-  return v.capability === 'none' || offered.some((c) => c.id === v.capability) ? [] : [fill(A.words.notCandidate, { id: v.capability })];
-}
-
-/** Which members each step kind gives, and which it needs (the specification contract's step, kind by kind). */
-const MEMBERS = { provider: ['read', 'invocation', 'model', 'system-one'], passes: ['invocation'], role: ['model', 'system-one'], instructions: ['model', 'system-one'], answers: ['model'], statement: ['read'], uses: ['transform', 'model', 'system-one'] };
-const NEEDS = { read: ['provider', 'statement'], invocation: ['provider', 'passes'], model: ['provider', 'role', 'instructions', 'answers'], 'system-one': ['provider', 'role', 'instructions'], transform: ['uses'] };
-
-/**
- * Everything the harness finds wrong with a specification that holds its contract, in data/agent.json's words: what it binds is declared or named
- * new, every step gives what its kind needs and fills what it calls, every outcome is selected by a step's answer the step can give, every failure a
- * called capability can answer is handled, and the experience speaks of what is there. [] when it holds.
- * @param {any} spec @param {any} D @param {any} A @returns {string[]}
- */
-export function specFindingsOf(spec, D, A) {
-  const W = A.words, K = D.kinds;
-  /** @type {string[]} */
-  const out = [];
-  const say = (/** @type {string} */ k, /** @type {Record<string, unknown>} */ v) => out.push(fill(W[k], v));
-  const twice = (/** @type {string} */ what, /** @type {string[]} */ names) => { const seen = new Set(); for (const n of names) { if (seen.has(n)) say('twice', { what, name: n }); seen.add(n); } };
-  const sources = K.steps.find((/** @type {any} */ s) => s.id === 'read')?.sources ?? [];
-  /** @type {Record<string, string>} */
-  const via = Object.fromEntries(K.steps.filter((/** @type {any} */ s) => s.via).map((/** @type {any} */ s) => [s.id, s.via]));
-
-  if (declared(D, spec.capability.id)) say('idTaken', { id: spec.capability.id });
-  const domains = domainsOf(D);
-  if (!domains.some((d) => d.id === spec.capability.domain)) say('domainUnknown', { domain: spec.capability.domain, domains: domains.map((d) => d.id).join(', ') });
-  /** @type {Map<string, any>} */
-  const listed = new Map();
-  for (const p of spec.providers) {
-    if (listed.has(p.id)) say('providerTwice', { id: p.id });
-    listed.set(p.id, p);
-    const known = declared(D, p.id) || sources.includes(p.id);
-    if (p.use === 'existing' && !known) say('existingUnknown', { id: p.id });
-    if (p.use === 'new' && known) say('newDeclared', { id: p.id });
-  }
-
-  const scenarios = spec.scenarios;
-  if (scenarios[0] && scenarios[0].id !== spec.capability.id) say('firstScenario', { scenario: scenarios[0].id, id: spec.capability.id });
-  twice('Scenario', scenarios.map((/** @type {any} */ s) => s.id));
-  const scenarioIds = new Set(scenarios.map((/** @type {any} */ s) => s.id));
-  const bound = new Set(), entered = new Set(), stepNames = new Set(), outcomeIds = new Set(), carried = new Set();
-  for (const sc of scenarios) {
-    const fields = sc.given.fields.map((/** @type {any} */ f) => f.name);
-    twice('Field', fields);
-    for (const f of sc.given.fields) {
-      if (f.type === 'enum' && !f.values?.length) say('enumNoValues', { name: f.name });
-      if (f.type !== 'enum' && f.values) say('valuesNotEnum', { name: f.name });
-    }
-    /** @type {string[]} */
-    const before = [];
-    for (const st of sc.event.steps) {
-      if (stepNames.has(st.name)) say('twice', { what: 'Step', name: st.name });
-      stepNames.add(st.name);
-      if (fields.includes(st.name)) say('stepIsField', { name: st.name });
-      for (const [m, kinds] of Object.entries(MEMBERS)) if (st[m] !== undefined && !kinds.includes(st.kind)) say('stepExtra', { step: st.name, kind: st.kind, member: m, kinds: kinds.join(' or ') });
-      for (const m of /** @type {any} */ (NEEDS)[st.kind] ?? []) if (st[m] === undefined) say('stepNeeds', { step: st.name, kind: st.kind, member: m });
-      if (st.provider && st.kind !== 'transform') {
-        bound.add(st.provider);
-        if (!listed.has(st.provider)) say('providerUnlisted', { step: st.name, provider: st.provider });
-        if (via[st.kind] && st.provider !== via[st.kind]) say('stepProvider', { step: st.name, kind: st.kind, want: via[st.kind] });
-        if (st.kind === 'read' && !sources.includes(st.provider)) say('stepSource', { step: st.name, provider: st.provider, sources: sources.join(', ') });
-      }
-      if (st.kind === 'invocation' && st.provider) {
-        const k = contractOf(D, st.provider);
-        for (const p of st.passes ?? []) {
-          if (k && !k.input.some((f) => f.name === p.to)) say('passTo', { step: st.name, to: p.to, capability: st.provider, fields: k.input.map((f) => f.name).join(', ') });
-          if (!fields.includes(p.from) && !before.includes(p.from)) say('passFrom', { step: st.name, to: p.to, from: p.from });
-        }
-        if (k) for (const f of k.input.filter((x) => x.required)) if (!(st.passes ?? []).some((/** @type {any} */ p) => p.to === f.name)) say('passMissing', { step: st.name, to: f.name, capability: st.provider });
-      }
-      for (const u of st.uses ?? []) if (!fields.includes(u) && !before.includes(u)) say('usesUnknown', { step: st.name, name: u });
-      before.push(st.name);
-    }
-    let success = false;
-    for (const o of sc.then.outcomes) {
-      if (outcomeIds.has(o.id)) say('twice', { what: 'Outcome', name: o.id });
-      outcomeIds.add(o.id);
-      if (o.classification === 'success') success = true;
-      const st = sc.event.steps.find((/** @type {any} */ s) => s.name === o.step);
-      if (!st) say('outcomeStep', { id: o.id, step: o.step, scenario: sc.id });
-      else if (st.kind === 'invocation' && !o.path && o.test === 'equals') {
-        const k = contractOf(D, st.provider);
-        if (k?.outcomes.length && !k.outcomes.some((v) => v.id === o.is)) say('outcomeIs', { id: o.id, step: o.step, is: o.is, capability: st.provider, variants: k.outcomes.map((v) => v.id).join(', ') });
-      }
-      if (o.continues) { if (scenarioIds.has(o.continues)) entered.add(o.continues); else say('continuesUnknown', { id: o.id, scenario: o.continues }); }
-    }
-    if (!success) say('noSuccess', { scenario: sc.id });
-    for (const st of sc.event.steps.filter((/** @type {any} */ s) => s.kind === 'invocation')) {
-      const k = contractOf(D, st.provider);
-      const mine = sc.then.outcomes.filter((/** @type {any} */ o) => o.step === st.name);
-      for (const v of (k?.outcomes ?? []).filter((x) => x.classification === 'failure')) {
-        if (!mine.some((/** @type {any} */ o) => o.path || o.test !== 'equals' || o.is === v.id)) say('unhandled', { step: st.name, variant: v.id, classification: v.classification, scenario: sc.id });
-      }
-    }
-    for (const c of sc.then.carries) {
-      if (!fields.includes(c.from) && !sc.event.steps.some((/** @type {any} */ s) => s.name === c.from)) say('carryFrom', { name: c.name, from: c.from });
-      carried.add(c.name);
-    }
-  }
-  for (const sc of scenarios.slice(1)) if (!entered.has(sc.id)) say('unentered', { scenario: sc.id });
-  for (const id of listed.keys()) if (!bound.has(id)) say('providerUnused', { id });
-
-  const xp = spec.experience, rootFields = (scenarios[0]?.given.fields ?? []).map((/** @type {any} */ f) => f.name);
-  const holes = (/** @type {string} */ where, /** @type {string} */ text) => { for (const m of String(text).matchAll(/\{(\w+)\}/g)) if (!rootFields.includes(m[1])) say('placeholder', { where, field: m[1] }); };
-  holes('experience.doing', xp.doing);
-  for (const b of xp.steps) {
-    if (!stepNames.has(b.step)) say('xpStep', { step: b.step });
-    for (const k of ['doing', 'done', 'failed']) if (b[k]) holes(`experience at ${b.step}`, b[k]);
-  }
-  for (const id of outcomeIds) if (!xp.outcomes.some((/** @type {any} */ o) => o.outcome === id)) say('xpOutcome', { id });
-  for (const o of xp.outcomes) {
-    if (!outcomeIds.has(o.outcome)) say('xpUnknownOutcome', { id: o.outcome });
-    holes(`experience at ${o.outcome}`, o.say);
-    for (const sh of o.shows) if (!carried.has(String(sh.from).split('.')[0])) say('xpFrom', { outcome: o.outcome, from: sh.from });
-  }
-  return out;
-}
 
 // ------------------------------------------------------------------ the layout
 
@@ -226,6 +33,9 @@ const answerSchemaOf = (answers, D) => ({ type: 'object', additionalProperties: 
 
 /** The operation a specification's step stands as: a model or System One step by its role, any other by its name. @param {any} sc @param {string} step */
 const opNameOf = (sc, step) => { const st = sc.event.steps.find((/** @type {any} */ s) => s.name === step); return st?.role ?? step; };
+
+/** A path into a step's answer, from where the model capability it asks keeps the members its role was asked for (data/authoring.json answers.values). @param {any} D @param {any} sc @param {string} step @param {string} path */
+const answerPath = (D, sc, step, path) => { const st = sc.event.steps.find((/** @type {any} */ s) => s.name === step); const via = st ? D.kinds.steps.find((/** @type {any} */ k) => k.id === st.kind)?.via : null; const at = via ? D.authoring.answers.values?.[via] : null; return [at, path].filter(Boolean).join('.'); };
 
 /**
  * One scenario laid out as a lane, into the circuit `into` (which exists), with the engine's own edits: the given's fields, each step from its kind's
@@ -260,11 +70,11 @@ function laneOf(edit, now, D, into, sc, part) {
     part(`outcome ${o.id}`, () => {
       const op = itemOf(now().E, into, 'operation', opNameOf(sc, o.step), D);
       if (!op) throw new Error(`no step ${o.step}`);
-      const path = o.path || fill((D.authoring.answers.byTarget?.[op.calls ?? ''] ?? D.authoring.answers.default), { step: op.name });
+      const path = o.path ? answerPath(D, sc, o.step, o.path) : fill((D.authoring.answers.byTarget?.[op.calls ?? ''] ?? D.authoring.answers.default), { step: op.name });
       edit([{ verb: 'add', cap: into, kind: 'variant', value: { id: o.id, classification: o.classification, when: { step: op.name, path, is: typed(o.is), ...(o.test !== 'equals' ? { op: o.test } : {}) } } }]);
     });
   }
-  part('what the result carries', () => edit([{ verb: 'set', cap: into, kind: 'then', field: 'members', value: sc.then.carries.map((/** @type {any} */ c) => (fields.includes(c.from) ? { name: c.name, from: 'input', path: [c.from, c.path].filter(Boolean).join('.') } : { name: c.name, from: opNameOf(sc, c.from), ...(c.path ? { path: c.path } : {}) })) }]));
+  part('what the result carries', () => edit([{ verb: 'set', cap: into, kind: 'then', field: 'members', value: sc.then.carries.map((/** @type {any} */ c) => (fields.includes(c.from) ? { name: c.name, from: 'input', path: [c.from, c.path].filter(Boolean).join('.') } : (({ p }) => ({ name: c.name, from: opNameOf(sc, c.from), ...(p ? { path: p } : {}) }))({ p: answerPath(D, sc, c.from, c.path ?? '') }))) }]));
   return contracts;
 }
 
@@ -276,16 +86,16 @@ function laneOf(edit, now, D, into, sc, part) {
  * on the capability, with a selection transition from each outcome that continues into it. The experience is derived and given the
  * specification's words, a later scenario's steps and outcomes included. What cannot be laid out is a finding, where it stopped. Returns the
  * state with the capability open, its changes staged.
- * @param {any} S @param {any} D @param {any} A @param {any} spec
+ * @param {any} S @param {any} D @param {any} spec
  * @returns {{ S: any, findings: string[] }}
  */
-export function layoutOf(S, D, A, spec) {
+export function layoutOf(S, D, spec) {
   const cap = spec.capability.id, [root, ...later] = spec.scenarios;
   let T = { ...S, cap, view: 'circuit', trail: [cap], sel: null, editor: null, panel: null, form: {} };
   /** @type {string[]} */
   const findings = [];
   const edit = (/** @type {any[]} */ edits) => { let E = T.E, changes = T.changes; for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); } T = { ...T, E, changes }; };
-  const part = (/** @type {string} */ where, /** @type {() => void} */ f) => { try { f(); } catch (e) { findings.push(fill(A.words.layout, { where, why: /** @type {Error} */ (e).message })); } };
+  const part = (/** @type {string} */ where, /** @type {() => void} */ f) => { try { f(); } catch (e) { findings.push(fill(D.surface.agent.layout, { where, why: /** @type {Error} */ (e).message })); } };
 
   part('the capability', () => edit([{ verb: 'create', cap }]));
   if (findings.length) return { S: T, findings };
@@ -350,32 +160,43 @@ export function layoutOf(S, D, A, spec) {
       const e = x.outcomes.find((/** @type {any} */ y) => y.variant === o.outcome);
       if (!e) throw new Error(`no outcome ${o.outcome}`);
       e.say = o.say;
-      if (o.shows.length) e.show = o.shows.map((/** @type {any} */ s) => ({ label: s.label, value: `/${String(s.from).split('.').join('/')}`, as: s.as, glyph: V.shows.find((/** @type {any} */ v) => v.id === s.as)?.glyph ?? 'pilcrow', ...(s.unit ? { unit: s.unit } : {}) }));
+      if (o.shows.length) e.shows = o.shows.map((/** @type {any} */ s) => ({ label: s.label, value: `/${String(s.from).split('.').join('/')}`, as: s.as, glyph: V.shows.find((/** @type {any} */ v) => v.id === s.as)?.glyph ?? 'pilcrow', ...(s.unit ? { unit: s.unit } : {}) }));
     }
     edit([{ verb: 'set', cap, kind: 'experience', value: { ...x, source: 'authored' } }]);
   });
   return { S: T, findings };
 }
 
-/**
- * What the design's own checks find on the laid-out blueprint (data/checks.json), each as the harness tells it; where the kernels refuse part of
- * its source, each refusal with where it is and why (js/source.js kernelFindingsOf).
- * @param {any} S @param {any} D @param {any} A @param {string} cap @returns {string[]}
- */
-export function blueprintFindingsOf(S, D, A, cap) {
-  return findingsOf(S.E, cap, D).flatMap((/** @type {any} */ f) => (f.rule.id === 'kernel-refuses'
-    ? kernelFindingsOf(S.E, D, cap).map((/** @type {any} */ k) => fill(A.words.kernel, { member: k.member, at: k.at, message: k.message }))
-    : [fill(A.words.blueprint, { finding: `${f.rule.title}${f.key ? ` (${f.key})` : ''}: ${f.rule.about}` })]));
-}
 
 /**
- * Everything the specify station holds an answer to once it holds its contract: the harness's rules, then the blueprint laid out (what cannot be
- * laid out, and what the design's own checks find on it).
- * @param {any} spec @param {any} S the state it is laid out from @param {any} D @param {any} A @returns {string[]}
+ * The built capability run the way the kernels run it, on a given input: each step in order; a transformation's expression evaluated on the run's
+ * state (js/sej.js: the given's fields, and each earlier step's answer under its name); a step that calls a capability or a model sends what the
+ * step before it composed, and `answer` says what came back (undefined: not answered yet, and the run stops there). Then its result, by the
+ * selections and members the declaration maps it with (js/declaration.js returnOf). Used by the build's check, by the live trial and by the page.
+ * @param {any} E @param {any} D @param {string} cap @param {Record<string, any>} given @param {(op: any, request: any) => any} answer
+ * @returns {{ state: Record<string, any>, steps: { op: string, kind: string, state: string, code?: string, node?: any, request?: any }[], result: any, stopped: string | null }}
  */
-export function specifyFindingsOf(spec, S, D, A) {
-  const ruled = specFindingsOf(spec, D, A);
-  if (ruled.length) return ruled;
-  const L = layoutOf(S, D, A, spec);
-  return [...L.findings, ...blueprintFindingsOf(L.S, D, A, spec.capability.id)];
+export function runBuilt(E, D, cap, given, answer) {
+  const c = E.circuits[cap];
+  const named = Object.fromEntries((c.bundle?.semanticTransformations ?? []).map((/** @type {any} */ t) => [t.id, t]));
+  /** @type {Record<string, any>} */
+  const state = { ...given };
+  /** @type {any[]} */
+  const steps = [];
+  for (const op of (c.operations ?? []).filter(live)) {
+    if (op.dispatch) {
+      const request = op.request ? state[op.request] ?? null : null;
+      const got = answer(op, request);
+      if (got === undefined) { steps.push({ op: op.name, kind: 'call', state: 'unanswered', request }); return { state, steps, result: null, stopped: op.name }; }
+      state[op.name] = got;
+      steps.push({ op: op.name, kind: 'call', state: 'answered', request });
+      continue;
+    }
+    const r = preview(configurationOf(E, D, cap, op)?.expression ?? null, { input: state }, named);
+    if ('refused' in r) { steps.push({ op: op.name, kind: 'transform', state: 'refused', code: String(r.refused), node: r.node ?? null }); return { state, steps, result: null, stopped: op.name }; }
+    state[op.name] = r.value;
+    steps.push({ op: op.name, kind: 'transform', state: 'done' });
+  }
+  const r = preview(returnOf(c), { input: state }, named);
+  return { state, steps, result: 'refused' in r ? { refused: r.refused } : r.value, stopped: null };
 }

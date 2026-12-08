@@ -1,53 +1,493 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/circuit-maintenance/agent-session.draft.json",
-  "title": "One live session of the authoring agent, as scripts/agent.mjs landed it",
-  "description": "What the agent was asked, what it was given and what came of each station: every run by its id and digest, the model that answered, its time and tokens, and what the harness found in each answer, then the answer the harness held. The model's own text stays in the estate, by run id. The design replays a session from this and nothing else; the blueprint it draws is laid out from the held specification when the page loads.",
+  "title": "An authoring agent's session, simulated",
+  "description": "What the authoring agent says and does with one person, from the request to the approved blueprint, kept as the design's own simulated data (data/agent/sessions/<id>.json). Nothing in it was read live: the design calls no model and admits no run. The agent's build on the workbench is the agent scene's own beats (data/scenes/agent.json), made with the workbench's own operations. Its runs are the answers each provider and model would give, and the figures are worked out from them by the expressions the agent wrote, the way the kernels run them (js/agent.js runBuilt).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "recorded", "estate", "request", "description", "stations"],
-  "$defs": {
-    "round": {
+  "required": [
+    "$schema",
+    "id",
+    "simulated",
+    "request",
+    "search",
+    "description",
+    "says",
+    "reading",
+    "binding",
+    "drafts",
+    "runs"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../../contracts/agent-session.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "simulated": {
+      "const": true,
+      "description": "Always true: the design simulates, and says so on its screens."
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What the person asked to run."
+    },
+    "search": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["run", "digest", "state", "disposition", "model", "provider", "seconds", "tokens", "findings"],
+      "required": [
+        "looked",
+        "words",
+        "nearest"
+      ],
+      "description": "The catalogue the agent searched, and what came closest without doing it.",
       "properties": {
-        "run": { "type": ["string", "null"], "description": "The ask-model run's id, as the person's run table lists it; null when nothing was admitted." },
-        "digest": { "type": ["string", "null"], "description": "The digest of the run's output as read." },
-        "state": { "type": "string", "minLength": 1, "description": "How the run ended: completed, failed, no-answer, or the admission's answer." },
-        "disposition": { "type": ["string", "null"], "description": "The model response evidence's disposition." },
-        "model": { "type": ["string", "null"] },
-        "provider": { "type": ["string", "null"] },
-        "seconds": { "type": ["integer", "null"], "minimum": 0 },
-        "tokens": { "type": "object", "additionalProperties": false, "required": ["input", "output"], "properties": { "input": { "type": "integer", "minimum": 0 }, "output": { "type": "integer", "minimum": 0 } } },
-        "findings": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What the harness told the model about this answer, in data/agent.json's words. Empty: it held." }
+        "looked": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many capabilities the catalogue holds."
+        },
+        "words": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "description": "The words the agent searched with."
+        },
+        "nearest": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "match",
+              "gives",
+              "lacks"
+            ],
+            "properties": {
+              "capability": {
+                "$ref": "#/$defs/id",
+                "description": "A capability the catalogue declares."
+              },
+              "match": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "How closely it matched the request, in percent."
+              },
+              "gives": {
+                "$ref": "#/$defs/line",
+                "description": "What it does that the request needs."
+              },
+              "lacks": {
+                "$ref": "#/$defs/line",
+                "description": "What the request needs that it doesn't do."
+              }
+            }
+          }
+        }
       }
-    }
-  },
-  "properties": {
-    "$schema": { "const": "../../../contracts/agent-session.draft.schema.json" },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "recorded": { "type": "string", "format": "date-time" },
-    "estate": { "type": "string", "minLength": 1, "description": "The host of the API the runs were admitted to." },
-    "request": { "type": "string", "minLength": 1, "description": "What the person asked to run." },
-    "description": {
-      "type": "object", "additionalProperties": false, "required": ["file", "digest"],
-      "properties": { "file": { "type": "string", "minLength": 1, "description": "The description the person gave, kept beside the session (data/agent/descriptions)." }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
     },
-    "stations": {
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "from"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^data/agent/descriptions/[a-z0-9-]+\\.md$",
+          "description": "The description the person pastes, kept beside the session."
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Where the person wrote it, as the paste names it."
+        }
+      }
+    },
+    "says": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ready",
+        "searched",
+        "describe",
+        "read",
+        "reuse",
+        "blueprint",
+        "revised",
+        "approved",
+        "asks",
+        "built"
+      ],
+      "description": "What the agent says at each point of the conversation.",
+      "properties": {
+        "ready": {
+          "$ref": "#/$defs/say"
+        },
+        "searched": {
+          "$ref": "#/$defs/say"
+        },
+        "describe": {
+          "$ref": "#/$defs/say"
+        },
+        "read": {
+          "$ref": "#/$defs/say"
+        },
+        "reuse": {
+          "$ref": "#/$defs/say"
+        },
+        "blueprint": {
+          "$ref": "#/$defs/say"
+        },
+        "revised": {
+          "$ref": "#/$defs/say"
+        },
+        "approved": {
+          "$ref": "#/$defs/say"
+        },
+        "asks": {
+          "type": "array",
+          "description": "What the agent asks while it builds, each once its part is reached, with the answers it offers.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "after",
+              "about",
+              "says",
+              "options",
+              "then"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "after": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "The part whose being there makes the agent ask (operation:<name>, field:<name>)."
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "The part it asks about: answered remove, the plan strikes it out once it is gone."
+              },
+              "says": {
+                "$ref": "#/$defs/say"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 3,
+                "items": {
+                  "$ref": "#/$defs/option"
+                }
+              },
+              "then": {
+                "$ref": "#/$defs/say",
+                "description": "What it says once answered."
+              }
+            }
+          }
+        },
+        "built": {
+          "$ref": "#/$defs/say"
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "takes",
+        "questions"
+      ],
+      "properties": {
+        "takes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each thing the agent took from the description: the words it took it from, and the part of the blueprint it became.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "quote",
+              "part",
+              "becomes"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "enum": [
+                  "input",
+                  "step",
+                  "rule",
+                  "outcome",
+                  "experience"
+                ]
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Words exactly as the description has them."
+              },
+              "part": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "The part of the first draft's blueprint it became (field:<name>, operation:<name>, variant:<ID>, then)."
+              },
+              "becomes": {
+                "$ref": "#/$defs/line"
+              }
+            }
+          }
+        },
+        "questions": {
+          "type": "array",
+          "description": "What the description leaves open, each with the answer the agent picked and why.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "asks",
+              "options",
+              "chosen",
+              "because"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "asks": {
+                "$ref": "#/$defs/line"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 3,
+                "items": {
+                  "$ref": "#/$defs/option"
+                }
+              },
+              "chosen": {
+                "$ref": "#/$defs/id"
+              },
+              "because": {
+                "$ref": "#/$defs/line"
+              }
+            }
+          }
+        }
+      }
+    },
+    "binding": {
       "type": "array",
       "minItems": 1,
+      "description": "How each step of the first scenario is done: a capability from the catalogue (with the others that could), worked out by an expression, or asked of a model.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["station", "rounds", "held", "stop"],
+        "required": [
+          "step",
+          "why"
+        ],
         "properties": {
-          "station": { "enum": ["choose", "look", "specify", "build"] },
-          "words": { "type": "array", "items": { "type": "string" }, "description": "choose: the request's words, as the relevance rule reads them." },
-          "offered": { "type": "array", "items": {}, "description": "choose: each candidate with what it does. specify: the candidates' ids." },
-          "rounds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/round" } },
-          "held": { "description": "The answer the harness held, under the station's contract; null when it stopped first." },
-          "stop": { "type": "string", "minLength": 1, "description": "held, unchanged (a round changed nothing), or what stopped it." }
+          "step": {
+            "$ref": "#/$defs/id"
+          },
+          "provider": {
+            "$ref": "#/$defs/id",
+            "description": "The capability the step calls, when it calls one."
+          },
+          "uses": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many circuits in the estate already call it."
+          },
+          "why": {
+            "$ref": "#/$defs/line"
+          },
+          "others": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "why"
+              ],
+              "properties": {
+                "capability": {
+                  "$ref": "#/$defs/id"
+                },
+                "why": {
+                  "$ref": "#/$defs/line"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "drafts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each blueprint specification the agent proposed, in order: the first from the description, each later one from what the person asked to change.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "specification"
+        ],
+        "properties": {
+          "asked": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "What the person asked to change (absent on the first)."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "verb",
+                "what",
+                "says"
+              ],
+              "properties": {
+                "verb": {
+                  "enum": [
+                    "add",
+                    "change",
+                    "remove"
+                  ]
+                },
+                "what": {
+                  "enum": [
+                    "field",
+                    "step",
+                    "outcome",
+                    "scenario",
+                    "transition",
+                    "contract",
+                    "experience"
+                  ]
+                },
+                "part": {
+                  "type": "string",
+                  "maxLength": 80,
+                  "description": "The part on the blueprint, where the lane draws it."
+                },
+                "says": {
+                  "$ref": "#/$defs/line"
+                }
+              }
+            }
+          },
+          "specification": {
+            "$ref": "specification.draft.json"
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Runs of what the agent builds, simulated: for an input, what each step that calls a capability or a model answers, by the step's name. Everything else is worked out by the circuit itself.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "given",
+          "answers"
+        ],
+        "properties": {
+          "given": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]*$",
+      "maxLength": 80
+    },
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "say": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "word"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "becomes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Chosen, the part asked about is renamed to this one (variant:<ID>, field:<name>)."
+        },
+        "removes": {
+          "const": true,
+          "description": "Chosen, the part asked about is taken out."
         }
       }
     }

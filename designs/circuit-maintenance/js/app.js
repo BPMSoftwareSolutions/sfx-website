@@ -17,7 +17,7 @@ import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from '.
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
-import { agentCanvasOf, agentLensOf, approve } from './agentview.js';
+import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
 const OF_CAP = ['circuit', 'around', 'versions'];
@@ -37,7 +37,7 @@ export function initial(D, start = {}) {
   if (start.view === 'review') { S.view = 'review'; S.check = start.check ?? null; S.from = 'review'; }
   if (start.view === 'mcp') { S.view = 'mcp'; S.from = 'mcp'; }
   if (start.view === 'providers') { S.view = 'providers'; S.from = 'providers'; }
-  if (start.view === 'agent') { S.view = 'agent'; S.from = 'agent'; S.agent = { open: null, ...(start.session ? { session: start.session } : {}) }; }
+  if (start.view === 'agent') { S.view = 'agent'; S.from = 'agent'; S.agent = { at: 'ready', ...(start.session ? { session: start.session } : {}) }; }
   if (start.sel) S.sel = start.sel;
   if (start.panel) S.panel = start.panel;
   return S;
@@ -354,8 +354,8 @@ const keepOf = (S) => (S.form?.objective ? { objective: S.form.objective } : {})
 export function step(S, c, D) {
   const T = { ...S, toast: null, n: S.n + 1 };
   if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {}, from: 'estate' };
-  if (c.go === 'agent') return { ...T, view: 'agent', cap: null, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'agent', agent: { open: null, ...(S.agent ?? {}) } };
-  if (c.agent) { if (c.agent.approve) return approve(T, D); return { ...T, agent: { ...(S.agent ?? {}), ...c.agent } }; }
+  if (c.go === 'agent') return { ...T, view: 'agent', cap: null, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'agent', agent: { at: 'ready', ...(S.agent ?? {}), open: null } };
+  if (c.agent) return agentStep(S, T, D, c.agent);
   if (c.go === 'review') return { ...T, view: 'review', check: c.check !== undefined ? c.check : S.check, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'review' };
   if (c.go === 'mcp' || c.mcp !== undefined) {
     const sel = c.mcp ?? null;
@@ -439,8 +439,10 @@ export function step(S, c, D) {
   }
   if (c.run) {
     const key = D.run.executions.find((/** @type {any} */ x) => x.capability === S.cap)?.key ?? null;
-    const result = runOf(S.E, D, S.cap, key);
-    return { ...T, panel: 'run', run: { cap: S.cap, result, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
+    // A capability an authoring agent built runs on its session's simulated answers, its figures worked out by its own expressions.
+    const sim = simulatedRunOf(S, D, S.cap);
+    const result = runOf(S.E, D, S.cap, key, sim?.outcome ? { returns: sim.outcome } : {});
+    return { ...T, panel: 'run', run: { cap: S.cap, result, own: sim?.result ?? null, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
   }
   // The expression editor: its own commands, what is typed into a node, and where it opens (a step, an outcome, a named transformation).
   if (c.sej) return { ...T, form: sejStep(S.form, D, c.sej) };
@@ -583,7 +585,8 @@ export function view(S, D, cache = {}) {
     below = over;
   }
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}"><div class="canvas" data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}</main>${toast}`;
+  const dock = agentDockOf(S, D);
+  return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}${dock ? ' has-dock' : ''}"><div class="canvas" data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}${dock}</main>${toast}`;
 }
 
 /** The new-capability editor, which opens over the catalogue. @param {any} S @param {any} D */

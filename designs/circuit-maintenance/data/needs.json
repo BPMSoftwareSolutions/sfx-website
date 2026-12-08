@@ -136,14 +136,6 @@
       "what": "Re-pins every level above a digest that moved, in order, as one operation."
     },
     {
-      "id": "author-from-specification",
-      "kind": "catalogue",
-      "capability": "author-from-specification",
-      "detect": "specified",
-      "word": "author-from-specification",
-      "what": "Lays an approved scenario circuit blueprint specification out as a whole declaration, the way the design does (the given, each step from its kind's template, the outcomes, the result, a later scenario in the source, the experience), and authors it. The agent loop sends it what the person approved."
-    },
-    {
       "id": "uiux-entry",
       "kind": "catalogue",
       "detect": "experience",
@@ -171,6 +163,13 @@
       "detect": "join",
       "word": "A join with its slot",
       "what": "scenario-transition.v2 admits joinSlotId, which a join needs, so a join compiles."
+    },
+    {
+      "id": "decimal-arithmetic",
+      "kind": "kernel",
+      "detect": "specified",
+      "word": "Arithmetic on decimal figures",
+      "what": "A capability's figures are often decimals: a dividend per share of 7.17, a ratio of 0.68. SEJ's add, subtract, multiply and divide take safe integers only, and no operator rounds a decimal to one, so a decimal figure cannot be used at all. The kernels need decimal arithmetic, or an operator that scales and rounds a decimal to a whole number."
     },
     {
       "id": "branch-ceiling",

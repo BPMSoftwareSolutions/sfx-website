@@ -107,7 +107,7 @@ export function selectsOf(w) {
 }
 
 /** The expression that maps the answers onto the result: its status by what selects each outcome, and each member from where it comes. @param {any} c */
-function returnOf(c) {
+export function returnOf(c) {
   const variants = (c.then?.variants ?? []).filter(live).filter((/** @type {any} */ v) => v.when);
   /** @type {any} */
   let status = lit(null);

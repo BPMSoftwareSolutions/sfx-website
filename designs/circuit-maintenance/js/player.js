@@ -37,7 +37,9 @@ export function mount(cm, q) {
   document.body.appendChild(bar);
   const ghost = document.createElement('div');
   ghost.className = 'ghost';
-  ghost.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 2.5 L5 19.5 L9.4 15.4 L12.3 21.6 L15.1 20.3 L12.2 14.2 L18.2 14.2 Z"/></svg>';
+  // The agent's beats move a cursor of its own: the same pointer, its colour and a spark beside it, so whose hands are on the workbench is plain.
+  ghost.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 2.5 L5 19.5 L9.4 15.4 L12.3 21.6 L15.1 20.3 L12.2 14.2 L18.2 14.2 Z"/></svg><span class="ghost-agent"></span>';
+  /** @type {HTMLElement} */ (ghost.querySelector('.ghost-agent')).textContent = W.agentHands;
   document.body.appendChild(ghost);
   let gx = innerWidth / 2, gy = innerHeight / 2;
   const hint = document.createElement('div');
@@ -124,11 +126,13 @@ export function mount(cm, q) {
   async function playBeat(k, t) {
     const b = beats[k];
     busy = k; draw();
+    ghost.classList.toggle('is-agent', b.by === 'agent');
+    document.body.classList.toggle('agent-hands', b.by === 'agent');
     const t0 = performance.now();
     for (const a of b.do) {
       live(t);
       if (a.wait) { await sleep(a.wait / speed(), t); continue; }
-      const target = a.click ?? a.type ?? a.hover;
+      const target = a.click ?? a.type ?? a.write ?? a.hover;
       const el = await find(target, t);
       if (a.hover) {
         await moveTo(el, t);
@@ -145,6 +149,12 @@ export function mount(cm, q) {
           await cm.dispatch(JSON.parse(el.dataset.cmd ?? '{}'), target);
         }
         live(t);
+      } else if (a.write) {
+        // The agent writes what it has worked out: the whole value, filling in quickly in runs, never a keystroke at a time.
+        await moveTo(el, t);
+        ripple();
+        const name = /** @type {string} */ (el.dataset.form), step = Math.max(1, Math.ceil(a.text.length / P.writeSteps));
+        for (let i = step; i < a.text.length + step; i += step) { live(t); cm.type(name, a.text.slice(0, i)); await sleep(P.writeMs / (P.writeSteps * speed()), t); }
       } else if (a.type) {
         await moveTo(el, t);
         ripple();
@@ -157,7 +167,7 @@ export function mount(cm, q) {
           cm.type(name, value);
           const f = cm.el(target);
           if (f) { f.focus({ preventScroll: true }); /** @type {HTMLInputElement} */ (f).setSelectionRange(value.length, value.length); }
-          await sleep(1000 / (P.cps * speed()), t);
+          await sleep(1000 / ((b.by === 'agent' ? P.agentCps : P.cps) * speed()), t);
         }
       }
       await sleep(P.gap / speed(), t);

@@ -58,11 +58,14 @@ const CONTRACTS = path.join(DESIGN, 'contracts');
 const validators = new Map();
 {
   const found = [];
-  for (const f of fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'))) {
-    const s = JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'));
+  // Every contract is added first, so one can name another by its $id (a session's drafts are specifications).
+  const files = fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'));
+  const schemas = files.map((f) => /** @type {[string, any]} */ ([f, JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'))]));
+  for (const [, s] of schemas) ajv.addSchema(s);
+  for (const [f, s] of schemas) {
     const n = f.replace('.draft.schema.json', '');
     if (s.$id !== `https://www.sidefx.io/designs/circuit-maintenance/${n}.draft.json`) found.push(`${f}: $id is ${s.$id}`);
-    try { validators.set(path.join(CONTRACTS, f), ajv.compile(s)); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
+    try { const v = ajv.getSchema(s.$id); if (!v) throw new Error('not compiled'); validators.set(path.join(CONTRACTS, f), v); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
   }
   report(`the ${validators.size} draft contracts compile under their own $id`, found);
 }
@@ -172,8 +175,12 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 {
   const bad = /undefined|NaN|\[object |\{[a-zA-Z][a-zA-Z0-9.]*\}/;
   // A box's text is the person's, and its example says how to write it: a {field} written into the words of a UI/UX contract names one of
-  // the capability's inputs, filled when its page runs. Every other word drawn is the screen's, and holds no template left unfilled.
+  // the capability's inputs, filled when its page runs. A string inside JSON drawn as code (a binding, a declaration) is data: an expression's
+  // format template holds its {names} by design, and so does the same template drawn as code in the guided expression editor's tree. Every
+  // other word drawn is the screen's, and holds no template left unfilled.
   const typed = (/** @type {string} */ h) => h
+    .replace(/&quot;(?:[^&<]|&(?!quot;))*?&quot;/g, '&quot;&quot;')
+    .replace(/(class="sej-at"(?:(?!<\/button>)[\s\S])*?<code>)[^<]*(<\/code>)/g, '$1$2')
     .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
     .replace(/(<textarea data-t="[^"]*" data-form="[^"]*"[^>]*?) placeholder="[^"]*">[^<]*<\/textarea>/g, '$1></textarea>');
   for (const id of D.story.scenes) {

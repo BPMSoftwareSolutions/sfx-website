@@ -1638,7 +1638,8 @@
     "step": "Step {n} of {of}",
     "yourTurn": "Your turn: click the part that pulses",
     "ended": "End of the scene. Restart, step back, or keep working: the workbench is yours.",
-    "scenes": "Scenes"
+    "scenes": "Scenes",
+    "agentHands": "Agent"
   },
   "mcp": {
     "aria": "The MCP catalogue: its circuits, the registry, the connected servers and their tools, the estate's own tools and the models that select",
@@ -2150,7 +2151,9 @@
         "pointerHint": "/analysis/score",
         "as": "Drawn as",
         "unit": "Unit",
-        "unitHint": "%"
+        "unitHint": "%",
+        "which": "Which value",
+        "another": "Another value, after these {n}"
       },
       "derive": {
         "title": "Compose the UI/UX contract from the circuit",
@@ -2963,70 +2966,164 @@
   "agent": {
     "view": "Authoring agent",
     "hint": "Ask to run a capability. When the catalogue has none, describe it, and the agent specifies its blueprint for you to approve.",
-    "none": "No session yet: scripts/agent.mjs records one live.",
-    "you": "You",
-    "agent": "Agent",
-    "harness": "Harness",
-    "asked": "Asked to run",
-    "described": "Described it",
-    "stations": {
-      "choose": {
-        "word": "Chose among the catalogue",
-        "glyph": "catalog",
+    "none": "No session kept.",
+    "untitled": "new-capability",
+    "youMark": "You",
+    "simulated": "Simulated: the agent and its runs are the design's own data.",
+    "say": "Message the agent",
+    "send": "Send",
+    "paste": "Paste from {from}",
+    "pasted": "Pasted from {from} · {n} characters",
+    "describeHint": "Describe the capability: what it takes, what it does, how it ends.",
+    "changeHint": "Ask for a change, in your words",
+    "describeIt": "Describe it, and author it",
+    "describeNote": "The agent writes its blueprint from your description, for you to approve.",
+    "describeTitle": "A description is enough",
+    "describeWhat": "Inputs, steps, rules, how it ends and what you want to see. Paste one from ChatGPT, or write it here. The agent asks about anything it leaves open.",
+    "searchedFor": "Searched {n} capabilities for",
+    "match": "{n}% match",
+    "gives": "Gives",
+    "lacks": "Lacks",
+    "stages": {
+      "ask": {
+        "word": "Ask",
+        "glyph": "search",
         "doing": "Looking for a capability that does it"
       },
-      "look": {
-        "word": "Looked for what to bind",
-        "glyph": "search",
-        "doing": "Looking in the catalogue for what it can bind"
+      "describe": {
+        "word": "Describe",
+        "glyph": "file",
+        "doing": "Waiting for your description"
       },
-      "specify": {
-        "word": "Specified the blueprint",
+      "read": {
+        "word": "Read",
+        "glyph": "eye",
+        "doing": "What it took from your description, and what it left open"
+      },
+      "reuse": {
+        "word": "Reuse",
+        "glyph": "cluster",
+        "doing": "What each step reuses from the catalogue"
+      },
+      "blueprint": {
+        "word": "Blueprint",
         "glyph": "route",
-        "doing": "Writing the scenario circuit blueprint"
+        "doing": "The scenario circuit blueprint, for you to approve"
       },
       "build": {
-        "word": "Built it",
+        "word": "Build",
         "glyph": "wand",
-        "doing": "Building the circuit"
+        "doing": "Building it on the workbench"
       }
     },
-    "none_chosen": "No capability does it. Describe it, and I’ll specify one.",
-    "chosen": "This one does it: {id}",
-    "phrases": "Looked for",
-    "candidates": "{n} candidates to bind",
-    "rounds": "{n} rounds",
-    "round": "Round {n}",
-    "held": "Held",
-    "mended": "{n} to mend",
-    "stop": {
-      "held": "Held",
-      "unchanged": "Stopped: a round changed nothing"
+    "how": {
+      "ask": "Ask to run anything, in your words",
+      "describe": "Describe what the catalogue lacks",
+      "read": "See what it took, answer what was open",
+      "reuse": "Reuse the catalogue wherever it can",
+      "blueprint": "Approve the blueprint, part by part",
+      "build": "Watch it build, check and try it"
     },
-    "run": "Run {id}",
-    "runPop": "{model} · {seconds} s · {input} in, {output} out",
-    "findings": "What the harness told it",
-    "holds": "It holds its contract, the harness’s rules and the design’s own checks.",
+    "kinds": {
+      "input": {
+        "word": "Inputs",
+        "glyph": "pilcrow"
+      },
+      "step": {
+        "word": "Steps",
+        "glyph": "stages"
+      },
+      "rule": {
+        "word": "Rules",
+        "glyph": "calc"
+      },
+      "outcome": {
+        "word": "Outcomes",
+        "glyph": "check-circle"
+      },
+      "experience": {
+        "word": "Experience",
+        "glyph": "eye"
+      }
+    },
+    "took": "What it took",
+    "open": "{n} things left open",
+    "changedAnswer": "Changed: the agent follows your answer.",
+    "looksRight": "Looks right",
+    "drawIt": "Draw the blueprint",
+    "worked": "Worked out",
+    "reused": "From the catalogue",
+    "modelled": "Asked of a model",
+    "noProvider": "an expression, no provider",
+    "others": "{n} others could",
+    "othersHead": "Others that could:",
+    "traceHint": "Pick a part of the blueprint, or a tile, to see the line of your description it came from.",
+    "added": "The agent added it: nothing in your description asked for it.",
+    "required": "required",
     "tiles": {
-      "providers": "Providers",
-      "scenarios": "Scenarios",
-      "steps": "Steps",
-      "outcomes": "Outcomes",
-      "fields": "Given",
+      "given": "Given",
+      "fields": "{n} fields, {r} required",
+      "event": "Event",
+      "steps": "{n} steps",
+      "then": "Then",
+      "outcomes": "{n} outcomes",
       "experience": "Experience",
-      "runs": "Runs",
-      "tokens": "Tokens",
-      "time": "Time",
-      "newProvider": "new: the backend adds it",
-      "existing": "in the catalogue"
+      "beats": "{n} beats, {e} ends",
+      "previewIt": "Open to see it",
+      "source": "Its source",
+      "forEach": "for each of {over}, {bound} at most",
+      "from": "Reached from: {list}",
+      "cost": "Each run",
+      "calls": "{n} calls",
+      "reused": "{n} capabilities reused",
+      "existing": "in the catalogue",
+      "newOne": "new"
+    },
+    "changed": "What changed: {n}",
+    "verbs": {
+      "add": "Added",
+      "change": "Changed",
+      "remove": "Removed"
+    },
+    "whats": {
+      "field": "field",
+      "step": "step",
+      "outcome": "outcome",
+      "scenario": "scenario",
+      "transition": "transition",
+      "contract": "contracts",
+      "experience": "experience"
     },
     "approve": "Approve and build",
-    "approveNote": "Lays it out in the workbench with its changes staged, the way a person’s edits are.",
-    "change": "Ask for a change",
-    "changeHint": "What to change, in your words",
-    "approved": "Approved {id}: {n} changes staged",
-    "description": "The description",
-    "later": "Its later scenarios are written in its source: {list}.",
-    "roundOne": "1 round"
+    "approveNote": "The agent builds it on your workbench, with your own tools. Every change waits in your change set until you submit.",
+    "approvedToast": "Approved {id}: the agent is building it",
+    "back": "Back",
+    "plan": {
+      "capability": "Capability {id}",
+      "field": "Field {name}",
+      "step": "Step {name}",
+      "expression": "Expression for {name}",
+      "outcome": "Outcome {id}",
+      "carries": "What its result carries",
+      "words": "Its words, domain and questions",
+      "experience": "Its experience",
+      "scenario": "Scenario {id}",
+      "forEach": "For-each in {id}",
+      "transition": "Transition into {id}",
+      "named": "Named transformation",
+      "offered": "Offered to models",
+      "tried": "Tried on an example"
+    },
+    "planHead": "Its plan",
+    "building": "Building {id}",
+    "built": "Built {id}",
+    "progress": "{done} of {n} parts · {changes} changes staged",
+    "checks": "Checks",
+    "toFix": "{n} to fix",
+    "moreChecks": "and {n} more",
+    "clean": "Every check holds",
+    "nothingYet": "Nothing built yet",
+    "layout": "{where}: {why}",
+    "openIt": "Open it"
   }
 }

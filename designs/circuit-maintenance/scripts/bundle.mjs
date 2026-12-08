@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index', 'agent'];
+export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */
@@ -33,7 +33,7 @@ export function bundle(opts = {}) {
   // The MCP catalogue as the estate declares it (data/mcp, read by scripts/mcp-read.mjs).
   D.mcp = readJson('data/mcp/catalogue.json');
   D.scenes = folder('data/scenes');
-  // The authoring agent's live sessions (scripts/agent.mjs), each with the description the person gave, as it is kept beside them.
+  // The authoring agent's simulated sessions (data/agent/sessions), each with the description the person gave, as it is kept beside them.
   D.sessions = fs.existsSync(path.join(DESIGN, 'data/agent/sessions')) ? Object.fromEntries(Object.entries(folder('data/agent/sessions')).map(([k, s]) => [k, { ...s, description: { ...s.description, text: fs.readFileSync(path.join(DESIGN, s.description.file), 'utf8') } }])) : {};
   // The capability experience's vocabulary, by reference: the components, beats, kinds of value, tones and derive rules a UI/UX contract is
   // composed in, as much of it as the composer draws. data/experience.json names where it is kept.

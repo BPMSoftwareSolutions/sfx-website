@@ -15,6 +15,7 @@ import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
 import { morph } from './morph.js';
 import { loadEngine } from './panels.js';
+import { agentDrawingOf } from './agentview.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -83,7 +84,7 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'providers' || S.view === 'agent' ? S.view : `${S.view}:${S.cap}`;
+  const drawing = S.view === 'agent' ? agentDrawingOf(S, D) : S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'providers' ? S.view : `${S.view}:${S.cap}`;
   const key = `${drawing}|${S.sel ?? ''}|${S.check ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
