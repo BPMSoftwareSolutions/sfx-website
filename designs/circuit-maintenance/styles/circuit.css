@@ -980,11 +980,7 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 @keyframes busy-ic { 50% { opacity: 0.35; } }
 .ag-dock .ag-compose { margin-top: auto; }
 
-/* the agent's hands on the workbench: its own cursor */
-.ghost-agent { display: none; position: absolute; left: 20px; top: 18px; padding: 2px 7px; border-radius: 8px; font: 600 11px/1.4 Inter, "Segoe UI", system-ui, sans-serif; color: #fff; background: var(--violet); white-space: nowrap; }
-.ghost.is-agent .ghost-agent { display: block; }
-.ghost.is-agent path { fill: var(--violet); stroke: #fff; }
-body.agent-hands .ripple { border-color: var(--violet); }
+
 
 /* the agent's work, a card for each turn it took, the newest open */
 .ag-work-card { border: 1px solid var(--line); border-radius: 13px; background: var(--panel); overflow: hidden; }
@@ -1042,3 +1038,18 @@ body.agent-hands .ripple { border-color: var(--violet); }
 .xc-tick { position: absolute; transform: translateX(-50%); font-size: 10.5px; color: var(--ink3); white-space: nowrap; }
 .xc-tick:last-child { transform: translateX(-100%); }
 .xc-note { margin: 0; font-size: 12px; color: var(--ink2); }
+
+/* the agent's transcript beside the workbench: its tasks, what it is working on, the calls it made */
+.ag-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ag-tasks li { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: start; font-size: 12px; padding: 4px 8px; border-radius: 7px; color: var(--ink3); }
+.ag-tasks li .ic { width: 14px; height: 14px; margin-top: 2px; }
+.ag-tasks li.is-done { color: var(--ink2); } .ag-tasks li.is-done .ic { color: var(--green); }
+.ag-tasks li.is-now { color: var(--ink); background: color-mix(in srgb, var(--violet) 14%, var(--panel)); box-shadow: inset 2px 0 0 var(--violet); }
+.ag-tasks li.is-now .ic { color: var(--violet); animation: busy-ic 1.2s ease-in-out infinite; }
+.ag-tasks li small { font-size: 11px; color: var(--violet); font-variant-numeric: tabular-nums; }
+.ag-working-box { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.ag-finds { display: flex; gap: 7px; margin: 0; font-size: 12px; color: var(--amber); } .ag-finds .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+.ag-calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ag-calls li code { display: block; font-size: 11px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-calls li:last-child code { color: var(--ink); }
+.ag-calls li code::before { content: "⏺ "; color: var(--green); }

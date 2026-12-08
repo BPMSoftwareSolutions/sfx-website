@@ -1,0 +1,395 @@
+{
+  "$schema": "../contracts/surface.draft.schema.json",
+  "about": "Every word the coding agent's screens draw, by section, so no word is a literal in the code. A word may carry {name} slots the code fills from data ({name:8} keeps the first eight characters); a glyph is one of the app's sprite (src/views/workbench/icons.js). The agent's own sentences are each conversation's (data/conversations), or read from the source they come from.",
+  "brand": "SideFX",
+  "tag": "OV3",
+  "product": "Coding agent",
+  "agent": "SideFX",
+  "simulation": "Simulation",
+  "rail": {
+    "label": "Workbench",
+    "brand": "SideFX home",
+    "items": [
+      {
+        "glyph": "home",
+        "word": "Home",
+        "current": true
+      },
+      {
+        "glyph": "canvas",
+        "word": "Compose"
+      },
+      {
+        "glyph": "pencil",
+        "word": "Author"
+      },
+      {
+        "glyph": "braces",
+        "word": "Declare"
+      },
+      {
+        "glyph": "hexagons",
+        "word": "Capabilities"
+      },
+      {
+        "glyph": "network",
+        "word": "Network"
+      },
+      {
+        "glyph": "archive",
+        "word": "Archived"
+      }
+    ]
+  },
+  "side": {
+    "label": "Navigation",
+    "fresh": "New conversation",
+    "conversations": "Conversations",
+    "working": "Still working",
+    "close": "Close navigation"
+  },
+  "top": {
+    "openNav": "Open navigation",
+    "export": "Export this conversation"
+  },
+  "thread": {
+    "hello": "What are you working on?",
+    "example": "Try an example",
+    "revision": "r{n}",
+    "attempts": "Attempts and observations",
+    "pendingLast": "Last observation: {last}",
+    "answered": "Answered in your next message",
+    "approveOr": "or reply in your own words",
+    "done": {
+      "changed": "Changed",
+      "checked": "Checked",
+      "open": "Still open"
+    },
+    "steerTaken": "Taken in at {s}s",
+    "steerWaiting": "Taken in when the current step finishes",
+    "recovered": "Reconnected · {n} updates recovered",
+    "lost": "Connection lost. Reconnecting…",
+    "lostFor": "Last update {s}s ago",
+    "elapsed": "{s}s",
+    "working": "Working",
+    "stopping": "Stopping when the current step finishes",
+    "stopped": "Stopped at {s}s",
+    "resume": "Resume",
+    "worked": "Worked for {s}s",
+    "latest": "Latest",
+    "queued": "Queued for after this turn ·",
+    "unfolded": "This doesn't change the running work, so it's queued ·",
+    "unqueue": "Remove from the queue"
+  },
+  "composer": {
+    "label": "Message SideFX",
+    "placeholder": "Ask a question or describe a change…",
+    "placeholderBusy": "Steer this turn, or queue a follow-up…",
+    "add": "Attach, examples and settings",
+    "attach": "Attach",
+    "local": "A file from this computer",
+    "localSub": "Text, Markdown, JSON or a feature file",
+    "examples": "Examples",
+    "settings": "Settings",
+    "settingsRows": [
+      {
+        "glyph": "sparkle",
+        "word": "Model",
+        "value": "Scripted replies (simulation)"
+      },
+      {
+        "glyph": "loop",
+        "word": "Harness",
+        "value": "SideFX agent loop"
+      },
+      {
+        "glyph": "cloud",
+        "word": "Environment",
+        "value": "Design fixture · nothing is admitted"
+      },
+      {
+        "glyph": "braces",
+        "word": "Targets",
+        "value": "Java, Node, Python and C# · Rust planned"
+      }
+    ],
+    "detach": "Remove the attachment",
+    "chipTitle": "The connection this conversation streams over",
+    "chipState": "Simulation",
+    "chipLost": "Reconnecting",
+    "stop": "Stop",
+    "queue": "Queue",
+    "queueTitle": "Send it after this turn finishes",
+    "steer": "Steer this turn",
+    "send": "Send",
+    "note": "A simulation: the replies are scripted, no model is called and no run is admitted."
+  },
+  "away": {
+    "back": "Back to the conversation",
+    "circuit": "Circuit Maintenance",
+    "analysis": "Run Analysis"
+  },
+  "sej": {
+    "when": "when",
+    "otherwise": "otherwise"
+  },
+  "results": {
+    "failed": "{n} failed",
+    "passed": "all passed",
+    "match": "{k} of {n} match",
+    "and": " and "
+  },
+  "findings": {
+    "supported": "Supported",
+    "contradicted": "Contradicted",
+    "unresolved": "Unresolved",
+    "conflicting": "Conflicting"
+  },
+  "inspect": {
+    "unknown": "Nothing to show for {kind}.",
+    "openCircuit": "Open it in Circuit Maintenance",
+    "circuitNote": "Circuit Maintenance opens at this point of the authoring, with the workbench in the state it was in then.",
+    "lane": {
+      "given": "Given",
+      "selection": "Outcome selection r{n}",
+      "selectionSub": "SEJ",
+      "aria": "The circuit of {id} at revision {n}"
+    },
+    "answer": {
+      "source": "Source",
+      "interpretation": "How I read it",
+      "alternatives": "Other readings",
+      "evidence": "Evidence"
+    },
+    "search": {
+      "query": "Searched for {words}.",
+      "looked": "Searched {n} capabilities for {words}.",
+      "match": "{n}% match",
+      "contract": "What {id} returns",
+      "why": "Why it matched",
+      "gaps": "What the others lack"
+    },
+    "capability": {
+      "input": "Input",
+      "event": "Event",
+      "reuses": "{step} reuses {id}",
+      "selection": "Outcome selection",
+      "revision": "Revision {n}",
+      "outcomes": "Outcomes",
+      "digest": "Digest",
+      "feature": "Feature",
+      "scenarios": "Scenarios",
+      "scenario": "store {store}, {requested} requested, {onHand} on hand, {reserved} reserved → {expect}",
+      "circuit": "Circuit",
+      "whole": "The whole declaration",
+      "intent": "Intent",
+      "outcome": "Outcome",
+      "domain": "Domain",
+      "inquiries": "Questions it answers"
+    },
+    "selection": {
+      "before": "Before · r{n}",
+      "after": "After · r{n}",
+      "pointer": "SEJ pointer {ptr}",
+      "tree": "Expression tree · r{n}",
+      "operands": "Operands on {example}",
+      "was": "The same example at r{n}",
+      "affected": "Examples it changes · {n}",
+      "none": "No example's outcome changes.",
+      "revisions": "Revisions",
+      "compare": "Compare r{a} with r{b}",
+      "worked": "What {step} works out on the example:",
+      "sej": "SEJ",
+      "changedFrom": "What changed from try {k}",
+      "on": "The example's state before the step"
+    },
+    "examples": {
+      "example": "Example",
+      "expected": "Expected",
+      "observed": "Observed",
+      "skipped": "not taken",
+      "against": "Revision {n}, checked against: {req}",
+      "passed": "{label}",
+      "failing": "{label} · failing",
+      "given": "Given",
+      "inventory": "Inventory",
+      "trace": "Trace",
+      "divergence": "First divergence",
+      "diverged": "At {ptr} the comparison came to {value}, so it took the {taken} branch, which can't reach the expected outcome.",
+      "repair": "Repair · r{n}",
+      "rerun": "Rerun: {label} at r{n} gives {outcome}."
+    },
+    "experience": {
+      "follow": "Where does this come from?",
+      "binding": "{word} · “{value}”",
+      "from": "Bound to",
+      "outcome": "The outcome",
+      "map": "Words for each outcome",
+      "recorded": "Recorded source · {outcome}",
+      "worked": "{label} at r{n} came to {outcome}:",
+      "inputs": "The inputs it came from",
+      "template": "Template",
+      "given": "{v}, from the request's {k}",
+      "request": "The request",
+      "whole": "The whole experience"
+    },
+    "kernels": {
+      "simulated": "Simulated: each example was evaluated by the design's SEJ evaluator, the one the kernels' vectors hold. The build shows each kernel's own result.",
+      "planned": "Planned · no evidence yet",
+      "digest": "Source digest",
+      "profile": "Profile",
+      "targets": "Targets",
+      "plannedWord": "Planned",
+      "evaluator": "Evaluated by",
+      "evaluatorIs": "designs/circuit-maintenance/js/sej.js",
+      "vectors": "Vectors · {n}",
+      "effects": "Effects and receipts",
+      "effect": "Effect",
+      "authority": "Authority"
+    },
+    "run": {
+      "outcome": "Outcome",
+      "identity": "Execution",
+      "revision": "Revision",
+      "input": "Input",
+      "circuit": "Its circuit, as it ran",
+      "events": "Events",
+      "read": "{id} answered {answer}.",
+      "analysis": "Run Analysis",
+      "noRecord": "A simulated run admits nothing, so Run Analysis has no record of it. The build opens the run's own record there.",
+      "company": "Company",
+      "payout": "Payout ratio",
+      "cover": "Free cash flow cover",
+      "worked": "Ratios worked out",
+      "answers": "What each step was answered",
+      "grounding": "Grounding check"
+    },
+    "binding": {
+      "step": "Step",
+      "provider": "Provider",
+      "expression": "An expression, no provider",
+      "others": "Others it weighed · {n}"
+    },
+    "reading": {
+      "becomes": "Becomes",
+      "part": "On the blueprint"
+    },
+    "settled": {
+      "chosen": "Chosen",
+      "because": "Because",
+      "alternatives": "The other choice"
+    },
+    "blueprint": {
+      "outcomes": "{n} outcomes",
+      "feature": "Feature",
+      "providers": "Providers · {n}",
+      "experience": "Experience",
+      "whole": "The whole specification"
+    },
+    "component": {
+      "places": "On the views",
+      "replaces": "In place of",
+      "made": "Made by",
+      "thoughts": "How it was made · {n} steps",
+      "carries": "What the result carries for it",
+      "whole": "The component"
+    },
+    "source": {
+      "member": "The source's {member}.",
+      "value": "What it holds"
+    },
+    "offer": {
+      "body": "Offered to models for objectives like “{objective}”."
+    },
+    "authored": {
+      "body": "Authored through the API capability catalogue, which composes the declaration whole and has the estate store it. In the build it relies on:"
+    },
+    "claim": {
+      "by": "{model} · round {round} · {harness}",
+      "run": "run {id:8}",
+      "finding": "{finding} · {proposition} · {run}",
+      "analysis": "Run Analysis",
+      "analysisNote": "Run Analysis opens on this claim, its propositions and the rows each one rests on. The conversation keeps its place.",
+      "open": "Open the claim in Run Analysis"
+    },
+    "runs": {
+      "id": "Run",
+      "by": "By",
+      "at": "At",
+      "input": "Input",
+      "ended": "Ended",
+      "denied": "Denied {code} while {holder} held the lease",
+      "unknown": "No outcome recorded"
+    },
+    "blocking": {
+      "waiter": "Waiting",
+      "waits": "session {session} · {wait} for {ms} ms",
+      "holder": "Holding",
+      "holds": "session {session} · {mode} for {transactionMs} ms",
+      "at": "At",
+      "whole": "The whole chain"
+    },
+    "step": {
+      "kind": "Kind",
+      "whole": "The whole step"
+    },
+    "outcome": {
+      "id": "Outcome",
+      "classification": "Kind",
+      "when": "When"
+    },
+    "bind": {
+      "step": "Step",
+      "provider": "Provider",
+      "binding": "Binding",
+      "passes": "Passes",
+      "pass": "{k} ← {v}",
+      "pin": "Pinned at",
+      "contract": "What {id} returns",
+      "authority": "Host authority and effect",
+      "effect": "Effect",
+      "receipt": "Request and receipt",
+      "request": "Request",
+      "answer": "Receipt"
+    }
+  },
+  "player": {
+    "aria": "Scene player",
+    "restart": "Restart",
+    "prev": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "speed": "Speed",
+    "captions": "Captions",
+    "closed": "Details closed",
+    "closedTitle": "Play the scene with every detail left closed",
+    "guided": "Your turn",
+    "close": "Leave the scene",
+    "step": "Step {n} of {of}",
+    "yourTurn": "Your turn: click the part that pulses",
+    "ended": "End of the scene. Restart, step back, or keep going: the conversation is yours.",
+    "scenes": "Scenes",
+    "captionsOn": "Captions on",
+    "captionsOff": "Captions off",
+    "clock": "+{s}s",
+    "glyphs": {
+      "scene": "walkthrough",
+      "restart": "restart",
+      "prev": "step-back",
+      "play": "play",
+      "pause": "pause",
+      "next": "step-fwd",
+      "speed": "stopwatch",
+      "captions": "chat",
+      "closed": "eye-off",
+      "guided": "pointer",
+      "close": "x",
+      "clock": "clock"
+    }
+  },
+  "transcript": {
+    "person": "You",
+    "file": "conversation.md"
+  }
+}

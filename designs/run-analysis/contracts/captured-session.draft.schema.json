@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/captured-session.draft.json",
+  "title": "A captured authoring-agent session",
+  "description": "What a recorded authoring-agent session kept, read from circuit maintenance's record of it (data/captured/*.json, written by scripts/session-read.mjs). It names its source (the commit, file and digest it was read from), when it was recorded and on which estate, the request the person made, the digest of the description the agent wrote, and each station the agent worked through: how many choices it was offered, each model round (its run, digest, state, model, tokens and what it found), and what the station held when it stopped. The text the model wrote is not kept, only its digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "source", "id", "recorded", "estate", "request", "description", "stations"],
+  "properties": {
+    "$schema": { "const": "../../contracts/captured-session.draft.schema.json" },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["commit", "file", "sha256", "by"],
+      "properties": {
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+        "file": { "type": "string", "pattern": "^designs/.+\\.json$", "description": "The record it was read from, from the repository's root." },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "by": { "type": "string", "pattern": "^designs/run-analysis/scripts/[a-z-]+\\.mjs$", "description": "The tool that read it." }
+      }
+    },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "recorded": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$" },
+    "estate": { "type": "string", "minLength": 1 },
+    "request": { "type": "string", "minLength": 1, "description": "What the person asked for." },
+    "description": { "type": "object", "additionalProperties": false, "required": ["digest"], "properties": { "digest": { "$ref": "#/$defs/digest" } } },
+    "stations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/station" } }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "station": {
+      "type": "object", "additionalProperties": false, "required": ["station", "offered", "rounds", "held", "stop"],
+      "properties": {
+        "station": { "enum": ["choose", "look", "specify"] },
+        "offered": { "type": "integer", "minimum": 0, "description": "How many things the station offered the model." },
+        "rounds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/round" } },
+        "held": {
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "description": "What the station kept when it stopped: the capability it settled on (or none), the phrases it held, or the blueprint it specified.",
+          "properties": {
+            "capability": { "type": "string", "minLength": 1 },
+            "phrases": { "type": "integer", "minimum": 0 },
+            "providers": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "use"], "properties": { "id": { "type": "string", "minLength": 1 }, "use": { "enum": ["existing", "new"] } } } },
+            "scenarios": {
+              "type": "array",
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "fields", "steps", "outcomes"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "fields": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                  "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["name", "kind"], "properties": { "name": { "type": "string", "minLength": 1 }, "kind": { "enum": ["invocation", "transform", "model"] }, "provider": { "type": "string", "minLength": 1 } } } },
+                  "outcomes": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z_]+$" } }
+                }
+              }
+            }
+          }
+        },
+        "stop": { "enum": ["held", "gave-up", "refused"], "description": "Why the station stopped." }
+      }
+    },
+    "round": {
+      "type": "object", "additionalProperties": false, "required": ["run", "digest", "state", "disposition", "model", "provider", "seconds", "tokens", "findings"],
+      "properties": {
+        "run": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "description": "The model run that answered." },
+        "digest": { "$ref": "#/$defs/digest", "description": "The digest of the response; the text itself isn't kept." },
+        "state": { "enum": ["completed", "failed"] },
+        "disposition": { "type": "string", "pattern": "^[A-Z_]+$" },
+        "model": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "provider": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
+        "seconds": { "type": "number", "minimum": 0 },
+        "tokens": { "type": "object", "additionalProperties": false, "required": ["input", "output"], "properties": { "input": { "type": "integer", "minimum": 0 }, "output": { "type": "integer", "minimum": 0 } } },
+        "findings": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What the harness turned the round back for; none when it held." }
+      }
+    }
+  }
+}

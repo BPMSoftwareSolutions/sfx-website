@@ -1,0 +1,47 @@
+{
+  "$schema": "../contracts/sources.draft.schema.json",
+  "about": "What the conversations read by reference, each where its design keeps it, never copied: a line names one as name#/pointer. The design's own pickup subject; Run Analysis's claim rules and its blocked-invocation story; the circuit maintenance design's dividend authoring session, the description ChatGPT wrote for it, and its agent scene, whose beats a line opens Circuit Maintenance at. A source that opens a destination names the design and page it opens.",
+  "sources": [
+    {
+      "id": "pickup",
+      "path": "designs/coding-agent/data/subjects/assess-pickup-availability.json",
+      "about": "The capability the pickup conversations author."
+    },
+    {
+      "id": "claims",
+      "path": "designs/run-analysis/data/claims.json",
+      "about": "How Run Analysis holds a claim to the rows it rests on: what each line of evidence is and what it can prove."
+    },
+    {
+      "id": "blocker",
+      "path": "designs/run-analysis/data/fixture.json",
+      "pointer": "/stories/blocker",
+      "about": "The invocation a lease blocked, its runs, the claim made about it and the blocking chain.",
+      "opens": {
+        "design": "run-analysis",
+        "page": "prototype.html"
+      }
+    },
+    {
+      "id": "dividend",
+      "path": "designs/circuit-maintenance/data/agent/sessions/assess-dividend-safety.json",
+      "about": "The dividend authoring session: every passage, question, provider, try, approval, change and run."
+    },
+    {
+      "id": "dividendDescription",
+      "path": "designs/circuit-maintenance/data/agent/descriptions/assess-dividend-safety.md",
+      "text": true,
+      "about": "The description ChatGPT wrote, which the person attaches."
+    },
+    {
+      "id": "dividendScene",
+      "path": "designs/circuit-maintenance/data/scenes/agent.json",
+      "scene": "agent",
+      "about": "The circuit maintenance agent scene: a dividend line opens Circuit Maintenance at its beat.",
+      "opens": {
+        "design": "circuit-maintenance",
+        "page": "prototype.html"
+      }
+    }
+  ]
+}

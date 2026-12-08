@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/voice.draft.json",
+  "title": "How a scene's narration is held",
+  "description": "Which production policy the scenes' narration is measured against (data/voice.json, read by scripts/speech.mjs): every step's line is measured as it is heard by the policy's speech rules, the same rules every film and recording in the repository holds, with written forms the policy's says list gives (an acronym, letter by letter) measured as they are said.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "policy"],
+  "properties": {
+    "$schema": { "const": "../contracts/voice.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "policy": { "type": "string", "pattern": "^src/policy/[a-z0-9-]+\\.json$", "description": "The production policy whose speech rules the lines hold, from the repository's root." }
+  }
+}

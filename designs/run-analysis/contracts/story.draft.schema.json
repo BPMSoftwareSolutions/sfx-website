@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/story.draft.json",
+  "title": "The run analysis review page",
+  "description": "data/story.json: every word the review page (index.html, js/review.js) shows and what it shows: the lede and how the workspace works; the scenes in order; the screens, each the workspace in the state a scene leaves it after a named step (drawn from the scene's own replay, never a picture); the workspace's surfaces with the steps that use them; where every source comes from, by the tone the workspace labels it with; and what follows approval. scripts/check.mjs holds that every scene and step named exists and every glyph is the app's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "title", "lede", "how", "sections", "scenes", "screens", "parts", "real", "next"],
+  "$defs": {
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 }
+  },
+  "properties": {
+    "$schema": { "const": "../contracts/story.draft.schema.json" },
+    "about": { "$ref": "#/$defs/text" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "lede": { "$ref": "#/$defs/text" },
+    "how": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["glyph", "text"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "text": { "$ref": "#/$defs/text" } } }
+    },
+    "sections": {
+      "type": "object",
+      "required": ["scenes", "scenesSub", "question", "relies", "none", "held", "chapters", "play", "guided", "screens", "screensSub", "at", "parts", "partsSub", "needs", "needsSub", "inventory", "holds", "lacks", "nothingLacking", "trigger", "request", "response", "evidence", "accepts", "objects", "real", "next", "nextSub", "open", "theme"],
+      "additionalProperties": { "$ref": "#/$defs/text" }
+    },
+    "scenes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "screens": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["scene", "after", "title", "note"], "properties": { "scene": { "$ref": "#/$defs/id" }, "after": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "note": { "$ref": "#/$defs/text" } } }
+    },
+    "parts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["glyph", "word", "does", "beats"],
+        "properties": {
+          "glyph": { "$ref": "#/$defs/glyph" }, "word": { "$ref": "#/$defs/text" }, "does": { "$ref": "#/$defs/text" },
+          "beats": { "type": "array", "minItems": 1, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "items": false, "minItems": 2 } }
+        }
+      }
+    },
+    "real": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["glyph", "tone", "text"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "tone": { "enum": ["catalog", "captured", "synthetic", "proposed"] }, "text": { "$ref": "#/$defs/text" } } }
+    },
+    "next": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["glyph", "title", "text"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } } }
+    }
+  }
+}

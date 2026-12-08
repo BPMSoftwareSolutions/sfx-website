@@ -1,0 +1,71 @@
+{
+  "$schema": "../contracts/story.draft.schema.json",
+  "about": "The review page's words and what it shows: the scenes in order, the screens each passes through (drawn from the scene's own replay, never pictures), the brief's acceptance and the steps that show each item, and what is the platform's and what is the design's. It also orders the conversations a message is matched against, names the reply nothing else matches, and lists the examples the composer offers.",
+  "title": "SideFX coding agent",
+  "lede": "One conversation in the signed-in Workbench. The engineer asks anything; a question ends with an answer, and a request to build grows one assistant turn below it, in plain language, with compact lines of what was done. Every line opens, only when the engineer asks, onto the named object behind it at the revision the message pinned. The engineer can keep typing, steer the turn, queue a follow-up, stop it, or open Circuit Maintenance or Run Analysis and come back to the same place, while the work goes on.",
+  "how": [
+    { "glyph": "chat", "text": "The Workbench's own conversation: its rail, its sidebar, its thread width, its messages and emblem, its composer." },
+    { "glyph": "signal", "text": "A running turn says what it's doing, updates one status line in place, and keeps what it did as compact lines, grouped where it repeats." },
+    { "glyph": "chev-right", "text": "Nothing opens by itself. Each line opens one level at a time onto its object: an edit's before and after, a check's failing input, a message's bindings." },
+    { "glyph": "route", "text": "The composer stays usable: Send steers the running turn, Queue waits for it, Stop is requested and then confirmed, and a dropped connection catches up." }
+  ],
+  "sections": {
+    "scenes": "Scenes",
+    "scenesSub": "Each is played on the screens themselves, step by step: the cursor moves to the part, presses it, types into it, and simulated time passes where the scene says. Step back and forward, slow it down, play it with every detail left closed, or take your turn.",
+    "screens": "Screens",
+    "screensSub": "Each screen is the conversation in the state that step of its scene leaves it, drawn here from the scene's own replay. Open one to work from there.",
+    "acceptance": "The brief's acceptance, and where each is shown",
+    "acceptanceSub": "Each item of the brief's repository design acceptance, and the steps of the scenes that show it. The design's checks hold each one (scripts/check.mjs).",
+    "real": "What is the platform's, and what is the design's",
+    "needs": "What the build needs",
+    "needsSub": "What the conversation needs that the platform doesn't do yet. Each is a capability the API catalogue publishes or a change to something that exists, never an sfx-api operation.",
+    "open": "Open the conversation",
+    "play": "Play",
+    "closed": "Play with details closed",
+    "steps": "{n} steps",
+    "chapters": "{n} chapters",
+    "at": "Step {n}",
+    "shared": "Recorded by circuit maintenance"
+  },
+  "scenes": ["question", "pickup", "correction", "blocked", "dividend", "resilience"],
+  "screens": [
+    { "scene": "question", "after": "answered", "title": "A question, answered", "note": "Two short paragraphs, nothing built, nothing to choose." },
+    { "scene": "pickup", "after": "failed", "title": "A difficulty, said plainly", "note": "Checked 5 examples · 1 failed, and what the agent is doing about it." },
+    { "scene": "pickup", "after": "later", "title": "An earlier edit open while the work goes on", "note": "Revision 1 beside revision 2, the SEJ pointer beneath; new lines arrived below and Latest offers the way back." },
+    { "scene": "pickup", "after": "finished", "title": "Finished", "note": "What changed, what was checked and what's still open, every line closed." },
+    { "scene": "pickup", "after": "source", "title": "A value followed to its source", "note": "The customer preview, its headline's binding, and the example and trace it came from." },
+    { "scene": "correction", "after": "taken", "title": "A correction taken in", "note": "What was already done, the acknowledgement, and the corrected work after it." },
+    { "scene": "correction", "after": "compare", "title": "Revisions compared through the edit", "note": "The shelf edit at revision 3, compared with revision 1." },
+    { "scene": "blocked", "after": "missing", "title": "Contradicted and missing evidence", "note": "The claim's findings, each with its run; what would settle the unresolved one." },
+    { "scene": "blocked", "after": "away", "title": "Run Analysis, over the conversation", "note": "The claim open in Run Analysis; the conversation keeps its place, its draft and what was open." },
+    { "scene": "dividend", "after": "blueprint", "title": "The dividend blueprint, for approval", "note": "Every passage, question and provider the agent settled, each a line; approve it at revision r1." },
+    { "scene": "dividend", "after": "built", "title": "The dividend check, built", "note": "The repair, both approvals, the experience change, the source, the offer and the authoring, as one conversation." },
+    { "scene": "resilience", "after": "lost", "title": "Connection lost", "note": "The cursor waits where it was; the work goes on." },
+    { "scene": "resilience", "after": "background", "title": "Work in the background", "note": "A second conversation open while the first keeps working, marked in the sidebar." }
+  ],
+  "acceptance": [
+    { "n": 1, "text": "An unrelated engineering question is answered with no assignment and no capability to pick.", "beats": [["question", "answered"], ["question", "why"]] },
+    { "n": 2, "text": "The dividend authoring replayed as one conversation: every turn, provider decision, repair, approval, experience change and run, visualizations closed until asked.", "beats": [["dividend", "searched"], ["dividend", "blueprint"], ["dividend", "mended"], ["dividend", "gauge"], ["dividend", "built"], ["dividend", "msft"]] },
+    { "n": 3, "text": "The pickup failure reproduced; the earlier edit opened while the rerun goes on; later lines arrive, the old revision holds and the view stays still.", "beats": [["pickup", "failed"], ["pickup", "edit-open"], ["pickup", "later"]] },
+    { "n": 4, "text": "Only the customer preview opened, a value followed to its binding and recorded source, closed, and the draft kept.", "beats": [["pickup", "preview"], ["pickup", "value"], ["pickup", "source"], ["pickup", "typing"]] },
+    { "n": 5, "text": "A requirement corrected mid-turn, the acknowledged change told apart from work already done, revisions compared through the edited object.", "beats": [["correction", "steer"], ["correction", "taken"], ["correction", "compare"]] },
+    { "n": 6, "text": "Why an invocation was blocked: the claimed evidence followed into Run Analysis and back to the same place; contradicted and missing evidence kept.", "beats": [["blocked", "answered"], ["blocked", "missing"], ["blocked", "away"], ["blocked", "back"]] },
+    { "n": 7, "text": "Stop, reconnect, a queued follow-up, background work, keys, a phone's width and a reload; no detail ever opens by itself.", "beats": [["resilience", "stopped"], ["resilience", "recovered"], ["resilience", "queued-ran"], ["resilience", "background"], ["resilience", "latest-key"]] },
+    { "n": 8, "text": "The whole demonstration with every detail closed still tells the request, the progress, the difficulty, the correction and the result.", "beats": [["pickup", "finished"], ["correction", "branch"], ["dividend", "built"]] }
+  ],
+  "real": [
+    { "glyph": "chat", "text": "The Workbench's: its shell, rail, sidebar, messages, emblem, icons and composer, drawn with its own stylesheets (public/css/site.css and workbench.css) and its own icon sprite and emblem (src/views/workbench)." },
+    { "glyph": "braces", "text": "The design's: every reply is scripted and every result simulated. The pickup check is the design's own declaration, and its outcomes are worked out by circuit maintenance's SEJ evaluator. No model is called and no run is admitted." },
+    { "glyph": "link", "text": "Read by reference: the dividend authoring is circuit maintenance's session and scene; the blocked invocation and the claim rules are Run Analysis's. Each line names where it comes from." },
+    { "glyph": "external", "text": "Circuit Maintenance and Run Analysis open as they are, at the place a line names, and the conversation keeps its own place while they're open." }
+  ],
+  "conversations": ["question", "blocked", "pickup", "dividend"],
+  "fallback": "fallback",
+  "examples": [
+    { "reply": "pickup#build", "word": "Build a pickup availability check", "glyph": "hexagons" },
+    { "reply": "question#lease", "word": "Ask about leases and locks", "glyph": "question" },
+    { "reply": "blocked#why", "word": "Ask why an invocation was blocked", "glyph": "finding" },
+    { "reply": "dividend#ask", "word": "Check a dividend's safety", "glyph": "trend" },
+    { "reply": "dividend#gauge", "word": "Change the dividend experience", "glyph": "gauge" }
+  ]
+}

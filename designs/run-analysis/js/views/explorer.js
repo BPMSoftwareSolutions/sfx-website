@@ -55,7 +55,13 @@ export function explorerView(S, D, t) {
     for (const c of cols) out.push(`<td class="c-${c.kind}">${cellOf(S, D, t, r, c)}</td>`);
     out.push('</tr>');
   }
-  if (!A.rows.length) out.push(`<tr><td colspan="${cols.length + 1}" class="none">${icon('search')}<span>${esc(X.none)}</span>${q.scope === 'mine' || q.where.length || q.search || q.time ? btn('none:clear', { clearScope: true }, esc(X.clearAll), 'link') : ''}</td></tr>`);
+  if (!A.rows.length) {
+    // Nothing here: say where the rows are when the scope hides them, never only that nothing matched.
+    const elsewhere = q.scope === 'mine' ? answer(W, D, { ...q, scope: 'all' }, S.now).matched : 0;
+    out.push(`<tr><td colspan="${cols.length + 1}" class="none">${icon('search')}${elsewhere
+      ? `<span>${esc(word(D, 'explorer.elsewhere', { n: elsewhere.toLocaleString('en-US') }))}</span>${btn('none:all', { scope: 'all' }, `${icon('history')}<span>${esc(X.showAll)}</span>`, 'tb primary')}`
+      : `<span>${esc(X.noRows)}</span>${q.scope === 'mine' || q.where.length || q.search || q.time ? btn('none:clear', { clearScope: true }, esc(X.clearAll), 'link') : ''}`}</td></tr>`);
+  }
   out.push('</tbody></table></div>');
   // Foot: continuation and actions.
   const more = A.start + A.loaded < A.matched;
@@ -86,7 +92,7 @@ function timeRow(S, D, t, q) {
   const amb = (/** @type {string} */ s, /** @type {string} */ side) => {
     if (!s || /Z|[+-]\d{2}:\d{2}$/.test(s.trim())) return '';
     const xs = fromWall(s, z);
-    if (xs.length === 2) return `<span class="amb" data-t="ambiguous:${side}">${icon('uncertain')}<span>${esc(X.ambiguous)}</span>${xs.map((x, i) => btn(`pick:${side}:${i}`, { time: { typed: true, [side === 'from' ? 'pickFrom' : 'pickTo']: i, [side === 'from' ? 'pickTo' : 'pickFrom']: side === 'from' ? T?.typed?.pickTo ?? 0 : T?.typed?.pickFrom ?? 0 } }, esc(wall(x, z).text), `tb sm${(side === 'from' ? T?.typed?.pickFrom : T?.typed?.pickTo) === i ? ' on' : ''}`)).join('')}</span>` : '';
+    if (xs.length === 2) return `<span class="amb" data-t="ambiguous:${side}">${icon('uncertain')}<span>${esc(X.ambiguous)}</span>${xs.map((x, i) => btn(`pick:${side}:${i}`, { time: { typed: true, [side === 'from' ? 'pickFrom' : 'pickTo']: i, [side === 'from' ? 'pickTo' : 'pickFrom']: side === 'from' ? T?.typed?.pickTo ?? 0 : T?.typed?.pickFrom ?? 0 } }, esc(wall(x, z).text), `tb sm${(side === 'from' ? T?.typed?.pickFrom : T?.typed?.pickTo) === i ? ' on' : ''}`)).join('')}</span>`;
     if (xs.length === 0) return `<span class="amb bad" data-t="gap:${side}">${icon('alert')}<span>${esc(X.noSuchTime)}</span></span>`;
     return '';
   };

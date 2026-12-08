@@ -1,0 +1,248 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "pickup",
+  "short": "Pickup check",
+  "title": "Build a pickup check, and look back while it works",
+  "about": "The brief's running example. The engineer asks for a pickup availability check; one assistant turn grows below the prompt. The first declaration rejects an exact fit, the agent says so and corrects it, and while the rerun goes on the engineer opens the earlier edit: later lines arrive below, the old revision holds and the view stays still. Then only the customer preview is opened, a value is followed to its source, and the draft typed before it is still there.",
+  "covers": [
+    "turn",
+    "status",
+    "search",
+    "pending",
+    "difficulty",
+    "edit",
+    "anchor",
+    "latest",
+    "finish",
+    "preview",
+    "binding",
+    "draft",
+    "run"
+  ],
+  "tells": [
+    "request",
+    "progress",
+    "difficulty",
+    "result"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "Ask",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "An empty conversation offers an example. The engineer takes it: build a pickup availability check on the inventory reader, allowing an exact fit.",
+          "do": [
+            {
+              "click": "example:pickup#build"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:send"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "say": "SideFX says what it will do first. Below it, one status line says what it's doing now, updated in place, with the seconds it has worked.",
+          "do": [
+            {
+              "clock": 2
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "say": "It searches the catalogue and finds the store inventory reader. The search is one compact line; nothing opens.",
+          "do": [
+            {
+              "clock": 1.8
+            }
+          ]
+        },
+        {
+          "id": "pending",
+          "say": "The reader hasn't answered yet, so the turn says so: the request it's waiting on, and the last thing it saw.",
+          "do": [
+            {
+              "clock": 0.5
+            }
+          ]
+        },
+        {
+          "id": "bound",
+          "say": "The answer comes back, and the wait gives way to the binding.",
+          "do": [
+            {
+              "clock": 1.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fails",
+      "title": "Something fails",
+      "beats": [
+        {
+          "id": "created",
+          "say": "It declares the check. One line: Created assess-pickup-availability.",
+          "do": [
+            {
+              "clock": 2.5
+            }
+          ]
+        },
+        {
+          "id": "failed",
+          "say": "It checks five examples and one fails. The difficulty is said in plain words: one unit left, one requested, and the comparison rejected equality. It's correcting it.",
+          "do": [
+            {
+              "clock": 3.1
+            }
+          ]
+        },
+        {
+          "id": "edited",
+          "say": "The correction lands: Edited, outcome selection, at revision 2. The agent goes on to check it.",
+          "do": [
+            {
+              "clock": 2.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Look back while it works",
+      "beats": [
+        {
+          "id": "edit-open",
+          "say": "While the agent reruns the examples, the engineer opens the edit: the exact before and after, revision 1 beside revision 2. The screen stays where they are.",
+          "do": [
+            {
+              "click": "open:c1.1/edited"
+            }
+          ]
+        },
+        {
+          "id": "pointer",
+          "say": "One level deeper: the SEJ pointer that changed, each side's expression at that pointer.",
+          "do": [
+            {
+              "click": "open:c1.1/edited/pointer"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "say": "Meanwhile the revised examples pass and the customer message is built. New lines arrive below, the open edit still shows revisions 1 and 2, the view doesn't move, and Latest offers the way back.",
+          "do": [
+            {
+              "clock": 6
+            }
+          ]
+        },
+        {
+          "id": "latest",
+          "detail": true,
+          "say": "Latest goes back to the live end, and the screen follows the work again.",
+          "do": [
+            {
+              "click": "act:latest"
+            }
+          ]
+        },
+        {
+          "id": "finished",
+          "say": "It resolves the check in Java, Node, Python and C#, then finishes: what changed, what was checked, and what's still open. Every line is still closed.",
+          "do": [
+            {
+              "clock": 4.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preview",
+      "title": "The customer's message",
+      "beats": [
+        {
+          "id": "draft",
+          "say": "The engineer starts a follow-up, then stops to look at the message first.",
+          "do": [
+            {
+              "type": "input:prompt",
+              "text": "Run it on"
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "say": "Only the customer preview opens: the message a customer sees for the exact-fit example.",
+          "do": [
+            {
+              "click": "open:c1.1/message"
+            }
+          ]
+        },
+        {
+          "id": "value",
+          "say": "Each value in it is a link. The headline follows to its binding: the outcome, in the words given for each outcome.",
+          "do": [
+            {
+              "click": "value:c1.1/message/headline"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "And on to its recorded source: the exact-fit example at revision 2, and the trace that came to AVAILABLE.",
+          "do": [
+            {
+              "click": "open:c1.1/message/headline/source"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "say": "Closing the preview closes everything under it.",
+          "do": [
+            {
+              "click": "open:c1.1/message"
+            }
+          ]
+        },
+        {
+          "id": "typing",
+          "say": "The draft is still there. The engineer finishes it and sends it.",
+          "do": [
+            {
+              "type": "input:prompt",
+              "text": " Python",
+              "append": true
+            },
+            {
+              "click": "act:send"
+            }
+          ]
+        },
+        {
+          "id": "ran",
+          "say": "It runs the check at the revision the conversation stands at: AVAILABLE, and the words the customer sees.",
+          "do": [
+            {
+              "clock": 3.2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

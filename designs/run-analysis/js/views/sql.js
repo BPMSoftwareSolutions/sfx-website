@@ -30,7 +30,7 @@ export function sqlView(S, D, t) {
     <span class="sq-opt">${icon('hourglass')}${esc(Q.timeoutNone)}</span><span class="sq-opt">${icon('signal')}${esc(Q.streaming)}</span>
     ${t.from ? btn('sql:from', { tab: t.from.tab }, `${icon('undo')}<span>${esc(word(D, 'sql.backTo', { view: t.from.title }))}</span>`, 'link') : ''}
   </div>`);
-  out.push(`<div class="sq-split">`);
+  out.push(`<div class="sq-split" style="--res:${S.layout.results}">`);
   // Editor or diagram: one document.
   const mode = t.editor ?? 'text';
   out.push(`<div class="sq-ed"><div class="sq-edbar"><div class="seg sm">${['text', 'diagram'].map((m) => btn(`ed:${m}`, { set: { editor: m } }, `${icon(m === 'text' ? 'braces' : 'relations')}<span>${esc(Q.editors[m])}</span>`, `seg-b${mode === m ? ' on' : ''}`, { pressed: mode === m })).join('')}</div>
@@ -123,7 +123,8 @@ export function joinsOf(text) {
     const word = m[1].toUpperCase().replace(/\s+/g, ' ');
     if (word === 'FROM' && /\(\s*$/.test(text.slice(0, m.index))) continue;
     const kind = word === 'FROM' ? 'from' : /APPLY/.test(word) ? word.toLowerCase().replace(' ', '-') : word.startsWith('LEFT') ? 'left' : word.startsWith('RIGHT') ? 'right' : word.startsWith('FULL') ? 'full' : word.startsWith('CROSS') ? 'cross' : 'inner';
-    items.push({ kind, at: m.index, len: m[1].length, table: m[4], alias: m[5] ?? m[4].split('.').pop(), on: (m[6] ?? '').trim() || null });
+    const table = m[4].replace(/[[\]]/g, '');
+    items.push({ kind, at: m.index, len: m[1].length, table, alias: m[5] ?? table.split('.').pop(), on: (m[6] ?? '').trim() || null });
   }
   return items;
 }
@@ -162,13 +163,30 @@ function cardinalityOf(D, a, b, objs) {
   const unique = pk.length && pk.every((/** @type {string} */ k) => onCols.includes(k.toLowerCase()));
   return unique ? D.surface.sql.diagram.toOne : D.surface.sql.diagram.toMany;
 }
-/** Joins the catalog suggests from what's drawn: a table holding run_id or request_id, joined on it. @param {any} D @param {any[]} J @param {any[]} objs */
+/**
+ * Joins the catalog suggests from what's drawn: first the drawn tables' foreign keys, each joined on its own columns, then the tables that
+ * hold the root's run_id, joined on it. Each gets a short alias of its own. @param {any} D @param {any[]} J @param {any[]} objs
+ */
 function suggestOf(D, J, objs) {
   const have = new Set(J.map((j) => j.table.toLowerCase()));
+  const aliases = new Set(J.map((j) => String(j.alias).toLowerCase()));
+  const objOf = (/** @type {string} */ n) => objs.find((/** @type {any} */ o) => `${o.schema}.${o.name}`.toLowerCase() === n.toLowerCase());
+  const aliasOf = (/** @type {string} */ n) => { const base = n.split('.').pop().split('_').map((x) => x[0]).join(''); let a = base, k = 2; while (aliases.has(a)) a = `${base}${k++}`; aliases.add(a); return a; };
+  /** @type {any[]} */
+  const out = [];
+  for (const j of J) for (const fk of objOf(j.table)?.foreignKeys ?? []) {
+    if (have.has(fk.references.toLowerCase())) continue;
+    have.add(fk.references.toLowerCase());
+    const alias = aliasOf(fk.references);
+    out.push({ table: fk.references, alias, kind: 'inner', on: fk.columns.map((/** @type {string} */ c, /** @type {number} */ i) => `${alias}.${fk.refColumns[i]} = ${j.alias}.${c}`).join(' AND ') });
+  }
   const root = J[0];
-  const ro = objs.find((/** @type {any} */ o) => `${o.schema}.${o.name}`.toLowerCase() === root.table.toLowerCase());
-  const key = ro?.columns?.find((/** @type {any} */ c) => c.name === 'run_id') ? 'run_id' : null;
-  if (!key) return [];
-  return D.surface.sql.diagram.suggest.filter((/** @type {string} */ n) => !have.has(n)).map((/** @type {string} */ n, /** @type {number} */ i) => { const alias = `j${J.length + i}`; return { table: n, alias, kind: 'left', on: `${alias}.run_id = ${root.alias}.run_id` }; });
+  if (objOf(root.table)?.columns?.some((/** @type {any} */ c) => c.name === 'run_id')) for (const n of D.surface.sql.diagram.suggest) {
+    if (have.has(n.toLowerCase()) || !objOf(n)?.columns?.some((/** @type {any} */ c) => c.name === 'run_id')) continue;
+    have.add(n.toLowerCase());
+    const alias = aliasOf(n);
+    out.push({ table: n, alias, kind: 'left', on: `${alias}.run_id = ${root.alias}.run_id` });
+  }
+  return out;
 }
 export { field };

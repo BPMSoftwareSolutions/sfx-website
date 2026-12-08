@@ -17,7 +17,8 @@
     "binding",
     "drafts",
     "runs",
-    "requests"
+    "requests",
+    "build"
   ],
   "properties": {
     "$schema": {
@@ -529,6 +530,101 @@
             },
             "description": "Members the result must carry for the component."
           }
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "example",
+        "expressions",
+        "source",
+        "objective"
+      ],
+      "description": "What the agent writes as it builds that the blueprint doesn't lay out by itself: the SEJ of each step it works out (each try in order, with what its check on the example found), the members of the source for the later scenario (each with what the kernels said), and the objective it checks the offer to models with. The rest of the build is the blueprint laid out with the engine's own edits (js/agent.js layoutOf).",
+      "properties": {
+        "example": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The input it runs what it built on: the description's own example."
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "on",
+              "tries"
+            ],
+            "properties": {
+              "step": {
+                "$ref": "#/$defs/id"
+              },
+              "on": {
+                "type": "object",
+                "description": "The state before the step on the example, that each try is checked on."
+              },
+              "tries": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "expression"
+                  ],
+                  "properties": {
+                    "expression": {
+                      "type": "object"
+                    },
+                    "finds": {
+                      "$ref": "#/$defs/line",
+                      "description": "What its check found, sending it back to mend it."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "member",
+              "value"
+            ],
+            "properties": {
+              "member": {
+                "enum": [
+                  "scenarios",
+                  "contracts",
+                  "executionAuthorities",
+                  "transitions",
+                  "edgeGroups",
+                  "semanticTransformations"
+                ]
+              },
+              "value": {},
+              "finds": {
+                "$ref": "#/$defs/line",
+                "description": "What the kernels said of it."
+              }
+            }
+          }
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       }
     }

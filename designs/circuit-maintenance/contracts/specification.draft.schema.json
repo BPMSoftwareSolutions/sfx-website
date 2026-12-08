@@ -96,6 +96,16 @@
           "minLength": 1,
           "maxLength": 120,
           "description": "A value a person might give, written as text."
+        },
+        "items": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "object"
+          ],
+          "description": "An array's item type. Only for type array, and every array has one."
         }
       }
     },

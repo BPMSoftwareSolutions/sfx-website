@@ -39,17 +39,23 @@
     {
       "id": "deepseek-flash",
       "provider": "deepseek/deepseek-flash",
-      "version": "2026-10"
+      "version": "2026-10",
+      "factor": 1,
+      "host": "api.deepseek.com"
     },
     {
       "id": "gpt-5-mini",
       "provider": "openai/gpt-5-mini",
-      "version": "2026-11"
+      "version": "2026-11",
+      "factor": 2.1,
+      "host": "api.openai.com"
     },
     {
       "id": "system-one",
       "provider": "typesafe-ai/system-one",
-      "version": "1.4"
+      "version": "1.4",
+      "factor": 1,
+      "host": "api.typesafe.ai"
     }
   ],
   "roles": [
@@ -265,14 +271,12 @@
   "pins": {
     "generate-executive-financial-report-v12": {
       "operation.3": {
-        "model": "deepseek-flash",
-        "factor": 1
+        "model": "deepseek-flash"
       }
     },
     "generate-executive-financial-report-v13": {
       "operation.3": {
-        "model": "gpt-5-mini",
-        "factor": 2.1
+        "model": "gpt-5-mini"
       }
     }
   },
@@ -324,7 +328,7 @@
   },
   "stories": {
     "ties": {
-      "about": "Five runs the scheduler admitted in one tick, one of them Ben's, months before anyone here opened it.",
+      "about": "Forty-five runs the scheduler admitted in one tick, more than a page holds; one of them is Ben's, months before anyone here opened it.",
       "at": "2026-03-14T18:22:07.4417300Z",
       "writer": "sfx-api-host-b",
       "runs": [
@@ -357,7 +361,17 @@
           "capability": "http-exchange",
           "by": "ov3"
         }
-      ]
+      ],
+      "batch": {
+        "count": 40,
+        "by": "ov3",
+        "capabilities": [
+          "sql-database-reader",
+          "http-exchange",
+          "ask-model",
+          "read-yahoo-financial-statements"
+        ]
+      }
     },
     "blocker": {
       "about": "Four reads of McDonald's statements in nine minutes on the morning of the 8th, and a model that blamed the wrong one.",

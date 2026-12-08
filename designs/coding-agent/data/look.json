@@ -1,0 +1,37 @@
+{
+  "$schema": "../contracts/look.draft.schema.json",
+  "about": "The coding agent's sizes and timings, so none is a literal in the code: the pickup circuit's lane, how often simulated time moves while a person works with the screens, and the scene player's pace (the run analysis design's).",
+  "lane": {
+    "pad": 12,
+    "w": 156,
+    "h": 58,
+    "gap": 36,
+    "out": 26,
+    "outGap": 8,
+    "outW": 112
+  },
+  "live": {
+    "tick": 250
+  },
+  "player": {
+    "speed": 1,
+    "least": 260,
+    "most": 900,
+    "click": 260,
+    "key": 700,
+    "cps": 38,
+    "hover": 1900,
+    "hold": 1400,
+    "perWord": 260,
+    "gap": 260,
+    "clock": 1,
+    "frame": 100,
+    "speeds": [
+      1,
+      1.5,
+      2,
+      0.5
+    ],
+    "height": 140
+  }
+}

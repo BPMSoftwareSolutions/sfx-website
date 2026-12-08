@@ -52,6 +52,19 @@ function durationOf(F, rng, cap, op, parentCap, at, pin) {
 }
 
 /**
+ * Which model each of a capability's operations is bound to: its revision's pins, with a run's own bindings over them. @param {any} F
+ * @param {string} cap @param {Record<string, string> | null | undefined} over operation name to model id
+ * @returns {Record<string, string>}
+ */
+export function bindingsOf(F, cap, over) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const [op, p] of Object.entries(F.pins[cap] ?? {})) out[op] = /** @type {any} */ (p).model;
+  for (const [op, m] of Object.entries(over ?? {})) if (m) out[op] = m;
+  return out;
+}
+
+/**
  * The capability an operation calls: the one its circuit names, or the one run 321bffd5 dispatched from it.
  * @param {any} D @param {string} cap @param {any} op
  */
@@ -69,7 +82,7 @@ function executionsOf(D, F, rng, spec) {
   /** @type {any[]} */
   const execs = [];
   const maxDepth = spec.depth ?? (spec.deep ? 9 : F.depth);
-  const pins = F.pins[spec.capability] ?? {};
+  const pins = bindingsOf(F, spec.capability, spec.bindings);
   /**
    * @param {string} cap @param {number} t0 @param {number} depth @param {number | null} parent @param {string | null} viaOp @param {string} execId
    * @param {boolean} failHere this execution is on the run's failure path @param {any} pin
@@ -97,7 +110,7 @@ function executionsOf(D, F, rng, spec) {
       if (spec.gap && depth === 0 && spec.gap.after === ops[i - 1]?.name) t += ms(spec.gap.ms);
       const startAt = inGroup ? start : t;
       const callee = calleeOf(D, cap, op);
-      const opPin = depth === 0 ? pins[op.name] : pin;
+      const opPin = depth === 0 ? (pins[op.name] ? F.models.find((/** @type {any} */ m) => m.id === pins[op.name]) ?? null : null) : pin;
       /** @type {any} */
       const o = { name: op.name, kind: op.kind, slot: op.slot ?? null, provider: op.provider ?? null, start: startAt, end: startAt, result: 'ok', child: null };
       ex.ops.push(o);
@@ -138,6 +151,7 @@ function contactOf(rng, parentCap, pin) {
   const model = parentCap && MODEL_CAPS.has(parentCap);
   return {
     providerId: model ? (pin?.provider ?? (parentCap === 'ask-system-one' ? 'typesafe-ai/system-one' : 'deepseek/deepseek-flash')) : parentCap === 'scrape-web-page' ? 'yahoo-finance/pages' : 'http-exchange',
+    ...(model ? { model: pin?.id ?? (parentCap === 'ask-system-one' ? 'system-one' : 'deepseek-flash') } : {}),
     host: model ? (pin?.host ?? (parentCap === 'ask-system-one' ? 'api.typesafe.ai' : 'api.deepseek.com')) : parentCap === 'scrape-web-page' ? 'finance.yahoo.com' : 'api.sidefx.internal',
     status: 200,
     requestDigest: `sha256:${rng.hex(64)}`,
@@ -250,12 +264,12 @@ export function runOf(D, sp, ctx) {
     seq: sp.seq, id, cap: sp.capability, ns: F.namespace, by: sp.by, principal: principal.id, session: session.session_id,
     writer: sp.writer ?? F.writers[sp.seq % F.writers.length], admitted: sp.at, input: sp.input, story: sp.story ?? null, key: sp.key ?? null,
     invisible: !!sp.invisible, standIn: sp.standIn ?? null, derivedAt: !!sp.derivedAt, round: sp.round ?? null, never: !!sp.never,
-    version: c?.source?.authority?.version ?? null, definition: c?.source?.definition ?? null, model: pin?.id ?? null, leaseClock: sp.leaseClock ?? null,
+    version: c?.source?.authority?.version ?? null, definition: c?.source?.definition ?? null, model: pin?.id ?? null, bindings: bindingsOf(F, sp.capability, sp.bindings), reach: sp.depth ?? (sp.deep ? 9 : F.depth), leaseClock: sp.leaseClock ?? null,
   };
   run.started = sp.at + Math.round(r.span(F.durations.queue) * PER_MS);
   if (!sp.never) {
     const failing = !ok;
-    const spec = { capability: sp.capability, started: run.started, fail: failing && !sp.denied, unmatched: want === '', deep: sp.deep, depth: sp.depth, gap: sp.gap, denied: sp.denied, lease: sp.lease };
+    const spec = { capability: sp.capability, started: run.started, fail: failing && !sp.denied, unmatched: want === '', deep: sp.deep, depth: sp.depth, gap: sp.gap, denied: sp.denied, lease: sp.lease, bindings: sp.bindings };
     run.execs = executionsOf(D, F, r, spec);
     if (sp.seconds) { const scale = (sp.seconds * PER_S) / Math.max(1, run.execs[0].end - run.started); for (const ex of run.execs) { ex.start = run.started + Math.round((ex.start - run.started) * scale); ex.end = run.started + Math.round((ex.end - run.started) * scale); for (const o of ex.ops) if (o.start != null) { o.start = run.started + Math.round((o.start - run.started) * scale); o.end = run.started + Math.round((o.end - run.started) * scale); } } }
     for (const ex of run.execs) {
@@ -387,6 +401,9 @@ export function world(D) {
     specs.push({ seq: seq++, capability: m.capability, by: rng.weighted(A.by), at: t, input: Object.fromEntries(Object.entries(m.input ?? {}).map(([kk, v]) => [kk, rng.pick(/** @type {any[]} */ (v))])), want: rng.weighted(m.outcomes), story: 'arrival' });
   }
   for (let i = 0; i < S.agent.stopped.count; i += 1) specs.push({ seq: seq++, capability: S.agent.stopped.capability, by: S.agent.by, at: ticksOf(S.agent.stopped.from) + i * 47 * PER_S + rng.int(0, PER_S), input: {}, want: null, story: 'agent-stopped', never: true });
+  // The rest of the scheduler's batch in the tied tick: more runs on one instant than a page holds, so a page ends inside the tie.
+  const B = S.ties.batch;
+  if (B) for (let i = 0; i < B.count; i += 1) { const m = F.mix.find((/** @type {any} */ x) => x.capability === B.capabilities[i % B.capabilities.length]); specs.push({ seq: seq++, capability: m.capability, by: B.by, at: ticksOf(S.ties.at), writer: S.ties.writer, input: Object.fromEntries(Object.entries(m.input ?? {}).map(([kk, v]) => [kk, rng.pick(/** @type {any[]} */ (v))])), want: rng.weighted(m.outcomes), story: 'ties' }); }
 
   // Each run laid out.
   /** @type {any[]} */
@@ -532,12 +549,14 @@ function leasesOf(/** @type {any} */ D, /** @type {any} */ F, /** @type {any[]} 
   return id;
 }
 
-/** Proposed diagnostics.capture_interval and wait_capture: an hour of coverage at a time for the last week, with its gaps, and the waits it saw. */
+/** Proposed diagnostics.capture_interval and wait_capture: an hour of coverage at a time for the last week, with its gaps, and the waits it saw. Capture runs on
+ * past the fixture's clock as long as runs keep arriving, each interval ending at the moment it's read (LATER). */
 function capturesOf(/** @type {any} */ F, /** @type {any[]} */ runs, /** @type {any} */ rng, /** @type {number} */ now, /** @type {Function} */ put) {
   const gaps = F.captures.gaps.map((/** @type {any} */ g) => [ticksOf(g.from), ticksOf(g.to), g.why]);
   let id = 1;
-  for (let t = now - F.captures.days * PER_DAY; t < now; t += 3600 * PER_S) {
-    const end = Math.min(now, t + 3600 * PER_S);
+  const until = now + (F.arrivals?.minutes ?? 0) * 60 * PER_S;
+  for (let t = now - F.captures.days * PER_DAY; t < until; t += 3600 * PER_S) {
+    const end = Math.min(until, t + 3600 * PER_S);
     const cuts = gaps.filter((/** @type {any} */ g) => g[0] < end && g[1] > t);
     if (!cuts.length) { put('diagnostics.capture_interval', { interval_id: id++, source: 'sys.dm_exec_requests', from_at: iso7(t), to_at: iso7(end), complete: 1, note: null }); continue; }
     let a = t;

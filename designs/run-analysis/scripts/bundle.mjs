@@ -38,20 +38,12 @@ export function bundle() {
   D.dispatch = {};
   for (const e of run.executions) if (e.parent != null) D.dispatch[`${capOf[e.parent]}#${e.by}`] = e.capability;
   D.run321 = { id: run.id, executions: run.executions.length };
-  // Every circuit a fixture run can walk: the mix, the stories, and everything they call.
-  const all = fs.readdirSync(path.join(CM, 'data/circuits')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-  const want = new Set([...D.fixture.mix.map((/** @type {any} */ m) => m.capability), 'ask-model', 'read-yahoo-financial-statements', 'sql-database-reader', 'http-exchange']);
+  // Every circuit circuit maintenance keeps: the ones the fixture's runs walk, and the rest of what New run can choose from.
   D.circuits = {};
-  const queue = [...want];
-  while (queue.length) {
-    const id = /** @type {string} */ (queue.shift());
-    if (D.circuits[id] || !all.includes(id)) continue;
-    const c = cmJson(`data/circuits/${id}.json`);
-    D.circuits[id] = c;
-    for (const o of c.operations ?? []) { const callee = o.calls ?? D.dispatch[`${id}#${o.name}`]; if (callee && !D.circuits[callee]) queue.push(callee); }
-  }
+  for (const f of fs.readdirSync(path.join(CM, 'data/circuits')).filter((f) => f.endsWith('.json')).sort()) D.circuits[f.slice(0, -5)] = cmJson(`data/circuits/${f}`);
+  D.catalogue = Object.values(D.circuits).map((/** @type {any} */ c) => ({ id: c.id, version: c.source?.authority?.version ?? null, name: c.name ?? c.id, drawn: true }));
   // What circuit maintenance's blueprint drawing reads (js/layout.js, js/draw.js), by reference.
   const cmLook = cmJson('data/look.json'), cmSurface = cmJson('data/surface.json');
-  D.cm = { kinds: cmJson('data/kinds.json'), surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art }, models: cmJson('data/models.json') };
+  D.cm = { kinds: cmJson('data/kinds.json'), surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json') };
   return D;
 }

@@ -1,0 +1,52 @@
+// @ts-check
+/**
+ * Everything the coding agent's pages read, as one document: this design's words, look, keys, needs, story, conversations, subjects and
+ * scenes, and the sources the conversations read by reference (data/sources.json), each where its design keeps it: the circuit maintenance
+ * dividend session and its description, the beats of that design's agent scene (by ID only), Run Analysis's claim rules and blocked
+ * invocation, and the needs circuit maintenance already records that this design shares. Read as they are, never copied. The server answers
+ * bundle.json with it and scripts/check.mjs holds it.
+ *
+ *   import { bundle } from './bundle.mjs';   const D = bundle();   bundle({ away: { 'circuit-maintenance': url, 'run-analysis': url } })
+ *
+ * `away` names where each destination's own server answers; without it a destination is its page beside this one (../<design>/<page>).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = path.resolve(DESIGN, '../..');
+/** The documents, each by the name the pages read it under. */
+export const DOCUMENTS = ['surface', 'look', 'keys', 'needs', 'story', 'sources'];
+/** @param {string} p */
+export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
+/** @param {string} dir */
+const folder = (dir) => Object.fromEntries(fs.readdirSync(path.join(DESIGN, dir)).filter((f) => f.endsWith('.json')).sort().map((f) => [f.slice(0, -5), readJson(`${dir}/${f}`)]));
+/** @param {any} doc @param {string} p */
+const at = (doc, p) => (!p ? doc : p.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((o, k) => o?.[k], doc));
+
+/** @param {{ away?: Record<string, string> }} [opts] @returns {any} */
+export function bundle(opts = {}) {
+  /** @type {any} */
+  const D = {};
+  for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
+  D.conversations = folder('data/conversations');
+  D.subjects = folder('data/subjects');
+  D.scenes = fs.existsSync(path.join(DESIGN, 'data/scenes')) ? folder('data/scenes') : {};
+  const declared = D.sources.sources;
+  D.sources = {};
+  for (const s of declared) {
+    const file = path.join(ROOT, s.path), raw = fs.readFileSync(file, 'utf8');
+    /** @type {any} */
+    const src = { path: s.pointer ? `${s.path}#${s.pointer}` : s.path };
+    if (s.text) src.doc = raw;
+    else if (s.scene) { const sc = JSON.parse(raw); src.doc = null; src.scene = s.scene; src.beats = sc.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => b.id)); }
+    else src.doc = at(JSON.parse(raw), s.pointer ?? '');
+    if (s.opens) src.href = opts.away?.[s.opens.design] ? `${opts.away[s.opens.design]}${s.opens.page}` : `../${s.opens.design}/${s.opens.page}`;
+    D.sources[s.id] = src;
+  }
+  // The needs circuit maintenance already records, by ID, for the ones this design shares rather than writes again.
+  const cmNeeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/needs.json'), 'utf8')).needs;
+  D.needs = { ...D.needs, shared: Object.fromEntries(D.needs.shared.map((/** @type {string} */ id) => [id, cmNeeds.find((/** @type {any} */ n) => n.id === id) ?? null])) };
+  return D;
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/sql-vectors.draft.json",
+  "title": "The vectors the T-SQL engine is held to",
+  "description": "The test vectors for the workspace's in-browser T-SQL engine (data/sql-vectors.json, run by scripts/sql-check.mjs). 'fixture' is the small database every vector runs against: its objects (with columns, indexes, keys and checks as the catalogue describes them), their rows by qualified table name and the bodies of its procedures. Each vector is a statement (or several sessions' statements) and what the engine must answer: rows and columns, messages, errors, result sets, a plan's shape, session states and locks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "$comment", "fixture", "vectors"],
+  "properties": {
+    "$schema": { "const": "../contracts/sql-vectors.draft.schema.json" },
+    "$comment": { "type": "string", "minLength": 1 },
+    "fixture": {
+      "type": "object", "additionalProperties": false, "required": ["objects", "rows", "procedures"],
+      "properties": {
+        "objects": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["schema", "name", "type", "created", "modified"],
+            "properties": {
+              "schema": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 }, "type": { "enum": ["table", "procedure", "scalar-function"] },
+              "created": { "type": "string", "minLength": 1 }, "modified": { "type": "string", "minLength": 1 }, "rows": { "type": "integer", "minimum": 0 },
+              "columns": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "type", "nullable"], "properties": { "name": { "type": "string", "minLength": 1 }, "type": { "type": "string", "minLength": 1 }, "length": { "type": ["number", "string"] }, "nullable": { "type": "boolean" } } } },
+              "indexes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "kind", "primary", "unique", "keys", "includes"], "properties": { "name": { "type": "string" }, "kind": { "type": "string" }, "primary": { "type": "boolean" }, "unique": { "type": "boolean" }, "keys": { "type": "array", "items": { "type": "string" } }, "includes": { "type": "array", "items": { "type": "string" } } } } },
+              "foreignKeys": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "references", "columns", "refColumns", "onDelete"], "properties": { "name": { "type": "string" }, "references": { "type": "string" }, "columns": { "type": "array", "items": { "type": "string" } }, "refColumns": { "type": "array", "items": { "type": "string" } }, "onDelete": { "type": "string" } } } },
+              "checks": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "definition"], "properties": { "name": { "type": "string" }, "definition": { "type": "string" } } } },
+              "parameters": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "type"], "properties": { "name": { "type": "string" }, "type": { "type": "string" }, "output": { "type": "boolean" } } } },
+              "definition": { "type": "object", "additionalProperties": false, "required": ["sha256", "bytes"], "properties": { "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "bytes": { "type": "integer", "minimum": 0 } } },
+              "references": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "rows": {
+          "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z_]+\\.[a-z_]+$" },
+          "description": "The rows of each table, by qualified name; each row maps column names to values.",
+          "additionalProperties": { "type": "array", "items": { "type": "object", "minProperties": 1 } }
+        },
+        "procedures": {
+          "type": "object", "propertyNames": { "pattern": "^[a-z_]+\\.[a-z_]+$" },
+          "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["body"], "properties": { "body": { "type": "string", "minLength": 1 } } }
+        }
+      }
+    },
+    "vectors": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id"],
+        "description": "One vector: a single session's statement with what it must answer, or several sessions interleaved. A vector has either sql or sessions.",
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "sql": { "type": "string", "minLength": 1 },
+          "setup": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Statements run first." },
+          "planMode": { "enum": ["estimated", "actual"] },
+          "lazy": { "type": "boolean", "description": "Whether rows are read lazily." },
+          "expect": { "$ref": "#/$defs/expect" },
+          "sessions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/session" } }
+        },
+        "oneOf": [{ "required": ["sql"] }, { "required": ["sessions"] }]
+      }
+    }
+  },
+  "$defs": {
+    "row": { "type": "array", "description": "One row's values in column order." },
+    "expect": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "description": "What a statement must answer.",
+      "properties": {
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "message": { "type": "string" },
+        "error": { "type": "integer", "description": "The error number." },
+        "line": { "type": "integer", "minimum": 1 },
+        "state": { "type": "string", "minLength": 1 },
+        "sets": { "type": ["integer", "array"], "description": "How many result sets, or each set's rows.", "items": { "type": "array" } },
+        "print": { "type": "string" },
+        "noRowsMessage": { "type": "boolean" },
+        "rowCounts": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "plan": { "type": "object", "description": "The shape of the plan: operators it has, the actual rows at its root and the estimate by operator." },
+        "lazyCalls": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "session": {
+      "type": "object", "additionalProperties": false, "required": [],
+      "properties": {
+        "spid": { "type": "integer", "minimum": 1 },
+        "sql": { "type": "string", "minLength": 1 },
+        "expect": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "state": { "type": "string", "minLength": 1 },
+            "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+            "waiting": { "type": "object" },
+            "released": { "type": "array" },
+            "error": { "type": "integer" },
+            "deadlock": { "type": "object" },
+            "locks": { "type": "array" },
+            "message": { "type": "string" }
+          }
+        },
+        "clock": { "type": "string", "minLength": 1, "description": "An instant the engine's clock is set to." },
+        "tick": { "type": "boolean" },
+        "cancel": { "type": "integer", "minimum": 1, "description": "The session to cancel." },
+        "close": { "type": "integer", "minimum": 1, "description": "The session to close." }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "question",
+  "title": "Leases and locks",
+  "about": "An engineering question with nothing to build. The agent answers it from what Run Analysis keeps about how a lease and a lock leave their evidence (designs/run-analysis/data/claims.json, read where that design keeps it), creates no assignment and asks the engineer to pick nothing. A follow-up “Why?” is read against the conversation.",
+  "simulated": true,
+  "replies": [
+    {
+      "id": "lease",
+      "example": "What's the difference between an application lease and a database lock?",
+      "when": ["lease", "lock"],
+      "entries": [
+        { "id": "s1", "at": 0.5, "kind": "status", "text": "Looking it up" },
+        { "id": "lease", "at": 2.0, "kind": "say", "text": "A lease is the platform's own. One run holds it on a ticker's statements, and a second run that asks is denied before it does any work, with a refusal you can read afterwards.", "object": { "kind": "answer", "cites": [{ "from": "claims#/lines/lease/mechanism", "word": "Run Analysis · Application lease" }], "interpretation": "The denial is written as a row with its code, so a lease refusal is something you can prove after the fact.", "evidence": [{ "word": "The rows that show it", "from": "claims#/lines/lease/predicate" }] } },
+        { "id": "lock", "at": 2.8, "kind": "say", "text": "A database lock is the engine's. One session waits on a row another session holds, and you only see that wait afterwards where the wait capture was running.", "object": { "kind": "answer", "cites": [{ "from": "claims#/lines/sql/mechanism", "word": "Run Analysis · SQL blocking" }], "alternatives": ["A deadlock is a lock wait the engine ends by killing one session, so it leaves its own record.", "A timeout can look like a lock from the outside, but its row says it timed out."], "evidence": [{ "word": "The rows that show it", "from": "claims#/lines/sql/predicate" }] } }
+      ]
+    },
+    {
+      "id": "why",
+      "example": "Why does that matter?",
+      "when": ["^\\s*why\\b"],
+      "after": ["lease"],
+      "entries": [
+        { "id": "said", "at": 1.6, "kind": "say", "text": "Because they leave different evidence. A denied lease keeps its row and its code, so you can prove it. A lock wait only shows up in the capture, so where capture wasn't running, finding nothing proves nothing.", "object": { "kind": "answer", "cites": [{ "from": "claims#/about", "word": "Run Analysis · How a statement about runs is checked" }] } }
+      ]
+    }
+  ]
+}

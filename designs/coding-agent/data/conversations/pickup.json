@@ -1,0 +1,118 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "pickup",
+  "title": "Pickup availability check",
+  "about": "The brief's running example. The engineer asks for a pickup availability check on the store inventory reader. The agent finds the reader, declares the check, finds that its comparison rejects an exact fit, mends it, builds the customer's message and resolves it in each language. A correction mid-turn keeps one unit on the shelf. Every result is the design's subject (data/subjects/assess-pickup-availability.json), worked out by the SEJ evaluator.",
+  "simulated": true,
+  "subject": "assess-pickup-availability",
+  "replies": [
+    {
+      "id": "build",
+      "example": "Can you build a pickup availability check? Use our inventory reader, allow an exact fit, and show the customer whether the order can be filled.",
+      "when": ["\\b(build|author|create|implement|make)\\b", "pickup|availability|inventory"],
+      "entries": [
+        { "id": "s1", "at": 0.5, "kind": "status", "text": "Reading your message" },
+        { "id": "plan", "at": 1.4, "kind": "say", "text": "I'll check what the inventory reader returns and how it represents missing stock." },
+        { "id": "s2", "at": 1.8, "kind": "status", "text": "Searching the catalogue" },
+        { "id": "found", "at": 3.6, "kind": "did", "line": "Found {reuse}", "object": { "kind": "search", "words": ["inventory", "store", "reserved"] } },
+        { "id": "wait", "at": 4.0, "kind": "pending", "text": "Waiting on read-store-inventory for store 417", "last": "request sent, no answer yet" },
+        { "id": "read", "at": 5.6, "kind": "did", "resolves": "wait", "line": "Bound read-inventory to {reuse}", "object": { "kind": "bind" } },
+        { "id": "s3", "at": 5.9, "kind": "status", "text": "Declaring the pickup check" },
+        { "id": "created", "at": 8.2, "kind": "did", "line": "Created {id}", "object": { "kind": "capability", "revision": 1 } },
+        { "id": "s4", "at": 8.5, "kind": "status", "text": "Checking 5 examples" },
+        { "id": "checked1", "at": 10.8, "kind": "did", "line": "Checked {n} examples · {result}", "object": { "kind": "examples", "revision": 1 } },
+        { "id": "difficulty", "at": 11.3, "kind": "difficulty", "text": "The exact-fit check failed. One unit remained and the customer requested one, and my comparison rejected equality. I'm correcting it.", "object": { "kind": "examples", "revision": 1 } },
+        { "id": "s5", "at": 11.6, "kind": "status", "text": "Correcting the comparison" },
+        { "id": "edited", "at": 13.8, "kind": "did", "line": "Edited {id} · outcome selection", "object": { "kind": "selection", "revision": 2, "base": 1 } },
+        { "id": "s6", "at": 14.1, "kind": "status", "text": "Checking the revised examples" },
+        { "id": "checked2", "at": 17.0, "kind": "did", "line": "Checked {n} examples · {result}", "object": { "kind": "examples", "revision": 2 } },
+        { "id": "s7", "at": 17.3, "kind": "status", "text": "Building the pickup message" },
+        { "id": "message", "at": 19.6, "kind": "did", "line": "Created pickup message · “{headline}”", "object": { "kind": "experience", "revision": 2 } },
+        { "id": "s8", "at": 19.9, "kind": "status", "text": "Resolving it in each language" },
+        { "id": "kernels", "at": 23.2, "kind": "did", "line": "Resolved in {targets}", "object": { "kind": "kernels", "revision": 2 } },
+        { "id": "finished", "at": 24.0, "kind": "done", "text": "The pickup check is ready. An exact fit is available, and a missing stock record says so on its own. You can ask me to run it or change the rule.", "of": { "kind": "examples", "revision": 2 }, "changed": ["{id} at revision {revision}: its input, the inventory read, its outcome selection and the pickup message"], "checked": ["{n} examples, {result}", "Java, Node, Python and C#"], "open": ["Rust isn't a target yet"] }
+      ],
+      "steer": [
+        {
+          "id": "shelf",
+          "when": ["keep|shelf|hold back|leave one"],
+          "ack": "Got it: one unit stays on the shelf. The exact-fit fix is already done and checked at revision 2, so I'll change the rule from there.",
+          "entries": [
+            { "id": "s1", "at": 0.4, "kind": "status", "text": "Changing the availability rule" },
+            { "id": "edited", "at": 2.6, "kind": "did", "line": "Edited {id} · shelf reserve", "object": { "kind": "selection", "revision": 3, "base": 2 } },
+            { "id": "s2", "at": 2.9, "kind": "status", "text": "Checking the revised examples" },
+            { "id": "checked", "at": 5.6, "kind": "did", "line": "Checked {n} examples · {result}", "object": { "kind": "examples", "revision": 3 } },
+            { "id": "s3", "at": 5.9, "kind": "status", "text": "Updating the pickup message" },
+            { "id": "message", "at": 7.8, "kind": "did", "line": "Edited pickup message · “{headline}”", "object": { "kind": "experience", "revision": 3 } },
+            { "id": "s4", "at": 8.1, "kind": "status", "text": "Resolving it in each language" },
+            { "id": "kernels", "at": 11.0, "kind": "did", "line": "Resolved in {targets}", "object": { "kind": "kernels", "revision": 3 } },
+            { "id": "finished", "at": 11.8, "kind": "done", "text": "The last unit now stays in the store. Only the exact-fit example changed: it's short now, as you asked. Revision 2's fix stays in the history.", "of": { "kind": "examples", "revision": 3 }, "changed": ["{id} at revision {revision}: one unit is kept back before the request is compared"], "checked": ["{n} examples against the shelf rule, {result}", "Java, Node, Python and C#"], "open": ["Rust isn't a target yet"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yes",
+      "example": "Yes, build it.",
+      "when": ["^\\s*(yes|yes please|go ahead|do it|build it)\\b"],
+      "after": ["ask"],
+      "as": "build"
+    },
+    {
+      "id": "ask",
+      "example": "How does pickup availability work?",
+      "when": ["\\b(how|what|explain)\\b|\\?", "pickup|availability"],
+      "entries": [
+        { "id": "s1", "at": 0.5, "kind": "status", "text": "Reading the inventory reader's contract" },
+        { "id": "answer", "at": 2.2, "kind": "say", "text": "Subtract the reserved units from the stock on hand. If what's left covers the request, the order can be picked up. When the store keeps no record of the item, availability is unknown, never zero.", "object": { "kind": "answer", "cites": [{ "from": "pickup#/event/matched", "word": "read-store-inventory · what it answers" }], "interpretation": "Reserved units are promised to other orders, so only what's left after them can be picked up.", "evidence": [{ "word": "What the reader returns", "from": "pickup#/event/returns" }] } },
+        { "id": "offer", "at": 2.8, "kind": "say", "text": "Should I build that check?" }
+      ]
+    },
+    {
+      "id": "shelf",
+      "example": "Keep one unit on the shelf.",
+      "when": ["keep|shelf|hold back|leave one"],
+      "after": ["build"],
+      "entries": [
+        { "id": "s1", "at": 0.5, "kind": "status", "text": "Changing the availability rule" },
+        { "id": "plan", "at": 1.2, "kind": "say", "text": "I'll keep one unit on the shelf and check which orders change." },
+        { "id": "edited", "at": 3.4, "kind": "did", "line": "Edited {id} · shelf reserve", "object": { "kind": "selection", "revision": 3, "base": 2 } },
+        { "id": "s2", "at": 3.7, "kind": "status", "text": "Checking the revised examples" },
+        { "id": "checked", "at": 6.4, "kind": "did", "line": "Checked {n} examples · {result}", "object": { "kind": "examples", "revision": 3 } },
+        { "id": "message", "at": 8.4, "kind": "did", "line": "Edited pickup message · “{headline}”", "object": { "kind": "experience", "revision": 3 } },
+        { "id": "finished", "at": 9.0, "kind": "done", "text": "The last unit now stays in the store. Only the exact-fit example changed.", "of": { "kind": "examples", "revision": 3 }, "changed": ["{id} at revision {revision}"], "checked": ["{n} examples, {result}"] }
+      ]
+    },
+    {
+      "id": "run",
+      "example": "Run it",
+      "when": ["\\b(run|try)\\b"],
+      "after": ["build"],
+      "entries": [
+        { "id": "s1", "at": 0.5, "kind": "status", "text": "Running the exact-fit example" },
+        { "id": "ran", "at": 2.6, "kind": "did", "line": "Ran {id} · store {store}, {requested} requested", "object": { "kind": "run", "revision": "current", "example": "exact-fit" } },
+        { "id": "said", "at": 3.0, "kind": "say", "text": "It returned {outcome}, so the customer sees “{headline}”.", "of": { "kind": "run", "revision": "current", "example": "exact-fit" } }
+      ]
+    },
+    {
+      "id": "why",
+      "example": "Why did that change?",
+      "when": ["\\b(why|explain|what changed)\\b"],
+      "after": ["build"],
+      "about": "selection",
+      "entries": [
+        { "id": "said", "at": 1.4, "kind": "say", "text": "Revision {revision}: {note} Open it to see it beside revision {base}.", "object": { "kind": "selection", "revision": "anchor" } }
+      ]
+    },
+    {
+      "id": "show",
+      "example": "Show me the circuit",
+      "when": ["\\bshow\\b", "circuit"],
+      "after": ["build"],
+      "entries": [
+        { "id": "said", "at": 1.0, "kind": "say", "text": "Here's its circuit at revision {revision}, as you asked.", "of": { "kind": "lane", "revision": "current" } },
+        { "id": "shown", "at": 1.2, "kind": "show", "object": { "kind": "lane", "revision": "current" } }
+      ]
+    }
+  ]
+}

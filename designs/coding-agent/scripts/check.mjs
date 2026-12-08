@@ -1,0 +1,340 @@
+// @ts-check
+/**
+ * Everything the coding agent design holds, checked in seconds with no browser. Prints one line per check and exits 1 on any finding.
+ *
+ *   node designs/coding-agent/scripts/check.mjs            hold everything
+ *   node designs/coding-agent/scripts/check.mjs --write    pin the rendered observations again (data/observed.json), after the owner has seen the change
+ *
+ * What it holds:
+ *   - the draft contracts compile, each under its own $id, and every data file holds the contract its $schema names;
+ *   - every glyph the data or the code names is one of the app's sprite (src/views/workbench/icons.js);
+ *   - every reference resolves: each line's source pointer names a value its source holds, a group's members are a list, a beat a dividend
+ *     line names is a beat of circuit maintenance's agent scene, each reply's after, as, attach and approval name what its conversation holds,
+ *     occurrence IDs are unique within a reply, the story's scenes, screens and acceptance name beats the scenes hold, each need's beats are
+ *     the scenes', and each need it shares is one circuit maintenance records;
+ *   - the pickup subject holds what the conversations say of it: every revision works out on every example, revision 1 fails only the exact
+ *     fit, revision 2 passes every example, and revision 3 changes only the exact fit and passes every example under the shelf rule;
+ *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, key and field held to the
+ *     screen the state before it draws, every screen's view holding contracts/view.draft.schema.json, its occurrences drawn once each;
+ *   - nothing opens by itself: across every beat of every scene, the open lines grow only where the person opens one;
+ *   - viewing never touches the work: each scene played with every detail closed ends with the same conversation, word for word, as played
+ *     with them open, and still tells what its scene says it tells (the request, the progress, the difficulty, the correction, the result);
+ *   - a destination opened and closed gives the conversation back as it was: what was open, the anchor and the draft;
+ *   - the dividend replay leaves out nothing of circuit maintenance's session: every reply plays to its end in the dividend scene, and every
+ *     passage, question, provider, try, member, change, approval word and run the session keeps is named by a line;
+ *   - the runs come out as the conversations say: the pickup run on Python is AVAILABLE, and after the shelf correction the run is SHORT;
+ *   - every screen's rendered observations are the ones pinned in data/observed.json.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { DESIGN, ROOT, bundle } from './bundle.mjs';
+
+const write = process.argv.includes('--write');
+const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const { beatsOf, act, opens, leftOut, replay } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { initial, view, viewOf, observe, threadOf, transcriptOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+const { sourceAt, revOf, examplesOf, outcomeOf, nodeOf, keysOf } = await import(pathToFileURL(path.join(DESIGN, 'js/inspect.js')).href);
+const { entriesOf, conversationOf } = await import(pathToFileURL(path.join(DESIGN, 'js/stream.js')).href);
+
+let failed = 0;
+/** @param {string} what @param {string[]} findings */
+function report(what, findings) {
+  if (findings.length) { failed += 1; console.log(`✗ ${what}`); for (const f of findings.slice(0, 20)) console.log(`    ${f}`); if (findings.length > 20) console.log(`    … and ${findings.length - 20} more`); }
+  else console.log(`✓ ${what}`);
+}
+const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '/');
+/** @param {() => void} f @param {string[]} found @param {string} at */
+const tryTo = (f, found, at) => { try { f(); } catch (e) { found.push(`${at}: ${/** @type {Error} */ (e).message}`); } };
+
+// ------------------------------------------------------------------ contracts
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+const CONTRACTS = path.join(DESIGN, 'contracts');
+/** @type {Map<string, any>} */
+const validators = new Map();
+{
+  const found = [];
+  for (const f of fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'))) {
+    const s = JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'));
+    const n = f.replace('.draft.schema.json', '');
+    if (s.$id !== `https://www.sidefx.io/designs/coding-agent/${n}.draft.json`) found.push(`${f}: $id is ${s.$id}`);
+    try { validators.set(n, ajv.compile(s)); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
+  }
+  report(`the ${validators.size} draft contracts compile under their own $id`, found);
+}
+{
+  const found = [];
+  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  for (const file of files) {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
+    const n = path.basename(doc.$schema).replace('.draft.schema.json', '');
+    const v = validators.get(n);
+    if (!v || path.resolve(path.dirname(file), doc.$schema) !== path.join(CONTRACTS, `${n}.draft.schema.json`)) { found.push(`${rel(file)}: its $schema ${doc.$schema} is not a contract here`); continue; }
+    if (!v(doc)) for (const e of v.errors ?? []) found.push(`${rel(file)}${e.instancePath}: ${e.message}`);
+  }
+  report(`every one of the ${files.length} data files holds its contract`, found);
+}
+
+const D = bundle();
+const C = D.conversations;
+
+// ------------------------------------------------------------------ glyphs
+{
+  const names = new Set(iconNames), found = [];
+  /** @param {any} v @param {string} at */
+  const walk = (v, at) => { if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}/${i}`)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !names.has(x)) found.push(`${at}/glyph: ${x}`); walk(x, `${at}/${k}`); } };
+  walk(D.surface, 'surface'); walk(D.story, 'story'); walk(D.subjects, 'subjects');
+  for (const g of Object.values(D.surface.player.glyphs)) if (!names.has(g)) found.push(`surface/player/glyphs: ${g}`);
+  for (const f of fs.readdirSync(path.join(DESIGN, 'js')).filter((x) => x.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
+    for (const m of src.matchAll(/\bicon\('([a-z0-9-]+)'/g)) if (!names.has(m[1])) found.push(`js/${f}: icon('${m[1]}')`);
+    for (const m of src.matchAll(/\['(?:changed|checked|open)', '([a-z0-9-]+)'\]/g)) if (!names.has(m[1])) found.push(`js/${f}: ${m[1]}`);
+  }
+  report('every glyph is one of the app\'s sprite', found);
+}
+
+// ------------------------------------------------------------------ references
+{
+  const found = [];
+  const beats = new Set(D.sources.dividendScene.beats);
+  /** @param {string} ref @param {string} at */
+  const resolves = (ref, at) => { try { const v = sourceAt(D, ref); if (v === undefined) found.push(`${at}: ${ref} names nothing`); return v; } catch (e) { found.push(`${at}: ${ref}: ${/** @type {Error} */ (e).message}`); return undefined; } };
+  /** @param {any} o @param {string} at */
+  const objectRefs = (o, at) => {
+    if (!o) return;
+    if (o.from) resolves(o.from, at);
+    for (const c of o.cites ?? []) resolves(c.from, `${at}/cites`);
+    for (const e of o.evidence ?? []) resolves(e.from, `${at}/evidence`);
+    for (const f of o.findings ?? []) for (const e of f.evidence ?? []) resolves(e, `${at}/findings`);
+    for (const n of o.needs ?? []) if (!D.needs.needs.some((/** @type {any} */ x) => x.id === n) && !(n in D.needs.shared)) found.push(`${at}: needs ${n}, which no need names`);
+    if (o.kind === 'claim') for (const f of o.findings ?? []) if (!sourceAt(D, 'blocker#/runs').some((/** @type {any} */ r) => r.key === f.run)) found.push(`${at}: finding names run ${f.run}, which the story doesn't keep`);
+  };
+  for (const [cid, conv] of Object.entries(C)) {
+    if (conv.id !== cid) found.push(`conversations/${cid}: its id is ${conv.id}`);
+    if (conv.subject && !D.subjects[conv.subject]) found.push(`${cid}: subject ${conv.subject} isn't kept`);
+    for (const f of conv.files ?? []) if (!D.sources[f.from]) found.push(`${cid}/files/${f.id}: no source ${f.from}`);
+    for (const x of conv.elsewhere ?? []) resolves(x.from, `${cid}/elsewhere`);
+    const ids = new Set(conv.replies.map((/** @type {any} */ r) => r.id));
+    for (const r of conv.replies) {
+      const at = `${cid}#${r.id}`;
+      if (typeof r.example === 'object') resolves(r.example.from, `${at}/example`);
+      for (const a of [...(r.after ?? []), ...(r.as ? [r.as] : [])]) if (!ids.has(a)) found.push(`${at}: names reply ${a}, which ${cid} doesn't hold`);
+      if (r.attach && !(conv.files ?? []).some((/** @type {any} */ f) => f.id === r.attach)) found.push(`${at}: attaches ${r.attach}, which ${cid} doesn't offer`);
+      if (r.beat && !beats.has(r.beat)) found.push(`${at}: beat ${r.beat} isn't one of circuit maintenance's agent scene`);
+      for (const list of [r.entries ?? [], ...(r.steer ?? []).map((/** @type {any} */ b) => b.entries)]) {
+        const seen = new Set();
+        for (const e of list) {
+          const eat = `${at}/${e.id}`;
+          if (seen.has(e.id)) found.push(`${eat}: a second occurrence of this id`);
+          seen.add(e.id);
+          if (e.from) { const v = resolves(e.from, eat); if (v !== undefined && typeof v !== 'string') found.push(`${eat}: ${e.from} isn't words`); }
+          if (e.members) { const v = resolves(e.members.from, `${eat}/members`); if (v !== undefined && !Array.isArray(v)) found.push(`${eat}: ${e.members.from} isn't a list`); }
+          objectRefs(e.object, `${eat}/object`); objectRefs(e.of, `${eat}/of`);
+          if (e.beat && !beats.has(e.beat)) found.push(`${eat}: beat ${e.beat} isn't one of circuit maintenance's agent scene`);
+          if (e.resolves && !list.some((/** @type {any} */ x) => x.id === e.resolves && x.kind === 'pending')) found.push(`${eat}: resolves ${e.resolves}, which isn't a pending occurrence of this reply`);
+          if (e.approve && !ids.has(e.approve.send.reply)) found.push(`${eat}: approves into ${e.approve.send.reply}, which ${cid} doesn't hold`);
+        }
+      }
+    }
+  }
+  const T = D.story;
+  for (const id of T.scenes) if (!D.scenes[id]) found.push(`story: scene ${id} isn't kept`);
+  for (const id of Object.keys(D.scenes)) if (!T.scenes.includes(id)) found.push(`story: scene ${id} isn't listed`);
+  /** @param {string} s @param {string} b @param {string} at */
+  const beat = (s, b, at) => { if (!D.scenes[s] || !beatsOf(D.scenes[s]).some((/** @type {any} */ x) => x.id === b)) found.push(`${at}: ${s}#${b} is no beat of the scenes`); };
+  for (const x of T.screens) beat(x.scene, x.after, 'story/screens');
+  T.acceptance.forEach((/** @type {any} */ a, /** @type {number} */ i) => { if (a.n !== i + 1) found.push(`story/acceptance/${i}: numbered ${a.n}`); for (const [s, b] of a.beats) beat(s, b, `story/acceptance/${a.n}`); });
+  for (const c of [...T.conversations, T.fallback]) if (!C[c]) found.push(`story: conversation ${c} isn't kept`);
+  if (C[T.fallback] && C[T.fallback].replies[0].when.length) found.push(`story: the fallback's first reply has patterns`);
+  for (const x of T.examples) { const [c, r] = x.reply.split('#'); const y = C[c]?.replies.find((/** @type {any} */ z) => z.id === r); if (!y?.example) found.push(`story/examples: ${x.reply} offers no example`); }
+  for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const d of ids.filter((/** @type {string} */ x, /** @type {number} */ i) => ids.indexOf(x) !== i)) found.push(`scenes/${s.id}: a second beat ${d}`); }
+  for (const n of D.needs.needs) { for (const s of n.seen) { const [a, b] = s.split('#'); beat(a, b, `needs/${n.id}`); } if (n.shares && !(n.shares in D.needs.shared)) found.push(`needs/${n.id}: shares ${n.shares}, which isn't listed as shared`); }
+  for (const [id, n] of Object.entries(D.needs.shared)) if (!n) found.push(`needs/shared: ${id} is no need circuit maintenance records`);
+  report('every reference resolves', found);
+}
+
+// ------------------------------------------------------------------ the pickup subject
+{
+  const found = [];
+  const s = D.subjects['assess-pickup-availability'];
+  for (const r of s.revisions) for (const ex of s.examples) { const o = outcomeOf(s, r.n, ex); if (!s.outcomes.some((/** @type {any} */ x) => x.id === o)) found.push(`r${r.n} on ${ex.id}: ${o}`); }
+  const fails = (/** @type {number} */ n) => examplesOf(s, n).filter((r) => !r.ok).map((r) => r.ex.id);
+  if (fails(1).join() !== 'exact-fit') found.push(`revision 1 fails ${fails(1).join(', ') || 'nothing'}, not the exact fit alone`);
+  if (fails(2).length) found.push(`revision 2 fails ${fails(2).join(', ')}`);
+  if (fails(3).length) found.push(`revision 3 fails ${fails(3).join(', ')} under the shelf rule`);
+  const changed = s.examples.filter((/** @type {any} */ ex) => outcomeOf(s, 2, ex) !== outcomeOf(s, 3, ex)).map((/** @type {any} */ ex) => ex.id);
+  if (changed.join() !== 'exact-fit') found.push(`revision 3 changes ${changed.join(', ') || 'nothing'}, not the exact fit alone`);
+  report('the pickup subject holds what the conversations say of it', found);
+}
+
+// ------------------------------------------------------------------ the scenes
+const viewOk = validators.get('view');
+/** @type {Record<string, { open: any, closed: any }>} */
+const ends = {};
+/** @type {any[]} */
+const pins = [];
+{
+  const found = [], auto = [], kept = [];
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    let S = initial(D, scene.start);
+    let before = null;
+    try {
+      for (const b of beatsOf(scene)) {
+        for (const a of b.do) {
+          const h = view(S, D);
+          const was = threadOf(S);
+          if (a.click === 'act:back') before = before ?? null;
+          if (typeof a.click === 'string' && a.click.startsWith('go:')) before = { open: [...was.open], anchor: was.anchor, draft: was.draft };
+          S = act(S, a, D, h);
+          const now = threadOf(S);
+          if (now.id === was.id && !opens(a)) for (const k of now.open) if (!was.open.includes(k)) auto.push(`${id}#${b.id}: ${k} opened by ${JSON.stringify(a)}`);
+          if (a.click === 'act:back' && before) {
+            const back = { open: [...now.open], anchor: now.anchor, draft: now.draft };
+            if (JSON.stringify(back) !== JSON.stringify(before)) kept.push(`${id}#${b.id}: came back to ${JSON.stringify(back)}, left ${JSON.stringify(before)}`);
+            before = null;
+          }
+        }
+        const html = view(S, D), V = viewOf(S, D);
+        if (/undefined|NaN|\[object /.test(html.replace(/<[^>]*>/g, ''))) found.push(`${id}#${b.id}: the screen draws undefined, NaN or [object`);
+        if (!viewOk(V)) for (const e of viewOk.errors ?? []) found.push(`${id}#${b.id}: view${e.instancePath} ${e.message}`);
+        const drawn = [...html.matchAll(/ data-entry="([^"]+)"/g)].map((m) => m[1]);
+        for (const d of drawn.filter((x, i) => drawn.indexOf(x) !== i)) found.push(`${id}#${b.id}: ${d} drawn twice`);
+        pins.push({ scene: id, after: b.id, closed: false, facts: observe(html) });
+      }
+    } catch (e) { found.push(`${id}: ${/** @type {Error} */ (e).message}`); continue; }
+    let closed = null;
+    try { closed = replay(D, scene, undefined, { closed: true }); } catch (e) { found.push(`${id} with details closed: ${/** @type {Error} */ (e).message}`); }
+    ends[id] = { open: S, closed };
+    if (closed) pins.push({ scene: id, after: beatsOf(scene).at(-1).id, closed: true, facts: observe(view(closed, D)) });
+  }
+  report(`every one of the ${Object.keys(D.scenes).length} scenes plays, every screen holding the view contract`, found);
+  report('nothing opens by itself: the open lines grow only where the person opens one', auto);
+  report('a destination opened and closed gives back what was open, the anchor and the draft', kept);
+}
+
+// ------------------------------------------------------------------ details closed
+{
+  const found = [], tells = [];
+  /** @param {any} S */
+  const told = (S) => {
+    const got = new Set();
+    for (const th of S.threads) {
+      const kinds = th.turns.flatMap((/** @type {any} */ t) => entriesOf(t, D).filter((e) => e.at <= t.cursor).map((e) => e.kind));
+      if (th.turns.length) got.add('request');
+      if (kinds.includes('did') || kinds.includes('group')) got.add('progress');
+      if (kinds.includes('difficulty')) got.add('difficulty');
+      if (kinds.includes('ack')) got.add('correction');
+      if (kinds.includes('done') || th.turns.some((/** @type {any} */ t) => t.state === 'done' && kinds.includes('say'))) got.add('result');
+    }
+    return got;
+  };
+  for (const [id, e] of Object.entries(ends)) {
+    if (!e.closed) continue;
+    const all = (/** @type {any} */ S) => S.threads.map((/** @type {any} */ th) => transcriptOf({ ...S, at: th.id }, D)).join('\n\n');
+    if (all(e.open) !== all(e.closed)) found.push(`${id}: the conversation differs when its details stay closed`);
+    const got = told(e.closed);
+    for (const t of D.scenes[id].tells ?? []) if (!got.has(t)) tells.push(`${id}: with details closed it doesn't tell the ${t}`);
+  }
+  report('viewing never touches the work: each scene ends with the same conversation with its details closed', found);
+  report('with every detail closed, each scene still tells what it says it tells', tells);
+}
+
+// ------------------------------------------------------------------ the dividend replay
+{
+  const found = [];
+  const e = ends.dividend?.open;
+  const conv = C.dividend;
+  if (e) {
+    const th = threadOf(e);
+    const played = new Set(th.turns.map((/** @type {any} */ t) => t.reply));
+    for (const r of conv.replies) if (!r.as && !played.has(`dividend#${r.id}`)) found.push(`the dividend scene never plays ${r.id}`);
+    for (const t of th.turns) if (t.cursor < Math.max(...entriesOf(t, D).map((x) => x.at))) found.push(`${t.reply} isn't played to its end`);
+  }
+  const refs = new Set();
+  /** @param {any} v */
+  const collect = (v) => { if (Array.isArray(v)) v.forEach(collect); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (typeof x === 'string' && /^dividend#/.test(x) && (k === 'from')) refs.add(x.slice('dividend#'.length)); collect(x); } };
+  collect(conv);
+  const s = D.sources.dividend.doc;
+  const parts = [
+    '/request', '/search', '/description',
+    ...Object.keys(s.says).map((k) => `/says/${k}`),
+    '/reading/takes', '/reading/questions', '/binding', '/drafts/0/specification',
+    ...s.runs.map((/** @type {any} */ _, /** @type {number} */ i) => `/runs/${i}`),
+    ...s.requests.flatMap((/** @type {any} */ _, /** @type {number} */ i) => [`/requests/${i}`, `/requests/${i}/asks`, `/requests/${i}/thoughts`, `/requests/${i}/says`]),
+    ...s.build.expressions.flatMap((/** @type {any} */ x, /** @type {number} */ i) => x.tries.flatMap((/** @type {any} */ t, /** @type {number} */ j) => [`/build/expressions/${i}/tries/${j}`, ...(t.finds ? [`/build/expressions/${i}/tries/${j}/finds`] : [])])),
+    ...s.build.source.flatMap((/** @type {any} */ x, /** @type {number} */ i) => [`/build/source/${i}`, ...(x.finds ? [`/build/source/${i}/finds`] : [])]),
+    '/build/objective',
+  ];
+  const elsewhere = new Set((conv.elsewhere ?? []).map((/** @type {any} */ x) => x.from.slice('dividend#'.length)));
+  const covered = (/** @type {string} */ p) => refs.has(p) || elsewhere.has(p) || [...refs].some((r) => p.startsWith(`${r}/`));
+  for (const p of parts) if (p !== '/description' && !covered(p)) found.push(`dividend#${p} is named by no line`);
+  if (!conv.files?.some((/** @type {any} */ f) => D.sources[f.from]?.path === s.description.from || D.sources[f.from]?.path.endsWith(path.basename(String(s.description.file ?? s.description.from ?? ''))))) found.push('the description the session reads is not the file the conversation attaches');
+  report('the dividend replay leaves out nothing of circuit maintenance\'s session', found);
+}
+
+// ------------------------------------------------------------------ runs
+{
+  const found = [];
+  /** @param {any} S @param {string} want @param {string} at */
+  const lastRun = (S, want, at) => {
+    if (!S) return found.push(`${at}: the scene didn't play`);
+    const th = S.threads.find((/** @type {any} */ x) => x.turns.some((/** @type {any} */ t) => String(t.reply).endsWith('#run')));
+    const t = th?.turns.filter((/** @type {any} */ x) => String(x.reply).endsWith('#run')).at(-1);
+    if (!t) return found.push(`${at}: nothing was run`);
+    const e = entriesOf(t, D).find((x) => x.object?.kind === 'run');
+    const conv = conversationOf(t, D), sub = D.subjects[conv.subject];
+    const n = t.pins[conv.subject], ex = sub.examples.find((/** @type {any} */ x) => x.id === e.object.example);
+    const got = outcomeOf(sub, n, ex);
+    if (got !== want) found.push(`${at}: the run at r${n} came out ${got}, not ${want}`);
+  };
+  lastRun(ends.pickup?.open, 'AVAILABLE', 'pickup');
+  lastRun(ends.correction?.open, 'SHORT', 'correction');
+  report('the pickup run is AVAILABLE, and SHORT after the shelf correction', found);
+}
+
+// ------------------------------------------------------------------ every relation draws
+{
+  const found = [];
+  for (const [id, e] of Object.entries(ends)) {
+    for (const th of e.open.threads) for (const t of th.turns) {
+      const conv = conversationOf(t, D);
+      for (const x of entriesOf(t, D)) {
+        if (!x.object) continue;
+        const ctx = { D, subject: conv?.subject ?? null, turn: t, key: `${t.id}/${x.key}`, beat: x.beat ?? null };
+        tryTo(() => {
+          const node = nodeOf(x.object, ctx);
+          if (/undefined|NaN|\[object /.test(node.body.replace(/<[^>]*>/g, ''))) throw new Error('draws undefined, NaN or [object');
+          for (const k of keysOf(node, ctx.key, 3)) if (!k) throw new Error('a relation without an id');
+        }, found, `${id} ${ctx.key}`);
+      }
+    }
+  }
+  report('every line of every scene opens onto its object, three levels down', found);
+}
+
+// ------------------------------------------------------------------ pinned observations
+{
+  const file = path.join(DESIGN, 'data/observed.json');
+  if (write) {
+    fs.writeFileSync(file, `${JSON.stringify({ $schema: '../contracts/observed.draft.schema.json', about: 'The facts each beat of each scene leaves on the screen, and each scene\'s end played with every detail closed, measured on the markup (js/app.js observe). Pinned by scripts/check.mjs --write after the owner has seen the change; the check holds every screen to them.', pins }, null, 2)}\n`);
+    console.log(`✓ pinned ${pins.length} observations in ${rel(file)}`);
+  } else {
+    const found = [];
+    const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).pins : [];
+    const keyOf = (/** @type {any} */ p) => `${p.scene}#${p.after}${p.closed ? ' closed' : ''}`;
+    const was = new Map(kept.map((/** @type {any} */ p) => [keyOf(p), p.facts]));
+    for (const p of pins) {
+      const w = was.get(keyOf(p));
+      if (!w) { found.push(`${keyOf(p)}: not pinned`); continue; }
+      for (const [k, v] of Object.entries(p.facts)) if (JSON.stringify(v) !== JSON.stringify(w[k])) found.push(`${keyOf(p)}: ${k} is ${JSON.stringify(v)}, pinned ${JSON.stringify(w[k])}`);
+      was.delete(keyOf(p));
+    }
+    for (const k of was.keys()) found.push(`${k}: pinned, but no scene has it`);
+    report(`the ${pins.length} rendered observations are the ones pinned`, found);
+  }
+}
+
+console.log(failed ? `${failed} check${failed === 1 ? '' : 's'} found something.` : 'Everything holds.');
+process.exit(failed ? 1 : 0);

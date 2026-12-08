@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/needs.draft.json",
+  "title": "What the build needs from the platform",
+  "description": "Each need is a capability the API capability catalogue publishes (admitted through the existing admission, output and evidence operations) or a change to something that exists; never an sfx-api operation. A need circuit maintenance already records is named by its ID (shared, or a need's shares) and read there. `seen` names scene#beat. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "needs", "shared"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "word", "what", "seen"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["capability", "change"] },
+          "capability": { "$ref": "#/$defs/id" },
+          "word": { "type": "string", "minLength": 1 },
+          "what": { "type": "string", "minLength": 1 },
+          "shares": { "$ref": "#/$defs/id" },
+          "seen": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$" } }
+        },
+        "if": { "properties": { "kind": { "const": "capability" } } },
+        "then": { "required": ["capability"] }
+      }
+    },
+    "shared": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+}

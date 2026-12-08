@@ -18,7 +18,7 @@ export function treeOf(S, D) {
     const on = open.has(key);
     return `<div class="tn${on ? ' open' : ''}">${btn(`tree:${key}`, { treeToggle: key }, `${icon(on ? 'chev-down' : 'chev-right', 'tw')}${icon(g)}<span>${label}</span>${extra}`, 'tn-h', { pressed: on })}${on ? `<div class="tn-b">${body}</div>` : ''}</div>`;
   };
-  const leaf = (/** @type {string} */ t, /** @type {any} */ c, /** @type {string} */ g, /** @type {string} */ label, /** @type {string} */ extra = '', /** @type {boolean} */ on = false) => btn(t, c, `${icon(g)}<span>${label}</span>${extra}`, `tl${on ? ' on' : ''}`);
+  const leaf = (/** @type {string} */ t, /** @type {any} */ c, /** @type {string} */ g, /** @type {string} */ label, /** @type {string} */ extra = '', /** @type {boolean} */ on = false) => btn(t, c, `${icon(g)}<span>${label}</span>${extra}`, `tleaf${on ? ' on' : ''}`);
   const out = [];
   // The investigation.
   const inv = S.inv;

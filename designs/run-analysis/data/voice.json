@@ -1,0 +1,5 @@
+{
+  "$schema": "../contracts/voice.draft.schema.json",
+  "about": "How a scene's narration is held: every step's line measured as it is heard, by the speech rules of the production policy named here, the same rules every film and recording in the repository is held to. A written form the policy's says lists (an acronym, letter by letter) is measured as it is said.",
+  "policy": "src/policy/video-production.json"
+}

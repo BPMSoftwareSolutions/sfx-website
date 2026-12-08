@@ -183,10 +183,7 @@
         "perWord",
         "gap",
         "speeds",
-        "height",
-        "agentCps",
-        "writeSteps",
-        "writeMs"
+        "height"
       ],
       "properties": {
         "speed": {
@@ -236,21 +233,6 @@
         "height": {
           "type": "number",
           "minimum": 0
-        },
-        "agentCps": {
-          "type": "number",
-          "minimum": 1,
-          "description": "How fast the agent types, in characters a second, when a beat is the agent's own (beat by: agent): it writes what it has already worked out."
-        },
-        "writeSteps": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "How many runs an agent's write fills in over."
-        },
-        "writeMs": {
-          "type": "number",
-          "minimum": 0,
-          "description": "How long an agent's write takes to fill in, whatever its length."
         }
       }
     },
@@ -458,7 +440,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "checks"
+        "checks",
+        "calls"
       ],
       "description": "The authoring agent's panel beside the workbench.",
       "properties": {
@@ -466,6 +449,11 @@
           "type": "integer",
           "minimum": 1,
           "description": "How many of the checks it answers are listed before the rest are counted."
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many of its last calls the agent's panel lists."
         }
       }
     }

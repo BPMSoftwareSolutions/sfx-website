@@ -1,0 +1,712 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "dividend",
+  "title": "Dividend safety check",
+  "about": "The circuit maintenance design's dividend authoring scene, replayed as one conversation. Every word the agent says, every passage it took, every question it settled, every provider it chose, every try of every expression and the one it mended, the person's change to the experience, both approvals and both runs are read from that design's session (designs/circuit-maintenance/data/agent/sessions/assess-dividend-safety.json) by pointer, never copied, and every result is worked out by its own expressions. Each line names the beat of that design's agent scene it happens at, and opens Circuit Maintenance there.",
+  "simulated": true,
+  "files": [
+    {
+      "id": "dividend-description",
+      "name": "assess-dividend-safety.md",
+      "about": "The description ChatGPT wrote",
+      "from": "dividendDescription"
+    }
+  ],
+  "elsewhere": [
+    {
+      "from": "dividend#/says/ready",
+      "why": "The Workbench's own empty conversation asks it, in its own words: What are you working on?"
+    }
+  ],
+  "replies": [
+    {
+      "id": "ask",
+      "beat": "ask",
+      "example": {
+        "from": "dividend#/request"
+      },
+      "when": [
+        "dividend",
+        "safe"
+      ],
+      "entries": [
+        {
+          "id": "s1",
+          "at": 0.5,
+          "kind": "status",
+          "text": "Searching the catalogue"
+        },
+        {
+          "id": "searched",
+          "at": 2.4,
+          "kind": "did",
+          "beat": "searched",
+          "line": "Searched {looked} capabilities for {words}",
+          "object": {
+            "kind": "search",
+            "from": "dividend#/search"
+          }
+        },
+        {
+          "id": "said",
+          "at": 2.8,
+          "kind": "say",
+          "beat": "searched",
+          "from": "dividend#/says/searched"
+        }
+      ]
+    },
+    {
+      "id": "describe",
+      "beat": "describe",
+      "example": "Here's the description ChatGPT wrote.",
+      "when": [
+        "descri|chatgpt|here"
+      ],
+      "after": [
+        "ask"
+      ],
+      "attach": "dividend-description",
+      "entries": [
+        {
+          "id": "s1",
+          "at": 0.5,
+          "kind": "status",
+          "text": "Reading the description"
+        },
+        {
+          "id": "takes",
+          "at": 2.6,
+          "kind": "group",
+          "beat": "read",
+          "line": "Took {n} passages from the description",
+          "members": {
+            "from": "dividend#/reading/takes",
+            "kind": "reading",
+            "line": "{kind} · {becomes}"
+          }
+        },
+        {
+          "id": "read",
+          "at": 3,
+          "kind": "say",
+          "beat": "read",
+          "from": "dividend#/says/read"
+        },
+        {
+          "id": "s2",
+          "at": 3.3,
+          "kind": "status",
+          "text": "Settling what it leaves open"
+        },
+        {
+          "id": "questions",
+          "at": 5.6,
+          "kind": "group",
+          "beat": "settle",
+          "line": "Settled {n} questions it left open",
+          "members": {
+            "from": "dividend#/reading/questions",
+            "kind": "settled",
+            "line": "{asks}"
+          }
+        },
+        {
+          "id": "settled",
+          "at": 6,
+          "kind": "say",
+          "beat": "period",
+          "from": "dividend#/says/settled"
+        },
+        {
+          "id": "s3",
+          "at": 6.3,
+          "kind": "status",
+          "text": "Choosing what to reuse"
+        },
+        {
+          "id": "bindings",
+          "at": 8.4,
+          "kind": "group",
+          "beat": "reuse",
+          "line": "Chose how each of its {n} steps is done",
+          "members": {
+            "from": "dividend#/binding",
+            "kind": "binding",
+            "line": "{step} · {provider|an expression}"
+          }
+        },
+        {
+          "id": "reuse",
+          "at": 8.8,
+          "kind": "say",
+          "beat": "reuse",
+          "from": "dividend#/says/reuse"
+        },
+        {
+          "id": "s4",
+          "at": 9.1,
+          "kind": "status",
+          "text": "Writing the blueprint"
+        },
+        {
+          "id": "blueprint",
+          "at": 11.4,
+          "kind": "did",
+          "beat": "written",
+          "line": "Wrote the blueprint for {capability.id}",
+          "object": {
+            "kind": "blueprint",
+            "from": "dividend#/drafts/0/specification"
+          }
+        },
+        {
+          "id": "approve",
+          "at": 11.9,
+          "kind": "decision",
+          "beat": "drawn",
+          "from": "dividend#/says/blueprint",
+          "consequence": "Approving hands the build to me. I'll build it on your workbench, and every change waits in your change set until I author it through the catalogue.",
+          "approve": {
+            "word": "Approve the blueprint",
+            "revision": "blueprint r1",
+            "send": {
+              "text": "Approve the blueprint for check-dividend-safety (r1).",
+              "reply": "build"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "beat": "approve",
+      "example": "Approve the blueprint for check-dividend-safety (r1).",
+      "when": [
+        "approve",
+        "blueprint"
+      ],
+      "after": [
+        "describe"
+      ],
+      "entries": [
+        {
+          "id": "approved",
+          "at": 0.5,
+          "kind": "say",
+          "beat": "approve",
+          "from": "dividend#/says/approved"
+        },
+        {
+          "id": "s1",
+          "at": 0.8,
+          "kind": "status",
+          "text": "Laying out the capability"
+        },
+        {
+          "id": "created",
+          "at": 2.2,
+          "kind": "did",
+          "beat": "start",
+          "line": "Created {id}",
+          "object": {
+            "kind": "capability",
+            "from": "dividend#/drafts/0/specification/capability"
+          }
+        },
+        {
+          "id": "fields",
+          "at": 3.4,
+          "kind": "group",
+          "beat": "inputs",
+          "line": "Added {n} input fields",
+          "members": {
+            "from": "dividend#/drafts/0/specification/scenarios/0/given/fields",
+            "kind": "field",
+            "line": "{name} · {type}"
+          }
+        },
+        {
+          "id": "steps",
+          "at": 5.4,
+          "kind": "group",
+          "beat": "operations",
+          "line": "Added {n} steps, each bound as the blueprint says",
+          "members": {
+            "from": "dividend#/drafts/0/specification/scenarios/0/event/steps",
+            "kind": "step",
+            "line": "{name} · {provider|an expression}"
+          }
+        },
+        {
+          "id": "s2",
+          "at": 5.7,
+          "kind": "status",
+          "text": "Working out the ratios"
+        },
+        {
+          "id": "ratios1",
+          "at": 7.6,
+          "kind": "did",
+          "beat": "ratios",
+          "line": "Wrote {step} · try {k}",
+          "object": {
+            "kind": "selection",
+            "from": "dividend#/build/expressions/0/tries/0"
+          }
+        },
+        {
+          "id": "caught",
+          "at": 8.1,
+          "kind": "difficulty",
+          "beat": "caught",
+          "from": "dividend#/build/expressions/0/tries/0/finds",
+          "object": {
+            "kind": "selection",
+            "from": "dividend#/build/expressions/0/tries/0"
+          }
+        },
+        {
+          "id": "s3",
+          "at": 8.4,
+          "kind": "status",
+          "text": "Mending free cash flow"
+        },
+        {
+          "id": "ratios2",
+          "at": 10.4,
+          "kind": "did",
+          "beat": "mended",
+          "line": "Edited {step} · free cash flow",
+          "object": {
+            "kind": "selection",
+            "from": "dividend#/build/expressions/0/tries/1"
+          }
+        },
+        {
+          "id": "s4",
+          "at": 10.7,
+          "kind": "status",
+          "text": "Weighing the ratios against the thresholds"
+        },
+        {
+          "id": "verdict",
+          "at": 12.6,
+          "kind": "did",
+          "beat": "verdict",
+          "line": "Wrote {step}",
+          "object": {
+            "kind": "selection",
+            "from": "dividend#/build/expressions/1/tries/0"
+          }
+        },
+        {
+          "id": "outcomes",
+          "at": 14.4,
+          "kind": "group",
+          "beat": "ends",
+          "line": "Added {n} outcomes",
+          "members": {
+            "from": "dividend#/drafts/0/specification/scenarios/0/then/outcomes",
+            "kind": "outcome",
+            "line": "{id} · {classification}"
+          }
+        },
+        {
+          "id": "carries",
+          "at": 15.4,
+          "kind": "did",
+          "beat": "result",
+          "line": "Set the {n} values its result carries",
+          "object": {
+            "kind": "json",
+            "from": "dividend#/drafts/0/specification/scenarios/0/then/carries"
+          }
+        },
+        {
+          "id": "s5",
+          "at": 15.7,
+          "kind": "status",
+          "text": "Generating the input and outcome experience"
+        },
+        {
+          "id": "experience",
+          "at": 17.8,
+          "kind": "did",
+          "beat": "generated",
+          "line": "Generated its input and outcome experience",
+          "object": {
+            "kind": "json",
+            "from": "dividend#/drafts/0/specification/experience"
+          }
+        },
+        {
+          "id": "s6",
+          "at": 18.1,
+          "kind": "status",
+          "text": "Running it on the description's example"
+        },
+        {
+          "id": "ran",
+          "at": 20.6,
+          "kind": "did",
+          "beat": "run",
+          "line": "Ran check-dividend-safety · {ticker} → {verdict}",
+          "object": {
+            "kind": "run",
+            "from": "dividend#/runs/0"
+          }
+        },
+        {
+          "id": "approve",
+          "at": 21.1,
+          "kind": "decision",
+          "beat": "xp-ready",
+          "from": "dividend#/says/xpReady",
+          "consequence": "Approving the experience lets me finish: the source for the peers, the offer to models and authoring it through the catalogue.",
+          "approve": {
+            "word": "Approve the experience",
+            "revision": "experience r1",
+            "send": {
+              "text": "Approve the experience (r1).",
+              "reply": "finish"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gauge",
+      "beat": "xp-change",
+      "example": {
+        "from": "dividend#/requests/0/asks"
+      },
+      "when": [
+        "gauge|bands|banded"
+      ],
+      "after": [
+        "build"
+      ],
+      "entries": [
+        {
+          "id": "s1",
+          "at": 0.5,
+          "kind": "status",
+          "text": "Looking through the chart forms and the kept panels"
+        },
+        {
+          "id": "made",
+          "at": 4.2,
+          "kind": "group",
+          "beat": "component",
+          "line": "Made {component.id} in {n} steps",
+          "of": {
+            "kind": "json",
+            "from": "dividend#/requests/0"
+          },
+          "members": {
+            "from": "dividend#/requests/0/thoughts",
+            "kind": "thought",
+            "line": "{value}"
+          }
+        },
+        {
+          "id": "placed",
+          "at": 4.6,
+          "kind": "did",
+          "beat": "component",
+          "line": "Placed {component.title} on {places}",
+          "object": {
+            "kind": "component",
+            "from": "dividend#/requests/0"
+          }
+        },
+        {
+          "id": "ran",
+          "at": 6.4,
+          "kind": "did",
+          "beat": "component",
+          "line": "Ran check-dividend-safety · {ticker} → {verdict}",
+          "object": {
+            "kind": "run",
+            "from": "dividend#/runs/0"
+          }
+        },
+        {
+          "id": "said",
+          "at": 6.8,
+          "kind": "say",
+          "beat": "component",
+          "from": "dividend#/requests/0/says"
+        },
+        {
+          "id": "approve",
+          "at": 7.2,
+          "kind": "decision",
+          "beat": "component",
+          "text": "Here's the experience with the gauge. Approve it, or tell me what else to change.",
+          "consequence": "Approving the experience lets me finish: the source for the peers, the offer to models and authoring it through the catalogue.",
+          "approve": {
+            "word": "Approve the experience",
+            "revision": "experience r2",
+            "send": {
+              "text": "Approve the experience (r2).",
+              "reply": "finish"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "beat": "xp-approve",
+      "example": "Approve the experience (r2).",
+      "when": [
+        "approve",
+        "experience"
+      ],
+      "after": [
+        "build"
+      ],
+      "entries": [
+        {
+          "id": "approved",
+          "at": 0.5,
+          "kind": "say",
+          "beat": "xp-approve",
+          "from": "dividend#/says/xpApproved"
+        },
+        {
+          "id": "s1",
+          "at": 0.8,
+          "kind": "status",
+          "text": "Writing the source for the peers"
+        },
+        {
+          "id": "source0",
+          "at": 2,
+          "kind": "did",
+          "beat": "scenario",
+          "line": "Wrote the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/0"
+          }
+        },
+        {
+          "id": "source1",
+          "at": 3,
+          "kind": "did",
+          "beat": "scenario",
+          "line": "Wrote the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/1"
+          }
+        },
+        {
+          "id": "kept",
+          "at": 3.4,
+          "kind": "difficulty",
+          "beat": "scenario",
+          "from": "dividend#/build/source/1/finds",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/1"
+          }
+        },
+        {
+          "id": "source2",
+          "at": 4.4,
+          "kind": "did",
+          "beat": "scenario",
+          "line": "Wrote the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/2"
+          }
+        },
+        {
+          "id": "source3",
+          "at": 5.6,
+          "kind": "did",
+          "beat": "refused",
+          "line": "Wrote the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/3"
+          }
+        },
+        {
+          "id": "refused",
+          "at": 6,
+          "kind": "difficulty",
+          "beat": "refused",
+          "from": "dividend#/build/source/3/finds",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/3"
+          }
+        },
+        {
+          "id": "source4",
+          "at": 7.2,
+          "kind": "did",
+          "beat": "grouped",
+          "line": "Wrote the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/4"
+          }
+        },
+        {
+          "id": "source5",
+          "at": 8.2,
+          "kind": "did",
+          "beat": "grouped",
+          "line": "Edited the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/5"
+          }
+        },
+        {
+          "id": "source6",
+          "at": 9.6,
+          "kind": "did",
+          "beat": "named",
+          "line": "Wrote the source's {member}",
+          "object": {
+            "kind": "source",
+            "from": "dividend#/build/source/6"
+          }
+        },
+        {
+          "id": "s2",
+          "at": 9.9,
+          "kind": "status",
+          "text": "Offering it to models"
+        },
+        {
+          "id": "offered",
+          "at": 11.6,
+          "kind": "did",
+          "beat": "offered",
+          "line": "Offered it to models",
+          "object": {
+            "kind": "offer",
+            "from": "dividend#/build/objective"
+          }
+        },
+        {
+          "id": "s3",
+          "at": 11.9,
+          "kind": "status",
+          "text": "Authoring it through the catalogue"
+        },
+        {
+          "id": "authored",
+          "at": 13.8,
+          "kind": "did",
+          "beat": "authored",
+          "line": "Authored check-dividend-safety through the catalogue",
+          "object": {
+            "kind": "authored",
+            "needs": [
+              "author-capability",
+              "store-declaration"
+            ]
+          }
+        },
+        {
+          "id": "built",
+          "at": 14.3,
+          "kind": "done",
+          "from": "dividend#/says/built",
+          "of": {
+            "kind": "run",
+            "from": "dividend#/runs/0"
+          },
+          "changed": [
+            "check-dividend-safety, authored through the catalogue and offered to models"
+          ],
+          "checked": [
+            "The description's example: {ticker} → {verdict}",
+            "Every figure in the explanation against the ratios"
+          ],
+          "open": [
+            "propertyNames waits on the kernels, on the list of what the backend must add"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "beat": "run-it",
+      "example": "Run it on MSFT",
+      "when": [
+        "\\b(run|try)\\b"
+      ],
+      "after": [
+        "finish"
+      ],
+      "entries": [
+        {
+          "id": "s1",
+          "at": 0.5,
+          "kind": "status",
+          "text": "Running check-dividend-safety on MSFT"
+        },
+        {
+          "id": "ran",
+          "at": 3.2,
+          "kind": "did",
+          "beat": "run-it",
+          "line": "Ran check-dividend-safety · {ticker} → {verdict}",
+          "object": {
+            "kind": "run",
+            "from": "dividend#/runs/1"
+          }
+        },
+        {
+          "id": "said",
+          "at": 3.6,
+          "kind": "say",
+          "text": "{company} comes out {verdict}. It paid out {payoutRatio} of its profit, and its free cash flow covers the dividend {fcfCoverage}.",
+          "of": {
+            "kind": "run",
+            "from": "dividend#/runs/1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "show",
+      "example": "Show me the circuit",
+      "when": [
+        "\\bshow\\b",
+        "circuit"
+      ],
+      "after": [
+        "build"
+      ],
+      "entries": [
+        {
+          "id": "said",
+          "at": 1,
+          "kind": "say",
+          "text": "Here it is in Circuit Maintenance, at the end of the authoring."
+        },
+        {
+          "id": "shown",
+          "at": 1.2,
+          "kind": "show",
+          "beat": "run-it",
+          "object": {
+            "kind": "circuit"
+          }
+        }
+      ]
+    }
+  ]
+}

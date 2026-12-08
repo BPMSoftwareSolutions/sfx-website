@@ -1,4 +1,5 @@
 {
+ "$schema": "../contracts/sql-vectors.draft.schema.json",
  "$comment": "Vectors for the T-SQL engine in js/sql, run by scripts/sql-check.mjs. In sessions, spid is the logical session (1 = 51, 2 = 52, 3 = 53).",
  "fixture": {
   "objects": [

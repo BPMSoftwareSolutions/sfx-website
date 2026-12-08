@@ -1638,8 +1638,7 @@
     "step": "Step {n} of {of}",
     "yourTurn": "Your turn: click the part that pulses",
     "ended": "End of the scene. Restart, step back, or keep working: the workbench is yours.",
-    "scenes": "Scenes",
-    "agentHands": "Agent"
+    "scenes": "Scenes"
   },
   "mcp": {
     "aria": "The MCP catalogue: its circuits, the registry, the connected servers and their tools, the estate's own tools and the models that select",
@@ -3091,7 +3090,7 @@
     "back": "Back",
     "building": "Building {id}",
     "built": "Built {id}",
-    "progress": "{done} of {n} parts · {changes} changes staged",
+    "progress": "{done} of {n} tasks · {calls} calls · {changes} changes staged",
     "checks": "Checks",
     "toFix": "{n} to fix",
     "moreChecks": "and {n} more",
@@ -3159,77 +3158,99 @@
     "forEachReq": "each of {over}, {bound} at most",
     "uses": "works from {list}",
     "runIt": "Run it",
-    "thoughts": {
-      "capability": {
-        "doing": "Creating capability {id}…",
-        "done": "Created capability {id}"
-      },
-      "fields": {
-        "doing": "Creating {n} input fields: {list}…",
-        "done": "Created {n} input fields: {list}"
-      },
-      "operations": {
-        "doing": "Creating {n} operations: {list}… ({k} of {n})",
-        "done": "Created {n} operations: {list}"
-      },
-      "bindings": {
-        "doing": "Creating {n} provider bindings: {list}…",
-        "done": "Created {n} provider bindings: {list}"
-      },
-      "expressions": {
-        "doing": "Writing {n} expressions: {list}…",
-        "done": "Wrote {n} expressions, checked on the example: {list}"
-      },
-      "outcomes": {
-        "doing": "Creating {n} outcomes… ({k} of {n})",
-        "done": "Created {n} outcomes"
-      },
-      "carries": {
-        "doing": "Carrying {n} members in the result…",
-        "done": "The result carries {n} members"
-      },
-      "words": {
-        "doing": "Writing its words, domain and questions…",
-        "done": "Wrote its words, domain and questions"
-      },
-      "inputXp": {
-        "doing": "Generating the input experience… ({k} of {n} fields)",
-        "done": "Generated the input experience: {list}"
-      },
-      "outcomeXp": {
-        "doing": "Generating the outcome experience… ({k} of {n} views)",
-        "done": "Generated the outcome experience: {n} views"
-      },
-      "tried": {
-        "doing": "Running it on the description's example, {field} {value}…",
-        "done": "Ran it on the description's example, {field} {value}: {outcome}"
-      },
-      "approval": {
-        "doing": "Waiting for you to approve the experience",
-        "done": "You approved the experience"
-      },
-      "scenario": {
-        "doing": "Writing scenario {id} into the source: its contracts, for-each and transitions… ({k} of {n})",
-        "done": "Wrote scenario {id}: its for-each and transitions"
-      },
-      "named": {
-        "doing": "Writing the named transformation that makes its request…",
-        "done": "Wrote the named transformation that makes its request"
-      },
-      "offered": {
-        "doing": "Offering it to models…",
-        "done": "Offered it to models"
-      },
-      "authored": {
-        "doing": "Authoring it through the catalogue…",
-        "done": "Authored it through the catalogue"
-      }
-    },
-    "thoughtsHead": "Its thoughts",
     "thinking": "Working on it…",
     "approveXp": "Approve the experience",
     "configure": "Configure it yourself",
     "chat": "Ask the agent for anything",
-    "chatHint": "A field, a step, an outcome, the experience or a new component: anything you can do on the workbench."
+    "chatHint": "A field, a step, an outcome, the experience or a new component: anything you can do on the workbench.",
+    "tasks": {
+      "capability": {
+        "todo": "Create the capability",
+        "doing": "Creating capability {id}…",
+        "done": "Created capability {id}"
+      },
+      "fields": {
+        "todo": "Create the input fields",
+        "doing": "Creating {n} input fields: {list}…",
+        "done": "Created {n} input fields: {list}"
+      },
+      "operations": {
+        "todo": "Create the operations",
+        "doing": "Creating {n} operations: {list}…",
+        "done": "Created {n} operations: {list}"
+      },
+      "bindings": {
+        "todo": "Bind the providers",
+        "doing": "Creating {n} provider bindings: {list}…",
+        "done": "Created {n} provider bindings: {list}"
+      },
+      "expressions": {
+        "todo": "Write the SEJ",
+        "doing": "Writing the SEJ for {steps}, each checked on the example…",
+        "done": "Wrote the SEJ for {steps}, checked on the example"
+      },
+      "outcomes": {
+        "todo": "Create the outcomes",
+        "doing": "Creating {n} outcomes…",
+        "done": "Created {n} outcomes"
+      },
+      "carries": {
+        "todo": "Carry the result",
+        "doing": "Carrying {n} members in the result…",
+        "done": "The result carries {n} members"
+      },
+      "words": {
+        "todo": "Write its words",
+        "doing": "Writing its words, domain and questions…",
+        "done": "Wrote its words, domain and questions"
+      },
+      "experience": {
+        "todo": "Generate the experience",
+        "doing": "Generating the input and outcome experience…",
+        "done": "Generated the input experience ({inputs} fields) and the outcome experience ({views} views)"
+      },
+      "tried": {
+        "todo": "Run it on the example",
+        "doing": "Running it on the description's example, {example}…",
+        "done": "Ran it on the description's example, {example}: {outcome}"
+      },
+      "approval": {
+        "todo": "Your approval of the experience",
+        "doing": "Waiting for you to approve the experience",
+        "done": "You approved the experience"
+      },
+      "source": {
+        "todo": "Write the source for the peers",
+        "doing": "Writing scenario {id} into the source…",
+        "done": "Wrote scenario {id} into the source: its contracts, for-each and transitions"
+      },
+      "offered": {
+        "todo": "Check the offer to models",
+        "doing": "Checking what models are offered…",
+        "done": "Offered to models: OV3's selection role ranks it number {at}"
+      },
+      "authored": {
+        "todo": "Author it through the catalogue",
+        "doing": "Authoring it through the catalogue…",
+        "done": "Authored it through the catalogue"
+      }
+    },
+    "calls": {
+      "edit": "{verb} {kind} {what} {field}",
+      "verbs": {
+        "add": "add",
+        "set": "set",
+        "remove": "remove",
+        "create": "create"
+      },
+      "sej": "sej.write {step} (try {n})",
+      "check": "sej.run {step} on {example}",
+      "run": "run {cap} {example} → {outcome}",
+      "source": "source.set {member}",
+      "offer": "mcp.try objective-selection “{objective}” → #{at}",
+      "author": "catalogue.author {cap} → stored by its digest"
+    },
+    "tasksHead": "Tasks",
+    "workingHead": "Working"
   }
 }

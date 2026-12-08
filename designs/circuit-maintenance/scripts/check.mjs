@@ -165,8 +165,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   for (const x of T.screens) if (!beat(x.scene, x.after)) found.push(`story screen ${x.title}: ${x.scene} has no beat ${x.after}`);
   for (const p of T.parts) { if (!K.kinds[p.kind]) found.push(`story part ${p.kind}: no such kind`); for (const [s, b] of p.beats) if (!beat(s, b)) found.push(`story part ${p.word ?? p.kind}: ${s} has no beat ${b}`); }
   for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const id of ids) if (ids.indexOf(id) !== ids.lastIndexOf(id)) found.push(`scene ${s.id}: two beats are ${id}`); }
-  // Only the agent writes a worked-out value whole, and only the agent takes a turn: a person's beat types and presses.
-  for (const s of Object.values(D.scenes)) for (const b of beatsOf(s)) if (b.by !== 'agent' && b.do.some((/** @type {any} */ x) => x.write || x.turn)) found.push(`scene ${s.id}: beat ${b.id} writes or takes a turn, and it isn't the agent's`);
+  // Only the agent takes a turn, and the agent only takes turns and waits: it never works the person's controls.
+  for (const s of Object.values(D.scenes)) for (const b of beatsOf(s)) for (const x of b.do) { if (b.by !== 'agent' && x.turn) found.push(`scene ${s.id}: beat ${b.id} takes the agent's turn`); if (b.by === 'agent' && !x.turn && !x.wait) found.push(`scene ${s.id}: the agent's beat ${b.id} works the person's controls`); }
   const grouped = D.surface.sej.groups.flatMap((/** @type {any} */ g) => g.ops);
   for (const o of D.kernel.sej.operators) { const n = grouped.filter((/** @type {string} */ x) => x === o.op).length; if (n !== 1) found.push(`sej operator ${o.op} is in ${n} groups`); if (!D.surface.sej.ops[o.op]) found.push(`sej operator ${o.op} says nothing of what it does`); }
   for (const x of grouped) if (!D.kernel.sej.operators.some((/** @type {any} */ o) => o.op === x)) found.push(`sej group names ${x}, which the kernels don't evaluate`);

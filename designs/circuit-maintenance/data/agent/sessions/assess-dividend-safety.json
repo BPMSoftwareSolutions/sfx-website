@@ -414,7 +414,9 @@
          "name": "peers",
          "type": "array",
          "required": false,
-         "description": "Up to ten peer tickers, checked when the verdict is watch or at risk."
+         "description": "Up to ten peer tickers, checked when the verdict is watch or at risk.",
+         "example": "YUM, QSR, WEN",
+         "items": "string"
         }
        ]
       },
@@ -606,7 +608,8 @@
          "name": "tickers",
          "type": "array",
          "required": true,
-         "description": "The peer tickers to check, at most ten."
+         "description": "The peer tickers to check, at most ten.",
+         "items": "string"
         }
        ]
       },
@@ -1084,5 +1087,1139 @@
     }
    ]
   }
- ]
+ ],
+ "build": {
+  "example": {
+   "ticker": "MCD"
+  },
+  "expressions": [
+   {
+    "step": "work-ratios",
+    "on": {
+     "fetch-statements": {
+      "status": "STATEMENTS_READ",
+      "ticker": "MCD",
+      "companyName": "McDonald's Corporation",
+      "currency": "USD",
+      "periods": [
+       "FY2025",
+       "FY2024",
+       "FY2023"
+      ],
+      "income": {
+       "netIncome": [
+        8560000000,
+        8223000000,
+        8469000000
+       ]
+      },
+      "cashFlow": {
+       "operatingCashFlow": [
+        10050000000,
+        9447000000,
+        9612000000
+       ],
+       "capitalExpenditure": [
+        -3050000000,
+        -2775000000,
+        -2357000000
+       ],
+       "dividendsPaid": [
+        -5010000000,
+        -4870000000,
+        -4533000000
+       ]
+      },
+      "sources": [
+       "Income statement FY2025",
+       "Cash flow statement FY2025",
+       "Balance sheet FY2025"
+      ]
+     }
+    },
+    "tries": [
+     {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "ni": {
+         "op": "path",
+         "path": "fetch-statements.income.netIncome.0"
+        },
+        "cfo": {
+         "op": "path",
+         "path": "fetch-statements.cashFlow.operatingCashFlow.0"
+        },
+        "capex": {
+         "op": "path",
+         "path": "fetch-statements.cashFlow.capitalExpenditure.0"
+        },
+        "paid": {
+         "op": "subtract",
+         "left": {
+          "op": "literal",
+          "value": 0
+         },
+         "right": {
+          "op": "path",
+          "path": "fetch-statements.cashFlow.dividendsPaid.0"
+         }
+        },
+        "fcf": {
+         "op": "subtract",
+         "left": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         },
+         "right": {
+          "op": "path",
+          "from": "capex",
+          "path": ""
+         }
+        },
+        "payout": {
+         "op": "if",
+         "when": {
+          "op": "greater-than",
+          "left": {
+           "op": "path",
+           "from": "ni",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         },
+         "then": {
+          "op": "divide",
+          "left": {
+           "op": "multiply",
+           "left": {
+            "op": "path",
+            "from": "paid",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 10000
+           }
+          },
+          "right": {
+           "op": "path",
+           "from": "ni",
+           "path": ""
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": null
+         }
+        },
+        "cover": {
+         "op": "if",
+         "when": {
+          "op": "greater-than",
+          "left": {
+           "op": "path",
+           "from": "paid",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         },
+         "then": {
+          "op": "divide",
+          "left": {
+           "op": "multiply",
+           "left": {
+            "op": "path",
+            "from": "fcf",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 100
+           }
+          },
+          "right": {
+           "op": "path",
+           "from": "paid",
+           "path": ""
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": null
+         }
+        },
+        "bn": {
+         "op": "divide",
+         "left": {
+          "op": "path",
+          "from": "fcf",
+          "path": ""
+         },
+         "right": {
+          "op": "literal",
+          "value": 10000000
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "fiscalYear": {
+          "op": "path",
+          "path": "fetch-statements.periods.0"
+         },
+         "dividendsPaid": {
+          "op": "path",
+          "from": "paid",
+          "path": ""
+         },
+         "payoutBp": {
+          "op": "path",
+          "from": "payout",
+          "path": ""
+         },
+         "coverX100": {
+          "op": "path",
+          "from": "cover",
+          "path": ""
+         },
+         "payoutRatio": {
+          "op": "if",
+          "when": {
+           "op": "path",
+           "from": "payout",
+           "path": ""
+          },
+          "then": {
+           "op": "format",
+           "template": "{w}.{f}%",
+           "values": {
+            "w": {
+             "op": "divide",
+             "left": {
+              "op": "path",
+              "from": "payout",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 100
+             }
+            },
+            "f": {
+             "op": "divide",
+             "left": {
+              "op": "modulo",
+              "left": {
+               "op": "path",
+               "from": "payout",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": 100
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": 10
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         },
+         "fcfCoverage": {
+          "op": "if",
+          "when": {
+           "op": "path",
+           "from": "cover",
+           "path": ""
+          },
+          "then": {
+           "op": "format",
+           "template": "{w}.{p}{f}×",
+           "values": {
+            "w": {
+             "op": "divide",
+             "left": {
+              "op": "path",
+              "from": "cover",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 100
+             }
+            },
+            "p": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {
+               "op": "literal",
+               "value": 10
+              },
+              "right": {
+               "op": "modulo",
+               "left": {
+                "op": "path",
+                "from": "cover",
+                "path": ""
+               },
+               "right": {
+                "op": "literal",
+                "value": 100
+               }
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "0"
+             },
+             "else": {
+              "op": "literal",
+              "value": ""
+             }
+            },
+            "f": {
+             "op": "modulo",
+             "left": {
+              "op": "path",
+              "from": "cover",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 100
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         },
+         "freeCashFlow": {
+          "op": "format",
+          "template": "${w}.{p}{f}B",
+          "values": {
+           "w": {
+            "op": "divide",
+            "left": {
+             "op": "path",
+             "from": "bn",
+             "path": ""
+            },
+            "right": {
+             "op": "literal",
+             "value": 100
+            }
+           },
+           "p": {
+            "op": "if",
+            "when": {
+             "op": "greater-than",
+             "left": {
+              "op": "literal",
+              "value": 10
+             },
+             "right": {
+              "op": "modulo",
+              "left": {
+               "op": "path",
+               "from": "bn",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": 100
+              }
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "0"
+            },
+            "else": {
+             "op": "literal",
+             "value": ""
+            }
+           },
+           "f": {
+            "op": "modulo",
+            "left": {
+             "op": "path",
+             "from": "bn",
+             "path": ""
+            },
+            "right": {
+             "op": "literal",
+             "value": 100
+            }
+           }
+          }
+         },
+         "sources": {
+          "op": "join",
+          "value": {
+           "op": "path",
+           "path": "fetch-statements.sources"
+          },
+          "separator": " · "
+         }
+        }
+       }
+      },
+      "finds": "Free cash flow came out at $13.10B, more than the $10.05B McDonald's made from operations, which can't be. Capital expenditure is listed as a negative figure, so it has to be added, not taken away."
+     },
+     {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "ni": {
+         "op": "path",
+         "path": "fetch-statements.income.netIncome.0"
+        },
+        "cfo": {
+         "op": "path",
+         "path": "fetch-statements.cashFlow.operatingCashFlow.0"
+        },
+        "capex": {
+         "op": "path",
+         "path": "fetch-statements.cashFlow.capitalExpenditure.0"
+        },
+        "paid": {
+         "op": "subtract",
+         "left": {
+          "op": "literal",
+          "value": 0
+         },
+         "right": {
+          "op": "path",
+          "path": "fetch-statements.cashFlow.dividendsPaid.0"
+         }
+        },
+        "fcf": {
+         "op": "add",
+         "left": {
+          "op": "path",
+          "from": "cfo",
+          "path": ""
+         },
+         "right": {
+          "op": "path",
+          "from": "capex",
+          "path": ""
+         }
+        },
+        "payout": {
+         "op": "if",
+         "when": {
+          "op": "greater-than",
+          "left": {
+           "op": "path",
+           "from": "ni",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         },
+         "then": {
+          "op": "divide",
+          "left": {
+           "op": "multiply",
+           "left": {
+            "op": "path",
+            "from": "paid",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 10000
+           }
+          },
+          "right": {
+           "op": "path",
+           "from": "ni",
+           "path": ""
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": null
+         }
+        },
+        "cover": {
+         "op": "if",
+         "when": {
+          "op": "greater-than",
+          "left": {
+           "op": "path",
+           "from": "paid",
+           "path": ""
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         },
+         "then": {
+          "op": "divide",
+          "left": {
+           "op": "multiply",
+           "left": {
+            "op": "path",
+            "from": "fcf",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 100
+           }
+          },
+          "right": {
+           "op": "path",
+           "from": "paid",
+           "path": ""
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": null
+         }
+        },
+        "bn": {
+         "op": "divide",
+         "left": {
+          "op": "path",
+          "from": "fcf",
+          "path": ""
+         },
+         "right": {
+          "op": "literal",
+          "value": 10000000
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "fiscalYear": {
+          "op": "path",
+          "path": "fetch-statements.periods.0"
+         },
+         "dividendsPaid": {
+          "op": "path",
+          "from": "paid",
+          "path": ""
+         },
+         "payoutBp": {
+          "op": "path",
+          "from": "payout",
+          "path": ""
+         },
+         "coverX100": {
+          "op": "path",
+          "from": "cover",
+          "path": ""
+         },
+         "payoutRatio": {
+          "op": "if",
+          "when": {
+           "op": "path",
+           "from": "payout",
+           "path": ""
+          },
+          "then": {
+           "op": "format",
+           "template": "{w}.{f}%",
+           "values": {
+            "w": {
+             "op": "divide",
+             "left": {
+              "op": "path",
+              "from": "payout",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 100
+             }
+            },
+            "f": {
+             "op": "divide",
+             "left": {
+              "op": "modulo",
+              "left": {
+               "op": "path",
+               "from": "payout",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": 100
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": 10
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         },
+         "fcfCoverage": {
+          "op": "if",
+          "when": {
+           "op": "path",
+           "from": "cover",
+           "path": ""
+          },
+          "then": {
+           "op": "format",
+           "template": "{w}.{p}{f}×",
+           "values": {
+            "w": {
+             "op": "divide",
+             "left": {
+              "op": "path",
+              "from": "cover",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 100
+             }
+            },
+            "p": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {
+               "op": "literal",
+               "value": 10
+              },
+              "right": {
+               "op": "modulo",
+               "left": {
+                "op": "path",
+                "from": "cover",
+                "path": ""
+               },
+               "right": {
+                "op": "literal",
+                "value": 100
+               }
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "0"
+             },
+             "else": {
+              "op": "literal",
+              "value": ""
+             }
+            },
+            "f": {
+             "op": "modulo",
+             "left": {
+              "op": "path",
+              "from": "cover",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 100
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         },
+         "freeCashFlow": {
+          "op": "format",
+          "template": "${w}.{p}{f}B",
+          "values": {
+           "w": {
+            "op": "divide",
+            "left": {
+             "op": "path",
+             "from": "bn",
+             "path": ""
+            },
+            "right": {
+             "op": "literal",
+             "value": 100
+            }
+           },
+           "p": {
+            "op": "if",
+            "when": {
+             "op": "greater-than",
+             "left": {
+              "op": "literal",
+              "value": 10
+             },
+             "right": {
+              "op": "modulo",
+              "left": {
+               "op": "path",
+               "from": "bn",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": 100
+              }
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "0"
+            },
+            "else": {
+             "op": "literal",
+             "value": ""
+            }
+           },
+           "f": {
+            "op": "modulo",
+            "left": {
+             "op": "path",
+             "from": "bn",
+             "path": ""
+            },
+            "right": {
+             "op": "literal",
+             "value": 100
+            }
+           }
+          }
+         },
+         "sources": {
+          "op": "join",
+          "value": {
+           "op": "path",
+           "path": "fetch-statements.sources"
+          },
+          "separator": " · "
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "step": "classify-dividend",
+    "on": {
+     "work-ratios": {
+      "fiscalYear": "FY2025",
+      "dividendsPaid": 5010000000,
+      "payoutBp": 5852,
+      "coverX100": 139,
+      "payoutRatio": "58.5%",
+      "fcfCoverage": "1.39×",
+      "freeCashFlow": "$7.00B",
+      "sources": "Income statement FY2025 · Cash flow statement FY2025 · Balance sheet FY2025"
+     }
+    },
+    "tries": [
+     {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "r": {
+         "op": "path",
+         "path": "work-ratios"
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "verdict": {
+          "op": "if",
+          "when": {
+           "op": "equals",
+           "left": {
+            "op": "path",
+            "from": "r",
+            "path": "dividendsPaid"
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "NO_DIVIDEND"
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "equals",
+            "left": {
+             "op": "path",
+             "from": "r",
+             "path": "payoutBp"
+            },
+            "right": {
+             "op": "literal",
+             "value": null
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "PARTIAL"
+           },
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "equals",
+             "left": {
+              "op": "path",
+              "from": "r",
+              "path": "coverX100"
+             },
+             "right": {
+              "op": "literal",
+              "value": null
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "PARTIAL"
+            },
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {
+               "op": "path",
+               "from": "r",
+               "path": "payoutBp"
+              },
+              "right": {
+               "op": "literal",
+               "value": 9000
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "AT_RISK"
+             },
+             "else": {
+              "op": "if",
+              "when": {
+               "op": "greater-than",
+               "left": {
+                "op": "literal",
+                "value": 100
+               },
+               "right": {
+                "op": "path",
+                "from": "r",
+                "path": "coverX100"
+               }
+              },
+              "then": {
+               "op": "literal",
+               "value": "AT_RISK"
+              },
+              "else": {
+               "op": "if",
+               "when": {
+                "op": "greater-than",
+                "left": {
+                 "op": "path",
+                 "from": "r",
+                 "path": "payoutBp"
+                },
+                "right": {
+                 "op": "literal",
+                 "value": 5999
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": "WATCH"
+               },
+               "else": {
+                "op": "if",
+                "when": {
+                 "op": "greater-than",
+                 "left": {
+                  "op": "literal",
+                  "value": 151
+                 },
+                 "right": {
+                  "op": "path",
+                  "from": "r",
+                  "path": "coverX100"
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": "WATCH"
+                },
+                "else": {
+                 "op": "literal",
+                 "value": "SAFE"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "source": [
+   {
+    "member": "scenarios",
+    "value": [
+     {
+      "scenarioId": "check-peers",
+      "input": {
+       "contract": {
+        "contractId": "peer-tickers-request.v1"
+       }
+      },
+      "event": {
+       "executionAuthorityId": "check-peers.v1"
+      },
+      "outcome": {
+       "contract": {
+        "contractId": "peer-verdicts-result.v1"
+       },
+       "terminal": true
+      }
+     }
+    ]
+   },
+   {
+    "member": "contracts",
+    "value": {
+     "peer-tickers-request.v1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "tickers"
+      ],
+      "properties": {
+       "tickers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 10,
+        "uniqueItems": true,
+        "items": {
+         "type": "string",
+         "pattern": "^[A-Z][A-Z.]{0,9}$"
+        }
+       }
+      }
+     },
+     "peer-verdicts-result.v1": {
+      "type": "object",
+      "required": [
+       "status",
+       "peerVerdicts"
+      ],
+      "properties": {
+       "status": {
+        "enum": [
+         "PEERS_CHECKED"
+        ]
+       },
+       "peerVerdicts": {
+        "type": "object",
+        "propertyNames": {
+         "pattern": "^[A-Z][A-Z.]{0,9}$"
+        },
+        "additionalProperties": {
+         "enum": [
+          "SAFE",
+          "WATCH",
+          "AT_RISK",
+          "NO_DIVIDEND",
+          "PARTIAL"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "finds": "The kernels don't admit propertyNames yet. It stays, and goes on the list of what the backend must add."
+   },
+   {
+    "member": "executionAuthorities",
+    "value": [
+     {
+      "id": "check-peers.v1",
+      "owningScenarioId": "check-peers",
+      "operations": [
+       {
+        "operationId": "check-peers.each",
+        "kind": "for-each",
+        "collectionContractId": "peer-tickers-request.v1",
+        "collectionValuePath": "tickers",
+        "elementContractId": "check-dividend-safety-request.v1",
+        "bodyCapabilityId": "check-dividend-safety",
+        "maximumIterations": 10
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "member": "transitions",
+    "value": [
+     {
+      "transitionId": "check-peers-after-watch",
+      "topologyKind": "selection",
+      "from": {
+       "scenarioId": "check-dividend-safety",
+       "outcomeId": "check-dividend-safety-outcome",
+       "contractId": "check-dividend-safety-result.v1"
+      },
+      "to": {
+       "scenarioId": "check-peers",
+       "inputId": "check-peers-request",
+       "contractId": "peer-tickers-request.v1"
+      },
+      "selectsVariant": "WATCH",
+      "semanticProgress": "expanding"
+     },
+     {
+      "transitionId": "check-peers-after-at-risk",
+      "topologyKind": "selection",
+      "from": {
+       "scenarioId": "check-dividend-safety",
+       "outcomeId": "check-dividend-safety-outcome",
+       "contractId": "check-dividend-safety-result.v1"
+      },
+      "to": {
+       "scenarioId": "check-peers",
+       "inputId": "check-peers-request",
+       "contractId": "peer-tickers-request.v1"
+      },
+      "selectsVariant": "AT_RISK",
+      "semanticProgress": "expanding"
+     }
+    ],
+    "finds": "The kernels refuse a selection that names no edge group."
+   },
+   {
+    "member": "edgeGroups",
+    "value": [
+     {
+      "groupId": "after-the-verdict",
+      "kind": "selection",
+      "edgeIds": [
+       "edge:check-peers-after-watch",
+       "edge:check-peers-after-at-risk"
+      ],
+      "policy": "first-match",
+      "exhaustive": false
+     }
+    ]
+   },
+   {
+    "member": "transitions",
+    "value": [
+     {
+      "transitionId": "check-peers-after-watch",
+      "topologyKind": "selection",
+      "edgeGroupId": "after-the-verdict",
+      "from": {
+       "scenarioId": "check-dividend-safety",
+       "outcomeId": "check-dividend-safety-outcome",
+       "contractId": "check-dividend-safety-result.v1"
+      },
+      "to": {
+       "scenarioId": "check-peers",
+       "inputId": "check-peers-request",
+       "contractId": "peer-tickers-request.v1"
+      },
+      "selectsVariant": "WATCH",
+      "semanticProgress": "expanding"
+     },
+     {
+      "transitionId": "check-peers-after-at-risk",
+      "topologyKind": "selection",
+      "edgeGroupId": "after-the-verdict",
+      "from": {
+       "scenarioId": "check-dividend-safety",
+       "outcomeId": "check-dividend-safety-outcome",
+       "contractId": "check-dividend-safety-result.v1"
+      },
+      "to": {
+       "scenarioId": "check-peers",
+       "inputId": "check-peers-request",
+       "contractId": "peer-tickers-request.v1"
+      },
+      "selectsVariant": "AT_RISK",
+      "semanticProgress": "expanding"
+     }
+    ]
+   },
+   {
+    "member": "semanticTransformations",
+    "value": [
+     {
+      "id": "peer-request",
+      "expression": {
+       "op": "object",
+       "fields": {
+        "tickers": {
+         "op": "map",
+         "from": {
+          "op": "path",
+          "path": "peers"
+         },
+         "as": "peer",
+         "value": {
+          "op": "path",
+          "from": "peer",
+          "path": ""
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "objective": "is McDonald's dividend safe"
+ }
 }

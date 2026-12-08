@@ -1,0 +1,208 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "resilience",
+  "short": "Resilience",
+  "title": "Stop, reconnect, queue, and work in the background",
+  "about": "What the conversation does while work runs: a stop is requested and then confirmed at a checkpoint, and resumes from there; a dropped connection waits where it was and catches up, saying how much it recovered; a follow-up queued with the keyboard starts when the turn ends; a second conversation opens while the first keeps working, and returning finds the first finished. The keys are the bindings data/keys.json declares.",
+  "covers": [
+    "stop",
+    "resume",
+    "reconnect",
+    "queue",
+    "background",
+    "keys"
+  ],
+  "tells": [
+    "request",
+    "progress",
+    "result"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "stop",
+      "title": "Stop and resume",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "The engineer takes the pickup example and sends it with Enter.",
+          "do": [
+            {
+              "click": "example:pickup#build"
+            },
+            {
+              "key": "Enter"
+            },
+            {
+              "clock": 6
+            }
+          ]
+        },
+        {
+          "id": "stop",
+          "say": "Escape stops the running turn. The stop is requested, not yet done: the agent finishes the step in hand first.",
+          "do": [
+            {
+              "key": "Escape"
+            }
+          ]
+        },
+        {
+          "id": "stopped",
+          "say": "It stops at the checkpoint, once the declaration it was writing is done. Nothing after it starts.",
+          "do": [
+            {
+              "clock": 3
+            }
+          ]
+        },
+        {
+          "id": "resume",
+          "say": "Resume carries on from that checkpoint.",
+          "do": [
+            {
+              "click": "act:resume"
+            },
+            {
+              "clock": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "net",
+      "title": "The connection drops",
+      "beats": [
+        {
+          "id": "lost",
+          "say": "The connection drops. The work goes on; the screen says it's reconnecting and how long since the last update, and shows nothing it hasn't received.",
+          "do": [
+            {
+              "net": "down"
+            },
+            {
+              "clock": 4
+            }
+          ]
+        },
+        {
+          "id": "recovered",
+          "say": "It reconnects from its last cursor and catches up, saying how many updates it recovered.",
+          "do": [
+            {
+              "net": "up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queue",
+      "title": "Queue a follow-up",
+      "beats": [
+        {
+          "id": "queue",
+          "say": "Alt+Enter queues a follow-up instead of steering: it waits behind the turn.",
+          "do": [
+            {
+              "type": "input:prompt",
+              "text": "Run it"
+            },
+            {
+              "key": "Alt+Enter"
+            }
+          ]
+        },
+        {
+          "id": "queued-ran",
+          "say": "When the turn ends, the queued follow-up starts on its own.",
+          "do": [
+            {
+              "clock": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "background",
+      "title": "Work in the background",
+      "beats": [
+        {
+          "id": "background",
+          "say": "The engineer asks for a change, and while it runs opens a new conversation. The sidebar marks the first one still working.",
+          "do": [
+            {
+              "type": "input:prompt",
+              "text": "Keep one unit on the shelf."
+            },
+            {
+              "click": "act:send"
+            },
+            {
+              "clock": 2
+            },
+            {
+              "click": "act:fresh"
+            }
+          ]
+        },
+        {
+          "id": "elsewhere",
+          "say": "In the new conversation, a question is answered while the first works on.",
+          "do": [
+            {
+              "type": "input:prompt",
+              "text": "What's the difference between an application lease and a database lock?"
+            },
+            {
+              "key": "Enter"
+            },
+            {
+              "clock": 3.5
+            }
+          ]
+        },
+        {
+          "id": "returned",
+          "say": "Back in the first conversation, the work went on while it was out of view, and it's finished.",
+          "do": [
+            {
+              "click": "thread:c1"
+            },
+            {
+              "clock": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Keys",
+      "beats": [
+        {
+          "id": "open-key",
+          "detail": true,
+          "say": "Opening an earlier line leaves the live end, so Latest is offered.",
+          "do": [
+            {
+              "click": "open:c1.3/edited"
+            }
+          ]
+        },
+        {
+          "id": "latest-key",
+          "detail": true,
+          "say": "End goes back to the latest, as the button does.",
+          "do": [
+            {
+              "key": "End"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

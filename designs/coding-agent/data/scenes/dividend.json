@@ -1,0 +1,160 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "dividend",
+  "short": "Dividend",
+  "title": "The dividend authoring, as one conversation",
+  "about": "Circuit maintenance's dividend authoring scene, replayed as one conversation in the Workbench: the request, the catalogue search, the description from ChatGPT and every passage taken from it, the questions settled, a provider chosen for each step, the blueprint approved, the ratios caught and mended, the experience changed to a gauge and approved, the source, the offer, the authoring, and the check run again on another ticker. Every line is read from that design's session by pointer, and opens Circuit Maintenance at the beat it happens at. Nothing opens until the engineer asks.",
+  "covers": ["search", "description", "reading", "settled", "binding", "blueprint", "approval", "repair", "experience", "change", "source", "offer", "authored", "run", "destination"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "Ask",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "Someone wants to know whether McDonald's dividend is safe. They pick the request from the composer's examples and send it.",
+          "do": [{ "click": "act:plus" }, { "click": "example:dividend#ask" }, { "wait": 300 }, { "click": "act:send" }]
+        },
+        {
+          "id": "searched",
+          "say": "SideFX searches the catalogue. Nothing gives a dividend a verdict, so it says which three come closest and asks for a description.",
+          "do": [{ "clock": 3.0 }]
+        }
+      ]
+    },
+    {
+      "id": "describe",
+      "title": "The description",
+      "beats": [
+        {
+          "id": "describe",
+          "say": "They attach the description ChatGPT wrote and send it.",
+          "do": [{ "click": "act:plus" }, { "click": "attach:dividend-description" }, { "type": "input:prompt", "text": "Here's the description ChatGPT wrote." }, { "click": "act:send" }]
+        },
+        {
+          "id": "read",
+          "say": "The agent reads it. The passages it took are one line with a count, and so are the four questions the description left open, which it settled.",
+          "do": [{ "clock": 6.2 }]
+        },
+        {
+          "id": "bindings",
+          "say": "It chooses how each of the six steps is done: two reuse the catalogue, expressions work out the ratios and the verdict, and a model writes the explanation.",
+          "do": [{ "clock": 2.8 }]
+        },
+        {
+          "id": "blueprint",
+          "say": "It writes the blueprint and asks for approval inline, naming what approving does and the exact revision it approves.",
+          "do": [{ "clock": 3.0 }]
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "title": "The build",
+      "beats": [
+        {
+          "id": "approve",
+          "say": "The engineer approves blueprint r1. The compact approval is sent as their next message.",
+          "do": [{ "click": "approve:c1.2/approve" }]
+        },
+        {
+          "id": "laid-out",
+          "say": "The capability is laid out: created, its input fields, and its steps, each bound as the blueprint says.",
+          "do": [{ "clock": 5.6 }]
+        },
+        {
+          "id": "caught",
+          "say": "The first try at the ratios gives a free cash flow larger than the cash McDonald's made from operations. The agent catches it and says why.",
+          "do": [{ "clock": 2.6 }]
+        },
+        {
+          "id": "mended",
+          "say": "It mends free cash flow on the second try.",
+          "do": [{ "clock": 2.4 }]
+        },
+        {
+          "id": "mended-open",
+          "say": "Opened only now, because the engineer asks: what the mended try works out, and exactly what changed from the first.",
+          "do": [{ "click": "open:c1.3/ratios2" }, { "click": "open:c1.3/ratios2/changed" }]
+        },
+        {
+          "id": "mended-closed",
+          "say": "Closed again, and the turn goes on.",
+          "do": [{ "click": "open:c1.3/ratios2" }]
+        },
+        {
+          "id": "xp-ready",
+          "say": "It weighs the ratios against the thresholds, adds the outcomes and the experience, runs the description's example, MCD, and asks for approval of the experience.",
+          "do": [{ "clock": 10.6 }]
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": "A change to the experience",
+      "beats": [
+        {
+          "id": "gauge",
+          "say": "Instead of approving, the engineer asks for a gauge.",
+          "do": [{ "click": "act:plus" }, { "click": "example:dividend#gauge" }, { "wait": 300 }, { "click": "act:send" }]
+        },
+        {
+          "id": "component",
+          "say": "There was no such component, so the agent makes one, places it on the three views and runs the example again.",
+          "do": [{ "clock": 7.4 }]
+        },
+        {
+          "id": "xp-approve",
+          "say": "They approve the experience at r2.",
+          "do": [{ "click": "approve:c1.4/approve" }]
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Finish",
+      "beats": [
+        {
+          "id": "source",
+          "say": "The source for the peers, one member at a time. One member is kept for the backend to admit, and one refusal is repaired.",
+          "do": [{ "clock": 10.0 }]
+        },
+        {
+          "id": "built",
+          "say": "It's offered to models and authored through the catalogue. The finish says what changed, what was checked and what's still open.",
+          "do": [{ "clock": 4.5 }]
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use it",
+      "beats": [
+        {
+          "id": "msft",
+          "say": "The finished capability stays usable in an ordinary follow-up: run it on Microsoft.",
+          "do": [{ "type": "input:prompt", "text": "Run it on MSFT" }, { "click": "act:send" }, { "clock": 3.8 }]
+        },
+        {
+          "id": "circuit",
+          "say": "Asked to show the circuit, the agent shows the way into Circuit Maintenance, at the end of the authoring.",
+          "do": [{ "type": "input:prompt", "text": "Show me the circuit" }, { "click": "act:send" }, { "clock": 1.5 }]
+        },
+        {
+          "id": "open-circuit",
+          "detail": true,
+          "say": "Circuit Maintenance opens there, over the conversation.",
+          "do": [{ "click": "go:c1.7/shown" }]
+        },
+        {
+          "id": "return",
+          "detail": true,
+          "say": "And back to the conversation, where it was left.",
+          "do": [{ "click": "act:back" }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/keys.draft.json",
+  "title": "The keys the conversation answers",
+  "description": "Each binding: its keys, where the focus must be (the composer or the page outside it; none: anywhere), the states that must hold, and the command it sends, the one a click on the same control sends. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "keys"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "keys", "cmd", "word"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "keys": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^((Ctrl|Alt|Shift)\\+)*[A-Za-z0-9]+$" } },
+          "in": { "type": "array", "minItems": 1, "items": { "enum": ["composer", "page"] } },
+          "when": { "type": "array", "items": { "enum": ["away", "menu", "running", "busy", "behind", "draft"] } },
+          "cmd": { "type": "object", "minProperties": 1, "maxProperties": 1 },
+          "word": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

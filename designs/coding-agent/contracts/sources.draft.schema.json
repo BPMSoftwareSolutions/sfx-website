@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/sources.draft.json",
+  "title": "What the conversations read by reference",
+  "description": "Each source by the name a line uses (name#/pointer): the file where its design keeps it, a pointer into it, whether it is text, whether it is a scene (read for its beats' IDs only), and the destination it opens. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "sources"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "about"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+          "path": { "type": "string", "pattern": "^designs/[a-z0-9-]+/[^\\s]+\\.(json|md)$" },
+          "pointer": { "type": "string", "pattern": "^(/[^/]+)+$" },
+          "text": { "const": true },
+          "scene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "about": { "type": "string", "minLength": 1 },
+          "opens": { "type": "object", "additionalProperties": false, "required": ["design", "page"], "properties": { "design": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "page": { "type": "string", "pattern": "^[a-z]+\\.html$" } } }
+        }
+      }
+    }
+  }
+}

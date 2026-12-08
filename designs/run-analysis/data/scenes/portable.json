@@ -1,0 +1,144 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "portable",
+  "short": "Portability",
+  "title": "Prove portability",
+  "question": "If someone else opens this investigation tomorrow, can they reproduce every row I cite, and see what has changed since?",
+  "about": "An investigation of the report OV3 is still running, with a query of the last half hour's runs. You run the query, save the investigation and package its evidence. A quarter of an hour later the package is opened in a fresh workspace, with the same database and none of the tabs or sessions that made it. Its digest is checked against its own bytes, every cited row is reproduced from the package and checked against the database by key, and the packed query runs again against data that has moved on, both observations side by side. Simulated: the database is the design's fixture, and its clock moving on is what changes the data.",
+  "covers": [
+    "sql",
+    "save",
+    "package",
+    "fresh",
+    "reopen",
+    "digest",
+    "reproduce",
+    "key",
+    "changed",
+    "rerun",
+    "observations"
+  ],
+  "start": {
+    "tabs": [
+      {
+        "kind": "run",
+        "run": "f2a7c915-3e8b-4d06-b1c4-7a9e2d5f0c63"
+      },
+      {
+        "kind": "sql",
+        "text": "SELECT r.run_id, r.capability_id, r.admitted_at\nFROM evidence.run AS r\nWHERE r.admitted_at >= DATEADD(minute, -30, SYSUTCDATETIME())\nORDER BY r.admitted_at, r.run_id;"
+      }
+    ]
+  },
+  "ends": {
+    "kind": "package"
+  },
+  "chapters": [
+    {
+      "id": "packed",
+      "title": "Packed",
+      "beats": [
+        {
+          "id": "query",
+          "say": "You're looking at the report OV3 is still running, and a query of every run admitted in the last half hour. Press F5 and two runs come back.",
+          "do": [
+            {
+              "key": "F5"
+            }
+          ]
+        },
+        {
+          "id": "save",
+          "say": "Name the investigation and save it. A version keeps the tabs, the layout and the query as you typed it, but never its results.",
+          "do": [
+            {
+              "type": "input:invName",
+              "text": "The report running at three"
+            },
+            {
+              "key": "Ctrl+S"
+            }
+          ]
+        },
+        {
+          "id": "package",
+          "say": "Then package the evidence. Every cited row goes in as it was read, along with the query and the rows that came back, under one digest.",
+          "do": [
+            {
+              "click": "cmd:package"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fresh",
+      "title": "A fresh workspace",
+      "beats": [
+        {
+          "id": "reopen",
+          "say": "A quarter of an hour later, someone opens the package in a fresh workspace. It's the same database, with none of the tabs, sessions or forms that made the package.",
+          "do": [
+            {
+              "clock": 900
+            },
+            {
+              "click": "tree:package:1"
+            }
+          ]
+        },
+        {
+          "id": "digest",
+          "say": "First they check the digest against the package's own bytes. It matches, so nothing inside has changed since the moment of packing.",
+          "do": [
+            {
+              "click": "pkg:verify"
+            }
+          ]
+        },
+        {
+          "id": "reproduce",
+          "say": "Next, every cited row is looked up in the database by its key. Twenty-seven are exactly as packed, and one has changed since.",
+          "do": [
+            {
+              "click": "pkg:reproduce"
+            }
+          ]
+        },
+        {
+          "id": "row",
+          "say": "That one is the running report's attempt. The package still holds it as it was read, active and not yet ended, while the database has since recorded its end.",
+          "do": [
+            {
+              "click": "pkg:row:2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "title": "Two observations",
+      "beats": [
+        {
+          "id": "rerun",
+          "say": "Last, run the packed query again against today's data. The packed observation found two runs, and this one finds ten.",
+          "do": [
+            {
+              "click": "pkg:rerun:1"
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "say": "Both observations stay side by side, each with its own digest. The eight runs admitted since are marked as added, and the packed answer never changes.",
+          "do": [
+            {
+              "hover": "pkg:diff:1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

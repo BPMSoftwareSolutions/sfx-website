@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "fallback",
+  "title": "Anything else",
+  "about": "What the agent says to a message no scripted reply matches. The design's replies are scripted, so it says what it can do here rather than pretend to answer.",
+  "simulated": true,
+  "replies": [
+    {
+      "id": "any",
+      "when": [],
+      "entries": [
+        {
+          "id": "s1",
+          "at": 0.5,
+          "kind": "status",
+          "text": "Reading your message"
+        },
+        {
+          "id": "said",
+          "at": 1.4,
+          "kind": "say",
+          "text": "This simulation answers scripted messages only. The + menu has them: ask how a lease differs from a lock, ask why the MCD statements read was blocked, build the pickup check, or replay the dividend authoring. Your message stays in the thread."
+        }
+      ]
+    }
+  ]
+}

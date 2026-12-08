@@ -49,9 +49,9 @@ export function act(S, a, D, html) {
     if (t.cmd.theme || t.cmd.cam) return S;
     return step(S, t.cmd, D);
   }
-  if (a.type || a.write) {
-    const t = targetIn(h, a.type ?? a.write);
-    if (!t?.field) throw new Error(`nothing to type into at ${a.type ?? a.write}`);
+  if (a.type) {
+    const t = targetIn(h, a.type);
+    if (!t?.field) throw new Error(`nothing to type into at ${a.type}`);
     const was = String(S.form[t.field] ?? '');
     return step(S, { form: { [t.field]: a.append ? `${was}${a.text}` : a.text } }, D);
   }

@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/subject.draft.json",
+  "title": "A simulated declaration a conversation authors",
+  "description": "The design's own capability, kept whole so every line can open onto it at the revision a message pinned: its obligation, feature, input, the reader it reuses and what that reader returns, its outcome selection at each revision as SEJ, its examples with what each requirement expects, its experience and its kernel targets. Every result is worked out from it by circuit maintenance's SEJ evaluator. Draft: the design's, never shipped, never stored in an estate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "simulated",
+    "about",
+    "title",
+    "obligation",
+    "feature",
+    "given",
+    "event",
+    "outcomes",
+    "requirements",
+    "revisions",
+    "examples",
+    "experience",
+    "kernels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "simulated": {
+      "const": true
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "obligation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "feature": {
+      "type": "string",
+      "pattern": "^Feature: "
+    },
+    "given": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "about"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "type": {
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean"
+            ]
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "reuse",
+        "binding",
+        "passes",
+        "returns",
+        "effect",
+        "authority",
+        "matched",
+        "candidates",
+        "receipt"
+      ],
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/id"
+        },
+        "reuse": {
+          "$ref": "#/$defs/id"
+        },
+        "binding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "passes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "returns": {
+          "type": "object",
+          "required": [
+            "type"
+          ]
+        },
+        "effect": {
+          "enum": [
+            "read",
+            "write"
+          ]
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matched": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "match",
+              "gives",
+              "lacks"
+            ],
+            "properties": {
+              "capability": {
+                "$ref": "#/$defs/id"
+              },
+              "match": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "gives": {
+                "type": "string"
+              },
+              "lacks": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "answer"
+          ],
+          "properties": {
+            "request": {
+              "type": "object"
+            },
+            "answer": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "means",
+          "glyph",
+          "tone"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/outcome"
+          },
+          "means": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The app sprite glyph its message shows."
+          },
+          "tone": {
+            "enum": [
+              "ok",
+              "partial",
+              "off"
+            ],
+            "description": "The Workbench result's tone: its own, is-partial or is-off."
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "requirement",
+          "note",
+          "selection"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requirement": {
+            "$ref": "#/$defs/id"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selection": {
+            "$ref": "#/$defs/sej"
+          }
+        }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "given",
+          "inventory",
+          "expect"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "given": {
+            "type": "object"
+          },
+          "inventory": {
+            "type": "object",
+            "required": [
+              "found"
+            ]
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/outcome"
+            }
+          }
+        }
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component",
+        "title",
+        "example",
+        "fields"
+      ],
+      "properties": {
+        "component": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "$ref": "#/$defs/id"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "from"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "oneOf": [
+                  {
+                    "const": "outcome"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "map": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "template": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "from": {
+                    "const": "outcome"
+                  }
+                },
+                "required": [
+                  "map"
+                ]
+              },
+              {
+                "properties": {
+                  "from": {
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "template"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "kernels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "planned": {
+            "const": true
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "outcome": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z_]*$"
+    },
+    "sej": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "An SEJ expression, as circuit maintenance's evaluator (designs/circuit-maintenance/js/sej.js) reads it; the check evaluates every revision on every example."
+    }
+  }
+}

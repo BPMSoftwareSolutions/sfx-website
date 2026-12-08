@@ -1,0 +1,1541 @@
+{
+  "$schema": "../contracts/observed.draft.schema.json",
+  "about": "The facts each beat of each scene leaves on the screen, and each scene's end played with every detail closed, measured on the markup (js/app.js observe). Pinned by scripts/check.mjs --write after the owner has seen the change; the check holds every screen to them.",
+  "pins": [
+    {
+      "scene": "blocked",
+      "after": "ask",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "answered",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "claim",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 1,
+        "live": "Worked for 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "contradicted",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 2,
+        "live": "Worked for 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "missing",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 3,
+        "live": "Worked for 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "draft",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 4,
+        "live": "Worked for 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "So the lease held",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "away",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 4,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": "Run Analysis",
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "back",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 4,
+        "live": "Worked for 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "So the lease held",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "blocked",
+      "after": "back",
+      "closed": true,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "So the lease held",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "ask",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 0,
+        "live": "Checking the revised examples 15s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "steer",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 8,
+        "open": 0,
+        "live": "Checking the revised examples 15s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "taken",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 0,
+        "live": "Working 17s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "branch",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 15,
+        "open": 0,
+        "live": "Worked for 29s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "edit",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 15,
+        "open": 1,
+        "live": "Worked for 29s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "revisions",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 15,
+        "open": 2,
+        "live": "Worked for 29s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "compare",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 15,
+        "open": 3,
+        "live": "Worked for 29s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "why",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 16,
+        "open": 3,
+        "live": "Worked for 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "run",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 3,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "run",
+      "closed": true,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "ask",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "searched",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 2,
+        "open": 0,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "describe",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 2,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "read",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 6,
+        "open": 0,
+        "live": "Working 6s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "bindings",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 8,
+        "open": 0,
+        "live": "Working 9s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "blueprint",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 10,
+        "open": 0,
+        "live": "Worked for 12s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "approve",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 10,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "laid-out",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 14,
+        "open": 0,
+        "live": "Working 5s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "caught",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 16,
+        "open": 0,
+        "live": "Working 8s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "mended",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 17,
+        "open": 0,
+        "live": "Working 10s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "mended-open",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 17,
+        "open": 2,
+        "live": "Working 10s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "mended-closed",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 17,
+        "open": 0,
+        "live": "Working 10s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "xp-ready",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 23,
+        "open": 0,
+        "live": "Worked for 21s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "gauge",
+      "closed": false,
+      "facts": {
+        "turns": 4,
+        "entries": 23,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "component",
+      "closed": false,
+      "facts": {
+        "turns": 4,
+        "entries": 28,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "xp-approve",
+      "closed": false,
+      "facts": {
+        "turns": 5,
+        "entries": 28,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "source",
+      "closed": false,
+      "facts": {
+        "turns": 5,
+        "entries": 38,
+        "open": 0,
+        "live": "Offering it to models 10s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "built",
+      "closed": false,
+      "facts": {
+        "turns": 5,
+        "entries": 41,
+        "open": 0,
+        "live": "Worked for 14s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "msft",
+      "closed": false,
+      "facts": {
+        "turns": 6,
+        "entries": 43,
+        "open": 0,
+        "live": "Worked for 4s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "circuit",
+      "closed": false,
+      "facts": {
+        "turns": 7,
+        "entries": 45,
+        "open": 0,
+        "live": "Worked for 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "open-circuit",
+      "closed": false,
+      "facts": {
+        "turns": 7,
+        "entries": 45,
+        "open": 0,
+        "live": "Worked for 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": "Circuit Maintenance",
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "return",
+      "closed": false,
+      "facts": {
+        "turns": 7,
+        "entries": 45,
+        "open": 0,
+        "live": "Worked for 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "return",
+      "closed": true,
+      "facts": {
+        "turns": 7,
+        "entries": 45,
+        "open": 0,
+        "live": "Worked for 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "ask",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "plan",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 1,
+        "open": 0,
+        "live": "Searching the catalogue 2s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "found",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 2,
+        "open": 0,
+        "live": "Working 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "pending",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Working 4s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "bound",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Declaring the pickup check 5s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "created",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 4,
+        "open": 0,
+        "live": "Working 8s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "failed",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 0,
+        "live": "Working 11s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "edited",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 0,
+        "live": "Working 14s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "edit-open",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 1,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "pointer",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 2,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "later",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 9,
+        "open": 2,
+        "live": "Resolving it in each language 20s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "latest",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 9,
+        "open": 2,
+        "live": "Resolving it in each language 20s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "finished",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 2,
+        "live": "Worked for 24s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "draft",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 2,
+        "live": "Worked for 24s",
+        "latest": false,
+        "queued": 0,
+        "draft": "Run it on",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "preview",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 3,
+        "live": "Worked for 24s",
+        "latest": true,
+        "queued": 0,
+        "draft": "Run it on",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "value",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 4,
+        "live": "Worked for 24s",
+        "latest": true,
+        "queued": 0,
+        "draft": "Run it on",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "source",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 5,
+        "live": "Worked for 24s",
+        "latest": true,
+        "queued": 0,
+        "draft": "Run it on",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "close",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 2,
+        "live": "Worked for 24s",
+        "latest": true,
+        "queued": 0,
+        "draft": "Run it on",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "typing",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 11,
+        "open": 2,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "ran",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 13,
+        "open": 2,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "ran",
+      "closed": true,
+      "facts": {
+        "turns": 2,
+        "entries": 13,
+        "open": 0,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "question",
+      "after": "ask",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "question",
+      "after": "answered",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 2,
+        "open": 0,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "question",
+      "after": "source",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 2,
+        "open": 1,
+        "live": "Worked for 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "question",
+      "after": "evidence",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 2,
+        "open": 2,
+        "live": "Worked for 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "question",
+      "after": "why",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 3,
+        "open": 2,
+        "live": "Worked for 2s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "question",
+      "after": "why",
+      "closed": true,
+      "facts": {
+        "turns": 2,
+        "entries": 3,
+        "open": 0,
+        "live": "Worked for 2s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "ask",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Declaring the pickup check 6s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "stop",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Stopping when the current step finishes 6s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "stopped",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 4,
+        "open": 0,
+        "live": "Stopped at 8s Resume",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "resume",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 0,
+        "live": "Correcting the comparison 12s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "lost",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 0,
+        "live": "Connection lost. Reconnecting… Last update 4s ago",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "interrupted",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "recovered",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 0,
+        "live": "Checking the revised examples 16s Reconnected · 2 updates recovered",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "queue",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 0,
+        "live": "Checking the revised examples 16s Reconnected · 2 updates recovered",
+        "latest": false,
+        "queued": 1,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "queued-ran",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 13,
+        "open": 0,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "background",
+      "closed": false,
+      "facts": {
+        "turns": 0,
+        "entries": 0,
+        "open": 0,
+        "live": "",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "elsewhere",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 2,
+        "open": 0,
+        "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "returned",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 9s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "open-key",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 1,
+        "live": "Worked for 9s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "latest-key",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 1,
+        "live": "Worked for 9s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "resilience",
+      "after": "latest-key",
+      "closed": true,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 9s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    }
+  ]
+}

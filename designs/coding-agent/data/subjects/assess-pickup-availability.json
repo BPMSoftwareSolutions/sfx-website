@@ -1,0 +1,414 @@
+{
+  "$schema": "../../contracts/subject.draft.schema.json",
+  "id": "assess-pickup-availability",
+  "simulated": true,
+  "about": "The capability the pickup conversations author, kept as the design's own simulated declaration: its obligation, its feature, its input, the inventory reader it reuses, its outcome selection at each revision as SEJ, its examples and its pickup message. Every result a screen shows is worked out from this file by the circuit maintenance design's SEJ evaluator (designs/circuit-maintenance/js/sej.js), the same evaluator the kernels' vectors hold. Nothing here is stored in an estate.",
+  "title": "Pickup availability",
+  "obligation": "Tell a customer whether a store can fill a pickup order now, from the store's own inventory, without reserving anything.",
+  "feature": "Feature: Pickup availability\n  A customer can pick up an order when the store's unreserved stock covers it.\n\n  Scenario: The store's stock is read\n    Given a store, an item and the quantity the customer wants\n    When the store's inventory is read\n    Then the order is AVAILABLE when the unreserved stock covers the request\n    And it is SHORT when it doesn't\n    And it is UNKNOWN when the store keeps no record of the item",
+  "given": [
+    {
+      "name": "store",
+      "type": "string",
+      "about": "The store's number."
+    },
+    {
+      "name": "sku",
+      "type": "string",
+      "about": "The item, by its SKU."
+    },
+    {
+      "name": "requested",
+      "type": "integer",
+      "about": "How many units the customer wants."
+    }
+  ],
+  "event": {
+    "step": "read-inventory",
+    "reuse": "read-store-inventory",
+    "binding": "inventory.snapshot",
+    "passes": {
+      "store": "store",
+      "sku": "sku"
+    },
+    "returns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "found"
+      ],
+      "properties": {
+        "found": {
+          "type": "boolean",
+          "description": "Whether the store keeps a record of the item."
+        },
+        "onHand": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Units in the store."
+        },
+        "reserved": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Units already promised to other orders."
+        }
+      }
+    },
+    "effect": "read",
+    "authority": "Reads the store's inventory snapshot. Nothing is reserved, held or written.",
+    "matched": "It takes a store and an item, answers on-hand and reserved units, and says found false when the store keeps no record, so a missing record is never read as zero stock.",
+    "candidates": [
+      {
+        "capability": "read-store-inventory",
+        "match": 88,
+        "gives": "On-hand and reserved units for one item in one store, and whether the store keeps a record of it.",
+        "lacks": "No decision: it doesn't say whether an order fits."
+      },
+      {
+        "capability": "reserve-store-inventory",
+        "match": 61,
+        "gives": "Holds units for an order.",
+        "lacks": "It reserves stock, and this check must change nothing."
+      },
+      {
+        "capability": "read-network-inventory",
+        "match": 47,
+        "gives": "Stock summed across every store.",
+        "lacks": "A pickup is from one store, and the sum hides where the units are."
+      }
+    ],
+    "receipt": {
+      "request": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9"
+      },
+      "answer": {
+        "found": true,
+        "onHand": 5,
+        "reserved": 4
+      }
+    }
+  },
+  "outcomes": [
+    {
+      "id": "AVAILABLE",
+      "means": "The order can be picked up.",
+      "glyph": "check",
+      "tone": "ok"
+    },
+    {
+      "id": "SHORT",
+      "means": "There isn't enough unreserved stock.",
+      "glyph": "minus",
+      "tone": "partial"
+    },
+    {
+      "id": "UNKNOWN",
+      "means": "The store keeps no record of the item.",
+      "glyph": "question",
+      "tone": "off"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "exact-fit",
+      "text": "An order that uses the last unreserved unit can still be picked up."
+    },
+    {
+      "id": "shelf",
+      "text": "One unit always stays on the shelf, so an order has to leave one unreserved unit behind."
+    }
+  ],
+  "revisions": [
+    {
+      "n": 1,
+      "requirement": "exact-fit",
+      "note": "The first declaration. It compares what's left with the request.",
+      "selection": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "from": "inventory",
+          "path": "found"
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "op": "subtract",
+              "left": {
+                "op": "path",
+                "from": "inventory",
+                "path": "onHand"
+              },
+              "right": {
+                "op": "path",
+                "from": "inventory",
+                "path": "reserved"
+              }
+            },
+            "right": {
+              "op": "path",
+              "path": "requested"
+            }
+          },
+          "then": {
+            "op": "literal",
+            "value": "AVAILABLE"
+          },
+          "else": {
+            "op": "literal",
+            "value": "SHORT"
+          }
+        },
+        "else": {
+          "op": "literal",
+          "value": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "requirement": "exact-fit",
+      "note": "A shortage is checked first, so an exact fit is available.",
+      "selection": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "from": "inventory",
+          "path": "found"
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "requested"
+            },
+            "right": {
+              "op": "subtract",
+              "left": {
+                "op": "path",
+                "from": "inventory",
+                "path": "onHand"
+              },
+              "right": {
+                "op": "path",
+                "from": "inventory",
+                "path": "reserved"
+              }
+            }
+          },
+          "then": {
+            "op": "literal",
+            "value": "SHORT"
+          },
+          "else": {
+            "op": "literal",
+            "value": "AVAILABLE"
+          }
+        },
+        "else": {
+          "op": "literal",
+          "value": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "n": 3,
+      "requirement": "shelf",
+      "note": "One unit is kept back before the request is compared.",
+      "selection": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "from": "inventory",
+          "path": "found"
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "requested"
+            },
+            "right": {
+              "op": "subtract",
+              "left": {
+                "op": "subtract",
+                "left": {
+                  "op": "path",
+                  "from": "inventory",
+                  "path": "onHand"
+                },
+                "right": {
+                  "op": "path",
+                  "from": "inventory",
+                  "path": "reserved"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": 1
+              }
+            }
+          },
+          "then": {
+            "op": "literal",
+            "value": "SHORT"
+          },
+          "else": {
+            "op": "literal",
+            "value": "AVAILABLE"
+          }
+        },
+        "else": {
+          "op": "literal",
+          "value": "UNKNOWN"
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "exact-fit",
+      "label": "Exact fit",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1
+      },
+      "inventory": {
+        "found": true,
+        "onHand": 5,
+        "reserved": 4
+      },
+      "expect": {
+        "exact-fit": "AVAILABLE",
+        "shelf": "SHORT"
+      }
+    },
+    {
+      "id": "surplus",
+      "label": "Surplus",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 3
+      },
+      "inventory": {
+        "found": true,
+        "onHand": 8,
+        "reserved": 2
+      },
+      "expect": {
+        "exact-fit": "AVAILABLE",
+        "shelf": "AVAILABLE"
+      }
+    },
+    {
+      "id": "short",
+      "label": "Short",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 2
+      },
+      "inventory": {
+        "found": true,
+        "onHand": 5,
+        "reserved": 4
+      },
+      "expect": {
+        "exact-fit": "SHORT",
+        "shelf": "SHORT"
+      }
+    },
+    {
+      "id": "no-record",
+      "label": "No record",
+      "given": {
+        "store": "417",
+        "sku": "CAMP-STOVE-2",
+        "requested": 1
+      },
+      "inventory": {
+        "found": false
+      },
+      "expect": {
+        "exact-fit": "UNKNOWN",
+        "shelf": "UNKNOWN"
+      }
+    },
+    {
+      "id": "fully-reserved",
+      "label": "Fully reserved",
+      "given": {
+        "store": "417",
+        "sku": "TRAIL-RUNNER-9",
+        "requested": 1
+      },
+      "inventory": {
+        "found": true,
+        "onHand": 4,
+        "reserved": 4
+      },
+      "expect": {
+        "exact-fit": "SHORT",
+        "shelf": "SHORT"
+      }
+    }
+  ],
+  "experience": {
+    "component": "pickup-message",
+    "title": "Pickup message",
+    "example": "exact-fit",
+    "fields": [
+      {
+        "id": "headline",
+        "word": "Headline",
+        "from": "outcome",
+        "map": {
+          "AVAILABLE": "Available for pickup",
+          "SHORT": "Not enough stock for pickup",
+          "UNKNOWN": "Check with the store"
+        }
+      },
+      {
+        "id": "detail",
+        "word": "Detail",
+        "template": "Store {store} · {requested} requested",
+        "from": [
+          "store",
+          "requested"
+        ]
+      }
+    ]
+  },
+  "kernels": [
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

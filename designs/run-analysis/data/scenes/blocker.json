@@ -1,0 +1,107 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "blocker",
+  "short": "Blocker",
+  "title": "Challenge the blocker",
+  "question": "A model said a statements read never reached its provider because it was locked. Is that what the rows show?",
+  "about": "Four reads of McDonald's statements in nine minutes this morning, and a model that blamed the wrong one. You check its claim proposition by proposition against the rows that would show it, move the lock to the run it belongs to, chase an earlier wait the capture missed, record what you found with its citations and package them. Simulated from the design's fixture, with no model called and no run admitted.",
+  "covers": ["claim", "proposition", "line", "lease", "blocking", "coverage", "conflict", "finding", "across", "package"],
+  "start": { "tabs": [{ "kind": "claim" }] },
+  "ends": { "kind": "claim", "claim": "c0a1e5d2-7b3f-4e68-9a14-2c5d8f0b6e73" },
+  "chapters": [
+    {
+      "id": "claim",
+      "title": "What the model said",
+      "beats": [
+        {
+          "id": "pick",
+          "say": "A model explaining this morning's failures said one statements read never reached its provider because the run was locked. The claim's already in the record, so you pick it, and the check splits it into three propositions.",
+          "do": [{ "click": "pick:c0a1e5d2-7b3f-4e68-9a14-2c5d8f0b6e73" }]
+        },
+        {
+          "id": "reached",
+          "say": "The first says the run never reached its provider. Its trace says the provider was reached three times, and the first contact is at cursor fourteen.",
+          "do": [{ "click": "line:provider" }]
+        },
+        {
+          "id": "contradicted",
+          "say": "You record that as contradicted with a short note. The finding keeps the trace rows it rests on.",
+          "do": [{ "type": "input:note:t1", "text": "The provider was reached three times, first at cursor 14." }, { "click": "find:contradicted" }]
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "title": "The wrong run",
+      "beats": [
+        {
+          "id": "locked",
+          "say": "The second proposition says the run was locked. For the run the model named it's contradicted, though a lease was held that morning by a different run.",
+          "do": [{ "click": "prop:1" }, { "click": "line:lease" }]
+        },
+        {
+          "id": "reattribute",
+          "say": "The lease rows show the third read was denied while the second one held the lease. You move the proposition to the third read, and now it's supported.",
+          "do": [{ "hover": "other:open" }, { "click": "other:open" }]
+        },
+        {
+          "id": "supported",
+          "say": "That's the model's mistake, a real lock pinned on the wrong run. You record it as supported for the run it really belongs to.",
+          "do": [{ "type": "input:note:t1", "text": "Denied to the third read while the second held the lease." }, { "click": "find:supported" }]
+        },
+        {
+          "id": "chain",
+          "say": "The blocking chain lays it out as waiter, resource and holder on one time axis. It's an application lease the platform writes, not a database lock.",
+          "do": [{ "click": "line:blocking:lease" }]
+        }
+      ]
+    },
+    {
+      "id": "earlier",
+      "title": "An earlier wait",
+      "beats": [
+        {
+          "id": "first-read",
+          "say": "The first read of the morning went quiet for nine seconds after it prepared, and that could have been a wait as well. You check the same proposition against it.",
+          "do": [{ "click": "cv:inquiry" }, { "click": "subject:1:a3f10c62" }, { "click": "line:lease" }]
+        },
+        {
+          "id": "conflicting",
+          "say": "Here the sources disagree. The lease row and the trace put the same moment almost three seconds apart, because two different clocks wrote them.",
+          "do": [{ "type": "input:note:t1", "text": "The lease row and the trace are 2.9 seconds apart on different clocks." }, { "click": "find:conflicting" }]
+        },
+        {
+          "id": "uncovered",
+          "say": "The database line can't settle it either. The capture agent restarted during that window, so the rows that would show a wait were never written.",
+          "do": [{ "click": "line:sql" }]
+        },
+        {
+          "id": "unresolved",
+          "say": "So you record it as unresolved, and the finding keeps the stretch capture missed rather than pretending nothing happened.",
+          "do": [{ "type": "input:note:t1", "text": "Capture was down for the silence, so a wait can't be ruled in or out." }, { "click": "find:unresolved" }]
+        },
+        {
+          "id": "blocking",
+          "say": "The blocking view keeps what capture did see, a real database wait earlier that morning. It also marks every stretch of the last week capture didn't cover.",
+          "do": [{ "click": "cv:blocking" }]
+        }
+      ]
+    },
+    {
+      "id": "cited",
+      "title": "Counted and cited",
+      "beats": [
+        {
+          "id": "across",
+          "say": "Across every claim in the record, each speaker's findings are counted, and the ones nobody has reviewed are counted too. Every count opens the claims behind it.",
+          "do": [{ "click": "cv:across" }]
+        },
+        {
+          "id": "package",
+          "say": "Last, you package the evidence. Each finding goes out with the rows it cites, their keys and a digest, so anyone can check your work without asking you.",
+          "do": [{ "click": "cmd:package" }, { "wait": 900 }, { "hover": "tree:package:1" }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "invisible",
+  "short": "Invisible run",
+  "title": "Find the invisible run",
+  "question": "Ben ran a database read in March. Where is it, and is the count I export the count the database holds?",
+  "about": "Ben Okafor read the sales database from the command line in March, and nobody here ever had a conversation with that run. You find it in the whole history, pin it to the instant he gave, page through a tie while new runs arrive, count it twice and open it. Simulated from the design's fixture, with no model called and no run admitted.",
+  "covers": ["explorer", "search", "scope", "zone", "time", "ties", "continuation", "live", "export", "sql", "inspector", "run"],
+  "start": { "tabs": [{ "kind": "explorer", "scope": "mine" }] },
+  "ends": { "kind": "run", "run": "7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48" },
+  "chapters": [
+    {
+      "id": "mine",
+      "title": "Not in your runs",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "Ben asks about a database read he ran back in March, and all he kept is the start of its id. You search your own runs for it, and there's nothing there.",
+          "do": [{ "type": "input:search:t1", "text": "7c1e4b02" }, { "click": "search" }]
+        },
+        {
+          "id": "elsewhere",
+          "say": "The explorer doesn't stop at nothing. It says two runs in the whole history match, both started by someone other than you, so you show all of history.",
+          "do": [{ "wait": 500 }, { "click": "none:all" }]
+        },
+        {
+          "id": "twins",
+          "say": "Two runs share those first eight characters, admitted in the same millisecond. One is Ben's from the command line and the other is the scheduler's, so a short id can't tell you which one he means.",
+          "do": [{ "hover": "row:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48" }, { "hover": "row:7c1e4b02-0b44-4c90-8d1f-6a3e2b9c0e11" }]
+        }
+      ]
+    },
+    {
+      "id": "instant",
+      "title": "The instant he gave",
+      "beats": [
+        {
+          "id": "zone",
+          "say": "Ben remembers when he ran it better than its id, and he gave the time in New York. So you clear the search and switch the clock to New York.",
+          "do": [{ "click": "search:clear" }, { "click": "zone:local" }]
+        },
+        {
+          "id": "window",
+          "say": "You filter on when each run was admitted and type a window a tenth of a second wide. The explorer reads what you typed in New York time and keeps the same instant in universal time underneath.",
+          "do": [{ "click": "tfield:admitted" }, { "type": "input:from:t1", "text": "2026-03-14 14:22:07.4" }, { "type": "input:to:t1", "text": "2026-03-14 14:22:07.5" }, { "click": "apply-time" }]
+        },
+        {
+          "id": "tie",
+          "say": "Forty-five runs land in that tenth of a second, all admitted on the very same tick. The scheduler sent a batch, and Ben's read went in with it.",
+          "do": [{ "hover": "matched" }]
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "Pages that hold still",
+      "beats": [
+        {
+          "id": "page",
+          "say": "Drop the page to twenty-five rows and the first page ends in the middle of the tie. The time alone can't say where the next page starts.",
+          "do": [{ "choose": "page-size", "value": "25" }]
+        },
+        {
+          "id": "arrive",
+          "say": "Half a minute goes by while you read, and new runs keep arriving in the database. They're newer than this window, so they can't shift a single row onto another page.",
+          "do": [{ "clock": 40 }, { "wait": 800 }]
+        },
+        {
+          "id": "next",
+          "say": "Next page carries on from the last row's time and then its run id. That picks up inside the tie with the other twenty rows, none repeated and none skipped.",
+          "do": [{ "hover": "next" }, { "click": "next" }]
+        }
+      ]
+    },
+    {
+      "id": "counted",
+      "title": "Counted twice",
+      "beats": [
+        {
+          "id": "export",
+          "say": "Export writes the whole result, not just the page you're looking at. It reads the file back on its own and counts forty-five rows, beside the digest of what it wrote.",
+          "do": [{ "click": "export" }, { "wait": 1200 }]
+        },
+        {
+          "id": "as-sql",
+          "say": "The same query opens as text the database runs, with every predicate written out. The page's continuation is there too, and so is a count of the whole result.",
+          "do": [{ "click": "cmd:open-sql" }]
+        },
+        {
+          "id": "execute",
+          "say": "Press F5 and the database returns the page's twenty rows, then its own count of the whole result. It's forty-five, the same as the explorer and the export.",
+          "do": [{ "key": "F5" }]
+        }
+      ]
+    },
+    {
+      "id": "whole",
+      "title": "The same run, whole",
+      "beats": [
+        {
+          "id": "back",
+          "say": "Back in the explorer, the first page has Ben's run on it. Picking it shows the run whole beside the grid, with its full id.",
+          "do": [{ "click": "tab:t1" }, { "click": "first" }, { "click": "row:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48" }]
+        },
+        {
+          "id": "exact",
+          "say": "You search for the whole id, and now exactly one run matches. Switch the clock back to universal time and it's the same run at the same instant.",
+          "do": [{ "type": "input:search:t1", "text": "7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48" }, { "click": "search" }, { "click": "zone:utc" }]
+        },
+        {
+          "id": "open",
+          "say": "Open it, and the flight recorder plays Ben's read from its request to its completion. You never needed a conversation with it to find it.",
+          "do": [{ "click": "open:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48:run" }]
+        }
+      ]
+    }
+  ]
+}

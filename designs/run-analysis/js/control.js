@@ -7,7 +7,7 @@
  * do: Play recording moves the evidence cursor, Replay evaluates against retained material, Run pinned revision, Fork and run, and Run
  * current invoke live. A run this makes is laid out by the fixture's own generator (js/fixture.js runOf), so it reads like every other.
  */
-import { rngOf, rowsOfRun, chunksOf, skeletonOf } from './fixture.js';
+import { rngOf, rowsOfRun, chunksOf, skeletonOf, bindingsOf } from './fixture.js';
 import { PER_MS, PER_S, iso7 } from './time.js';
 import { sha256 } from './digest.js';
 
@@ -32,19 +32,26 @@ export function submitOf(S, t, D, W) {
   const current = c?.source?.authority?.version ?? null;
   const version = t.mode === 'current' || !src ? current : src.version;
   const pins = { model: S.form[`nr:model:${t.id}`] || src?.model || null, kernel: S.form[`nr:kernel:${t.id}`] || null, harness: S.form[`nr:harness:${t.id}`] || null };
+  // Each operation's model binding: the source's (or the revision's own), with this form's choices over them.
+  const inherited = src?.bindings ?? (cap ? bindingsOf(D.fixture, cap, null) : {});
+  /** @type {Record<string, string>} */
+  const overrides = {};
+  for (const [op, m] of Object.entries(t.bindings ?? {})) if (m && m !== inherited[op]) overrides[op] = /** @type {string} */ (m);
+  const bindings = { ...inherited, ...overrides };
   const policy = { timeout: S.form[`nr:timeout:${t.id}`] || 'none', retries: Number(S.form[`nr:retries:${t.id}`] || 0) };
   const correlation = S.form[`nr:corr:${t.id}`] || `corr-${(hashOf(`${t.id}:${t.submitted.length}`) >>> 0).toString(16).padStart(8, '0')}${t.submitted.length.toString(16).padStart(4, '0')}`;
   const idempotency = t.idem ?? null;
-  const body = { capabilityId: cap, namespaceId: 'sidefx:capabilities', ...(version != null ? { version } : {}), input, ...(pins.model ? { pins: { model: pins.model } } : {}), correlationId: correlation, ...(idempotency ? { idempotencyKey: idempotency } : {}) };
+  const body = { capabilityId: cap, namespaceId: 'sidefx:capabilities', ...(version != null ? { version } : {}), input, ...(pins.model || Object.keys(overrides).length ? { pins: { ...(pins.model ? { model: pins.model } : {}), ...(Object.keys(overrides).length ? { bindings: overrides } : {}) } } : {}), correlationId: correlation, ...(idempotency ? { idempotencyKey: idempotency } : {}) };
   const missing = (c?.given?.fields ?? []).filter((/** @type {any} */ f) => f.required && (input == null || input[f.name] == null || input[f.name] === ''));
   const diff = src ? [
     { k: 'version', from: src.version, to: version },
     ...Object.keys({ ...(src.input ?? {}), ...(input ?? {}) }).map((k) => ({ k: `input.${k}`, from: src.input?.[k] ?? null, to: input?.[k] ?? null })),
     { k: 'model', from: src.model, to: pins.model },
+    ...Object.keys(bindings).map((op) => ({ k: `binding.${op}`, from: inherited[op] ?? null, to: bindings[op] ?? null })),
     { k: 'kernel', from: null, to: pins.kernel, unknown: true },
     { k: 'harness', from: null, to: pins.harness, unknown: true },
   ].map((x) => ({ ...x, changed: JSON.stringify(x.from) !== JSON.stringify(x.to) && !(x.unknown && x.to == null) })) : [];
-  return { src, cap, c, input, parseError, version, current, pins, policy, correlation, idempotency, body, digest: `sha256:${sha256(JSON.stringify(body))}`, missing, diff };
+  return { src, cap, c, input, parseError, version, current, pins, inherited, overrides, bindings, policy, correlation, idempotency, body, digest: `sha256:${sha256(JSON.stringify(body))}`, missing, diff };
 }
 
 /**
@@ -55,7 +62,8 @@ export function controlOf(S, t, c, D, h) {
   const W = h.worldOf(S, D);
   if (c.mode) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, mode: c.mode }));
   if (c.set) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, ...c.set }));
-  if (c.cap !== undefined) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, cap: c.cap }));
+  if (c.cap !== undefined) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, cap: c.cap, bindings: {} }));
+  if (c.bind) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, bindings: { ...(x.bindings ?? {}), [c.bind.op]: c.bind.model } }));
   if (c.lose !== undefined) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, lose: !!c.lose }));
   if (c.newIdentity) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, idem: null, fresh: true }));
   if (c.saveRecipe) return { ...S, inv: { ...S.inv, recipes: [...(S.inv.recipes ?? []), { name: S.form[`nr:recipe:${t.id}`] || `recipe ${(S.inv.recipes ?? []).length + 1}`, at: S.now, body: submitOf(S, t, D, W).body, params: Object.keys(submitOf(S, t, D, W).input ?? {}) }] } };
@@ -90,7 +98,7 @@ function submit(S, t, D, h, W) {
   const prior = S.added.find((/** @type {any} */ a) => a.run && a.idem === idem);
   if (prior) return h.withTab(S, t.id, (/** @type {any} */ x) => ({ ...x, error: null, submitted: [...x.submitted, { ...entry, response: 'admitted', responded: requested + 6 * PER_MS, run: prior.run.id, deduplicated: true }] }));
   const at = requested + 4 * PER_MS;
-  const run = h.runOf({ seq: 900000 + S.added.length, id: rng.uuid(), capability: sub.cap, by: 'you', at, input: sub.input ?? {}, want: null, story: 'submitted', model: sub.pins.model ?? undefined });
+  const run = h.runOf({ seq: 900000 + S.added.length, id: rng.uuid(), capability: sub.cap, by: 'you', at, input: sub.input ?? {}, want: null, story: 'submitted', model: sub.pins.model ?? undefined, bindings: sub.bindings, depth: sub.src?.reach });
   run.request = { id: requestId, correlation: sub.correlation, idempotency: idem, requested, origin: 'workbench' };
   run.lineage = entry.lineage;
   run.version = sub.version;

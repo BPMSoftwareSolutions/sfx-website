@@ -1,0 +1,262 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ssms",
+  "short": "Like SSMS",
+  "title": "Work like SSMS",
+  "question": "Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX?",
+  "about": "The identity database worked the way a database console works: an object the run model leaves out, found in the object explorer and scripted; a join built from the catalog's keys; a selection executed on its own; two results and a plan; a temp table carried across batches in one session and missing from another; a change made in a transaction, read from the other session and rolled back; and a result row opened on its circuit. The engine is the design's own, running on the fixture: no model is called and no run admitted.",
+  "covers": [
+    "tree",
+    "object",
+    "script",
+    "join",
+    "sql",
+    "selection",
+    "results",
+    "plan",
+    "session",
+    "temp",
+    "transaction",
+    "isolation",
+    "circuit"
+  ],
+  "start": {
+    "tabs": [
+      {
+        "kind": "explorer",
+        "scope": "all"
+      }
+    ]
+  },
+  "ends": {
+    "kind": "run",
+    "run": "d58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14"
+  },
+  "chapters": [
+    {
+      "id": "object",
+      "title": "Beyond the run model",
+      "beats": [
+        {
+          "id": "object",
+          "say": "The run model shows runs, attempts and calls, but the database holds more than that. The access audit records every read of a run's evidence, and nothing in the run model shows it. So you script it from the object explorer.",
+          "do": [
+            {
+              "click": "tree:db:evidence:table"
+            },
+            {
+              "click": "tree:obj:evidence.access_audit"
+            },
+            {
+              "click": "obj:script"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "say": "The join editor draws the table with its columns and suggests joins from the catalog's foreign keys. You add the people who did the reading and the runs they read.",
+          "do": [
+            {
+              "click": "ed:diagram"
+            },
+            {
+              "click": "addjoin:0"
+            },
+            {
+              "click": "addjoin:0"
+            }
+          ]
+        },
+        {
+          "id": "ambiguous",
+          "say": "Execute it and the database refuses, because both ids now appear in two tables. It's the same message the server itself would give you.",
+          "do": [
+            {
+              "click": "ed:text"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "title": "A query of your own",
+      "beats": [
+        {
+          "id": "custom",
+          "say": "So you write the query you actually want. The first statement lists every read of a statements run, and the second counts the reads by person.",
+          "do": [
+            {
+              "type": "input:sql:t3",
+              "paste": true,
+              "text": "SELECT a.read_at, p.identifier AS reader, r.capability_id, a.run_id\nFROM [evidence].[access_audit] AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nJOIN evidence.run AS r ON r.run_id = a.run_id\nWHERE r.capability_id = N'read-yahoo-financial-statements'\nORDER BY a.read_at DESC;\n\nSELECT p.identifier AS reader, COUNT(*) AS reads, COUNT(DISTINCT a.run_id) AS runs\nFROM evidence.access_audit AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nGROUP BY p.identifier;\n"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        },
+        {
+          "id": "selection",
+          "say": "Select just the second statement and press F5, and only the selection runs. The tab says so beside the result.",
+          "do": [
+            {
+              "select": "input:sql:t3",
+              "text": "SELECT p.identifier AS reader, COUNT(*) AS reads, COUNT(DISTINCT a.run_id) AS runs\nFROM evidence.access_audit AS a\nJOIN identity.principal AS p ON p.principal_id = a.principal_id\nGROUP BY p.identifier;"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "say": "Ask for the estimated plan and it draws the operators with their estimated rows and costs, the scans feeding a hash join.",
+          "do": [
+            {
+              "key": "Ctrl+L"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sessions",
+      "title": "Sessions of their own",
+      "beats": [
+        {
+          "id": "same",
+          "say": "A new query in the same session keeps everything the session holds. That includes its temp tables.",
+          "do": [
+            {
+              "click": "cmd:same-session"
+            }
+          ]
+        },
+        {
+          "id": "temp",
+          "say": "The first batch counts the reads of every run into a temp table. Then a separate execution reads the top five back out of it, because the session kept it.",
+          "do": [
+            {
+              "type": "input:sql:t4",
+              "paste": true,
+              "text": "SELECT a.run_id, COUNT(*) AS reads\nINTO #reads\nFROM evidence.access_audit AS a\nGROUP BY a.run_id;\nGO\n\nSELECT TOP (5) run_id, reads FROM #reads ORDER BY reads DESC, run_id;\n"
+            },
+            {
+              "select": "input:sql:t4",
+              "text": "SELECT a.run_id, COUNT(*) AS reads\nINTO #reads\nFROM evidence.access_audit AS a\nGROUP BY a.run_id;\nGO"
+            },
+            {
+              "key": "F5"
+            },
+            {
+              "select": "input:sql:t4",
+              "text": "SELECT TOP (5) run_id, reads FROM #reads ORDER BY reads DESC, run_id;"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        },
+        {
+          "id": "independent",
+          "say": "A new query tab opens a session of its own. The temp table isn't there, and the database says it doesn't know that name.",
+          "do": [
+            {
+              "click": "new"
+            },
+            {
+              "click": "new:sql"
+            },
+            {
+              "type": "input:sql:t5",
+              "paste": true,
+              "text": "SELECT COUNT(*) AS runs FROM #reads;"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transaction",
+      "title": "Changed and rolled back",
+      "beats": [
+        {
+          "id": "begin",
+          "say": "In that second session you begin a transaction and change which writer the fourth statements read was recorded by. Inside the transaction the change is there, one level deep.",
+          "do": [
+            {
+              "type": "input:sql:t5",
+              "paste": true,
+              "text": "BEGIN TRANSACTION;\nUPDATE evidence.run SET writer_id = N'workbench' WHERE run_id = 'd58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14';\nSELECT run_id, writer_id, @@TRANCOUNT AS depth FROM evidence.run WHERE run_id = 'd58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14';"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "say": "The first session reads the same row and still sees the committed writer. This database reads the last committed version, so it isn't blocked by the open change.",
+          "do": [
+            {
+              "click": "tab:t4"
+            },
+            {
+              "type": "input:sql:t4",
+              "paste": true,
+              "text": "SELECT run_id, writer_id FROM evidence.run WHERE run_id = 'd58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14';"
+            },
+            {
+              "key": "F5"
+            }
+          ]
+        },
+        {
+          "id": "rollback",
+          "say": "Roll it back, and the row is as it was, with no transaction left open. The sessions tab shows both sessions idle and no locks held.",
+          "do": [
+            {
+              "click": "tab:t5"
+            },
+            {
+              "type": "input:sql:t5",
+              "paste": true,
+              "text": "ROLLBACK TRANSACTION;\nSELECT run_id, writer_id, @@TRANCOUNT AS depth FROM evidence.run WHERE run_id = 'd58e2b30-6c71-4a2f-9d84-3b0c5e7f9a14';"
+            },
+            {
+              "key": "F5"
+            },
+            {
+              "click": "res:sessions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "Back to the circuit",
+      "beats": [
+        {
+          "id": "circuit",
+          "say": "The result names a run, so its row opens straight onto the circuit. You land on the run you just changed and put back, with its whole flight recorder.",
+          "do": [
+            {
+              "click": "res:results"
+            },
+            {
+              "click": "open:0:0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

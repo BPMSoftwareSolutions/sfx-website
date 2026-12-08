@@ -1,0 +1,102 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "agent",
+  "short": "Authoring agent",
+  "title": "Follow the authoring agent",
+  "question": "The authoring agent says it built a dividend check in five model runs. What did each round see and find, where did authoring end, and did anything execute?",
+  "about": "The authoring agent's session record for assess-dividend-safety, as captured: five model runs across three stations. You open each round to its inputs, findings and the round that answered them, see what the record doesn't keep, and find exactly where authoring ended and what execution began after it. The identities are captured from the record and the rows are synthetic. No model is called and no run admitted.",
+  "covers": ["session", "station", "round", "finding", "revision", "provenance", "derived", "blueprint", "approval", "execution", "run"],
+  "start": { "tabs": [{ "kind": "session", "session": "assess-dividend-safety" }] },
+  "ends": { "kind": "run", "run": "ba6e65f3-8d0a-427a-a4c1-606e4c7d7c6b" },
+  "chapters": [
+    {
+      "id": "record",
+      "title": "The record",
+      "beats": [
+        {
+          "id": "open",
+          "say": "The authoring agent kept a record of the session where it built a dividend check. It reports five model runs across three stations, and each one is a tile you can open.",
+          "do": [{ "hover": "station:choose" }, { "hover": "station:specify" }]
+        },
+        {
+          "id": "choose",
+          "say": "In the first station the model was offered seven capabilities and said none of them fit. So the agent set out to build one.",
+          "do": [{ "click": "round:0" }]
+        },
+        {
+          "id": "draft",
+          "say": "Every round shows the run, the model and the tokens it used, along with a digest of the response. The text the model wrote isn't in the record, and the page says so instead of guessing.",
+          "do": [{ "hover": "ses:draft" }]
+        },
+        {
+          "id": "look",
+          "say": "The second station ran once and held twelve phrases from the description, with nothing turned back.",
+          "do": [{ "click": "round:1" }]
+        }
+      ]
+    },
+    {
+      "id": "specify",
+      "title": "Three rounds to a blueprint",
+      "beats": [
+        {
+          "id": "first",
+          "say": "Specifying took three rounds. The harness turned the first draft back because one step could answer partial, and no outcome took that case.",
+          "do": [{ "click": "round:2" }]
+        },
+        {
+          "id": "second",
+          "say": "The second round answers those findings. It was turned back as well, this time for an outcome word that reads like a refusal.",
+          "do": [{ "click": "answered:3" }]
+        },
+        {
+          "id": "third",
+          "say": "The third round held, and its blueprint is what the station kept. It was given its own draft from the round before, along with that round's findings.",
+          "do": [{ "click": "answered:4" }]
+        },
+        {
+          "id": "derived",
+          "say": "All the record kept is when it was saved and how long each round took. Each start is worked back from the end, and the page marks it as derived.",
+          "do": [{ "hover": "ses:took" }]
+        },
+        {
+          "id": "its-run",
+          "say": "Open the round's run, and the same flight recorder plays its model call. It's labelled as an identity captured from the record, with synthetic rows around it.",
+          "do": [{ "click": "ses:run:b74335b1" }]
+        }
+      ]
+    },
+    {
+      "id": "ended",
+      "title": "Where authoring ended",
+      "beats": [
+        {
+          "id": "blueprint",
+          "say": "Back in the session, authoring ended when that round held the blueprint of the dividend check, with two providers and one scenario.",
+          "do": [{ "click": "tab:t1" }, { "hover": "ses:authoring" }, { "hover": "ses:ended" }]
+        },
+        {
+          "id": "approval",
+          "say": "Approving it into the workbench isn't in this record. A blueprint that's held isn't a capability that ran, and the page keeps the two apart.",
+          "do": [{ "hover": "ses:approval" }]
+        }
+      ]
+    },
+    {
+      "id": "execution",
+      "title": "What execution began",
+      "beats": [
+        {
+          "id": "stand-ins",
+          "say": "What began afterwards are runs of the capabilities the blueprint names, never of the blueprint itself. Two of them are stand-ins somebody ran by hand to try it.",
+          "do": [{ "hover": "ses:execution" }, { "hover": "ses:trial:4eab16ad" }]
+        },
+        {
+          "id": "stopped",
+          "say": "Three model calls were admitted later and never executed. Open one, and the recorder shows exactly how far it got.",
+          "do": [{ "click": "ses:stopped:ba6e65f3" }]
+        }
+      ]
+    }
+  ]
+}

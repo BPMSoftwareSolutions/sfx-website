@@ -136,7 +136,12 @@ export function step(S, c, D) {
   ingest(S, D);
   if (S.engine.db && c.wait != null) S = settle(S, D);
   if (c.wait != null) return S;
-  if (c.form) return { ...S, form: { ...S.form, ...c.form } };
+  if (c.form) {
+    // A statement edited loses the selection made in it: Execute runs what's there now, never text that has gone.
+    const edited = new Set(Object.keys(c.form).filter((k) => k.startsWith('sql:') && c.form[k] !== S.form[k]).map((k) => k.slice(4)));
+    const tabs = edited.size ? S.tabs.map((/** @type {any} */ x) => (edited.has(x.id) && x.sel ? { ...x, sel: null } : x)) : S.tabs;
+    return { ...S, tabs, form: guidedOf(S, { ...S.form, ...c.form }, c.form, D) };
+  }
   if (c.tab) return { ...S, active: c.tab, palette: null };
   if (c.close) return closeTab(S, c.close, D);
   if (c.open) { const O = openTab(S, c.open, D); return c.select ? { ...O, sel: c.select } : O; }
@@ -155,7 +160,7 @@ export function step(S, c, D) {
   if (c.pane) return { ...S, layout: { ...S.layout, pane: c.pane } };
   if (c.narrow !== undefined) return { ...S, layout: { ...S.layout, narrow: !!c.narrow } };
   if (c.detach) return withTab(S, c.detach, (x) => ({ ...x, detached: !x.detached }));
-  if (c.select && Object.keys(c).length === 1) return { ...S, sel: c.select };
+  if ('select' in c && Object.keys(c).length === 1) return { ...S, sel: c.select };
   if (c.saveInvestigation) return saveInvestigation(S, D);
   if (c.package) return packageOf(S, D);
   if (c.reopen) return reopen(S, D, c.reopen);
@@ -164,6 +169,30 @@ export function step(S, c, D) {
   if (!t) return S;
   const N = kindStep(S, t, c, D);
   return c.select ? { ...N, sel: c.select } : N;
+}
+
+/**
+ * The guided fields and the JSON are one document: a value typed into a field (nrf:<tab>:<name>) is written into the request's JSON, typed as
+ * the input contract declares it. @param {any} S @param {any} form @param {any} c @param {any} D
+ */
+function guidedOf(S, form, c, D) {
+  for (const k of Object.keys(c)) {
+    const m = /^nrf:([^:]+):(.+)$/.exec(k);
+    if (!m) continue;
+    const t = S.tabs.find((/** @type {any} */ x) => x.id === m[1]);
+    if (!t) continue;
+    const src = t.source ? worldOf(S, D).byId.get(t.source) : null;
+    /** @type {any} */
+    let input = {};
+    try { input = JSON.parse(form[`nr:${t.id}`] ?? JSON.stringify(src?.input ?? {})) ?? {}; } catch { continue; }
+    const cap = t.cap ?? src?.cap;
+    const f = (D.circuits[cap]?.given?.fields ?? []).find((/** @type {any} */ x) => x.name === m[2]);
+    const v = c[k];
+    if (v === '') delete input[m[2]];
+    else input[m[2]] = f?.type === 'number' || f?.type === 'integer' ? Number(v) : f?.type === 'boolean' ? v === 'true' : f?.type === 'object' || f?.type === 'array' ? (() => { try { return JSON.parse(v); } catch { return v; } })() : v;
+    form = { ...form, [`nr:${t.id}`]: JSON.stringify(input, null, 2) };
+  }
+  return form;
 }
 
 /** A command for the active document. @param {any} S @param {any} t @param {any} c @param {any} D */
@@ -177,6 +206,7 @@ function kindStep(S, t, c, D) {
     case 'newrun': return controlOf(S, t, c, D, { withTab, worldOf, dbOf, openTab, runOf: (/** @type {any} */ sp) => runOf(D, sp, ctxOf(S, D)) });
     case 'session': return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
     case 'object': return withTab(S, t.id, (x) => ({ ...x, ...(c.set ?? {}) }));
+    case 'package': return packageStep(S, t, c, D);
     default: return S;
   }
 }
@@ -220,16 +250,18 @@ function openTab(S, o, D) {
     tab = { id, kind: 'claim', claim: o.claim ?? null, run: o.run ?? null, view: 'inquiry', prop: 0, line: null, entries: [], split: false };
     if (o.claim) S = { ...S, form: { ...S.form, [`claim:${id}`]: '' } };
   } else if (o.kind === 'compare') {
-    tab = { id, kind: 'compare', runs: o.runs ?? [], baseline: o.baseline ?? o.runs?.[0] ?? null, align: 'operation', diff: null, view: 'grid' };
+    tab = { id, kind: 'compare', runs: o.runs ?? [], baseline: o.baseline ?? o.runs?.[0] ?? null, align: o.align ?? 'identity', diff: null, view: 'grid' };
   } else if (o.kind === 'analyze') {
     tab = { id, kind: 'analyze', q: o.q ?? queryOf(D, 'all'), dim: o.dim ?? 'capability', metric: 'p95', bucket: o.bucket ?? 'day', brush: null, focus: o.focus ?? null };
   } else if (o.kind === 'newrun') {
-    tab = { id, kind: 'newrun', source: o.source ?? null, cap: o.cap ?? null, mode: o.source ? 'fork' : 'blank', how: o.source ? 'fork' : 'current', submitted: [], lose: false, view: 'form', from: o.from ?? null };
+    tab = { id, kind: 'newrun', source: o.source ?? null, cap: o.cap ?? null, mode: o.source ? 'fork' : 'current', submitted: [], lose: false, view: 'form', from: o.from ?? null, within: o.within ?? null };
     if (o.input) S = { ...S, form: { ...S.form, [`nr:${id}`]: JSON.stringify(o.input, null, 2) } };
   } else if (o.kind === 'session') {
     tab = { id, kind: 'session', session: o.session, station: null, round: null };
   } else if (o.kind === 'object') {
     tab = { id, kind: 'object', object: o.object, view: 'columns' };
+  } else if (o.kind === 'package') {
+    tab = { id, kind: 'package', package: o.package, row: null, verified: null, reproduced: null, reruns: {}, session: null };
   } else return S;
   return { ...S, tabs: [...S.tabs, tab], active: id, palette: null, ...(o.sel ? { sel: o.sel } : {}) };
 }
@@ -256,6 +288,7 @@ export function titleOf(D, x) {
   if (x.kind === 'newrun') return w.newrun;
   if (x.kind === 'session') return w.session.replace('{id}', x.session);
   if (x.kind === 'object') return x.object;
+  if (x.kind === 'package') return w.package.replace('{n}', x.package);
   return '';
 }
 
@@ -431,7 +464,8 @@ function sqlStep(S, t, c, D) {
     const J = joinsOf(text);
     const last = J[J.length - 1];
     const end = last ? text.indexOf('\n', last.at + last.len) : -1;
-    const line = `\nLEFT JOIN ${c.addJoin.table} AS ${c.addJoin.alias} ON ${c.addJoin.on}`;
+    const kw = /** @type {Record<string, string>} */ ({ inner: 'JOIN', left: 'LEFT JOIN', right: 'RIGHT JOIN', full: 'FULL JOIN' })[c.addJoin.kind ?? 'left'] ?? 'LEFT JOIN';
+    const line = `\n${kw} ${c.addJoin.table} AS ${c.addJoin.alias} ON ${c.addJoin.on}`;
     const next = end < 0 ? text.replace(/;?\s*$/, `${line};`) : text.slice(0, end) + line + text.slice(end);
     return { ...S, form: { ...S.form, [key]: next } };
   }
@@ -484,7 +518,13 @@ function claimStep(S, t, c, D) {
   if (c.finding) {
     const F = findingsOf(worldOf(S, D), D, t, S.now);
     const p = F.props[c.finding.prop];
-    return withTab(S, t.id, (x) => ({ ...x, entries: [...x.entries, { kind: 'finding', at: S.now, prop: c.finding.prop, finding: c.finding.value ?? p?.auto?.finding, by: c.finding.by ?? 'engineer', note: S.form[`note:${t.id}`] ?? '' }] }));
+    const finding = c.finding.value ?? p?.auto?.finding;
+    // A finding cites the rows that show it: each line that reached the same finding, its cited rows (or every row it read) by table and key,
+    // and the stretches capture didn't cover. The evidence package carries them as they were read.
+    const lines = (p?.lines ?? []).filter((/** @type {any} */ l) => l.finding === finding);
+    const cites = (lines.length ? lines : p?.lines ?? []).flatMap((/** @type {any} */ l) => (l.cite?.length ? l.cite : l.rows ?? []).slice(0, 20).map((/** @type {any} */ row) => ({ line: l.id, table: l.sources?.[0]?.table ?? null, key: l.sources?.[0] ? keyOf(D, l.sources[0].table, row) : null, row })));
+    const gaps = lines.flatMap((/** @type {any} */ l) => (l.coverage?.gaps ?? []).map((/** @type {any} */ g) => ({ line: l.id, ...g })));
+    return withTab(S, t.id, (x) => ({ ...x, entries: [...x.entries, { kind: 'finding', at: S.now, prop: c.finding.prop, subject: p?.subject ?? null, finding, by: c.finding.by ?? 'engineer', note: S.form[`note:${t.id}`] ?? '', cites, gaps }] }));
   }
   if (c.entry) return withTab(S, t.id, (x) => ({ ...x, entries: [...x.entries, { kind: c.entry, at: S.now, text: S.form[`note:${t.id}`] ?? '' }] }));
   return S;
@@ -509,22 +549,68 @@ function tabDocOf(S, x) {
 function packageOf(S, D) {
   const W = worldOf(S, D);
   const cited = new Set(S.tabs.flatMap((/** @type {any} */ x) => (x.kind === 'run' ? [x.run] : x.kind === 'compare' ? x.runs : x.kind === 'claim' && x.run ? [x.run] : [])));
+  const held = tablesAt(W.tables, S.now);
   const rows = [...cited].flatMap((id) => {
     const r = W.byId.get(id);
     if (!r) return [];
-    return Object.entries(W.tables).flatMap(([table, rs]) => /** @type {any[]} */ (rs).filter((x) => x.run_id === id).map((x) => ({ table, key: keyOf(D, table, x), row: Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'content').map(([k, v]) => [k, typeof v === 'function' ? v() : v])) })));
+    return Object.entries(held).flatMap(([table, rs]) => /** @type {any[]} */ (rs).filter((x) => x.run_id === id).map((x) => ({ table, key: keyOf(D, table, x), row: Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'content').map(([k, v]) => [k, typeof v === 'function' ? v() : v])) })));
   });
-  const queries = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').flatMap((/** @type {any} */ x) => x.runs.map((/** @type {any} */ r) => ({ text: r.text, at: iso7(r.at), session: r.session, target: r.target, rows: r.answers.reduce((/** @type {number} */ s, /** @type {any} */ a) => s + (a.results ?? []).reduce((/** @type {number} */ k, /** @type {any} */ z) => k + z.rows.length, 0), 0) })));
+  // What each finding of a claim cites, as it was read when the finding was recorded.
+  for (const x of S.tabs.filter((/** @type {any} */ y) => y.kind === 'claim')) for (const e of x.entries.filter((/** @type {any} */ y) => y.kind === 'finding')) for (const ct of e.cites ?? []) if (ct.table) rows.push({ table: ct.table, key: ct.key, row: ct.row, cites: { prop: e.prop, finding: e.finding, line: ct.line, subject: e.subject } });
+  const queries = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql').flatMap((/** @type {any} */ x) => x.runs.map((/** @type {any} */ r) => ({ text: r.text, at: iso7(r.at), session: r.session, target: r.target, rows: r.answers.reduce((/** @type {number} */ s, /** @type {any} */ a) => s + (a.results ?? []).reduce((/** @type {number} */ k, /** @type {any} */ z) => k + z.rows.length, 0), 0), ...observed(r.answers) })));
   const body = { name: S.inv.name ?? D.surface.inv.untitled, made: iso7(S.now), database: D.objects.read.database, rows, queries, snapshots: S.inv.snapshots.map(({ data, ...k }) => k), findings: S.tabs.filter((/** @type {any} */ x) => x.kind === 'claim').flatMap((/** @type {any} */ x) => x.entries), gaps: [...cited].flatMap((id) => (W.tables['evidence.run_capture_issue'] ?? []).filter((/** @type {any} */ i) => i.run_id === id)) };
   const text = JSON.stringify(body);
   const pkg = { n: S.inv.packages.length + 1, at: S.now, rows: rows.length, queries: queries.length, bytes: new TextEncoder().encode(text).length, digest: `sha256:${sha(text)}`, body };
   return { ...S, inv: { ...S.inv, packages: [...S.inv.packages, pkg] }, toast: { kind: 'package', n: pkg.n, digest: pkg.digest, rows: pkg.rows } };
 }
+/** What a query returned, as packed: each result's columns and rows, and their digest. @param {any[]} answers */
+function observed(answers) {
+  const results = answers.flatMap((/** @type {any} */ a) => (a.results ?? []).map((/** @type {any} */ z) => ({ columns: z.columns, rows: z.rows })));
+  return { results, digest: `sha256:${sha(JSON.stringify(results))}` };
+}
+
+/**
+ * An opened package's commands: its digest checked against its own bytes, its cited rows checked against the database by key, and a packed
+ * query run again on a session of its own, the new observation kept beside the packed one. @param {any} S @param {any} t @param {any} c @param {any} D
+ */
+function packageStep(S, t, c, D) {
+  if (c.set) return withTab(S, t.id, (x) => ({ ...x, ...c.set }));
+  const pkg = S.inv.packages.find((/** @type {any} */ p) => p.n === t.package);
+  if (!pkg) return S;
+  if (c.verify) {
+    const digest = `sha256:${sha(JSON.stringify(pkg.body))}`;
+    return withTab(S, t.id, (x) => ({ ...x, verified: { at: S.now, digest, match: digest === pkg.digest } }));
+  }
+  if (c.reproduce) {
+    const now = tablesAt(worldOf(S, D).tables, S.now);
+    const val = (/** @type {any} */ v) => (typeof v === 'function' ? v() : v);
+    const states = pkg.body.rows.map((/** @type {any} */ r) => {
+      const held = (now[r.table] ?? []).find((/** @type {any} */ x) => Object.entries(r.key ?? {}).every(([k, v]) => val(x[k]) === v));
+      if (!held) return { state: 'gone', cols: [] };
+      const cols = Object.keys(r.row).filter((k) => JSON.stringify(val(held[k])) !== JSON.stringify(r.row[k]));
+      return { state: cols.length ? 'changed' : 'same', cols, now: Object.fromEntries(cols.map((k) => [k, val(held[k])])) };
+    });
+    const count = (/** @type {string} */ k) => states.filter((/** @type {any} */ x) => x.state === k).length;
+    return withTab(S, t.id, (x) => ({ ...x, reproduced: { at: S.now, states, same: count('same'), changed: count('changed'), gone: count('gone') } }));
+  }
+  if (c.rerun != null) {
+    const q = pkg.body.queries[c.rerun];
+    if (!q) return S;
+    const db = dbOf(S, D);
+    const session = t.session ?? db.open({ login: D.fixture.principals.find((/** @type {any} */ p) => p.me).identifier, program: 'SideFX Run Analysis', host: 'workbench' }).spid;
+    const answers = batchesOf(q.text).flatMap((b) => Array.from({ length: b.repeat }, () => db.execute(session, b.sql, { plan: 'none', line: b.line })));
+    const o = observed(answers);
+    S = withTab(S, t.id, (x) => ({ ...x, session, reruns: { ...(x.reruns ?? {}), [c.rerun]: { at: S.now, atText: iso7(S.now).slice(0, 19).replace('T', ' '), ...o } } }));
+    return settle(S, D);
+  }
+  return S;
+}
+
 /** A row's key, by its table's primary key. @param {any} D @param {string} table @param {any} row */
 export function keyOf(D, table, row) {
   const o = [...D.objects.objects, ...D.proposed.objects].find((/** @type {any} */ x) => `${x.schema}.${x.name}` === table);
   const pk = o?.indexes?.find((/** @type {any} */ i) => i.primary)?.keys ?? Object.keys(row).slice(0, 1);
-  return Object.fromEntries(pk.map((/** @type {string} */ k) => [k.replace(/ DESC$/, ''), row[k.replace(/ DESC$/, '')]]));
+  return Object.fromEntries(pk.map((/** @type {string} */ k) => { const c = k.replace(/ DESC$/, ''); const v = row[c]; return [c, typeof v === 'function' ? v() : v]; }));
 }
 /**
  * A fresh workspace opened on a saved investigation or a package: the same tabs and selections, nothing else carried over. A package's rows
@@ -534,7 +620,8 @@ function reopen(S, D, what) {
   const v = what.version != null ? S.inv.versions[what.version - 1] : S.inv.versions[S.inv.versions.length - 1];
   const pkg = what.package != null ? S.inv.packages[what.package - 1] : S.inv.packages[S.inv.packages.length - 1];
   let F = initial(D, { tabs: [] });
-  F = { ...F, now: S.now, fresh: true, inv: { ...F.inv, name: S.inv.name, versions: S.inv.versions, packages: S.inv.packages, snapshots: S.inv.snapshots, opened: { version: v?.n ?? null, package: pkg?.n ?? null } }, zone: v?.doc.zone ?? S.zone, layout: v?.doc.layout ?? S.layout };
+  // The same database: every run it holds, this workspace's own submissions among them; nothing of the workspace (tabs, sessions, forms).
+  F = { ...F, added: S.added, now: S.now, fresh: true, inv: { ...F.inv, name: S.inv.name, versions: S.inv.versions, packages: S.inv.packages, snapshots: S.inv.snapshots, opened: { version: v?.n ?? null, package: pkg?.n ?? null } }, zone: v?.doc.zone ?? S.zone, layout: v?.doc.layout ?? S.layout };
   F.engine.clock.t = S.now;
   for (const tab of v?.doc.tabs ?? []) {
     if (tab.kind === 'sql') { F = openTab(F, { kind: 'sql', text: tab.text }, D); continue; }
@@ -542,10 +629,20 @@ function reopen(S, D, what) {
     const last = F.tabs[F.tabs.length - 1];
     F = { ...F, tabs: F.tabs.map((/** @type {any} */ x) => (x.id === last.id ? { ...x, ...tab, id: x.id } : x)) };
   }
-  if (pkg) F = openTab(F, { kind: 'object', object: `package:${pkg.n}` }, D);
-  return { ...F, sel: v?.doc.sel ?? null, active: F.tabs[v?.doc.active ?? 0]?.id ?? F.active };
+  if (pkg) F = openTab(F, { kind: 'package', package: pkg.n }, D);
+  // Opened from a package, the package is in front; opened from a version, the tab that was.
+  return { ...F, sel: v?.doc.sel ?? null, active: what.package != null && pkg ? F.tabs[F.tabs.length - 1].id : F.tabs[v?.doc.active ?? 0]?.id ?? F.active };
 }
 
 /** The whole workspace for a state. @param {any} S @param {any} D @param {any} [cache] */
 export function view(S, D, cache = {}) { return shell(S, D, cache); }
+
+/** The command a list's choice sends, the same for a person's choice and a scene's (data-cmd-select names the list). @param {string} name @param {string} value */
+export function selectCmd(name, value) {
+  if (name === 'pageSize') return { pageSize: Number(value) };
+  if (name === 'group') return { group: value || null };
+  if (name === 'snippet') return value ? { snippet: value } : null;
+  if (name.startsWith('bind:')) return { bind: { op: name.slice(5), model: value || null } };
+  return { set: { [name]: value } };
+}
 export { SEQ };

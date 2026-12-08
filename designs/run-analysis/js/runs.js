@@ -249,11 +249,26 @@ export function sqlOf(D, q, now) {
   };
   const group = (/** @type {any} */ g) => (g.any ? `(${g.any.map((/** @type {any} */ f) => (f.any || f.all ? group(f) : pred(f))).join(' OR ')})` : g.none ? `NOT (${g.none.map(pred).join(' OR ')})` : g.all ? `(${g.all.map((/** @type {any} */ f) => (f.any || f.all ? group(f) : pred(f))).join(' AND ')})` : pred(g));
   for (const g of q.where ?? []) where.push(group(g));
-  if (where.length) lines.push(`WHERE ${where.join('\n  AND ')}`);
+  const whole = [...where];
   const sort = q.sort?.length ? q.sort : [{ field: 'at', dir: 'desc' }];
+  // A page after the first continues after the last row's sort keys and unique key, as the explorer does: never an offset.
+  const after = q.page?.after;
+  if (after) {
+    const keys = [...sort.map((k) => ({ field: k.field, dir: k.dir })), { field: 'key', dir: sort[0].dir }];
+    const colOf = (/** @type {string} */ f) => (f === 'key' ? col(G.sql.key ?? 'run') : f === 'at' ? (tcol ?? col('at')) : col(f));
+    const valOf = (/** @type {string} */ f) => (f === 'at' && typeof after[f] === 'number' ? `'${iso7(after[f])}'` : lit(after[f]));
+    const decl = keys.filter((k) => k.field === 'at').map(() => `@after_at datetimeoffset(7) = ${valOf('at')}`);
+    if (decl.length) lines.splice(lines.findIndex((l) => l.startsWith('SELECT') || l.startsWith(G.sql.select[0])), 0, `DECLARE ${decl.join(', ')};`);
+    const v = (/** @type {string} */ f) => (f === 'at' ? '@after_at' : valOf(f));
+    const ors = keys.map((k, i) => [...keys.slice(0, i).map((e) => `${colOf(e.field)} = ${v(e.field)}`), `${colOf(k.field)} ${k.dir === 'desc' ? '<' : '>'} ${v(k.field)}`].join(' AND '));
+    where.push(`-- ${D.surface.sql.continued}\n      (${ors.map((x) => `(${x})`).join('\n    OR ')})`);
+  }
+  if (where.length) lines.push(`WHERE ${where.join('\n  AND ')}`);
   lines.push(`ORDER BY ${[...sort.map((k) => `${col(k.field)} ${k.dir === 'desc' ? 'DESC' : 'ASC'}`), `${col(G.sql.key ?? 'run')} ${sort[0].dir === 'desc' ? 'DESC' : 'ASC'}`].join(', ')}`);
   const size = (q.page?.size ?? D.look.explorer.page) * (q.page?.pages ?? 1);
   lines.push(`OFFSET 0 ROWS FETCH NEXT ${size} ROWS ONLY;`);
+  // The whole result counted by the database itself, the number the explorer's count and an export are held to.
+  lines.push('', `-- ${D.surface.sql.counted}`, 'SELECT COUNT(*) AS matched', '  FROM (', ...G.sql.select.map((/** @type {string} */ l) => `  ${l}`), ...(whole.length ? [`   WHERE ${whole.join('\n     AND ')}`] : []), '  ) AS m;');
   return { text: lines.join('\n'), params };
 }
 

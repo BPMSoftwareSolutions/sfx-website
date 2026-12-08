@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+// @ts-check
+/**
+ * The run analysis design's checks, all cheap and deterministic (no browser, no network, no model):
+ *   - the draft contracts compile, each under its own $id, and every data file holds the contract its $schema names;
+ *   - what the data names exists: the story's scenes and steps, the needs' scenes and steps, every need the inventory and the proposed
+ *     objects name, every family and kind;
+ *   - every glyph named, in the data and in the code, is one of the app's sprite (src/views/workbench/icons.js);
+ *   - every word the pages read is in data/surface.json: the sweep of states (scripts/words.mjs), and every scene's every step;
+ *   - every scene holds, step by step, acting only through what the screen draws (scripts/scene.mjs);
+ *   - every line of narration reads as speech under the repository's production policy (scripts/speech.mjs);
+ *   - Open as SQL answers what the explorer shows: at every step of every scene where the explorer is open, its query run on the design's
+ *     database returns the same page, in the same order, and counts the same whole;
+ *   - the T-SQL engine answers every vector in data/sql-vectors.json (scripts/sql-check.mjs).
+ *
+ *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
+ *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
+ *   sections: contracts data names glyphs words scenes speech steps sql engine
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { bundle, DESIGN, ROOT } from './bundle.mjs';
+
+const { default: Ajv2020 } = await import(pathToFileURL(path.join(ROOT, 'node_modules/ajv/dist/2020.js')).href);
+const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+
+const only = process.argv.includes('--only') ? new Set(process.argv[process.argv.indexOf('--only') + 1].split(',')) : null;
+const on = (/** @type {string} */ n) => !only || only.has(n);
+let failed = 0;
+/** @param {string} what @param {string[]} found */
+function report(what, found) {
+  if (found.length) { failed += 1; console.log(`✗ ${what}`); for (const f of found.slice(0, 40)) console.log(`    ${f}`); if (found.length > 40) console.log(`    … and ${found.length - 40} more`); }
+  else console.log(`✓ ${what}`);
+}
+const rel = (/** @type {string} */ f) => path.relative(DESIGN, f).replace(/\\/g, '/');
+
+// ------------------------------------------------------------------ contracts
+const CONTRACTS = path.join(DESIGN, 'contracts');
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
+ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
+/** @type {Map<string, any>} */
+const validators = new Map();
+if (on('contracts') || on('data')) {
+  const found = [];
+  const files = fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'));
+  const schemas = files.map((f) => /** @type {[string, any]} */ ([f, JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'))]));
+  for (const [, s] of schemas) ajv.addSchema(s);
+  for (const [f, s] of schemas) {
+    const n = f.replace('.draft.schema.json', '');
+    if (s.$id !== `https://www.sidefx.io/designs/run-analysis/${n}.draft.json`) found.push(`${f}: $id is ${s.$id}`);
+    try { const v = ajv.getSchema(s.$id); if (!v) throw new Error('not compiled'); validators.set(path.join(CONTRACTS, f), v); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
+  }
+  report(`the ${validators.size} draft contracts compile under their own $id`, found);
+}
+if (on('data')) {
+  const found = [];
+  const files = ['data', 'data/scenes', 'data/captured', 'data/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  for (const file of files) {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
+    const v = validators.get(path.resolve(path.dirname(file), doc.$schema));
+    if (!v) { found.push(`${rel(file)}: its $schema ${doc.$schema} is not a contract here`); continue; }
+    if (!v(doc)) for (const e of v.errors ?? []) found.push(`${rel(file)}${e.instancePath}: ${e.message}`);
+  }
+  report(`every one of the ${files.length} data files holds its contract`, found);
+}
+
+const D = bundle();
+const { beatsOf, replay, act } = await import('../js/scene.js');
+const { view, activeOf, worldOf, dbOf, sqlFor, batchesOf } = await import('../js/app.js');
+const { answer } = await import('../js/runs.js');
+
+// ------------------------------------------------------------------ what the data names
+if (on('names')) {
+  const found = [];
+  const steps = (/** @type {string} */ id) => (D.scenes[id] ? beatsOf(D.scenes[id]).map((/** @type {any} */ b) => b.id) : null);
+  /** @param {string} at @param {string} id @param {string | null} beat */
+  const step = (at, id, beat) => { const s = steps(id); if (!s) found.push(`${at}: no scene ${id}`); else if (beat != null && !s.includes(beat)) found.push(`${at}: ${id} has no step ${beat}`); };
+  const T = D.story, N = D.needs;
+  for (const id of T.scenes) step('story.scenes', id, null);
+  for (const id of Object.keys(D.scenes)) if (!T.scenes.includes(id)) found.push(`story.scenes: scene ${id} is not on the review page`);
+  for (const x of T.screens) step(`story.screens ${x.title}`, x.scene, x.after);
+  for (const p of T.parts) for (const [id, beat] of p.beats) step(`story.parts ${p.word}`, id, beat);
+  const ids = new Set(N.needs.map((/** @type {any} */ n) => n.id));
+  if (ids.size !== N.needs.length) found.push('needs: an id is used twice');
+  for (const n of N.needs) {
+    step(`needs ${n.id}`, n.scene, n.beat);
+    if (!N.families[n.family]) found.push(`needs ${n.id}: no family ${n.family}`);
+    if (!N.kinds[n.kind]) found.push(`needs ${n.id}: no kind ${n.kind}`);
+    for (const o of n.objects) if (!D.proposed.objects.some((/** @type {any} */ x) => `${x.schema}.${x.name}` === o)) found.push(`needs ${n.id}: ${o} is not a proposed object`);
+  }
+  for (const x of N.inventory) for (const id of (x.lacks ?? '').split(', ').filter(Boolean)) if (!ids.has(id)) found.push(`needs.inventory ${x.contract}: no need ${id}`);
+  for (const o of D.proposed.objects) {
+    if (!ids.has(o.need)) found.push(`proposed ${o.schema}.${o.name}: no need ${o.need}`);
+    else if (!N.needs.find((/** @type {any} */ n) => n.id === o.need).objects.includes(`${o.schema}.${o.name}`)) found.push(`proposed ${o.schema}.${o.name}: need ${o.need} doesn't list it`);
+  }
+  for (const id of new Set([...JSON.stringify(D.grains).matchAll(/N-\d{2}/g), ...JSON.stringify(D.surface).matchAll(/N-\d{2}/g)].map((m) => m[0]))) if (!ids.has(id)) found.push(`a word names ${id}, which the register doesn't have`);
+  report(`what the story and the ${N.needs.length} needs name exists`, found);
+}
+
+// ------------------------------------------------------------------ glyphs
+if (on('glyphs')) {
+  const found = [];
+  const known = new Set(iconNames);
+  /** @param {any} v @param {string} at */
+  const walk = (v, at) => {
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) {
+      if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`);
+      if (/[gG]lyphs$/.test(k) && x && typeof x === 'object') for (const [kk, g] of Object.entries(x)) if (typeof g === 'string' && !known.has(g)) found.push(`${at}.${k}.${kk}: ${g}`);
+      walk(x, `${at}.${k}`);
+    }
+  };
+  for (const n of ['surface', 'story', 'needs', 'commands', 'grains', 'claims', 'look']) walk(D[n], n);
+  for (const dir of ['js', 'js/views']) for (const f of fs.readdirSync(path.join(DESIGN, dir)).filter((x) => x.endsWith('.js'))) {
+    const s = fs.readFileSync(path.join(DESIGN, dir, f), 'utf8');
+    for (const m of s.matchAll(/\bicon\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`${dir}/${f}: ${m[1]}`);
+  }
+  report(`every glyph named is one of the app's ${known.size}`, found);
+}
+
+// ------------------------------------------------------------------ words, scenes, narration, Open as SQL
+const { sweep, recorder } = await import('./words.mjs');
+if (on('words')) {
+  const r = await sweep(bundle());
+  report(`every word the sweep of ${r.read.length} paths reads is in data/surface.json`, [...r.errors, ...r.missing]);
+}
+if (on('scenes')) {
+  const { holdScene } = await import('./scene.mjs');
+  const found = [];
+  for (const id of Object.keys(D.scenes)) found.push(...holdScene(id));
+  report(`all ${Object.keys(D.scenes).length} scenes hold, ${Object.values(D.scenes).reduce((n, s) => n + beatsOf(s).length, 0)} steps acting only through what the screen draws`, found);
+}
+if (on('speech')) {
+  const { findingsOf } = await import('./speech.mjs');
+  const found = Object.keys(D.scenes).flatMap((id) => findingsOf(id));
+  report('every line of narration reads as speech under the production policy', found);
+}
+if (on('steps')) {
+  // Every step of every scene, drawn with the words behind a recorder: a word a scene reaches that the sweep doesn't is still held.
+  const R = bundle();
+  const read = new Set(), missing = new Set();
+  const words = R.surface;
+  R.surface = recorder(words, read, missing);
+  const found = [];
+  for (const [id, scene] of Object.entries(R.scenes)) {
+    const beats = beatsOf(scene);
+    let S = replay(R, scene, 0);
+    for (let k = 0; k <= beats.length; k += 1) {
+      try { for (const m of view(S, R).matchAll(/‹([^›]+)›/g)) missing.add(m[1]); } catch (e) { found.push(`${id} ${k}: ${/** @type {Error} */ (e).message}`); break; }
+      if (k < beats.length) for (const a of beats[k].do) S = act(S, a, R);
+    }
+  }
+  R.surface = words;
+  found.push(...[...missing].filter((p) => !/\(\)|\.(map|join|filter|find|slice|replace|split|length|includes)$/.test(p)).map((p) => `missing: ${p}`));
+  report('every word every scene step draws is in data/surface.json', found);
+}
+if (on('sql')) {
+  // Open as SQL: the explorer's own query, run on a database made fresh at the same instant, gives the same page and the same count.
+  const found = [];
+  let n = 0;
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    const beats = beatsOf(scene);
+    let S = replay(D, scene, 0);
+    for (let k = 0; k <= beats.length; k += 1) {
+      const t = activeOf(S);
+      if (t?.kind === 'explorer' && D.grains.grains[t.q.grain]?.sql) {
+        n += 1;
+        const fresh = { ...S, engine: { db: null, writer: null, to: S.now, clock: { t: S.now } } };
+        const db = dbOf(fresh, D);
+        const spid = db.open({ login: 'check', program: 'check', host: 'check' }).spid;
+        const answers = batchesOf(sqlFor(fresh, D, t)).map((b) => db.execute(spid, b.sql, { plan: 'none', line: b.line }));
+        const results = answers.flatMap((a) => a.results ?? []);
+        const errors = answers.flatMap((a) => (a.messages ?? []).filter((/** @type {any} */ m) => m.kind === 'error').map((/** @type {any} */ m) => m.text));
+        const A = answer(worldOf(S, D), D, t.q, S.now);
+        const page = results[0]?.rows.map((/** @type {any[]} */ r) => String(r[0])) ?? [];
+        const want = A.rows.map((/** @type {any} */ r) => String(r.key));
+        const matched = Number(results[results.length - 1]?.rows[0]?.[0]);
+        if (errors.length) found.push(`${id} ${k} (${t.q.grain}): ${errors[0]}`);
+        else if (matched !== A.matched) found.push(`${id} ${k} (${t.q.grain}): the database counts ${matched}, the explorer ${A.matched}`);
+        else if (page.slice(0, want.length).join() !== want.join()) found.push(`${id} ${k} (${t.q.grain}): the page differs from row ${page.findIndex((x, i) => x !== want[i]) + 1}`);
+      }
+      if (k < beats.length) for (const a of beats[k].do) S = act(S, a, D);
+    }
+  }
+  report(`Open as SQL answers what the explorer shows at all ${n} explorer steps`, found);
+}
+
+// ------------------------------------------------------------------ the T-SQL engine
+if (on('engine')) {
+  const r = spawnSync(process.execPath, [path.join(DESIGN, 'scripts/sql-check.mjs')], { encoding: 'utf8' });
+  report('the T-SQL engine answers every vector (scripts/sql-check.mjs)', r.status === 0 ? [] : (r.stdout + r.stderr).split('\n').filter((l) => l.startsWith('✗') || /Error/.test(l)));
+}
+
+console.log(failed ? `\n${failed} check${failed > 1 ? 's' : ''} failed` : '\nevery check holds');
+process.exit(failed ? 1 : 0);

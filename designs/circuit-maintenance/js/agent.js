@@ -5,7 +5,7 @@
  * capability built on the workbench is run the way the kernels run it, on a simulated run's answers (data/agent/sessions), so every figure a
  * screen shows is worked out by the circuit's own expressions. The design simulates: nothing here calls a model or admits a run.
  *
- *   import { layoutOf, runBuilt } from './agent.js';
+ *   import { layoutOf, buildEditsOf, runBuilt } from './agent.js';
  *   const { S: laid, findings } = layoutOf(S, D, spec);   // the specification laid out as the blueprint, its changes staged
  *   const ran = runBuilt(E, D, cap, given, answer);         // the built capability run on a given input, each call answered by answer(op)
  */
@@ -17,7 +17,7 @@ import { configurationOf, returnOf } from './declaration.js';
 import { preview } from './sej.js';
 
 /** @param {string} s @param {Record<string, unknown>} v */
-const fill = (s, v) => String(s).replace(/{(w+)}/g, (m, k) => (k in v ? String(v[k]) : m));
+const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const live = (/** @type {any} */ i) => !!i && i._state !== 'removed';
 
 // ------------------------------------------------------------------ the layout
@@ -26,7 +26,7 @@ const live = (/** @type {any} */ i) => !!i && i._state !== 'removed';
 const typed = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && Number.isFinite(Number(v)) ? Number(v) : v);
 
 /** A field's schema, as the field editor makes one (js/app.js schemaFrom): its description, an enum's values, a string's pattern, its default. @param {any} f */
-const fieldSchemaOf = (f) => ({ ...(f.values ? { enum: f.values } : {}), ...(f.pattern ? { pattern: f.pattern } : {}), ...(f.default !== undefined ? { default: typed(f.default) } : {}), description: f.description });
+const fieldSchemaOf = (f) => ({ ...(f.items ? { items: { type: f.items } } : {}), ...(f.values ? { enum: f.values } : {}), ...(f.pattern ? { pattern: f.pattern } : {}), ...(f.default !== undefined ? { default: typed(f.default) } : {}), description: f.description });
 
 /** A model role's answer, as a JSON Schema: an object holding each member the step lists, each of its type. @param {any[]} answers @param {any} D */
 const answerSchemaOf = (answers, D) => ({ type: 'object', additionalProperties: false, required: answers.map((a) => a.name), properties: Object.fromEntries(answers.map((a) => [a.name, { type: D.kinds.types[a.type]?.json ?? 'string', ...(a.values ? { enum: a.values } : {}), description: a.description }])) });
@@ -87,18 +87,20 @@ function laneOf(edit, now, D, into, sc, part) {
  * specification's words, a later scenario's steps and outcomes included. What cannot be laid out is a finding, where it stopped. Returns the
  * state with the capability open, its changes staged.
  * @param {any} S @param {any} D @param {any} spec
- * @returns {{ S: any, findings: string[] }}
+ * @returns {{ S: any, findings: string[], groups: { where: string, edits: any[] }[] }} groups: the edits, by the part each lays out, in order
  */
 export function layoutOf(S, D, spec) {
   const cap = spec.capability.id, [root, ...later] = spec.scenarios;
   let T = { ...S, cap, view: 'circuit', trail: [cap], sel: null, editor: null, panel: null, form: {} };
   /** @type {string[]} */
   const findings = [];
-  const edit = (/** @type {any[]} */ edits) => { let E = T.E, changes = T.changes; for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); } T = { ...T, E, changes }; };
-  const part = (/** @type {string} */ where, /** @type {() => void} */ f) => { try { f(); } catch (e) { findings.push(fill(D.surface.agent.layout, { where, why: /** @type {Error} */ (e).message })); } };
+  /** @type {{ where: string, edits: any[] }[]} */
+  const groups = [];
+  const edit = (/** @type {any[]} */ edits) => { let E = T.E, changes = T.changes; for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); } T = { ...T, E, changes }; groups[groups.length - 1]?.edits.push(...edits); };
+  const part = (/** @type {string} */ where, /** @type {() => void} */ f) => { groups.push({ where, edits: [] }); try { f(); } catch (e) { findings.push(fill(D.surface.agent.layout, { where, why: /** @type {Error} */ (e).message })); } };
 
   part('the capability', () => edit([{ verb: 'create', cap }]));
-  if (findings.length) return { S: T, findings };
+  if (findings.length) return { S: T, findings, groups };
   part('its words', () => edit([...['promise', 'intent', 'outcome'].map((k) => ({ verb: 'set', cap, kind: 'capability', field: `words.${k}`, value: spec.capability[k] })),
     { verb: 'set', cap, kind: 'capability', field: 'inquiries', value: spec.capability.inquiries }, { verb: 'set', cap, kind: 'capability', field: 'mcp', value: spec.capability.offered },
     { verb: 'set', cap, kind: 'capability', field: 'identity.domain', value: spec.capability.domain }]));
@@ -142,6 +144,8 @@ export function layoutOf(S, D, spec) {
 
   part('the experience', () => {
     const x = deriveOf(T.E, D, cap), X = spec.experience, V = D.vocab;
+    // Each input is asked for with its field's example as the hint and its description as the help.
+    x.inputs = x.inputs.map((/** @type {any} */ a) => { const g = root.given.fields.find((/** @type {any} */ y) => y.name === a.field); return g ? { ...a, ...(g.example !== undefined ? { hint: g.example } : {}), help: g.description } : a; });
     const ev = x.events.find((/** @type {any} */ e) => e.on === T.E.circuits[cap].event?.id);
     if (ev) ev.say = { ...ev.say, doing: X.doing };
     // A later scenario's steps and outcomes are the capability's too: each gets its beat and its end.
@@ -164,9 +168,27 @@ export function layoutOf(S, D, spec) {
     }
     edit([{ verb: 'set', cap, kind: 'experience', value: { ...x, source: 'authored' } }]);
   });
-  return { S: T, findings };
+  return { S: T, findings, groups };
 }
 
+
+/**
+ * The edits that write SEJ into the steps that work a value out, the way the guided expression editor writes one (js/sejed.js sejCommit):
+ * each step's configuration holds its expression, and its binding the configuration as text.
+ * @param {any} E @param {any} D @param {string} cap @param {any} spec @param {{ step: string, expression: any }[]} built
+ */
+export function buildEditsOf(E, D, cap, spec, built) {
+  const c = E.circuits[cap];
+  /** @type {any[]} */
+  const edits = [];
+  for (const b of built) {
+    const op = (c.operations ?? []).find((/** @type {any} */ o) => o.name === b.step && live(o));
+    if (!op) throw new Error(`no step ${b.step}`);
+    const configuration = { ...(op.configuration ?? {}), expression: b.expression };
+    edits.push({ verb: 'set', cap, kind: 'operation', key: b.step, field: 'configuration', value: configuration }, { verb: 'set', cap, kind: 'operation', key: b.step, field: 'compose', value: null }, { verb: 'set', cap, kind: 'operation', key: b.step, field: 'binding', value: JSON.stringify(configuration) });
+  }
+  return edits;
+}
 
 /**
  * The built capability run the way the kernels run it, on a given input: each step in order; a transformation's expression evaluated on the run's

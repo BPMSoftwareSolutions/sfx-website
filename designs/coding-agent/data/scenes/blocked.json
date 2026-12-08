@@ -1,0 +1,72 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "blocked",
+  "short": "Blocked",
+  "title": "Ask why an invocation was blocked",
+  "about": "The engineer asks why the MCD statements run was blocked. The agent reads Run Analysis's record: the runs that asked, the claim a model made about one of them, the findings that contradict it and the one the record can't settle. The claimed evidence opens in Run Analysis over the conversation, and coming back finds the conversation as it was left: what was open and the draft.",
+  "covers": ["claim", "findings", "missing", "destination", "return"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "Ask why",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "An invocation for MCD's statements was refused. The engineer asks why.",
+          "do": [{ "type": "input:prompt", "text": "Why was the MCD statements run blocked?" }, { "click": "act:send" }]
+        },
+        {
+          "id": "answered",
+          "say": "The agent reads the runs that asked and the claim made about one of them. The claim doesn't hold: the record contradicts it, and one of its propositions can't be settled with what was captured. It says so, and names the lease that blocked the run.",
+          "do": [{ "clock": 7.6 }]
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "The evidence",
+      "beats": [
+        {
+          "id": "claim",
+          "say": "The claim opens onto its findings, each attributed to the run it rests on: contradicted, supported, conflicting and unresolved.",
+          "do": [{ "click": "open:c1.1/claim" }]
+        },
+        {
+          "id": "contradicted",
+          "say": "A contradicted finding, with why and the rows that contradict it.",
+          "do": [{ "click": "open:c1.1/claim/f0" }]
+        },
+        {
+          "id": "missing",
+          "say": "The unresolved one says what's missing: the evidence that would settle it was never captured. It's kept as missing, never read as absent.",
+          "do": [{ "click": "open:c1.1/claim/f4" }]
+        }
+      ]
+    },
+    {
+      "id": "away",
+      "title": "Into Run Analysis and back",
+      "beats": [
+        {
+          "id": "draft",
+          "say": "The engineer starts a reply, and opens the claim's way into Run Analysis.",
+          "do": [{ "type": "input:prompt", "text": "So the lease held" }, { "click": "open:c1.1/claim/analysis" }]
+        },
+        {
+          "id": "away",
+          "detail": true,
+          "say": "Run Analysis opens over the conversation, on the claim, its propositions and the rows each rests on.",
+          "do": [{ "click": "go:c1.1/claim" }]
+        },
+        {
+          "id": "back",
+          "detail": true,
+          "say": "Back to the conversation: the same place, the claim and its findings still open, and the unsent draft still in the composer.",
+          "do": [{ "click": "act:back" }]
+        }
+      ]
+    }
+  ]
+}

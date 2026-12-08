@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/fixture.draft.json",
+  "title": "The synthetic identity database the workspace reads",
+  "description": "The recipe for the design's identity database (data/fixture.json, read by js/fixture.js). Everything in it is synthetic: a seed, an epoch and a 'now' from which js/fixture.js generates the runs, requests, attempts, calls and events the workspace lists. It names the principals and models, the daily mix of capabilities with who runs them and how their outcomes split, how long each kind of step takes (a low and a high in milliseconds), a slow spell, which model each version pins, which capabilities run in parallel, how often rare things happen, and the stories: hand-written situations (ties, a blocker, the authoring agent's session, a month of claims, a live run) each scene walks through.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "kind", "seed", "epoch", "now", "namespace", "writers", "environment", "retainedDays", "principals", "models", "roles", "mix", "growth", "depth", "durations", "slow", "pins", "parallel", "rare", "refusals", "issues", "unknownRuns", "local", "captures", "stories", "arrivals"],
+  "properties": {
+    "$schema": { "const": "../contracts/fixture.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "kind": { "const": "synthetic" },
+    "seed": { "type": "integer", "description": "The seed every generated row follows from." },
+    "epoch": { "$ref": "#/$defs/instant", "description": "Where the generated history begins." },
+    "now": { "$ref": "#/$defs/instant", "description": "The workspace's clock at the start." },
+    "namespace": { "type": "string", "minLength": 1 },
+    "writers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The API hosts that write evidence." },
+    "environment": { "type": "string", "minLength": 1 },
+    "retainedDays": { "type": "integer", "minimum": 1 },
+    "principals": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["key", "id", "identifier", "name"],
+        "properties": {
+          "key": { "$ref": "#/$defs/who" },
+          "id": { "$ref": "#/$defs/uuid" },
+          "identifier": { "type": "string", "pattern": "^[^@\\s]+@[^@\\s]+$" },
+          "name": { "type": "string", "minLength": 1 },
+          "me": { "type": "boolean", "description": "The person using the workspace." },
+          "agent": { "type": "boolean", "description": "A scheduler or agent, not a person." }
+        }
+      }
+    },
+    "models": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "provider", "version", "factor", "host"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "provider": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
+          "version": { "type": "string", "minLength": 1 },
+          "factor": { "type": "number", "exclusiveMinimum": 0, "description": "How much slower than the baseline model it answers." },
+          "host": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "roles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z-]+$" }, "description": "The roles a model call can play." },
+    "mix": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["capability", "perDay", "by", "outcomes"],
+        "properties": {
+          "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "perDay": { "type": "number", "exclusiveMinimum": 0 },
+          "by": { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "you": { "type": "number", "minimum": 0 }, "ben": { "type": "number", "minimum": 0 }, "ov3": { "type": "number", "minimum": 0 } }, "description": "Relative weight of each principal starting it." },
+          "input": { "type": "object", "description": "Inputs it is started with, each field a list of values to draw from.", "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } },
+          "outcomes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 }, "description": "Percentage of runs ending in each outcome word; the empty word is a run that ended with none." },
+          "deep": { "type": "boolean", "description": "A capability that calls others." },
+          "from": { "type": "string", "$comment": "An instant from which this capability exists." },
+          "to": { "type": "string", "$comment": "An instant until which this capability exists." },
+          "depth": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "growth": { "type": "number", "exclusiveMinimum": 0, "description": "How much busier the last day is than the first." },
+    "depth": { "type": "integer", "minimum": 1, "description": "How deep a run's calls nest." },
+    "durations": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "transformation", "other", "read", "http", "model", "scrape", "queue", "persist", "overhead"],
+      "description": "For each kind of step, its quickest and slowest in milliseconds.",
+      "properties": {
+        "statement": { "$ref": "#/$defs/span" }, "transformation": { "$ref": "#/$defs/span" }, "other": { "$ref": "#/$defs/span" }, "read": { "$ref": "#/$defs/span" }, "http": { "$ref": "#/$defs/span" },
+        "model": { "$ref": "#/$defs/span" }, "scrape": { "$ref": "#/$defs/span" }, "queue": { "$ref": "#/$defs/span" }, "persist": { "$ref": "#/$defs/span" }, "overhead": { "$ref": "#/$defs/span" }
+      }
+    },
+    "slow": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["about", "capability", "op", "from", "to", "factor"],
+        "properties": {
+          "about": { "type": "string", "minLength": 1 },
+          "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "op": { "type": "string", "minLength": 1 },
+          "from": { "$ref": "#/$defs/instant" }, "to": { "$ref": "#/$defs/instant" },
+          "factor": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "pins": {
+      "type": "object", "description": "For each capability version, the model each operation is pinned to.",
+      "additionalProperties": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["model"], "properties": { "model": { "type": "string", "pattern": "^[a-z0-9-]+$" } } } }
+    },
+    "parallel": { "type": "object", "description": "For each capability, the providers it calls at once.", "additionalProperties": { "type": "array", "minItems": 2, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } } },
+    "rare": {
+      "type": "object", "additionalProperties": false, "required": ["incomplete", "issues", "retry", "refused", "reads"],
+      "description": "How often rare things happen, as shares of runs, and how many reads a run is audited with (a low and a high).",
+      "properties": {
+        "incomplete": { "$ref": "#/$defs/share" }, "issues": { "$ref": "#/$defs/share" }, "retry": { "$ref": "#/$defs/share" }, "refused": { "$ref": "#/$defs/share" },
+        "reads": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "refusals": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z_]+$" } },
+    "issues": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z_]+$" } },
+    "unknownRuns": { "type": "integer", "minimum": 0, "description": "How many runs are told of whose evidence the database does not hold." },
+    "local": {
+      "type": "object", "additionalProperties": false, "required": ["principal", "recent"],
+      "properties": { "principal": { "$ref": "#/$defs/who" }, "recent": { "type": "integer", "minimum": 0, "description": "How many runs the local session started recently." } }
+    },
+    "captures": {
+      "type": "object", "additionalProperties": false, "required": ["every", "days", "gaps"],
+      "properties": {
+        "every": { "type": "string", "pattern": "^PT[0-9]+[HMS]$", "description": "How often blocking is captured, as an ISO duration." },
+        "days": { "type": "integer", "minimum": 1 },
+        "gaps": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to", "why"], "properties": { "from": { "$ref": "#/$defs/instant" }, "to": { "$ref": "#/$defs/instant" }, "why": { "type": "string", "minLength": 1 } } } }
+      }
+    },
+    "stories": {
+      "type": "object", "additionalProperties": false, "required": ["ties", "blocker", "agent", "claims", "live"],
+      "properties": {
+        "ties": {
+          "type": "object", "additionalProperties": false, "required": ["about", "at", "writer", "runs", "batch"],
+          "properties": {
+            "about": { "type": "string", "minLength": 1 },
+            "at": { "$ref": "#/$defs/instant" },
+            "writer": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+            "runs": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["id", "capability", "by"],
+                "properties": { "id": { "$ref": "#/$defs/uuid" }, "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "by": { "$ref": "#/$defs/who" }, "invisible": { "type": "boolean", "description": "A run the default search leaves out." }, "input": { "type": "object" } }
+              }
+            },
+            "batch": { "type": "object", "additionalProperties": false, "required": ["count", "by", "capabilities"], "properties": { "count": { "type": "integer", "minimum": 1 }, "by": { "$ref": "#/$defs/who" }, "capabilities": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } } } }
+          }
+        },
+        "blocker": {
+          "type": "object", "additionalProperties": false, "required": ["about", "lease", "runs", "claim", "blocking"],
+          "properties": {
+            "about": { "type": "string", "minLength": 1 },
+            "lease": { "type": "string", "pattern": "^lease:" },
+            "runs": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["key", "id", "capability", "by", "at", "input"],
+                "properties": {
+                  "key": { "type": "string", "pattern": "^r[0-9]+$" }, "id": { "$ref": "#/$defs/uuid" }, "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "by": { "$ref": "#/$defs/who" }, "at": { "$ref": "#/$defs/instant" }, "input": { "type": "object" },
+                  "gap": { "type": "object", "additionalProperties": false, "required": ["after", "ms"], "properties": { "after": { "type": "string", "minLength": 1 }, "ms": { "type": "number", "minimum": 0 } } },
+                  "issue": { "type": "object", "additionalProperties": false, "required": ["code", "cursors"], "properties": { "code": { "type": "string", "pattern": "^[A-Z_]+$" }, "cursors": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } } } },
+                  "leaseClock": { "type": "number" },
+                  "denied": { "type": "object", "additionalProperties": false, "required": ["holder", "after", "code"], "properties": { "holder": { "type": "string", "pattern": "^r[0-9]+$" }, "after": { "type": "string", "minLength": 1 }, "code": { "type": "string", "pattern": "^[A-Z_]+$" } } },
+                  "outcome": { "type": "string", "pattern": "^[A-Z_]+$" }
+                }
+              }
+            },
+            "claim": {
+              "type": "object", "additionalProperties": false, "required": ["id", "run", "at", "session", "round", "model", "harness", "version", "text", "references"],
+              "properties": {
+                "id": { "$ref": "#/$defs/uuid" }, "run": { "$ref": "#/$defs/uuid" }, "at": { "$ref": "#/$defs/instant" },
+                "session": { "type": "string", "minLength": 1 }, "round": { "type": "integer", "minimum": 0 }, "model": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+                "harness": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 },
+                "references": { "type": "array", "items": { "$ref": "#/$defs/uuid" }, "description": "The runs the statement names." }
+              }
+            },
+            "blocking": {
+              "type": "object", "additionalProperties": false, "required": ["at", "waiter", "holder"],
+              "properties": {
+                "at": { "$ref": "#/$defs/instant" },
+                "waiter": { "type": "object", "additionalProperties": false, "required": ["session", "run", "statement", "wait", "ms", "resource"], "properties": { "session": { "type": "integer" }, "run": { "$ref": "#/$defs/uuid" }, "statement": { "type": "string", "minLength": 1 }, "wait": { "type": "string", "pattern": "^[A-Z_]+$" }, "ms": { "type": "number", "minimum": 0 }, "resource": { "type": "string", "minLength": 1 } } },
+                "holder": { "type": "object", "additionalProperties": false, "required": ["session", "statement", "mode", "transactionMs"], "properties": { "session": { "type": "integer" }, "statement": { "type": "string", "minLength": 1 }, "mode": { "type": "string", "minLength": 1 }, "transactionMs": { "type": "number", "minimum": 0 } } }
+              }
+            }
+          }
+        },
+        "agent": {
+          "type": "object", "additionalProperties": false, "required": ["about", "captured", "by", "standIns", "stopped"],
+          "properties": {
+            "about": { "type": "string", "minLength": 1 },
+            "captured": { "type": "string", "pattern": "^data/captured/[a-z0-9-]+\\.json$", "description": "The captured session record this story is built from, from the design's root." },
+            "by": { "$ref": "#/$defs/who" },
+            "standIns": {
+              "type": "array",
+              "description": "Synthetic runs standing where the record keeps nothing, each with why.",
+              "items": { "type": "object", "additionalProperties": false, "required": ["id", "capability", "at", "outcome", "because"], "properties": { "id": { "$ref": "#/$defs/uuid" }, "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "at": { "$ref": "#/$defs/instant" }, "input": { "type": "object" }, "outcome": { "type": "string", "pattern": "^[A-Z_]+$" }, "because": { "type": "string", "minLength": 1 } } }
+            },
+            "stopped": { "type": "object", "additionalProperties": false, "required": ["from", "count", "capability", "because"], "properties": { "from": { "$ref": "#/$defs/instant" }, "count": { "type": "integer", "minimum": 1 }, "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "because": { "type": "string", "minLength": 1 } } }
+          }
+        },
+        "claims": {
+          "type": "object", "additionalProperties": false, "required": ["about", "count", "from", "types", "findings"],
+          "properties": {
+            "about": { "type": "string", "minLength": 1 }, "count": { "type": "integer", "minimum": 1 }, "from": { "$ref": "#/$defs/instant" },
+            "types": { "type": "object", "additionalProperties": false, "required": ["blocked", "never-reached", "timed-out", "succeeded"], "properties": { "blocked": { "type": "integer", "minimum": 0 }, "never-reached": { "type": "integer", "minimum": 0 }, "timed-out": { "type": "integer", "minimum": 0 }, "succeeded": { "type": "integer", "minimum": 0 } }, "description": "How many of the claims are of each type; they add up to the count." },
+            "findings": { "type": "object", "additionalProperties": false, "required": ["supported", "contradicted", "unresolved", "conflicting", "unreviewed"], "properties": { "supported": { "type": "integer", "minimum": 0 }, "contradicted": { "type": "integer", "minimum": 0 }, "unresolved": { "type": "integer", "minimum": 0 }, "conflicting": { "type": "integer", "minimum": 0 }, "unreviewed": { "type": "integer", "minimum": 0 } }, "description": "How many of the claims ended in each finding; they add up to the count." }
+          }
+        },
+        "live": {
+          "type": "object", "additionalProperties": false, "required": ["about", "id", "capability", "by", "at", "input", "outcome", "seconds"],
+          "properties": {
+            "about": { "type": "string", "minLength": 1 }, "id": { "$ref": "#/$defs/uuid" }, "capability": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "by": { "$ref": "#/$defs/who" }, "at": { "$ref": "#/$defs/instant" },
+            "input": { "type": "object" }, "outcome": { "type": "null", "description": "A live run has no outcome yet." }, "seconds": { "type": "number", "exclusiveMinimum": 0, "description": "How long it is to run, in seconds." }
+          }
+        }
+      }
+    },
+    "arrivals": {
+      "type": "object", "additionalProperties": false, "required": ["about", "minutes", "perMinute", "by", "capabilities"],
+      "properties": {
+        "about": { "type": "string", "minLength": 1 }, "minutes": { "type": "number", "exclusiveMinimum": 0 }, "perMinute": { "type": "number", "exclusiveMinimum": 0 },
+        "by": { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "you": { "type": "number", "minimum": 0 }, "ben": { "type": "number", "minimum": 0 }, "ov3": { "type": "number", "minimum": 0 } } },
+        "capabilities": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+      }
+    }
+  },
+  "$defs": {
+    "instant": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$", "description": "A UTC instant." },
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "who": { "enum": ["you", "ben", "ov3"], "description": "A principal's key." },
+    "share": { "type": "number", "minimum": 0, "maximum": 1 },
+    "span": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 }, "description": "A low and a high in milliseconds." }
+  }
+}

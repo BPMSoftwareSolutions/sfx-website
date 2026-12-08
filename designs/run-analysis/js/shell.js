@@ -16,13 +16,14 @@ import { analyzeView } from './views/analyze.js';
 import { newrunView } from './views/newrun.js';
 import { sessionView } from './views/session.js';
 import { objectView } from './views/object.js';
+import { packageView } from './views/package.js';
 import { inspectorOf } from './views/inspector.js';
 import { treeOf } from './views/tree.js';
 
 /** @type {Record<string, Function>} */
-const VIEWS = { explorer: explorerView, run: runView, sql: sqlView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView, session: sessionView, object: objectView };
+const VIEWS = { explorer: explorerView, run: runView, sql: sqlView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView, session: sessionView, object: objectView, package: packageView };
 /** @type {Record<string, string>} */
-export const GLYPH = { explorer: 'history', run: 'route', sql: 'database', claim: 'explanation', compare: 'comparison', analyze: 'trend', newrun: 'play', session: 'chat', object: 'blocks' };
+export const GLYPH = { explorer: 'history', run: 'route', sql: 'database', claim: 'explanation', compare: 'comparison', analyze: 'trend', newrun: 'play', session: 'chat', object: 'blocks', package: 'receipt' };
 
 /** The whole workspace. @param {any} S @param {any} D @param {any} cache */
 export function shell(S, D, cache) {
@@ -30,7 +31,7 @@ export function shell(S, D, cache) {
   const L = S.layout;
   const V = t ? VIEWS[t.kind](S, D, t, cache) : { html: empty(D), rows: null, complete: null };
   const left = L.leftOpen && L.max == null, right = L.rightOpen && L.max == null;
-  const cols = L.narrow ? '1fr' : [left ? `${L.left}px 5px` : '', 'minmax(0,1fr)', right ? `5px ${L.right}px` : ''].filter(Boolean).join(' ');
+  const cols = L.narrow ? '1fr' : [left ? 'var(--left) 5px' : '', 'minmax(0,1fr)', right ? '5px var(--right)' : ''].filter(Boolean).join(' ');
   const pane = L.narrow ? L.pane : null;
   const out = [];
   out.push(`<div class="ra${L.narrow ? ' is-narrow' : ''}${L.max ? ` max-${L.max}` : ''}" data-kind="${t?.kind ?? ''}">`);
@@ -38,7 +39,7 @@ export function shell(S, D, cache) {
   out.push(tabs(S, D));
   out.push(commandBar(S, D, t));
   if (L.narrow) out.push(`<div class="narrow-switch seg" role="tablist" aria-label="${esc(word(D, 'shell.panes'))}">${['tree', 'main', 'inspector'].map((p) => btn(`pane:${p}`, { pane: p }, `${icon(p === 'tree' ? 'sidebar' : p === 'main' ? 'canvas' : 'panel-right')}<span>${esc(word(D, `shell.pane.${p}`))}</span>`, `seg-b${pane === p ? ' on' : ''}`, { role: 'tab', pressed: pane === p })).join('')}</div>`);
-  out.push(`<div class="ra-body" style="grid-template-columns:${cols}">`);
+  out.push(`<div class="ra-body" style="--left:${L.left}px;--right:${L.right}px;grid-template-columns:${cols}">`);
   if ((left && !L.narrow) || pane === 'tree') out.push(`<aside class="tree" aria-label="${esc(word(D, 'tree.aria'))}">${treeOf(S, D)}</aside>${L.narrow ? '' : splitter(D, 'left', L.left)}`);
   if (!L.narrow || pane === 'main') out.push(`<main class="main${t?.detached ? ' is-detached' : ''}" aria-label="${esc(t ? titleOf(D, t) : word(D, 'shell.empty'))}">${t?.detached ? detached(D, t) : V.html}</main>`);
   if ((right && !L.narrow) || pane === 'inspector') out.push(`${L.narrow ? '' : splitter(D, 'right', L.right)}<aside class="insp" aria-label="${esc(word(D, 'inspector.aria'))}">${inspectorOf(S, D)}</aside>`);
@@ -135,7 +136,7 @@ function palette(S, D, t) {
 /** What a toast says after an action. @param {any} S @param {any} D */
 function toast(S, D) {
   const x = S.toast;
-  const text = x.kind === 'export' ? word(D, 'toast.export', { rows: x.rows, matched: x.matched, independent: x.independent, digest: x.digest.slice(0, 19), format: x.format }) : x.kind === 'saved' ? word(D, 'toast.saved', { n: x.n, digest: x.digest.slice(0, 19) }) : x.kind === 'package' ? word(D, 'toast.package', { n: x.n, rows: x.rows, digest: x.digest.slice(0, 19) }) : x.kind === 'export-sql' ? word(D, 'toast.exportSql') : '';
+  const text = x.kind === 'export' ? word(D, 'toast.export', { rows: x.rows, matched: x.matched, independent: x.independent, digest: x.digest.slice(0, 19), format: x.format }) : x.kind === 'saved' ? word(D, 'toast.saved', { n: x.n, digest: x.digest.slice(0, 19) }) : x.kind === 'package' ? word(D, 'toast.package', { n: x.n, rows: x.rows, digest: x.digest.slice(0, 19) }) : x.kind === 'export-sql' ? word(D, 'toast.exportSql') : x.kind === 'copied' ? word(D, 'toast.copied', { text: String(x.text).length > 48 ? `${String(x.text).slice(0, 48)}…` : x.text }) : x.kind === 'catalog' ? word(D, 'toast.catalog', { at: x.at }) : '';
   const ok = x.kind !== 'export' || x.rows === x.independent;
   return `<div class="toast tone-${ok ? 'green' : 'red'}" role="status" data-t="toast">${icon(ok ? 'check-circle' : 'alert')}<span>${esc(text)}</span></div>`;
 }

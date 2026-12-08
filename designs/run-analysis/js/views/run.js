@@ -52,10 +52,11 @@ export function runView(S, D, t) {
   const I = inspected(S, D, t.run, at);
   if (!I) return { html: `<div class="empty">${icon('search', 'big')}<h2>${esc(word(D, 'run.notFound', { id: t.run }))}</h2><p>${esc(R.notFoundBody)}</p></div>`, rows: null, complete: null };
   const r = I.r;
-  const ex = I.execs.find((/** @type {any} */ x) => x.key === t.exec) ?? I.execs[0];
+  // A run admitted that never executed has no execution: its circuit is drawn as declared, unlit, under what the rows say happened instead.
+  const ex = I.execs.find((/** @type {any} */ x) => x.key === t.exec) ?? I.execs[0] ?? { key: 'root', i: 0, parent: null, cap: r.cap, ops: [], start: null, end: null, never: true };
   const out = [`<section class="ri" data-run="${esc(r.id)}">`];
   out.push(headOf(S, D, t, I));
-  if (I.state === 'active' || t.follow.freezeAt != null || !t.follow.connected) out.push(liveOf(S, D, t, I, at));
+  if (I.state === 'active' || t.follow.freezeAt != null || !t.follow.connected || t.follow.resumedFrom != null) out.push(liveOf(S, D, t, I, at));
   out.push(milestonesOf(S, D, t, I));
   out.push(timelineOf(S, D, t, I));
   const views = ['circuit', 'waterfall', 'calls', 'events', 'documents', 'raw'];
@@ -63,6 +64,7 @@ export function runView(S, D, t) {
   out.push(`<div class="ri-views"><div class="seg" role="tablist" aria-label="${esc(R.viewsAria)}">${views.map((v) => btn(`view:${v}`, { view: v }, `${icon(R.viewGlyphs[v])}<span>${esc(R.views[v])}</span><em>${/** @type {any} */ (counts)[v]}</em>`, `seg-b${t.view === v ? ' on' : ''}`, { role: 'tab', pressed: t.view === v })).join('')}</div>
     <span class="grow"></span><span class="sync">${icon('link')}${esc(R.synced)}${t.cursor != null ? ` <b>${esc(word(D, 'run.atCursor', { cursor: t.cursor }))}</b>` : ''}${t.part ? ` · <code>${esc(t.part)}</code>` : ''}</span></div>`);
   out.push(`<div class="ri-body v-${t.view}">`);
+  if (ex.never) out.push(`<p class="note tone-red" data-t="run:never">${icon('stop')}${esc(word(D, 'run.never', { at: iso7(r.admitted) }))}</p>`);
   if (t.view === 'circuit') out.push(circuitOf(S, D, t, I, ex));
   if (t.view === 'waterfall') out.push(waterfallOf(S, D, t, I, ex));
   if (t.view === 'calls') out.push(callsOf(S, D, t, I));
@@ -81,16 +83,16 @@ function headOf(S, D, t, I) {
   const attempt = r.attempts.length ? word(D, 'run.attemptOf', { n: t.attempt ?? r.attempts.length, of: r.attempts.length }) : R.noAttempt;
   return `<div class="ri-head">
     <div class="ri-id">${icon('route')}<code class="full" data-copy="${esc(r.id)}" title="${esc(R.copy)}">${esc(r.id)}</code>${btn('copy:run', { copy: r.id }, icon('copy'), 'tb icon-only sm', { title: R.copy })}
-      ${pill(D.surface.words[I.state] ?? I.state, toneOf(I.state), R.head.state)}${r.outcome && (I.state === 'completed' || I.state === 'failed') ? pill(r.outcome.variant || R.unmatched, toneOf(r.outcome.classification === 'success' ? 'ok' : r.outcome.classification === 'refused' ? 'refused' : r.outcome.classification === 'failure' ? 'failed' : 'unmatched'), R.head.outcome) : ''}${pill(D.surface.words[I.evidence.word] ?? I.evidence.word, toneOf(I.evidence.word), R.head.evidence)}${r.story === 'arrival' || r.story === 'live' ? pill(R.live, 'blue') : ''}${r.standIn ? pill(R.standIn, 'amber', r.standIn) : ''}</div>
+      ${pill(D.surface.words[I.state] ?? I.state, toneOf(I.state), R.head.state)}${r.outcome && (I.state === 'completed' || I.state === 'failed') ? pill(r.outcome.variant || R.unmatched, toneOf(r.outcome.classification === 'success' ? 'ok' : r.outcome.classification === 'refused' ? 'refused' : r.outcome.classification === 'failure' ? 'failed' : 'unmatched'), R.head.outcome) : ''}${pill(D.surface.words[I.evidence.word] ?? I.evidence.word, toneOf(I.evidence.word), R.head.evidence)}${r.story === 'arrival' || r.story === 'live' ? pill(R.live, 'blue') : ''}${r.standIn ? pill(R.standIn, 'amber', r.standIn) : ''}${r.story === 'agent' ? pill(R.captured, 'violet', R.capturedTitle) : ''}</div>
     <div class="ri-kvs">
       ${kv('capability', `${esc(r.cap)} <em>v${esc(r.version ?? '?')}</em>`)}
       ${kv('declaration', decl.definition ? `<code title="${esc(decl.definition)}">${esc(String(decl.definition).slice(0, 18))}</code> ${decl.held ? pill(R.held, 'green') : pill(R.notHeld, 'amber')}` : pill(R.notHeld, 'amber'))}
       ${kv('attempt', esc(attempt))}
       ${kv('environment', `${esc(D.fixture.environment)} · <code>${esc(r.writer)}</code>`)}
       ${kv('principal', esc(D.fixture.principals.find((/** @type {any} */ p) => p.id === r.principal)?.name ?? r.principal))}
-      ${kv('started', when(D, S, r.started <= seenAt(S, t) ? r.started : null))}
+      ${kv('started', when(D, S, I.state !== 'never' && r.started <= seenAt(S, t) ? r.started : null))}
       ${kv('ended', when(D, S, r.ended != null && r.ended <= seenAt(S, t) ? r.ended : null))}
-      ${kv('elapsed', I.elapsed != null ? `<span class="num">${esc(dur(I.elapsed))}</span>` : `<span class="muted">${esc(R.running)}</span>`)}
+      ${kv('elapsed', I.elapsed != null ? `<span class="num">${esc(dur(I.elapsed))}</span>` : `<span class="muted">${esc(I.state === 'never' ? D.surface.words.never : R.running)}</span>`)}
     </div>
     <div class="ri-acts">
       ${btn('claim', { open: { kind: 'claim', run: r.id } }, `${icon('explanation')}<span>${esc(R.checkClaim)}</span>`, 'tb')}
@@ -106,7 +108,10 @@ function headOf(S, D, t, I) {
 /** Following a run still going: the connection, the last cursor read, late arrivals, and a point in time to freeze at. @param {any} S @param {any} D @param {any} t @param {any} I @param {number} at */
 function liveOf(S, D, t, I, at) {
   const R = D.surface.run.follow, f = t.follow;
-  const lastRead = I.last;
+  // What has been read is what a persisted chunk holds; what happened after the last of it is in flight, not a gap.
+  const readMax = I.events.reduce((/** @type {number} */ m, /** @type {any} */ e) => Math.max(m, e.cursor ?? 0), 0);
+  const lastRead = readMax ? { cursor: readMax, t: I.r.skeleton[readMax - 1].t } : null;
+  const holes = I.unread.filter((/** @type {number} */ c) => c < readMax).length, inFlight = I.unread.length - holes;
   const late = I.chunks.filter((/** @type {any} */ c) => c.received - I.r.skeleton[c.last - 1].t > 2000 * PER_MS).length;
   const resumed = f.resumedFrom != null ? `<span class="lv-i">${icon('resume')}${esc(word(D, 'run.follow.resumed', { from: f.resumedFrom, got: (lastRead?.cursor ?? 0) - f.resumedFrom, dupes: f.dupes ?? 0 }))}</span>` : '';
   const conn = f.connected ? pill(R.connected, 'green') : pill(R.lost, 'red');
@@ -116,12 +121,22 @@ function liveOf(S, D, t, I, at) {
     <span class="lv-i"><span>${esc(R.lastRead)}</span><b>${esc(word(D, 'run.atCursor', { cursor: lastRead?.cursor ?? 0 }))}</b>${when(D, S, lastRead?.t ?? null, { short: true })}</span>
     <span class="lv-i"><span>${esc(R.chunks)}</span><b>${I.chunks.length}</b></span>
     <span class="lv-i"><span>${esc(R.late)}</span><b>${late}</b></span>
-    <span class="lv-i"><span>${esc(R.gaps)}</span><b>${I.unread.length}</b></span>
+    <span class="lv-i" title="${esc(R.inFlightTitle)}"><span>${esc(R.inFlight)}</span><b>${inFlight}</b></span>
+    <span class="lv-i"><span>${esc(R.gaps)}</span><b>${holes}</b></span>
     ${resumed}
     <span class="grow"></span>
     ${f.freezeAt != null ? `<span class="lv-i">${esc(R.frozenAt)} ${when(D, S, f.freezeAt, { short: true })}</span>${btn('live:unfreeze', { follow: { freeze: false } }, `${icon('play')}<span>${esc(R.unfreeze)}</span>`, 'tb sm')}` : btn('live:freeze', { follow: { freeze: true } }, `${icon('pin')}<span>${esc(R.freeze)}</span>`, 'tb sm', { off: I.state !== 'active' })}
-    ${f.connected ? btn('live:drop', { follow: { connected: false, lostAt: S.now, lostCursor: lastRead?.cursor ?? 0 } }, `${icon('signal-off')}<span>${esc(R.drop)}</span>`, 'tb sm', { title: R.dropTitle }) : btn('live:reconnect', { follow: { connected: true, resumedFrom: f.lostCursor ?? 0, dupes: 0, lostAt: null } }, `${icon('refresh')}<span>${esc(R.reconnect)}</span>`, 'tb sm primary')}
+    ${f.connected ? btn('live:drop', { follow: { connected: false, lostAt: S.now, lostCursor: lastRead?.cursor ?? 0, resend: resendOf(I, lastRead?.cursor ?? 0) } }, `${icon('signal-off')}<span>${esc(R.drop)}</span>`, 'tb sm', { title: R.dropTitle }) : btn('live:reconnect', { follow: { connected: true, resumedFrom: f.lostCursor ?? 0, dupes: f.resend ?? 0, lostAt: null } }, `${icon('refresh')}<span>${esc(R.reconnect)}</span>`, 'tb sm primary')}
   </div>`;
+}
+
+/**
+ * What the stream sends again on reconnecting: the last chunk read, whose acknowledgement went with the connection. The inspector keeps every
+ * cursor it has read, so each resent record is dropped and counted, never shown twice. @param {any} I @param {number} cursor
+ */
+function resendOf(I, cursor) {
+  const c = I.chunks.filter((/** @type {any} */ x) => x.decoded && x.first <= cursor).pop();
+  return c ? Math.min(cursor, c.first + c.count - 1) - c.first + 1 : 0;
 }
 
 /** The milestones, each with the row that evidences it, or none. @param {any} S @param {any} D @param {any} t @param {any} I */
@@ -267,10 +282,10 @@ const section = (h, body, tone, extra = '') => `<section class="ls tone-${tone}"
 /** A value as the lens shows it: tree (JSON), text, bytes or diff. @param {string} mode @param {any} v @param {any} D */
 function lensValue(mode, v, D) {
   const text = JSON.stringify(v, null, 2);
-  if (mode === 'text') return `<pre class="lv mono">${esc(JSON.stringify(v))}</pre>`;
-  if (mode === 'bytes') { const b = new TextEncoder().encode(JSON.stringify(v)); return `<pre class="lv mono bytes">${esc(Array.from(b.slice(0, 512), (x, i) => `${x.toString(16).padStart(2, '0')}${(i + 1) % 16 ? ' ' : '\n'}`).join(''))}${b.length > 512 ? `\n… ${b.length - 512} ${D.surface.run.lens.moreBytes}` : ''}</pre>`; }
-  if (mode === 'diff') return `<pre class="lv mono">${esc(D.surface.run.lens.diffHint)}</pre>`;
-  return `<pre class="lv mono">${jsonHtml(text)}</pre>`;
+  if (mode === 'text') return `<pre class="jv mono">${esc(JSON.stringify(v))}</pre>`;
+  if (mode === 'bytes') { const b = new TextEncoder().encode(JSON.stringify(v)); return `<pre class="jv mono bytes">${esc(Array.from(b.slice(0, 512), (x, i) => `${x.toString(16).padStart(2, '0')}${(i + 1) % 16 ? ' ' : '\n'}`).join(''))}${b.length > 512 ? `\n… ${b.length - 512} ${D.surface.run.lens.moreBytes}` : ''}</pre>`; }
+  if (mode === 'diff') return `<pre class="jv mono">${esc(D.surface.run.lens.diffHint)}</pre>`;
+  return `<pre class="jv mono">${jsonHtml(text)}</pre>`;
 }
 /** A chunk's provenance: table and key, cursors, received, stored and recomputed digests, verification. @param {any} D @param {any} I @param {any} k */
 export function chunkLine(D, I, k) {
@@ -363,7 +378,7 @@ function documentsOf(S, D, t, I) {
   const out = [];
   out.push(`<h4>${icon('envelope')}${esc(R.request)} <i class="tag tone-violet">N-01</i></h4>${q ? `<div class="doc">${btn('doc:request', { select: { kind: 'row', table: 'evidence.run_request', run: I.id, key: q.request_id } }, `<code>${esc(q.request_id)}</code><span>${esc(q.response)}</span><code title="${esc(q.request_digest)}">${esc(String(q.request_digest).slice(0, 18))}</code>`, 'doc-b')}</div>` : `<p class="muted">${esc(R.noRequest)}</p>`}`);
   out.push(`<h4>${icon('rows')}${esc(word(D, 'run.docs.chunks', { n: I.chunks.length }))}</h4><div class="grid-wrap"><table class="grid"><thead><tr><th>${esc(R.cursors)}</th><th>${esc(R.records)}</th><th>${esc(R.received)}</th><th>${esc(R.stored)}</th><th>${esc(R.recomputed)}</th><th>${esc(R.verification)}</th></tr></thead><tbody>${I.chunks.map((/** @type {any} */ k) => `<tr class="${S.sel?.kind === 'chunk' && S.sel.first === k.first && S.sel.run === I.id ? 'on' : ''}"><td>${btn(`chunk:${k.first}`, { select: { kind: 'chunk', run: I.id, first: k.first } }, `<code>${k.first}–${k.last}</code>`, 'link')}</td><td class="c-number"><span class="num">${k.count}</span></td><td>${when(D, S, k.received, { short: true })}</td><td><code title="${esc(k.stored ?? '')}">${esc(k.stored ? k.stored.slice(0, 12) : '—')}</code></td><td><code title="${esc(k.recomputed ?? '')}">${esc(k.recomputed ? k.recomputed.slice(0, 12) : '—')}</code></td><td>${pill(D.surface.words[k.state] ?? k.state, toneOf(k.state))}</td></tr>`).join('')}</tbody></table></div>`);
-  out.push(`<h4>${icon('receipt')}${esc(R.completion)}</h4>${comp ? `<pre class="lv mono">${jsonHtml(JSON.stringify(JSON.parse(comp.run_json), null, 2))}</pre>` : `<p class="muted">${esc(R.noCompletion)}</p>`}`);
+  out.push(`<h4>${icon('receipt')}${esc(R.completion)}</h4>${comp ? `<pre class="jv mono">${jsonHtml(JSON.stringify(JSON.parse(comp.run_json), null, 2))}</pre>` : `<p class="muted">${esc(R.noCompletion)}</p>`}`);
   return out.join('');
 }
 /** Every row the database keeps about the run, by table, as the table holds it. @param {any} S @param {any} D @param {any} t @param {any} I */

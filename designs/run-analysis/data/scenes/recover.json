@@ -1,0 +1,148 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "recover",
+  "short": "Lost response",
+  "title": "Recover an uncertain submission",
+  "question": "I submitted a run and the answer never came back. Did it run, and can I attach to it without running it twice?",
+  "about": "A fork of the statements read the lease turned away, submitted again with its response lost on the way back. You find the original admission by its correlation id, submit again under the same idempotency key without a second execution, attach to the live run, drop your connection and resume without a duplicated event, then see a real refusal beside it. Simulated: the submission is drawn from the design's admission and no run is admitted.",
+  "covers": [
+    "newrun",
+    "fork",
+    "correlation",
+    "idempotency",
+    "lost",
+    "recover",
+    "live",
+    "reconnect",
+    "refusal",
+    "control"
+  ],
+  "start": {
+    "tabs": [
+      {
+        "kind": "newrun",
+        "source": "c41d8a27-93be-4f10-b5c6-2d7e8f0a1b93"
+      }
+    ]
+  },
+  "ends": {
+    "kind": "newrun"
+  },
+  "chapters": [
+    {
+      "id": "lost",
+      "title": "The answer that never came",
+      "beats": [
+        {
+          "id": "fork",
+          "say": "The lease turned the third statements read away, so you fork it to try again now the lease is free. Every request carries a correlation id and an idempotency key of its own.",
+          "do": [
+            {
+              "hover": "nr:submit"
+            }
+          ]
+        },
+        {
+          "id": "submit",
+          "say": "You submit it, and the response is lost on the way back. The page doesn't guess whether it was admitted. It says the response was lost.",
+          "do": [
+            {
+              "click": "nr:lose"
+            },
+            {
+              "click": "nr:submit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "found",
+      "title": "Found by correlation",
+      "beats": [
+        {
+          "id": "recover",
+          "say": "Find it by its correlation id, and the platform's own request rows answer. The request was admitted, and its run is already running.",
+          "do": [
+            {
+              "click": "nr:recover"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "say": "Submit again under the same idempotency key and the platform hands back the same run, so nothing executes twice.",
+          "do": [
+            {
+              "click": "nr:submit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attach",
+      "title": "Attached, dropped, resumed",
+      "beats": [
+        {
+          "id": "attach",
+          "say": "Open the run and you're attached to it live, reading each chunk of its trace as it's persisted.",
+          "do": [
+            {
+              "click": "nr:run:1"
+            },
+            {
+              "clock": 2
+            }
+          ]
+        },
+        {
+          "id": "drop",
+          "say": "Then your own connection drops. The run carries on without you, and the page keeps the last cursor you read.",
+          "do": [
+            {
+              "click": "live:drop"
+            },
+            {
+              "clock": 4
+            }
+          ]
+        },
+        {
+          "id": "resume",
+          "say": "Reconnect, and reading picks up from that cursor. The stream sends the last chunk again because its acknowledgement was lost, and every repeated record is dropped and counted.",
+          "do": [
+            {
+              "click": "live:reconnect"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "title": "A real refusal",
+      "beats": [
+        {
+          "id": "refused",
+          "say": "A refusal looks different. A request without its ticker is refused at admission with its code, the request is kept, and no run exists at all.",
+          "do": [
+            {
+              "click": "tab:t1"
+            },
+            {
+              "click": "nr:new-id"
+            },
+            {
+              "type": "field:ticker",
+              "text": ""
+            },
+            {
+              "click": "nr:submit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

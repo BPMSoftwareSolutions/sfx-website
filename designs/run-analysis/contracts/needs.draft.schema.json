@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/needs.draft.json",
+  "title": "What the backend must add for run analysis",
+  "description": "data/needs.json: the commission's operation families and what each returns; the kinds of backend that own a need (the identity database, the API catalogue, the kernel); the inventory of what the actual contracts hold today, each entry naming the needs it lacks; and each need, named, with the screen that triggers it, the request it takes, the response it returns, the evidence it keeps and the scene step that accepts it. scripts/check.mjs holds that every scene and step named exists, every need the inventory or data/proposed.json names is here, and every family and kind is declared.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "families", "kinds", "inventory", "needs"],
+  "properties": {
+    "$schema": { "const": "../contracts/needs.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "families": {
+      "type": "object",
+      "propertyNames": { "enum": ["discover", "execute", "resolve", "capture", "submit", "save"] },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "glyph", "returns"],
+        "properties": { "word": { "type": "string", "minLength": 1 }, "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "returns": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "kinds": {
+      "type": "object",
+      "propertyNames": { "enum": ["estate", "catalogue", "kernel"] },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "glyph", "does"],
+        "properties": { "word": { "type": "string", "minLength": 1 }, "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "does": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["family", "contract", "holds", "lacks"],
+        "properties": {
+          "family": { "enum": ["discover", "execute", "resolve", "capture", "submit", "save"] },
+          "contract": { "type": "string", "minLength": 1 },
+          "holds": { "type": "string", "minLength": 1 },
+          "lacks": { "type": ["string", "null"], "pattern": "^N-\\d{2}(, N-\\d{2})*$" }
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "family", "kind", "word", "what", "objects", "screen", "request", "response", "evidence", "scene", "beat"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^N-\\d{2}$" },
+          "family": { "enum": ["discover", "execute", "resolve", "capture", "submit", "save"] },
+          "kind": { "enum": ["estate", "catalogue", "kernel"] },
+          "word": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "what": { "type": "string", "minLength": 1 },
+          "objects": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" } },
+          "screen": { "type": "string", "minLength": 1 },
+          "request": { "type": "string", "minLength": 1 },
+          "response": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "string", "minLength": 1 },
+          "scene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "beat": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]*$" }
+        }
+      }
+    }
+  }
+}

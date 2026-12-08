@@ -1,0 +1,195 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "regression",
+  "short": "Regression",
+  "title": "Explain a regression",
+  "question": "The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain?",
+  "about": "Every run of the executive financial report, both revisions, measured by its 95th percentile. You brush from the day the new revision appeared, see the contributors by revision and by operation, align the same operation across the two revisions, read its provider testimony, fork the slow run with one binding changed, execute it and compare all three. Operation 3 comes back with its binding; operation 2's extra seconds had no configuration difference and stay unexplained. Simulated: the history is the design's fixture and the fork is laid out by it, so no model is called and no run is admitted.",
+  "covers": [
+    "analyze",
+    "p95",
+    "brush",
+    "revision",
+    "contributors",
+    "compare",
+    "align",
+    "provider",
+    "fork",
+    "binding",
+    "account",
+    "unexplained"
+  ],
+  "start": {
+    "tabs": [
+      {
+        "kind": "analyze",
+        "q": {
+          "grain": "runs",
+          "scope": "all",
+          "search": "",
+          "time": null,
+          "where": [{ "field": "capability", "op": "like", "value": "generate-executive-financial-report-v%" }],
+          "sort": [],
+          "page": { "size": 50, "pages": 1 },
+          "membership": "live",
+          "frozenAt": null,
+          "group": null
+        }
+      }
+    ]
+  },
+  "ends": {
+    "kind": "compare"
+  },
+  "chapters": [
+    {
+      "id": "where",
+      "title": "Where the time went",
+      "beats": [
+        {
+          "id": "chart",
+          "say": "This is every run of the financial report, both revisions together, measured by the 95th percentile of its elapsed time. Each bar is a day, and the dashed line marks the day the new revision ran first.",
+          "do": [
+            {
+              "hover": "bar:20"
+            }
+          ]
+        },
+        {
+          "id": "brush",
+          "say": "Brush from that line to today and the page measures the brush against the same span before it. Seventy-five runs since the change are set against fifty-nine before.",
+          "do": [
+            {
+              "click": "change:generate-executive-financial-report-v13 v125067"
+            }
+          ]
+        },
+        {
+          "id": "revision",
+          "say": "Split by revision, the old one sat near twenty seconds and the new one near twenty-nine. Below that, the operations line up by name, and operation 3 carries almost all of the rise.",
+          "do": [
+            {
+              "choose": "dim",
+              "value": "version"
+            }
+          ]
+        },
+        {
+          "id": "account",
+          "say": "Percentiles don't add, so the accounting underneath uses means. Operation 3 accounts for nearly eight seconds, and everything else together comes to less than one.",
+          "do": [
+            {
+              "hover": "an:account"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aligned",
+      "title": "The same operation in two revisions",
+      "beats": [
+        {
+          "id": "compare",
+          "say": "Open the slowest run since the change beside a typical run from before it. Each run's first configuration difference is named, and the rest are one hover away.",
+          "do": [
+            {
+              "click": "an:compare"
+            }
+          ]
+        },
+        {
+          "id": "align",
+          "say": "The two revisions are different capabilities, so by identity nothing lines up. Align across revisions instead and every operation meets its twin, with the time it gained or lost.",
+          "do": [
+            {
+              "click": "align:revision"
+            }
+          ]
+        },
+        {
+          "id": "testimony",
+          "say": "Open operation 3's call to its provider in both runs. The old revision reached one model's host in under eight seconds, while the new one reached a different model's host and took twenty-one.",
+          "do": [
+            {
+              "click": "diff:generate-executive-financial-report/operation.3>ask-model/exchange>http-exchange#exchange@1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "title": "One binding changed",
+      "beats": [
+        {
+          "id": "open",
+          "say": "That's a lead, and it isn't proof yet. Fork the slow run from the comparison, and every setting arrives inherited from its source.",
+          "do": [
+            {
+              "click": "fork:64e1cc81"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Change one thing, the model operation 3 is bound to. The settings mark that binding overridden, and the request shows exactly what goes to admission.",
+          "do": [
+            {
+              "choose": "nr:bind:operation.3",
+              "value": "deepseek-flash"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Submit it and let it execute. It finishes in about twelve seconds, against nearly thirty-three for the run it was forked from.",
+          "do": [
+            {
+              "click": "nr:submit"
+            },
+            {
+              "clock": 30
+            }
+          ]
+        },
+        {
+          "id": "three",
+          "say": "Take the new run back into the comparison and align across revisions again. Now there are three runs, the typical one as the baseline.",
+          "do": [
+            {
+              "click": "nr:compare"
+            },
+            {
+              "click": "align:revision"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "title": "What remains unexplained",
+      "beats": [
+        {
+          "id": "explained",
+          "say": "With its binding back, operation 3 lands within a second of the old revision. That part of the slowdown is explained by the binding.",
+          "do": [
+            {
+              "hover": "acct:43c4d8f6"
+            }
+          ]
+        },
+        {
+          "id": "unexplained",
+          "say": "Operation 2 is another story. In the slow run it took almost seven seconds longer at the same provider. Nothing in its configuration changed, so the evidence leaves that part unexplained.",
+          "do": [
+            {
+              "click": "diff:generate-executive-financial-report/operation.2>ask-system-one/exchange>http-exchange#exchange@1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

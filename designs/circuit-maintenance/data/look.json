@@ -168,10 +168,7 @@
       2,
       0.5
     ],
-    "height": 140,
-    "agentCps": 420,
-    "writeSteps": 24,
-    "writeMs": 1400
+    "height": 140
   },
   "mcp": {
     "pad": 28,
@@ -260,6 +257,7 @@
     "vgap": 28
   },
   "agent": {
-    "checks": 4
+    "checks": 4,
+    "calls": 8
   }
 }

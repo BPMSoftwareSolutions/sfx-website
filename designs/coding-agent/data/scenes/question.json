@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "question",
+  "short": "A question",
+  "title": "Ask a question, get an answer",
+  "about": "An engineering question with nothing to build. SideFX answers it from what Run Analysis records about leases and locks, creates no assignment and asks the engineer to choose nothing. Each answer opens, only when asked, onto the passage it rests on.",
+  "covers": ["answer", "source", "follow-up"],
+  "tells": ["request", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "Ask",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "An engineer has a question and nothing to build. They type it into the Workbench's own composer and send it.",
+          "do": [{ "type": "input:prompt", "text": "What's the difference between an application lease and a database lock?" }, { "click": "act:send" }]
+        },
+        {
+          "id": "answered",
+          "say": "SideFX looks it up and answers in two short paragraphs: what a lease is, and what a lock is. No assignment, nothing to choose, no blueprint.",
+          "do": [{ "clock": 3.5 }]
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "title": "Where it comes from",
+      "beats": [
+        {
+          "id": "source",
+          "say": "An answer opens only when the engineer asks. The first click shows the passage it rests on: what Run Analysis records about a lease.",
+          "do": [{ "click": "open:c1.1/lease" }]
+        },
+        {
+          "id": "evidence",
+          "say": "One level deeper, the rows that would show it. Each relation opens on its own, so nothing below a closed one is drawn.",
+          "do": [{ "click": "open:c1.1/lease/evidence" }]
+        },
+        {
+          "id": "why",
+          "say": "A plain “Why?” is read against the conversation: it follows the answer just given, and still builds nothing.",
+          "do": [{ "type": "input:prompt", "text": "Why does that matter?" }, { "click": "act:send" }, { "clock": 2.5 }]
+        }
+      ]
+    }
+  ]
+}

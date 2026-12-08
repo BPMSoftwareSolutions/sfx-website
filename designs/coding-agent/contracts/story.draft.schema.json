@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/story.draft.json",
+  "title": "The review page, and how messages are matched",
+  "description": "The review page's words, its scenes in order, the screens drawn from their replay, the brief's acceptance with the beats that show each item, and what is the platform's; and the order the conversations are matched in, the fallback, and the examples the composer offers. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "title", "lede", "how", "sections", "scenes", "screens", "acceptance", "real", "conversations", "fallback", "examples"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "lede": { "type": "string", "minLength": 1 },
+    "how": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/glyphed" } },
+    "sections": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+    "scenes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "screens": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["scene", "after", "title", "note"], "properties": { "scene": { "$ref": "#/$defs/id" }, "after": { "$ref": "#/$defs/id" }, "title": { "type": "string", "minLength": 1 }, "note": { "type": "string", "minLength": 1 } } } },
+    "acceptance": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["n", "text", "beats"],
+        "properties": { "n": { "type": "integer", "minimum": 1, "maximum": 8 }, "text": { "type": "string", "minLength": 1 }, "beats": { "type": "array", "minItems": 1, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "minItems": 2, "maxItems": 2 } } }
+      }
+    },
+    "real": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/glyphed" } },
+    "conversations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "fallback": { "$ref": "#/$defs/id" },
+    "examples": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["reply", "word", "glyph"], "properties": { "reply": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$" }, "word": { "type": "string", "minLength": 1 }, "glyph": { "$ref": "#/$defs/glyph" } } } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "glyphed": { "type": "object", "additionalProperties": false, "required": ["glyph", "text"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "text": { "type": "string", "minLength": 1 } } }
+  }
+}

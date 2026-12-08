@@ -178,205 +178,70 @@
    "title": "Its circuit, built by the agent",
    "beats": [
     {
-     "id": "new",
-     "say": "From here the cursor is the agent's, in violet. It starts a new capability, and its panel docks beside the workbench with its plan.",
+     "id": "start",
+     "say": "From here the agent works on its own, the way a coding assistant does. Its panel lists its tasks, what it's working on and every call it makes, and the workbench follows it.",
      "do": [
       {
-       "click": "top:new"
+       "turn": "agent"
       },
       {
-       "type": "input:id",
-       "text": "check-dividend-safety"
+       "wait": 1800
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "inputs",
+     "say": "It creates the two input fields, the ticker and the list of peers, each from its line of the blueprint.",
+     "do": [
+      {
+       "turn": "agent"
       },
       {
-       "click": "ok"
+       "wait": 900
+      },
+      {
+       "turn": "agent"
+      },
+      {
+       "wait": 900
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "operations",
+     "say": "Then it creates the five operations and binds their providers. That covers the statements reader, a model for the explanation and System One to check it.",
+     "do": [
+      {
+       "turn": "agent"
       },
       {
        "wait": 700
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "fields",
-     "say": "It adds the ticker, required and held to the pattern exchange symbols follow, and then the list of peers.",
-     "do": [
-      {
-       "click": "add:field"
       },
       {
-       "type": "input:name",
-       "text": "ticker"
+       "turn": "agent"
       },
       {
-       "click": "opt:required:yes"
+       "wait": 700
       },
       {
-       "type": "input:f-pattern",
-       "text": "^[A-Z][A-Z.]{0,9}$"
+       "turn": "agent"
       },
       {
-       "type": "input:description",
-       "text": "The stock symbol as its exchange lists it"
+       "wait": 700
       },
       {
-       "click": "ok"
+       "turn": "agent"
       },
       {
-       "click": "add:field"
+       "wait": 700
       },
       {
-       "type": "input:name",
-       "text": "peers"
+       "turn": "agent"
       },
       {
-       "click": "opt:type:array"
-      },
-      {
-       "click": "opt:f-items:string"
-      },
-      {
-       "type": "input:description",
-       "text": "Up to ten peers to compare it with"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "fetch",
-     "say": "Then the first step. It calls the statements reader the catalogue already has, its request composed from the ticker.",
-     "do": [
-      {
-       "click": "event"
-      },
-      {
-       "click": "add:operation"
-      },
-      {
-       "click": "opt:step:invocation"
-      },
-      {
-       "type": "input:name",
-       "text": "fetch-statements"
-      },
-      {
-       "type": "input:find",
-       "text": "statements"
-      },
-      {
-       "click": "pick:read-yahoo-financial-statements"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "wait": 800
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "transforms",
-     "say": "Next come the two steps it works out itself, the ratios and the verdict, with nothing to call.",
-     "do": [
-      {
-       "click": "add:operation"
-      },
-      {
-       "click": "opt:step:transform"
-      },
-      {
-       "type": "input:name",
-       "text": "work-ratios"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "add:operation"
-      },
-      {
-       "click": "opt:step:transform"
-      },
-      {
-       "type": "input:name",
-       "text": "classify-dividend"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "explain",
-     "say": "Then the model that writes the explanation, told to cite the two ratios exactly as given, and no other figure.",
-     "do": [
-      {
-       "click": "add:operation"
-      },
-      {
-       "click": "opt:step:model"
-      },
-      {
-       "type": "input:role",
-       "text": "explain-verdict"
-      },
-      {
-       "click": "use:openai"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "act:instructions"
-      },
-      {
-       "type": "input:instructions",
-       "text": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
-      },
-      {
-       "type": "input:schema",
-       "text": "dividend-explanation.v1"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "judge",
-     "say": "And System One, which answers whether every figure in the explanation is one of the ratios.",
-     "do": [
-      {
-       "click": "add:operation"
-      },
-      {
-       "click": "opt:step:system-one"
-      },
-      {
-       "type": "input:role",
-       "text": "grounding-check"
-      },
-      {
-       "click": "use:typesafe-ai"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "act:instructions"
-      },
-      {
-       "type": "input:instructions",
-       "text": "Is every figure in the explanation one of the ratios it was given?"
-      },
-      {
-       "click": "ok"
+       "wait": 700
       }
      ],
      "by": "agent"
@@ -384,32 +249,18 @@
    ]
   },
   {
-   "id": "expressions",
-   "title": "Its expressions, checked and mended",
+   "id": "sej",
+   "title": "Its SEJ, checked and mended",
    "beats": [
     {
      "id": "ratios",
-     "say": "It writes the ratios as one expression, in the same editor a person uses, and tries it on McDonald's latest statements.",
+     "say": "It writes the expression that works out the ratios, and runs it on McDonald's statements in the guided editor.",
      "do": [
       {
-       "click": "operation:work-ratios"
+       "turn": "agent"
       },
       {
-       "click": "act:sej"
-      },
-      {
-       "write": "input:sej",
-       "text": "{\"op\":\"let\",\"bindings\":{\"ni\":{\"op\":\"path\",\"path\":\"fetch-statements.income.netIncome.0\"},\"cfo\":{\"op\":\"path\",\"path\":\"fetch-statements.cashFlow.operatingCashFlow.0\"},\"capex\":{\"op\":\"path\",\"path\":\"fetch-statements.cashFlow.capitalExpenditure.0\"},\"paid\":{\"op\":\"subtract\",\"left\":{\"op\":\"literal\",\"value\":0},\"right\":{\"op\":\"path\",\"path\":\"fetch-statements.cashFlow.dividendsPaid.0\"}},\"fcf\":{\"op\":\"subtract\",\"left\":{\"op\":\"path\",\"from\":\"cfo\",\"path\":\"\"},\"right\":{\"op\":\"path\",\"from\":\"capex\",\"path\":\"\"}},\"payout\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"from\":\"ni\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"divide\",\"left\":{\"op\":\"multiply\",\"left\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":10000}},\"right\":{\"op\":\"path\",\"from\":\"ni\",\"path\":\"\"}},\"else\":{\"op\":\"literal\",\"value\":null}},\"cover\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"divide\",\"left\":{\"op\":\"multiply\",\"left\":{\"op\":\"path\",\"from\":\"fcf\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"right\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"}},\"else\":{\"op\":\"literal\",\"value\":null}},\"bn\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"fcf\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":10000000}}},\"value\":{\"op\":\"object\",\"fields\":{\"fiscalYear\":{\"op\":\"path\",\"path\":\"fetch-statements.periods.0\"},\"dividendsPaid\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"},\"payoutBp\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"coverX100\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"payoutRatio\":{\"op\":\"if\",\"when\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"then\":{\"op\":\"format\",\"template\":\"{w}.{f}%\",\"values\":{\"w\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"f\":{\"op\":\"divide\",\"left\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"right\":{\"op\":\"literal\",\"value\":10}}}},\"else\":{\"op\":\"literal\",\"value\":null}},\"fcfCoverage\":{\"op\":\"if\",\"when\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"then\":{\"op\":\"format\",\"template\":\"{w}.{p}{f}×\",\"values\":{\"w\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"p\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":10},\"right\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}},\"then\":{\"op\":\"literal\",\"value\":\"0\"},\"else\":{\"op\":\"literal\",\"value\":\"\"}},\"f\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}}},\"else\":{\"op\":\"literal\",\"value\":null}},\"freeCashFlow\":{\"op\":\"format\",\"template\":\"${w}.{p}{f}B\",\"values\":{\"w\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"bn\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"p\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":10},\"right\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"bn\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}},\"then\":{\"op\":\"literal\",\"value\":\"0\"},\"else\":{\"op\":\"literal\",\"value\":\"\"}},\"f\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"bn\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}}},\"sources\":{\"op\":\"join\",\"value\":{\"op\":\"path\",\"path\":\"fetch-statements.sources\"},\"separator\":\" · \"}}}}"
-      },
-      {
-       "write": "input:sejInput",
-       "text": "{\"fetch-statements\":{\"status\":\"STATEMENTS_READ\",\"ticker\":\"MCD\",\"companyName\":\"McDonald's Corporation\",\"currency\":\"USD\",\"periods\":[\"FY2025\",\"FY2024\",\"FY2023\"],\"income\":{\"netIncome\":[8560000000,8223000000,8469000000]},\"cashFlow\":{\"operatingCashFlow\":[10050000000,9447000000,9612000000],\"capitalExpenditure\":[-3050000000,-2775000000,-2357000000],\"dividendsPaid\":[-5010000000,-4870000000,-4533000000]},\"sources\":[\"Income statement FY2025\",\"Cash flow statement FY2025\",\"Balance sheet FY2025\"]}}"
-      },
-      {
-       "wait": 1400
-      },
-      {
-       "hover": "sej-result"
+       "wait": 2600
       }
      ],
      "by": "agent"
@@ -419,60 +270,33 @@
      "say": "Its check catches a mistake. Free cash flow came out at thirteen billion, more than the ten billion it made from operations, and that can't be right.",
      "do": [
       {
-       "hover": "sej-result"
-      },
-      {
-       "wait": 1600
+       "wait": 2200
       }
      ],
      "by": "agent"
     },
     {
      "id": "mended",
-     "say": "Capital spending is listed as a negative figure, so it has to be added, not taken away. Now free cash flow is seven billion, and it covers the dividend 1.39 times.",
+     "say": "Capital spending is listed as a negative figure, so it has to be added, not taken away. The agent rewrites the expression, and now free cash flow is seven billion.",
      "do": [
       {
-       "write": "input:sej",
-       "text": "{\"op\":\"let\",\"bindings\":{\"ni\":{\"op\":\"path\",\"path\":\"fetch-statements.income.netIncome.0\"},\"cfo\":{\"op\":\"path\",\"path\":\"fetch-statements.cashFlow.operatingCashFlow.0\"},\"capex\":{\"op\":\"path\",\"path\":\"fetch-statements.cashFlow.capitalExpenditure.0\"},\"paid\":{\"op\":\"subtract\",\"left\":{\"op\":\"literal\",\"value\":0},\"right\":{\"op\":\"path\",\"path\":\"fetch-statements.cashFlow.dividendsPaid.0\"}},\"fcf\":{\"op\":\"add\",\"left\":{\"op\":\"path\",\"from\":\"cfo\",\"path\":\"\"},\"right\":{\"op\":\"path\",\"from\":\"capex\",\"path\":\"\"}},\"payout\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"from\":\"ni\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"divide\",\"left\":{\"op\":\"multiply\",\"left\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":10000}},\"right\":{\"op\":\"path\",\"from\":\"ni\",\"path\":\"\"}},\"else\":{\"op\":\"literal\",\"value\":null}},\"cover\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"divide\",\"left\":{\"op\":\"multiply\",\"left\":{\"op\":\"path\",\"from\":\"fcf\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"right\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"}},\"else\":{\"op\":\"literal\",\"value\":null}},\"bn\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"fcf\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":10000000}}},\"value\":{\"op\":\"object\",\"fields\":{\"fiscalYear\":{\"op\":\"path\",\"path\":\"fetch-statements.periods.0\"},\"dividendsPaid\":{\"op\":\"path\",\"from\":\"paid\",\"path\":\"\"},\"payoutBp\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"coverX100\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"payoutRatio\":{\"op\":\"if\",\"when\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"then\":{\"op\":\"format\",\"template\":\"{w}.{f}%\",\"values\":{\"w\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"f\":{\"op\":\"divide\",\"left\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"payout\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"right\":{\"op\":\"literal\",\"value\":10}}}},\"else\":{\"op\":\"literal\",\"value\":null}},\"fcfCoverage\":{\"op\":\"if\",\"when\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"then\":{\"op\":\"format\",\"template\":\"{w}.{p}{f}×\",\"values\":{\"w\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"p\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":10},\"right\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}},\"then\":{\"op\":\"literal\",\"value\":\"0\"},\"else\":{\"op\":\"literal\",\"value\":\"\"}},\"f\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"cover\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}}},\"else\":{\"op\":\"literal\",\"value\":null}},\"freeCashFlow\":{\"op\":\"format\",\"template\":\"${w}.{p}{f}B\",\"values\":{\"w\":{\"op\":\"divide\",\"left\":{\"op\":\"path\",\"from\":\"bn\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}},\"p\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":10},\"right\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"bn\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}},\"then\":{\"op\":\"literal\",\"value\":\"0\"},\"else\":{\"op\":\"literal\",\"value\":\"\"}},\"f\":{\"op\":\"modulo\",\"left\":{\"op\":\"path\",\"from\":\"bn\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":100}}}},\"sources\":{\"op\":\"join\",\"value\":{\"op\":\"path\",\"path\":\"fetch-statements.sources\"},\"separator\":\" · \"}}}}"
+       "turn": "agent"
       },
       {
-       "wait": 1400
-      },
-      {
-       "hover": "sej-result"
-      },
-      {
-       "click": "ok"
+       "wait": 2600
       }
      ],
      "by": "agent"
     },
     {
      "id": "verdict",
-     "say": "The verdict is the description's thresholds, the worse one winning. On McDonald's figures it says watch.",
+     "say": "Then it writes the expression that gives the verdict, the worse one winning. On McDonald's figures it says watch.",
      "do": [
       {
-       "click": "operation:classify-dividend"
+       "turn": "agent"
       },
       {
-       "click": "act:sej"
-      },
-      {
-       "write": "input:sej",
-       "text": "{\"op\":\"let\",\"bindings\":{\"r\":{\"op\":\"path\",\"path\":\"work-ratios\"}},\"value\":{\"op\":\"object\",\"fields\":{\"verdict\":{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"dividendsPaid\"},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":\"NO_DIVIDEND\"},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"payoutBp\"},\"right\":{\"op\":\"literal\",\"value\":null}},\"then\":{\"op\":\"literal\",\"value\":\"PARTIAL\"},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"coverX100\"},\"right\":{\"op\":\"literal\",\"value\":null}},\"then\":{\"op\":\"literal\",\"value\":\"PARTIAL\"},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"payoutBp\"},\"right\":{\"op\":\"literal\",\"value\":9000}},\"then\":{\"op\":\"literal\",\"value\":\"AT_RISK\"},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":100},\"right\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"coverX100\"}},\"then\":{\"op\":\"literal\",\"value\":\"AT_RISK\"},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"payoutBp\"},\"right\":{\"op\":\"literal\",\"value\":5999}},\"then\":{\"op\":\"literal\",\"value\":\"WATCH\"},\"else\":{\"op\":\"if\",\"when\":{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":151},\"right\":{\"op\":\"path\",\"from\":\"r\",\"path\":\"coverX100\"}},\"then\":{\"op\":\"literal\",\"value\":\"WATCH\"},\"else\":{\"op\":\"literal\",\"value\":\"SAFE\"}}}}}}}}}}}"
-      },
-      {
-       "write": "input:sejInput",
-       "text": "{\"work-ratios\":{\"fiscalYear\":\"FY2025\",\"dividendsPaid\":5010000000,\"payoutBp\":5852,\"coverX100\":139,\"payoutRatio\":\"58.5%\",\"fcfCoverage\":\"1.39×\",\"freeCashFlow\":\"$7.00B\",\"sources\":\"Income statement FY2025 · Cash flow statement FY2025 · Balance sheet FY2025\"}}"
-      },
-      {
-       "wait": 1400
-      },
-      {
-       "hover": "sej-result"
-      },
-      {
-       "click": "ok"
+       "wait": 2400
       }
      ],
      "by": "agent"
@@ -481,254 +305,78 @@
   },
   {
    "id": "outcomes",
-   "title": "Its outcomes, words and clean up",
+   "title": "Its outcomes, result and words",
    "beats": [
     {
-     "id": "failures",
-     "say": "Now the ways it can end. No statements and partial statements come from the reader's own answer, and an ungrounded explanation from System One's.",
+     "id": "ends",
+     "say": "The agent creates the eight ways the capability can end. Each is selected by the answer of the step that decides it.",
      "do": [
       {
-       "click": "add:variant"
+       "turn": "agent"
       },
       {
-       "type": "input:id",
-       "text": "NO_STATEMENTS"
+       "wait": 450
       },
       {
-       "click": "opt:classification:failure"
+       "turn": "agent"
       },
       {
-       "click": "opt:wstep:fetch-statements"
+       "wait": 450
       },
       {
-       "type": "input:wis",
-       "text": "NO_STATEMENTS"
+       "turn": "agent"
       },
       {
-       "click": "ok"
+       "wait": 450
       },
       {
-       "click": "add:variant"
+       "turn": "agent"
       },
       {
-       "type": "input:id",
-       "text": "STATEMENTS_PARTIAL"
+       "wait": 450
       },
       {
-       "click": "opt:classification:failure"
+       "turn": "agent"
       },
       {
-       "click": "opt:wstep:fetch-statements"
+       "wait": 450
       },
       {
-       "type": "input:wis",
-       "text": "PARTIAL"
+       "turn": "agent"
       },
       {
-       "click": "ok"
+       "wait": 450
       },
       {
-       "click": "add:variant"
+       "turn": "agent"
       },
       {
-       "type": "input:id",
-       "text": "NOT_GROUNDED"
+       "wait": 450
       },
       {
-       "click": "opt:classification:failure"
+       "turn": "agent"
       },
       {
-       "click": "opt:wstep:grounding-check"
-      },
-      {
-       "type": "input:wis",
-       "text": "false"
-      },
-      {
-       "click": "ok"
+       "wait": 450
       }
      ],
      "by": "agent"
     },
     {
-     "id": "verdicts",
-     "say": "Each verdict is selected by the one the expression gives. That covers a zero payout and partial, then at risk, watch and safe.",
+     "id": "result",
+     "say": "It carries what the views read in the result, then writes the capability's words and the questions people ask.",
      "do": [
       {
-       "click": "add:variant"
-      },
-      {
-       "type": "input:id",
-       "text": "ZERO_PAYOUT"
-      },
-      {
-       "click": "opt:wstep:classify-dividend"
-      },
-      {
-       "type": "input:wpath",
-       "text": "verdict"
-      },
-      {
-       "type": "input:wis",
-       "text": "NO_DIVIDEND"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "add:variant"
-      },
-      {
-       "type": "input:id",
-       "text": "PARTIAL"
-      },
-      {
-       "click": "opt:classification:failure"
-      },
-      {
-       "click": "opt:wstep:classify-dividend"
-      },
-      {
-       "type": "input:wpath",
-       "text": "verdict"
-      },
-      {
-       "type": "input:wis",
-       "text": "PARTIAL"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "add:variant"
-      },
-      {
-       "type": "input:id",
-       "text": "AT_RISK"
-      },
-      {
-       "click": "opt:wstep:classify-dividend"
-      },
-      {
-       "type": "input:wpath",
-       "text": "verdict"
-      },
-      {
-       "type": "input:wis",
-       "text": "AT_RISK"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "add:variant"
-      },
-      {
-       "type": "input:id",
-       "text": "WATCH"
-      },
-      {
-       "click": "opt:wstep:classify-dividend"
-      },
-      {
-       "type": "input:wpath",
-       "text": "verdict"
-      },
-      {
-       "type": "input:wis",
-       "text": "WATCH"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "add:variant"
-      },
-      {
-       "type": "input:id",
-       "text": "SAFE"
-      },
-      {
-       "click": "opt:wstep:classify-dividend"
-      },
-      {
-       "type": "input:wpath",
-       "text": "verdict"
-      },
-      {
-       "type": "input:wis",
-       "text": "SAFE"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "words",
-     "say": "The agent writes the capability's words and the questions people ask. It puts the capability in the financial domain and offers it to models.",
-     "do": [
-      {
-       "click": "capability"
-      },
-      {
-       "click": "act:words"
-      },
-      {
-       "type": "input:promise",
-       "text": "Tell whether a company's dividend is safe, worth watching or at risk, from how well its earnings and free cash flow cover it, and say why in plain words."
-      },
-      {
-       "type": "input:intent",
-       "text": "Read one company's latest annual statements, work out its payout ratio and free cash flow cover, give the dividend a verdict, and explain it from those ratios alone."
-      },
-      {
-       "type": "input:outcome",
-       "text": "SAFE, WATCH, AT_RISK or ZERO_PAYOUT with the ratios, an explanation and its sources; PARTIAL, NO_STATEMENTS, STATEMENTS_PARTIAL or NOT_GROUNDED when it can't say."
-      },
-      {
-       "type": "input:inquiry-1",
-       "text": "Is McDonald's dividend safe?"
-      },
-      {
-       "type": "input:inquiry-2",
-       "text": "Can a company keep paying its dividend out of its free cash flow?"
-      },
-      {
-       "type": "input:inquiry-3",
-       "text": "Is this stock's payout ratio too high?"
-      },
-      {
-       "click": "opt:mcp:yes"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "act:domain"
-      },
-      {
-       "click": "opt:domain:financial"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "clean",
-     "say": "The checks its loop answers sit in its panel. Clean up shows the one thing left, the experience, and that comes next.",
-     "do": [
-      {
-       "click": "top:cleanup"
+       "turn": "agent"
       },
       {
        "wait": 1000
       },
       {
-       "hover": "find:capability"
+       "turn": "agent"
+      },
+      {
+       "wait": 1000
       }
      ],
      "by": "agent"
@@ -737,446 +385,30 @@
   },
   {
    "id": "experience",
-   "title": "Its experience",
-   "beats": [
-    {
-     "id": "derive",
-     "say": "It composes the experience from the circuit, then gives each input and step its words.",
-     "do": [
-      {
-       "click": "experience"
-      },
-      {
-       "click": "act:derive"
-      },
-      {
-       "wait": 1500
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:field:ticker"
-      },
-      {
-       "type": "input:hint",
-       "text": "MCD"
-      },
-      {
-       "type": "input:help",
-       "text": "The company as its exchange lists it."
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:field:peers"
-      },
-      {
-       "type": "input:hint",
-       "text": "YUM, QSR, WEN"
-      },
-      {
-       "type": "input:help",
-       "text": "Up to ten peers, checked when the verdict is watch or at risk."
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:event"
-      },
-      {
-       "type": "input:doing",
-       "text": "Checking {ticker}'s dividend"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "fetch-view",
-     "say": "Each step says what it's doing while it runs. The reader fetches the statements, and shows the company and where the figures came from.",
-     "do": [
-      {
-       "click": "xp:operation:fetch-statements"
-      },
-      {
-       "click": "opt:beat:fetch"
-      },
-      {
-       "type": "input:doing",
-       "text": "Reading {ticker}'s statements"
-      },
-      {
-       "type": "input:done",
-       "text": "Statements read"
-      },
-      {
-       "type": "input:failed",
-       "text": "No statements for {ticker}"
-      },
-      {
-       "type": "input:show-label",
-       "text": "From"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/sources"
-      },
-      {
-       "click": "opt:show-as:words"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "act:exp-panel"
-      },
-      {
-       "click": "pick:company"
-      },
-      {
-       "wait": 700
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "ratios-view",
-     "say": "The ratios step shows the payout ratio, the free cash flow and its cover as soon as they're worked out.",
-     "do": [
-      {
-       "click": "xp:operation:work-ratios"
-      },
-      {
-       "click": "opt:beat:analyze"
-      },
-      {
-       "type": "input:doing",
-       "text": "Working out the payout ratio and free cash flow cover"
-      },
-      {
-       "type": "input:done",
-       "text": "Ratios worked out"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Payout ratio"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/payoutRatio"
-      },
-      {
-       "click": "opt:show-as:words"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:operation:work-ratios"
-      },
-      {
-       "click": "opt:show-at:new"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Free cash flow cover"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/fcfCoverage"
-      },
-      {
-       "click": "opt:show-as:words"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:operation:work-ratios"
-      },
-      {
-       "click": "opt:show-at:new"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Free cash flow"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/freeCashFlow"
-      },
-      {
-       "click": "opt:show-as:words"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "beats-view",
-     "say": "The verdict is weighed, the explanation written and checked, each with its own beat.",
-     "do": [
-      {
-       "click": "xp:operation:classify-dividend"
-      },
-      {
-       "click": "opt:beat:decide"
-      },
-      {
-       "type": "input:doing",
-       "text": "Weighing the ratios against the thresholds"
-      },
-      {
-       "type": "input:done",
-       "text": "Verdict given"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:operation:explain-verdict"
-      },
-      {
-       "click": "opt:beat:write"
-      },
-      {
-       "type": "input:doing",
-       "text": "Writing the explanation"
-      },
-      {
-       "type": "input:done",
-       "text": "Explanation written"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Why"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/explanation"
-      },
-      {
-       "click": "opt:show-as:long"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:operation:grounding-check"
-      },
-      {
-       "click": "opt:beat:check"
-      },
-      {
-       "type": "input:doing",
-       "text": "Checking every figure against the ratios"
-      },
-      {
-       "type": "input:done",
-       "text": "Every figure checked"
-      },
-      {
-       "type": "input:failed",
-       "text": "A figure isn't one of the ratios"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "ends",
-     "say": "Each outcome view says what it means. The verdicts show the verdict itself, and partial shows what it could work out.",
-     "do": [
-      {
-       "click": "xp:variant:WATCH"
-      },
-      {
-       "type": "input:say",
-       "text": "{ticker}'s dividend is worth watching"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Verdict"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/verdict"
-      },
-      {
-       "click": "opt:show-as:badge"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:variant:SAFE"
-      },
-      {
-       "type": "input:say",
-       "text": "{ticker}'s dividend looks safe"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Verdict"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/verdict"
-      },
-      {
-       "click": "opt:show-as:badge"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:variant:AT_RISK"
-      },
-      {
-       "type": "input:say",
-       "text": "{ticker}'s dividend is at risk"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Verdict"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/verdict"
-      },
-      {
-       "click": "opt:show-as:badge"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:variant:ZERO_PAYOUT"
-      },
-      {
-       "type": "input:say",
-       "text": "{ticker} paid no dividend"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:variant:ZERO_PAYOUT"
-      },
-      {
-       "type": "input:show-label",
-       "text": "From"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/sources"
-      },
-      {
-       "click": "opt:show-as:words"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "xp:variant:PARTIAL"
-      },
-      {
-       "type": "input:say",
-       "text": "Some figures were missing for {ticker}"
-      },
-      {
-       "type": "input:show-label",
-       "text": "Payout ratio"
-      },
-      {
-       "type": "input:show-value",
-       "text": "/payoutRatio"
-      },
-      {
-       "click": "opt:show-as:words"
-      },
-      {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "carried",
-     "say": "What the page reads, the result must carry, and the loop finds it doesn't yet. The agent writes each member from the step and the path it comes from.",
-     "do": [
-      {
-       "click": "then"
-      },
-      {
-       "wait": 900
-      },
-      {
-       "hover": "finding:result-uncarried"
-      },
-      {
-       "click": "act:raw"
-      },
-      {
-       "write": "input:json",
-       "text": "{\n \"contract\": \"check-dividend-safety-result.v1\",\n \"schema\": {},\n \"members\": [\n  {\n   \"name\": \"ticker\",\n   \"from\": \"input\",\n   \"path\": \"ticker\"\n  },\n  {\n   \"name\": \"companyName\",\n   \"from\": \"fetch-statements\",\n   \"path\": \"companyName\"\n  },\n  {\n   \"name\": \"fiscalYear\",\n   \"from\": \"work-ratios\",\n   \"path\": \"fiscalYear\"\n  },\n  {\n   \"name\": \"verdict\",\n   \"from\": \"classify-dividend\",\n   \"path\": \"verdict\"\n  },\n  {\n   \"name\": \"payoutRatio\",\n   \"from\": \"work-ratios\",\n   \"path\": \"payoutRatio\"\n  },\n  {\n   \"name\": \"fcfCoverage\",\n   \"from\": \"work-ratios\",\n   \"path\": \"fcfCoverage\"\n  },\n  {\n   \"name\": \"freeCashFlow\",\n   \"from\": \"work-ratios\",\n   \"path\": \"freeCashFlow\"\n  },\n  {\n   \"name\": \"explanation\",\n   \"from\": \"explain-verdict\",\n   \"path\": \"normalizedResponse.structuredValue.explanation\"\n  },\n  {\n   \"name\": \"sources\",\n   \"from\": \"work-ratios\",\n   \"path\": \"sources\"\n  }\n ]\n}"
-      },
-      {
-       "wait": 900
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "wait": 700
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "tried",
    "title": "Its experience, approved",
    "beats": [
     {
-     "id": "run",
-     "say": "The agent runs the capability it just built on the description's own example, ticker MCD. It watches the run pass through every step it wrote.",
+     "id": "generated",
+     "say": "Next, the agent generates the input experience and the outcome experience from the blueprint.",
      "do": [
       {
-       "click": "top:run"
+       "turn": "agent"
       },
       {
-       "type": "input:in-ticker",
-       "text": "MCD"
-      },
-      {
-       "click": "run:go"
-      },
-      {
-       "wait": 4500
+       "wait": 2400
       }
      ],
      "by": "agent"
     },
     {
-     "id": "watch",
-     "say": "The run says watch, with the ratios its expressions worked out and the explanation written from them.",
+     "id": "run",
+     "say": "Then it runs what it just built on the description's own example, ticker MCD. That way the experience can be judged with real figures.",
      "do": [
       {
-       "wait": 3000
+       "turn": "agent"
+      },
+      {
+       "wait": 4500
       }
      ],
      "by": "agent"
@@ -1215,13 +447,7 @@
        "turn": "agent"
       },
       {
-       "wait": 1600
-      },
-      {
-       "click": "run:go"
-      },
-      {
-       "wait": 3800
+       "wait": 4500
       }
      ],
      "by": "agent"
@@ -1246,159 +472,70 @@
    "beats": [
     {
      "id": "scenario",
-     "say": "For the peers, the agent opens the whole source that the kernels compile. There it adds a second scenario.",
+     "say": "With the experience approved, it writes the source for the peers. There's a second scenario, its contracts and a for-each bound to ten. The kernels don't admit property names yet, so that goes on the backend's list.",
      "do": [
       {
-       "click": "capability"
+       "turn": "agent"
       },
       {
-       "click": "act:source"
+       "wait": 1300
       },
       {
-       "wait": 1000
+       "turn": "agent"
       },
       {
-       "click": "src-edit:scenarios"
+       "wait": 1300
       },
       {
-       "write": "input:json",
-       "text": "[{\"scenarioId\":\"check-peers\",\"input\":{\"contract\":{\"contractId\":\"peer-tickers-request.v1\"}},\"event\":{\"executionAuthorityId\":\"check-peers.v1\"},\"outcome\":{\"contract\":{\"contractId\":\"peer-verdicts-result.v1\"},\"terminal\":true}}]"
+       "turn": "agent"
       },
       {
-       "wait": 700
-      },
-      {
-       "click": "ok"
+       "wait": 1300
       }
      ],
      "by": "agent"
     },
     {
-     "id": "contracts",
-     "say": "The request is up to ten tickers, and the result maps each one to its verdict. The kernels don't admit property names yet, so that goes on the backend's list, and the agent keeps it.",
+     "id": "refused",
+     "say": "Its first transitions name no edge group, and the kernels refuse them. The refusal comes straight back into its loop.",
      "do": [
       {
-       "click": "src-edit:contracts"
+       "turn": "agent"
       },
       {
-       "write": "input:json",
-       "text": "{\"peer-tickers-request.v1\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"tickers\"],\"properties\":{\"tickers\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":10,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"}}}},\"peer-verdicts-result.v1\":{\"type\":\"object\",\"required\":[\"status\",\"peerVerdicts\"],\"properties\":{\"status\":{\"enum\":[\"PEERS_CHECKED\"]},\"peerVerdicts\":{\"type\":\"object\",\"propertyNames\":{\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"},\"additionalProperties\":{\"enum\":[\"SAFE\",\"WATCH\",\"AT_RISK\",\"NO_DIVIDEND\",\"PARTIAL\"]}}}}}"
-      },
-      {
-       "wait": 1600
-      },
-      {
-       "click": "ok"
+       "wait": 2400
       }
      ],
      "by": "agent"
     },
     {
-     "id": "each",
-     "say": "Its one operation is a for each. It checks every peer with this same capability, and never more than ten times.",
+     "id": "grouped",
+     "say": "So it adds an edge group, the first match taken, and names it on both transitions. Now every member of the source holds.",
      "do": [
       {
-       "click": "src-edit:executionAuthorities"
+       "turn": "agent"
       },
       {
-       "write": "input:json",
-       "text": "[{\"id\":\"check-peers.v1\",\"owningScenarioId\":\"check-peers\",\"operations\":[{\"operationId\":\"check-peers.each\",\"kind\":\"for-each\",\"collectionContractId\":\"peer-tickers-request.v1\",\"collectionValuePath\":\"tickers\",\"elementContractId\":\"check-dividend-safety-request.v1\",\"bodyCapabilityId\":\"check-dividend-safety\",\"maximumIterations\":10}]}]"
+       "wait": 1300
       },
       {
-       "wait": 700
+       "turn": "agent"
       },
       {
-       "click": "ok"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "select",
-     "say": "Watch and at risk each lead into it. The kernels refuse a selection that names no edge group, and the loop sees the refusal.",
-     "do": [
-      {
-       "click": "src-edit:transitions"
-      },
-      {
-       "write": "input:json",
-       "text": "[{\"transitionId\":\"check-peers-after-watch\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"WATCH\",\"semanticProgress\":\"expanding\"},{\"transitionId\":\"check-peers-after-at-risk\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"AT_RISK\",\"semanticProgress\":\"expanding\"}]"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "wait": 1400
-      },
-      {
-       "hover": "src-edit:transitions"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "group",
-     "say": "So it gives them one edge group, the first match taken, and names it on both. Now every member of the source holds.",
-     "do": [
-      {
-       "click": "src-edit:edgeGroups"
-      },
-      {
-       "write": "input:json",
-       "text": "[{\"groupId\":\"after-the-verdict\",\"kind\":\"selection\",\"edgeIds\":[\"edge:check-peers-after-watch\",\"edge:check-peers-after-at-risk\"],\"policy\":\"first-match\",\"exhaustive\":false}]"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "src-edit:transitions"
-      },
-      {
-       "write": "input:json",
-       "text": "[{\"transitionId\":\"check-peers-after-watch\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-the-verdict\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"WATCH\",\"semanticProgress\":\"expanding\"},{\"transitionId\":\"check-peers-after-at-risk\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-the-verdict\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"AT_RISK\",\"semanticProgress\":\"expanding\"}]"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "wait": 1200
+       "wait": 1300
       }
      ],
      "by": "agent"
     },
     {
      "id": "named",
-     "say": "A named transformation turns the peers the person gave into that scenario's request. On three of McDonald's peers it gives their three tickers.",
+     "say": "A named transformation turns the peers the person gave into that scenario's request.",
      "do": [
       {
-       "click": "src-tx-new"
+       "turn": "agent"
       },
       {
-       "wait": 800
-      },
-      {
-       "type": "input:txId",
-       "text": "peer-request"
-      },
-      {
-       "write": "input:sej",
-       "text": "{\"op\":\"object\",\"fields\":{\"tickers\":{\"op\":\"map\",\"from\":{\"op\":\"path\",\"path\":\"peers\"},\"as\":\"peer\",\"value\":{\"op\":\"path\",\"from\":\"peer\",\"path\":\"\"}}}}"
-      },
-      {
-       "write": "input:sejInput",
-       "text": "{\"peers\":[\"YUM\",\"QSR\",\"WEN\"]}"
-      },
-      {
-       "wait": 1300
-      },
-      {
-       "hover": "sej-result"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "wait": 800
+       "wait": 1600
       }
      ],
      "by": "agent"
@@ -1411,55 +548,26 @@
    "beats": [
     {
      "id": "offered",
-     "say": "Last, it checks that models can find it. Asked whether McDonald's dividend is safe, OV3's selection role is offered the new capability first.",
+     "say": "It checks what models are offered. Asked whether McDonald's dividend is safe, OV3's selection role ranks the new capability first.",
      "do": [
       {
-       "click": "view:mcp"
+       "turn": "agent"
       },
       {
-       "click": "model:objective-selection"
-      },
-      {
-       "type": "input:objective",
-       "text": "is McDonald's dividend safe"
-      },
-      {
-       "wait": 1200
-      },
-      {
-       "hover": "tile:try:check-dividend-safety"
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "changes",
-     "say": "Then it authors the capability. Its change set holds every part it built, and beside them, what the backend needs to add.",
-     "do": [
-      {
-       "click": "top:changes"
-      },
-      {
-       "wait": 1400
-      },
-      {
-       "hover": "need:keywords"
+       "wait": 2600
       }
      ],
      "by": "agent"
     },
     {
      "id": "authored",
-     "say": "It submits the change set. The API catalogue authors the capability whole, and the estate only stores what the catalogue composed.",
+     "say": "Last, it authors the capability through the API catalogue, and the estate stores what the catalogue composed.",
      "do": [
       {
-       "click": "changes:submit"
+       "turn": "agent"
       },
       {
-       "wait": 1500
-      },
-      {
-       "hover": "rc-stage:readback"
+       "wait": 2600
       }
      ],
      "by": "agent"

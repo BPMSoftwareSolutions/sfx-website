@@ -1,0 +1,75 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "correction",
+  "short": "A correction",
+  "title": "Correct a requirement mid-turn",
+  "about": "The same request, corrected while it runs: keep one unit on the shelf. The correction waits for the step in hand, is taken in at the next checkpoint and acknowledged, and the work after it is the corrected work. What was already done stays as it was, marked as before the correction. The revisions are compared through the edit itself, a “Why?” asked with the edit open is about that edit, and a run afterwards stands at the corrected revision.",
+  "covers": ["steer", "acknowledge", "branch", "revisions", "compare", "why", "run"],
+  "tells": ["request", "progress", "difficulty", "correction", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "Ask",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "The engineer asks for the pickup check. The agent finds the exact-fit failure, corrects it, and starts checking the correction.",
+          "do": [{ "click": "example:pickup#build" }, { "wait": 400 }, { "click": "act:send" }, { "clock": 15.0 }]
+        }
+      ]
+    },
+    {
+      "id": "steer",
+      "title": "Correct it mid-turn",
+      "beats": [
+        {
+          "id": "steer",
+          "say": "Mid-turn, the engineer changes the requirement: keep one unit on the shelf. While the agent works, Send steers this turn, and the message says it will be taken in when the current step finishes.",
+          "do": [{ "type": "input:prompt", "text": "Keep one unit on the shelf." }, { "click": "act:send" }]
+        },
+        {
+          "id": "taken",
+          "say": "At the next checkpoint it's taken in. The agent says what was already done (the exact-fit fix, checked at revision 2) and what it will change from there. The lines before it are marked as done before the correction.",
+          "do": [{ "clock": 2.2 }]
+        },
+        {
+          "id": "branch",
+          "say": "The corrected work follows: the rule edited at revision 3, the examples rechecked, the message and the languages updated. Only the exact-fit example changes.",
+          "do": [{ "clock": 11.8 }]
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Compare through the edit",
+      "beats": [
+        {
+          "id": "edit",
+          "say": "The engineer opens the shelf edit: revision 2 beside revision 3, the line that changed marked.",
+          "do": [{ "click": "open:c1.1/shelf.edited" }]
+        },
+        {
+          "id": "revisions",
+          "say": "Its revisions, each with its note and digest. Revision 2's fix is still there.",
+          "do": [{ "click": "open:c1.1/shelf.edited/revisions" }]
+        },
+        {
+          "id": "compare",
+          "say": "And revision 1 compared with revision 3, through the same edit.",
+          "do": [{ "click": "open:c1.1/shelf.edited/revisions/r1" }]
+        },
+        {
+          "id": "why",
+          "say": "With the edit open, “Why did that change?” is about that edit: revision 3, and why.",
+          "do": [{ "type": "input:prompt", "text": "Why did that change?" }, { "click": "act:send" }, { "clock": 1.8 }]
+        },
+        {
+          "id": "run",
+          "say": "Run it: the exact-fit example at revision 3 now comes out SHORT, because one unit stays on the shelf.",
+          "do": [{ "type": "input:prompt", "text": "Run it" }, { "click": "act:send" }, { "clock": 3.2 }]
+        }
+      ]
+    }
+  ]
+}

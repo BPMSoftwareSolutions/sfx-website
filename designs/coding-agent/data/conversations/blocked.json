@@ -1,0 +1,134 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "blocked",
+  "title": "Why the MCD read was blocked",
+  "about": "The engineer asks why an invocation was blocked. The agent reads the claim a model made about it, and the runs, leases and capture Run Analysis keeps for that morning (designs/run-analysis/data/fixture.json, its blocker story, read where that design keeps it). Its conclusion is its own, the evidence is shown on its own, and what is contradictory or missing is said so. The claim opens in Run Analysis, and the conversation keeps its place.",
+  "simulated": true,
+  "replies": [
+    {
+      "id": "why",
+      "example": "Why was this morning's MCD statements read blocked?",
+      "when": [
+        "\\bwhy\\b|what happened",
+        "block|lock|denied"
+      ],
+      "entries": [
+        {
+          "id": "s1",
+          "at": 0.5,
+          "kind": "status",
+          "text": "Reading the claim and the runs it names"
+        },
+        {
+          "id": "runs",
+          "at": 2.6,
+          "kind": "group",
+          "line": "Read {n} runs of read-yahoo-financial-statements for MCD",
+          "members": {
+            "from": "blocker#/runs",
+            "kind": "runs",
+            "line": "{key} · {id:8} · by {by} · {at}"
+          }
+        },
+        {
+          "id": "s2",
+          "at": 2.9,
+          "kind": "status",
+          "text": "Checking each proposition against the rows"
+        },
+        {
+          "id": "claim",
+          "at": 5.4,
+          "kind": "did",
+          "line": "Checked the model's claim · {propositions} propositions",
+          "object": {
+            "kind": "claim",
+            "from": "blocker#/claim",
+            "findings": [
+              {
+                "proposition": "never reached the provider",
+                "run": "r104",
+                "finding": "contradicted",
+                "why": "d58e2b30 ended RETURNED, so its provider answered.",
+                "evidence": [
+                  "blocker#/runs/3"
+                ]
+              },
+              {
+                "proposition": "was locked",
+                "run": "r104",
+                "finding": "contradicted",
+                "why": "Nothing denied or held up d58e2b30: no lease denial and no wait is recorded for it.",
+                "evidence": [
+                  "blocker#/runs/3"
+                ]
+              },
+              {
+                "proposition": "was locked",
+                "run": "r103",
+                "finding": "supported",
+                "why": "c41d8a27 was denied the lease after it prepared, while b7c2e914 held it. The lock was real, on a different run.",
+                "evidence": [
+                  "blocker#/runs/2",
+                  "blocker#/runs/1"
+                ]
+              },
+              {
+                "proposition": "was locked",
+                "run": "r101",
+                "finding": "conflicting",
+                "why": "For the first read the lease row and the trace put the same moment 2.9 seconds apart, because two different clocks wrote them.",
+                "evidence": [
+                  "blocker#/runs/0"
+                ]
+              },
+              {
+                "proposition": "was locked",
+                "run": "r101",
+                "finding": "unresolved",
+                "why": "The first read went quiet for 9.4 seconds after it prepared.",
+                "evidence": [
+                  "blocker#/runs/0"
+                ],
+                "missing": "Capture wasn't running then, so the rows that would show a wait were never written. A wait can't be ruled in or out."
+              }
+            ]
+          }
+        },
+        {
+          "id": "conclusion",
+          "at": 5.9,
+          "kind": "say",
+          "text": "It wasn't d58e2b30. That read reached its provider and returned. The lock was real, but it was a lease: c41d8a27 was denied while b7c2e914 held it."
+        },
+        {
+          "id": "missing",
+          "at": 6.5,
+          "kind": "difficulty",
+          "text": "One thing I can't settle. The first read went quiet for 9.4 seconds after it prepared, and capture wasn't running then, so a wait there can't be ruled in or out."
+        },
+        {
+          "id": "blocking",
+          "at": 7,
+          "kind": "did",
+          "line": "Kept the database wait from earlier that morning apart",
+          "object": {
+            "kind": "blocking",
+            "from": "blocker#/blocking"
+          }
+        },
+        {
+          "id": "finished",
+          "at": 7.4,
+          "kind": "done",
+          "checked": [
+            "The claim's propositions against the 4 runs, the lease rows and the capture"
+          ],
+          "open": [
+            "The first read's 9.4-second silence, while capture was down"
+          ]
+        }
+      ]
+    }
+  ]
+}
