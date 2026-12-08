@@ -44,7 +44,7 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
 .ca-chev { flex: none; color: var(--muted-2); transition: transform .2s var(--ease); }
 .ca-d[open] > .ca-sum > .ca-chev { transform: rotate(90deg); }
 .ca-line { min-width: 0; overflow-wrap: anywhere; }
-.ca-rev { font: 500 11px var(--mono); color: var(--muted-2); padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 999px; }
+.ca-rev { font: 500 11px var(--mono); color: var(--muted-2); padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap; flex: none; }
 .ca-count { font: 500 11px var(--mono); color: var(--muted-2); }
 .ca-say-d > .ca-sum { align-items: baseline; padding: 0; margin: 6px 0 10px; }
 .ca-say-d .ca-prose { font-size: 15px; line-height: 1.65; }
@@ -143,6 +143,7 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
 
 /* Phones: the same conversation, narrower. */
 @media (max-width: 560px) {
+  .ca-app .wb-page-title, .ca-app .wb-crumb-sep { display: none; }
   .wb-top { padding-inline: 10px; }
   .ca-empty .wb-view { flex-basis: 26vh; }
   .ca-inside { padding-left: 9px; margin-left: 3px; }
@@ -206,7 +207,9 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
 .rv-top .brand b { color: var(--text); }
 .rv h1 { font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -.03em; margin: 0 0 10px; }
 .rv h2 { font-size: 20px; margin: 40px 0 6px; letter-spacing: -.01em; }
-.rv .lede { font-size: 16px; line-height: 1.65; color: var(--muted); max-width: 900px; }
+.rv .lede { font-size: 16px; line-height: 1.65; color: var(--muted); max-width: 900px; margin: 0 0 20px; }
+.rv a.wb-btn, .rv a.shot, .rv .beats a { text-decoration: none; }
+.rv a.shot:hover b, .rv .beats a:hover { text-decoration: underline; }
 .rv .sub { color: var(--muted); margin: 0 0 16px; max-width: 900px; line-height: 1.6; }
 .rv .how, .rv .real { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .rv .how li, .rv .real li { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: 14px; line-height: 1.55; }

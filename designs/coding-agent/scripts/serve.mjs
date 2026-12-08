@@ -7,11 +7,11 @@
  * The destinations a line opens, Circuit Maintenance and Run Analysis, are those designs' own servers, started beside this one on free
  * ports and closed with it, so each opens as it is. Nothing is written for a page. Ctrl+C stops it.
  *
- *   node designs/coding-agent/scripts/serve.mjs [--port <port>]    default 4194
+ *   node designs/coding-agent/scripts/serve.mjs [--port <port>]    default 4196
  *
- *   Review page: http://127.0.0.1:4194/designs/coding-agent/
- *   Screens:     http://127.0.0.1:4194/designs/coding-agent/prototype.html
- *   A scene:     http://127.0.0.1:4194/designs/coding-agent/prototype.html?scene=pickup
+ *   Review page: http://127.0.0.1:4196/designs/coding-agent/
+ *   Screens:     http://127.0.0.1:4196/designs/coding-agent/prototype.html
+ *   A scene:     http://127.0.0.1:4196/designs/coding-agent/prototype.html?scene=pickup
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -95,7 +95,7 @@ export async function start(port) {
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2), at = args.indexOf('--port');
-  const s = await start(at >= 0 ? Number(args[at + 1]) : 4194);
+  const s = await start(at >= 0 ? Number(args[at + 1]) : 4196);
   console.log(`Coding agent design: ${s.url} (Ctrl+C stops it)`);
   console.log(`  screens:   ${s.url}prototype.html`);
   for (const id of bundle().story.scenes) console.log(`  scene:     ${s.url}prototype.html?scene=${id}`);

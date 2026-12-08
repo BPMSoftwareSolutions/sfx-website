@@ -36,7 +36,7 @@ const needs = D.needs.needs.map((/** @type {any} */ n) => `<tr><td>${esc(n.word)
   + Object.entries(D.needs.shared).map(([id, n]) => `<tr><td>${esc(id)}</td><td>${esc(/** @type {any} */ (n)?.what ?? '')}</td><td><span class="meta">${esc(W.shared)}</span></td></tr>`).join('');
 
 const page = /** @type {HTMLElement} */ (document.getElementById('review'));
-page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand', 'wb-i-sm')}<b>${esc(D.surface.brand)}</b><span>${esc(T.title)}</span></span><a class="wb-btn wb-btn-accent wb-btn-sm" href="prototype.html">${icon('chat', 'wb-i-xs')}<span>${esc(W.open)}</span></a></header>`
+page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand', 'wb-i-sm')}<b>${esc(D.surface.brand)}</b><span>${esc(D.surface.product)}</span></span><a class="wb-btn wb-btn-accent wb-btn-sm" href="prototype.html">${icon('chat', 'wb-i-xs')}<span>${esc(W.open)}</span></a></header>`
   + `<h1>${esc(T.title)}</h1><p class="lede">${esc(T.lede)}</p>`
   + `<ul class="how">${T.how.map((/** @type {any} */ h) => `<li>${icon(h.glyph, 'wb-i-sm')}<span>${esc(h.text)}</span></li>`).join('')}</ul>`
   + `<h2>${esc(W.scenes)}</h2><p class="sub">${esc(W.scenesSub)}</p><div class="cards">${scenes}</div>`

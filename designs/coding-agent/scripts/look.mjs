@@ -66,7 +66,15 @@ const ready = `!!document.querySelector('.wb-app') || !!document.querySelector('
 
 /** @type {{ name: string, address: string, width?: number, take: (page: Page, shot: (suffix?: string) => Promise<void>, note: (s: string) => void) => Promise<void> }[]} */
 const LOOKS = [
-  { name: 'review', address: 'index.html', async take(page, shot) { await sleep(1200); await shot(); } },
+  {
+    name: 'review',
+    address: 'index.html',
+    async take(page, shot) {
+      await sleep(1200);
+      await shot();
+      for (const [part, at] of [['screens', '.shots'], ['acceptance', '.parts'], ['needs', '.needs']]) { await page.evaluate(`document.querySelector(${JSON.stringify(at)}).scrollIntoView({ block: 'start' })`); await sleep(300); await shot(part); }
+    },
+  },
   { name: 'empty', address: 'prototype.html?fresh=1', async take(page, shot) { await sleep(500); await shot(); await click(page, 'act:plus'); await shot('plus'); } },
   {
     name: 'live',
