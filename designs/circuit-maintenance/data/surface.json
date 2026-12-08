@@ -2975,11 +2975,8 @@
     "paste": "Paste from {from}",
     "pasted": "Pasted from {from} · {n} characters",
     "describeHint": "Describe the capability: what it takes, what it does, how it ends.",
-    "changeHint": "Ask for a change, in your words",
-    "describeIt": "Describe it, and author it",
-    "describeNote": "The agent writes its blueprint from your description, for you to approve.",
-    "describeTitle": "A description is enough",
-    "describeWhat": "Inputs, steps, rules, how it ends and what you want to see. Paste one from ChatGPT, or write it here. The agent asks about anything it leaves open.",
+    "describeTitle": "Describe it, and the agent authors it",
+    "describeWhat": "Paste a description from ChatGPT, or write one: what it takes, what it does, how it ends and what you want to see. The agent settles anything it leaves open, on the blueprint, where you can change it.",
     "searchedFor": "Searched {n} capabilities for",
     "match": "{n}% match",
     "gives": "Gives",
@@ -2993,17 +2990,22 @@
       "describe": {
         "word": "Describe",
         "glyph": "file",
-        "doing": "Waiting for your description"
+        "doing": "Nothing does it: waiting for your description"
       },
       "read": {
         "word": "Read",
         "glyph": "eye",
-        "doing": "What it took from your description, and what it left open"
+        "doing": "Reading your description"
+      },
+      "settle": {
+        "word": "Settle",
+        "glyph": "question",
+        "doing": "Settling what the description left open"
       },
       "reuse": {
         "word": "Reuse",
         "glyph": "cluster",
-        "doing": "What each step reuses from the catalogue"
+        "doing": "Choosing what to reuse from the catalogue"
       },
       "blueprint": {
         "word": "Blueprint",
@@ -3019,10 +3021,11 @@
     "how": {
       "ask": "Ask to run anything, in your words",
       "describe": "Describe what the catalogue lacks",
-      "read": "See what it took, answer what was open",
-      "reuse": "Reuse the catalogue wherever it can",
-      "blueprint": "Approve the blueprint, part by part",
-      "build": "Watch it build, check and try it"
+      "read": "It reads the description, line by line",
+      "settle": "It settles what was left open",
+      "reuse": "It reuses the catalogue wherever it can",
+      "blueprint": "You approve the blueprint",
+      "build": "It builds, tries and authors it"
     },
     "kinds": {
       "input": {
@@ -3046,11 +3049,7 @@
         "glyph": "eye"
       }
     },
-    "took": "What it took",
-    "open": "{n} things left open",
     "changedAnswer": "Changed: the agent follows your answer.",
-    "looksRight": "Looks right",
-    "drawIt": "Draw the blueprint",
     "worked": "Worked out",
     "reused": "From the catalogue",
     "modelled": "Asked of a model",
@@ -3079,21 +3078,6 @@
       "existing": "in the catalogue",
       "newOne": "new"
     },
-    "changed": "What changed: {n}",
-    "verbs": {
-      "add": "Added",
-      "change": "Changed",
-      "remove": "Removed"
-    },
-    "whats": {
-      "field": "field",
-      "step": "step",
-      "outcome": "outcome",
-      "scenario": "scenario",
-      "transition": "transition",
-      "contract": "contracts",
-      "experience": "experience"
-    },
     "approve": "Approve and build",
     "approveNote": "The agent builds it on your workbench, with your own tools. Every change waits in your change set until you submit.",
     "approvedToast": "Approved {id}: the agent is building it",
@@ -3112,7 +3096,8 @@
       "transition": "Transition into {id}",
       "named": "Named transformation",
       "offered": "Offered to models",
-      "tried": "Tried on an example"
+      "tried": "Run on the description's example, {field} {value}",
+      "authored": "Authored through the catalogue"
     },
     "planHead": "Its plan",
     "building": "Building {id}",
@@ -3124,6 +3109,66 @@
     "clean": "Every check holds",
     "nothingYet": "Nothing built yet",
     "layout": "{where}: {why}",
-    "openIt": "Open it"
+    "openIt": "Open it",
+    "approveHint": "Approve the blueprint, or change any part of it",
+    "working": "The agent is working",
+    "work": {
+      "read": {
+        "word": "Read your description",
+        "glyph": "eye",
+        "sum": "{n} things taken: {kinds}",
+        "doing": "Reading your description"
+      },
+      "settled": {
+        "word": "Settled what it left open",
+        "glyph": "question",
+        "sum": "{n} answers · left out: {left}",
+        "doing": "Settling what the description left open"
+      },
+      "reuse": {
+        "word": "Chose what to reuse",
+        "glyph": "cluster",
+        "sum": "{reused} from the catalogue · {worked} worked out · {modelled} asked of models",
+        "doing": "Choosing what to reuse from the catalogue"
+      },
+      "spec": {
+        "word": "Wrote the blueprint",
+        "glyph": "route",
+        "sum": "{sc} scenarios · {steps} steps · {outs} outcomes · {gk} Gherkin scenarios",
+        "doing": "Writing the blueprint"
+      }
+    },
+    "looks": {
+      "feature": {
+        "word": "Feature, in Gherkin",
+        "glyph": "file"
+      },
+      "bindings": {
+        "word": "Provider bindings",
+        "glyph": "connect"
+      },
+      "settled": {
+        "word": "Settled for you",
+        "glyph": "question"
+      },
+      "experience": {
+        "word": "Its experience",
+        "glyph": "eye"
+      }
+    },
+    "gherkin": {
+      "feature": "Feature",
+      "scenario": "Scenario"
+    },
+    "cols": {
+      "step": "Step",
+      "kind": "Kind",
+      "provider": "Provider",
+      "request": "Its request"
+    },
+    "forEachWord": "For each",
+    "forEachReq": "each of {over}, {bound} at most",
+    "uses": "works from {list}",
+    "runIt": "Run it"
   }
 }

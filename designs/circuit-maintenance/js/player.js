@@ -132,6 +132,7 @@ export function mount(cm, q) {
     for (const a of b.do) {
       live(t);
       if (a.wait) { await sleep(a.wait / speed(), t); continue; }
+      if (a.turn) { await cm.dispatch({ agent: { turn: true } }, 'agent:turn'); continue; }
       const target = a.click ?? a.type ?? a.write ?? a.hover;
       const el = await find(target, t);
       if (a.hover) {

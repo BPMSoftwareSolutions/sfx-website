@@ -266,6 +266,19 @@
               "maxLength": 12000
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn"
+          ],
+          "description": "The agent takes its next turn (reading, settling what was left open, choosing what to reuse, writing the blueprint): its own work, between what the person does, with nothing pressed. Only an agent's beat takes a turn.",
+          "properties": {
+            "turn": {
+              "const": "agent"
+            }
+          }
         }
       ]
     },

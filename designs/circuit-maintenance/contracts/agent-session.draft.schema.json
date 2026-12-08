@@ -125,16 +125,14 @@
       "required": [
         "ready",
         "searched",
-        "describe",
         "read",
+        "settled",
         "reuse",
         "blueprint",
-        "revised",
         "approved",
-        "asks",
         "built"
       ],
-      "description": "What the agent says at each point of the conversation.",
+      "description": "What the agent says at each point of the conversation: once it has searched, read, settled what was left open, chosen what to reuse and written the blueprint; once the person approves; and when it hands the built capability back.",
       "properties": {
         "ready": {
           "$ref": "#/$defs/say"
@@ -142,10 +140,10 @@
         "searched": {
           "$ref": "#/$defs/say"
         },
-        "describe": {
+        "read": {
           "$ref": "#/$defs/say"
         },
-        "read": {
+        "settled": {
           "$ref": "#/$defs/say"
         },
         "reuse": {
@@ -154,15 +152,12 @@
         "blueprint": {
           "$ref": "#/$defs/say"
         },
-        "revised": {
-          "$ref": "#/$defs/say"
-        },
         "approved": {
           "$ref": "#/$defs/say"
         },
         "asks": {
           "type": "array",
-          "description": "What the agent asks while it builds, each once its part is reached, with the answers it offers.",
+          "description": "What the agent asks while it builds, each once its part is reached. A demonstration of building from an approved blueprint asks nothing: what the description leaves open is settled on the blueprint, before approval.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -268,7 +263,7 @@
         },
         "questions": {
           "type": "array",
-          "description": "What the description leaves open, each with the answer the agent picked and why.",
+          "description": "What the description leaves open, each with the answer the agent picked and why, settled on the blueprint where the person can change it. A question can be about a part the agent leaves out (about).",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -299,6 +294,12 @@
               },
               "because": {
                 "$ref": "#/$defs/line"
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "description": "The part the answer is about, when it keeps or leaves out one (field:<name>)."
               }
             }
           }

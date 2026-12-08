@@ -3,7 +3,7 @@
  "id": "agent",
  "short": "Agent",
  "title": "A capability authored by the agent loop from a description",
- "about": "Simulated from data/agent/sessions: no model is called and no run admitted. Someone asks to run a dividend safety check. The catalogue has none, so they paste a description ChatGPT wrote. The agent marks what it took from each line, answers what the description left open, reuses what the catalogue has, and draws the blueprint; the person asks for a peer comparison and approves. Then the agent builds it on the workbench with the workbench's own operations, its own cursor and its panel beside it: the circuit, its expressions checked on the data and mended, its outcomes, clean up, its experience, its whole source with a second scenario, a for-each, a transition and what the kernels admit, a trial run, and its offer to models. The person submits it and runs it.",
+ "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person does four things: asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, and runs what was built. The agent does the rest. It searches the catalogue and asks for a description; it reads the description, settles what it left open, chooses what to reuse and writes the blueprint, its feature in Gherkin and its provider bindings included. Approved, it builds the capability on the workbench with the workbench's own operations, its own cursor and its panel beside it: the circuit, its expressions mended in the loop, its outcomes, clean up, its experience, its whole source with a second scenario for the peers, a for-each and its transitions, a run on the description's example, its offer to models, and its authoring through the catalogue. Then it hands back Run it.",
  "covers": [
   "agent",
   "capability",
@@ -26,17 +26,17 @@
  "chapters": [
   {
    "id": "ask",
-   "title": "Asked, and nothing does it",
+   "title": "Asked",
    "beats": [
     {
-     "id": "open",
+     "id": "ask",
      "say": "Someone wants to know whether McDonald's dividend is safe. They open the authoring agent and ask in their own words.",
      "do": [
       {
        "click": "view:agent"
       },
       {
-       "wait": 700
+       "wait": 600
       },
       {
        "type": "input:agent-say",
@@ -49,33 +49,13 @@
     },
     {
      "id": "searched",
-     "say": "The agent searches the whole catalogue first. Nothing gives a dividend a verdict, so it shows the three that come closest, and what each one lacks.",
+     "say": "The agent searches the catalogue's 862 capabilities first. Nothing gives a dividend a verdict, so it shows the three that come closest and asks for a description.",
      "do": [
       {
-       "wait": 900
-      },
-      {
-       "hover": "tile:near:read-yahoo-financial-statements"
+       "wait": 2400
       }
-     ]
-    },
-    {
-     "id": "nearest",
-     "say": "Each one's blueprint opens on the canvas. The closest reads a company's statements and nothing more.",
-     "do": [
-      {
-       "click": "tile:near:score-financial-performance"
-      },
-      {
-       "wait": 1300
-      },
-      {
-       "click": "tile:near:read-yahoo-financial-statements"
-      },
-      {
-       "wait": 900
-      }
-     ]
+     ],
+     "by": "agent"
     }
    ]
   },
@@ -84,155 +64,17 @@
    "title": "Described",
    "beats": [
     {
-     "id": "paste",
-     "say": "So they choose to describe it. They've already had ChatGPT write the capability up, so they paste that in.",
+     "id": "describe",
+     "say": "They've already had ChatGPT write the capability up, so they paste it in and send it. That's all the agent needs from them.",
      "do": [
-      {
-       "click": "agent:describe"
-      },
-      {
-       "wait": 600
-      },
       {
        "click": "agent:paste"
       },
       {
-       "wait": 1200
-      }
-     ]
-    },
-    {
-     "id": "send",
-     "say": "It holds the inputs and the three ratios, the thresholds and the edge cases. Then they send it to the agent.",
-     "do": [
+       "wait": 900
+      },
       {
        "click": "agent:send"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "read",
-   "title": "Read, and what it left open",
-   "beats": [
-    {
-     "id": "marks",
-     "say": "The agent marks every line it took something from. Inputs are gold, steps are blue, rules are teal and outcomes are green.",
-     "do": [
-      {
-       "hover": "mark:payout"
-      },
-      {
-       "wait": 600
-      }
-     ]
-    },
-    {
-     "id": "take",
-     "say": "Pick anything it took, and the canvas lights the part of the draft it became. The free cash flow rule became the step that works out the ratios.",
-     "do": [
-      {
-       "click": "take:fcf"
-      },
-      {
-       "wait": 1500
-      }
-     ]
-    },
-    {
-     "id": "outcome",
-     "say": "Each threshold became an outcome of its own. The watch line is the watch outcome.",
-     "do": [
-      {
-       "click": "mark:watch"
-      },
-      {
-       "wait": 1400
-      }
-     ]
-    },
-    {
-     "id": "sign",
-     "say": "Three things weren't clear. Dividends paid comes in as a negative figure, so the agent uses its size, or every payout would look safe.",
-     "do": [
-      {
-       "hover": "q:dividends-sign"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    },
-    {
-     "id": "left-open",
-     "say": "When the two ratios disagree, the worse verdict wins, just as the description's own wording says. And a check will make sure the explanation cites only the ratios.",
-     "do": [
-      {
-       "click": "q:worse-wins:at-risk"
-      },
-      {
-       "hover": "q:grounded"
-      }
-     ]
-    },
-    {
-     "id": "right",
-     "say": "That all looks right, so they say so.",
-     "do": [
-      {
-       "click": "agent:next"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "reuse",
-   "title": "Reused from the catalogue",
-   "beats": [
-    {
-     "id": "reader",
-     "say": "Two steps reuse capabilities the catalogue already has. The statements reader gets all three statements in one call.",
-     "do": [
-      {
-       "hover": "bind:fetch-statements"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "id": "worked",
-     "say": "The ratios and the verdict are plain arithmetic, so expressions work them out, with nothing to call and nothing to pay for.",
-     "do": [
-      {
-       "click": "bind:work-ratios"
-      },
-      {
-       "wait": 1300
-      }
-     ]
-    },
-    {
-     "id": "models",
-     "say": "A model writes the explanation, and System One checks it against the ratios.",
-     "do": [
-      {
-       "click": "bind:explain-verdict"
-      },
-      {
-       "wait": 1100
-      },
-      {
-       "hover": "bind:grounding-check"
       }
      ]
     }
@@ -240,87 +82,92 @@
   },
   {
    "id": "blueprint",
-   "title": "The blueprint, approved",
+   "title": "From the description to its blueprint",
    "beats": [
     {
-     "id": "drawn",
-     "say": "Now the agent draws the blueprint, with two inputs, five steps and eight ways to end. It's laid out just as the workbench lays out a person's own.",
+     "id": "read",
+     "say": "The agent reads it line by line, and marks every passage it takes something from. That covers the inputs and steps, the ratios and verdicts, and the peers.",
      "do": [
       {
-       "click": "agent:next"
+       "wait": 2800
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "settle",
+     "say": "Next it settles what the description left open. Dividends paid comes in as a negative figure, so it uses the size. When the ratios disagree, the worse verdict wins.",
+     "do": [
+      {
+       "turn": "agent"
       },
+      {
+       "wait": 2600
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "period",
+     "say": "It leaves the period out. The statements reader only reads annual statements, so no step could use it.",
+     "do": [
       {
        "wait": 1800
       }
-     ]
+     ],
+     "by": "agent"
     },
     {
-     "id": "trace",
-     "say": "Every part traces back to its line. The watch outcome came from the watch threshold.",
+     "id": "reuse",
+     "say": "Then it chooses what to reuse. The statements reader comes from the catalogue, and checking the peers reuses this same check. Expressions work out the ratios and the verdict.",
      "do": [
       {
-       "click": "variant:WATCH"
+       "turn": "agent"
       },
       {
-       "wait": 1500
+       "wait": 2600
       }
-     ]
+     ],
+     "by": "agent"
     },
     {
-     "id": "experience",
-     "say": "They open the experience, to see what a person will see while it runs and the verdict it ends on.",
+     "id": "written",
+     "say": "Last, it writes the blueprint. Its feature is written up in Gherkin, beside the provider bindings and two scenarios with their outcomes and experience.",
      "do": [
       {
-       "click": "tile:spec:experience"
+       "turn": "agent"
       },
+      {
+       "wait": 2800
+      }
+     ],
+     "by": "agent"
+    },
+    {
+     "id": "drawn",
+     "say": "The canvas draws it with the workbench's own drawing. Every part traces back to its line, and whatever the agent settled can still be changed before approval.",
+     "do": [
       {
        "wait": 2200
       }
-     ]
-    },
-    {
-     "id": "change",
-     "say": "There's one thing missing, though. When the dividend isn't safe, they want to know whether it's the company or the whole sector, so they ask for that.",
-     "do": [
-      {
-       "click": "tile:spec:experience"
-      },
-      {
-       "type": "input:agent-say",
-       "text": "When it isn't safe, check the peers I list as well, so I can tell the company from its sector."
-      },
-      {
-       "click": "agent:send"
-      },
-      {
-       "wait": 1200
-      }
-     ]
-    },
-    {
-     "id": "revised",
-     "say": "The agent adds a peers input and a second scenario that checks each peer with this same capability, ten at most. Watch and at risk lead into it.",
-     "do": [
-      {
-       "hover": "delta:2"
-      },
-      {
-       "wait": 800
-      },
-      {
-       "hover": "tile:spec:source"
-      }
-     ]
-    },
+     ],
+     "by": "agent"
+    }
+   ]
+  },
+  {
+   "id": "approve",
+   "title": "Approved",
+   "beats": [
     {
      "id": "approve",
-     "say": "So they approve the blueprint as it stands. From here the agent does the building, on the workbench, with the same tools a person uses.",
+     "say": "The person approves it as it stands. The agent needs nothing more from them until it hands the capability back.",
      "do": [
       {
        "click": "agent:approve"
       },
       {
-       "wait": 1200
+       "wait": 1000
       }
      ]
     }
@@ -332,7 +179,7 @@
    "beats": [
     {
      "id": "new",
-     "say": "The violet cursor is the agent's. It starts a new capability, and its panel docks beside the workbench with its plan.",
+     "say": "From here the cursor is the agent's, in violet. It starts a new capability, and its panel docks beside the workbench with its plan.",
      "do": [
       {
        "click": "top:new"
@@ -352,7 +199,7 @@
     },
     {
      "id": "fields",
-     "say": "It adds the ticker, required and held to the pattern exchange symbols follow, then the period and the list of peers.",
+     "say": "It adds the ticker, required and held to the pattern exchange symbols follow, and then the list of peers.",
      "do": [
       {
        "click": "add:field"
@@ -371,23 +218,6 @@
       {
        "type": "input:description",
        "text": "The stock symbol as its exchange lists it"
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "click": "add:field"
-      },
-      {
-       "type": "input:name",
-       "text": "period"
-      },
-      {
-       "click": "opt:type:enum"
-      },
-      {
-       "type": "input:f-enum",
-       "text": "annual, quarterly"
       },
       {
        "click": "ok"
@@ -444,43 +274,6 @@
       },
       {
        "wait": 800
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "asks",
-     "say": "Here the agent stops to ask. The reader takes only a ticker and reads annual statements, so the period has nowhere to go. They agree it should come out.",
-     "do": [
-      {
-       "wait": 900
-      },
-      {
-       "click": "ask:period:remove"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "id": "removed",
-     "say": "So the agent takes the period out, and its plan strikes it through.",
-     "do": [
-      {
-       "click": "field:period"
-      },
-      {
-       "click": "act:remove"
-      },
-      {
-       "wait": 900
-      },
-      {
-       "click": "ok"
-      },
-      {
-       "wait": 600
       }
      ],
      "by": "agent"
@@ -1304,7 +1097,7 @@
   },
   {
    "id": "source",
-   "title": "Its whole source",
+   "title": "Its whole source, for the peers",
    "beats": [
     {
      "id": "scenario",
@@ -1324,7 +1117,7 @@
       },
       {
        "write": "input:json",
-       "text": "[{\"scenarioId\":\"compare-peers\",\"input\":{\"contract\":{\"contractId\":\"peer-tickers-request.v1\"}},\"event\":{\"executionAuthorityId\":\"compare-peers.v1\"},\"outcome\":{\"contract\":{\"contractId\":\"peer-verdicts-result.v1\"},\"terminal\":true}}]"
+       "text": "[{\"scenarioId\":\"check-peers\",\"input\":{\"contract\":{\"contractId\":\"peer-tickers-request.v1\"}},\"event\":{\"executionAuthorityId\":\"check-peers.v1\"},\"outcome\":{\"contract\":{\"contractId\":\"peer-verdicts-result.v1\"},\"terminal\":true}}]"
       },
       {
        "wait": 700
@@ -1344,7 +1137,7 @@
       },
       {
        "write": "input:json",
-       "text": "{\"peer-tickers-request.v1\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"tickers\"],\"properties\":{\"tickers\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":10,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"}}}},\"peer-verdicts-result.v1\":{\"type\":\"object\",\"required\":[\"status\",\"verdicts\"],\"properties\":{\"status\":{\"enum\":[\"COMPARED\"]},\"verdicts\":{\"type\":\"object\",\"propertyNames\":{\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"},\"additionalProperties\":{\"enum\":[\"SAFE\",\"WATCH\",\"AT_RISK\",\"NO_DIVIDEND\",\"PARTIAL\"]}}}}}"
+       "text": "{\"peer-tickers-request.v1\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"tickers\"],\"properties\":{\"tickers\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":10,\"uniqueItems\":true,\"items\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"}}}},\"peer-verdicts-result.v1\":{\"type\":\"object\",\"required\":[\"status\",\"peerVerdicts\"],\"properties\":{\"status\":{\"enum\":[\"PEERS_CHECKED\"]},\"peerVerdicts\":{\"type\":\"object\",\"propertyNames\":{\"pattern\":\"^[A-Z][A-Z.]{0,9}$\"},\"additionalProperties\":{\"enum\":[\"SAFE\",\"WATCH\",\"AT_RISK\",\"NO_DIVIDEND\",\"PARTIAL\"]}}}}}"
       },
       {
        "wait": 1600
@@ -1364,7 +1157,7 @@
       },
       {
        "write": "input:json",
-       "text": "[{\"id\":\"compare-peers.v1\",\"owningScenarioId\":\"compare-peers\",\"operations\":[{\"operationId\":\"compare-peers.each\",\"kind\":\"for-each\",\"collectionContractId\":\"peer-tickers-request.v1\",\"collectionValuePath\":\"tickers\",\"elementContractId\":\"check-dividend-safety-request.v1\",\"bodyCapabilityId\":\"check-dividend-safety\",\"maximumIterations\":10}]}]"
+       "text": "[{\"id\":\"check-peers.v1\",\"owningScenarioId\":\"check-peers\",\"operations\":[{\"operationId\":\"check-peers.each\",\"kind\":\"for-each\",\"collectionContractId\":\"peer-tickers-request.v1\",\"collectionValuePath\":\"tickers\",\"elementContractId\":\"check-dividend-safety-request.v1\",\"bodyCapabilityId\":\"check-dividend-safety\",\"maximumIterations\":10}]}]"
       },
       {
        "wait": 700
@@ -1384,7 +1177,7 @@
       },
       {
        "write": "input:json",
-       "text": "[{\"transitionId\":\"compare-peers-after-watch\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"compare-peers\",\"inputId\":\"compare-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"WATCH\",\"semanticProgress\":\"expanding\"},{\"transitionId\":\"compare-peers-after-at-risk\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"compare-peers\",\"inputId\":\"compare-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"AT_RISK\",\"semanticProgress\":\"expanding\"}]"
+       "text": "[{\"transitionId\":\"check-peers-after-watch\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"WATCH\",\"semanticProgress\":\"expanding\"},{\"transitionId\":\"check-peers-after-at-risk\",\"topologyKind\":\"selection\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"AT_RISK\",\"semanticProgress\":\"expanding\"}]"
       },
       {
        "click": "ok"
@@ -1407,7 +1200,7 @@
       },
       {
        "write": "input:json",
-       "text": "[{\"groupId\":\"after-the-verdict\",\"kind\":\"selection\",\"edgeIds\":[\"edge:compare-peers-after-watch\",\"edge:compare-peers-after-at-risk\"],\"policy\":\"first-match\",\"exhaustive\":false}]"
+       "text": "[{\"groupId\":\"after-the-verdict\",\"kind\":\"selection\",\"edgeIds\":[\"edge:check-peers-after-watch\",\"edge:check-peers-after-at-risk\"],\"policy\":\"first-match\",\"exhaustive\":false}]"
       },
       {
        "click": "ok"
@@ -1417,7 +1210,7 @@
       },
       {
        "write": "input:json",
-       "text": "[{\"transitionId\":\"compare-peers-after-watch\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-the-verdict\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"compare-peers\",\"inputId\":\"compare-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"WATCH\",\"semanticProgress\":\"expanding\"},{\"transitionId\":\"compare-peers-after-at-risk\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-the-verdict\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"compare-peers\",\"inputId\":\"compare-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"AT_RISK\",\"semanticProgress\":\"expanding\"}]"
+       "text": "[{\"transitionId\":\"check-peers-after-watch\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-the-verdict\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"WATCH\",\"semanticProgress\":\"expanding\"},{\"transitionId\":\"check-peers-after-at-risk\",\"topologyKind\":\"selection\",\"edgeGroupId\":\"after-the-verdict\",\"from\":{\"scenarioId\":\"check-dividend-safety\",\"outcomeId\":\"check-dividend-safety-outcome\",\"contractId\":\"check-dividend-safety-result.v1\"},\"to\":{\"scenarioId\":\"check-peers\",\"inputId\":\"check-peers-request\",\"contractId\":\"peer-tickers-request.v1\"},\"selectsVariant\":\"AT_RISK\",\"semanticProgress\":\"expanding\"}]"
       },
       {
        "click": "ok"
@@ -1469,11 +1262,11 @@
   },
   {
    "id": "tried",
-   "title": "Tried, and offered to models",
+   "title": "Run on its example, offered to models",
    "beats": [
     {
      "id": "run",
-     "say": "The agent tries the capability on McDonald's, and watches the run pass through every step it wrote.",
+     "say": "The agent runs the capability it just built on the description's own example, ticker MCD. It watches the run pass through every step it wrote.",
      "do": [
       {
        "click": "top:run"
@@ -1527,48 +1320,53 @@
    ]
   },
   {
-   "id": "yours",
-   "title": "Submitted, and run by you",
+   "id": "authored",
+   "title": "Authored through the catalogue",
    "beats": [
     {
      "id": "changes",
-     "say": "The agent hands it over. The change set holds every part it built, and beside them, what the backend needs to add.",
+     "say": "Then it authors the capability. Its change set holds every part it built, and beside them, what the backend needs to add.",
      "do": [
       {
        "click": "top:changes"
       },
       {
-       "wait": 1500
+       "wait": 1400
       },
       {
        "hover": "need:keywords"
       }
-     ]
+     ],
+     "by": "agent"
     },
     {
-     "id": "submitted",
-     "say": "Then they submit the change set. The API catalogue authors the capability whole, and the estate only stores what it composed.",
+     "id": "authored",
+     "say": "It submits the change set. The API catalogue authors the capability whole, and the estate only stores what the catalogue composed.",
      "do": [
       {
        "click": "changes:submit"
       },
       {
-       "wait": 1600
+       "wait": 1500
       },
       {
        "hover": "rc-stage:readback"
       }
-     ]
-    },
+     ],
+     "by": "agent"
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "title": "Run it",
+   "beats": [
     {
-     "id": "yours",
-     "say": "Then they run it themselves, on Microsoft. Microsoft pays out under a quarter of its profit. Its cash covers the dividend nearly three times, so it comes back safe.",
+     "id": "run-it",
+     "say": "The agent hands it back with Run it. They run it on Microsoft, and it comes back safe, with the ratios worked out and an explanation that cites them.",
      "do": [
       {
-       "click": "agent:open-built"
-      },
-      {
-       "click": "top:run"
+       "click": "agent:run-it"
       },
       {
        "type": "input:in-ticker",
@@ -1579,9 +1377,6 @@
       },
       {
        "wait": 4500
-      },
-      {
-       "wait": 1200
       }
      ]
     }

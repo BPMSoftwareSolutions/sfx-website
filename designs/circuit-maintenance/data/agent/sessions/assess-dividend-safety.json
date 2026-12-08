@@ -37,34 +37,13 @@
  },
  "says": {
   "ready": "What would you like to run? Ask in your own words.",
-  "searched": "I searched the catalogue's 862 capabilities for dividend, payout and safety. Nothing gives a dividend a verdict. These three come closest.",
-  "describe": "Describe what it should do, and I'll author it. Paste a description from ChatGPT, or write one here.",
-  "read": "Here's what I took from your description: two inputs, five steps and eight ways it can end. Three things weren't clear, so I picked an answer for each. Change any I got wrong.",
-  "reuse": "Two steps reuse capabilities from the catalogue. The ratios and the verdict are arithmetic, so expressions work them out, the same figures giving the same verdict every time. A model writes the explanation, and System One checks it.",
-  "blueprint": "Here's the blueprint. Every part traces back to a line of your description: pick one to see which. Tell me what to change, or approve it.",
-  "revised": "Done. Whenever the verdict is watch or at risk, a second scenario checks each peer you list with this same capability, ten at most. It's in the source the kernels compile, with the transition that leads there.",
-  "approved": "Building it now on your workbench, with the same tools you use. Every change waits in your change set, and nothing is stored until you submit.",
-  "asks": [
-   {
-    "id": "period",
-    "after": "operation:fetch-statements",
-    "about": "field:period",
-    "says": "The statements reader takes only a ticker, and it reads annual statements. So period has nowhere to go. Shall I take it out?",
-    "options": [
-     {
-      "id": "remove",
-      "word": "Take it out",
-      "removes": true
-     },
-     {
-      "id": "keep",
-      "word": "Keep it"
-     }
-    ],
-    "then": "Taken out. It reads the latest annual statements."
-   }
-  ],
-  "built": "It's built, checked and offered to models. On McDonald's latest annual statements it says watch. Your change set holds it: submit it, and run it yourself."
+  "searched": "I searched the catalogue's 862 capabilities for dividend, payout and safety. Nothing gives a dividend a verdict, and these three come closest. Describe what you want, and I'll author it. Paste a description from ChatGPT, or write one here.",
+  "read": "I've read it. I took three inputs, the steps, the three ratios and every verdict from it, each marked on the line it came from.",
+  "settled": "Four things weren't settled by the description, so I settled them. I left period out, because the statements reader only reads annual statements. You can change any of them on the blueprint.",
+  "reuse": "Two steps reuse capabilities from the catalogue, and checking the peers reuses this same check. Expressions work out the ratios and the verdict, a model writes the explanation, and System One checks it.",
+  "blueprint": "Here's the blueprint: its feature written up, its provider bindings, two scenarios with their outcomes, and its experience. Approve it, and I'll build it.",
+  "approved": "Building it now on your workbench, with the same tools you use. Every change waits in your change set until I author it through the catalogue.",
+  "built": "It's built, checked and authored through the catalogue. On the description's own example, ticker MCD, it says watch. It's offered to models too. Run it whenever you're ready."
  },
  "reading": {
   "takes": [
@@ -79,8 +58,15 @@
     "id": "period",
     "kind": "input",
     "quote": "**period** (string, optional): `annual` or `quarterly`. Defaults to `annual`.",
-    "part": "field:period",
-    "becomes": "An optional period, annual or quarterly, annual by default."
+    "part": "given",
+    "becomes": "Left out: the statements reader reads annual statements only, so no step could use it."
+   },
+   {
+    "id": "peers",
+    "kind": "input",
+    "quote": "**peers** (list of strings, optional): up to 10 peer tickers",
+    "part": "field:peers",
+    "becomes": "An optional list of up to ten peer tickers."
    },
    {
     "id": "fetch",
@@ -144,6 +130,13 @@
     "quote": "**Explain the verdict** in two or three sentences, citing the ratios it rests on.",
     "part": "operation:explain-verdict",
     "becomes": "A model step that writes the explanation, and a check that it cites only the ratios."
+   },
+   {
+    "id": "check-peers",
+    "kind": "step",
+    "quote": "**Check the peers:** if the verdict is Watch or At risk and peers were given, run the same dividend safety check on each peer ticker (at most 10)",
+    "part": "variant:WATCH",
+    "becomes": "A second scenario, check-peers, that WATCH and AT_RISK continue into: a for-each that runs this same check on each peer, ten at most."
    },
    {
     "id": "none-found",
@@ -215,6 +208,23 @@
     ],
     "chosen": "check",
     "because": "You asked it to cite the ratios. A check stops a model citing a figure it made up."
+   },
+   {
+    "id": "period",
+    "about": "field:period",
+    "asks": "The statements reader takes only a ticker and reads annual statements. What happens to period?",
+    "options": [
+     {
+      "id": "leave-out",
+      "word": "Leave it out"
+     },
+     {
+      "id": "keep",
+      "word": "Keep it, annual only"
+     }
+    ],
+    "chosen": "leave-out",
+    "because": "No step could use it, so the blueprint leaves it out."
    }
   ]
  },
@@ -251,6 +261,11 @@
    "step": "grounding-check",
    "provider": "ask-system-one",
    "why": "System One answers one typed question with a probability: is every figure in the explanation one of the ratios?"
+  },
+  {
+   "step": "check-each-peer",
+   "provider": "check-dividend-safety",
+   "why": "The description asks for the same dividend safety check on each peer, so the second scenario runs this capability's own first scenario, once for each peer ticker."
   }
  ],
  "drafts": [
@@ -269,473 +284,94 @@
      ],
      "offered": true
     },
-    "providers": [
-     {
-      "id": "read-yahoo-financial-statements",
-      "use": "existing",
-      "for": "Reads the three statements for the ticker."
-     },
-     {
-      "id": "ask-model",
-      "use": "existing",
-      "for": "Writes the explanation from the ratios."
-     },
-     {
-      "id": "ask-system-one",
-      "use": "existing",
-      "for": "Checks that every figure in the explanation is one of the ratios."
-     }
-    ],
-    "scenarios": [
-     {
-      "id": "check-dividend-safety",
-      "given": {
-       "fields": [
-        {
-         "name": "ticker",
-         "type": "string",
-         "required": true,
-         "description": "The stock symbol as its exchange lists it.",
-         "pattern": "^[A-Z][A-Z.]{0,9}$",
-         "example": "MCD"
-        },
-        {
-         "name": "period",
-         "type": "enum",
-         "required": false,
-         "description": "Whether to read annual or quarterly statements.",
-         "values": [
-          "annual",
-          "quarterly"
-         ],
-         "default": "annual"
-        }
-       ]
-      },
-      "event": {
-       "steps": [
-        {
-         "name": "fetch-statements",
-         "kind": "invocation",
-         "does": "Read the income statement, the balance sheet and the cash flow statement for the ticker.",
-         "provider": "read-yahoo-financial-statements",
-         "passes": [
-          {
-           "to": "ticker",
-           "from": "ticker"
-          }
-         ]
-        },
-        {
-         "name": "work-ratios",
-         "kind": "transform",
-         "does": "Work out the payout ratio, free cash flow and free cash flow cover from the latest statements, each left empty when a figure it needs is missing.",
-         "uses": [
-          "fetch-statements"
-         ]
-        },
-        {
-         "name": "classify-dividend",
-         "kind": "transform",
-         "does": "Give the dividend its verdict from the two ratios and the thresholds, the worse verdict winning.",
-         "uses": [
-          "work-ratios"
-         ]
-        },
-        {
-         "name": "explain-verdict",
-         "kind": "model",
-         "does": "Explain the verdict in two or three plain sentences, citing the ratios it rests on.",
-         "provider": "ask-model",
-         "role": "explain-verdict",
-         "instructions": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure.",
-         "answers": [
-          {
-           "name": "explanation",
-           "type": "string",
-           "description": "Two or three plain sentences explaining the verdict."
-          }
-         ],
-         "uses": [
-          "classify-dividend",
-          "work-ratios"
-         ]
-        },
-        {
-         "name": "grounding-check",
-         "kind": "system-one",
-         "does": "Check that every figure in the explanation is one of the ratios it was given.",
-         "provider": "ask-system-one",
-         "role": "grounding-check",
-         "instructions": "Is every figure in the explanation one of the ratios it was given?",
-         "uses": [
-          "explain-verdict",
-          "work-ratios"
-         ]
-        }
-       ]
-      },
-      "then": {
-       "outcomes": [
-        {
-         "id": "NO_STATEMENTS",
-         "classification": "failure",
-         "when": "No statements could be found for the ticker.",
-         "step": "fetch-statements",
-         "test": "equals",
-         "is": "NO_STATEMENTS"
-        },
-        {
-         "id": "STATEMENTS_PARTIAL",
-         "classification": "failure",
-         "when": "Only some of the statements could be read.",
-         "step": "fetch-statements",
-         "test": "equals",
-         "is": "PARTIAL"
-        },
-        {
-         "id": "NOT_GROUNDED",
-         "classification": "failure",
-         "when": "The explanation cites a figure that isn't one of the ratios.",
-         "step": "grounding-check",
-         "test": "equals",
-         "is": "false"
-        },
-        {
-         "id": "ZERO_PAYOUT",
-         "classification": "success",
-         "when": "The company paid no dividend in the period.",
-         "step": "classify-dividend",
-         "path": "verdict",
-         "test": "equals",
-         "is": "NO_DIVIDEND"
-        },
-        {
-         "id": "PARTIAL",
-         "classification": "failure",
-         "when": "A figure a ratio needs is missing, so the verdict can't be given.",
-         "step": "classify-dividend",
-         "path": "verdict",
-         "test": "equals",
-         "is": "PARTIAL"
-        },
-        {
-         "id": "AT_RISK",
-         "classification": "success",
-         "when": "The payout ratio is above 90%, or free cash flow covers the dividend less than once.",
-         "step": "classify-dividend",
-         "path": "verdict",
-         "test": "equals",
-         "is": "AT_RISK"
-        },
-        {
-         "id": "WATCH",
-         "classification": "success",
-         "when": "The payout ratio is between 60% and 90%, or free cash flow covers the dividend between 1.0 and 1.5 times.",
-         "step": "classify-dividend",
-         "path": "verdict",
-         "test": "equals",
-         "is": "WATCH"
-        },
-        {
-         "id": "SAFE",
-         "classification": "success",
-         "when": "The payout ratio is below 60% and free cash flow covers the dividend more than 1.5 times.",
-         "step": "classify-dividend",
-         "path": "verdict",
-         "test": "equals",
-         "is": "SAFE"
-        }
-       ],
-       "carries": [
-        {
-         "name": "ticker",
-         "from": "ticker"
-        },
-        {
-         "name": "fiscalYear",
-         "from": "work-ratios",
-         "path": "fiscalYear"
-        },
-        {
-         "name": "verdict",
-         "from": "classify-dividend",
-         "path": "verdict"
-        },
-        {
-         "name": "payoutRatio",
-         "from": "work-ratios",
-         "path": "payoutRatio"
-        },
-        {
-         "name": "fcfCoverage",
-         "from": "work-ratios",
-         "path": "fcfCoverage"
-        },
-        {
-         "name": "freeCashFlow",
-         "from": "work-ratios",
-         "path": "freeCashFlow"
-        },
-        {
-         "name": "explanation",
-         "from": "explain-verdict",
-         "path": "explanation"
-        },
-        {
-         "name": "sources",
-         "from": "work-ratios",
-         "path": "sources"
-        }
-       ]
-      }
-     }
-    ],
-    "experience": {
-     "doing": "Checking {ticker}'s dividend",
-     "steps": [
-      {
-       "step": "fetch-statements",
-       "doing": "Reading {ticker}'s statements",
-       "done": "Statements read",
-       "failed": "No statements for {ticker}"
-      },
-      {
-       "step": "work-ratios",
-       "doing": "Working out the payout ratio and free cash flow cover",
-       "done": "Ratios worked out"
-      },
-      {
-       "step": "classify-dividend",
-       "doing": "Weighing the ratios against the thresholds",
-       "done": "Verdict given"
-      },
-      {
-       "step": "explain-verdict",
-       "doing": "Writing the explanation",
-       "done": "Explanation written"
-      },
-      {
-       "step": "grounding-check",
-       "doing": "Checking every figure against the ratios",
-       "done": "Every figure checked",
-       "failed": "A figure isn't one of the ratios"
-      }
+    "feature": {
+     "title": "Dividend safety check",
+     "narrative": [
+      "As a retail investor",
+      "I want to know whether a company's dividend is safe",
+      "So that I can tell a dependable payout from one that may be cut"
      ],
-     "outcomes": [
+     "scenarios": [
       {
+       "title": "A well covered dividend is safe",
        "outcome": "SAFE",
-       "say": "{ticker}'s dividend looks safe",
-       "shows": [
-        {
-         "label": "Verdict",
-         "from": "verdict",
-         "as": "badge"
-        },
-        {
-         "label": "Payout ratio",
-         "from": "payoutRatio",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow cover",
-         "from": "fcfCoverage",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow",
-         "from": "freeCashFlow",
-         "as": "words"
-        },
-        {
-         "label": "Why",
-         "from": "explanation",
-         "as": "long"
-        },
-        {
-         "label": "From",
-         "from": "sources",
-         "as": "words"
-        }
+       "steps": [
+        "Given the ticker \"MSFT\"",
+        "And its latest annual statements give a payout ratio below 60%",
+        "And free cash flow covers the dividend more than 1.5 times",
+        "When the dividend safety check runs",
+        "Then the verdict is SAFE",
+        "And the result shows the payout ratio, free cash flow and its cover, with an explanation that cites them"
        ]
       },
       {
+       "title": "A thinly covered dividend is worth watching",
        "outcome": "WATCH",
-       "say": "{ticker}'s dividend is worth watching",
-       "shows": [
-        {
-         "label": "Verdict",
-         "from": "verdict",
-         "as": "badge"
-        },
-        {
-         "label": "Payout ratio",
-         "from": "payoutRatio",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow cover",
-         "from": "fcfCoverage",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow",
-         "from": "freeCashFlow",
-         "as": "words"
-        },
-        {
-         "label": "Why",
-         "from": "explanation",
-         "as": "long"
-        },
-        {
-         "label": "From",
-         "from": "sources",
-         "as": "words"
-        }
+       "steps": [
+        "Given the ticker \"MCD\"",
+        "And its payout ratio is under 60%",
+        "But free cash flow covers the dividend between 1.0 and 1.5 times",
+        "When the dividend safety check runs",
+        "Then the verdict is WATCH"
        ]
       },
       {
+       "title": "Either ratio past its limit puts the dividend at risk",
        "outcome": "AT_RISK",
-       "say": "{ticker}'s dividend is at risk",
-       "shows": [
-        {
-         "label": "Verdict",
-         "from": "verdict",
-         "as": "badge"
-        },
-        {
-         "label": "Payout ratio",
-         "from": "payoutRatio",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow cover",
-         "from": "fcfCoverage",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow",
-         "from": "freeCashFlow",
-         "as": "words"
-        },
-        {
-         "label": "Why",
-         "from": "explanation",
-         "as": "long"
-        },
-        {
-         "label": "From",
-         "from": "sources",
-         "as": "words"
-        }
+       "steps": [
+        "Given a payout ratio above 90%, or free cash flow cover below 1.0 times",
+        "When the dividend safety check runs",
+        "Then the verdict is AT_RISK, the worse verdict winning"
        ]
       },
       {
+       "title": "A company that paid no dividend",
        "outcome": "ZERO_PAYOUT",
-       "say": "{ticker} paid no dividend",
-       "shows": [
-        {
-         "label": "Verdict",
-         "from": "verdict",
-         "as": "badge"
-        },
-        {
-         "label": "From",
-         "from": "sources",
-         "as": "words"
-        }
+       "steps": [
+        "Given dividends paid of zero in the latest annual statements",
+        "When the dividend safety check runs",
+        "Then the outcome is ZERO_PAYOUT"
        ]
       },
       {
+       "title": "A figure a ratio needs is missing",
        "outcome": "PARTIAL",
-       "say": "Some figures were missing for {ticker}",
-       "shows": [
-        {
-         "label": "Payout ratio",
-         "from": "payoutRatio",
-         "as": "words"
-        },
-        {
-         "label": "Free cash flow cover",
-         "from": "fcfCoverage",
-         "as": "words"
-        },
-        {
-         "label": "From",
-         "from": "sources",
-         "as": "words"
-        }
+       "steps": [
+        "Given statements without net income",
+        "When the dividend safety check runs",
+        "Then the outcome is PARTIAL",
+        "And the payout ratio is left empty"
        ]
       },
       {
-       "outcome": "NOT_GROUNDED",
-       "say": "The explanation cited a figure it wasn't given",
-       "shows": []
-      },
-      {
+       "title": "No statements for the ticker",
        "outcome": "NO_STATEMENTS",
-       "say": "No statements for {ticker}",
-       "shows": []
+       "steps": [
+        "Given a ticker the statements reader finds nothing for",
+        "When the dividend safety check runs",
+        "Then the outcome is NO_STATEMENTS"
+       ]
       },
       {
-       "outcome": "STATEMENTS_PARTIAL",
-       "say": "Only some of {ticker}'s statements could be read",
-       "shows": []
+       "title": "The explanation cites only the ratios",
+       "outcome": "NOT_GROUNDED",
+       "steps": [
+        "Given an explanation that cites a figure it wasn't given",
+        "When System One checks every figure against the ratios",
+        "Then the outcome is NOT_GROUNDED"
+       ]
+      },
+      {
+       "title": "The peers are checked when the dividend isn't safe",
+       "outcome": "PEERS_CHECKED",
+       "steps": [
+        "Given the ticker \"MCD\" and the peers \"YUM\", \"QSR\" and \"WEN\"",
+        "When the verdict is WATCH or AT_RISK",
+        "Then each peer is checked with the same dividend safety check, ten at most",
+        "And the result gives each peer's verdict"
+       ]
       }
      ]
-    }
-   }
-  },
-  {
-   "asked": "When it isn't safe, check the peers I list as well, so I can tell the company from its sector.",
-   "changes": [
-    {
-     "verb": "add",
-     "what": "field",
-     "part": "field:peers",
-     "says": "peers: up to ten tickers to compare with, optional."
-    },
-    {
-     "verb": "add",
-     "what": "scenario",
-     "says": "compare-peers: checks each peer with this same capability."
-    },
-    {
-     "verb": "add",
-     "what": "step",
-     "says": "check-each: a for-each over the peers, ten at most."
-    },
-    {
-     "verb": "add",
-     "what": "transition",
-     "part": "variant:WATCH",
-     "says": "WATCH and AT_RISK continue into compare-peers, the first match taken."
-    },
-    {
-     "verb": "add",
-     "what": "contract",
-     "says": "Its request and result, in the kernels' own keywords."
-    },
-    {
-     "verb": "add",
-     "what": "experience",
-     "says": "A beat while the peers are checked, and an end that sets them side by side."
-    }
-   ],
-   "specification": {
-    "capability": {
-     "id": "check-dividend-safety",
-     "promise": "Tell whether a company's dividend is safe, worth watching or at risk, from how well its earnings and free cash flow cover it, and say why in plain words.",
-     "intent": "Read one company's latest annual statements, work out its payout ratio and free cash flow cover, give the dividend a verdict, and explain it from those ratios alone.",
-     "outcome": "SAFE, WATCH, AT_RISK or ZERO_PAYOUT with the ratios, an explanation and its sources; PARTIAL, NO_STATEMENTS, STATEMENTS_PARTIAL or NOT_GROUNDED when it can't say.",
-     "domain": "financial",
-     "inquiries": [
-      "Is McDonald's dividend safe?",
-      "Can a company keep paying its dividend out of its free cash flow?",
-      "Is this stock's payout ratio too high?"
-     ],
-     "offered": true
     },
     "providers": [
      {
@@ -756,7 +392,7 @@
      {
       "id": "check-dividend-safety",
       "use": "new",
-      "for": "Checks each peer, the capability calling its own first scenario."
+      "for": "Checks each peer: the capability runs its own first scenario once for every peer ticker."
      }
     ],
     "scenarios": [
@@ -773,21 +409,10 @@
          "example": "MCD"
         },
         {
-         "name": "period",
-         "type": "enum",
-         "required": false,
-         "description": "Whether to read annual or quarterly statements.",
-         "values": [
-          "annual",
-          "quarterly"
-         ],
-         "default": "annual"
-        },
-        {
          "name": "peers",
          "type": "array",
          "required": false,
-         "description": "Up to ten peers to compare it with, as their exchanges list them."
+         "description": "Up to ten peer tickers, checked when the verdict is watch or at risk."
         }
        ]
       },
@@ -906,7 +531,7 @@
          "path": "verdict",
          "test": "equals",
          "is": "AT_RISK",
-         "continues": "compare-peers"
+         "continues": "check-peers"
         },
         {
          "id": "WATCH",
@@ -916,7 +541,7 @@
          "path": "verdict",
          "test": "equals",
          "is": "WATCH",
-         "continues": "compare-peers"
+         "continues": "check-peers"
         },
         {
          "id": "SAFE",
@@ -972,23 +597,23 @@
       }
      },
      {
-      "id": "compare-peers",
+      "id": "check-peers",
       "given": {
        "fields": [
         {
          "name": "tickers",
          "type": "array",
          "required": true,
-         "description": "The peers to check, at most ten."
+         "description": "The peer tickers to check, at most ten."
         }
        ]
       },
       "event": {
        "steps": [
         {
-         "name": "check-each",
+         "name": "check-each-peer",
          "kind": "for-each",
-         "does": "Check each peer's dividend with this same capability, once for each ticker.",
+         "does": "Run the same dividend safety check on each peer ticker, at most ten.",
          "provider": "check-dividend-safety",
          "over": "tickers",
          "bound": 10
@@ -998,19 +623,19 @@
       "then": {
        "outcomes": [
         {
-         "id": "COMPARED",
+         "id": "PEERS_CHECKED",
          "classification": "success",
          "when": "Every peer was checked.",
-         "step": "check-each",
+         "step": "check-each-peer",
          "test": "equals",
-         "is": "COMPARED"
+         "is": "PEERS_CHECKED"
         }
        ],
        "carries": [
         {
-         "name": "verdicts",
-         "from": "check-each",
-         "path": "verdicts"
+         "name": "peerVerdicts",
+         "from": "check-each-peer",
+         "path": "peerVerdicts"
         }
        ]
       }
@@ -1047,7 +672,7 @@
        "failed": "A figure isn't one of the ratios"
       },
       {
-       "step": "check-each",
+       "step": "check-each-peer",
        "doing": "Checking each peer's dividend",
        "done": "Peers checked"
       }
@@ -1214,12 +839,12 @@
        "shows": []
       },
       {
-       "outcome": "COMPARED",
+       "outcome": "PEERS_CHECKED",
        "say": "{ticker} beside its peers",
        "shows": [
         {
-         "label": "Peers",
-         "from": "verdicts",
+         "label": "Peer verdicts",
+         "from": "peerVerdicts",
          "as": "words"
         }
        ]

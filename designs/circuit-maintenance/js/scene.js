@@ -34,6 +34,8 @@ export function targetIn(html, t) {
  * @param {any} S @param {any} a @param {any} D @param {string} [html] the state's screen, when already drawn
  */
 export function act(S, a, D, html) {
+  // The agent's turn is its own work, between what the person does: nothing on the screen is pressed for it.
+  if (a.turn) return step(S, { agent: { turn: true } }, D);
   if (a.wait || a.hover && !a.click) {
     if (a.hover) { const h = html ?? view(S, D); if (!targetIn(h, a.hover)) throw new Error(`nothing to hover at ${a.hover}`); }
     return S;

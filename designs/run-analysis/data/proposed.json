@@ -1,0 +1,164 @@
+{
+  "$schema": "../contracts/proposed.draft.schema.json",
+  "about": "The objects this design draws that the identity database does not have today, in the same shape as the catalog read (data/identity/objects.json), each naming the need that adds it (data/needs.json). The fixture fills them with synthetic rows, labelled proposed wherever they show. Nothing here is a claim about the live database.",
+  "schemas": ["diagnostics", "analysis"],
+  "objects": [
+    {
+      "schema": "evidence", "name": "run_request", "type": "table", "need": "N-01",
+      "about": "Every request the API received, admitted or not: a refused request keeps its row with no run id, so it can be found.",
+      "columns": [
+        { "name": "request_id", "type": "uniqueidentifier", "nullable": false },
+        { "name": "correlation_id", "type": "varchar", "length": 64, "nullable": false },
+        { "name": "idempotency_key", "type": "uniqueidentifier", "nullable": false },
+        { "name": "principal_id", "type": "uniqueidentifier", "nullable": false },
+        { "name": "session_id", "type": "uniqueidentifier", "nullable": false },
+        { "name": "capability_id", "type": "nvarchar", "length": 512, "nullable": false },
+        { "name": "request_json", "type": "nvarchar", "length": -1, "nullable": false },
+        { "name": "request_digest", "type": "varbinary", "length": 32, "nullable": false },
+        { "name": "origin", "type": "varchar", "length": 32, "nullable": false },
+        { "name": "requested_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "responded_at", "type": "datetimeoffset", "nullable": true },
+        { "name": "response", "type": "varchar", "length": 16, "nullable": false },
+        { "name": "run_id", "type": "varchar", "length": 128, "nullable": true },
+        { "name": "refusal_code", "type": "varchar", "length": 64, "nullable": true }
+      ],
+      "indexes": [
+        { "name": "PK_evidence_run_request", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["request_id"], "includes": [] },
+        { "name": "IX_evidence_run_request_correlation", "kind": "NONCLUSTERED", "primary": false, "unique": false, "keys": ["correlation_id"], "includes": ["run_id", "response"] },
+        { "name": "UX_evidence_run_request_idempotency", "kind": "NONCLUSTERED", "primary": false, "unique": true, "keys": ["principal_id", "idempotency_key"], "includes": [] }
+      ],
+      "foreignKeys": [
+        { "name": "FK_run_request_principal", "references": "identity.principal", "columns": ["principal_id"], "refColumns": ["principal_id"], "onDelete": "NO_ACTION" }
+      ],
+      "checks": [{ "name": "CK_run_request_response", "definition": "([response] IN ('admitted','refused','uncertain','pending'))" }]
+    },
+    {
+      "schema": "evidence", "name": "run_attempt", "type": "table", "need": "N-02",
+      "about": "Each attempt a run's execution made, by worker, with its own start, end and failure: a retried run keeps both attempts.",
+      "columns": [
+        { "name": "run_id", "type": "varchar", "length": 128, "nullable": false },
+        { "name": "attempt", "type": "int", "nullable": false },
+        { "name": "worker_id", "type": "varchar", "length": 64, "nullable": false },
+        { "name": "started_at", "type": "datetimeoffset", "nullable": true },
+        { "name": "ended_at", "type": "datetimeoffset", "nullable": true },
+        { "name": "state", "type": "varchar", "length": 16, "nullable": false },
+        { "name": "failure_code", "type": "varchar", "length": 64, "nullable": true }
+      ],
+      "indexes": [{ "name": "PK_evidence_run_attempt", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["run_id", "attempt"], "includes": [] }],
+      "foreignKeys": [{ "name": "FK_run_attempt_run", "references": "evidence.run", "columns": ["run_id"], "refColumns": ["run_id"], "onDelete": "NO_ACTION" }],
+      "checks": []
+    },
+    {
+      "schema": "evidence", "name": "lease_observation", "type": "table", "need": "N-03",
+      "about": "What the application's lease service saw: each acquisition, renewal, denial, expiry and release, on the lease service's own clock, naming the holder.",
+      "columns": [
+        { "name": "observation_id", "type": "bigint", "nullable": false, "identity": true },
+        { "name": "lease_key", "type": "nvarchar", "length": 256, "nullable": false },
+        { "name": "event", "type": "varchar", "length": 16, "nullable": false },
+        { "name": "run_id", "type": "varchar", "length": 128, "nullable": false },
+        { "name": "attempt", "type": "int", "nullable": false },
+        { "name": "holder_run_id", "type": "varchar", "length": 128, "nullable": true },
+        { "name": "holder_attempt", "type": "int", "nullable": true },
+        { "name": "observed_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "expires_at", "type": "datetimeoffset", "nullable": true },
+        { "name": "clock", "type": "varchar", "length": 32, "nullable": false }
+      ],
+      "indexes": [
+        { "name": "PK_evidence_lease_observation", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["observation_id"], "includes": [] },
+        { "name": "IX_lease_observation_key_time", "kind": "NONCLUSTERED", "primary": false, "unique": false, "keys": ["lease_key", "observed_at"], "includes": ["event", "run_id", "holder_run_id"] }
+      ],
+      "foreignKeys": [],
+      "checks": [{ "name": "CK_lease_observation_event", "definition": "([event] IN ('acquired','renewed','denied','expired','released'))" }]
+    },
+    {
+      "schema": "diagnostics", "name": "capture_interval", "type": "table", "need": "N-04",
+      "about": "When each diagnostic source was being captured, and whether completely: an empty answer proves absence only inside these intervals.",
+      "columns": [
+        { "name": "interval_id", "type": "int", "nullable": false, "identity": true },
+        { "name": "source", "type": "nvarchar", "length": 128, "nullable": false },
+        { "name": "from_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "to_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "complete", "type": "bit", "nullable": false },
+        { "name": "note", "type": "nvarchar", "length": 400, "nullable": true }
+      ],
+      "indexes": [{ "name": "PK_diagnostics_capture_interval", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["interval_id"], "includes": [] }],
+      "foreignKeys": [],
+      "checks": []
+    },
+    {
+      "schema": "diagnostics", "name": "wait_capture", "type": "table", "need": "N-05",
+      "about": "The engine's waits and blocking as they were sampled, with the session, statement, transaction age and the run the session was writing for.",
+      "columns": [
+        { "name": "capture_id", "type": "bigint", "nullable": false, "identity": true },
+        { "name": "captured_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "session_id", "type": "smallint", "nullable": false },
+        { "name": "request_id", "type": "int", "nullable": false },
+        { "name": "wait_type", "type": "nvarchar", "length": 60, "nullable": true },
+        { "name": "wait_ms", "type": "bigint", "nullable": false },
+        { "name": "blocking_session_id", "type": "smallint", "nullable": true },
+        { "name": "resource", "type": "nvarchar", "length": 512, "nullable": true },
+        { "name": "lock_mode", "type": "nvarchar", "length": 8, "nullable": true },
+        { "name": "statement_text", "type": "nvarchar", "length": -1, "nullable": false },
+        { "name": "transaction_ms", "type": "bigint", "nullable": false },
+        { "name": "run_id", "type": "varchar", "length": 128, "nullable": true }
+      ],
+      "indexes": [
+        { "name": "PK_diagnostics_wait_capture", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["capture_id"], "includes": [] },
+        { "name": "IX_wait_capture_time", "kind": "NONCLUSTERED", "primary": false, "unique": false, "keys": ["captured_at"], "includes": ["session_id", "blocking_session_id", "run_id"] }
+      ],
+      "foreignKeys": [],
+      "checks": []
+    },
+    {
+      "schema": "analysis", "name": "claim", "type": "table", "need": "N-06",
+      "about": "A statement someone or some model made about runs, kept as said: who said it, in which session and round, when, and what it names.",
+      "columns": [
+        { "name": "claim_id", "type": "uniqueidentifier", "nullable": false },
+        { "name": "said_by_run_id", "type": "varchar", "length": 128, "nullable": true },
+        { "name": "speaker", "type": "nvarchar", "length": 128, "nullable": false },
+        { "name": "harness", "type": "nvarchar", "length": 128, "nullable": false },
+        { "name": "harness_version", "type": "nvarchar", "length": 128, "nullable": false },
+        { "name": "session_key", "type": "nvarchar", "length": 128, "nullable": false },
+        { "name": "round", "type": "int", "nullable": false },
+        { "name": "said_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "claim_type", "type": "varchar", "length": 64, "nullable": false },
+        { "name": "text", "type": "nvarchar", "length": -1, "nullable": false },
+        { "name": "references_json", "type": "nvarchar", "length": -1, "nullable": false },
+        { "name": "recorded_at", "type": "datetimeoffset", "nullable": false }
+      ],
+      "indexes": [{ "name": "PK_analysis_claim", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["claim_id"], "includes": [] }],
+      "foreignKeys": [],
+      "checks": []
+    },
+    {
+      "schema": "analysis", "name": "claim_finding", "type": "table", "need": "N-07",
+      "about": "A finding on one proposition of a claim, by an engineer or a rule, kept beside the claim and every finding before it, never over them.",
+      "columns": [
+        { "name": "finding_id", "type": "int", "nullable": false, "identity": true },
+        { "name": "claim_id", "type": "uniqueidentifier", "nullable": false },
+        { "name": "proposition", "type": "int", "nullable": false },
+        { "name": "finding", "type": "varchar", "length": 16, "nullable": false },
+        { "name": "by_kind", "type": "varchar", "length": 16, "nullable": false },
+        { "name": "predicate", "type": "nvarchar", "length": -1, "nullable": true },
+        { "name": "found_at", "type": "datetimeoffset", "nullable": false },
+        { "name": "note", "type": "nvarchar", "length": -1, "nullable": true }
+      ],
+      "indexes": [{ "name": "PK_analysis_claim_finding", "kind": "CLUSTERED", "primary": true, "unique": true, "keys": ["finding_id"], "includes": [] }],
+      "foreignKeys": [{ "name": "FK_claim_finding_claim", "references": "analysis.claim", "columns": ["claim_id"], "refColumns": ["claim_id"], "onDelete": "NO_ACTION" }],
+      "checks": [{ "name": "CK_claim_finding_finding", "definition": "([finding] IN ('supported','contradicted','unresolved','conflicting'))" }]
+    },
+    {
+      "schema": "evidence", "name": "find_request", "type": "procedure", "need": "N-01",
+      "about": "A request found by its correlation or idempotency key, with the run it was admitted as, for a client that lost the response.",
+      "parameters": [
+        { "name": "@correlation_id", "type": "varchar", "length": 64, "output": false },
+        { "name": "@idempotency_key", "type": "uniqueidentifier", "output": false }
+      ]
+    }
+  ],
+  "procedures": {
+    "evidence.find_request": {
+      "body": "SELECT q.request_id, q.correlation_id, q.idempotency_key, q.requested_at, q.responded_at, q.response, q.refusal_code, q.run_id, r.admitted_at, c.completed_at\nFROM evidence.run_request AS q\nLEFT JOIN evidence.run AS r ON r.run_id = q.run_id\nLEFT JOIN evidence.run_completion AS c ON c.run_id = q.run_id\nWHERE (@correlation_id IS NOT NULL AND q.correlation_id = @correlation_id)\n   OR (@idempotency_key IS NOT NULL AND q.idempotency_key = @idempotency_key)\nORDER BY q.requested_at, q.request_id;"
+    }
+  }
+}

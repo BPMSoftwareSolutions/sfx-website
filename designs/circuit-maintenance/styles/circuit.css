@@ -985,3 +985,31 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 .ghost.is-agent .ghost-agent { display: block; }
 .ghost.is-agent path { fill: var(--violet); stroke: #fff; }
 body.agent-hands .ripple { border-color: var(--violet); }
+
+/* the agent's work, a card for each turn it took, the newest open */
+.ag-work-card { border: 1px solid var(--line); border-radius: 13px; background: var(--panel); overflow: hidden; }
+.ag-work-card.is-open { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
+.ag-work-h { display: grid; grid-template-columns: 34px 1fr 18px; gap: 10px; align-items: center; width: 100%; padding: 9px 12px; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.ag-work-h > .ic:first-child { width: 30px; height: 30px; padding: 6px; border-radius: 8px; color: var(--green); background: color-mix(in srgb, var(--green) 13%, transparent); }
+.ag-work-card.is-open .ag-work-h > .ic:first-child { color: var(--violet); background: color-mix(in srgb, var(--violet) 15%, transparent); }
+.ag-work-h > span { display: grid; min-width: 0; } .ag-work-h b { font-size: 13px; } .ag-work-h small { color: var(--ink3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-work-h > .ic:last-child { width: 16px; height: 16px; color: var(--ink3); }
+.ag-work-h:hover, .ag-work-h.is-hover { background: var(--raise); }
+.ag-work-b { padding: 4px 12px 12px; display: grid; gap: 10px; }
+.ag-work-h0 { display: flex; }
+.ag-working { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--violet) 50%, var(--line2)); color: var(--ink2); font-size: 12.5px; }
+.ag-working .ic { width: 16px; height: 16px; color: var(--violet); animation: busy-ic 1.2s ease-in-out infinite; }
+.ag-settled { display: grid; gap: 8px; } .ag-settled .ag-q { margin: 0; }
+.ag-looks { display: flex; gap: 8px; flex-wrap: wrap; }
+.ag-looks .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink2); font-size: 12.5px; cursor: pointer; }
+.ag-looks .chip .ic { width: 15px; height: 15px; }
+.ag-looks .chip.on, .ag-looks .chip:hover, .ag-looks .chip.is-hover { color: var(--ink); border-color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, var(--panel)); }
+.ag-feature { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.6; }
+.ag-feature p { margin: 0; } .ag-feature .gk-say { padding-left: 16px; color: var(--ink2); }
+.ag-feature .gk-sc { margin-top: 10px; padding-left: 16px; } .ag-feature .gk-step { padding-left: 16px; color: var(--ink2); }
+.ag-feature .gk-k { color: var(--violet); font-weight: 700; }
+.ag-feature .gk-out { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 10.5px; color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line2)); }
+.ag-bindings { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ag-bindings th { text-align: left; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); padding: 6px 8px; border-bottom: 1px solid var(--line2); }
+.ag-bindings td { padding: 7px 8px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+.ag-bindings td code { color: var(--ink); font-size: 11.5px; } .ag-bindings td small { display: block; color: var(--ink3); font-size: 10.5px; }

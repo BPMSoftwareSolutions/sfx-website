@@ -6,6 +6,7 @@ Given a stock ticker, assess whether the company's dividend is safe: whether its
 ## Inputs
 - **ticker** (string, required): the stock symbol as its exchange lists it, e.g. `MCD`.
 - **period** (string, optional): `annual` or `quarterly`. Defaults to `annual`.
+- **peers** (list of strings, optional): up to 10 peer tickers, e.g. `["YUM", "QSR", "WEN"]`.
 
 ## Process
 1. **Fetch the financial statements** for the ticker: the income statement, the balance sheet and the cash flow statement for the latest periods.
@@ -19,12 +20,14 @@ Given a stock ticker, assess whether the company's dividend is safe: whether its
    - **At risk:** payout ratio above 90%, or FCF coverage below 1.0×
    - **No dividend:** the company paid no dividends in the period
 4. **Explain the verdict** in two or three sentences, citing the ratios it rests on.
+5. **Check the peers:** if the verdict is Watch or At risk and peers were given, run the same dividend safety check on each peer ticker (at most 10), so the user can see whether the weakness is the company's own or shared by its peers.
 
 ## Outputs
 - `verdict`: one of `SAFE`, `WATCH`, `AT_RISK`, `NO_DIVIDEND`
 - `ratios`: `payoutRatio`, `freeCashFlow`, `fcfCoverage`
 - `explanation`: the short plain-language explanation
 - `sources`: which statements and periods the figures came from
+- `peerVerdicts`: each peer's ticker and verdict, when the peers were checked
 
 ## Edge cases
 - If no statements can be found for the ticker, return an error that says so.

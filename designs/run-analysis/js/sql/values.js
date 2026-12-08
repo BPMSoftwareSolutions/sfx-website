@@ -293,7 +293,7 @@ export function loadValue(v, t) {
     if (v && typeof v === 'object' && 'hex' in v) return new Bin({ hex: v.hex });
     return v;
   }
-  if (TIME_KINDS.has(k)) { if (v instanceof DT) return v; const d = parseDT(String(v), k, t.s ?? 7); if (!d) throw new SqlError(241, `Conversion failed when converting date and/or time from character string: '${v}'`); return d; }
+  if (TIME_KINDS.has(k)) { if (v instanceof DT) return v; const d = parseDT(String(v), k, t.s ?? 7); if (!d) throw new SqlError(241, `Conversion failed when converting date and/or time from character string: '${v}'`); d.off = 0; return d; }
   if (k === 'uniqueidentifier') return String(v).toUpperCase();
   if (k === 'bit' && typeof v === 'boolean') return v ? 1 : 0;
   return v;
