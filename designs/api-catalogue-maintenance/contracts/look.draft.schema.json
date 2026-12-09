@@ -5,31 +5,186 @@
   "description": "data/look.json: the catalogue canvas and its rows, each kind of chip, the lens, the camera, the run's dot and the scene player, in pixels and milliseconds. Colours are the circuit maintenance design's stylesheet's.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "canvas", "circuit", "generation", "domain", "command", "host", "lens", "camera", "run", "player", "area", "sql"],
+  "required": [
+    "$schema",
+    "about",
+    "canvas",
+    "circuit",
+    "generation",
+    "domain",
+    "command",
+    "host",
+    "lens",
+    "camera",
+    "run",
+    "player",
+    "area",
+    "sql"
+  ],
   "$defs": {
-    "sizes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 } }
+    "sizes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    }
   },
   "properties": {
-    "sql": {"allOf":[{"$ref":"#/$defs/sizes"},{"required":["explorerW","explorerMin","explorerMax","propsW","propsMin","propsMax","paneH","paneMin","editorMin","split","splitStep","dock","menubar","toolbar","status","line","font","gutter","zoom","zoomMin","zoomMax","zoomStep","gridZoom","batchMs","tickMs","colMin","colMax","colChar","colPad","page","suggestRows","suggestW","openUnder","tabSize","rowHead"]}],"description":"SQL’s sizes: Object Explorer’s and Properties’ widths and how narrow or wide a drag may make them, the results pane’s height and how small the pane and the editor may get, a splitter, a hidden window’s dock, the menu bar, toolbar and status bar, a line of source, its font and gutter, the editor’s and the grid’s zoom with its bounds and step, how long a batch takes in the simulation and how often a running query is redrawn, a results column’s bounds and the width of a character in it and of the row numbers, how many rows Page Up and Page Down move, how many suggestions show before the list scrolls, and how few objects a folder holds to open on its own."},
+    "sql": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        {
+          "required": [
+            "explorerW",
+            "explorerMin",
+            "explorerMax",
+            "propsW",
+            "propsMin",
+            "propsMax",
+            "paneH",
+            "paneMin",
+            "editorMin",
+            "split",
+            "splitStep",
+            "dock",
+            "menubar",
+            "toolbar",
+            "status",
+            "line",
+            "font",
+            "gutter",
+            "zoom",
+            "zoomMin",
+            "zoomMax",
+            "zoomStep",
+            "gridZoom",
+            "batchMs",
+            "tickMs",
+            "colMin",
+            "colMax",
+            "colChar",
+            "colPad",
+            "page",
+            "suggestRows",
+            "suggestW",
+            "openUnder",
+            "tabSize",
+            "rowHead"
+          ]
+        }
+      ],
+      "description": "SQL’s sizes: Object Explorer’s and Properties’ widths and how narrow or wide a drag may make them, the results pane’s height and how small the pane and the editor may get, a splitter, a hidden window’s dock, the menu bar, toolbar and status bar, a line of source, its font and gutter, the editor’s and the grid’s zoom with its bounds and step, how long a batch takes in the simulation and how often a running query is redrawn, a results column’s bounds and the width of a character in it and of the row numbers, how many rows Page Up and Page Down move, how many suggestions show before the list scrolls, and how few objects a folder holds to open on its own."
+    },
     "$schema": { "const": "../contracts/look.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
-    "canvas": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["pad", "title", "head", "width", "gutter", "rowGap"] }] },
-    "circuit": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["w", "h", "head", "inset"] }] },
-    "generation": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["w", "h", "gap", "pin", "arc"] }] },
-    "domain": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["head", "inset", "gap"] }] },
-    "command": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["w", "h", "head", "inset", "cols", "gap"] }] },
-    "host": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["w", "h", "dot", "dotGap", "cols"] }] },
-    "lens": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["most", "fixtures"] }] },
-    "camera": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["margin", "most", "least", "glide", "wheel", "drag"] }] },
-    "run": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["hop", "step", "end"] }] },
+    "canvas": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["pad", "title", "head", "width", "gutter", "rowGap"] }
+      ]
+    },
+    "circuit": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["w", "h", "head", "inset"] }
+      ]
+    },
+    "generation": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["w", "h", "gap", "pin", "arc"] }
+      ]
+    },
+    "domain": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["head", "inset", "gap"] }
+      ]
+    },
+    "command": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["w", "h", "head", "inset", "cols", "gap"] }
+      ]
+    },
+    "host": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["w", "h", "dot", "dotGap", "cols"] }
+      ]
+    },
+    "lens": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["most", "fixtures"] }
+      ]
+    },
+    "camera": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["margin", "most", "least", "glide", "wheel", "drag"] }
+      ]
+    },
+    "run": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        { "required": ["hop", "step", "end"] }
+      ]
+    },
     "player": {
-      "type": "object", "additionalProperties": false, "required": ["speed", "least", "most", "click", "cps", "hover", "hold", "perWord", "gap", "speeds", "height"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["speed", "least", "most", "click", "cps", "hover", "hold", "perWord", "gap", "speeds", "height"],
       "properties": {
-        "speed": { "type": "number", "exclusiveMinimum": 0 }, "least": { "type": "number", "minimum": 0 }, "most": { "type": "number", "minimum": 0 }, "click": { "type": "number", "minimum": 0 },
-        "cps": { "type": "number", "exclusiveMinimum": 0 }, "hover": { "type": "number", "minimum": 0 }, "hold": { "type": "number", "minimum": 0 }, "perWord": { "type": "number", "minimum": 0 },
-        "gap": { "type": "number", "minimum": 0 }, "speeds": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } }, "height": { "type": "number", "minimum": 0 }
+        "speed": { "type": "number", "exclusiveMinimum": 0 },
+        "least": { "type": "number", "minimum": 0 },
+        "most": { "type": "number", "minimum": 0 },
+        "click": { "type": "number", "minimum": 0 },
+        "cps": { "type": "number", "exclusiveMinimum": 0 },
+        "hover": { "type": "number", "minimum": 0 },
+        "hold": { "type": "number", "minimum": 0 },
+        "perWord": { "type": "number", "minimum": 0 },
+        "gap": { "type": "number", "minimum": 0 },
+        "speeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "height": { "type": "number", "minimum": 0 }
       }
     },
-    "area": {"allOf":[{"$ref":"#/$defs/sizes"},{"required":["width","pad","title","head","rowGap","dot","dotGap","legend","timeline","fileW","fileHead","fileRow","fileGap","credW","credH","credCols","credGap","revW","revH","revGap","commitW","commitH","frameH","srcMost","editorRows"]}]}
+    "area": {
+      "allOf": [
+        { "$ref": "#/$defs/sizes" },
+        {
+          "required": [
+            "width",
+            "pad",
+            "title",
+            "head",
+            "rowGap",
+            "dot",
+            "dotGap",
+            "legend",
+            "timeline",
+            "fileW",
+            "fileHead",
+            "fileRow",
+            "fileGap",
+            "credW",
+            "credH",
+            "credCols",
+            "credGap",
+            "revW",
+            "revH",
+            "revGap",
+            "commitW",
+            "commitH",
+            "frameH",
+            "srcMost",
+            "editorRows"
+          ]
+        }
+      ]
+    }
   }
 }

@@ -604,6 +604,7 @@
       "recordNote": "{word}, run from SQL (run {run}).",
       "canceled": "Query was canceled by user.",
       "canceledNote": "The batch it was in was rolled back; the {n} {n|batch|batches} before it stayed committed.",
+      "canceledFirst": "The batch it was in was rolled back; nothing before it had run.",
       "quote": "Msg 105, Level 15, State 1, Line {line}\nUnclosed quotation mark after the character string ‘{near}’.",
       "comment": "Msg 113, Level 15, State 1, Line {line}\nMissing end comment mark ‘*/’.",
       "near": "Msg 102, Level 15, State 1, Line {line}\nIncorrect syntax near ‘{near}’.",

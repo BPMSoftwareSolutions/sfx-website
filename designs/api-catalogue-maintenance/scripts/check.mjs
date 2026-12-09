@@ -20,7 +20,9 @@
  *     expects) and its rollback puts the pointer back on the record's active generation; the retire scene's activated catalogue no longer names
  *     the retired command, and its last change set cannot be published while a refusing finding stands; the sql scene's change runs with F5, its
  *     rollback puts the object's original digest back, its new object stands created, the object changed outside the record is recorded and
- *     its drift clears, and the record holds its four changes; the engineering scene's file is applied from its plan, its credential is stored
+ *     its drift clears, and the record holds its four changes; the ssms scene's Execute is the square that cancels while its query runs, and
+ *     cancelling stops it with its need, Shift selects five whole rows, Copy with Headers copies them under their header, the CSV is the whole
+ *     grid, Results to Text prints as text, Reset Window Layout puts the layout back and Script as Execute opens its EXEC; the engineering scene's file is applied from its plan, its credential is stored
  *     as the next version, and after a release the revision before is served again;
  *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check).
  */
@@ -36,7 +38,7 @@ const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
-const { tabOf, scriptOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
+const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -196,6 +198,20 @@ const K = D.kinds;
         ...(objectOf(after.created, D, made)?.state === 'created' ? [] : [`${made || 'no object'} was not created`]),
         ...(objectOf(S0, D, drifted)?.drift && !objectOf(S, D, drifted)?.drift ? [] : [`${drifted} did not go from changed outside the record to recorded`]),
         ...(S.X.record.length === S0.X.record.length + 5 ? [] : [`the record holds ${S.X.record.length - S0.X.record.length} new changes, not 5 (the change, its rollback, the new procedure, the grant, the recording)`]),
+      ]);
+    }
+    if (id === 'ssms') {
+      const t = (/** @type {any} */ s) => tabOf(s);
+      const ran = view(after.execute, D), pick = t(after.rows)?.pick, span = pick ? spanOf(pick) : null, csv = after.csv?.fx?.download;
+      report('scene ssms: Execute is the square while it runs and cancels it, Shift selects rows, they copy with headers and save whole, and the layout resets', [
+        ...(t(after.execute)?.run && targetIn(ran, 'sql:cancel') && !targetIn(ran, 'sql:exec') ? [] : ['while it runs, Execute is not the square that cancels it']),
+        ...(t(after.cancel)?.out?.state === 'canceled' && t(after.cancel).out.msgs.some((/** @type {any} */ m) => m.need === 'sql-cancel') ? [] : ['cancelling did not stop it with its need']),
+        ...(span?.rows.length === 5 && span.cols.length === t(after.rows).out.grids[0].cols.length ? [] : [`Shift selected ${span?.rows.length ?? 0} whole rows, not 5`]),
+        ...(String(after.copy?.fx?.copy ?? '').split('\r\n').length === 6 ? [] : ['Copy with Headers did not copy a header and 5 rows']),
+        ...(String(csv?.name ?? '').endsWith('.csv') && String(csv?.text ?? '').trim().split(/\r?\n/).length === t(after.csv).out.grids[0].rows.length + 1 ? [] : ['the CSV is not the whole grid']),
+        ...(t(after.text)?.out?.to === 'text' ? [] : ['Results to Text did not print as text']),
+        ...(JSON.stringify(after.reset?.Q.ui) === JSON.stringify(uiOf(D)) ? [] : ['Reset Window Layout left the layout changed']),
+        ...(String(t(S)?.text ?? '').includes('EXEC @return_value') ? [] : ['Script as Execute did not open its EXEC']),
       ]);
     }
     if (id === 'engineering') {

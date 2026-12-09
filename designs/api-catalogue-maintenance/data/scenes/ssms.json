@@ -1,0 +1,174 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "ssms",
+  "short": "Work it like SSMS",
+  "title": "Run a query and cancel it, select rows and copy and save them, lay the windows out, and script an object",
+  "about": "The workspace the way SSMS works it. A query waits on purpose: Execute turns into the red square and the status bar keeps time until the square cancels it. Then a query that returns 281 rows: select rows by their numbers with Shift, copy them with their headers, save the grid as CSV, and print it as text. Then the windows: hide Object Explorer and the results, bring up Properties, go full screen and put the layout back. Last, the keyboard shortcuts, and an object scripted from its right-click menu.",
+  "covers": [
+    "sql",
+    "execute",
+    "cancel",
+    "results",
+    "copy",
+    "export",
+    "layout",
+    "keys",
+    "script"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "run",
+      "title": "Run it, and stop it",
+      "beats": [
+        {
+          "id": "open",
+          "say": "SQL opens on an empty query against sidefx, with the menus, the toolbar and the status bar where SSMS has them.",
+          "do": [
+            { "click": "top:sql" }
+          ]
+        },
+        {
+          "id": "write",
+          "say": "This one waits thirty seconds before it selects anything, so we can watch it run.",
+          "do": [
+            { "type": "input:sql", "text": "WAITFOR DELAY '00:00:30';\nGO\nSELECT * FROM sys.procedures WHERE schema_name LIKE 'analysis';\n" }
+          ]
+        },
+        {
+          "id": "execute",
+          "say": "Execute, or F5. The button turns into a red square, the tab spins, and the status bar's clock runs.",
+          "do": [
+            { "click": "sql:exec", "await": false },
+            { "wait": 2400 }
+          ]
+        },
+        {
+          "id": "cancel",
+          "say": "Press the square, or Alt+Break, and it stops. The batch it was in is rolled back, and anything before it stays done.",
+          "do": [
+            { "click": "sql:cancel" }
+          ]
+        },
+        {
+          "id": "cancel-need",
+          "say": "Cancelling is its own capability, so the message says what the backend has to add for it.",
+          "do": [
+            { "hover": "msg:1" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "title": "Rows",
+      "beats": [
+        {
+          "id": "rerun",
+          "say": "Without the wait it comes straight back: 281 procedures in the grid.",
+          "do": [
+            { "type": "input:sql", "text": "SELECT * FROM sys.procedures WHERE schema_name LIKE 'analysis';\n" },
+            { "click": "sql:exec" }
+          ]
+        },
+        {
+          "id": "rows",
+          "say": "Click a row's number to select the row, then Shift+click another, and every row between them is selected too.",
+          "do": [
+            { "click": "row:0:1" },
+            { "click": "row:0:5", "shift": true }
+          ]
+        },
+        {
+          "id": "copy",
+          "say": "Copy with Headers puts them on the clipboard as tab-separated text with the column names, ready to paste into Excel.",
+          "do": [
+            { "click": "grid:0:copyHeaders" }
+          ]
+        },
+        {
+          "id": "csv",
+          "say": "Save Results As CSV downloads the whole grid, all 281 rows.",
+          "do": [
+            { "click": "grid:0:saveCsv" }
+          ]
+        },
+        {
+          "id": "text",
+          "say": "Results to Text runs it again and prints the rows as fixed-width text, the way SSMS does.",
+          "do": [
+            { "click": "sql:text" },
+            { "click": "sql:exec" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "title": "The windows",
+      "beats": [
+        {
+          "id": "hide",
+          "say": "Hide Object Explorer and the results pane, and the editor takes the room. Each one leaves a dock at the edge that brings it back, or use F8 and Ctrl+R.",
+          "do": [
+            { "click": "oe:explorer" },
+            { "click": "pane:hide" }
+          ]
+        },
+        {
+          "id": "props",
+          "say": "Properties, F4, shows the query's connection, how its last run went, and the editor.",
+          "do": [
+            { "click": "dock:props" }
+          ]
+        },
+        {
+          "id": "full",
+          "say": "Full screen, Shift+Alt+Enter, leaves only the workspace. Esc or the button brings everything back.",
+          "do": [
+            { "click": "sql:full" }
+          ]
+        },
+        {
+          "id": "reset",
+          "say": "View, then Reset Window Layout, puts every window back where it started. Splitters drag, and a double-click resets one.",
+          "do": [
+            { "click": "sql:exitFull" },
+            { "click": "menu:view" },
+            { "click": "mi:reset" }
+          ]
+        },
+        {
+          "id": "keys",
+          "say": "Help, then Keyboard Shortcuts, lists every key by menu, chords like Ctrl+K Ctrl+C included.",
+          "do": [
+            { "click": "menu:help" },
+            { "click": "mi:keys" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "script",
+      "title": "Script it",
+      "beats": [
+        {
+          "id": "menu",
+          "say": "Right-click an object for its menu: Modify, Script As Create, Alter, Drop or Execute, copy its name, Properties.",
+          "do": [
+            { "click": "dlg:close" },
+            { "type": "input:filter", "text": "finance_position_analysis" },
+            { "menu": "obj:estate:analysis.finance_position_analysis_step" }
+          ]
+        },
+        {
+          "id": "script",
+          "say": "Script as Execute opens a new query with its parameters written out, ready to fill in and run.",
+          "do": [
+            { "click": "ctx:scriptExec" }
+          ]
+        }
+      ]
+    }
+  ]
+}

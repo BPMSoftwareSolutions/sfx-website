@@ -216,7 +216,7 @@ body.sx-dragging.sx-col { cursor: col-resize; } body.sx-dragging.sx-row { cursor
 .sx-exitfull kbd, .sx-mi kbd, .sx-tb kbd { font: 11px "JetBrains Mono", Consolas, monospace; color: var(--ink3); }
 .sx-menu { position: absolute; z-index: 80; top: calc(100% + 2px); left: 0; min-width: 280px; max-height: min(70vh, 640px); overflow: auto; padding: 5px; display: grid; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line2); box-shadow: var(--shadow); }
 .sx-ctx { top: 0; }
-.sx-ctx.at-default { left: 38%; top: 120px; }
+.sx-ctx.at-default { left: calc(var(--sx-ew) - 24px); top: 150px; }
 .sx-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
 .sx-mi { display: grid; grid-template-columns: 16px 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); text-align: left; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
 .sx-mi span { overflow: hidden; text-overflow: ellipsis; }

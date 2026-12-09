@@ -5,55 +5,783 @@
   "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command. Its areas are the engineering the platform runs on besides the catalogue: each area, the kinds of SQL object, the shapes a new one starts from, the verbs of a change, every capability a change calls with whether the backend has it, and the needs a verb calls for.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "engine", "kinds", "estate", "domains", "callers", "methods", "states", "admission", "manifest", "receipt", "document", "templates", "areas", "sql"],
+  "required": [
+    "$schema",
+    "about",
+    "engine",
+    "kinds",
+    "estate",
+    "domains",
+    "callers",
+    "methods",
+    "states",
+    "admission",
+    "manifest",
+    "receipt",
+    "document",
+    "templates",
+    "areas",
+    "sql"
+  ],
   "$defs": {
     "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "tone": { "enum": ["blue", "green", "amber", "red", "plain", "violet", "teal"] },
-    "worded": { "type": "object", "additionalProperties": false, "required": ["word", "glyph"], "properties": { "word": { "type": "string", "minLength": 1, "maxLength": 40 }, "glyph": { "$ref": "#/$defs/glyph" }, "tone": { "$ref": "#/$defs/tone" } } }
+    "worded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word", "glyph"],
+      "properties": {
+        "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "glyph": { "$ref": "#/$defs/glyph" },
+        "tone": { "$ref": "#/$defs/tone" }
+      }
+    }
   },
   "properties": {
-    "sql": {"type":"object","additionalProperties":false,"required":["folders","table","statements","types","views","columns","keywords","parse","scripts","commands","menus","toolbar","context","gridBar","explorerBar","formats","worded"],"description":"SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does (a WAITFOR’s delay, a procedure’s parameters, the name under the caret), the catalog views a SELECT is answered from and the words the editor lights; how a batch is parsed, the scripts an object is scripted as, and the workspace itself as data: every command with what it sends and its keys, the menu bar, the toolbar, the right-click menus and the formats results are saved in.","properties":{"folders":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","word","types","newName"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z-]*$"},"word":{"type":"string","minLength":1,"maxLength":40},"types":{"type":"array","minItems":1,"items":{"enum":["P","FN","IF","TF","V","TR","U"]}},"newName":{"type":"string","pattern":"^[a-z_]+$"}}}},"table":{"type":"string","minLength":1},"statements":{"type":"object","additionalProperties":false,"required":["go","modify","module","drop","addColumn","createTable","select","like","top","waitfor","params","header","ident","verb"],"properties":{"go":{"type":"string","minLength":1},"modify":{"type":"string","minLength":1},"module":{"type":"string","minLength":1},"drop":{"type":"string","minLength":1},"addColumn":{"type":"string","minLength":1},"createTable":{"type":"string","minLength":1},"select":{"type":"string","minLength":1},"like":{"type":"string","minLength":1},"top":{"type":"string","minLength":1},"waitfor":{"type":"string","minLength":1},"params":{"type":"string","minLength":1},"header":{"type":"string","minLength":1},"ident":{"type":"string","minLength":1},"verb":{"type":"string","minLength":1}}},"types":{"type":"object","additionalProperties":false,"required":["PROCEDURE","VIEW","TRIGGER","returns"],"properties":{"PROCEDURE":{"const":"P"},"VIEW":{"const":"V"},"TRIGGER":{"const":"TR"},"returns":{"type":"object","additionalProperties":false,"required":["table","inline"],"properties":{"table":{"type":"string","minLength":1},"inline":{"type":"string","minLength":1}}}}},"views":{"type":"object","minProperties":1,"additionalProperties":{"anyOf":[{"type":"null"},{"enum":["P","FN","IF","TF","V","TR","U"]}]}},"columns":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}},"keywords":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z_][A-Z0-9_]*$"}},"parse":{"type":"object","additionalProperties":false,"required":["open","close","case"],"description":"How a batch’s blocks are counted to find one left open: BEGIN that opens a block, END that closes one, and CASE whose END is its own.","properties":{"open":{"type":"string","minLength":1},"close":{"type":"string","minLength":1},"case":{"type":"string","minLength":1}}},"scripts":{"type":"object","additionalProperties":false,"required":["drop","exec","param","file","results"],"description":"What Script as DROP and Script as EXECUTE write, one parameter of an EXECUTE, and the names a saved query and saved results take.","properties":{"drop":{"type":"string","pattern":"\\{kind\\}.*\\{schema\\}.*\\{name\\}"},"exec":{"type":"string","pattern":"\\{params\\}"},"param":{"type":"string","pattern":"\\{name\\}"},"file":{"type":"string","pattern":"\\{title\\}"},"results":{"type":"string","pattern":"\\{title\\}.*\\{ext\\}"}}},"commands":{"type":"object","minProperties":1,"description":"Every command the workspace has: what it sends to the one step (a $db, $tab, $key, $g or $i is filled from where it is invoked), its glyph, its keys as SSMS has them (a chord is two keys with a space; a key a browser keeps for itself is left out), whether the text box handles the key itself (native), where the key works (the editor or a results grid; anywhere in SQL otherwise), and the setting a toggle lights.","propertyNames":{"pattern":"^[a-z][a-zA-Z]*$"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["glyph","cmd","keys"],"properties":{"glyph":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"cmd":{"type":"object","minProperties":1},"keys":{"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^((Ctrl|Shift|Alt)\\+)*([A-Z0-9]|F[0-9]{1,2}|Tab|Enter|Space|Pause|[.,])( ((Ctrl|Shift|Alt)\\+)*([A-Z0-9]|F[0-9]{1,2}))?$"}},"native":{"const":true},"in":{"enum":["editor","grid"]},"on":{"enum":["explorer","props","pane","paneMax","full","wrap","lines","guides","grid","text","file"]}}}},"menus":{"type":"array","minItems":1,"description":"The menu bar, in order: each menu and its items, a command, a separator (-) or the open tabs (@tabs).","items":{"type":"object","additionalProperties":false,"required":["id","items"],"properties":{"id":{"type":"string","pattern":"^[a-z]+$"},"items":{"type":"array","minItems":1,"items":{"type":"string","pattern":"^(-|@tabs|[a-z][a-zA-Z]*)$"}}}}},"toolbar":{"type":"array","minItems":1,"description":"The toolbar, in order: commands, separators (|), the database picker (@db) and Execute, which is the square while a query runs (@exec).","items":{"type":"string","pattern":"^(\\||@db|@exec|[a-z][a-zA-Z]*)$"}},"context":{"type":"object","additionalProperties":false,"required":["obj","tab","editor","grid","msg"],"description":"The right-click menus: an object in Object Explorer (an item may be only for some kinds, or only for an object changed outside the record), a tab, the editor, a results grid and a message.","properties":{"obj":{"type":"array","minItems":1,"items":{"anyOf":[{"const":"-"},{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-zA-Z][a-zA-Z0-9]*$"},"types":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["P","FN","IF","TF","V","TR","U"]}},"drift":{"const":true}}}]}},"tab":{"type":"array","minItems":1,"items":{"anyOf":[{"const":"-"},{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-zA-Z][a-zA-Z0-9]*$"},"types":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["P","FN","IF","TF","V","TR","U"]}},"drift":{"const":true}}}]}},"editor":{"type":"array","minItems":1,"items":{"anyOf":[{"const":"-"},{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-zA-Z][a-zA-Z0-9]*$"},"types":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["P","FN","IF","TF","V","TR","U"]}},"drift":{"const":true}}}]}},"grid":{"type":"array","minItems":1,"items":{"anyOf":[{"const":"-"},{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-zA-Z][a-zA-Z0-9]*$"},"types":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["P","FN","IF","TF","V","TR","U"]}},"drift":{"const":true}}}]}},"msg":{"type":"array","minItems":1,"items":{"anyOf":[{"const":"-"},{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"type":"string","pattern":"^[a-zA-Z][a-zA-Z0-9]*$"},"types":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["P","FN","IF","TF","V","TR","U"]}},"drift":{"const":true}}}]}}}},"gridBar":{"type":"array","minItems":1,"uniqueItems":true,"description":"The commands over each results grid.","items":{"type":"string","pattern":"^[a-z][a-zA-Z]*$"}},"explorerBar":{"type":"array","minItems":1,"uniqueItems":true,"description":"The commands in Object Explorer’s header.","items":{"type":"string","pattern":"^[a-z][a-zA-Z]*$"}},"formats":{"type":"object","additionalProperties":false,"required":["csv","txt","json","rpt","sql"],"description":"What results and queries are saved as: comma-separated, tab-delimited text, JSON, Results to File’s report, and a query’s own .sql.","properties":{"csv":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","pattern":"^[a-z]+/[a-z+-]+$"},"sep":{"type":"string","minLength":1,"maxLength":1},"quote":{"type":"boolean"}}},"txt":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","pattern":"^[a-z]+/[a-z+-]+$"},"sep":{"type":"string","minLength":1,"maxLength":1},"quote":{"type":"boolean"}}},"json":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","pattern":"^[a-z]+/[a-z+-]+$"},"sep":{"type":"string","minLength":1,"maxLength":1},"quote":{"type":"boolean"}}},"rpt":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","pattern":"^[a-z]+/[a-z+-]+$"},"sep":{"type":"string","minLength":1,"maxLength":1},"quote":{"type":"boolean"}}},"sql":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","pattern":"^[a-z]+/[a-z+-]+$"},"sep":{"type":"string","minLength":1,"maxLength":1},"quote":{"type":"boolean"}}}}},"worded":{"type":"array","uniqueItems":true,"description":"The toolbar commands drawn with their words beside their icon (every other is its icon, its words and key in its title).","items":{"type":"string","pattern":"^[a-z][a-zA-Z]*$"}}}},
-    "$schema": { "const": "../contracts/kinds.draft.schema.json" },
-    "about": { "type": "string", "minLength": 1 },
-    "engine": {
-      "type": "object", "additionalProperties": false, "required": ["design", "estate"],
+    "sql": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "folders",
+        "table",
+        "statements",
+        "types",
+        "views",
+        "columns",
+        "keywords",
+        "parse",
+        "scripts",
+        "commands",
+        "menus",
+        "toolbar",
+        "context",
+        "gridBar",
+        "explorerBar",
+        "formats",
+        "worded"
+      ],
+      "description": "SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does (a WAITFOR’s delay, a procedure’s parameters, the name under the caret), the catalog views a SELECT is answered from and the words the editor lights; how a batch is parsed, the scripts an object is scripted as, and the workspace itself as data: every command with what it sends and its keys, the menu bar, the toolbar, the right-click menus and the formats results are saved in.",
       "properties": {
-        "design": { "const": "designs/circuit-maintenance" },
-        "estate": { "type": "object", "additionalProperties": false, "required": ["circuits", "tools"], "properties": { "circuits": { "type": "string" }, "tools": { "type": "string" } } }
-      }
-    },
-    "kinds": {
-      "type": "object", "additionalProperties": false, "required": ["command"],
-      "properties": {
-        "command": {
-          "type": "object", "additionalProperties": false, "required": ["label", "glyph", "tone", "where", "many", "key"],
-          "properties": { "label": { "type": "string" }, "glyph": { "$ref": "#/$defs/glyph" }, "tone": { "$ref": "#/$defs/tone" }, "where": { "const": "@commands" }, "many": { "const": true }, "key": { "const": "id" } }
+        "folders": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "word", "types", "newName"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+              "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "types": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+              },
+              "newName": { "type": "string", "pattern": "^[a-z_]+$" }
+            }
+          }
+        },
+        "table": { "type": "string", "minLength": 1 },
+        "statements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["go", "modify", "module", "drop", "addColumn", "createTable", "select", "like", "top", "waitfor", "params", "header", "ident", "verb"],
+          "properties": {
+            "go": { "type": "string", "minLength": 1 },
+            "modify": { "type": "string", "minLength": 1 },
+            "module": { "type": "string", "minLength": 1 },
+            "drop": { "type": "string", "minLength": 1 },
+            "addColumn": { "type": "string", "minLength": 1 },
+            "createTable": { "type": "string", "minLength": 1 },
+            "select": { "type": "string", "minLength": 1 },
+            "like": { "type": "string", "minLength": 1 },
+            "top": { "type": "string", "minLength": 1 },
+            "waitfor": { "type": "string", "minLength": 1 },
+            "params": { "type": "string", "minLength": 1 },
+            "header": { "type": "string", "minLength": 1 },
+            "ident": { "type": "string", "minLength": 1 },
+            "verb": { "type": "string", "minLength": 1 }
+          }
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["PROCEDURE", "VIEW", "TRIGGER", "returns"],
+          "properties": {
+            "PROCEDURE": { "const": "P" },
+            "VIEW": { "const": "V" },
+            "TRIGGER": { "const": "TR" },
+            "returns": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["table", "inline"],
+              "properties": {
+                "table": { "type": "string", "minLength": 1 },
+                "inline": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "views": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "null" },
+              { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+            ]
+          }
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "keywords": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" }
+        },
+        "parse": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["open", "close", "case"],
+          "description": "How a batch’s blocks are counted to find one left open: BEGIN that opens a block, END that closes one, and CASE whose END is its own.",
+          "properties": {
+            "open": { "type": "string", "minLength": 1 },
+            "close": { "type": "string", "minLength": 1 },
+            "case": { "type": "string", "minLength": 1 }
+          }
+        },
+        "scripts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["drop", "exec", "param", "file", "results"],
+          "description": "What Script as DROP and Script as EXECUTE write, one parameter of an EXECUTE, and the names a saved query and saved results take.",
+          "properties": {
+            "drop": { "type": "string", "pattern": "\\{kind\\}.*\\{schema\\}.*\\{name\\}" },
+            "exec": { "type": "string", "pattern": "\\{params\\}" },
+            "param": { "type": "string", "pattern": "\\{name\\}" },
+            "file": { "type": "string", "pattern": "\\{title\\}" },
+            "results": { "type": "string", "pattern": "\\{title\\}.*\\{ext\\}" }
+          }
+        },
+        "commands": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Every command the workspace has: what it sends to the one step (a $db, $tab, $key, $g or $i is filled from where it is invoked), its glyph, its keys as SSMS has them (a chord is two keys with a space; a key a browser keeps for itself is left out), whether the text box handles the key itself (native), where the key works (the editor or a results grid; anywhere in SQL otherwise), and the setting a toggle lights.",
+          "propertyNames": { "pattern": "^[a-z][a-zA-Z]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["glyph", "cmd", "keys"],
+            "properties": {
+              "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "cmd": { "type": "object", "minProperties": 1 },
+              "keys": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^((Ctrl|Shift|Alt)\\+)*([A-Z0-9]|F[0-9]{1,2}|Tab|Enter|Space|Pause|[.,])( ((Ctrl|Shift|Alt)\\+)*([A-Z0-9]|F[0-9]{1,2}))?$"
+                }
+              },
+              "native": { "const": true },
+              "in": { "enum": ["editor", "grid"] },
+              "on": { "enum": ["explorer", "props", "pane", "paneMax", "full", "wrap", "lines", "guides", "grid", "text", "file"] }
+            }
+          }
+        },
+        "menus": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The menu bar, in order: each menu and its items, a command, a separator (-) or the open tabs (@tabs).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "items"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+$" },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^(-|@tabs|[a-z][a-zA-Z]*)$" }
+              }
+            }
+          }
+        },
+        "toolbar": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The toolbar, in order: commands, separators (|), the database picker (@db) and Execute, which is the square while a query runs (@exec).",
+          "items": { "type": "string", "pattern": "^(\\||@db|@exec|[a-z][a-zA-Z]*)$" }
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["obj", "tab", "editor", "grid", "msg"],
+          "description": "The right-click menus: an object in Object Explorer (an item may be only for some kinds, or only for an object changed outside the record), a tab, the editor, a results grid and a message.",
+          "properties": {
+            "obj": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  { "const": "-" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+                      },
+                      "drift": { "const": true }
+                    }
+                  }
+                ]
+              }
+            },
+            "tab": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  { "const": "-" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+                      },
+                      "drift": { "const": true }
+                    }
+                  }
+                ]
+              }
+            },
+            "editor": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  { "const": "-" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+                      },
+                      "drift": { "const": true }
+                    }
+                  }
+                ]
+              }
+            },
+            "grid": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  { "const": "-" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+                      },
+                      "drift": { "const": true }
+                    }
+                  }
+                ]
+              }
+            },
+            "msg": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  { "const": "-" },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+                      "types": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": { "enum": ["P", "FN", "IF", "TF", "V", "TR", "U"] }
+                      },
+                      "drift": { "const": true }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "gridBar": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The commands over each results grid.",
+          "items": { "type": "string", "pattern": "^[a-z][a-zA-Z]*$" }
+        },
+        "explorerBar": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The commands in Object Explorer’s header.",
+          "items": { "type": "string", "pattern": "^[a-z][a-zA-Z]*$" }
+        },
+        "formats": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["csv", "txt", "json", "rpt", "sql"],
+          "description": "What results and queries are saved as: comma-separated, tab-delimited text, JSON, Results to File’s report, and a query’s own .sql.",
+          "properties": {
+            "csv": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "pattern": "^[a-z]+/[a-z+-]+$" },
+                "sep": { "type": "string", "minLength": 1, "maxLength": 1 },
+                "quote": { "type": "boolean" }
+              }
+            },
+            "txt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "pattern": "^[a-z]+/[a-z+-]+$" },
+                "sep": { "type": "string", "minLength": 1, "maxLength": 1 },
+                "quote": { "type": "boolean" }
+              }
+            },
+            "json": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "pattern": "^[a-z]+/[a-z+-]+$" },
+                "sep": { "type": "string", "minLength": 1, "maxLength": 1 },
+                "quote": { "type": "boolean" }
+              }
+            },
+            "rpt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "pattern": "^[a-z]+/[a-z+-]+$" },
+                "sep": { "type": "string", "minLength": 1, "maxLength": 1 },
+                "quote": { "type": "boolean" }
+              }
+            },
+            "sql": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type"],
+              "properties": {
+                "type": { "type": "string", "pattern": "^[a-z]+/[a-z+-]+$" },
+                "sep": { "type": "string", "minLength": 1, "maxLength": 1 },
+                "quote": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        "worded": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "The toolbar commands drawn with their words beside their icon (every other is its icon, its words and key in its title).",
+          "items": { "type": "string", "pattern": "^[a-z][a-zA-Z]*$" }
         }
       }
     },
-    "estate": { "type": "object", "additionalProperties": false, "required": ["commands"], "properties": { "commands": { "const": "catalogue.commands" } } },
-    "domains": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/worded" } },
-    "callers": { "type": "object", "additionalProperties": false, "required": ["user", "machine", "anonymous"], "properties": { "user": { "$ref": "#/$defs/worded" }, "machine": { "$ref": "#/$defs/worded" }, "anonymous": { "$ref": "#/$defs/worded" } } },
-    "methods": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] } },
-    "states": {
-      "type": "object", "additionalProperties": false, "required": ["active", "candidate", "refused", "withdrawn", "rolled-back", "past"],
-      "patternProperties": { "": { "allOf": [{ "$ref": "#/$defs/worded" }, { "required": ["tone"] }] } }
+    "$schema": { "const": "../contracts/kinds.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design", "estate"],
+      "properties": {
+        "design": { "const": "designs/circuit-maintenance" },
+        "estate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["circuits", "tools"],
+          "properties": {
+            "circuits": { "type": "string" },
+            "tools": { "type": "string" }
+          }
+        }
+      }
     },
-    "admission": { "type": "object", "additionalProperties": false, "required": ["method", "path", "by"], "properties": { "method": { "type": "string" }, "path": { "type": "string", "pattern": "^/" }, "by": { "type": "string" } } },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "glyph", "tone", "where", "many", "key"],
+          "properties": {
+            "label": { "type": "string" },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "where": { "const": "@commands" },
+            "many": { "const": true },
+            "key": { "const": "id" }
+          }
+        }
+      }
+    },
+    "estate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands"],
+      "properties": {
+        "commands": { "const": "catalogue.commands" }
+      }
+    },
+    "domains": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/worded" }
+    },
+    "callers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user", "machine", "anonymous"],
+      "properties": {
+        "user": { "$ref": "#/$defs/worded" },
+        "machine": { "$ref": "#/$defs/worded" },
+        "anonymous": { "$ref": "#/$defs/worded" }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "candidate", "refused", "withdrawn", "rolled-back", "past"],
+      "patternProperties": {
+        "": {
+          "allOf": [
+            { "$ref": "#/$defs/worded" },
+            { "required": ["tone"] }
+          ]
+        }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "path", "by"],
+      "properties": {
+        "method": { "type": "string" },
+        "path": { "type": "string", "pattern": "^/" },
+        "by": { "type": "string" }
+      }
+    },
     "manifest": { "type": "string", "pattern": "\\.v[0-9]+$" },
     "receipt": { "type": "string", "pattern": "\\.v[0-9]+$" },
     "document": { "type": "string", "pattern": "\\{domain\\}.*\\{id\\}" },
     "templates": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["id", "word", "glyph", "about", "calls", "circuit"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "word", "glyph", "about", "calls", "circuit"],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "word": { "type": "string" }, "glyph": { "$ref": "#/$defs/glyph" }, "about": { "type": "string" },
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "word": { "type": "string" },
+          "glyph": { "$ref": "#/$defs/glyph" },
+          "about": { "type": "string" },
           "calls": { "type": "string" },
-          "circuit": { "type": "object", "description": "The circuit a new command starts as, its {id}, {name}, {target} and the like filled from what is typed; once filled it holds the circuit maintenance design's circuit contract (scripts/check.mjs fills it and holds it).", "required": ["id", "given", "operations", "providers", "slots", "then"] }
+          "circuit": {
+            "type": "object",
+            "description": "The circuit a new command starts as, its {id}, {name}, {target} and the like filled from what is typed; once filled it holds the circuit maintenance design's circuit contract (scripts/check.mjs fills it and holds it).",
+            "required": ["id", "given", "operations", "providers", "slots", "then"]
+          }
         }
       }
     },
-    "areas": {"type":"object","additionalProperties":false,"required":["order","sql","identity","infrastructure","credentials","declarations","releases","objectTypes","newSql","columnTypes","verbs","capabilities","needs"],"properties":{"order":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["sql","identity","infrastructure","credentials","declarations","releases"]}},"sql":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","kind","about","capabilities","database","keep","recordKinds"],"properties":{"word":{"type":"string","minLength":1,"maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"kind":{"const":"sql"},"about":{"type":"string","minLength":1,"maxLength":400},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}},"database":{"const":"estate"},"keep":{"type":"array","items":{"type":"string","pattern":"^estate:[A-Za-z_]\\w*\\.[A-Za-z_]\\w*$"}},"recordKinds":{"type":"array","minItems":1,"items":{"type":"string"}}}},"identity":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","kind","about","capabilities","database"],"properties":{"word":{"type":"string","minLength":1,"maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"kind":{"const":"sql"},"about":{"type":"string","minLength":1,"maxLength":400},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}},"database":{"const":"identity"}}},"infrastructure":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","kind","about","capabilities","read","match"],"properties":{"word":{"type":"string","minLength":1,"maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"kind":{"const":"files"},"about":{"type":"string","minLength":1,"maxLength":400},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}},"read":{"type":"string","pattern":"^infra/"},"match":{"type":"string","minLength":1}}},"credentials":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","kind","about","capabilities","read","simulated"],"properties":{"word":{"type":"string","minLength":1,"maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"kind":{"const":"references"},"about":{"type":"string","minLength":1,"maxLength":400},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}},"read":{"type":"array","minItems":1,"items":{"type":"string"}},"simulated":{"type":"object","additionalProperties":false,"required":["version"],"description":"What the design answers for a reference before one is stored here: read-credential-non-disclosure's answer, simulated.","properties":{"version":{"type":"integer","minimum":1}}}}},"declarations":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","kind","about","capabilities","workbench"],"properties":{"word":{"type":"string","minLength":1,"maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"kind":{"const":"workbench"},"about":{"type":"string","minLength":1,"maxLength":400},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}},"workbench":{"const":"designs/circuit-maintenance/prototype.html"}}},"releases":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","kind","about","capabilities"],"properties":{"word":{"type":"string","minLength":1,"maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"kind":{"const":"releases"},"about":{"type":"string","minLength":1,"maxLength":400},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}}}},"objectTypes":{"type":"object","additionalProperties":false,"required":["P","FN","IF","TF","V","TR","U"],"patternProperties":{"":{"type":"object","additionalProperties":false,"required":["word","glyph","tone","create"],"properties":{"word":{"type":"string"},"glyph":{"$ref":"#/$defs/glyph"},"tone":{"$ref":"#/$defs/tone"},"create":{"enum":["PROCEDURE","FUNCTION","VIEW","TRIGGER","TABLE"]}}}}},"newSql":{"type":"object","additionalProperties":false,"minProperties":1,"patternProperties":{"^(P|FN|IF|TF|V|TR|U)$":{"type":"string","pattern":"\\{schema\\}\\.\\{name\\}"}}},"columnTypes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(\\([0-9a-z,]+\\))?$"}},"verbs":{"type":"object","minProperties":1,"additionalProperties":{"type":"object","additionalProperties":false,"required":["word","glyph","capability","needs"],"properties":{"word":{"type":"string","maxLength":40},"glyph":{"$ref":"#/$defs/glyph"},"capability":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"needs":{"type":"array","items":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"}}}}},"capabilities":{"type":"object","minProperties":1,"additionalProperties":{"type":"object","additionalProperties":false,"required":["status","where","does"],"properties":{"status":{"enum":["exists","approved","need"]},"where":{"enum":["catalogue","host","estate"]},"does":{"type":"string","minLength":1,"maxLength":500},"feature":{"type":"string","pattern":"^features/.+\\.feature$"},"today":{"type":"string","minLength":1}}}},"needs":{"type":"object","minProperties":1,"additionalProperties":{"type":"object","additionalProperties":false,"required":["capability","word","what"],"properties":{"capability":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"word":{"type":"string","maxLength":40},"what":{"type":"string","minLength":1,"maxLength":500}}}}}}
+    "areas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "sql",
+        "identity",
+        "infrastructure",
+        "credentials",
+        "declarations",
+        "releases",
+        "objectTypes",
+        "newSql",
+        "columnTypes",
+        "verbs",
+        "capabilities",
+        "needs"
+      ],
+      "properties": {
+        "order": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases"] }
+        },
+        "sql": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "database", "keep", "recordKinds"],
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "sql" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            },
+            "database": { "const": "estate" },
+            "keep": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^estate:[A-Za-z_]\\w*\\.[A-Za-z_]\\w*$" }
+            },
+            "recordKinds": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "database"],
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "sql" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            },
+            "database": { "const": "identity" }
+          }
+        },
+        "infrastructure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "read", "match"],
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "files" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            },
+            "read": { "type": "string", "pattern": "^infra/" },
+            "match": { "type": "string", "minLength": 1 }
+          }
+        },
+        "credentials": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "read", "simulated"],
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "references" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            },
+            "read": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" }
+            },
+            "simulated": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version"],
+              "description": "What the design answers for a reference before one is stored here: read-credential-non-disclosure's answer, simulated.",
+              "properties": {
+                "version": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        },
+        "declarations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "workbench"],
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "workbench" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            },
+            "workbench": { "const": "designs/circuit-maintenance/prototype.html" }
+          }
+        },
+        "releases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities"],
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "releases" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            }
+          }
+        },
+        "objectTypes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["P", "FN", "IF", "TF", "V", "TR", "U"],
+          "patternProperties": {
+            "": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["word", "glyph", "tone", "create"],
+              "properties": {
+                "word": { "type": "string" },
+                "glyph": { "$ref": "#/$defs/glyph" },
+                "tone": { "$ref": "#/$defs/tone" },
+                "create": { "enum": ["PROCEDURE", "FUNCTION", "VIEW", "TRIGGER", "TABLE"] }
+              }
+            }
+          }
+        },
+        "newSql": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(P|FN|IF|TF|V|TR|U)$": { "type": "string", "pattern": "\\{schema\\}\\.\\{name\\}" }
+          }
+        },
+        "columnTypes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(\\([0-9a-z,]+\\))?$" }
+        },
+        "verbs": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["word", "glyph", "capability", "needs"],
+            "properties": {
+              "word": { "type": "string", "maxLength": 40 },
+              "glyph": { "$ref": "#/$defs/glyph" },
+              "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "needs": {
+                "type": "array",
+                "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+              }
+            }
+          }
+        },
+        "capabilities": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "where", "does"],
+            "properties": {
+              "status": { "enum": ["exists", "approved", "need"] },
+              "where": { "enum": ["catalogue", "host", "estate"] },
+              "does": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "feature": { "type": "string", "pattern": "^features/.+\\.feature$" },
+              "today": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "needs": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capability", "word", "what"],
+            "properties": {
+              "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "word": { "type": "string", "maxLength": 40 },
+              "what": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        }
+      }
+    }
   }
 }
