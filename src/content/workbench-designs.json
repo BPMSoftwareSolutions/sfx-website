@@ -7,50 +7,35 @@
   },
   "page": {
     "title": "Designs",
-    "description": "Every design in this checkout, served here when you open it."
+    "description": "Every published design, served here as it was when it was published."
   },
   "crumb": "Designs",
   "title": "Designs",
-  "about": "Every design in the repository's designs folder. Open one and it's served here, on this machine: a design with its own server has that server started, and the rest are served from their files.",
+  "about": "Every design published from the repository's designs folder. Open one and it's served here, every page as it was when it was published.",
   "search": "Find a design",
   "count": "{shown} of {total} designs",
   "empty": "No design has “{query}” in its name, title or summary.",
   "emptyHint": "Try part of its folder's name.",
   "clear": "Show every design",
-  "none": "No designs here",
-  "noneHint": "Designs live in the repository and never ship, so this app has none to serve. Run the app from your checkout, with node scripts/proof/local.mjs, to serve them here.",
+  "none": "No designs published",
+  "noneHint": "Publish them from a checkout with node scripts/designs/publish.mjs, and they're served here.",
   "pages": "Pages: {n}",
+  "published": "Published {date}",
   "kinds": {
     "server": {
       "word": "Its own server",
-      "tip": "Served by its own server, scripts/serve.mjs, started on this machine when you open it."
+      "tip": "Captured from its own server, scripts/serve.mjs, when it was published: every page as that server served it."
     },
     "files": {
       "word": "Its files",
-      "tip": "Served from its files as they are."
+      "tip": "Published from its files as they are."
     }
-  },
-  "states": {
-    "idle": "Not started",
-    "starting": "Starting",
-    "serving": "Serving",
-    "failed": "Didn't start"
   },
   "design": {
     "pagesLabel": "Its pages",
     "own": "Its own page",
     "open": "Open in its own tab",
-    "address": "Served at {address}",
     "frame": "{title}, as it's served",
-    "starting": "Starting its server",
-    "startingHint": "This page asks again every {seconds} seconds. A design that reads the estate or a kept run before it serves takes longer to start.",
-    "check": "Check again",
-    "failed": "Its server didn't start",
-    "exited": "It ended with code {code}.",
-    "timedOut": "It didn't answer on its port within {seconds} seconds.",
-    "printed": "What it printed last",
-    "silent": "It printed nothing.",
-    "again": "Opening this page again starts it again.",
     "nothing": "Nothing to show",
     "nothingHint": "This design holds no page and no README."
   }

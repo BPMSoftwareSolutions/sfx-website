@@ -17,7 +17,8 @@ export { createBlobContentStore } from './blob.js';
 
 /**
  * @param {import('../../config.js').Config} config
- * @param {{logger?: import('../../lib/logger.js').Logger, fetchImpl?: typeof fetch}} [deps]
+ * @param {{logger?: import('../../lib/logger.js').Logger, fetchImpl?: typeof fetch, timeoutMs?: number}} [deps]
+ *   timeoutMs: how long one request to Blob storage may take, for a tool that sends large files (default: policy/storage)
  * @returns {import('./documents.js').ContentStore}
  */
 export function createContentStore(config, deps = {}) {
@@ -34,13 +35,13 @@ export function createContentStore(config, deps = {}) {
           fetchImpl: deps.fetchImpl,
         })
       : azureCliTokenSource();
-    const store = createBlobContentStore({ endpoint: storage.blobEndpoint, container, auth: blobBearerAuth(cachedTokenProvider(source)), logger: deps.logger, fetchImpl: deps.fetchImpl });
+    const store = createBlobContentStore({ endpoint: storage.blobEndpoint, container, auth: blobBearerAuth(cachedTokenProvider(source)), logger: deps.logger, fetchImpl: deps.fetchImpl, ...(deps.timeoutMs ? { timeoutMs: deps.timeoutMs } : {}) });
     return Object.assign(store, { describe: `azure-blob ${store.endpoint}/${container} (${onManagedIdentity ? 'managed identity' : 'azure cli'})` });
   }
 
   if (storage.connectionString) {
     const cs = parseConnectionString(storage.connectionString);
-    const store = createBlobContentStore({ endpoint: cs.blobEndpoint, container, auth: blobSharedKeyAuth(cs), logger: deps.logger, fetchImpl: deps.fetchImpl });
+    const store = createBlobContentStore({ endpoint: cs.blobEndpoint, container, auth: blobSharedKeyAuth(cs), logger: deps.logger, fetchImpl: deps.fetchImpl, ...(deps.timeoutMs ? { timeoutMs: deps.timeoutMs } : {}) });
     return Object.assign(store, { describe: `azure-blob ${store.endpoint}/${container} (shared key)` });
   }
 

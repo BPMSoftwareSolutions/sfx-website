@@ -45,8 +45,9 @@ import { schemas as requestSchemas, validators as requestValidators } from '../g
  *   feeds: import('./feeds.js').Feeds,
  *   cms: CmsRoutes,
  *   signIn: import('./sign-in.js').SignIn,
- *   workbench: {admin: (req: Req, res: Res, url: URL) => Promise<unknown>},
- * }} deps  workbench: the agentic workbench (src/server/workbench/admin.js), everything at or below adminWorkbench.
+ *   workbench: {admin: (req: Req, res: Res, url: URL) => Promise<unknown>, designs: (req: Req, res: Res, url: URL) => Promise<unknown>, designsAt: (pathname: string) => boolean},
+ * }} deps  workbench: the agentic workbench (src/server/workbench/admin.js), everything at or below adminWorkbench, and the published designs
+ *   at or below the designs endpoint and the repository folders their pages read from the root (designsAt).
  */
 export function createHandler(deps) {
   const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds, cms, signIn, workbench } = deps;
@@ -85,6 +86,10 @@ export function createHandler(deps) {
         return redirect(res, 301, `https://${config.canonicalHost}${pathname}${url.search}`);
       }
     }
+
+    // The published designs (Workbench › Designs), behind the workbench's gate: before the trailing slash is taken off, since a design's
+    // folder address keeps it (its relative references start there).
+    if (workbench.designsAt(pathname)) return workbench.designs(req, res, url);
 
     if (pathname.length > 1 && pathname.endsWith('/')) {
       const trimmed = '/' + pathname.replace(/^\/+|\/+$/g, '');

@@ -72,7 +72,7 @@ import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
 import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
 import { createLibraryAdmin, isLibraryRoute } from './library-admin.js';
-import { createDesignsAdmin, isDesignsRoute } from './designs-admin.js';
+import { createDesignFiles, createDesignsAdmin, isDesignsRoute } from './designs-admin.js';
 import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
 import { createSceneBuilder } from './scene-builder.js';
 import { reportOf, reportHtml, reportMarkdown } from '../../lib/workspace/report.js';
@@ -204,8 +204,8 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   marks: ReturnType<typeof import('../cms/marks.js').createMarks>,
  *   marksPageSize: number,
  *   designsCopy: {page: {title: string, description: string}, design: {own: string}},
- *   designHost: import('./design-host.js').DesignHost,
- *   designsPolicy: import('../../policy/designs.js').DesignsPolicy,
+ *   designStore: import('./designs-store.js').DesignStore,
+ *   designRoots: string[],
  *   learningCopy: any,
  *   learningCatalog: any,
  *   learningSources: Readonly<Record<string, string>>,
@@ -232,7 +232,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   respond: import('../respond.js').Responder,
  *   logger: import('../../lib/logger.js').Logger,
  *   tokens: ReturnType<typeof import('../../lib/form-token.js').createFormTokens>,
- *   endpoints: {adminWorkbench: string},
+ *   endpoints: {adminWorkbench: string, designs: string},
  *   protocol: {badRequest: {title: string, text: string}, forbidden: {title: string, text: string}, unsupportedEncoding: {title: string, text: string}},
  *   now: () => number,
  *   signOutForm: (viewer: import('../viewer.js').Viewer) => {action: string, token: string} | undefined,
@@ -347,19 +347,31 @@ export function createWorkbenchAdmin(deps) {
     renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
     page: deps.libraryCopy.page,
   });
-  // Workbench › Designs (policy/designs): every design in the repository's designs folder, and one served on this machine, framed; viewing a
-  // design serves it and admits nothing. The deployed image carries no designs, so there the list is empty.
+  // Workbench › Designs (policy/designs): every published design, one framed where the app serves it, and the designs themselves at the
+  // designs endpoint, behind this gate; viewing writes nothing and admits nothing, and the app starts no design's server.
   const designsAdmin = createDesignsAdmin({
-    host: deps.designHost,
+    designs: deps.designStore,
     href: paths.designs(),
     hrefOf: paths.design,
-    refreshSeconds: deps.designsPolicy.start.refreshSeconds,
-    folder: deps.designsPolicy.folder,
+    served: endpoints.designs,
     headers: responseClasses.designPage,
     renderPage: (req, res, url, viewer, kind, page, data, headers) => render(req, res, url, viewer, kind, data, { page, ...(headers ? { headers } : {}) }),
     notFound: (req, res, url) => renderer.notFound(req, res, url),
     page: deps.designsCopy.page,
     own: deps.designsCopy.design.own,
+  });
+  const designPaths = [...new Set([endpoints.designs, ...deps.designRoots.map((root) => `/${root}`)])];
+  const designFiles = createDesignFiles({
+    designs: deps.designStore,
+    served: endpoints.designs,
+    list: paths.designs(),
+    enabled: () => gate.enabled(),
+    authenticate: (req, res) => gate.authenticate(req, res, policy.surfaces.workbench),
+    allow: (req, res, methods) => respond.allow(req, res, methods),
+    redirect: (res, status, location) => http.redirect(res, status, location),
+    notFound: (req, res, url) => renderer.notFound(req, res, url),
+    headers: responseClasses.designFile,
+    logger,
   });
   // The Learning Studio (designs/learning-studio): declared content drawn as it is, under the project that hosts it, and
   // the course's retained source, checked against its declared digests once, here.
@@ -1217,6 +1229,15 @@ export function createWorkbenchAdmin(deps) {
   const methodsFor = (route) => (route && (INTENTS[route.kind] || /** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] || /** @type {Record<string, readonly string[]>} */ (AUTHOR_INTENTS)[route.kind] || /** @type {Record<string, readonly string[]>} */ (DECLARE_INTENTS)[route.kind]) ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD']);
 
   return {
+    /** The published designs at the designs endpoint (policy/endpoints designs), behind this gate. @param {Req} req @param {Res} res @param {URL} url */
+    designs: (req, res, url) => designFiles(req, res, url),
+    /**
+     * Whether a path is one the published designs answer: under the designs endpoint, or under a repository folder a design's pages read
+     * from the root as its own server served it (policy/designs files.roots: /public/css/site.css, say), which nothing else of the app
+     * serves. @param {string} pathname
+     */
+    designsAt: (pathname) => designPaths.some((at) => pathname === at || pathname.startsWith(`${at}/`)),
+
     /**
      * A person's identity session ended on this site (sign-out, a failed recheck, expiry): every follower holding
      * their bearer stops now (X11). The composition root subscribes this to the session module.

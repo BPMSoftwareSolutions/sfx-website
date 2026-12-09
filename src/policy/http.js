@@ -31,6 +31,7 @@ import { loadData } from '../lib/data.js';
  *     },
  *     reviewPage: {frameSrc: string[]},
  *     designPage: {frameSrc: string[]},
+ *     designFile: {csp: Record<string, string[]>, frameOptions: string, cacheControl: string},
  *   },
  *   cache: {page: CacheDirective, private: CacheDirective, versionedAsset: CacheDirective, unversionedAsset: CacheDirective, feed: CacheDirective},
  *   compression: {encodings: string[], dynamic: CompressionLevels, static: CompressionLevels},

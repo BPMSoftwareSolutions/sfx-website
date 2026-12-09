@@ -1,9 +1,8 @@
 // @ts-check
 /**
- * One design (/admin/workbench/designs/<name>; policy/designs), served on this machine: a tab for each of its pages, and the page asked for
- * framed where it is served, filling the view, with its address and a link that opens it in its own tab. A design whose server is still
- * starting says so and asks again (the response's Refresh header, with a Check again link); one whose server didn't start says why, with
- * what that server printed last; one with nothing to serve says so. Every word is the page's copy (content/workbench-designs); every value
+ * One published design (/admin/workbench/designs/<name>; policy/designs): a tab for each of its pages, and the page asked for framed where
+ * this app serves it (policy/endpoints designs), filling the view, with when it was published and a link that opens it in its own tab. One
+ * with nothing to serve says so. Every word is the page's copy (content/workbench-designs); every value
  * is the view's data.
  *
  * ctx.data: contracts/workbench/design-view.schema.json.
@@ -12,31 +11,20 @@ import { html } from '../../lib/html.js';
 import { workbenchPage, pageTitle, crumb } from '../workbench/shell.js';
 import { emptyState } from '../workbench/lists.js';
 import { icon } from '../workbench/icons.js';
-import { fill } from '../workbench/copy.js';
+import { fill, fillHtml } from '../workbench/copy.js';
+import { time } from '../workbench/format.js';
 import { designsCopy as C } from '../../content/workbench.js';
 
 const D = C.design;
 
-/** What stands under the tabs, for each state. @param {any} d */
+/** What stands under the tabs: the page shown, framed, or that there is nothing to show. @param {any} d */
 function shown(d) {
-  if (d.state === 'serving') {
-    return html`<div class="wb-des-bar">
-        <span class="wb-des-address">${fill(D.address, { address: d.address })}</span>
-        <a class="wb-btn wb-btn-sm" href="${d.frame}" target="_blank" rel="noopener">${icon('external', 'wb-i-xs')}<span>${D.open}</span></a>
-      </div>
-      <iframe class="wb-des-frame" src="${d.frame}" title="${fill(D.frame, { title: d.title })}"></iframe>`;
-  }
-  if (d.state === 'starting') {
-    return html`<div class="wb-des-note" role="status">${icon('hourglass', 'wb-i-lg')}<b>${D.starting}</b><span>${fill(D.startingHint, { seconds: d.refresh })}</span>
-      <a class="wb-btn wb-btn-sm" href="${d.pages.find((/** @type {any} */ p) => p.current)?.href ?? d.pages[0].href}">${icon('refresh', 'wb-i-xs')}<span>${D.check}</span></a></div>`;
-  }
-  if (d.state === 'failed') {
-    const why = d.seconds ? fill(D.timedOut, { seconds: d.seconds }) : d.code !== null ? fill(D.exited, { code: d.code }) : '';
-    return html`<div class="wb-des-note wb-des-fail" role="alert">${icon('alert', 'wb-i-lg')}<b>${D.failed}</b>${why ? html`<span>${why}</span>` : ''}
-      <div class="wb-des-printed"><span class="wb-des-printed-h">${D.printed}</span>${d.output.length ? html`<pre>${d.output.join('\n')}</pre>` : html`<span class="wb-muted">${D.silent}</span>`}</div>
-      <span>${D.again}</span></div>`;
-  }
-  return emptyState('page', D.nothing, D.nothingHint);
+  if (d.state === 'empty') return emptyState('page', D.nothing, D.nothingHint);
+  return html`<div class="wb-des-bar">
+      <span class="wb-des-when">${fillHtml(C.published, { date: time(d.publishedAt) })}</span>
+      <a class="wb-btn wb-btn-sm" href="${d.frame}" target="_blank" rel="noopener">${icon('external', 'wb-i-xs')}<span>${D.open}</span></a>
+    </div>
+    <iframe class="wb-des-frame" src="${d.frame}" title="${fill(D.frame, { title: d.title })}"></iframe>`;
 }
 
 /** @param {import('../layout.js').PageContext} ctx */

@@ -78,6 +78,28 @@ const START = Date.parse('2026-11-11T12:00:00.000Z');
 /** A contract's first example. @param {string} file */
 const firstExample = (file) => structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId(file)))?.schema.examples[0]);
 
+/**
+ * The published design contract's first example (contracts/cms/design), published through the app's own store as the publish tool
+ * publishes one (scripts/designs/publish.mjs): each of its pages a small page of its own, kept by its digest. Where the app serves it, and
+ * its pages.
+ * @param {any} app the harness's app @param {() => number} now
+ */
+export async function publishedDesign(app, now) {
+  const { manifest, publishedAt, publishedBy, ...design } = firstExample('cms/design.schema.json');
+  /** @type {Record<string, {sha256: string, type: string, bytes: number}>} */
+  const files = {};
+  const bytesOf = new Map();
+  for (const page of design.pages) {
+    const bytes = Buffer.from(`<!DOCTYPE html><title>${design.title}</title><h1>${page || design.title}</h1>`);
+    const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+    files[`${endpoints.designs.slice(1)}/${design.id}/${page}`] = { sha256, type: 'text/html; charset=utf-8', bytes: bytes.length };
+    bytesOf.set(sha256, bytes);
+  }
+  void manifest; void publishedAt;
+  await app.app.designs.publish(design, { design: design.id, files }, bytesOf, { actor: publishedBy, now });
+  return { name: /** @type {string} */ (design.id), pages: /** @type {string[]} */ (design.pages), file: `${endpoints.designs}/${design.id}/` };
+}
+
 /** @param {string} file @param {string} [fragment] */
 const examples = (file, fragment = '') => structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId(file) + fragment))?.schema.examples);
 
@@ -602,10 +624,15 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   await b.get('library: nothing matches', paths.withQuery(paths.libraryLogos(), { q: 'zzzz' }));
   await b.get('library: the search of Insert a logo', paths.withQuery(paths.libraryLogos(), { set: 'all', q: 'k' }));
 
-  // Designs: every design of this checkout, and a search that matches nothing. Opening one starts its server, so the drive never does
-  // (test/invariants/design-host.test.js serves and stops them on a folder of its own).
+  // Designs: none published, then the design contract's own example published through the app's store as the publish tool publishes one:
+  // the list, a search that matches nothing, and the design framed at each of its pages. What it serves at the designs endpoint is the
+  // design's, under its own class (test/helpers/responses.js observes it); its behavior is test/invariants/designs-published.test.js's.
+  await b.get('designs (nothing published)', paths.designs());
+  const design = await publishedDesign(app, () => clock.t);
   await b.get('designs', paths.designs());
   await b.get('designs: nothing matches', paths.withQuery(paths.designs(), { q: 'zzzz' }));
+  await b.get('design', paths.design(design.name));
+  for (const page of design.pages.filter(Boolean)) await b.get(`design: ${page}`, paths.withQuery(paths.design(design.name), { page }));
 
   // Delete: the confirmation, then the conversation is gone.
   const confirm = await b.get('delete confirmation', paths.withQuery(paths.conversation(inProject), { confirm: 'delete' }));

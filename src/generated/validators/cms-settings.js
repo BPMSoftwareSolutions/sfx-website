@@ -3,13 +3,13 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate66;
-const schema143 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/settings/v2.json","title":"Publishing settings","description":"Editor-managed publishing settings (collection `settings`, the single document `publishing`): the YouTube channel the Videos page and every video link to. Optional fields: an unset channel simply renders no channel link.","type":"object","additionalProperties":false,"required":["id","updatedAt","updatedBy"],"properties":{"id":{"const":"publishing"},"youtubeChannel":{"type":"object","additionalProperties":false,"required":["name","url"],"properties":{"name":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":80},"url":{"type":"string","pattern":"^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$","$comment":"A YouTube channel URL, by handle or channel id."}}},"updatedAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/identity/actor/v1.json"}},"examples":[{"id":"publishing","youtubeChannel":{"name":"SideFX","url":"https://www.youtube.com/@sidefx"},"updatedAt":"2026-10-30T12:00:00.000Z","updatedBy":"admin"}],"$comment":"v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."};
+export const validate = validate69;
+const schema151 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/settings/v2.json","title":"Publishing settings","description":"Editor-managed publishing settings (collection `settings`, the single document `publishing`): the YouTube channel the Videos page and every video link to. Optional fields: an unset channel simply renders no channel link.","type":"object","additionalProperties":false,"required":["id","updatedAt","updatedBy"],"properties":{"id":{"const":"publishing"},"youtubeChannel":{"type":"object","additionalProperties":false,"required":["name","url"],"properties":{"name":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":80},"url":{"type":"string","pattern":"^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$","$comment":"A YouTube channel URL, by handle or channel id."}}},"updatedAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/identity/actor/v1.json"}},"examples":[{"id":"publishing","youtubeChannel":{"name":"SideFX","url":"https://www.youtube.com/@sidefx"},"updatedAt":"2026-10-30T12:00:00.000Z","updatedBy":"admin"}],"$comment":"v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."};
 const schema75 = {"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"Single-line text: no control characters (so no line breaks) and not blank."};
 const schema87 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$","$comment":"UTC ISO 8601, the format Date.prototype.toISOString writes."};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern61 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern126 = new RegExp("^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$", "u");
+const pattern135 = new RegExp("^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$", "u");
 const pattern33 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
 const schema91 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/actor/v1.json","title":"Recorded actor","description":"Who made a change, as stored content records it (updatedBy on every CMS document, by on every revision). A break-glass (Basic) editor is recorded by user name, exactly as every document written before identity sign-in, so stored documents read back unchanged. An editor signed in with a SideFX identity is recorded by principal id, with the name the access policy gave them at the time (docs/sfx-api-integration-plan.md, I1.6).","oneOf":[{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"},{"type":"object","additionalProperties":false,"required":["principalId","name"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"name":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName"}}}],"examples":["admin",{"principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","name":"Sidney Jones"}]};
 const schema92 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The authenticated editor who made a change (the admin user name)."};
@@ -235,11 +235,11 @@ return errors === 0;
 validate45.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate66(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate69(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/cms/settings/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate66.evaluated;
+const evaluated0 = validate69.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -396,7 +396,7 @@ errors++;
 if(data1.url !== undefined){
 let data3 = data1.url;
 if(typeof data3 === "string"){
-if(!pattern126.test(data3)){
+if(!pattern135.test(data3)){
 const err13 = {instancePath:instancePath+"/youtubeChannel/url",schemaPath:"#/properties/youtubeChannel/properties/url/pattern",keyword:"pattern",params:{pattern: "^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$"},message:"must match pattern \""+"^https://www\\.youtube\\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -472,7 +472,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate66.errors = vErrors;
+validate69.errors = vErrors;
 return errors === 0;
 }
-validate66.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate69.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

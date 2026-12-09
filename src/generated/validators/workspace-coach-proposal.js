@@ -3,16 +3,16 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1146;
-const schema1760 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json","title":"One experiment proposal","description":"What the coach proposes: one hypothesis, the evidence for it from the state, the changes to the engineering controls, what each named value is expected to do, and the criteria the evaluator holds the result to. The application validates it against the dashboard's levers before it runs anything.","type":"object","additionalProperties":false,"required":["hypothesis","evidence","changes","expected","success","assumptions"],"properties":{"hypothesis":{"type":"string","minLength":1,"maxLength":400},"evidence":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name","value","why"],"properties":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":80},"value":{"type":"number"},"why":{"type":"string","minLength":1,"maxLength":300}}}},"changes":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["lever","to"],"properties":{"lever":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":80},"to":{"anyOf":[{"type":"number"},{"type":"string","maxLength":80}]}}}},"expected":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name","direction","why"],"properties":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":80},"direction":{"enum":["up","down","same"]},"why":{"type":"string","minLength":1,"maxLength":300}}}},"success":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["holds","words"],"properties":{"holds":{"type":"string","minLength":1,"maxLength":200},"words":{"type":"string","minLength":1,"maxLength":200}}}},"assumptions":{"type":"array","maxItems":4,"items":{"type":"string","minLength":1,"maxLength":300}}},"examples":[{"hypothesis":"The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.","evidence":[{"name":"health","value":88,"why":"Current score, 2 points below the target of 90."},{"name":"health-capacity","value":82,"why":"The lowest part after saturation and the one the pod floor moves directly."},{"name":"health-saturation","value":60,"why":"Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."},{"name":"pods-by-load","value":1,"why":"The load only needs one pod, so there is deliberate room above it at pod-floor 4."},{"name":"pod-utilization","value":17,"why":"Pods run well under target, so extra pods are affordable headroom."}],"changes":[{"lever":"pod-floor","to":8}],"expected":[{"name":"health-capacity","direction":"up","why":"More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."},{"name":"health","direction":"up","why":"Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."},{"name":"health-saturation","direction":"same","why":"Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."}],"success":[{"holds":"{health} >= 90","words":"Score reaches the goal."},{"holds":"{health-capacity} > 82","words":"Capacity headroom actually improved, not just the average."}],"assumptions":["The evaluator's single-control leverage for pod-floor holds when the change is committed.","health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."]}]};
+export const validate = validate1149;
+const schema1768 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json","title":"One experiment proposal","description":"What the coach proposes: one hypothesis, the evidence for it from the state, the changes to the engineering controls, what each named value is expected to do, and the criteria the evaluator holds the result to. The application validates it against the dashboard's levers before it runs anything.","type":"object","additionalProperties":false,"required":["hypothesis","evidence","changes","expected","success","assumptions"],"properties":{"hypothesis":{"type":"string","minLength":1,"maxLength":400},"evidence":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name","value","why"],"properties":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":80},"value":{"type":"number"},"why":{"type":"string","minLength":1,"maxLength":300}}}},"changes":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["lever","to"],"properties":{"lever":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":80},"to":{"anyOf":[{"type":"number"},{"type":"string","maxLength":80}]}}}},"expected":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["name","direction","why"],"properties":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":80},"direction":{"enum":["up","down","same"]},"why":{"type":"string","minLength":1,"maxLength":300}}}},"success":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["holds","words"],"properties":{"holds":{"type":"string","minLength":1,"maxLength":200},"words":{"type":"string","minLength":1,"maxLength":200}}}},"assumptions":{"type":"array","maxItems":4,"items":{"type":"string","minLength":1,"maxLength":300}}},"examples":[{"hypothesis":"The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.","evidence":[{"name":"health","value":88,"why":"Current score, 2 points below the target of 90."},{"name":"health-capacity","value":82,"why":"The lowest part after saturation and the one the pod floor moves directly."},{"name":"health-saturation","value":60,"why":"Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."},{"name":"pods-by-load","value":1,"why":"The load only needs one pod, so there is deliberate room above it at pod-floor 4."},{"name":"pod-utilization","value":17,"why":"Pods run well under target, so extra pods are affordable headroom."}],"changes":[{"lever":"pod-floor","to":8}],"expected":[{"name":"health-capacity","direction":"up","why":"More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."},{"name":"health","direction":"up","why":"Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."},{"name":"health-saturation","direction":"same","why":"Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."}],"success":[{"holds":"{health} >= 90","words":"Score reaches the goal."},{"holds":"{health-capacity} > 82","words":"Capacity headroom actually improved, not just the average."}],"assumptions":["The evaluator's single-control leverage for pod-floor holds when the change is committed.","health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."]}]};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern752 = new RegExp("^[a-z][a-z0-9-]*$", "u");
 
-function validate1146(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1149(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1146.evaluated;
+const evaluated0 = validate1149.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -209,7 +209,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern743.test(data3)){
+if(!pattern752.test(data3)){
 const err17 = {instancePath:instancePath+"/evidence/" + i0+"/name",schemaPath:"#/properties/evidence/items/properties/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -375,7 +375,7 @@ vErrors.push(err30);
 }
 errors++;
 }
-if(!pattern743.test(data8)){
+if(!pattern752.test(data8)){
 const err31 = {instancePath:instancePath+"/changes/" + i1+"/lever",schemaPath:"#/properties/changes/items/properties/lever/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -567,7 +567,7 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(!pattern743.test(data12)){
+if(!pattern752.test(data12)){
 const err46 = {instancePath:instancePath+"/expected/" + i2+"/name",schemaPath:"#/properties/expected/items/properties/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err46];
@@ -592,7 +592,7 @@ errors++;
 if(data11.direction !== undefined){
 let data13 = data11.direction;
 if(!(((data13 === "up") || (data13 === "down")) || (data13 === "same"))){
-const err48 = {instancePath:instancePath+"/expected/" + i2+"/direction",schemaPath:"#/properties/expected/items/properties/direction/enum",keyword:"enum",params:{allowedValues: schema1760.properties.expected.items.properties.direction.enum},message:"must be equal to one of the allowed values"};
+const err48 = {instancePath:instancePath+"/expected/" + i2+"/direction",schemaPath:"#/properties/expected/items/properties/direction/enum",keyword:"enum",params:{allowedValues: schema1768.properties.expected.items.properties.direction.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -886,7 +886,7 @@ vErrors.push(err72);
 }
 errors++;
 }
-validate1146.errors = vErrors;
+validate1149.errors = vErrors;
 return errors === 0;
 }
-validate1146.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1149.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

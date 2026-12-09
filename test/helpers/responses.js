@@ -13,10 +13,10 @@ import { endpoints } from '../../src/policy/endpoints.js';
 import { bootReal, ADMIN_PASSWORD, formToken } from './real-app.js';
 import { formBody, FORM_HEADERS } from './server-harness.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn, signOut } from './identity.js';
-import { deliveredRun } from './workbench-admin.js';
+import { deliveredRun, publishedDesign } from './workbench-admin.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 
-/** @typedef {'page'|'private'|'admin'|'versionedAsset'|'unversionedAsset'|'feed'|'redirect'|'deliveredDocument'} ResponseClass */
+/** @typedef {'page'|'private'|'admin'|'versionedAsset'|'unversionedAsset'|'feed'|'redirect'|'deliveredDocument'|'designFile'} ResponseClass */
 /**
  * @typedef {{label: string, class: ResponseClass, production: boolean, https: boolean, status: number, headers: Record<string, string>}} ObservedResponse
  */
@@ -117,7 +117,7 @@ export async function observeResponses(t) {
     // delivered only in development modes.
     if (!mode.production) {
       const wb = workbenchPaths(endpoints.adminWorkbench);
-      const { browser, conversationId, turnId } = await deliveredRun(t, bootReal, { env: mode.env, headers: mode.headers });
+      const { app: signedIn, browser, conversationId, turnId } = await deliveredRun(t, bootReal, { env: mode.env, headers: mode.headers });
       /** @param {string} label @param {ResponseClass} cls @param {string} path */
       const grabReview = async (label, cls, path) => {
         const res = await browser.get(label, path);
@@ -126,6 +126,9 @@ export async function observeResponses(t) {
       await grabReview('page', 'admin', wb.withQuery(wb.review(conversationId), { turn: turnId }));
       await grabReview('delivered document', 'deliveredDocument', wb.withQuery(wb.reviewPage(conversationId), { turn: turnId }));
       await grabReview('delivered document (download)', 'deliveredDocument', wb.withQuery(wb.reviewPage(conversationId), { turn: turnId, download: '1' }));
+      // A published design's file (policy/http designFile), at the designs endpoint, behind the same sign-in.
+      const design = await publishedDesign(signedIn, Date.now);
+      await grabReview('a published design', 'designFile', design.file);
     }
   }
 

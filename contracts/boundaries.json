@@ -635,7 +635,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v51.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v52.json",
           "enforcedBy": [
             "observed"
           ]
@@ -661,7 +661,7 @@
       "carries": "Security headers (CSP, HSTS, framing), cache classes, compression and limits on every response",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/http/v3.json",
+          "schema": "https://www.sidefx.io/contracts/policy/http/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -669,7 +669,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v5.json",
+          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v6.json",
           "enforcedBy": [
             "observed"
           ]
@@ -883,6 +883,18 @@
           ]
         },
         {
+          "schema": "https://www.sidefx.io/contracts/cms/design/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/design-manifest/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
           "schema": "https://www.sidefx.io/contracts/cms/settings/v2.json",
           "enforcedBy": [
             "runtime-validator",
@@ -1028,6 +1040,18 @@
           "enforcedBy": [
             "runtime-validator",
             "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/design/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/design-manifest/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         },
         {
@@ -1508,7 +1532,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-designs/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-designs/v2.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1780,7 +1804,7 @@
       "carries": "Paths of the health, feed and admin endpoints and the alias redirects; App Service health checks, the deploy script, CI, crawlers and the page layout depend on them",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v5.json",
+          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v6.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -2014,7 +2038,7 @@
       "carries": "How Workbench › Designs serves the repository's designs on the machine running the app",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/designs/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/designs/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",

@@ -24,6 +24,7 @@ import { validate as validateAuthor } from '../../generated/validators/cms-autho
 import { validate as validateCategory } from '../../generated/validators/cms-category.js';
 import { validate as validateMedia } from '../../generated/validators/cms-media.js';
 import { validate as validateMark } from '../../generated/validators/cms-mark.js';
+import { validate as validateDesign } from '../../generated/validators/cms-design.js';
 import { validate as validateRevision } from '../../generated/validators/cms-revision.js';
 import { validate as validateSettings } from '../../generated/validators/cms-settings.js';
 import { validate as validateVideo } from '../../generated/validators/cms-video.js';
@@ -47,7 +48,7 @@ import { describeErrors } from '../../lib/validate.js';
 import { candidateDigest } from '../../lib/composition.js';
 import fs from 'node:fs';
 
-/** @typedef {'scene-compositions'|'scene-model-calls'|'workspace-coach-sessions'|'workspace-coach-calls'|'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'marks'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'|'learning-scene-artifacts'} Collection */
+/** @typedef {'scene-compositions'|'scene-model-calls'|'workspace-coach-sessions'|'workspace-coach-calls'|'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'marks'|'designs'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'|'learning-scene-artifacts'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -66,6 +67,7 @@ export const COLLECTIONS = Object.freeze({
   media: { contract: 'https://www.sidefx.io/contracts/cms/media/v2.json', validate: /** @type {Validator} */ (validateMedia) },
   // Product logos named by reference as mark:<id> (designs/marks); their files are binaries mark-<digest 24>, apart from media's.
   marks: { contract: 'https://www.sidefx.io/contracts/cms/mark/v1.json', validate: /** @type {Validator} */ (validateMark) },
+  designs: { contract: 'https://www.sidefx.io/contracts/cms/design/v1.json', validate: /** @type {Validator} */ (validateDesign) },
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).

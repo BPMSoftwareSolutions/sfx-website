@@ -1,16 +1,15 @@
 // @ts-check
 /**
- * The repository's designs, served on the machine running the app for Workbench › Designs (policy/designs; src/server/workbench/
- * designs-admin.js). A design is a folder of the designs folder. Each is read when asked for: its title and what it is about from its README
+ * The repository's designs, served on this machine as each is served while it is designed (policy/designs), for the publish tool
+ * (scripts/designs/publish.mjs), which captures what each serves for Workbench › Designs. A design is a folder of the designs folder. Each is read when asked for: its title and what it is about from its README
  * (the first heading and the paragraph after it), its pages (its files of the page extensions), and whether it has its own server.
  *
  * Opening a design serves it. One with its own server is started as `node <server> --port <a free port>` from the repository's root, on the
- * loopback host, through the guard src/server/workbench/design-child.js, which stops it when the app stops; it is started again when it is
+ * loopback host, through the guard scripts/designs/child.mjs, which stops it when the process that started it stops; it is started again when it is
  * opened after it stopped, or after a script of any design changed since it started. Every other design is served from its files by one
  * read-only server of the repository's files (policy/designs files.roots), started the first time one is opened. Nothing is written.
  *
- * The deployed image carries no designs (.dockerignore allows only server.js, src/, public/ and package.json), so there the folder is
- * absent and the host has nothing to list, open or start.
+ * Only a checkout has designs to serve: the app never runs this (the deployed image carries no designs; it serves what was published).
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -18,9 +17,9 @@ import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DESIGN_NAME } from '../../lib/workbench-paths.js';
+import { DESIGN_NAME } from '../../src/lib/workbench-paths.js';
 
-/** @typedef {import('../../policy/designs.js').DesignsPolicy} DesignsPolicy */
+/** @typedef {import('../../src/policy/designs.js').DesignsPolicy} DesignsPolicy */
 /**
  * @typedef {{name: string, title: string, about: string | null, kind: 'server' | 'files', pages: string[]}} Design
  * @typedef {{state: 'idle' | 'starting' | 'serving' | 'failed', origin?: string, output?: string[], code?: number | null, seconds?: number}} Served
@@ -30,7 +29,7 @@ import { DESIGN_NAME } from '../../lib/workbench-paths.js';
  */
 
 /** The guard each design's own server runs under. */
-const CHILD = fileURLToPath(new URL('./design-child.js', import.meta.url));
+const CHILD = fileURLToPath(new URL('./child.mjs', import.meta.url));
 
 /** @param {number} ms */
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms).unref());
@@ -231,9 +230,9 @@ export function createDesignHost({ root, policy, logger }) {
     return files;
   }
 
-  // The app's end ends every server it started, however it ends: each runs under the guard, which ends it when its input closes, and its
-  // input is a pipe from this process. Nothing is held on the process itself, so an app that is made and dropped (as the tests do) leaves
-  // nothing behind.
+  // This process's end ends every server it started, however it ends: each runs under the guard, which ends it when its input closes, and
+  // its input is a pipe from this process. Nothing is held on the process itself, so a host that is made and dropped (as the tests do)
+  // leaves nothing behind.
 
   return {
     /** Whether this checkout has a designs folder (the deployed image has none). */

@@ -14,10 +14,10 @@
  * the review's page route of the conversation the page shows. A page is the review page when it carries the review
  * panel's hook (data-wb-review) and, when it names its own URL (og:url), that URL is the conversation's review route.
  *
- * A design page alone (Workbench › Designs; policy/http v3 responseClasses.designPage, whose CSP frames the loopback host) may
- * hold one more: its frame (wb-des-frame) whose source is one the class frames, showing the design the page names for itself
- * (og:url, a design's route) under the designs folder (policy/designs folder), and the link that opens that same source in its
- * own tab (target _blank, rel noopener).
+ * A design page alone (Workbench › Designs; policy/http v4 responseClasses.designPage, whose CSP frames this origin) may hold
+ * one more: its frame (wb-des-frame) from this origin, showing the design the page names for itself (og:url, a design's route)
+ * where this app serves published designs (policy/endpoints designs). Its Open in its own tab link is to that same address on
+ * this origin, so it needs no allowance.
  *
  * assertDeliveredDocument({html, headers}): the document the review's page route serves (the delivered page's
  * verified bytes) checked against its own response class instead (policy/http v2 responseClasses.deliveredDocument):
@@ -30,7 +30,6 @@ import { outboundLinks } from '../../src/content/site.js';
 import { httpPolicy } from '../../src/policy/http.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
-import { designsPolicy } from '../../src/policy/designs.js';
 
 /** https origins the CSP lets a page load frames and images from. */
 const frameOrigins = (httpPolicy.csp.directives['frame-src'] ?? []).filter((s) => s.startsWith('https://'));
@@ -97,13 +96,13 @@ function reviewFrame(attrs, html) {
   return isReviewPageOf(html, route.id);
 }
 
-/** The sources the design page's class frames, each a scheme, a host and any port (http://127.0.0.1:*). */
-const designSources = httpPolicy.responseClasses.designPage.frameSrc.map((p) => /^([a-z]+):\/\/([^:/]+):\*$/.exec(p)).filter((m) => m !== null);
+/** Whether the design page's class frames this app's own pages ('self'), where it serves published designs. */
+const framesSelf = httpPolicy.responseClasses.designPage.frameSrc.includes("'self'");
 
 /**
  * The source of a design page's frame, or null when this is not a design page or its frame is not one the class allows: the page names
- * itself (og:url) by a design's route, and its frame (wb-des-frame) shows that design under the designs folder from a source the class
- * frames.
+ * itself (og:url) by a design's route, and its frame (wb-des-frame) shows that design where this app serves it (policy/endpoints designs),
+ * on this app's own origin, which the class frames.
  * @param {string} html
  */
 function designFrameOf(html) {
@@ -112,9 +111,9 @@ function designFrameOf(html) {
   if (own === undefined || src === undefined) return null;
   try {
     const route = wb.parse(new URL(decode(own), 'http://same-origin.invalid').pathname);
-    const url = new URL(decode(src));
-    const framed = designSources.some((m) => url.protocol === `${m[1]}:` && url.hostname === m[2] && url.port !== '');
-    return route?.kind === 'design' && framed && url.pathname.startsWith(`/${designsPolicy.folder}/${route.id}/`) ? decode(src) : null;
+    const at = decode(src);
+    const framed = framesSelf && at.startsWith('/') && !at.startsWith('//');
+    return route?.kind === 'design' && framed && new URL(at, 'http://same-origin.invalid').pathname.startsWith(`${endpoints.designs}/${route.id}/`) ? at : null;
   } catch {
     return null;
   }
@@ -143,8 +142,7 @@ export function assertCspSafe(html, origin, label = 'page') {
         const url = value.trim();
         const own = url === origin || url.startsWith(`${origin}/`);
         const noopener = /(?:^|\s)noopener(?:\s|$)/.test(attr('rel') ?? '');
-        const approvedLink = tag === 'a' && name === 'href' && (outboundLinks.includes(url) || (url.startsWith('https://') && noopener)
-          || (designFrame !== null && url === designFrame && noopener && attr('target') === '_blank'));
+        const approvedLink = tag === 'a' && name === 'href' && (outboundLinks.includes(url) || (url.startsWith('https://') && noopener));
         const allowedLoad = (tag === 'iframe' && name === 'src' && allowedFrame) || (tag === 'img' && name === 'src' && fromOrigin(url, imageOrigins));
         if (!own && !approvedLink && !allowedLoad) problems.push(`external URL in <${tag} ${name}>: ${url}`);
       }

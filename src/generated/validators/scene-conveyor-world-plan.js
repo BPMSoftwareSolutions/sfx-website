@@ -3,22 +3,22 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate914;
-const schema1241 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/world-plan/v1.json","title":"A business-world episode, as ask-model composes it","description":"What the estate's ask-model composes from a description that tells a living business: the places, the systems and stations the information moves through (the parts of the lesson's diagram), the links between them, the people and the machines on the floor, the population the story plays out over and the units the record follows, the beats in order with their lines, movements, actions and flow, the main character's decision with what each choice plays next, and the words the episode's cards and editions say. Its bounds are the business world's own, set for exploration so that no ordinary story reaches them; the floor it is drawn on has no teaching diagram's limits (the owner, 2026-11-21: \"I'm not sure why we would have these limits during our exploration phase\"). world.mjs checks what a schema cannot, and compose-world.mjs's conveyor mends the plan until it holds.","type":"object","required":["title","logline","rule","question","places","parts","links","people","machines","population","followed","beats","decision","elements","card","debrief","draws","baseline","tokens","declined"],"additionalProperties":false,"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"text":{"type":"string","minLength":1,"maxLength":400},"clock":{"type":"string","description":"A time on the story's week: day, then 24-hour time.","pattern":"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},"beat":{"type":"object","required":["id","title","clock","lines","moves","acts","flow","focus","table"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"clock":{"$ref":"#/$defs/clock"},"lines":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["speaker","text"],"additionalProperties":false,"properties":{"speaker":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}}},"moves":{"type":"array","description":"Who goes where in this beat: a person or a machine, to a part.","items":{"type":"object","required":["who","to"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"}}}},"acts":{"type":"array","maxItems":48,"description":"What a person or a machine does in this beat, where it stands.","items":{"type":"object","required":["who","does"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"does":{"enum":["works","fails","points","worries"]}}}},"flow":{"type":"array","maxItems":12,"description":"The steps of information this beat moves, in order: each step the link ids that move together.","items":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}},"focus":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"description":"The parts, people, machines or places the camera frames.","items":{"$ref":"#/$defs/id"}},"tally":{"type":"object","description":"A running total of how many of the population have reached each stage once this beat has played, by stage id.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"integer","minimum":0}},"measured":{"type":"object","description":"The measures' values once this beat has played, by measure id, where they change.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"number","minimum":0}},"asks":{"type":"boolean","description":"True on the one beat where the main character faces the decision."},"table":{"$ref":"#/$defs/text","description":"What the players do at the table in this beat, in the physical tabletop edition."}}}},"properties":{"title":{"$ref":"#/$defs/text"},"logline":{"$ref":"#/$defs/text"},"rule":{"$ref":"#/$defs/text","description":"The governing rule the story holds the business to, in the description's own words when it states one."},"question":{"$ref":"#/$defs/text","description":"What the learner must answer from the evidence at the end."},"places":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["id","name","about"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"about":{"$ref":"#/$defs/text"}}}},"parts":{"type":"array","minItems":1,"description":"The systems and stations the information moves through: the floor the story plays on.","items":{"type":"object","required":["id","label","place","is","does"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/id"},"is":{"$ref":"#/$defs/text"},"does":{"$ref":"#/$defs/text"}}}},"links":{"type":"array","minItems":1,"items":{"type":"object","required":["id","from","to","carries"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"carries":{"$ref":"#/$defs/text"}}}},"people":{"type":"array","minItems":1,"maxItems":12,"description":"The people on stage, the main character first.","items":{"type":"object","required":["id","name","role","place","about","looks","voice"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"role":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/id"},"about":{"$ref":"#/$defs/text"},"looks":{"$ref":"#/$defs/text"},"voice":{"enum":["female","male"]}}}},"machines":{"type":"array","maxItems":96,"description":"The equipment on the floor that is no part of the diagram: robots, forklifts, trucks, parcels, conveyors, shelving.","items":{"type":"object","required":["id","name","is","near","does"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"is":{"$ref":"#/$defs/text"},"near":{"$ref":"#/$defs/id"},"does":{"$ref":"#/$defs/text"}}}},"population":{"type":"object","required":["size","label","one","stages"],"additionalProperties":false,"properties":{"size":{"type":"integer","minimum":2,"maximum":100000},"label":{"$ref":"#/$defs/text","description":"What they are called, plural: orders."},"one":{"$ref":"#/$defs/text","description":"One of them, capitalized: Order."},"stages":{"type":"array","minItems":2,"maxItems":16,"items":{"type":"object","required":["id","label","kind"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"kind":{"enum":["accepted","progress","fulfilled","exception"]}}}},"measures":{"type":"array","maxItems":12,"description":"What the final dashboard shows that is not a count of a stage: inventory accuracy, processing time.","items":{"type":"object","required":["id","label","unit"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"unit":{"enum":["percent","minutes","hours","count"]}}}}}},"followed":{"type":"array","minItems":1,"maxItems":24,"description":"The units whose own records the story follows, the one the story is about first.","items":{"type":"object","required":["id","label","received","deadline","result","resultIfDelayed","refused"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"received":{"$ref":"#/$defs/clock"},"deadline":{"$ref":"#/$defs/clock"},"result":{"oneOf":[{"$ref":"#/$defs/clock"},{"type":"null"}],"description":"When its authoritative result is established on the story's own path, or null when it never is."},"resultIfDelayed":{"oneOf":[{"$ref":"#/$defs/clock"},{"type":"null"}],"description":"When it is established on a path that delays the work."},"refused":{"type":"boolean","description":"True when it is refused at intake and never accepted."}}}},"beats":{"type":"array","minItems":2,"maxItems":64,"items":{"$ref":"#/$defs/beat"}},"decision":{"type":"object","required":["id","asks","options","chosen"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"asks":{"$ref":"#/$defs/text"},"options":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"object","required":["id","says","beats","delays"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"says":{"$ref":"#/$defs/text"},"beats":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/beat"}},"delays":{"type":"boolean"}}}},"chosen":{"$ref":"#/$defs/id"}}},"elements":{"type":"object","required":["person","objective","complication","decision","evidence"],"additionalProperties":false,"properties":{"person":{"$ref":"#/$defs/text"},"objective":{"$ref":"#/$defs/text"},"complication":{"$ref":"#/$defs/text"},"decision":{"$ref":"#/$defs/text"},"evidence":{"$ref":"#/$defs/text"}}},"card":{"type":"object","required":["title","top","bottom","policy"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"top":{"$ref":"#/$defs/text"},"bottom":{"$ref":"#/$defs/text"},"policy":{"$ref":"#/$defs/text"}}},"debrief":{"type":"object","required":["title","next"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"next":{"$ref":"#/$defs/text"}}},"draws":{"type":"object","required":["training","tabletop"],"additionalProperties":false,"properties":{"training":{"$ref":"#/$defs/text"},"tabletop":{"$ref":"#/$defs/text"}}},"baseline":{"$ref":"#/$defs/text"},"tokens":{"type":"array","maxItems":24,"items":{"type":"object","required":["id","label","count","about"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"count":{"type":"integer","minimum":1,"maximum":40},"about":{"$ref":"#/$defs/text"}}}},"declined":{"type":"array","description":"What a review or a check asked of the plan that its fields cannot hold, each with why: the reviews see it and raise one again only when its reason is wrong.","items":{"type":"object","required":["gap","why"],"additionalProperties":false,"properties":{"gap":{"$ref":"#/$defs/text"},"why":{"$ref":"#/$defs/text"}}}}},"examples":[{"title":"Accepted is not done","logline":"Nia has to show which accepted orders were actually fulfilled before their deadline.","rule":"An accepted order is not a fulfilled order until its fulfillment is recorded.","question":"What does the fulfillment record prove?","places":[{"id":"order-desk","name":"Order desk","about":"Where orders are accepted and their fulfillment is checked."}],"people":[{"id":"nia","name":"Nia","role":"Order coordinator","place":"order-desk","about":"Checks accepted orders against their fulfillment record.","looks":"Carries a tablet.","voice":"female"}],"parts":[{"id":"order-intake","place":"order-desk","label":"Order intake","is":"An admission check","does":"Accepts well-formed orders and refuses malformed ones."},{"id":"fulfillment-record","place":"order-desk","label":"Fulfillment record","is":"An authoritative record","does":"Records when an accepted order is fulfilled."}],"machines":[],"links":[{"id":"accepted-order","from":"order-intake","to":"fulfillment-record","carries":"An accepted order"}],"population":{"size":2,"label":"orders","one":"Order","measures":[{"id":"elapsed","label":"Elapsed time","unit":"minutes"}],"stages":[{"id":"accepted","label":"Accepted","kind":"accepted"},{"id":"fulfilled","label":"Fulfilled","kind":"fulfilled"}]},"followed":[{"id":"on-time","label":"Accepted order","received":"Mon 08:00","deadline":"Mon 08:30","result":"Mon 08:15","resultIfDelayed":"Mon 09:00","refused":false},{"id":"malformed","label":"Malformed order","received":"Mon 08:00","deadline":"Mon 08:30","result":null,"resultIfDelayed":null,"refused":true}],"beats":[{"id":"read-orders","clock":"Mon 08:00","title":"I have two orders to accept.","lines":[{"speaker":"nia","text":"I have two orders to accept."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"I have two orders to accept."},{"id":"ask-choice","clock":"Mon 08:05","title":"Which order can I call done?","lines":[{"speaker":"nia","text":"Which order can I call done?"}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"Which order can I call done?","asks":true},{"id":"review-record","clock":"Mon 09:00","title":"I can now check the fulfillment record.","lines":[{"speaker":"nia","text":"I can now check the fulfillment record."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"I can now check the fulfillment record."}],"decision":{"id":"confirm-fulfillment","asks":"When should Nia call an order done?","chosen":"check-record","options":[{"id":"check-record","says":"Check the fulfillment record first.","delays":false,"beats":[{"id":"record-checked","clock":"Mon 08:15","title":"I checked the record before calling it done.","lines":[{"speaker":"nia","text":"I checked the record before calling it done."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"I checked the record before calling it done."}]},{"id":"trust-acceptance","says":"Call it done once accepted.","delays":true,"beats":[{"id":"done-too-soon","clock":"Mon 09:00","title":"The order was called done before it was fulfilled.","lines":[{"speaker":"nia","text":"The order was called done before it was fulfilled."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"The order was called done before it was fulfilled."}]}]},"elements":{"person":"Nia owns the fulfillment check.","objective":"Fulfill every accepted order on time.","complication":"One order is malformed.","decision":"Decide when an order counts as done.","evidence":"Inspect the fulfillment record and the refusal."},"card":{"title":"Fulfilled orders","top":"Fulfilled on time","bottom":"Accepted orders","policy":"Count an order done only when its fulfillment is recorded."},"debrief":{"title":"What the fulfillment record proved","next":"Compare acceptance with fulfillment in another flow."},"draws":{"training":"Choose when an order counts as done.","tabletop":"Put orders next to the fulfillment record."},"baseline":"The well-formed order is fulfilled and recorded.","tokens":[],"declined":[]}]};
-const schema1242 = {"type":"string","minLength":1,"maxLength":400};
-const schema1246 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40};
-const schema1277 = {"type":"string","description":"A time on the story's week: day, then 24-hour time.","pattern":"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"};
+export const validate = validate917;
+const schema1249 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/world-plan/v1.json","title":"A business-world episode, as ask-model composes it","description":"What the estate's ask-model composes from a description that tells a living business: the places, the systems and stations the information moves through (the parts of the lesson's diagram), the links between them, the people and the machines on the floor, the population the story plays out over and the units the record follows, the beats in order with their lines, movements, actions and flow, the main character's decision with what each choice plays next, and the words the episode's cards and editions say. Its bounds are the business world's own, set for exploration so that no ordinary story reaches them; the floor it is drawn on has no teaching diagram's limits (the owner, 2026-11-21: \"I'm not sure why we would have these limits during our exploration phase\"). world.mjs checks what a schema cannot, and compose-world.mjs's conveyor mends the plan until it holds.","type":"object","required":["title","logline","rule","question","places","parts","links","people","machines","population","followed","beats","decision","elements","card","debrief","draws","baseline","tokens","declined"],"additionalProperties":false,"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"text":{"type":"string","minLength":1,"maxLength":400},"clock":{"type":"string","description":"A time on the story's week: day, then 24-hour time.","pattern":"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},"beat":{"type":"object","required":["id","title","clock","lines","moves","acts","flow","focus","table"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"clock":{"$ref":"#/$defs/clock"},"lines":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["speaker","text"],"additionalProperties":false,"properties":{"speaker":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}}},"moves":{"type":"array","description":"Who goes where in this beat: a person or a machine, to a part.","items":{"type":"object","required":["who","to"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"}}}},"acts":{"type":"array","maxItems":48,"description":"What a person or a machine does in this beat, where it stands.","items":{"type":"object","required":["who","does"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"does":{"enum":["works","fails","points","worries"]}}}},"flow":{"type":"array","maxItems":12,"description":"The steps of information this beat moves, in order: each step the link ids that move together.","items":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}},"focus":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"description":"The parts, people, machines or places the camera frames.","items":{"$ref":"#/$defs/id"}},"tally":{"type":"object","description":"A running total of how many of the population have reached each stage once this beat has played, by stage id.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"integer","minimum":0}},"measured":{"type":"object","description":"The measures' values once this beat has played, by measure id, where they change.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"number","minimum":0}},"asks":{"type":"boolean","description":"True on the one beat where the main character faces the decision."},"table":{"$ref":"#/$defs/text","description":"What the players do at the table in this beat, in the physical tabletop edition."}}}},"properties":{"title":{"$ref":"#/$defs/text"},"logline":{"$ref":"#/$defs/text"},"rule":{"$ref":"#/$defs/text","description":"The governing rule the story holds the business to, in the description's own words when it states one."},"question":{"$ref":"#/$defs/text","description":"What the learner must answer from the evidence at the end."},"places":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["id","name","about"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"about":{"$ref":"#/$defs/text"}}}},"parts":{"type":"array","minItems":1,"description":"The systems and stations the information moves through: the floor the story plays on.","items":{"type":"object","required":["id","label","place","is","does"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/id"},"is":{"$ref":"#/$defs/text"},"does":{"$ref":"#/$defs/text"}}}},"links":{"type":"array","minItems":1,"items":{"type":"object","required":["id","from","to","carries"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"carries":{"$ref":"#/$defs/text"}}}},"people":{"type":"array","minItems":1,"maxItems":12,"description":"The people on stage, the main character first.","items":{"type":"object","required":["id","name","role","place","about","looks","voice"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"role":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/id"},"about":{"$ref":"#/$defs/text"},"looks":{"$ref":"#/$defs/text"},"voice":{"enum":["female","male"]}}}},"machines":{"type":"array","maxItems":96,"description":"The equipment on the floor that is no part of the diagram: robots, forklifts, trucks, parcels, conveyors, shelving.","items":{"type":"object","required":["id","name","is","near","does"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"is":{"$ref":"#/$defs/text"},"near":{"$ref":"#/$defs/id"},"does":{"$ref":"#/$defs/text"}}}},"population":{"type":"object","required":["size","label","one","stages"],"additionalProperties":false,"properties":{"size":{"type":"integer","minimum":2,"maximum":100000},"label":{"$ref":"#/$defs/text","description":"What they are called, plural: orders."},"one":{"$ref":"#/$defs/text","description":"One of them, capitalized: Order."},"stages":{"type":"array","minItems":2,"maxItems":16,"items":{"type":"object","required":["id","label","kind"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"kind":{"enum":["accepted","progress","fulfilled","exception"]}}}},"measures":{"type":"array","maxItems":12,"description":"What the final dashboard shows that is not a count of a stage: inventory accuracy, processing time.","items":{"type":"object","required":["id","label","unit"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"unit":{"enum":["percent","minutes","hours","count"]}}}}}},"followed":{"type":"array","minItems":1,"maxItems":24,"description":"The units whose own records the story follows, the one the story is about first.","items":{"type":"object","required":["id","label","received","deadline","result","resultIfDelayed","refused"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"received":{"$ref":"#/$defs/clock"},"deadline":{"$ref":"#/$defs/clock"},"result":{"oneOf":[{"$ref":"#/$defs/clock"},{"type":"null"}],"description":"When its authoritative result is established on the story's own path, or null when it never is."},"resultIfDelayed":{"oneOf":[{"$ref":"#/$defs/clock"},{"type":"null"}],"description":"When it is established on a path that delays the work."},"refused":{"type":"boolean","description":"True when it is refused at intake and never accepted."}}}},"beats":{"type":"array","minItems":2,"maxItems":64,"items":{"$ref":"#/$defs/beat"}},"decision":{"type":"object","required":["id","asks","options","chosen"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"asks":{"$ref":"#/$defs/text"},"options":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"object","required":["id","says","beats","delays"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"says":{"$ref":"#/$defs/text"},"beats":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/beat"}},"delays":{"type":"boolean"}}}},"chosen":{"$ref":"#/$defs/id"}}},"elements":{"type":"object","required":["person","objective","complication","decision","evidence"],"additionalProperties":false,"properties":{"person":{"$ref":"#/$defs/text"},"objective":{"$ref":"#/$defs/text"},"complication":{"$ref":"#/$defs/text"},"decision":{"$ref":"#/$defs/text"},"evidence":{"$ref":"#/$defs/text"}}},"card":{"type":"object","required":["title","top","bottom","policy"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"top":{"$ref":"#/$defs/text"},"bottom":{"$ref":"#/$defs/text"},"policy":{"$ref":"#/$defs/text"}}},"debrief":{"type":"object","required":["title","next"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"next":{"$ref":"#/$defs/text"}}},"draws":{"type":"object","required":["training","tabletop"],"additionalProperties":false,"properties":{"training":{"$ref":"#/$defs/text"},"tabletop":{"$ref":"#/$defs/text"}}},"baseline":{"$ref":"#/$defs/text"},"tokens":{"type":"array","maxItems":24,"items":{"type":"object","required":["id","label","count","about"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"count":{"type":"integer","minimum":1,"maximum":40},"about":{"$ref":"#/$defs/text"}}}},"declined":{"type":"array","description":"What a review or a check asked of the plan that its fields cannot hold, each with why: the reviews see it and raise one again only when its reason is wrong.","items":{"type":"object","required":["gap","why"],"additionalProperties":false,"properties":{"gap":{"$ref":"#/$defs/text"},"why":{"$ref":"#/$defs/text"}}}}},"examples":[{"title":"Accepted is not done","logline":"Nia has to show which accepted orders were actually fulfilled before their deadline.","rule":"An accepted order is not a fulfilled order until its fulfillment is recorded.","question":"What does the fulfillment record prove?","places":[{"id":"order-desk","name":"Order desk","about":"Where orders are accepted and their fulfillment is checked."}],"people":[{"id":"nia","name":"Nia","role":"Order coordinator","place":"order-desk","about":"Checks accepted orders against their fulfillment record.","looks":"Carries a tablet.","voice":"female"}],"parts":[{"id":"order-intake","place":"order-desk","label":"Order intake","is":"An admission check","does":"Accepts well-formed orders and refuses malformed ones."},{"id":"fulfillment-record","place":"order-desk","label":"Fulfillment record","is":"An authoritative record","does":"Records when an accepted order is fulfilled."}],"machines":[],"links":[{"id":"accepted-order","from":"order-intake","to":"fulfillment-record","carries":"An accepted order"}],"population":{"size":2,"label":"orders","one":"Order","measures":[{"id":"elapsed","label":"Elapsed time","unit":"minutes"}],"stages":[{"id":"accepted","label":"Accepted","kind":"accepted"},{"id":"fulfilled","label":"Fulfilled","kind":"fulfilled"}]},"followed":[{"id":"on-time","label":"Accepted order","received":"Mon 08:00","deadline":"Mon 08:30","result":"Mon 08:15","resultIfDelayed":"Mon 09:00","refused":false},{"id":"malformed","label":"Malformed order","received":"Mon 08:00","deadline":"Mon 08:30","result":null,"resultIfDelayed":null,"refused":true}],"beats":[{"id":"read-orders","clock":"Mon 08:00","title":"I have two orders to accept.","lines":[{"speaker":"nia","text":"I have two orders to accept."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"I have two orders to accept."},{"id":"ask-choice","clock":"Mon 08:05","title":"Which order can I call done?","lines":[{"speaker":"nia","text":"Which order can I call done?"}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"Which order can I call done?","asks":true},{"id":"review-record","clock":"Mon 09:00","title":"I can now check the fulfillment record.","lines":[{"speaker":"nia","text":"I can now check the fulfillment record."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"I can now check the fulfillment record."}],"decision":{"id":"confirm-fulfillment","asks":"When should Nia call an order done?","chosen":"check-record","options":[{"id":"check-record","says":"Check the fulfillment record first.","delays":false,"beats":[{"id":"record-checked","clock":"Mon 08:15","title":"I checked the record before calling it done.","lines":[{"speaker":"nia","text":"I checked the record before calling it done."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"I checked the record before calling it done."}]},{"id":"trust-acceptance","says":"Call it done once accepted.","delays":true,"beats":[{"id":"done-too-soon","clock":"Mon 09:00","title":"The order was called done before it was fulfilled.","lines":[{"speaker":"nia","text":"The order was called done before it was fulfilled."}],"moves":[],"acts":[],"flow":[["accepted-order"]],"focus":["nia","fulfillment-record"],"table":"The order was called done before it was fulfilled."}]}]},"elements":{"person":"Nia owns the fulfillment check.","objective":"Fulfill every accepted order on time.","complication":"One order is malformed.","decision":"Decide when an order counts as done.","evidence":"Inspect the fulfillment record and the refusal."},"card":{"title":"Fulfilled orders","top":"Fulfilled on time","bottom":"Accepted orders","policy":"Count an order done only when its fulfillment is recorded."},"debrief":{"title":"What the fulfillment record proved","next":"Compare acceptance with fulfillment in another flow."},"draws":{"training":"Choose when an order counts as done.","tabletop":"Put orders next to the fulfillment record."},"baseline":"The well-formed order is fulfilled and recorded.","tokens":[],"declined":[]}]};
+const schema1250 = {"type":"string","minLength":1,"maxLength":400};
+const schema1254 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40};
+const schema1285 = {"type":"string","description":"A time on the story's week: day, then 24-hour time.","pattern":"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
-const pattern756 = new RegExp("^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$", "u");
-const schema1281 = {"type":"object","required":["id","title","clock","lines","moves","acts","flow","focus","table"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"clock":{"$ref":"#/$defs/clock"},"lines":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["speaker","text"],"additionalProperties":false,"properties":{"speaker":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}}},"moves":{"type":"array","description":"Who goes where in this beat: a person or a machine, to a part.","items":{"type":"object","required":["who","to"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"}}}},"acts":{"type":"array","maxItems":48,"description":"What a person or a machine does in this beat, where it stands.","items":{"type":"object","required":["who","does"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"does":{"enum":["works","fails","points","worries"]}}}},"flow":{"type":"array","maxItems":12,"description":"The steps of information this beat moves, in order: each step the link ids that move together.","items":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}},"focus":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"description":"The parts, people, machines or places the camera frames.","items":{"$ref":"#/$defs/id"}},"tally":{"type":"object","description":"A running total of how many of the population have reached each stage once this beat has played, by stage id.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"integer","minimum":0}},"measured":{"type":"object","description":"The measures' values once this beat has played, by measure id, where they change.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"number","minimum":0}},"asks":{"type":"boolean","description":"True on the one beat where the main character faces the decision."},"table":{"$ref":"#/$defs/text","description":"What the players do at the table in this beat, in the physical tabletop edition."}}};
+const pattern752 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern765 = new RegExp("^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$", "u");
+const schema1289 = {"type":"object","required":["id","title","clock","lines","moves","acts","flow","focus","table"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"clock":{"$ref":"#/$defs/clock"},"lines":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["speaker","text"],"additionalProperties":false,"properties":{"speaker":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}}},"moves":{"type":"array","description":"Who goes where in this beat: a person or a machine, to a part.","items":{"type":"object","required":["who","to"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"}}}},"acts":{"type":"array","maxItems":48,"description":"What a person or a machine does in this beat, where it stands.","items":{"type":"object","required":["who","does"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"does":{"enum":["works","fails","points","worries"]}}}},"flow":{"type":"array","maxItems":12,"description":"The steps of information this beat moves, in order: each step the link ids that move together.","items":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}},"focus":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"description":"The parts, people, machines or places the camera frames.","items":{"$ref":"#/$defs/id"}},"tally":{"type":"object","description":"A running total of how many of the population have reached each stage once this beat has played, by stage id.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"integer","minimum":0}},"measured":{"type":"object","description":"The measures' values once this beat has played, by measure id, where they change.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"number","minimum":0}},"asks":{"type":"boolean","description":"True on the one beat where the main character faces the decision."},"table":{"$ref":"#/$defs/text","description":"What the players do at the table in this beat, in the physical tabletop edition."}}};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
 
-function validate915(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate918(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate915.evaluated;
+const evaluated0 = validate918.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -117,7 +117,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1281.properties, key0))){
+if(!(func80.call(schema1289.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -141,7 +141,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err11 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -201,7 +201,7 @@ errors++;
 if(data.clock !== undefined){
 let data2 = data.clock;
 if(typeof data2 === "string"){
-if(!pattern756.test(data2)){
+if(!pattern765.test(data2)){
 const err16 = {instancePath:instancePath+"/clock",schemaPath:"#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -295,7 +295,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern743.test(data5)){
+if(!pattern752.test(data5)){
 const err24 = {instancePath:instancePath+"/lines/" + i0+"/speaker",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -428,7 +428,7 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(!pattern743.test(data9)){
+if(!pattern752.test(data9)){
 const err35 = {instancePath:instancePath+"/moves/" + i1+"/who",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -463,7 +463,7 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(!pattern743.test(data10)){
+if(!pattern752.test(data10)){
 const err38 = {instancePath:instancePath+"/moves/" + i1+"/to",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -571,7 +571,7 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(!pattern743.test(data13)){
+if(!pattern752.test(data13)){
 const err47 = {instancePath:instancePath+"/acts/" + i2+"/who",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -596,7 +596,7 @@ errors++;
 if(data12.does !== undefined){
 let data14 = data12.does;
 if(!((((data14 === "works") || (data14 === "fails")) || (data14 === "points")) || (data14 === "worries"))){
-const err49 = {instancePath:instancePath+"/acts/" + i2+"/does",schemaPath:"#/properties/acts/items/properties/does/enum",keyword:"enum",params:{allowedValues: schema1281.properties.acts.items.properties.does.enum},message:"must be equal to one of the allowed values"};
+const err49 = {instancePath:instancePath+"/acts/" + i2+"/does",schemaPath:"#/properties/acts/items/properties/does/enum",keyword:"enum",params:{allowedValues: schema1289.properties.acts.items.properties.does.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -681,7 +681,7 @@ vErrors.push(err55);
 }
 errors++;
 }
-if(!pattern743.test(data17)){
+if(!pattern752.test(data17)){
 const err56 = {instancePath:instancePath+"/flow/" + i3+"/" + i4,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
@@ -784,7 +784,7 @@ vErrors.push(err63);
 }
 errors++;
 }
-if(!pattern743.test(data19)){
+if(!pattern752.test(data19)){
 const err64 = {instancePath:instancePath+"/focus/" + i6,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err64];
@@ -864,7 +864,7 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(!pattern743.test(key4)){
+if(!pattern752.test(key4)){
 const err70 = {instancePath:instancePath+"/tally",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err70];
@@ -960,7 +960,7 @@ vErrors.push(err77);
 }
 errors++;
 }
-if(!pattern743.test(key6)){
+if(!pattern752.test(key6)){
 const err78 = {instancePath:instancePath+"/measured",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key6};
 if(vErrors === null){
 vErrors = [err78];
@@ -1088,17 +1088,17 @@ vErrors.push(err88);
 }
 errors++;
 }
-validate915.errors = vErrors;
+validate918.errors = vErrors;
 return errors === 0;
 }
-validate915.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate918.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate914(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate917(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/world-plan/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate914.evaluated;
+const evaluated0 = validate917.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1307,7 +1307,7 @@ vErrors.push(err19);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1241.properties, key0))){
+if(!(func80.call(schema1249.properties, key0))){
 const err20 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err20];
@@ -1540,7 +1540,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern743.test(data6)){
+if(!pattern752.test(data6)){
 const err40 = {instancePath:instancePath+"/places/" + i0+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -1748,7 +1748,7 @@ vErrors.push(err57);
 }
 errors++;
 }
-if(!pattern743.test(data11)){
+if(!pattern752.test(data11)){
 const err58 = {instancePath:instancePath+"/parts/" + i1+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -1818,7 +1818,7 @@ vErrors.push(err63);
 }
 errors++;
 }
-if(!pattern743.test(data13)){
+if(!pattern752.test(data13)){
 const err64 = {instancePath:instancePath+"/parts/" + i1+"/place",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err64];
@@ -2016,7 +2016,7 @@ vErrors.push(err80);
 }
 errors++;
 }
-if(!pattern743.test(data18)){
+if(!pattern752.test(data18)){
 const err81 = {instancePath:instancePath+"/links/" + i2+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err81];
@@ -2051,7 +2051,7 @@ vErrors.push(err83);
 }
 errors++;
 }
-if(!pattern743.test(data19)){
+if(!pattern752.test(data19)){
 const err84 = {instancePath:instancePath+"/links/" + i2+"/from",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err84];
@@ -2086,7 +2086,7 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(!pattern743.test(data20)){
+if(!pattern752.test(data20)){
 const err87 = {instancePath:instancePath+"/links/" + i2+"/to",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err87];
@@ -2289,7 +2289,7 @@ vErrors.push(err104);
 }
 errors++;
 }
-if(!pattern743.test(data24)){
+if(!pattern752.test(data24)){
 const err105 = {instancePath:instancePath+"/people/" + i3+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err105];
@@ -2394,7 +2394,7 @@ vErrors.push(err113);
 }
 errors++;
 }
-if(!pattern743.test(data27)){
+if(!pattern752.test(data27)){
 const err114 = {instancePath:instancePath+"/people/" + i3+"/place",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err114];
@@ -2489,7 +2489,7 @@ errors++;
 if(data23.voice !== undefined){
 let data30 = data23.voice;
 if(!((data30 === "female") || (data30 === "male"))){
-const err122 = {instancePath:instancePath+"/people/" + i3+"/voice",schemaPath:"#/properties/people/items/properties/voice/enum",keyword:"enum",params:{allowedValues: schema1241.properties.people.items.properties.voice.enum},message:"must be equal to one of the allowed values"};
+const err122 = {instancePath:instancePath+"/people/" + i3+"/voice",schemaPath:"#/properties/people/items/properties/voice/enum",keyword:"enum",params:{allowedValues: schema1249.properties.people.items.properties.voice.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err122];
 }
@@ -2615,7 +2615,7 @@ vErrors.push(err132);
 }
 errors++;
 }
-if(!pattern743.test(data33)){
+if(!pattern752.test(data33)){
 const err133 = {instancePath:instancePath+"/machines/" + i4+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err133];
@@ -2720,7 +2720,7 @@ vErrors.push(err141);
 }
 errors++;
 }
-if(!pattern743.test(data36)){
+if(!pattern752.test(data36)){
 const err142 = {instancePath:instancePath+"/machines/" + i4+"/near",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err142];
@@ -3043,7 +3043,7 @@ vErrors.push(err169);
 }
 errors++;
 }
-if(!pattern743.test(data44)){
+if(!pattern752.test(data44)){
 const err170 = {instancePath:instancePath+"/population/stages/" + i5+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err170];
@@ -3103,7 +3103,7 @@ errors++;
 if(data43.kind !== undefined){
 let data46 = data43.kind;
 if(!((((data46 === "accepted") || (data46 === "progress")) || (data46 === "fulfilled")) || (data46 === "exception"))){
-const err175 = {instancePath:instancePath+"/population/stages/" + i5+"/kind",schemaPath:"#/properties/population/properties/stages/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1241.properties.population.properties.stages.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err175 = {instancePath:instancePath+"/population/stages/" + i5+"/kind",schemaPath:"#/properties/population/properties/stages/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1249.properties.population.properties.stages.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err175];
 }
@@ -3209,7 +3209,7 @@ vErrors.push(err183);
 }
 errors++;
 }
-if(!pattern743.test(data49)){
+if(!pattern752.test(data49)){
 const err184 = {instancePath:instancePath+"/population/measures/" + i6+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err184];
@@ -3269,7 +3269,7 @@ errors++;
 if(data48.unit !== undefined){
 let data51 = data48.unit;
 if(!((((data51 === "percent") || (data51 === "minutes")) || (data51 === "hours")) || (data51 === "count"))){
-const err189 = {instancePath:instancePath+"/population/measures/" + i6+"/unit",schemaPath:"#/properties/population/properties/measures/items/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1241.properties.population.properties.measures.items.properties.unit.enum},message:"must be equal to one of the allowed values"};
+const err189 = {instancePath:instancePath+"/population/measures/" + i6+"/unit",schemaPath:"#/properties/population/properties/measures/items/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1249.properties.population.properties.measures.items.properties.unit.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err189];
 }
@@ -3437,7 +3437,7 @@ vErrors.push(err203);
 }
 errors++;
 }
-if(!pattern743.test(data54)){
+if(!pattern752.test(data54)){
 const err204 = {instancePath:instancePath+"/followed/" + i7+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err204];
@@ -3497,7 +3497,7 @@ errors++;
 if(data53.received !== undefined){
 let data56 = data53.received;
 if(typeof data56 === "string"){
-if(!pattern756.test(data56)){
+if(!pattern765.test(data56)){
 const err209 = {instancePath:instancePath+"/followed/" + i7+"/received",schemaPath:"#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err209];
@@ -3522,7 +3522,7 @@ errors++;
 if(data53.deadline !== undefined){
 let data57 = data53.deadline;
 if(typeof data57 === "string"){
-if(!pattern756.test(data57)){
+if(!pattern765.test(data57)){
 const err211 = {instancePath:instancePath+"/followed/" + i7+"/deadline",schemaPath:"#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err211];
@@ -3551,7 +3551,7 @@ let valid63 = false;
 let passing0 = null;
 const _errs163 = errors;
 if(typeof data58 === "string"){
-if(!pattern756.test(data58)){
+if(!pattern765.test(data58)){
 const err213 = {instancePath:instancePath+"/followed/" + i7+"/result",schemaPath:"#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err213];
@@ -3628,7 +3628,7 @@ let valid65 = false;
 let passing1 = null;
 const _errs170 = errors;
 if(typeof data59 === "string"){
-if(!pattern756.test(data59)){
+if(!pattern765.test(data59)){
 const err217 = {instancePath:instancePath+"/followed/" + i7+"/resultIfDelayed",schemaPath:"#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err217];
@@ -3759,8 +3759,8 @@ errors++;
 }
 const len8 = data61.length;
 for(let i8=0; i8<len8; i8++){
-if(!(validate915(data61[i8], {instancePath:instancePath+"/beats/" + i8,parentData:data61,parentDataProperty:i8,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate915.errors : vErrors.concat(validate915.errors);
+if(!(validate918(data61[i8], {instancePath:instancePath+"/beats/" + i8,parentData:data61,parentDataProperty:i8,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate918.errors : vErrors.concat(validate918.errors);
 errors = vErrors.length;
 }
 }
@@ -3844,7 +3844,7 @@ vErrors.push(err232);
 }
 errors++;
 }
-if(!pattern743.test(data64)){
+if(!pattern752.test(data64)){
 const err233 = {instancePath:instancePath+"/decision/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err233];
@@ -3993,7 +3993,7 @@ vErrors.push(err245);
 }
 errors++;
 }
-if(!pattern743.test(data68)){
+if(!pattern752.test(data68)){
 const err246 = {instancePath:instancePath+"/decision/options/" + i9+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err246];
@@ -4075,8 +4075,8 @@ errors++;
 }
 const len10 = data70.length;
 for(let i10=0; i10<len10; i10++){
-if(!(validate915(data70[i10], {instancePath:instancePath+"/decision/options/" + i9+"/beats/" + i10,parentData:data70,parentDataProperty:i10,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate915.errors : vErrors.concat(validate915.errors);
+if(!(validate918(data70[i10], {instancePath:instancePath+"/decision/options/" + i9+"/beats/" + i10,parentData:data70,parentDataProperty:i10,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate918.errors : vErrors.concat(validate918.errors);
 errors = vErrors.length;
 }
 }
@@ -4141,7 +4141,7 @@ vErrors.push(err257);
 }
 errors++;
 }
-if(!pattern743.test(data73)){
+if(!pattern752.test(data73)){
 const err258 = {instancePath:instancePath+"/decision/chosen",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err258];
@@ -4985,7 +4985,7 @@ vErrors.push(err330);
 }
 errors++;
 }
-if(!pattern743.test(data94)){
+if(!pattern752.test(data94)){
 const err331 = {instancePath:instancePath+"/tokens/" + i11+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err331];
@@ -5280,7 +5280,7 @@ vErrors.push(err355);
 }
 errors++;
 }
-validate914.errors = vErrors;
+validate917.errors = vErrors;
 return errors === 0;
 }
-validate914.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate917.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

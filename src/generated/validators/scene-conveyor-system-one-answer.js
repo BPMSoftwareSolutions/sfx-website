@@ -3,16 +3,16 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate919;
-const schema1320 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/system-one-answer/v1.json","title":"What ask-system-one answers a typing station","description":"The output the conveyor reads from an ask-system-one run: its status and an answer for each question it was asked, either a choice among the question's declared criteria (with how sure it was) or a number from 0 to 1 for a question that asks how likely something is. The conveyor holds the answer to this contract first; that each choice is one the question declared, and that each question got the kind of answer it asked for, depends on the request and is checked against it. Members the estate adds beside these are kept with the run and not read.","type":"object","required":["status","answers"],"additionalProperties":true,"properties":{"status":{"type":"string","minLength":1,"maxLength":64,"description":"ANSWERED (policy/learning-scene-conveyor systemOneAnswered) when every question has an answer; any other status stops the station."},"answers":{"type":"object","propertyNames":{"minLength":1,"maxLength":200},"additionalProperties":{"oneOf":[{"$ref":"#/$defs/choice"},{"$ref":"#/$defs/number"}]}}},"$defs":{"probability":{"type":"number","minimum":0,"maximum":1},"choice":{"type":"object","required":["choice"],"additionalProperties":true,"not":{"required":["noul"]},"properties":{"choice":{"type":"string","minLength":1,"maxLength":200},"confidence":{"$ref":"#/$defs/probability"},"probabilities":{"type":"object","propertyNames":{"minLength":1,"maxLength":200},"additionalProperties":{"$ref":"#/$defs/probability"}}}},"number":{"type":"object","required":["noul"],"additionalProperties":true,"not":{"required":["choice"]},"properties":{"noul":{"$ref":"#/$defs/probability"}}}},"examples":[{"status":"ANSWERED","answers":{"stated:approve":{"noul":0.82}}},{"status":"ANSWERED","answers":{"grammar":{"choice":"pattern"},"pattern":{"choice":"fan-out"},"name-actor":{"choice":"none"},"kind-actor":{"choice":"person"},"name-second":{"choice":"none"},"kind-second":{"choice":"person"},"name-subject":{"choice":"none"},"kind-subject":{"choice":"record"},"name-guard":{"choice":"none"},"kind-guard":{"choice":"transaction"},"name-service":{"choice":"none"},"kind-service":{"choice":"service"},"name-store":{"choice":"none"},"kind-store":{"choice":"database"},"name-channel":{"choice":"none"},"kind-channel":{"choice":"queue"},"name-worker":{"choice":"none"},"kind-worker":{"choice":"worker"},"name-helper-a":{"choice":"none"},"kind-helper-a":{"choice":"service"},"name-helper-b":{"choice":"none"},"kind-helper-b":{"choice":"service"},"name-outcome":{"choice":"none"},"kind-outcome":{"choice":"record"},"name-failure":{"choice":"none"},"kind-failure":{"choice":"message"}}},{"status":"ANSWERED","answers":{"grammar":{"choice":"world"},"part:order-intake":{"choice":"person"},"part:fulfillment-record":{"choice":"person"},"means:accepted-order":{"choice":"invocation"},"who:nia":{"choice":"new"},"figure:nia":{"choice":"devops-engineer"},"voice:nia":{"choice":"kokoro-heart"},"exercise":{"choice":"e-0-0"},"holds":{"choice":"check-record"},"person":{"choice":"liveness"},"observation:alive-dependency-down":{"choice":"refused"},"observation:accepted-not-fulfilled":{"choice":"unmodeled"},"observation:ready-no-status":{"choice":"unmodeled"},"condition:check-record":{"choice":"alive-dependency-down"},"condition:trust-acceptance":{"choice":"alive-dependency-down"},"teaches:read-orders":{"choice":"invariant"},"inforce:read-orders":{"choice":"alive-dependency-down"},"teaches:ask-choice":{"choice":"invariant"},"inforce:ask-choice":{"choice":"alive-dependency-down"},"teaches:review-record":{"choice":"invariant"},"inforce:review-record":{"choice":"alive-dependency-down"},"teaches:record-checked":{"choice":"invariant"},"inforce:record-checked":{"choice":"alive-dependency-down"},"teaches:done-too-soon":{"choice":"invariant"},"inforce:done-too-soon":{"choice":"alive-dependency-down"},"lights:received":{"choice":"accepted-order"},"lights:accepted":{"choice":"accepted-order"},"lights:acknowledged":{"choice":"accepted-order"},"lights:refused":{"choice":"accepted-order"},"lights:reconciled":{"choice":"accepted-order"},"lights:judged":{"choice":"accepted-order"},"kit:nia:clothing":{"choice":"original"},"kit:nia:color":{"choice":"teal"},"kit:nia:prop":{"choice":"original"},"kit:nia:motion":{"choice":"original"},"because:check-record":{"choice":"w-promise-0"},"shows:check-record":{"choice":"o-0"},"because:trust-acceptance":{"choice":"w-promise-0"},"shows:trust-acceptance":{"choice":"o-0"}}}]};
+export const validate = validate922;
+const schema1328 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/system-one-answer/v1.json","title":"What ask-system-one answers a typing station","description":"The output the conveyor reads from an ask-system-one run: its status and an answer for each question it was asked, either a choice among the question's declared criteria (with how sure it was) or a number from 0 to 1 for a question that asks how likely something is. The conveyor holds the answer to this contract first; that each choice is one the question declared, and that each question got the kind of answer it asked for, depends on the request and is checked against it. Members the estate adds beside these are kept with the run and not read.","type":"object","required":["status","answers"],"additionalProperties":true,"properties":{"status":{"type":"string","minLength":1,"maxLength":64,"description":"ANSWERED (policy/learning-scene-conveyor systemOneAnswered) when every question has an answer; any other status stops the station."},"answers":{"type":"object","propertyNames":{"minLength":1,"maxLength":200},"additionalProperties":{"oneOf":[{"$ref":"#/$defs/choice"},{"$ref":"#/$defs/number"}]}}},"$defs":{"probability":{"type":"number","minimum":0,"maximum":1},"choice":{"type":"object","required":["choice"],"additionalProperties":true,"not":{"required":["noul"]},"properties":{"choice":{"type":"string","minLength":1,"maxLength":200},"confidence":{"$ref":"#/$defs/probability"},"probabilities":{"type":"object","propertyNames":{"minLength":1,"maxLength":200},"additionalProperties":{"$ref":"#/$defs/probability"}}}},"number":{"type":"object","required":["noul"],"additionalProperties":true,"not":{"required":["choice"]},"properties":{"noul":{"$ref":"#/$defs/probability"}}}},"examples":[{"status":"ANSWERED","answers":{"stated:approve":{"noul":0.82}}},{"status":"ANSWERED","answers":{"grammar":{"choice":"pattern"},"pattern":{"choice":"fan-out"},"name-actor":{"choice":"none"},"kind-actor":{"choice":"person"},"name-second":{"choice":"none"},"kind-second":{"choice":"person"},"name-subject":{"choice":"none"},"kind-subject":{"choice":"record"},"name-guard":{"choice":"none"},"kind-guard":{"choice":"transaction"},"name-service":{"choice":"none"},"kind-service":{"choice":"service"},"name-store":{"choice":"none"},"kind-store":{"choice":"database"},"name-channel":{"choice":"none"},"kind-channel":{"choice":"queue"},"name-worker":{"choice":"none"},"kind-worker":{"choice":"worker"},"name-helper-a":{"choice":"none"},"kind-helper-a":{"choice":"service"},"name-helper-b":{"choice":"none"},"kind-helper-b":{"choice":"service"},"name-outcome":{"choice":"none"},"kind-outcome":{"choice":"record"},"name-failure":{"choice":"none"},"kind-failure":{"choice":"message"}}},{"status":"ANSWERED","answers":{"grammar":{"choice":"world"},"part:order-intake":{"choice":"person"},"part:fulfillment-record":{"choice":"person"},"means:accepted-order":{"choice":"invocation"},"who:nia":{"choice":"new"},"figure:nia":{"choice":"devops-engineer"},"voice:nia":{"choice":"kokoro-heart"},"exercise":{"choice":"e-0-0"},"holds":{"choice":"check-record"},"person":{"choice":"liveness"},"observation:alive-dependency-down":{"choice":"refused"},"observation:accepted-not-fulfilled":{"choice":"unmodeled"},"observation:ready-no-status":{"choice":"unmodeled"},"condition:check-record":{"choice":"alive-dependency-down"},"condition:trust-acceptance":{"choice":"alive-dependency-down"},"teaches:read-orders":{"choice":"invariant"},"inforce:read-orders":{"choice":"alive-dependency-down"},"teaches:ask-choice":{"choice":"invariant"},"inforce:ask-choice":{"choice":"alive-dependency-down"},"teaches:review-record":{"choice":"invariant"},"inforce:review-record":{"choice":"alive-dependency-down"},"teaches:record-checked":{"choice":"invariant"},"inforce:record-checked":{"choice":"alive-dependency-down"},"teaches:done-too-soon":{"choice":"invariant"},"inforce:done-too-soon":{"choice":"alive-dependency-down"},"lights:received":{"choice":"accepted-order"},"lights:accepted":{"choice":"accepted-order"},"lights:acknowledged":{"choice":"accepted-order"},"lights:refused":{"choice":"accepted-order"},"lights:reconciled":{"choice":"accepted-order"},"lights:judged":{"choice":"accepted-order"},"kit:nia:clothing":{"choice":"original"},"kit:nia:color":{"choice":"teal"},"kit:nia:prop":{"choice":"original"},"kit:nia:motion":{"choice":"original"},"because:check-record":{"choice":"w-promise-0"},"shows:check-record":{"choice":"o-0"},"because:trust-acceptance":{"choice":"w-promise-0"},"shows:trust-acceptance":{"choice":"o-0"}}}]};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema1321 = {"type":"object","required":["choice"],"additionalProperties":true,"not":{"required":["noul"]},"properties":{"choice":{"type":"string","minLength":1,"maxLength":200},"confidence":{"$ref":"#/$defs/probability"},"probabilities":{"type":"object","propertyNames":{"minLength":1,"maxLength":200},"additionalProperties":{"$ref":"#/$defs/probability"}}}};
-const schema1322 = {"type":"number","minimum":0,"maximum":1};
+const schema1329 = {"type":"object","required":["choice"],"additionalProperties":true,"not":{"required":["noul"]},"properties":{"choice":{"type":"string","minLength":1,"maxLength":200},"confidence":{"$ref":"#/$defs/probability"},"probabilities":{"type":"object","propertyNames":{"minLength":1,"maxLength":200},"additionalProperties":{"$ref":"#/$defs/probability"}}}};
+const schema1330 = {"type":"number","minimum":0,"maximum":1};
 
-function validate920(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate923(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate920.evaluated;
+const evaluated0 = validate923.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -234,17 +234,17 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate920.errors = vErrors;
+validate923.errors = vErrors;
 return errors === 0;
 }
-validate920.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate923.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1324 = {"type":"object","required":["noul"],"additionalProperties":true,"not":{"required":["choice"]},"properties":{"noul":{"$ref":"#/$defs/probability"}}};
+const schema1332 = {"type":"object","required":["noul"],"additionalProperties":true,"not":{"required":["choice"]},"properties":{"noul":{"$ref":"#/$defs/probability"}}};
 
-function validate922(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate925(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate922.evaluated;
+const evaluated0 = validate925.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -345,17 +345,17 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate922.errors = vErrors;
+validate925.errors = vErrors;
 return errors === 0;
 }
-validate922.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate925.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate919(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate922(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/system-one-answer/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate919.evaluated;
+const evaluated0 = validate922.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -463,8 +463,8 @@ const _errs9 = errors;
 let valid3 = false;
 let passing0 = null;
 const _errs10 = errors;
-if(!(validate920(data2, {instancePath:instancePath+"/answers/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate920.errors : vErrors.concat(validate920.errors);
+if(!(validate923(data2, {instancePath:instancePath+"/answers/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate923.errors : vErrors.concat(validate923.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs10 === errors;
@@ -474,8 +474,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs11 = errors;
-if(!(validate922(data2, {instancePath:instancePath+"/answers/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate922.errors : vErrors.concat(validate922.errors);
+if(!(validate925(data2, {instancePath:instancePath+"/answers/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate925.errors : vErrors.concat(validate925.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -537,7 +537,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate919.errors = vErrors;
+validate922.errors = vErrors;
 return errors === 0;
 }
-validate919.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate922.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

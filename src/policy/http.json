@@ -53,7 +53,26 @@
       "disposition": { "inline": "inline", "download": "attachment" }
     },
     "reviewPage": { "frameSrc": ["'self'"] },
-    "designPage": { "frameSrc": ["http://127.0.0.1:*"] }
+    "designPage": { "frameSrc": ["'self'"] },
+    "designFile": {
+      "csp": {
+        "default-src": ["'self'"],
+        "script-src": ["'self'", "'unsafe-inline'"],
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
+        "img-src": ["'self'", "data:", "blob:"],
+        "media-src": ["'self'", "data:", "blob:"],
+        "connect-src": ["'self'"],
+        "worker-src": ["'self'"],
+        "frame-src": ["'self'"],
+        "frame-ancestors": ["'self'"],
+        "base-uri": ["'self'"],
+        "form-action": ["'self'"],
+        "object-src": ["'none'"]
+      },
+      "frameOptions": "SAMEORIGIN",
+      "cacheControl": "private, no-cache"
+    }
   },
   "cache": {
     "page": { "noCache": true },

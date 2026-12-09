@@ -3,16 +3,16 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate68;
-const schema146 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/blob-list/v1.json","title":"Azure Blob list response","description":"One page of GET /<container>?restype=container&comp=list (List Blobs, XML), as src/store/content/blob.js parses it: every blob's name, ETag and size, and the continuation marker. The store validates every parsed page with the generated validator before reading it; a page that violates this contract is an error, never trusted.","$comment":"The XML is reduced to exactly the fields the store reads. Names outside the store's layout (<collection>/<id>.json, binary/<id>) may exist in the container (uploaded by other tools); they are valid here and ignored by the store, so one stray blob can't make a collection unreadable.","type":"object","additionalProperties":false,"required":["blobs","nextMarker"],"properties":{"blobs":{"type":"array","maxItems":5000,"items":{"type":"object","additionalProperties":false,"required":["name","etag","contentLength"],"properties":{"name":{"type":"string","minLength":1,"maxLength":1024,"$comment":"Blob names are 1-1024 characters."},"etag":{"type":"string","pattern":"^\"[^\"]+\"$","$comment":"Normalized to the quoted form the ETag response header uses, so it can be sent back in If-Match as is."},"contentLength":{"type":"integer","minimum":0},"contentType":{"type":"string","maxLength":255}}}},"nextMarker":{"type":"string","maxLength":1024,"$comment":"Empty when this is the last page."}}};
+export const validate = validate71;
+const schema154 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/blob-list/v1.json","title":"Azure Blob list response","description":"One page of GET /<container>?restype=container&comp=list (List Blobs, XML), as src/store/content/blob.js parses it: every blob's name, ETag and size, and the continuation marker. The store validates every parsed page with the generated validator before reading it; a page that violates this contract is an error, never trusted.","$comment":"The XML is reduced to exactly the fields the store reads. Names outside the store's layout (<collection>/<id>.json, binary/<id>) may exist in the container (uploaded by other tools); they are valid here and ignored by the store, so one stray blob can't make a collection unreadable.","type":"object","additionalProperties":false,"required":["blobs","nextMarker"],"properties":{"blobs":{"type":"array","maxItems":5000,"items":{"type":"object","additionalProperties":false,"required":["name","etag","contentLength"],"properties":{"name":{"type":"string","minLength":1,"maxLength":1024,"$comment":"Blob names are 1-1024 characters."},"etag":{"type":"string","pattern":"^\"[^\"]+\"$","$comment":"Normalized to the quoted form the ETag response header uses, so it can be sent back in If-Match as is."},"contentLength":{"type":"integer","minimum":0},"contentType":{"type":"string","maxLength":255}}}},"nextMarker":{"type":"string","maxLength":1024,"$comment":"Empty when this is the last page."}}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern128 = new RegExp("^\"[^\"]+\"$", "u");
+const pattern137 = new RegExp("^\"[^\"]+\"$", "u");
 
-function validate68(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate71(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/blob-list/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate68.evaluated;
+const evaluated0 = validate71.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -149,7 +149,7 @@ errors++;
 if(data1.etag !== undefined){
 let data3 = data1.etag;
 if(typeof data3 === "string"){
-if(!pattern128.test(data3)){
+if(!pattern137.test(data3)){
 const err11 = {instancePath:instancePath+"/blobs/" + i0+"/etag",schemaPath:"#/properties/blobs/items/properties/etag/pattern",keyword:"pattern",params:{pattern: "^\"[^\"]+\"$"},message:"must match pattern \""+"^\"[^\"]+\"$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -281,7 +281,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate68.errors = vErrors;
+validate71.errors = vErrors;
 return errors === 0;
 }
-validate68.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate71.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

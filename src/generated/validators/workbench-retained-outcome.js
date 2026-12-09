@@ -3,27 +3,27 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate883;
-const schema1138 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json","title":"Workbench retained structured outcome","description":"The final capability's structured outcome a person's finished turn keeps (Consumer Stability C09; docs/consumer-stability-audit.md F03), one document per run in the content collection retained-outcomes, keyed p<principal>.<runId> (W6), written once (create-only) before the turn that references it (workbench/retained-result output.structured: this document's digest, bytes and contract) is written. json is the outcome's exact JSON text as the run answered it: the part of the output answer at policy/workbench retained.structuredPointer, its own tokens and spacing, so it parses to the outcome exactly. The retention refuses nothing the established API can deliver: the answer was within policy/sfx-api readRunOutput.maxResponseBytes and json is a part of it. Past turns draw it from here, never from a new API call (W5).","$comment":"Kept apart from the conversation so a conversation stays small to read on every page and poll, and kept whole: no bound of the outcome views (parse depth, members) applies here; those decide only whether the structured view is drawn (src/lib/outcome.js classifyKept), and the Data tab always shows this text whole. maxLength and bytes.maximum are policy/sfx-api largeAnswer's maximum, the most any run output read can deliver. The digest is the SHA-256 of json as UTF-8; the turn names it, and a reader uses this document only when the digests agree. Deleting a conversation deletes its turns' documents (src/server/workbench/service.js remove).","type":"object","additionalProperties":false,"required":["id","principalId","runId","readAt","outputDigest","pointer","digest","bytes","json"],"properties":{"id":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"p, the principal without dashes, a dot, the run id: one document per person and run."},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp","$comment":"When the run's output was read (the turn's result.readAt)."},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the output answer's bytes this text is a part of (the turn's result.digest)."},"pointer":{"type":"string","pattern":"^(/([^~/]|~[01])*)*$","maxLength":200,"$comment":"Where in OV3's output the outcome was (policy/workbench retained.structuredPointer, as kept)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of json as UTF-8: what the turn references."},"bytes":{"type":"integer","minimum":2,"maximum":8388608,"$comment":"json's UTF-8 bytes."},"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId","$comment":"The contract the outcome names, when it names one."},"json":{"type":"string","minLength":2,"maxLength":8388608,"$comment":"The outcome's exact JSON text (a JSON object or array), as the run answered it."}},"examples":[{"id":"p565de6d4ebcd408b935904d21dc62183.737ba2e5-1de1-caf0-90b3-d64a4ed0f219","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"737ba2e5-1de1-caf0-90b3-d64a4ed0f219","readAt":"2026-11-11T18:10:24.000Z","outputDigest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","pointer":"/invocationResult/result","digest":"sha256:09fd1676f902af4b4e4499bcf8a396c00863dd5732db6712c6761ff76861ac6f","bytes":572,"contractId":"markdown-page-publication.v1","json":"{\"contractId\":\"markdown-page-publication.v1\",\"status\":\"COMPLETE\",\"contentDigest\":\"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4\",\"filename\":\"executive-financial-review.html\",\"rendererId\":\"python-markdown-page-libraries-v1\",\"rendererDigest\":\"sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a\",\"profileDigest\":\"sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59\",\"verification\":{\"status\":\"VERIFIED\",\"outputDigest\":\"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4\",\"utf8Bytes\":332}}"}]};
-const schema174 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const schema189 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const schema179 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const schema193 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const schema209 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
+export const validate = validate886;
+const schema1146 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json","title":"Workbench retained structured outcome","description":"The final capability's structured outcome a person's finished turn keeps (Consumer Stability C09; docs/consumer-stability-audit.md F03), one document per run in the content collection retained-outcomes, keyed p<principal>.<runId> (W6), written once (create-only) before the turn that references it (workbench/retained-result output.structured: this document's digest, bytes and contract) is written. json is the outcome's exact JSON text as the run answered it: the part of the output answer at policy/workbench retained.structuredPointer, its own tokens and spacing, so it parses to the outcome exactly. The retention refuses nothing the established API can deliver: the answer was within policy/sfx-api readRunOutput.maxResponseBytes and json is a part of it. Past turns draw it from here, never from a new API call (W5).","$comment":"Kept apart from the conversation so a conversation stays small to read on every page and poll, and kept whole: no bound of the outcome views (parse depth, members) applies here; those decide only whether the structured view is drawn (src/lib/outcome.js classifyKept), and the Data tab always shows this text whole. maxLength and bytes.maximum are policy/sfx-api largeAnswer's maximum, the most any run output read can deliver. The digest is the SHA-256 of json as UTF-8; the turn names it, and a reader uses this document only when the digests agree. Deleting a conversation deletes its turns' documents (src/server/workbench/service.js remove).","type":"object","additionalProperties":false,"required":["id","principalId","runId","readAt","outputDigest","pointer","digest","bytes","json"],"properties":{"id":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"p, the principal without dashes, a dot, the run id: one document per person and run."},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp","$comment":"When the run's output was read (the turn's result.readAt)."},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the output answer's bytes this text is a part of (the turn's result.digest)."},"pointer":{"type":"string","pattern":"^(/([^~/]|~[01])*)*$","maxLength":200,"$comment":"Where in OV3's output the outcome was (policy/workbench retained.structuredPointer, as kept)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of json as UTF-8: what the turn references."},"bytes":{"type":"integer","minimum":2,"maximum":8388608,"$comment":"json's UTF-8 bytes."},"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId","$comment":"The contract the outcome names, when it names one."},"json":{"type":"string","minLength":2,"maxLength":8388608,"$comment":"The outcome's exact JSON text (a JSON object or array), as the run answered it."}},"examples":[{"id":"p565de6d4ebcd408b935904d21dc62183.737ba2e5-1de1-caf0-90b3-d64a4ed0f219","principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"737ba2e5-1de1-caf0-90b3-d64a4ed0f219","readAt":"2026-11-11T18:10:24.000Z","outputDigest":"sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e","pointer":"/invocationResult/result","digest":"sha256:09fd1676f902af4b4e4499bcf8a396c00863dd5732db6712c6761ff76861ac6f","bytes":572,"contractId":"markdown-page-publication.v1","json":"{\"contractId\":\"markdown-page-publication.v1\",\"status\":\"COMPLETE\",\"contentDigest\":\"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4\",\"filename\":\"executive-financial-review.html\",\"rendererId\":\"python-markdown-page-libraries-v1\",\"rendererDigest\":\"sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a\",\"profileDigest\":\"sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59\",\"verification\":{\"status\":\"VERIFIED\",\"outputDigest\":\"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4\",\"utf8Bytes\":332}}"}]};
+const schema182 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const schema197 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const schema187 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
+const schema201 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const schema217 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern538 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern154 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern132 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern547 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern163 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern141 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern680 = new RegExp("^(/([^~/]|~[01])*)*$", "u");
-const pattern184 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const pattern689 = new RegExp("^(/([^~/]|~[01])*)*$", "u");
+const pattern193 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
 
-function validate883(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate886(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate883.evaluated;
+const evaluated0 = validate886.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -122,7 +122,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1138.properties, key0))){
+if(!(func80.call(schema1146.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -136,7 +136,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern538.test(data0)){
+if(!pattern547.test(data0)){
 const err10 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -161,7 +161,7 @@ errors++;
 if(data.principalId !== undefined){
 let data1 = data.principalId;
 if(typeof data1 === "string"){
-if(!pattern154.test(data1)){
+if(!pattern163.test(data1)){
 const err12 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -186,7 +186,7 @@ errors++;
 if(data.runId !== undefined){
 let data2 = data.runId;
 if(typeof data2 === "string"){
-if(!pattern154.test(data2)){
+if(!pattern163.test(data2)){
 const err14 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -211,7 +211,7 @@ errors++;
 if(data.readAt !== undefined){
 let data3 = data.readAt;
 if(typeof data3 === "string"){
-if(!pattern132.test(data3)){
+if(!pattern141.test(data3)){
 const err16 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -271,7 +271,7 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(!pattern680.test(data5)){
+if(!pattern689.test(data5)){
 const err21 = {instancePath:instancePath+"/pointer",schemaPath:"#/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/([^~/]|~[01])*)*$"},message:"must match pattern \""+"^(/([^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -356,7 +356,7 @@ errors++;
 if(data.contractId !== undefined){
 let data8 = data.contractId;
 if(typeof data8 === "string"){
-if(!pattern184.test(data8)){
+if(!pattern193.test(data8)){
 const err28 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/namedContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -424,7 +424,7 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate883.errors = vErrors;
+validate886.errors = vErrors;
 return errors === 0;
 }
-validate883.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate886.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

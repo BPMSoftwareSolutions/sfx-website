@@ -13,7 +13,7 @@ import renderList from '../../src/views/pages/workbench-designs.js';
 import renderOne from '../../src/views/pages/workbench-design.js';
 import { designsCopy as C } from '../../src/content/workbench.js';
 import { fill } from '../../src/views/workbench/copy.js';
-import { designsPolicy } from '../../src/policy/designs.js';
+import { utcText } from '../../src/views/workbench/format.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { designsView, designView } from '../../src/server/workbench/designs-admin.js';
@@ -30,6 +30,8 @@ const lists = examplesOf(listView);
 const ones = examplesOf(oneView);
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const D = C.design;
+/** When a design was published, as its page says it. @param {string} iso */
+const published = (iso) => fill(C.published, { date: utcText(iso) });
 
 /** @param {unknown} value @returns {string[]} every string and number inside it, as text */
 const leaves = (value) => (value !== null && typeof value === 'object' ? Object.values(value).flatMap(leaves)
@@ -62,29 +64,22 @@ const drawOne = (data) => String(renderOne(/** @type {any} */ (contextOf('workbe
 
 /** What the list must draw, in the order it is drawn. @param {any} L */
 function listInOrder(L) {
-  if (!L.available) return [C.title, C.about, C.none, C.noneHint];
+  if (!L.total) return [C.title, C.about, C.none, C.noneHint];
   if (!L.items.length) return [C.title, C.about, fill(C.empty, { query: L.query ?? '' }), C.emptyHint, ...(L.clear ? [C.clear] : [])];
   return [C.title, C.about, fill(C.count, { shown: L.items.length, total: L.total }), ...L.items.flatMap((/** @type {any} */ d) => [
-    C.kinds[d.kind].word, C.kinds[d.kind].tip, C.states[d.state], d.title, d.name, ...(d.about ? [d.about] : []), fill(C.pages, { n: d.pages }),
+    C.kinds[d.kind].word, C.kinds[d.kind].tip, published(d.publishedAt), d.title, d.name, ...(d.about ? [d.about] : []), fill(C.pages, { n: d.pages }),
   ])];
 }
 
 /** What one design must draw, in the order it is drawn. @param {any} d */
 function oneInOrder(d) {
   const tabs = d.pages.length > 1 ? d.pages.map((/** @type {any} */ p) => p.label) : [];
-  const state = {
-    serving: () => [fill(D.address, { address: d.address }), D.open],
-    starting: () => [D.starting, fill(D.startingHint, { seconds: d.refresh }), D.check],
-    failed: () => [D.failed, ...(d.seconds ? [fill(D.timedOut, { seconds: d.seconds })] : d.code !== null ? [fill(D.exited, { code: d.code })] : []),
-      D.printed, ...(d.output.length ? d.output : [D.silent]), D.again],
-    empty: () => [D.nothing, D.nothingHint],
-  }[/** @type {'serving' | 'starting' | 'failed' | 'empty'} */ (d.state)]();
+  const state = d.state === 'shown' ? [published(d.publishedAt), D.open] : [D.nothing, D.nothingHint];
   return [d.title, ...tabs, ...state];
 }
 
-// The observation run draws the list but never opens a design (that starts its server), so the CSP guard (G2) sees every state of both
-// pages here, with the frame and link a design page's response class grants.
-test('every state of both pages is CSP-safe (G2), a design\'s frame and its own tab as its response class grants them', () => {
+// The CSP guard (G2) sees every state of both pages here, with the frame a design page's response class grants: this app's own pages.
+test('every state of both pages is CSP-safe (G2), a design\'s frame as its response class grants it', () => {
   for (const [i, example] of lists.entries()) assertCspSafe(drawList(example), contextOf('workbench-designs', example).origin, `list example ${i + 1}`);
   for (const [i, example] of ones.entries()) assertCspSafe(drawOne(example), contextOf('workbench-design', example).origin, `design example ${i + 1}`);
 });
@@ -106,11 +101,11 @@ function inOrder(label, text, parts) {
 }
 
 test('each page has an example of each state it branches on', () => {
-  const listStates = lists.map((e) => [e.designs.available, Boolean(e.designs.items.length), Boolean(e.designs.query)].join());
+  const listStates = lists.map((e) => [Boolean(e.designs.total), Boolean(e.designs.items.length), Boolean(e.designs.query)].join());
   assert.equal(new Set(listStates).size, lists.length, 'each list example is its own state');
   const states = new Set(ones.map((e) => e.design.state));
   for (const state of /** @type {any} */ (contractValidator().getSchema(oneView)).schema.properties.design.properties.state.enum) assert.ok(states.has(state), `an example draws the ${state} state`);
-  assert.ok(ones.some((e) => e.design.state === 'failed' && e.design.seconds) && ones.some((e) => e.design.state === 'failed' && !e.design.seconds), 'a server that timed out and one that ended');
+  assert.ok(ones.some((e) => e.design.state === 'shown' && e.design.pages.length > 1) && ones.some((e) => e.design.state === 'shown' && e.design.pages.length === 1), 'a design with tabs and one without');
 });
 
 for (const [i, example] of lists.entries()) {
@@ -123,7 +118,7 @@ for (const [i, example] of lists.entries()) {
   test(`${label}: every word the page draws is one its copy or data declares`, () => {
     const region = textOf(ownRegion(drawList(example)));
     assert.ok(region, `${label}: the page has its own region`);
-    const declared = new Set([...leaves(C), ...leaves(example), String(example.designs.items.length)].flatMap(words));
+    const declared = new Set([...leaves(C), ...leaves(example), String(example.designs.items.length), ...example.designs.items.map((/** @type {any} */ d) => utcText(d.publishedAt))].flatMap(words));
     assert.deepEqual([...new Set(words(region))].filter((word) => !declared.has(word)), [], `${label}: words drawn that no copy or example declares`);
   });
 }
@@ -138,36 +133,28 @@ for (const [i, example] of ones.entries()) {
   test(`${label}: every word the page draws is one its copy or data declares`, () => {
     const region = textOf(ownRegion(drawOne(example)));
     assert.ok(region, `${label}: the page has its own region`);
-    const declared = new Set([...leaves(C), ...leaves(example)].flatMap(words));
+    const declared = new Set([...leaves(C), ...leaves(example), utcText(example.design.publishedAt)].flatMap(words));
     assert.deepEqual([...new Set(words(region))].filter((word) => !declared.has(word)), [], `${label}: words drawn that no copy or example declares`);
   });
-  test(`${label}: a served design is framed from its address, and opens in its own tab`, () => {
+  test(`${label}: a shown page is framed where this app serves its design, and opens in its own tab`, () => {
     const markup = ownRegion(drawOne(example));
     const frame = /<iframe\b[^>]*\ssrc="([^"]+)"/.exec(markup)?.[1];
-    if (example.design.state !== 'serving') return assert.equal(frame, undefined, `${label}: nothing is framed`);
+    if (example.design.state !== 'shown') return assert.equal(frame, undefined, `${label}: nothing is framed`);
     assert.equal(frame, example.design.frame, `${label}: the frame shows the page where it is served`);
-    assert.ok(frame.startsWith(`${example.design.address}/`), `${label}: the frame is under the address shown`);
+    assert.ok(frame.startsWith(`${endpoints.designs}/${example.design.name}/`), `${label}: the frame is under the design's own address`);
     assert.match(markup, new RegExp(`<a\\b[^>]*href="${example.design.frame.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*target="_blank"`), `${label}: Open in its own tab`);
   });
 }
 
-/** One design as the host finds it, read back from a design view's example. @param {any} d */
-const foundOf = (d) => ({ name: d.name, title: d.title, ...(d.about ? { about: d.about } : {}), kind: d.kind, pages: d.pages.map((/** @type {any} */ p) => (p.label === D.own ? '' : p.label)) });
-/** How the host says its server stands, read back from the same. @param {any} d */
-const servedOf = (d) => ({
-  serving: { state: 'serving', origin: d.address },
-  starting: { state: 'starting' },
-  failed: { state: 'failed', output: d.output, code: d.code, ...(d.seconds ? { seconds: d.seconds } : {}) },
-  empty: null,
-})[/** @type {'serving' | 'starting' | 'failed' | 'empty'} */ (d.state)];
+/** One design's published document, as much of it as its view reads, read back from a design view's example. @param {any} d */
+const foundOf = (d) => ({ id: d.name, title: d.title, ...(d.about ? { about: d.about } : {}), kind: d.kind, publishedAt: d.publishedAt, pages: d.pages.map((/** @type {any} */ p) => (p.label === D.own ? '' : p.label)) });
 
 test('one design\'s view, built by the server from what each example shows, is that example exactly', () => {
   for (const example of ones) {
     const d = example.design;
     const current = d.pages.find((/** @type {any} */ p) => p.current);
     const asked = current && current.label !== D.own ? current.label : undefined;
-    const built = designView(/** @type {any} */ (foundOf(d)), /** @type {any} */ (servedOf(d)), asked,
-      { list: paths.designs(), href: paths.design(d.name), own: D.own, refreshSeconds: designsPolicy.start.refreshSeconds, folder: designsPolicy.folder });
+    const built = designView(foundOf(d), asked, { list: paths.designs(), href: paths.design(d.name), own: D.own, served: endpoints.designs });
     assert.deepEqual(built, d, `the ${d.state} example`);
     assertContract(oneView, { ...example, design: built }, `the built ${d.state} view`);
   }
@@ -176,15 +163,14 @@ test('one design\'s view, built by the server from what each example shows, is t
 test('the list\'s view, built by the server from each example\'s designs, passes its contract and draws them, searched or not', () => {
   for (const example of lists) {
     const L = example.designs;
-    const designs = L.items.map((/** @type {any} */ d) => ({ name: d.name, title: d.title, ...(d.about ? { about: d.about } : {}), kind: d.kind, pages: Array.from({ length: d.pages }, (_, k) => String(k)) }));
-    const stateOf = new Map(L.items.map((/** @type {any} */ d) => [d.name, d.state]));
-    const opts = { href: paths.designs(), hrefOf: paths.design, available: L.available };
-    for (const query of [{}, ...(L.query ? [{ q: L.query }] : []), ...(designs[0] ? [{ q: designs[0].name.toUpperCase() }] : [])]) {
-      const built = designsView(designs, (d) => ({ state: stateOf.get(d.name) }), query, opts);
+    const designs = L.items.map((/** @type {any} */ d) => ({ id: d.name, title: d.title, ...(d.about ? { about: d.about } : {}), kind: d.kind, publishedAt: d.publishedAt, pages: Array.from({ length: d.pages }, (_, k) => String(k)) }));
+    const opts = { href: paths.designs(), hrefOf: paths.design };
+    for (const query of [{}, ...(L.query ? [{ q: L.query }] : []), ...(designs[0] ? [{ q: designs[0].id.toUpperCase() }] : [])]) {
+      const built = designsView(designs, query, opts);
       assertContract(listView, { ...example, designs: built }, `the view of ${JSON.stringify(query)}`);
       assert.ok(built.items.every((d) => L.items.some((/** @type {any} */ e) => e.name === d.name)), `${JSON.stringify(query)}: only the designs found`);
       inOrder(JSON.stringify(query), textOf(ownRegion(drawList({ ...example, designs: built }))), listInOrder(built));
     }
-    if (!L.query) assert.deepEqual(designsView(designs, (d) => ({ state: stateOf.get(d.name) }), {}, opts), L, 'unsearched, it is the example exactly');
+    if (!L.query) assert.deepEqual(designsView(designs, {}, opts), L, 'unsearched, it is the example exactly');
   }
 });

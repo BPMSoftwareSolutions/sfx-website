@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/design/v1.json",
+  "title": "Published design",
+  "description": "One design of the repository's designs folder, published so the live app serves it (Workbench › Designs, docs/workbench.md#designs; collection `designs`, key: its folder's name). It is published whole by scripts/designs/publish.mjs, which serves the design on the publishing machine as its own server or its files serve it and keeps every response the design's pages reach, never typed. This document is the light part the list reads; what it serves is its manifest (cms/design-manifest), kept as a binary by its own digest and read only when the design is opened, and every file the manifest names is kept once by its SHA-256 under the binary id `design-<first 24 hex digits>`, whichever designs serve it. The app serves a published design at <designs endpoint>/<its name>/, the address its own server serves it at, behind the workbench's sign-in.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "kind", "pages", "manifest", "publishedAt", "publishedBy"],
+  "properties": {
+    "id": { "$ref": "#/$defs/name" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Its README's first heading, else its first page's title, else its name." },
+    "about": { "type": "string", "minLength": 1, "maxLength": 400, "description": "The paragraph after its README's first heading, as the words it reads as." },
+    "kind": { "enum": ["server", "files"], "description": "server: captured from its own server (scripts/serve.mjs); files: from its files as they are." },
+    "pages": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/page" },
+      "description": "Its pages, each a path under its folder, its own page ('', the folder's own address) first. Empty: it holds nothing to show."
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "files", "bytes"],
+      "properties": {
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "files": { "type": "integer", "minimum": 0, "description": "How many addresses it serves." },
+        "bytes": { "type": "integer", "minimum": 0, "description": "How many bytes those addresses serve, all told." }
+      },
+      "description": "Its manifest (cms/design-manifest): the binary `design-<first 24 hex digits of sha256>`, whose bytes hash to sha256."
+    },
+    "publishedAt": { "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp" },
+    "publishedBy": { "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json" }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$", "$comment": "A design's folder name: src/lib/workbench-paths.js DESIGN_NAME." },
+    "page": { "type": "string", "maxLength": 300, "pattern": "^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*)?$" },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  },
+  "examples": [
+    {
+      "id": "run-analysis",
+      "title": "Run analysis (design)",
+      "about": "Every run the platform kept, read the way an engineer reads a database.",
+      "kind": "server",
+      "pages": ["", "prototype.html"],
+      "manifest": { "sha256": "f5423c94a784f5d188d0771da158399d096f47df027c91d7b5fdaeceb32542bf", "files": 93, "bytes": 1362411 },
+      "publishedAt": "2026-12-08T21:00:00.000Z",
+      "publishedBy": { "principalId": "565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31", "name": "Sidney Jones" }
+    },
+    {
+      "id": "templates",
+      "title": "templates",
+      "kind": "files",
+      "pages": [],
+      "manifest": { "sha256": "af8edc47e3a124a507c9a7e009a3ea9a7ee82a7a2977ce9f21da74b9b70dc144", "files": 0, "bytes": 0 },
+      "publishedAt": "2026-12-08T21:00:00.000Z",
+      "publishedBy": "admin"
+    }
+  ]
+}

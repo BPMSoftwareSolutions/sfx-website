@@ -3,36 +3,36 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1155;
-const schema1801 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json","title":"Captioned Studio scene player","description":"The resolved, captioned story and its training branches. The floor and geometry have their own contract without the lesson diagram's limits.","type":"object","additionalProperties":false,"required":["page","episode","timeline","view","flow","stage","words","cast","catalog","actionWords","noise","footprints"],"properties":{"page":{"enum":["episode","training"]},"episode":{"$ref":"#/$defs/episode"},"timeline":{"$ref":"#/$defs/timeline"},"view":{"$ref":"#/$defs/view"},"flow":{"$ref":"#/$defs/flow"},"stage":{"$ref":"#/$defs/stage"},"words":{"$ref":"#/$defs/words"},"cast":{"$ref":"#/$defs/cast"},"catalog":{"type":"object","required":["palette","world","types","edges","controls","camera"]},"actionWords":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}},"noise":{"type":"object","additionalProperties":false,"required":["clearance","labelBudget","label","labelLift"],"properties":{"clearance":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/clearance"},"labelBudget":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelBudget"},"label":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"},"labelLift":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelLift"}}},"footprints":{"type":"object","additionalProperties":{"type":"number","exclusiveMinimum":0}}},"$defs":{"episode":{"type":"object","required":["id","title","logline","scene","cast","story","elements","dispositions","beats","decisions","simulation"],"properties":{"id":{"type":"string","minLength":1},"title":{"type":"string","minLength":1},"logline":{"type":"string","minLength":1},"scene":{"type":"object","required":["diagram","flow","marks","places"]},"cast":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["character","home"],"properties":{"character":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}}}},"story":{"type":"object","additionalProperties":true,"required":["condition","request"],"properties":{"condition":{"type":"string","minLength":1},"request":{"type":"string","minLength":1}}},"elements":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["says","from"],"properties":{"says":{"type":"string","minLength":1},"from":{"type":"array","items":{"type":"string","minLength":1}}}}},"dispositions":{"type":"object","additionalProperties":false,"required":["met","missed","open"],"properties":{"met":{"type":"string","minLength":1},"missed":{"type":"string","minLength":1},"open":{"type":"string","minLength":1}}},"beats":{"type":"array","items":{"type":"object","required":["id","title","seconds","shot","lines"]}},"decisions":{"type":"array","items":{"type":"object","required":["id","asks","exercise","prompt","chosen","options"]}},"simulation":{"type":"object","required":["inject","observe","baseline","requests","clock","clockDays","baselineCondition","rules"]}}},"timeline":{"type":"object","additionalProperties":false,"required":["beats","seconds","choices"],"properties":{"beats":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","n","start","end","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"start":{"type":"number"},"end":{"type":"number"},"steps":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["edges","start","end"],"properties":{"edges":{"type":"array","items":{"type":"string","minLength":1}},"start":{"type":"number"},"end":{"type":"number"}}}},"skipped":{"const":true}}},"minItems":1},"seconds":{"type":"number"},"choices":{"type":"object","additionalProperties":{"type":"string","minLength":1}}}},"view":{"type":"object","additionalProperties":false,"required":["diagram","prefix","viewBox","content","scale","groups","nodes","notes","edges","flows"],"properties":{"diagram":{"type":"string","minLength":1},"prefix":{"type":"string","minLength":1},"viewBox":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"content":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"scale":{"type":"number"},"groups":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","box"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"nodes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","group","box","object"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"group":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"object":{"type":"string","minLength":1}}}},"notes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["node","label","box"],"properties":{"node":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"edges":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","from","to"],"properties":{"id":{"type":"string","minLength":1},"from":{"type":"string","minLength":1},"to":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"flows":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["n","edges","steps"],"properties":{"n":{"type":"integer","minimum":1},"edges":{"type":"array","items":{"type":"string","minLength":1}},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}}}}},"flow":{"type":"object","additionalProperties":false,"required":["id","n","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}},"stage":{"type":"object","required":["v","shots","moveMs","walk","dots","arrive","captions","voice","places","cast","speakers","reducedMotion","move","stroll"],"properties":{"v":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/v"},"shots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/shots"},"moveMs":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/moveMs"},"walk":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/walk"},"dots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/dots"},"arrive":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/arrive"},"captions":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions"},"voice":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/voice"},"places":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/places"},"cast":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/cast"},"speakers":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"type":"string","minLength":1}}}},"reducedMotion":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/reducedMotion"},"move":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/move"},"stroll":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/stroll"}},"additionalProperties":false},"words":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}},"cast":{"type":"object","additionalProperties":false,"required":["places","roles","characters"],"properties":{"places":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"about":{"type":"string","minLength":1}}}},"roles":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"characters":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["id","name","role","object","place","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"role":{"type":"string","minLength":1},"object":{"type":"string","minLength":1},"place":{"type":"string","minLength":1},"about":{"type":"string","minLength":1},"episodes":{"type":"array","items":{"type":"string","minLength":1}}}}}}},"teaching":{"type":"object","additionalProperties":false,"required":["invariant","promise","boundaries","conditions","proof"],"properties":{"invariant":{"type":"string","minLength":1},"promise":{"type":"string","minLength":1},"boundaries":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","owner","input","evidence","policy"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"owner":{"type":"string","minLength":1},"input":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1},"policy":{"type":"string","minLength":1}}}},"conditions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","boundary","expected","observable"],"properties":{"id":{"type":"string","minLength":1},"boundary":{"type":"string","minLength":1},"expected":{"type":"string","minLength":1},"observable":{"type":"string","minLength":1}}}},"proof":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","text"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"text":{"type":"string","minLength":1}}}}}},"projection":{"type":"object","required":["episode","timeline","view","flow","stage","words","catalog","cast","actionWords","diagram","noise","diagramKit","teaching","conditions","footprints","source"],"properties":{"episode":{"$ref":"#/$defs/episode"},"timeline":{"$ref":"#/$defs/timeline"},"view":{"$ref":"#/$defs/view"},"flow":{"$ref":"#/$defs/flow"},"stage":{"$ref":"#/$defs/stage"},"words":{"$ref":"#/$defs/words"},"cast":{"$ref":"#/$defs/cast"},"catalog":{"type":"object","required":["palette","world","types","edges","controls","camera"]},"actionWords":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}},"noise":{"type":"object","additionalProperties":false,"required":["clearance","labelBudget","label","labelLift"],"properties":{"clearance":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/clearance"},"labelBudget":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelBudget"},"label":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"},"labelLift":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelLift"}}},"diagram":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json"},"teaching":{"$ref":"#/$defs/teaching"},"diagramKit":{"type":"object","additionalProperties":false,"required":["theme","metrics"],"properties":{"theme":{"type":"object","required":["node","auto","page","motion"]},"metrics":{"type":"object"}}},"conditions":{"type":"object","additionalProperties":{"type":"object","required":["id","condition","observable"],"properties":{"id":{"type":"string"},"condition":{"type":"string"},"observable":{"type":"string"}}}},"footprints":{"type":"object","additionalProperties":{"type":"number","exclusiveMinimum":0}},"source":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json#/properties/source"}}}}};
-const schema1802 = {"type":"object","required":["id","title","logline","scene","cast","story","elements","dispositions","beats","decisions","simulation"],"properties":{"id":{"type":"string","minLength":1},"title":{"type":"string","minLength":1},"logline":{"type":"string","minLength":1},"scene":{"type":"object","required":["diagram","flow","marks","places"]},"cast":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["character","home"],"properties":{"character":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}}}},"story":{"type":"object","additionalProperties":true,"required":["condition","request"],"properties":{"condition":{"type":"string","minLength":1},"request":{"type":"string","minLength":1}}},"elements":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["says","from"],"properties":{"says":{"type":"string","minLength":1},"from":{"type":"array","items":{"type":"string","minLength":1}}}}},"dispositions":{"type":"object","additionalProperties":false,"required":["met","missed","open"],"properties":{"met":{"type":"string","minLength":1},"missed":{"type":"string","minLength":1},"open":{"type":"string","minLength":1}}},"beats":{"type":"array","items":{"type":"object","required":["id","title","seconds","shot","lines"]}},"decisions":{"type":"array","items":{"type":"object","required":["id","asks","exercise","prompt","chosen","options"]}},"simulation":{"type":"object","required":["inject","observe","baseline","requests","clock","clockDays","baselineCondition","rules"]}}};
-const schema1803 = {"type":"object","additionalProperties":false,"required":["beats","seconds","choices"],"properties":{"beats":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","n","start","end","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"start":{"type":"number"},"end":{"type":"number"},"steps":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["edges","start","end"],"properties":{"edges":{"type":"array","items":{"type":"string","minLength":1}},"start":{"type":"number"},"end":{"type":"number"}}}},"skipped":{"const":true}}},"minItems":1},"seconds":{"type":"number"},"choices":{"type":"object","additionalProperties":{"type":"string","minLength":1}}}};
-const schema1804 = {"type":"object","additionalProperties":false,"required":["diagram","prefix","viewBox","content","scale","groups","nodes","notes","edges","flows"],"properties":{"diagram":{"type":"string","minLength":1},"prefix":{"type":"string","minLength":1},"viewBox":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"content":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"scale":{"type":"number"},"groups":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","box"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"nodes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","group","box","object"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"group":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"object":{"type":"string","minLength":1}}}},"notes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["node","label","box"],"properties":{"node":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"edges":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","from","to"],"properties":{"id":{"type":"string","minLength":1},"from":{"type":"string","minLength":1},"to":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"flows":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["n","edges","steps"],"properties":{"n":{"type":"integer","minimum":1},"edges":{"type":"array","items":{"type":"string","minLength":1}},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}}}}};
-const schema1805 = {"type":"object","additionalProperties":false,"required":["id","n","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}};
-const schema1838 = {"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}};
-const schema1839 = {"type":"object","additionalProperties":false,"required":["places","roles","characters"],"properties":{"places":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"about":{"type":"string","minLength":1}}}},"roles":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"characters":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["id","name","role","object","place","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"role":{"type":"string","minLength":1},"object":{"type":"string","minLength":1},"place":{"type":"string","minLength":1},"about":{"type":"string","minLength":1},"episodes":{"type":"array","items":{"type":"string","minLength":1}}}}}}};
-const schema1840 = {"type":"number","exclusiveMinimum":0};
-const schema1841 = {"type":"integer","minimum":1};
-const schema1800 = {"type":"object","additionalProperties":false,"required":["width","height","lineHeight","font","weight"],"properties":{"width":{"type":"number","exclusiveMinimum":0},"height":{"type":"number","exclusiveMinimum":0},"lineHeight":{"type":"number","exclusiveMinimum":0},"font":{"type":"string","pattern":"^[0-9]+px$"},"weight":{"type":"integer","minimum":100,"maximum":900}}};
-const schema1843 = {"type":"number","exclusiveMinimum":0};
+export const validate = validate1158;
+const schema1809 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json","title":"Captioned Studio scene player","description":"The resolved, captioned story and its training branches. The floor and geometry have their own contract without the lesson diagram's limits.","type":"object","additionalProperties":false,"required":["page","episode","timeline","view","flow","stage","words","cast","catalog","actionWords","noise","footprints"],"properties":{"page":{"enum":["episode","training"]},"episode":{"$ref":"#/$defs/episode"},"timeline":{"$ref":"#/$defs/timeline"},"view":{"$ref":"#/$defs/view"},"flow":{"$ref":"#/$defs/flow"},"stage":{"$ref":"#/$defs/stage"},"words":{"$ref":"#/$defs/words"},"cast":{"$ref":"#/$defs/cast"},"catalog":{"type":"object","required":["palette","world","types","edges","controls","camera"]},"actionWords":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}},"noise":{"type":"object","additionalProperties":false,"required":["clearance","labelBudget","label","labelLift"],"properties":{"clearance":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/clearance"},"labelBudget":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelBudget"},"label":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"},"labelLift":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelLift"}}},"footprints":{"type":"object","additionalProperties":{"type":"number","exclusiveMinimum":0}}},"$defs":{"episode":{"type":"object","required":["id","title","logline","scene","cast","story","elements","dispositions","beats","decisions","simulation"],"properties":{"id":{"type":"string","minLength":1},"title":{"type":"string","minLength":1},"logline":{"type":"string","minLength":1},"scene":{"type":"object","required":["diagram","flow","marks","places"]},"cast":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["character","home"],"properties":{"character":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}}}},"story":{"type":"object","additionalProperties":true,"required":["condition","request"],"properties":{"condition":{"type":"string","minLength":1},"request":{"type":"string","minLength":1}}},"elements":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["says","from"],"properties":{"says":{"type":"string","minLength":1},"from":{"type":"array","items":{"type":"string","minLength":1}}}}},"dispositions":{"type":"object","additionalProperties":false,"required":["met","missed","open"],"properties":{"met":{"type":"string","minLength":1},"missed":{"type":"string","minLength":1},"open":{"type":"string","minLength":1}}},"beats":{"type":"array","items":{"type":"object","required":["id","title","seconds","shot","lines"]}},"decisions":{"type":"array","items":{"type":"object","required":["id","asks","exercise","prompt","chosen","options"]}},"simulation":{"type":"object","required":["inject","observe","baseline","requests","clock","clockDays","baselineCondition","rules"]}}},"timeline":{"type":"object","additionalProperties":false,"required":["beats","seconds","choices"],"properties":{"beats":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","n","start","end","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"start":{"type":"number"},"end":{"type":"number"},"steps":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["edges","start","end"],"properties":{"edges":{"type":"array","items":{"type":"string","minLength":1}},"start":{"type":"number"},"end":{"type":"number"}}}},"skipped":{"const":true}}},"minItems":1},"seconds":{"type":"number"},"choices":{"type":"object","additionalProperties":{"type":"string","minLength":1}}}},"view":{"type":"object","additionalProperties":false,"required":["diagram","prefix","viewBox","content","scale","groups","nodes","notes","edges","flows"],"properties":{"diagram":{"type":"string","minLength":1},"prefix":{"type":"string","minLength":1},"viewBox":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"content":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"scale":{"type":"number"},"groups":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","box"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"nodes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","group","box","object"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"group":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"object":{"type":"string","minLength":1}}}},"notes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["node","label","box"],"properties":{"node":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"edges":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","from","to"],"properties":{"id":{"type":"string","minLength":1},"from":{"type":"string","minLength":1},"to":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"flows":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["n","edges","steps"],"properties":{"n":{"type":"integer","minimum":1},"edges":{"type":"array","items":{"type":"string","minLength":1}},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}}}}},"flow":{"type":"object","additionalProperties":false,"required":["id","n","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}},"stage":{"type":"object","required":["v","shots","moveMs","walk","dots","arrive","captions","voice","places","cast","speakers","reducedMotion","move","stroll"],"properties":{"v":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/v"},"shots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/shots"},"moveMs":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/moveMs"},"walk":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/walk"},"dots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/dots"},"arrive":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/arrive"},"captions":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions"},"voice":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/voice"},"places":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/places"},"cast":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/cast"},"speakers":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"type":"string","minLength":1}}}},"reducedMotion":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/reducedMotion"},"move":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/move"},"stroll":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/stroll"}},"additionalProperties":false},"words":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}},"cast":{"type":"object","additionalProperties":false,"required":["places","roles","characters"],"properties":{"places":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"about":{"type":"string","minLength":1}}}},"roles":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"characters":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["id","name","role","object","place","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"role":{"type":"string","minLength":1},"object":{"type":"string","minLength":1},"place":{"type":"string","minLength":1},"about":{"type":"string","minLength":1},"episodes":{"type":"array","items":{"type":"string","minLength":1}}}}}}},"teaching":{"type":"object","additionalProperties":false,"required":["invariant","promise","boundaries","conditions","proof"],"properties":{"invariant":{"type":"string","minLength":1},"promise":{"type":"string","minLength":1},"boundaries":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","owner","input","evidence","policy"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"owner":{"type":"string","minLength":1},"input":{"type":"string","minLength":1},"evidence":{"type":"string","minLength":1},"policy":{"type":"string","minLength":1}}}},"conditions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","boundary","expected","observable"],"properties":{"id":{"type":"string","minLength":1},"boundary":{"type":"string","minLength":1},"expected":{"type":"string","minLength":1},"observable":{"type":"string","minLength":1}}}},"proof":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","text"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"text":{"type":"string","minLength":1}}}}}},"projection":{"type":"object","required":["episode","timeline","view","flow","stage","words","catalog","cast","actionWords","diagram","noise","diagramKit","teaching","conditions","footprints","source"],"properties":{"episode":{"$ref":"#/$defs/episode"},"timeline":{"$ref":"#/$defs/timeline"},"view":{"$ref":"#/$defs/view"},"flow":{"$ref":"#/$defs/flow"},"stage":{"$ref":"#/$defs/stage"},"words":{"$ref":"#/$defs/words"},"cast":{"$ref":"#/$defs/cast"},"catalog":{"type":"object","required":["palette","world","types","edges","controls","camera"]},"actionWords":{"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}},"noise":{"type":"object","additionalProperties":false,"required":["clearance","labelBudget","label","labelLift"],"properties":{"clearance":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/clearance"},"labelBudget":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelBudget"},"label":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"},"labelLift":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelLift"}}},"diagram":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json"},"teaching":{"$ref":"#/$defs/teaching"},"diagramKit":{"type":"object","additionalProperties":false,"required":["theme","metrics"],"properties":{"theme":{"type":"object","required":["node","auto","page","motion"]},"metrics":{"type":"object"}}},"conditions":{"type":"object","additionalProperties":{"type":"object","required":["id","condition","observable"],"properties":{"id":{"type":"string"},"condition":{"type":"string"},"observable":{"type":"string"}}}},"footprints":{"type":"object","additionalProperties":{"type":"number","exclusiveMinimum":0}},"source":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json#/properties/source"}}}}};
+const schema1810 = {"type":"object","required":["id","title","logline","scene","cast","story","elements","dispositions","beats","decisions","simulation"],"properties":{"id":{"type":"string","minLength":1},"title":{"type":"string","minLength":1},"logline":{"type":"string","minLength":1},"scene":{"type":"object","required":["diagram","flow","marks","places"]},"cast":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["character","home"],"properties":{"character":{"type":"string","minLength":1},"home":{"type":"string","minLength":1}}}},"story":{"type":"object","additionalProperties":true,"required":["condition","request"],"properties":{"condition":{"type":"string","minLength":1},"request":{"type":"string","minLength":1}}},"elements":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["says","from"],"properties":{"says":{"type":"string","minLength":1},"from":{"type":"array","items":{"type":"string","minLength":1}}}}},"dispositions":{"type":"object","additionalProperties":false,"required":["met","missed","open"],"properties":{"met":{"type":"string","minLength":1},"missed":{"type":"string","minLength":1},"open":{"type":"string","minLength":1}}},"beats":{"type":"array","items":{"type":"object","required":["id","title","seconds","shot","lines"]}},"decisions":{"type":"array","items":{"type":"object","required":["id","asks","exercise","prompt","chosen","options"]}},"simulation":{"type":"object","required":["inject","observe","baseline","requests","clock","clockDays","baselineCondition","rules"]}}};
+const schema1811 = {"type":"object","additionalProperties":false,"required":["beats","seconds","choices"],"properties":{"beats":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","n","start","end","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"start":{"type":"number"},"end":{"type":"number"},"steps":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["edges","start","end"],"properties":{"edges":{"type":"array","items":{"type":"string","minLength":1}},"start":{"type":"number"},"end":{"type":"number"}}}},"skipped":{"const":true}}},"minItems":1},"seconds":{"type":"number"},"choices":{"type":"object","additionalProperties":{"type":"string","minLength":1}}}};
+const schema1812 = {"type":"object","additionalProperties":false,"required":["diagram","prefix","viewBox","content","scale","groups","nodes","notes","edges","flows"],"properties":{"diagram":{"type":"string","minLength":1},"prefix":{"type":"string","minLength":1},"viewBox":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"content":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"scale":{"type":"number"},"groups":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","box"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"nodes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label","group","box","object"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"group":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},"object":{"type":"string","minLength":1}}}},"notes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["node","label","box"],"properties":{"node":{"type":"string","minLength":1},"label":{"type":"string","minLength":1},"box":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}}}},"edges":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","from","to"],"properties":{"id":{"type":"string","minLength":1},"from":{"type":"string","minLength":1},"to":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"flows":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["n","edges","steps"],"properties":{"n":{"type":"integer","minimum":1},"edges":{"type":"array","items":{"type":"string","minLength":1}},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}}}}};
+const schema1813 = {"type":"object","additionalProperties":false,"required":["id","n","steps"],"properties":{"id":{"type":"string","minLength":1},"n":{"type":"integer","minimum":1},"steps":{"type":"array","items":{"type":"array","items":{"type":"string","minLength":1}}}}};
+const schema1846 = {"type":"object","additionalProperties":{"type":"object","additionalProperties":{"type":"string","minLength":1}}};
+const schema1847 = {"type":"object","additionalProperties":false,"required":["places","roles","characters"],"properties":{"places":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"about":{"type":"string","minLength":1}}}},"roles":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","label"],"properties":{"id":{"type":"string","minLength":1},"label":{"type":"string","minLength":1}}}},"characters":{"type":"array","items":{"type":"object","additionalProperties":true,"required":["id","name","role","object","place","about"],"properties":{"id":{"type":"string","minLength":1},"name":{"type":"string","minLength":1},"role":{"type":"string","minLength":1},"object":{"type":"string","minLength":1},"place":{"type":"string","minLength":1},"about":{"type":"string","minLength":1},"episodes":{"type":"array","items":{"type":"string","minLength":1}}}}}}};
+const schema1848 = {"type":"number","exclusiveMinimum":0};
+const schema1849 = {"type":"integer","minimum":1};
+const schema1808 = {"type":"object","additionalProperties":false,"required":["width","height","lineHeight","font","weight"],"properties":{"width":{"type":"number","exclusiveMinimum":0},"height":{"type":"number","exclusiveMinimum":0},"lineHeight":{"type":"number","exclusiveMinimum":0},"font":{"type":"string","pattern":"^[0-9]+px$"},"weight":{"type":"integer","minimum":100,"maximum":900}}};
+const schema1851 = {"type":"number","exclusiveMinimum":0};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema1806 = {"type":"object","required":["v","shots","moveMs","walk","dots","arrive","captions","voice","places","cast","speakers","reducedMotion","move","stroll"],"properties":{"v":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/v"},"shots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/shots"},"moveMs":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/moveMs"},"walk":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/walk"},"dots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/dots"},"arrive":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/arrive"},"captions":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions"},"voice":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/voice"},"places":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/places"},"cast":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/cast"},"speakers":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"type":"string","minLength":1}}}},"reducedMotion":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/reducedMotion"},"move":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/move"},"stroll":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/stroll"}},"additionalProperties":false};
-const schema1820 = {"const":1};
-const schema1823 = {"type":"integer","minimum":0,"maximum":5000};
-const schema1826 = {"type":"object","required":["stepSeconds","dwell"],"additionalProperties":false,"properties":{"stepSeconds":{"type":"number","exclusiveMinimum":0,"maximum":10},"dwell":{"type":"number","minimum":0,"maximum":5}}};
-const schema1461 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":48};
-const schema1828 = {"type":"object","description":"The subtitle over the stage: whether it is on before the viewer chooses (each viewer's choice is kept), whether it starts with who speaks, how long a line stays after its time, how many lines it may wrap to, its type size in pixels, and whether it sits at the top or the bottom of the frame.","required":["shown","speaker","lingerSeconds","lines","size","position"],"additionalProperties":false,"properties":{"shown":{"type":"boolean"},"speaker":{"type":"boolean"},"lingerSeconds":{"type":"number","exclusiveMinimum":0,"maximum":20},"lines":{"type":"integer","minimum":1,"maximum":4},"size":{"type":"number","minimum":10,"maximum":40},"position":{"enum":["top","bottom"]}}};
-const schema1831 = {"type":"object","required":["wallHeight","wallThickness","inset","color","signColor"],"additionalProperties":false,"properties":{"wallHeight":{"type":"number","minimum":0,"maximum":2},"wallThickness":{"type":"number","exclusiveMinimum":0,"maximum":0.5},"inset":{"type":"number","minimum":0,"maximum":1},"color":{"type":"string","description":"A palette name of src/policy/learning-spatial.json."},"signColor":{"type":"string"}}};
-const schema1834 = {"type":"object","required":["holdCast","cutCamera"],"additionalProperties":false,"properties":{"holdCast":{"type":"boolean"},"cutCamera":{"type":"boolean"}}};
-const schema1837 = {"type":"object","required":["step","turn","tilt","distance","ms","margin"],"additionalProperties":false,"description":"A walk through the floor, by the walk pad or the keys: how far a step takes the point the camera looks at along the ground (world units), how far a turn turns the camera (degrees), the tilt and distance the first step brings it down to, how long each step eases, and how far past the edge of the floor a walk may go.","properties":{"step":{"type":"number","exclusiveMinimum":0,"maximum":10},"turn":{"type":"number","exclusiveMinimum":0,"maximum":90},"tilt":{"type":"number","minimum":0,"maximum":90},"distance":{"type":"number","exclusiveMinimum":0,"maximum":100},"ms":{"type":"number","minimum":0,"maximum":2000},"margin":{"type":"number","minimum":0,"maximum":20}}};
-const schema1821 = {"type":"object","minProperties":1,"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"additionalProperties":{"type":"object","required":["tilt","azimuth"],"additionalProperties":false,"properties":{"tilt":{"type":"number","minimum":0,"maximum":70},"azimuth":{"type":"number","minimum":-180,"maximum":180}}}};
-const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const schema1814 = {"type":"object","required":["v","shots","moveMs","walk","dots","arrive","captions","voice","places","cast","speakers","reducedMotion","move","stroll"],"properties":{"v":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/v"},"shots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/shots"},"moveMs":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/moveMs"},"walk":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/walk"},"dots":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/dots"},"arrive":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/arrive"},"captions":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions"},"voice":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/voice"},"places":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/places"},"cast":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/cast"},"speakers":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"type":"string","minLength":1}}}},"reducedMotion":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/reducedMotion"},"move":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/move"},"stroll":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/stroll"}},"additionalProperties":false};
+const schema1828 = {"const":1};
+const schema1831 = {"type":"integer","minimum":0,"maximum":5000};
+const schema1834 = {"type":"object","required":["stepSeconds","dwell"],"additionalProperties":false,"properties":{"stepSeconds":{"type":"number","exclusiveMinimum":0,"maximum":10},"dwell":{"type":"number","minimum":0,"maximum":5}}};
+const schema1469 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":48};
+const schema1836 = {"type":"object","description":"The subtitle over the stage: whether it is on before the viewer chooses (each viewer's choice is kept), whether it starts with who speaks, how long a line stays after its time, how many lines it may wrap to, its type size in pixels, and whether it sits at the top or the bottom of the frame.","required":["shown","speaker","lingerSeconds","lines","size","position"],"additionalProperties":false,"properties":{"shown":{"type":"boolean"},"speaker":{"type":"boolean"},"lingerSeconds":{"type":"number","exclusiveMinimum":0,"maximum":20},"lines":{"type":"integer","minimum":1,"maximum":4},"size":{"type":"number","minimum":10,"maximum":40},"position":{"enum":["top","bottom"]}}};
+const schema1839 = {"type":"object","required":["wallHeight","wallThickness","inset","color","signColor"],"additionalProperties":false,"properties":{"wallHeight":{"type":"number","minimum":0,"maximum":2},"wallThickness":{"type":"number","exclusiveMinimum":0,"maximum":0.5},"inset":{"type":"number","minimum":0,"maximum":1},"color":{"type":"string","description":"A palette name of src/policy/learning-spatial.json."},"signColor":{"type":"string"}}};
+const schema1842 = {"type":"object","required":["holdCast","cutCamera"],"additionalProperties":false,"properties":{"holdCast":{"type":"boolean"},"cutCamera":{"type":"boolean"}}};
+const schema1845 = {"type":"object","required":["step","turn","tilt","distance","ms","margin"],"additionalProperties":false,"description":"A walk through the floor, by the walk pad or the keys: how far a step takes the point the camera looks at along the ground (world units), how far a turn turns the camera (degrees), the tilt and distance the first step brings it down to, how long each step eases, and how far past the edge of the floor a walk may go.","properties":{"step":{"type":"number","exclusiveMinimum":0,"maximum":10},"turn":{"type":"number","exclusiveMinimum":0,"maximum":90},"tilt":{"type":"number","minimum":0,"maximum":90},"distance":{"type":"number","exclusiveMinimum":0,"maximum":100},"ms":{"type":"number","minimum":0,"maximum":2000},"margin":{"type":"number","minimum":0,"maximum":20}}};
+const schema1829 = {"type":"object","minProperties":1,"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"additionalProperties":{"type":"object","required":["tilt","azimuth"],"additionalProperties":false,"properties":{"tilt":{"type":"number","minimum":0,"maximum":70},"azimuth":{"type":"number","minimum":-180,"maximum":180}}}};
+const pattern752 = new RegExp("^[a-z][a-z0-9-]*$", "u");
 
-function validate1160(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1163(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1160.evaluated;
+const evaluated0 = validate1163.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -63,7 +63,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern743.test(key0)){
+if(!pattern752.test(key0)){
 const err2 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err2];
@@ -224,17 +224,17 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate1160.errors = vErrors;
+validate1163.errors = vErrors;
 return errors === 0;
 }
-validate1160.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1163.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1824 = {"type":"object","required":["speed","action","turnSeconds"],"additionalProperties":false,"properties":{"speed":{"type":"number","exclusiveMinimum":0,"maximum":10,"description":"World units a second."},"action":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"turnSeconds":{"type":"number","minimum":0,"maximum":5}}};
+const schema1832 = {"type":"object","required":["speed","action","turnSeconds"],"additionalProperties":false,"properties":{"speed":{"type":"number","exclusiveMinimum":0,"maximum":10,"description":"World units a second."},"action":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"turnSeconds":{"type":"number","minimum":0,"maximum":5}}};
 
-function validate1162(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1165(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1162.evaluated;
+const evaluated0 = validate1165.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -332,7 +332,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern743.test(data1)){
+if(!pattern752.test(data1)){
 const err8 = {instancePath:instancePath+"/action",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -400,19 +400,19 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate1162.errors = vErrors;
+validate1165.errors = vErrors;
 return errors === 0;
 }
-validate1162.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1165.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1829 = {"type":"object","description":"The spoken lines: whether they are on before the viewer chooses (each viewer's choice is kept), how loud, and the folder (in the design) that holds each episode's clips and their list, made by scripts/film.mjs --voice with FilmCraft, the same clips the film uses.","required":["shown","volume","dir"],"additionalProperties":false,"properties":{"shown":{"type":"boolean"},"volume":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"},"dir":{"type":"string","pattern":"^[a-z0-9-]+$"}}};
-const schema1504 = {"type":"number","minimum":0,"maximum":1};
-const pattern1100 = new RegExp("^[a-z0-9-]+$", "u");
+const schema1837 = {"type":"object","description":"The spoken lines: whether they are on before the viewer chooses (each viewer's choice is kept), how loud, and the folder (in the design) that holds each episode's clips and their list, made by scripts/film.mjs --voice with FilmCraft, the same clips the film uses.","required":["shown","volume","dir"],"additionalProperties":false,"properties":{"shown":{"type":"boolean"},"volume":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"},"dir":{"type":"string","pattern":"^[a-z0-9-]+$"}}};
+const schema1512 = {"type":"number","minimum":0,"maximum":1};
+const pattern1109 = new RegExp("^[a-z0-9-]+$", "u");
 
-function validate1164(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1167(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1164.evaluated;
+const evaluated0 = validate1167.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -512,7 +512,7 @@ errors++;
 if(data.dir !== undefined){
 let data2 = data.dir;
 if(typeof data2 === "string"){
-if(!pattern1100.test(data2)){
+if(!pattern1109.test(data2)){
 const err8 = {instancePath:instancePath+"/dir",schemaPath:"#/properties/dir/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]+$"},message:"must match pattern \""+"^[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -545,17 +545,17 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate1164.errors = vErrors;
+validate1167.errors = vErrors;
 return errors === 0;
 }
-validate1164.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1167.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1832 = {"type":"object","required":["scale","offFlowDim"],"additionalProperties":false,"properties":{"scale":{"type":"number","exclusiveMinimum":0,"maximum":3},"offFlowDim":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"}}};
+const schema1840 = {"type":"object","required":["scale","offFlowDim"],"additionalProperties":false,"properties":{"scale":{"type":"number","exclusiveMinimum":0,"maximum":3},"offFlowDim":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"}}};
 
-function validate1166(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1169(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1166.evaluated;
+const evaluated0 = validate1169.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -676,17 +676,17 @@ vErrors.push(err9);
 }
 errors++;
 }
-validate1166.errors = vErrors;
+validate1169.errors = vErrors;
 return errors === 0;
 }
-validate1166.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1169.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1835 = {"type":"object","required":["speed","action","turnSeconds"],"additionalProperties":false,"properties":{"speed":{"type":"number","exclusiveMinimum":0,"maximum":10,"description":"World units a second."},"action":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"turnSeconds":{"type":"number","minimum":0,"maximum":5}},"description":"How a machine of the world travels between marks (an episode's machines the beats move): its speed in world units a second, the action its rig plays while it travels, and how long it takes to turn to the mark's facing."};
+const schema1843 = {"type":"object","required":["speed","action","turnSeconds"],"additionalProperties":false,"properties":{"speed":{"type":"number","exclusiveMinimum":0,"maximum":10,"description":"World units a second."},"action":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"turnSeconds":{"type":"number","minimum":0,"maximum":5}},"description":"How a machine of the world travels between marks (an episode's machines the beats move): its speed in world units a second, the action its rig plays while it travels, and how long it takes to turn to the mark's facing."};
 
-function validate1168(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1171(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1168.evaluated;
+const evaluated0 = validate1171.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -784,7 +784,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern743.test(data1)){
+if(!pattern752.test(data1)){
 const err8 = {instancePath:instancePath+"/action",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -852,16 +852,16 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate1168.errors = vErrors;
+validate1171.errors = vErrors;
 return errors === 0;
 }
-validate1168.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1171.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1156(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1159(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1156.evaluated;
+const evaluated0 = validate1159.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1010,7 +1010,7 @@ vErrors.push(err13);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1806.properties, key0))){
+if(!(func80.call(schema1814.properties, key0))){
 const err14 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err14];
@@ -1034,8 +1034,8 @@ errors++;
 }
 }
 if(data.shots !== undefined){
-if(!(validate1160(data.shots, {instancePath:instancePath+"/shots",parentData:data,parentDataProperty:"shots",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1160.errors : vErrors.concat(validate1160.errors);
+if(!(validate1163(data.shots, {instancePath:instancePath+"/shots",parentData:data,parentDataProperty:"shots",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1163.errors : vErrors.concat(validate1163.errors);
 errors = vErrors.length;
 }
 }
@@ -1075,8 +1075,8 @@ errors++;
 }
 }
 if(data.walk !== undefined){
-if(!(validate1162(data.walk, {instancePath:instancePath+"/walk",parentData:data,parentDataProperty:"walk",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1162.errors : vErrors.concat(validate1162.errors);
+if(!(validate1165(data.walk, {instancePath:instancePath+"/walk",parentData:data,parentDataProperty:"walk",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1165.errors : vErrors.concat(validate1165.errors);
 errors = vErrors.length;
 }
 }
@@ -1210,7 +1210,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern743.test(data7)){
+if(!pattern752.test(data7)){
 const err30 = {instancePath:instancePath+"/arrive",schemaPath:"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/arrive/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -1439,7 +1439,7 @@ errors++;
 if(data8.position !== undefined){
 let data14 = data8.position;
 if(!((data14 === "top") || (data14 === "bottom"))){
-const err50 = {instancePath:instancePath+"/captions/position",schemaPath:"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions/properties/position/enum",keyword:"enum",params:{allowedValues: schema1828.properties.position.enum},message:"must be equal to one of the allowed values"};
+const err50 = {instancePath:instancePath+"/captions/position",schemaPath:"https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions/properties/position/enum",keyword:"enum",params:{allowedValues: schema1836.properties.position.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -1462,8 +1462,8 @@ errors++;
 }
 }
 if(data.voice !== undefined){
-if(!(validate1164(data.voice, {instancePath:instancePath+"/voice",parentData:data,parentDataProperty:"voice",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1164.errors : vErrors.concat(validate1164.errors);
+if(!(validate1167(data.voice, {instancePath:instancePath+"/voice",parentData:data,parentDataProperty:"voice",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1167.errors : vErrors.concat(validate1167.errors);
 errors = vErrors.length;
 }
 }
@@ -1674,8 +1674,8 @@ errors++;
 }
 }
 if(data.cast !== undefined){
-if(!(validate1166(data.cast, {instancePath:instancePath+"/cast",parentData:data,parentDataProperty:"cast",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1166.errors : vErrors.concat(validate1166.errors);
+if(!(validate1169(data.cast, {instancePath:instancePath+"/cast",parentData:data,parentDataProperty:"cast",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1169.errors : vErrors.concat(validate1169.errors);
 errors = vErrors.length;
 }
 }
@@ -1828,8 +1828,8 @@ errors++;
 }
 }
 if(data.move !== undefined){
-if(!(validate1168(data.move, {instancePath:instancePath+"/move",parentData:data,parentDataProperty:"move",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1168.errors : vErrors.concat(validate1168.errors);
+if(!(validate1171(data.move, {instancePath:instancePath+"/move",parentData:data,parentDataProperty:"move",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1171.errors : vErrors.concat(validate1171.errors);
 errors = vErrors.length;
 }
 }
@@ -2141,18 +2141,18 @@ vErrors.push(err108);
 }
 errors++;
 }
-validate1156.errors = vErrors;
+validate1159.errors = vErrors;
 return errors === 0;
 }
-validate1156.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1159.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1171 = new RegExp("^[0-9]+px$", "u");
+const pattern1180 = new RegExp("^[0-9]+px$", "u");
 
-function validate1155(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1158(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1155.evaluated;
+const evaluated0 = validate1158.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2281,7 +2281,7 @@ vErrors.push(err11);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1801.properties, key0))){
+if(!(func80.call(schema1809.properties, key0))){
 const err12 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err12];
@@ -2295,7 +2295,7 @@ errors++;
 if(data.page !== undefined){
 let data0 = data.page;
 if(!((data0 === "episode") || (data0 === "training"))){
-const err13 = {instancePath:instancePath+"/page",schemaPath:"#/properties/page/enum",keyword:"enum",params:{allowedValues: schema1801.properties.page.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/page",schemaPath:"#/properties/page/enum",keyword:"enum",params:{allowedValues: schema1809.properties.page.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -3818,7 +3818,7 @@ vErrors.push(err142);
 errors++;
 }
 for(const key8 in data44){
-if(!(func80.call(schema1804.properties, key8))){
+if(!(func80.call(schema1812.properties, key8))){
 const err143 = {instancePath:instancePath+"/view",schemaPath:"#/$defs/view/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err143];
@@ -5122,8 +5122,8 @@ errors++;
 }
 }
 if(data.stage !== undefined){
-if(!(validate1156(data.stage, {instancePath:instancePath+"/stage",parentData:data,parentDataProperty:"stage",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1156.errors : vErrors.concat(validate1156.errors);
+if(!(validate1159(data.stage, {instancePath:instancePath+"/stage",parentData:data,parentDataProperty:"stage",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1159.errors : vErrors.concat(validate1159.errors);
 errors = vErrors.length;
 }
 }
@@ -6160,7 +6160,7 @@ errors++;
 if(data123.font !== undefined){
 let data127 = data123.font;
 if(typeof data127 === "string"){
-if(!pattern1171.test(data127)){
+if(!pattern1180.test(data127)){
 const err333 = {instancePath:instancePath+"/noise/label/font",schemaPath:"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label/properties/font/pattern",keyword:"pattern",params:{pattern: "^[0-9]+px$"},message:"must match pattern \""+"^[0-9]+px$"+"\""};
 if(vErrors === null){
 vErrors = [err333];
@@ -6317,7 +6317,7 @@ vErrors.push(err345);
 }
 errors++;
 }
-validate1155.errors = vErrors;
+validate1158.errors = vErrors;
 return errors === 0;
 }
-validate1155.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1158.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

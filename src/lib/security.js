@@ -86,8 +86,10 @@ export function createSecurityHeaders({ isProduction, policy }) {
  * as the headers each sets over the site-wide ones the router already applied:
  *   reviewPage         the review page: the site's Content-Security-Policy with frame-src this origin, nothing else
  *                      changed, so its sandboxed frame can show the delivered document
- *   designPage         a design served in Workbench › Designs: the site's Content-Security-Policy with frame-src the
- *                      loopback host, nothing else changed, so it can frame the design where its server serves it
+ *   designPage         a published design shown in Workbench › Designs: the site's Content-Security-Policy with frame-src
+ *                      this origin, nothing else changed, so it can frame the design where the app serves it
+ *   designFile         what the app serves at the designs endpoint: the design's own Content-Security-Policy (the class's
+ *                      directives), X-Frame-Options and Cache-Control, so a design runs as it does where it is made
  *   deliveredDocument  a delivered page's verified bytes: their own Content-Security-Policy (a sandbox with no
  *                      allowances, then the class's directives), X-Frame-Options, Cache-Control, nosniff, the content
  *                      type and the disposition (inline, or attachment for a download)
@@ -98,6 +100,7 @@ export function createResponseClasses({ isProduction, policy }) {
   const classes = policy.responseClasses;
   const reviewCsp = cspHeader({ ...policy.csp, directives: { ...policy.csp.directives, 'frame-src': classes.reviewPage.frameSrc } }, isProduction);
   const designCsp = cspHeader({ ...policy.csp, directives: { ...policy.csp.directives, 'frame-src': classes.designPage.frameSrc } }, isProduction);
+  const fileCsp = Object.entries(classes.designFile.csp).map(([name, sources]) => `${name} ${sources.join(' ')}`).join('; ');
   const doc = classes.deliveredDocument;
   const documentCsp = [['sandbox', ...doc.csp.sandbox].join(' '), ...Object.entries(doc.csp.directives).map(([name, sources]) => `${name} ${sources.join(' ')}`)].join('; ');
   return {
@@ -105,6 +108,8 @@ export function createResponseClasses({ isProduction, policy }) {
     reviewPage: () => ({ 'Content-Security-Policy': reviewCsp }),
     /** @returns {Record<string, string>} */
     designPage: () => ({ 'Content-Security-Policy': designCsp }),
+    /** @returns {Record<string, string>} */
+    designFile: () => ({ 'Content-Security-Policy': fileCsp, 'X-Frame-Options': classes.designFile.frameOptions, 'Cache-Control': classes.designFile.cacheControl }),
     /**
      * @param {{download: boolean, filename: string}} opts filename: a safe file name (letters, digits, dots, dashes)
      * @returns {Record<string, string>}

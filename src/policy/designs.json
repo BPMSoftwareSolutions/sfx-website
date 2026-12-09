@@ -38,5 +38,12 @@
     },
     "other": "application/octet-stream"
   },
-  "start": { "waitMs": 20000, "probeMs": 150, "giveUpMs": 90000, "refreshSeconds": 3, "outputLines": 40 }
+  "start": { "waitMs": 20000, "probeMs": 150, "giveUpMs": 90000, "outputLines": 40 },
+  "publish": {
+    "skip": [],
+    "read": ["text/html", "text/css", "text/javascript", "application/javascript", "application/json", "image/svg+xml", "application/manifest+json"],
+    "concurrency": { "requests": 8, "uploads": 4 },
+    "uploadSeconds": 180
+  },
+  "list": { "seconds": 60 }
 }

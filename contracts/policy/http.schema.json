@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/http/v3.json",
+  "$id": "https://www.sidefx.io/contracts/policy/http/v4.json",
   "title": "HTTP policy",
   "description": "src/policy/http.json: every HTTP policy value the server applies — Content-Security-Policy, security headers, HSTS, cache policy per response class, compression, static content types, request/limiter bounds, form-token lifetime and admin brute-force limits. The server reads ONLY this file for these values (no literals in code), validates it at startup with a validator generated from this contract, and refuses to start on any violation.",
   "$comment": "The security invariants are constraints HERE, not values in the data: weakening any of them (e.g. allowing 'unsafe-inline', framing, a shorter HSTS, public caching of HTML) is a change to this contract, which the schema version gate forces to be a new, reviewed version. Data edits within the allowed space need no code or test change. Only standard JSON Schema keywords are used so the runtime validator compiles dependency-free. v2 (docs/gcp-integration-plan.md GD12, section 5.1; reviewed and approved by the owner on 2026-11-12): two response classes beside the site-wide set, every value const. The delivered document (the review's verified page bytes) allows inline styles inside a scriptless sandbox, frame-ancestors 'self' and SAMEORIGIN; the review page alone may frame this origin. The site-wide directive set, and with it policy/youtube-csp and every public response, is unchanged.",
@@ -97,8 +97,8 @@
     "responseClasses": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["deliveredDocument", "reviewPage", "designPage"],
-      "$comment": "v2: the two response classes GD12 adds (docs/gcp-integration-plan.md 6.7, section 5.1). Each answers exactly one route under the workbench (src/lib/workbench-paths.js reviewPage and review), behind the admin gate; no public response uses either. v3: designPage, Workbench › Designs' page of one design (src/lib/workbench-paths.js design), behind the same gate.",
+      "required": ["deliveredDocument", "reviewPage", "designPage", "designFile"],
+      "$comment": "v2: the two response classes GD12 adds (docs/gcp-integration-plan.md 6.7, section 5.1). Each answers exactly one route under the workbench (src/lib/workbench-paths.js reviewPage and review), behind the admin gate; no public response uses either. v3: designPage, Workbench › Designs' page of one design (src/lib/workbench-paths.js design), behind the same gate. v4: designPage frames this origin, where the app serves a published design (policy/endpoints designs), and designFile is what it serves there.",
       "properties": {
         "deliveredDocument": {
           "type": "object",
@@ -151,8 +151,39 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["frameSrc"],
-          "$comment": "A design served in Workbench › Designs (workbench-design): the site's directive set with frame-src replaced by the loopback host, any port, so it can frame the design where its server serves it on the machine running the app (policy/designs host). Every other directive, and every other page, keeps the site-wide set. The deployed image carries no designs, so there the page frames nothing.",
-          "properties": { "frameSrc": { "const": ["http://127.0.0.1:*"] } }
+          "$comment": "A published design shown in Workbench › Designs (workbench-design): the site's directive set with frame-src replaced by this origin, so it can frame the design where the app serves it (policy/endpoints designs, designFile). Every other directive, and every other page, keeps the site-wide set.",
+          "properties": { "frameSrc": { "const": ["'self'"] } }
+        },
+        "designFile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["csp", "frameOptions", "cacheControl"],
+          "$comment": "What the app serves at the designs endpoint (policy/endpoints designs): a published design's files, exactly as its own server or its files served them where it was published, behind the workbench's sign-in (role workbench). A design runs its own scripts and styles, inline ones too, as it does where it is made, so these responses carry their own policy instead of the site's: every source this origin, inline scripts and styles, blob: and data: where a design builds its images and media, data: fonts, and the font host a design's stylesheet names; never another site's script and never an object, framed by this origin only (frame-ancestors 'self' with X-Frame-Options SAMEORIGIN, the weakening of the site-wide 'none' and DENY that the design page's frame needs). Never kept by a shared cache: private, and asked again (no-cache) against its digest (ETag), so a design published again shows at once.",
+          "properties": {
+            "csp": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["default-src", "script-src", "style-src", "font-src", "img-src", "media-src", "connect-src", "worker-src", "frame-src", "frame-ancestors", "base-uri", "form-action", "object-src"],
+              "$comment": "Serialized in this order.",
+              "properties": {
+                "default-src": { "$ref": "#/$defs/designSources" },
+                "script-src": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["'self'", "'unsafe-inline'"] }, "$comment": "Never another site and never eval: a design runs its own scripts, inline ones too, and nothing else." },
+                "style-src": { "$ref": "#/$defs/designSources" },
+                "font-src": { "$ref": "#/$defs/designSources" },
+                "img-src": { "$ref": "#/$defs/designSources" },
+                "media-src": { "$ref": "#/$defs/designSources" },
+                "connect-src": { "$ref": "#/$defs/designSources" },
+                "worker-src": { "$ref": "#/$defs/designSources" },
+                "frame-src": { "$ref": "#/$defs/designSources" },
+                "frame-ancestors": { "const": ["'self'"] },
+                "base-uri": { "$ref": "#/$defs/designSources" },
+                "form-action": { "$ref": "#/$defs/designSources" },
+                "object-src": { "const": ["'none'"] }
+              }
+            },
+            "frameOptions": { "const": "SAMEORIGIN" },
+            "cacheControl": { "const": "private, no-cache" }
+          }
         }
       }
     },
@@ -264,6 +295,7 @@
     }
   },
   "$defs": {
+    "designSources": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "anyOf": [{ "enum": ["'self'", "'none'", "'unsafe-inline'", "data:", "blob:"] }, { "pattern": "^https://[a-z0-9.-]+$" }] } },
     "source": {
       "$comment": "A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.",
       "anyOf": [

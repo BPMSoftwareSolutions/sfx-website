@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The designs host (src/server/workbench/design-host.js; policy/designs), on a folder of its own holding a designs folder: it lists every
+ * The designs host (scripts/designs/host.mjs; policy/designs), on a folder of its own holding a designs folder: it lists every
  * design by name with what its README and pages say, serves a design of files from the repository's files and nothing outside the policy's
  * roots, starts a design's own server on a free port and reuses it until a design's script changes, reports a server that ended with what
  * it printed, and stops every server it started. Behavior no schema can express; every policy value is read from the policy.
@@ -12,7 +12,7 @@ import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { createDesignHost } from '../../src/server/workbench/design-host.js';
+import { createDesignHost } from '../../scripts/designs/host.mjs';
 import { designsPolicy as P } from '../../src/policy/designs.js';
 
 const SERVER = `import http from 'node:http';

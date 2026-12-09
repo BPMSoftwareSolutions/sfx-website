@@ -15,6 +15,7 @@
   "articlesFeed": "/articles.xml",
   "media": "/media",
   "marks": "/marks",
+  "designs": "/designs",
   "stylesheet": "/css/site.css",
   "aliases": {
     "/index.html": "/"

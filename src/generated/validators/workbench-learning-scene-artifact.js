@@ -3,33 +3,33 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate978;
-const schema1457 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json","title":"Retained Studio scene","description":"An immutable, schema-checked scene at its content digest. The artifact is stored once; the composition that landed it refers to it by `reference`, and its lesson and estate outputs are named by reference inside it.","type":"object","additionalProperties":false,"required":["id","principalId","digest","compositionId","grammar","artifact"],"$defs":{"reference":{"description":"A retained scene by identity and content digest.","type":"object","additionalProperties":false,"required":["id","digest"],"properties":{"id":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}}}},"properties":{"id":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"grammar":{"enum":["pattern","estate","world"]},"artifact":{},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"}},"oneOf":[{"properties":{"grammar":{"const":"pattern"},"artifact":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v2.json"}}},{"properties":{"grammar":{"const":"estate"},"artifact":{"type":"object","additionalProperties":false,"required":["assembly","screen"],"properties":{"assembly":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json"},"screen":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json"}}}}},{"properties":{"grammar":{"const":"world"},"artifact":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json"}}}]};
-const schema174 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const schema193 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const schema175 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
-const schema1145 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v2.json","$comment":"The runtime validates graph references, checks the node-to-object bijection, lints the layout and applies the Spatial view byte budget before rendering.","title":"Learning Studio scene candidate","type":"object","additionalProperties":false,"required":["graph","objects","invariant","stages","assumptions","evidenceQuestion"],"properties":{"graph":{"type":"object","additionalProperties":false,"required":["id","title","groups","nodes","edges","flows"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/id"},"title":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/title"},"subtitle":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/subtitle"},"description":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/description"},"groups":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/groups"},"nodes":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/nodes"},"edges":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/edges"},"notes":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/notes"},"flows":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/flows"}}},"objects":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json#/properties/objects"},"invariant":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"},"stages":{"type":"array","minItems":6,"maxItems":6,"prefixItems":[{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Business promise"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Boundary contract"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Scenario composition"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Evidence and verification"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Execution realization"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Observation and evolution"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}}]},"assumptions":{"type":"array","maxItems":8,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}},"evidenceQuestion":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}},"description":"An illustrative Learning Studio scene proposed by a qualified run. The submitted objective and retained run supply provenance. The graph and its typed objects draw the same scene in Flat and Spatial."};
-const schema1147 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
-const schema1148 = {"type":"string","minLength":1,"maxLength":600,"pattern":"^\\S(?:[\\s\\S]*\\S)?$"};
-const schema1179 = {"type":"array","maxItems":6,"items":{"type":"string","minLength":1,"maxLength":24}};
+export const validate = validate981;
+const schema1465 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json","title":"Retained Studio scene","description":"An immutable, schema-checked scene at its content digest. The artifact is stored once; the composition that landed it refers to it by `reference`, and its lesson and estate outputs are named by reference inside it.","type":"object","additionalProperties":false,"required":["id","principalId","digest","compositionId","grammar","artifact"],"$defs":{"reference":{"description":"A retained scene by identity and content digest.","type":"object","additionalProperties":false,"required":["id","digest"],"properties":{"id":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"}}}},"properties":{"id":{"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"grammar":{"enum":["pattern","estate","world"]},"artifact":{},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"}},"oneOf":[{"properties":{"grammar":{"const":"pattern"},"artifact":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v2.json"}}},{"properties":{"grammar":{"const":"estate"},"artifact":{"type":"object","additionalProperties":false,"required":["assembly","screen"],"properties":{"assembly":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json"},"screen":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json"}}}}},{"properties":{"grammar":{"const":"world"},"artifact":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json"}}}]};
+const schema182 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const schema201 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const schema183 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
+const schema1153 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v2.json","$comment":"The runtime validates graph references, checks the node-to-object bijection, lints the layout and applies the Spatial view byte budget before rendering.","title":"Learning Studio scene candidate","type":"object","additionalProperties":false,"required":["graph","objects","invariant","stages","assumptions","evidenceQuestion"],"properties":{"graph":{"type":"object","additionalProperties":false,"required":["id","title","groups","nodes","edges","flows"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/id"},"title":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/title"},"subtitle":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/subtitle"},"description":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/description"},"groups":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/groups"},"nodes":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/nodes"},"edges":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/edges"},"notes":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/notes"},"flows":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/flows"}}},"objects":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json#/properties/objects"},"invariant":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"},"stages":{"type":"array","minItems":6,"maxItems":6,"prefixItems":[{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Business promise"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Boundary contract"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Scenario composition"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Evidence and verification"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Execution realization"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}},{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"const":"Observation and evolution"},"text":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}}}]},"assumptions":{"type":"array","maxItems":8,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}},"evidenceQuestion":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text"}},"description":"An illustrative Learning Studio scene proposed by a qualified run. The submitted objective and retained run supply provenance. The graph and its typed objects draw the same scene in Flat and Spatial."};
+const schema1155 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
+const schema1156 = {"type":"string","minLength":1,"maxLength":600,"pattern":"^\\S(?:[\\s\\S]*\\S)?$"};
+const schema1187 = {"type":"array","maxItems":6,"items":{"type":"string","minLength":1,"maxLength":24}};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
 const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern685 = new RegExp("^\\S(?:[\\s\\S]*\\S)?$", "u");
-const schema1181 = {"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["id","label","icon","nodes","means"],"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":32},"detail":{"type":"string","maxLength":32},"icon":{"$ref":"#/$defs/icon"},"size":{"enum":["md","lg"]},"nodes":{"type":"array","minItems":1,"maxItems":5,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"caption":{"$ref":"#/$defs/text"},"box":{"$ref":"#/$defs/box"},"labelBox":{"$ref":"#/$defs/box"},"labelNudge":{"$ref":"#/$defs/nudge"},"means":{"$ref":"https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json","description":"What the outline is: a teaching category, a process, a transaction scope or an owner (designs/learning-studio/AUTHORING.md §5), drawn as the theme declares it."}}}};
-const schema1156 = {"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"},"description":"x, y, width, height in the diagram's units."};
-const schema1158 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-24,"maximum":24},"description":"A small pinned shift of drawn content, for fidelity to a reference."};
-const schema1159 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"What a teaching diagram's group can be, as the theme declares it (src/policy/learning-diagram-theme.json meanings.groups); every group a diagram draws names one of these","type":"string","enum":["category","process","transaction","owner"]};
-const schema1151 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json"},{"$ref":"https://www.sidefx.io/contracts/cms/mark/v1.json#/$defs/reference"}]};
-const schema1152 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The glyphs the teaching diagrams’ theme declares (src/policy/learning-diagram-theme.json icons.glyphs); every icon a diagram names must be one of these","type":"string","enum":["user","shield-lock","browser","nodes","cube","database","lock","layers","shield-check","key","bolt","cloud","server","file","gear","clock","users","envelope","refresh","alert","check-circle","x-circle","gauge","route","terminal","package","branch","bucket","chip","document","funnel","scale","globe","queue","eye","undo"]};
-const schema1153 = {"type":"string","pattern":"^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$","$comment":"How content names a mark: `mark:` then its id (src/lib/marks.js MARK_REFERENCE). A lesson, scene, infographic or diagram holds this and nothing else of it."};
-const pattern688 = new RegExp("^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$", "u");
+const pattern694 = new RegExp("^\\S(?:[\\s\\S]*\\S)?$", "u");
+const schema1189 = {"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["id","label","icon","nodes","means"],"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":32},"detail":{"type":"string","maxLength":32},"icon":{"$ref":"#/$defs/icon"},"size":{"enum":["md","lg"]},"nodes":{"type":"array","minItems":1,"maxItems":5,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"caption":{"$ref":"#/$defs/text"},"box":{"$ref":"#/$defs/box"},"labelBox":{"$ref":"#/$defs/box"},"labelNudge":{"$ref":"#/$defs/nudge"},"means":{"$ref":"https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json","description":"What the outline is: a teaching category, a process, a transaction scope or an owner (designs/learning-studio/AUTHORING.md §5), drawn as the theme declares it."}}}};
+const schema1164 = {"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"},"description":"x, y, width, height in the diagram's units."};
+const schema1166 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-24,"maximum":24},"description":"A small pinned shift of drawn content, for fidelity to a reference."};
+const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"What a teaching diagram's group can be, as the theme declares it (src/policy/learning-diagram-theme.json meanings.groups); every group a diagram draws names one of these","type":"string","enum":["category","process","transaction","owner"]};
+const schema1159 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json"},{"$ref":"https://www.sidefx.io/contracts/cms/mark/v1.json#/$defs/reference"}]};
+const schema1160 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The glyphs the teaching diagrams’ theme declares (src/policy/learning-diagram-theme.json icons.glyphs); every icon a diagram names must be one of these","type":"string","enum":["user","shield-lock","browser","nodes","cube","database","lock","layers","shield-check","key","bolt","cloud","server","file","gear","clock","users","envelope","refresh","alert","check-circle","x-circle","gauge","route","terminal","package","branch","bucket","chip","document","funnel","scale","globe","queue","eye","undo"]};
+const schema1161 = {"type":"string","pattern":"^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$","$comment":"How content names a mark: `mark:` then its id (src/lib/marks.js MARK_REFERENCE). A lesson, scene, infographic or diagram holds this and nothing else of it."};
+const pattern697 = new RegExp("^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$", "u");
 
-function validate886(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate889(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate886.evaluated;
+const evaluated0 = validate889.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -50,7 +50,7 @@ vErrors.push(err0);
 errors++;
 }
 if(!((((((((((((((((((((((((((((((((((((data === "user") || (data === "shield-lock")) || (data === "browser")) || (data === "nodes")) || (data === "cube")) || (data === "database")) || (data === "lock")) || (data === "layers")) || (data === "shield-check")) || (data === "key")) || (data === "bolt")) || (data === "cloud")) || (data === "server")) || (data === "file")) || (data === "gear")) || (data === "clock")) || (data === "users")) || (data === "envelope")) || (data === "refresh")) || (data === "alert")) || (data === "check-circle")) || (data === "x-circle")) || (data === "gauge")) || (data === "route")) || (data === "terminal")) || (data === "package")) || (data === "branch")) || (data === "bucket")) || (data === "chip")) || (data === "document")) || (data === "funnel")) || (data === "scale")) || (data === "globe")) || (data === "queue")) || (data === "eye")) || (data === "undo"))){
-const err1 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json/enum",keyword:"enum",params:{allowedValues: schema1152.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json/enum",keyword:"enum",params:{allowedValues: schema1160.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -63,7 +63,7 @@ var _valid0 = _errs1 === errors;
 valid0 = valid0 || _valid0;
 const _errs5 = errors;
 if(typeof data === "string"){
-if(!pattern688.test(data)){
+if(!pattern697.test(data)){
 const err2 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/cms/mark/v1.json#/$defs/reference/pattern",keyword:"pattern",params:{pattern: "^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$"},message:"must match pattern \""+"^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -107,16 +107,16 @@ vErrors = null;
 }
 }
 }
-validate886.errors = vErrors;
+validate889.errors = vErrors;
 return errors === 0;
 }
-validate886.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate889.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate891(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate891.evaluated;
+const evaluated0 = validate894.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -199,7 +199,7 @@ vErrors.push(err6);
 errors++;
 }
 for(const key0 in data0){
-if(!(func80.call(schema1181.items.properties, key0))){
+if(!(func80.call(schema1189.items.properties, key0))){
 const err7 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
@@ -306,15 +306,15 @@ errors++;
 }
 }
 if(data0.icon !== undefined){
-if(!(validate886(data0.icon, {instancePath:instancePath+"/" + i0+"/icon",parentData:data0,parentDataProperty:"icon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate886.errors : vErrors.concat(validate886.errors);
+if(!(validate889(data0.icon, {instancePath:instancePath+"/" + i0+"/icon",parentData:data0,parentDataProperty:"icon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate889.errors : vErrors.concat(validate889.errors);
 errors = vErrors.length;
 }
 }
 if(data0.size !== undefined){
 let data5 = data0.size;
 if(!((data5 === "md") || (data5 === "lg"))){
-const err16 = {instancePath:instancePath+"/" + i0+"/size",schemaPath:"#/items/properties/size/enum",keyword:"enum",params:{allowedValues: schema1181.items.properties.size.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/" + i0+"/size",schemaPath:"#/items/properties/size/enum",keyword:"enum",params:{allowedValues: schema1189.items.properties.size.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -438,7 +438,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern685.test(data8)){
+if(!pattern694.test(data8)){
 const err26 = {instancePath:instancePath+"/" + i0+"/caption",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -642,7 +642,7 @@ vErrors.push(err42);
 errors++;
 }
 if(!((((data15 === "category") || (data15 === "process")) || (data15 === "transaction")) || (data15 === "owner"))){
-const err43 = {instancePath:instancePath+"/" + i0+"/means",schemaPath:"https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json/enum",keyword:"enum",params:{allowedValues: schema1159.enum},message:"must be equal to one of the allowed values"};
+const err43 = {instancePath:instancePath+"/" + i0+"/means",schemaPath:"https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json/enum",keyword:"enum",params:{allowedValues: schema1167.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -675,17 +675,17 @@ vErrors.push(err45);
 }
 errors++;
 }
-validate891.errors = vErrors;
+validate894.errors = vErrors;
 return errors === 0;
 }
-validate891.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate894.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1189 = {"type":"array","minItems":2,"maxItems":16,"items":{"type":"object","additionalProperties":false,"required":["id","label","icon"],"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":40},"lines":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"string","minLength":1,"maxLength":24},"description":"The label as drawn, line by line; otherwise it is wrapped."},"icon":{"$ref":"#/$defs/icon"},"tone":{"enum":["blue","cyan","violet"],"description":"violet marks where state is kept."},"box":{"$ref":"#/$defs/box"},"nudge":{"$ref":"#/$defs/nudge"},"at":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"integer","minimum":0,"maximum":2},{"type":"integer","minimum":0,"maximum":4}],"description":"The node's cell [row, column] on the grid; declared for every node or for none (then each group is a row)."}}}};
+const schema1197 = {"type":"array","minItems":2,"maxItems":16,"items":{"type":"object","additionalProperties":false,"required":["id","label","icon"],"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":40},"lines":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"string","minLength":1,"maxLength":24},"description":"The label as drawn, line by line; otherwise it is wrapped."},"icon":{"$ref":"#/$defs/icon"},"tone":{"enum":["blue","cyan","violet"],"description":"violet marks where state is kept."},"box":{"$ref":"#/$defs/box"},"nudge":{"$ref":"#/$defs/nudge"},"at":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"type":"integer","minimum":0,"maximum":2},{"type":"integer","minimum":0,"maximum":4}],"description":"The node's cell [row, column] on the grid; declared for every node or for none (then each group is a row)."}}}};
 
-function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate897(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate894.evaluated;
+const evaluated0 = validate897.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -901,15 +901,15 @@ errors++;
 }
 }
 if(data0.icon !== undefined){
-if(!(validate886(data0.icon, {instancePath:instancePath+"/" + i0+"/icon",parentData:data0,parentDataProperty:"icon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate886.errors : vErrors.concat(validate886.errors);
+if(!(validate889(data0.icon, {instancePath:instancePath+"/" + i0+"/icon",parentData:data0,parentDataProperty:"icon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate889.errors : vErrors.concat(validate889.errors);
 errors = vErrors.length;
 }
 }
 if(data0.tone !== undefined){
 let data6 = data0.tone;
 if(!(((data6 === "blue") || (data6 === "cyan")) || (data6 === "violet"))){
-const err18 = {instancePath:instancePath+"/" + i0+"/tone",schemaPath:"#/items/properties/tone/enum",keyword:"enum",params:{allowedValues: schema1189.items.properties.tone.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/" + i0+"/tone",schemaPath:"#/items/properties/tone/enum",keyword:"enum",params:{allowedValues: schema1197.items.properties.tone.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -1168,19 +1168,19 @@ vErrors.push(err39);
 }
 errors++;
 }
-validate894.errors = vErrors;
+validate897.errors = vErrors;
 return errors === 0;
 }
-validate894.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate897.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1193 = {"type":"array","minItems":1,"maxItems":24,"items":{"type":"object","additionalProperties":false,"required":["id","from","to","means"],"properties":{"id":{"$ref":"#/$defs/slug"},"from":{"$ref":"#/$defs/slug"},"to":{"$ref":"#/$defs/slug"},"via":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/point"},"description":"Waypoints of an orthogonal route; corners are rounded."},"label":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":40},"icon":{"$ref":"#/$defs/icon"},"box":{"$ref":"#/$defs/box"},"junction":{"$ref":"#/$defs/point"}}},"means":{"$ref":"https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json","description":"What the line means: a runtime invocation, an event delivery, returned information, an evidence reference, a constructor dependency or a cancellation (designs/learning-studio/AUTHORING.md §5), drawn as the theme declares it and named in the text version."}}}};
-const schema1166 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}};
-const schema1169 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"What a teaching diagram's edge can mean, as the theme declares it (src/policy/learning-diagram-theme.json meanings.edges); every edge a diagram draws names one of these","type":"string","enum":["invocation","event","return","evidence","dependency","cancellation"]};
+const schema1201 = {"type":"array","minItems":1,"maxItems":24,"items":{"type":"object","additionalProperties":false,"required":["id","from","to","means"],"properties":{"id":{"$ref":"#/$defs/slug"},"from":{"$ref":"#/$defs/slug"},"to":{"$ref":"#/$defs/slug"},"via":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/point"},"description":"Waypoints of an orthogonal route; corners are rounded."},"label":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":40},"icon":{"$ref":"#/$defs/icon"},"box":{"$ref":"#/$defs/box"},"junction":{"$ref":"#/$defs/point"}}},"means":{"$ref":"https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json","description":"What the line means: a runtime invocation, an event delivery, returned information, an evidence reference, a constructor dependency or a cancellation (designs/learning-studio/AUTHORING.md §5), drawn as the theme declares it and named in the text version."}}}};
+const schema1174 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}};
+const schema1177 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"What a teaching diagram's edge can mean, as the theme declares it (src/policy/learning-diagram-theme.json meanings.edges); every edge a diagram draws names one of these","type":"string","enum":["invocation","event","return","evidence","dependency","cancellation"]};
 
-function validate897(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate900(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate897.evaluated;
+const evaluated0 = validate900.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1515,8 +1515,8 @@ errors++;
 }
 }
 if(data7.icon !== undefined){
-if(!(validate886(data7.icon, {instancePath:instancePath+"/" + i0+"/label/icon",parentData:data7,parentDataProperty:"icon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate886.errors : vErrors.concat(validate886.errors);
+if(!(validate889(data7.icon, {instancePath:instancePath+"/" + i0+"/label/icon",parentData:data7,parentDataProperty:"icon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate889.errors : vErrors.concat(validate889.errors);
 errors = vErrors.length;
 }
 }
@@ -1643,7 +1643,7 @@ vErrors.push(err37);
 errors++;
 }
 if(!((((((data14 === "invocation") || (data14 === "event")) || (data14 === "return")) || (data14 === "evidence")) || (data14 === "dependency")) || (data14 === "cancellation"))){
-const err38 = {instancePath:instancePath+"/" + i0+"/means",schemaPath:"https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json/enum",keyword:"enum",params:{allowedValues: schema1169.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/" + i0+"/means",schemaPath:"https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json/enum",keyword:"enum",params:{allowedValues: schema1177.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -1676,17 +1676,17 @@ vErrors.push(err40);
 }
 errors++;
 }
-validate897.errors = vErrors;
+validate900.errors = vErrors;
 return errors === 0;
 }
-validate897.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate900.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1201 = {"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["node","label","icon"],"properties":{"node":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":40},"icon":{"$ref":"#/$defs/icon"},"box":{"$ref":"#/$defs/box"},"leaderX":{"type":"number"},"nudge":{"$ref":"#/$defs/nudge"}}}};
+const schema1209 = {"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["node","label","icon"],"properties":{"node":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":40},"icon":{"$ref":"#/$defs/icon"},"box":{"$ref":"#/$defs/box"},"leaderX":{"type":"number"},"nudge":{"$ref":"#/$defs/nudge"}}}};
 
-function validate900(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate903(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate900.evaluated;
+const evaluated0 = validate903.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1821,8 +1821,8 @@ errors++;
 }
 }
 if(data0.icon !== undefined){
-if(!(validate886(data0.icon, {instancePath:instancePath+"/" + i0+"/icon",parentData:data0,parentDataProperty:"icon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate886.errors : vErrors.concat(validate886.errors);
+if(!(validate889(data0.icon, {instancePath:instancePath+"/" + i0+"/icon",parentData:data0,parentDataProperty:"icon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate889.errors : vErrors.concat(validate889.errors);
 errors = vErrors.length;
 }
 }
@@ -1982,18 +1982,18 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate900.errors = vErrors;
+validate903.errors = vErrors;
 return errors === 0;
 }
-validate900.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate903.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1205 = {"type":"array","minItems":1,"maxItems":6,"description":"Named paths through one diagram, one for each unit it orchestrates (a role, a brief, a scenario); a page shows one at a time and dims what is off it.","items":{"type":"object","additionalProperties":false,"required":["id","label","edges"],"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":60},"unit":{"type":"string","pattern":"^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$","maxLength":64,"description":"The unit of derivedFrom this path traces (a lesson, a brief, lab, or a unit of the case study)."},"edges":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"},"description":"The edges the dot travels, in order."},"steps":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"description":"The flow a step at a time: each step the edges that set out together and arrive together, so the dot splits where a step fans out and rejoins where one fans in (AGENTS.md rule 7). Flattened, the steps are the flow's edges in order (the diagram lint checks it). Without steps, each edge is a step."}}}};
-const pattern684 = new RegExp("^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$", "u");
+const schema1213 = {"type":"array","minItems":1,"maxItems":6,"description":"Named paths through one diagram, one for each unit it orchestrates (a role, a brief, a scenario); a page shows one at a time and dims what is off it.","items":{"type":"object","additionalProperties":false,"required":["id","label","edges"],"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"type":"string","minLength":1,"maxLength":60},"unit":{"type":"string","pattern":"^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$","maxLength":64,"description":"The unit of derivedFrom this path traces (a lesson, a brief, lab, or a unit of the case study)."},"edges":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"},"description":"The edges the dot travels, in order."},"steps":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"description":"The flow a step at a time: each step the edges that set out together and arrive together, so the dot splits where a step fans out and rejoins where one fans in (AGENTS.md rule 7). Flattened, the steps are the flow's edges in order (the diagram lint checks it). Without steps, each edge is a step."}}}};
+const pattern693 = new RegExp("^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$", "u");
 
-function validate903(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate906(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate903.evaluated;
+const evaluated0 = validate906.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2150,7 +2150,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern684.test(data3)){
+if(!pattern693.test(data3)){
 const err13 = {instancePath:instancePath+"/" + i0+"/unit",schemaPath:"#/items/properties/unit/pattern",keyword:"pattern",params:{pattern: "^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -2413,18 +2413,18 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate903.errors = vErrors;
+validate906.errors = vErrors;
 return errors === 0;
 }
-validate903.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate906.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1211 = {"type":"object","minProperties":2,"maxProperties":16,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/generated/learning-object-types.json","description":"The entity type of the node (contracts/generated/learning-object-types.json)."},"description":"Each node's id and the id of its entity type."};
-const schema1210 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-object-types.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The entity types of the Learning Studio’s Spatial view (src/content/workbench-learning-objects.json); every type a diagram’s scene names must be one of these","type":"string","enum":["person","team","client","browser","desktop","terminal","gateway","adapter","interceptor","connector","balancer","router","dns","firewall","service","component","pod","cluster","machine","runtime","worker","job","scheduler","transaction","legacy","emulator","environment","cloud","database","cache","queue","stream","bucket","version","memory","schema","value","contract","record","message","signal","report","config","snapshot","test","pipeline","artifact","library","release","source","bulkhead","identity","key","check","gate","telemetry","dashboard","gauge","probe","partner"]};
+const schema1219 = {"type":"object","minProperties":2,"maxProperties":16,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/generated/learning-object-types.json","description":"The entity type of the node (contracts/generated/learning-object-types.json)."},"description":"Each node's id and the id of its entity type."};
+const schema1218 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-object-types.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The entity types of the Learning Studio’s Spatial view (src/content/workbench-learning-objects.json); every type a diagram’s scene names must be one of these","type":"string","enum":["person","team","client","browser","desktop","terminal","gateway","adapter","interceptor","connector","balancer","router","dns","firewall","service","component","pod","cluster","machine","runtime","worker","job","scheduler","transaction","legacy","emulator","environment","cloud","database","cache","queue","stream","bucket","version","memory","schema","value","contract","record","message","signal","report","config","snapshot","test","pipeline","artifact","library","release","source","bulkhead","identity","key","check","gate","telemetry","dashboard","gauge","probe","partner"]};
 
-function validate906(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate909(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate906.evaluated;
+const evaluated0 = validate909.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2511,7 +2511,7 @@ vErrors.push(err6);
 errors++;
 }
 if(!((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((data0 === "person") || (data0 === "team")) || (data0 === "client")) || (data0 === "browser")) || (data0 === "desktop")) || (data0 === "terminal")) || (data0 === "gateway")) || (data0 === "adapter")) || (data0 === "interceptor")) || (data0 === "connector")) || (data0 === "balancer")) || (data0 === "router")) || (data0 === "dns")) || (data0 === "firewall")) || (data0 === "service")) || (data0 === "component")) || (data0 === "pod")) || (data0 === "cluster")) || (data0 === "machine")) || (data0 === "runtime")) || (data0 === "worker")) || (data0 === "job")) || (data0 === "scheduler")) || (data0 === "transaction")) || (data0 === "legacy")) || (data0 === "emulator")) || (data0 === "environment")) || (data0 === "cloud")) || (data0 === "database")) || (data0 === "cache")) || (data0 === "queue")) || (data0 === "stream")) || (data0 === "bucket")) || (data0 === "version")) || (data0 === "memory")) || (data0 === "schema")) || (data0 === "value")) || (data0 === "contract")) || (data0 === "record")) || (data0 === "message")) || (data0 === "signal")) || (data0 === "report")) || (data0 === "config")) || (data0 === "snapshot")) || (data0 === "test")) || (data0 === "pipeline")) || (data0 === "artifact")) || (data0 === "library")) || (data0 === "release")) || (data0 === "source")) || (data0 === "bulkhead")) || (data0 === "identity")) || (data0 === "key")) || (data0 === "check")) || (data0 === "gate")) || (data0 === "telemetry")) || (data0 === "dashboard")) || (data0 === "gauge")) || (data0 === "probe")) || (data0 === "partner"))){
-const err7 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"https://www.sidefx.io/contracts/generated/learning-object-types.json/enum",keyword:"enum",params:{allowedValues: schema1210.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"https://www.sidefx.io/contracts/generated/learning-object-types.json/enum",keyword:"enum",params:{allowedValues: schema1218.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -2532,17 +2532,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate906.errors = vErrors;
+validate909.errors = vErrors;
 return errors === 0;
 }
-validate906.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate909.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate884(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate887(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate884.evaluated;
+const evaluated0 = validate887.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2686,7 +2686,7 @@ vErrors.push(err12);
 errors++;
 }
 for(const key1 in data0){
-if(!(func80.call(schema1145.properties.graph.properties, key1))){
+if(!(func80.call(schema1153.properties.graph.properties, key1))){
 const err13 = {instancePath:instancePath+"/graph",schemaPath:"#/properties/graph/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err13];
@@ -2755,7 +2755,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern685.test(data2)){
+if(!pattern694.test(data2)){
 const err19 = {instancePath:instancePath+"/graph/title",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/title/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -2861,7 +2861,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern685.test(data5)){
+if(!pattern694.test(data5)){
 const err28 = {instancePath:instancePath+"/graph/description",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/properties/description/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -2884,32 +2884,32 @@ errors++;
 }
 }
 if(data0.groups !== undefined){
-if(!(validate891(data0.groups, {instancePath:instancePath+"/graph/groups",parentData:data0,parentDataProperty:"groups",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate891.errors : vErrors.concat(validate891.errors);
-errors = vErrors.length;
-}
-}
-if(data0.nodes !== undefined){
-if(!(validate894(data0.nodes, {instancePath:instancePath+"/graph/nodes",parentData:data0,parentDataProperty:"nodes",rootData,dynamicAnchors}))){
+if(!(validate894(data0.groups, {instancePath:instancePath+"/graph/groups",parentData:data0,parentDataProperty:"groups",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate894.errors : vErrors.concat(validate894.errors);
 errors = vErrors.length;
 }
 }
-if(data0.edges !== undefined){
-if(!(validate897(data0.edges, {instancePath:instancePath+"/graph/edges",parentData:data0,parentDataProperty:"edges",rootData,dynamicAnchors}))){
+if(data0.nodes !== undefined){
+if(!(validate897(data0.nodes, {instancePath:instancePath+"/graph/nodes",parentData:data0,parentDataProperty:"nodes",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate897.errors : vErrors.concat(validate897.errors);
 errors = vErrors.length;
 }
 }
-if(data0.notes !== undefined){
-if(!(validate900(data0.notes, {instancePath:instancePath+"/graph/notes",parentData:data0,parentDataProperty:"notes",rootData,dynamicAnchors}))){
+if(data0.edges !== undefined){
+if(!(validate900(data0.edges, {instancePath:instancePath+"/graph/edges",parentData:data0,parentDataProperty:"edges",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate900.errors : vErrors.concat(validate900.errors);
 errors = vErrors.length;
 }
 }
-if(data0.flows !== undefined){
-if(!(validate903(data0.flows, {instancePath:instancePath+"/graph/flows",parentData:data0,parentDataProperty:"flows",rootData,dynamicAnchors}))){
+if(data0.notes !== undefined){
+if(!(validate903(data0.notes, {instancePath:instancePath+"/graph/notes",parentData:data0,parentDataProperty:"notes",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate903.errors : vErrors.concat(validate903.errors);
+errors = vErrors.length;
+}
+}
+if(data0.flows !== undefined){
+if(!(validate906(data0.flows, {instancePath:instancePath+"/graph/flows",parentData:data0,parentDataProperty:"flows",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate906.errors : vErrors.concat(validate906.errors);
 errors = vErrors.length;
 }
 }
@@ -2926,8 +2926,8 @@ errors++;
 }
 }
 if(data.objects !== undefined){
-if(!(validate906(data.objects, {instancePath:instancePath+"/objects",parentData:data,parentDataProperty:"objects",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate906.errors : vErrors.concat(validate906.errors);
+if(!(validate909(data.objects, {instancePath:instancePath+"/objects",parentData:data,parentDataProperty:"objects",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate909.errors : vErrors.concat(validate909.errors);
 errors = vErrors.length;
 }
 }
@@ -2954,7 +2954,7 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!pattern685.test(data12)){
+if(!pattern694.test(data12)){
 const err33 = {instancePath:instancePath+"/invariant",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -3070,7 +3070,7 @@ vErrors.push(err42);
 }
 errors++;
 }
-if(!pattern685.test(data16)){
+if(!pattern694.test(data16)){
 const err43 = {instancePath:instancePath+"/stages/0/text",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err43];
@@ -3174,7 +3174,7 @@ vErrors.push(err51);
 }
 errors++;
 }
-if(!pattern685.test(data19)){
+if(!pattern694.test(data19)){
 const err52 = {instancePath:instancePath+"/stages/1/text",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err52];
@@ -3278,7 +3278,7 @@ vErrors.push(err60);
 }
 errors++;
 }
-if(!pattern685.test(data22)){
+if(!pattern694.test(data22)){
 const err61 = {instancePath:instancePath+"/stages/2/text",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err61];
@@ -3382,7 +3382,7 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(!pattern685.test(data25)){
+if(!pattern694.test(data25)){
 const err70 = {instancePath:instancePath+"/stages/3/text",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -3486,7 +3486,7 @@ vErrors.push(err78);
 }
 errors++;
 }
-if(!pattern685.test(data28)){
+if(!pattern694.test(data28)){
 const err79 = {instancePath:instancePath+"/stages/4/text",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err79];
@@ -3590,7 +3590,7 @@ vErrors.push(err87);
 }
 errors++;
 }
-if(!pattern685.test(data31)){
+if(!pattern694.test(data31)){
 const err88 = {instancePath:instancePath+"/stages/5/text",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err88];
@@ -3673,7 +3673,7 @@ vErrors.push(err94);
 }
 errors++;
 }
-if(!pattern685.test(data33)){
+if(!pattern694.test(data33)){
 const err95 = {instancePath:instancePath+"/assumptions/" + i1,schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err95];
@@ -3750,7 +3750,7 @@ vErrors.push(err100);
 }
 errors++;
 }
-if(!pattern685.test(data34)){
+if(!pattern694.test(data34)){
 const err101 = {instancePath:instancePath+"/evidenceQuestion",schemaPath:"https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^\\S(?:[\\s\\S]*\\S)?$"},message:"must match pattern \""+"^\\S(?:[\\s\\S]*\\S)?$"+"\""};
 if(vErrors === null){
 vErrors = [err101];
@@ -3783,31 +3783,31 @@ vErrors.push(err103);
 }
 errors++;
 }
-validate884.errors = vErrors;
+validate887.errors = vErrors;
 return errors === 0;
 }
-validate884.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate887.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1336 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json","title":"Estate engineering assembly: the view data of one scene (DRAFT for review)","description":"data/assemblies/<id>.json, named for its id. What one engineering scene draws. The meaning is the composer's own candidate, unchanged in shape (workbench/compose-defs: cards that pin a capability by identity, revision and digest, containment by within, bindings from a product port to an input port), so the scene is a second view of the same composition and never a second model. Around it the scene carries what the page reads by reference when it draws: a card's declared circuit, the calls a run kept, an exercise's outcomes. None of that is stored in a composition (composition by reference, CE1 to CE3). Meaning and view are apart, as in the composer (CC2): layout holds where things stand, what is open and how the camera looks, with a revision of its own and no part in the digest. The members marked proposed have no counterpart in the estate's contracts today: parameters, frames, bodies and annotations are the physical extension this design proposes, and each is meaning, so a change to one is a change of the candidate. Read cost in the product: the composition (one document, at most 64 KiB), plus one scenario read for each card that is open, plus one events read for a run being replayed, each kept for policy declarationCacheSeconds; nothing grows with the size of what a card refers to. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","id","title","standing","source","check","candidate","cards","bindings","links","circuits","layout"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"id":{"$ref":"#/$defs/id"},"check":{"enum":["published","not-published"],"description":"Whether the estate publishes a check of a composition's bindings to this consumer. not-published (today, U31): every wire, a new one included, is drawn as a claim with that state. published: a new wire is unchecked until the estate's check answers."},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The composition's title."},"standing":{"enum":["read","sample"],"description":"read: the identities, revisions, digests and calls are real, read from the estate and kept where source.readFrom says. sample: made for this design; nothing in the estate declares them, and the page says so."},"source":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":10,"maxLength":240,"description":"Where the scene's values come from, in one sentence the page shows."},"runId":{"type":"string","pattern":"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$","description":"The run the composition was derived from: provenance by reference, outside the digest (workbench/compose/orchestration-defs derivedFrom)."},"objective":{"type":"string","maxLength":200},"readFrom":{"type":"string","pattern":"^[A-Za-z0-9_./-]+$","maxLength":200,"description":"The file of this repository that keeps the real read the scene's values were taken from."}}},"candidate":{"type":"object","additionalProperties":false,"required":["revision","digest"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The digest of the meaning, as the page shows it. A sample's digest says it is one."}},"description":"The revision and digest of the meaning: cards, bindings and, where proposed, parameters, frames, bodies and annotations. Nothing of layout is in it."},"cards":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/card"},"description":"The composition's cards. At most policy/workbench compose.cardsMax (40): the bound is the composer's and is not raised."},"bindings":{"type":"array","maxItems":80,"items":{"$ref":"#/$defs/binding"},"description":"The composition's bindings, each the person's claim. At most policy/workbench compose.bindingsMax (80)."},"links":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/link"},"description":"Relations the page reads and never stores: the calls a run kept, the edges of an open circuit, what governs a body. At most policy/workbench compose.tree.callsMax (200)."},"circuits":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/circuit"},"description":"A card's own declared circuit: read by reference from its declaration or from the graphs a run kept, never copied into the composition. It is drawn small on the card's own object, and at full size when the card is open. At most one a card."},"frames":{"type":"array","maxItems":12,"items":{"$ref":"#/$defs/frame"},"description":"Proposed. The coordinate frames of a physical cell. The first has no parent: it is the cell's own."},"bodies":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/body"},"description":"Proposed. The physical things of a cell, each at a pose in a frame."},"parameters":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/parameter"},"description":"Proposed. A value a part's behavior depends on. A spatial one has a handle in the scene."},"annotations":{"type":"array","maxItems":24,"items":{"oneOf":[{"$ref":"#/$defs/space"},{"$ref":"#/$defs/dimension"}]},"description":"Proposed. Spaces (a region, an envelope) and measured distances."},"flows":{"type":"array","maxItems":6,"items":{"$ref":"#/$defs/flow"},"description":"Paths the dot can take: a replayed run, or an exercise. At most six, as in every diagram."},"outcomes":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/outcome"},"description":"What a run or an exercise left, as its evidence states it. The page computes none of it."},"proposal":{"$ref":"#/$defs/proposal"},"layout":{"$ref":"#/$defs/layout"}},"$defs":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64},"cardId":{"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."},"bindingId":{"type":"string","pattern":"^b[0-9]{1,4}$"},"ref":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."},"kind":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."},"floor":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."},"metres":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."},"contractId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100},"port":{"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}},"card":{"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}},"end":{"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}},"binding":{"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}},"link":{"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}},"cell":{"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}},"scenario":{"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}},"circuit":{"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}},"frame":{"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}},"body":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}},"parameter":{"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}},"space":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}},"dimension":{"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}},"flow":{"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}},"fact":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}},"outcome":{"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}},"evidence":{"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}},"proposal":{"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."},"layout":{"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."},"motion":{"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]},"motionKey":{"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
-const schema1337 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
-const pattern783 = new RegExp("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "u");
-const pattern784 = new RegExp("^[A-Za-z0-9_./-]+$", "u");
-const pattern785 = new RegExp("^sha256:[0-9a-f]{8,64}( \\(sample\\))?$", "u");
-const schema1338 = {"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}};
-const schema1339 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
-const pattern236 = new RegExp("^c[0-9]{1,4}$", "u");
-const pattern788 = new RegExp("^[0-9]{1,12}( \\(sample\\))?$", "u");
-const schema1341 = {"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}};
-const schema1342 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
-const schema1343 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100};
-const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
-const pattern792 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$", "u");
-const pattern396 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
+const schema1344 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json","title":"Estate engineering assembly: the view data of one scene (DRAFT for review)","description":"data/assemblies/<id>.json, named for its id. What one engineering scene draws. The meaning is the composer's own candidate, unchanged in shape (workbench/compose-defs: cards that pin a capability by identity, revision and digest, containment by within, bindings from a product port to an input port), so the scene is a second view of the same composition and never a second model. Around it the scene carries what the page reads by reference when it draws: a card's declared circuit, the calls a run kept, an exercise's outcomes. None of that is stored in a composition (composition by reference, CE1 to CE3). Meaning and view are apart, as in the composer (CC2): layout holds where things stand, what is open and how the camera looks, with a revision of its own and no part in the digest. The members marked proposed have no counterpart in the estate's contracts today: parameters, frames, bodies and annotations are the physical extension this design proposes, and each is meaning, so a change to one is a change of the candidate. Read cost in the product: the composition (one document, at most 64 KiB), plus one scenario read for each card that is open, plus one events read for a run being replayed, each kept for policy declarationCacheSeconds; nothing grows with the size of what a card refers to. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","id","title","standing","source","check","candidate","cards","bindings","links","circuits","layout"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"id":{"$ref":"#/$defs/id"},"check":{"enum":["published","not-published"],"description":"Whether the estate publishes a check of a composition's bindings to this consumer. not-published (today, U31): every wire, a new one included, is drawn as a claim with that state. published: a new wire is unchecked until the estate's check answers."},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The composition's title."},"standing":{"enum":["read","sample"],"description":"read: the identities, revisions, digests and calls are real, read from the estate and kept where source.readFrom says. sample: made for this design; nothing in the estate declares them, and the page says so."},"source":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":10,"maxLength":240,"description":"Where the scene's values come from, in one sentence the page shows."},"runId":{"type":"string","pattern":"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$","description":"The run the composition was derived from: provenance by reference, outside the digest (workbench/compose/orchestration-defs derivedFrom)."},"objective":{"type":"string","maxLength":200},"readFrom":{"type":"string","pattern":"^[A-Za-z0-9_./-]+$","maxLength":200,"description":"The file of this repository that keeps the real read the scene's values were taken from."}}},"candidate":{"type":"object","additionalProperties":false,"required":["revision","digest"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The digest of the meaning, as the page shows it. A sample's digest says it is one."}},"description":"The revision and digest of the meaning: cards, bindings and, where proposed, parameters, frames, bodies and annotations. Nothing of layout is in it."},"cards":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/card"},"description":"The composition's cards. At most policy/workbench compose.cardsMax (40): the bound is the composer's and is not raised."},"bindings":{"type":"array","maxItems":80,"items":{"$ref":"#/$defs/binding"},"description":"The composition's bindings, each the person's claim. At most policy/workbench compose.bindingsMax (80)."},"links":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/link"},"description":"Relations the page reads and never stores: the calls a run kept, the edges of an open circuit, what governs a body. At most policy/workbench compose.tree.callsMax (200)."},"circuits":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/circuit"},"description":"A card's own declared circuit: read by reference from its declaration or from the graphs a run kept, never copied into the composition. It is drawn small on the card's own object, and at full size when the card is open. At most one a card."},"frames":{"type":"array","maxItems":12,"items":{"$ref":"#/$defs/frame"},"description":"Proposed. The coordinate frames of a physical cell. The first has no parent: it is the cell's own."},"bodies":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/body"},"description":"Proposed. The physical things of a cell, each at a pose in a frame."},"parameters":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/parameter"},"description":"Proposed. A value a part's behavior depends on. A spatial one has a handle in the scene."},"annotations":{"type":"array","maxItems":24,"items":{"oneOf":[{"$ref":"#/$defs/space"},{"$ref":"#/$defs/dimension"}]},"description":"Proposed. Spaces (a region, an envelope) and measured distances."},"flows":{"type":"array","maxItems":6,"items":{"$ref":"#/$defs/flow"},"description":"Paths the dot can take: a replayed run, or an exercise. At most six, as in every diagram."},"outcomes":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/outcome"},"description":"What a run or an exercise left, as its evidence states it. The page computes none of it."},"proposal":{"$ref":"#/$defs/proposal"},"layout":{"$ref":"#/$defs/layout"}},"$defs":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64},"cardId":{"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."},"bindingId":{"type":"string","pattern":"^b[0-9]{1,4}$"},"ref":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."},"kind":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."},"floor":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."},"metres":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."},"contractId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100},"port":{"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}},"card":{"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}},"end":{"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}},"binding":{"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}},"link":{"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}},"cell":{"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}},"scenario":{"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}},"circuit":{"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}},"frame":{"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}},"body":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}},"parameter":{"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}},"space":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}},"dimension":{"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}},"flow":{"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}},"fact":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}},"outcome":{"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}},"evidence":{"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}},"proposal":{"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."},"layout":{"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."},"motion":{"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]},"motionKey":{"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
+const schema1345 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
+const pattern792 = new RegExp("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "u");
+const pattern793 = new RegExp("^[A-Za-z0-9_./-]+$", "u");
+const pattern794 = new RegExp("^sha256:[0-9a-f]{8,64}( \\(sample\\))?$", "u");
+const schema1346 = {"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}};
+const schema1347 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
+const pattern245 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern797 = new RegExp("^[0-9]{1,12}( \\(sample\\))?$", "u");
+const schema1349 = {"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}};
+const schema1350 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
+const schema1351 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100};
+const pattern752 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern801 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const pattern405 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
 
-function validate930(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate933(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate930.evaluated;
+const evaluated0 = validate933.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3860,7 +3860,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -3895,7 +3895,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern792.test(data1)){
+if(!pattern801.test(data1)){
 const err7 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/contractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -3934,7 +3934,7 @@ const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
 let data3 = data2[i0];
 if(typeof data3 === "string"){
-if(!pattern396.test(data3)){
+if(!pattern405.test(data3)){
 const err10 = {instancePath:instancePath+"/variants/" + i0,schemaPath:"#/properties/variants/items/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -4003,16 +4003,16 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate930.errors = vErrors;
+validate933.errors = vErrors;
 return errors === 0;
 }
-validate930.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate933.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate929(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate932(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate929.evaluated;
+const evaluated0 = validate932.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4091,7 +4091,7 @@ vErrors.push(err6);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1338.properties, key0))){
+if(!(func80.call(schema1346.properties, key0))){
 const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
@@ -4105,7 +4105,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern236.test(data0)){
+if(!pattern245.test(data0)){
 const err8 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -4177,7 +4177,7 @@ errors++;
 if(data.revision !== undefined){
 let data3 = data.revision;
 if(typeof data3 === "string"){
-if(!pattern788.test(data3)){
+if(!pattern797.test(data3)){
 const err14 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,12}( \\(sample\\))?$"},message:"must match pattern \""+"^[0-9]{1,12}( \\(sample\\))?$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -4202,7 +4202,7 @@ errors++;
 if(data.digest !== undefined){
 let data4 = data.digest;
 if(typeof data4 === "string"){
-if(!pattern785.test(data4)){
+if(!pattern794.test(data4)){
 const err16 = {instancePath:instancePath+"/digest",schemaPath:"#/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -4227,7 +4227,7 @@ errors++;
 if(data.declaration !== undefined){
 let data5 = data.declaration;
 if(!((((data5 === "current") || (data5 === "newer")) || (data5 === "gone")) || (data5 === "unreadable"))){
-const err18 = {instancePath:instancePath+"/declaration",schemaPath:"#/properties/declaration/enum",keyword:"enum",params:{allowedValues: schema1338.properties.declaration.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/declaration",schemaPath:"#/properties/declaration/enum",keyword:"enum",params:{allowedValues: schema1346.properties.declaration.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -4240,7 +4240,7 @@ errors++;
 if(data.within !== undefined){
 let data6 = data.within;
 if(typeof data6 === "string"){
-if(!pattern236.test(data6)){
+if(!pattern245.test(data6)){
 const err19 = {instancePath:instancePath+"/within",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -4265,7 +4265,7 @@ errors++;
 if(data.takes !== undefined){
 let data7 = data.takes;
 if(!(((data7 === "request") || (data7 === "previous")) || (data7 === "nothing"))){
-const err21 = {instancePath:instancePath+"/takes",schemaPath:"#/properties/takes/enum",keyword:"enum",params:{allowedValues: schema1338.properties.takes.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/takes",schemaPath:"#/properties/takes/enum",keyword:"enum",params:{allowedValues: schema1346.properties.takes.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -4335,8 +4335,8 @@ errors++;
 }
 const len0 = data9.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate930(data9[i0], {instancePath:instancePath+"/ports/" + i0,parentData:data9,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate930.errors : vErrors.concat(validate930.errors);
+if(!(validate933(data9[i0], {instancePath:instancePath+"/ports/" + i0,parentData:data9,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate933.errors : vErrors.concat(validate933.errors);
 errors = vErrors.length;
 }
 }
@@ -4363,20 +4363,20 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate929.errors = vErrors;
+validate932.errors = vErrors;
 return errors === 0;
 }
-validate929.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate932.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1344 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
-const schema1345 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
-const pattern237 = new RegExp("^b[0-9]{1,4}$", "u");
-const schema1346 = {"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}};
+const schema1352 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
+const schema1353 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
+const pattern246 = new RegExp("^b[0-9]{1,4}$", "u");
+const schema1354 = {"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}};
 
-function validate934(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate937(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate934.evaluated;
+const evaluated0 = validate937.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4419,7 +4419,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern236.test(data0)){
+if(!pattern245.test(data0)){
 const err3 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -4454,7 +4454,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern743.test(data1)){
+if(!pattern752.test(data1)){
 const err6 = {instancePath:instancePath+"/port",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -4487,16 +4487,16 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate934.errors = vErrors;
+validate937.errors = vErrors;
 return errors === 0;
 }
-validate934.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate937.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate933(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate936(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate933.evaluated;
+const evaluated0 = validate936.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4559,7 +4559,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern237.test(data0)){
+if(!pattern246.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -4582,21 +4582,21 @@ errors++;
 }
 }
 if(data.from !== undefined){
-if(!(validate934(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
+if(!(validate937(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate937.errors : vErrors.concat(validate937.errors);
 errors = vErrors.length;
 }
 }
 if(data.to !== undefined){
-if(!(validate934(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
+if(!(validate937(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate937.errors : vErrors.concat(validate937.errors);
 errors = vErrors.length;
 }
 }
 if(data.state !== undefined){
 let data3 = data.state;
 if(!((((((data3 === "unchecked") || (data3 === "holds")) || (data3 === "does-not-hold")) || (data3 === "stale")) || (data3 === "unavailable")) || (data3 === "not-published"))){
-const err7 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1344.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1352.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -4617,19 +4617,19 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate933.errors = vErrors;
+validate936.errors = vErrors;
 return errors === 0;
 }
-validate933.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate936.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1349 = {"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}};
-const schema1350 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
-const pattern797 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
+const schema1357 = {"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}};
+const schema1358 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
+const pattern806 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
 
-function validate938(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate941(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate938.evaluated;
+const evaluated0 = validate941.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4702,7 +4702,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern797.test(data0)){
+if(!pattern806.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -4727,7 +4727,7 @@ errors++;
 if(data.kind !== undefined){
 let data1 = data.kind;
 if(!(((((((((data1 === "request-named") || (data1 === "scenario-child")) || (data1 === "port-mechanic")) || (data1 === "unmapped")) || (data1 === "sequence")) || (data1 === "return")) || (data1 === "selection")) || (data1 === "governs")) || (data1 === "publishes"))){
-const err8 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1349.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1357.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -4750,7 +4750,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern797.test(data2)){
+if(!pattern806.test(data2)){
 const err10 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -4785,7 +4785,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern797.test(data3)){
+if(!pattern806.test(data3)){
 const err13 = {instancePath:instancePath+"/to",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -4845,7 +4845,7 @@ errors++;
 if(data.shown !== undefined){
 let data5 = data.shown;
 if(!(((data5 === "run") || (data5 === "circuit")) || (data5 === "cell"))){
-const err18 = {instancePath:instancePath+"/shown",schemaPath:"#/properties/shown/enum",keyword:"enum",params:{allowedValues: schema1349.properties.shown.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/shown",schemaPath:"#/properties/shown/enum",keyword:"enum",params:{allowedValues: schema1357.properties.shown.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -4866,23 +4866,23 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate938.errors = vErrors;
+validate941.errors = vErrors;
 return errors === 0;
 }
-validate938.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate941.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1353 = {"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}};
-const schema1355 = {"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}};
-const schema1357 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
-const schema1358 = {"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}};
-const schema1360 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
-const pattern803 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
-const pattern805 = new RegExp("^sha256:[0-9a-f]{8,64}$", "u");
+const schema1361 = {"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}};
+const schema1363 = {"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}};
+const schema1365 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
+const schema1366 = {"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}};
+const schema1368 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
+const pattern812 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
+const pattern814 = new RegExp("^sha256:[0-9a-f]{8,64}$", "u");
 
-function validate942(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate945(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate942.evaluated;
+const evaluated0 = validate945.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5000,7 +5000,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern803.test(data1)){
+if(!pattern812.test(data1)){
 const err10 = {instancePath:instancePath+"/kind",schemaPath:"#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -5060,7 +5060,7 @@ errors++;
 if(data.role !== undefined){
 let data3 = data.role;
 if(!((data3 === "step") || (data3 === "call"))){
-const err15 = {instancePath:instancePath+"/role",schemaPath:"#/properties/role/enum",keyword:"enum",params:{allowedValues: schema1358.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/role",schemaPath:"#/properties/role/enum",keyword:"enum",params:{allowedValues: schema1366.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -5073,7 +5073,7 @@ errors++;
 if(data.calls !== undefined){
 let data4 = data.calls;
 if(typeof data4 === "string"){
-if(!pattern236.test(data4)){
+if(!pattern245.test(data4)){
 const err16 = {instancePath:instancePath+"/calls",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -5123,7 +5123,7 @@ errors++;
 if(data.portDigest !== undefined){
 let data6 = data.portDigest;
 if(typeof data6 === "string"){
-if(!pattern805.test(data6)){
+if(!pattern814.test(data6)){
 const err20 = {instancePath:instancePath+"/portDigest",schemaPath:"#/properties/portDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -5227,16 +5227,16 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate942.errors = vErrors;
+validate945.errors = vErrors;
 return errors === 0;
 }
-validate942.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate945.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate941(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate944(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate941.evaluated;
+const evaluated0 = validate944.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5462,8 +5462,8 @@ errors++;
 }
 const len1 = data4.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate942(data4[i1], {instancePath:instancePath+"/cells/" + i1,parentData:data4,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate942.errors : vErrors.concat(validate942.errors);
+if(!(validate945(data4[i1], {instancePath:instancePath+"/cells/" + i1,parentData:data4,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate945.errors : vErrors.concat(validate945.errors);
 errors = vErrors.length;
 }
 }
@@ -5490,16 +5490,16 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate941.errors = vErrors;
+validate944.errors = vErrors;
 return errors === 0;
 }
-validate941.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate944.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate940(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate943(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate940.evaluated;
+const evaluated0 = validate943.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5552,7 +5552,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern236.test(data0)){
+if(!pattern245.test(data0)){
 const err4 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -5611,8 +5611,8 @@ errors++;
 }
 const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate941(data2[i0], {instancePath:instancePath+"/scenarios/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate941.errors : vErrors.concat(validate941.errors);
+if(!(validate944(data2[i0], {instancePath:instancePath+"/scenarios/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate944.errors : vErrors.concat(validate944.errors);
 errors = vErrors.length;
 }
 }
@@ -5639,18 +5639,18 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate940.errors = vErrors;
+validate943.errors = vErrors;
 return errors === 0;
 }
-validate940.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate943.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1363 = {"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}};
-const schema1366 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."};
+const schema1371 = {"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}};
+const schema1374 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."};
 
-function validate946(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate949(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate946.evaluated;
+const evaluated0 = validate949.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5932,17 +5932,17 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate946.errors = vErrors;
+validate949.errors = vErrors;
 return errors === 0;
 }
-validate946.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate949.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1367 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}};
+const schema1375 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}};
 
-function validate948(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate951(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate948.evaluated;
+const evaluated0 = validate951.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6070,7 +6070,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern803.test(data1)){
+if(!pattern812.test(data1)){
 const err11 = {instancePath:instancePath+"/kind",schemaPath:"#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -6279,17 +6279,17 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate948.errors = vErrors;
+validate951.errors = vErrors;
 return errors === 0;
 }
-validate948.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate951.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1372 = {"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}};
+const schema1380 = {"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}};
 
-function validate950(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate953(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate950.evaluated;
+const evaluated0 = validate953.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6397,7 +6397,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern797.test(data1)){
+if(!pattern806.test(data1)){
 const err9 = {instancePath:instancePath+"/owner",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -6432,7 +6432,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern743.test(data2)){
+if(!pattern752.test(data2)){
 const err12 = {instancePath:instancePath+"/parameter",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -6729,17 +6729,17 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate950.errors = vErrors;
+validate953.errors = vErrors;
 return errors === 0;
 }
-validate950.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate953.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1378 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}};
+const schema1386 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}};
 
-function validate952(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate955(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate952.evaluated;
+const evaluated0 = validate955.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6857,7 +6857,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern803.test(data1)){
+if(!pattern812.test(data1)){
 const err10 = {instancePath:instancePath+"/kind",schemaPath:"#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -7031,17 +7031,17 @@ vErrors.push(err24);
 }
 errors++;
 }
-validate952.errors = vErrors;
+validate955.errors = vErrors;
 return errors === 0;
 }
-validate952.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate955.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1383 = {"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}};
+const schema1391 = {"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}};
 
-function validate954(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate957(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate954.evaluated;
+const evaluated0 = validate957.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7541,7 +7541,7 @@ vErrors = null;
 if(data.unit !== undefined){
 let data8 = data.unit;
 if(!((data8 === "mm") || (data8 === "m"))){
-const err38 = {instancePath:instancePath+"/unit",schemaPath:"#/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1383.properties.unit.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/unit",schemaPath:"#/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1391.properties.unit.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -7562,17 +7562,17 @@ vErrors.push(err39);
 }
 errors++;
 }
-validate954.errors = vErrors;
+validate957.errors = vErrors;
 return errors === 0;
 }
-validate954.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate957.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1390 = {"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}};
+const schema1398 = {"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}};
 
-function validate956(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate959(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate956.evaluated;
+const evaluated0 = validate959.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7753,7 +7753,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern797.test(data4)){
+if(!pattern806.test(data4)){
 const err15 = {instancePath:instancePath+"/steps/" + i0+"/" + i1,schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -7830,19 +7830,19 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate956.errors = vErrors;
+validate959.errors = vErrors;
 return errors === 0;
 }
-validate956.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate959.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1393 = {"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}};
-const schema1399 = {"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}};
-const schema1397 = {"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}};
+const schema1401 = {"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}};
+const schema1407 = {"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}};
+const schema1405 = {"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}};
 
-function validate959(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate962(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate959.evaluated;
+const evaluated0 = validate962.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7895,7 +7895,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern797.test(data0)){
+if(!pattern806.test(data0)){
 const err4 = {instancePath:instancePath+"/part",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -8081,19 +8081,19 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate959.errors = vErrors;
+validate962.errors = vErrors;
 return errors === 0;
 }
-validate959.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate962.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1401 = {"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]};
-const schema1405 = {"type":"number","minimum":0,"maximum":1};
-const schema1404 = {"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}};
+const schema1409 = {"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]};
+const schema1413 = {"type":"number","minimum":0,"maximum":1};
+const schema1412 = {"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}};
 
-function validate962(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate965(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate962.evaluated;
+const evaluated0 = validate965.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8204,7 +8204,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern743.test(key1)){
+if(!pattern752.test(key1)){
 const err9 = {instancePath:instancePath+"/joints",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err9];
@@ -8295,16 +8295,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate962.errors = vErrors;
+validate965.errors = vErrors;
 return errors === 0;
 }
-validate962.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate965.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate961(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate964(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate961.evaluated;
+const evaluated0 = validate964.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8433,7 +8433,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern797.test(data0)){
+if(!pattern806.test(data0)){
 const err8 = {instancePath:instancePath+"/part",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -8468,7 +8468,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern797.test(data1)){
+if(!pattern806.test(data1)){
 const err11 = {instancePath:instancePath+"/after",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -8550,8 +8550,8 @@ errors++;
 }
 const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate962(data3[i0], {instancePath:instancePath+"/keys/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate962.errors : vErrors.concat(validate962.errors);
+if(!(validate965(data3[i0], {instancePath:instancePath+"/keys/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate965.errors : vErrors.concat(validate965.errors);
 errors = vErrors.length;
 }
 }
@@ -8625,7 +8625,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern797.test(data6)){
+if(!pattern806.test(data6)){
 const err24 = {instancePath:instancePath+"/carry/by",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -8740,16 +8740,16 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate961.errors = vErrors;
+validate964.errors = vErrors;
 return errors === 0;
 }
-validate961.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate964.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate958(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate961(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate958.evaluated;
+const evaluated0 = validate961.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8995,7 +8995,7 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(!pattern797.test(key1)){
+if(!pattern806.test(key1)){
 const err21 = {instancePath:instancePath+"/lights",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err21];
@@ -9031,7 +9031,7 @@ errors++;
 for(const key2 in data4){
 let data5 = data4[key2];
 if(!((((((((data5 === "idle") || (data5 === "running")) || (data5 === "success")) || (data5 === "failure")) || (data5 === "uncertain")) || (data5 === "refused")) || (data5 === "held")) || (data5 === "blocked"))){
-const err24 = {instancePath:instancePath+"/lights/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/lights/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1393.properties.lights.additionalProperties.enum},message:"must be equal to one of the allowed values"};
+const err24 = {instancePath:instancePath+"/lights/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/lights/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1401.properties.lights.additionalProperties.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -9068,8 +9068,8 @@ errors++;
 }
 const len0 = data6.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate959(data6[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate959.errors : vErrors.concat(validate959.errors);
+if(!(validate962(data6[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate962.errors : vErrors.concat(validate962.errors);
 errors = vErrors.length;
 }
 }
@@ -9243,8 +9243,8 @@ errors++;
 }
 const len2 = data12.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate961(data12[i2], {instancePath:instancePath+"/motion/" + i2,parentData:data12,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate961.errors : vErrors.concat(validate961.errors);
+if(!(validate964(data12[i2], {instancePath:instancePath+"/motion/" + i2,parentData:data12,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate964.errors : vErrors.concat(validate964.errors);
 errors = vErrors.length;
 }
 }
@@ -9271,17 +9271,17 @@ vErrors.push(err42);
 }
 errors++;
 }
-validate958.errors = vErrors;
+validate961.errors = vErrors;
 return errors === 0;
 }
-validate958.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate961.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1410 = {"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."};
+const schema1418 = {"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."};
 
-function validate966(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate969(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate966.evaluated;
+const evaluated0 = validate969.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9450,7 +9450,7 @@ errors++;
 if(data2.binding !== undefined){
 let data4 = data2.binding;
 if(typeof data4 === "string"){
-if(!pattern237.test(data4)){
+if(!pattern246.test(data4)){
 const err14 = {instancePath:instancePath+"/meaning/" + i0+"/binding",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -9473,14 +9473,14 @@ errors++;
 }
 }
 if(data2.from !== undefined){
-if(!(validate934(data2.from, {instancePath:instancePath+"/meaning/" + i0+"/from",parentData:data2,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
+if(!(validate937(data2.from, {instancePath:instancePath+"/meaning/" + i0+"/from",parentData:data2,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate937.errors : vErrors.concat(validate937.errors);
 errors = vErrors.length;
 }
 }
 if(data2.to !== undefined){
-if(!(validate934(data2.to, {instancePath:instancePath+"/meaning/" + i0+"/to",parentData:data2,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
+if(!(validate937(data2.to, {instancePath:instancePath+"/meaning/" + i0+"/to",parentData:data2,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate937.errors : vErrors.concat(validate937.errors);
 errors = vErrors.length;
 }
 }
@@ -9582,7 +9582,7 @@ errors++;
 if(data8.card !== undefined){
 let data10 = data8.card;
 if(typeof data10 === "string"){
-if(!pattern236.test(data10)){
+if(!pattern245.test(data10)){
 const err24 = {instancePath:instancePath+"/layout/" + i1+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -9710,17 +9710,17 @@ vErrors.push(err34);
 }
 errors++;
 }
-validate966.errors = vErrors;
+validate969.errors = vErrors;
 return errors === 0;
 }
-validate966.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate969.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1414 = {"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."};
+const schema1422 = {"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."};
 
-function validate970(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate973(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate970.evaluated;
+const evaluated0 = validate973.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9838,7 +9838,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern743.test(data1)){
+if(!pattern752.test(data1)){
 const err10 = {instancePath:instancePath+"/camera",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -9922,7 +9922,7 @@ errors++;
 if(data3.card !== undefined){
 let data4 = data3.card;
 if(typeof data4 === "string"){
-if(!pattern236.test(data4)){
+if(!pattern245.test(data4)){
 const err17 = {instancePath:instancePath+"/positions/" + i0+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -10056,7 +10056,7 @@ const len2 = data7.length;
 for(let i2=0; i2<len2; i2++){
 let data8 = data7[i2];
 if(typeof data8 === "string"){
-if(!pattern236.test(data8)){
+if(!pattern245.test(data8)){
 const err28 = {instancePath:instancePath+"/open/" + i2,schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -10309,17 +10309,17 @@ vErrors.push(err48);
 }
 errors++;
 }
-validate970.errors = vErrors;
+validate973.errors = vErrors;
 return errors === 0;
 }
-validate970.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate973.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate928(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate931(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate928.evaluated;
+const evaluated0 = validate931.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10448,7 +10448,7 @@ vErrors.push(err11);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1336.properties, key0))){
+if(!(func80.call(schema1344.properties, key0))){
 const err12 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err12];
@@ -10521,7 +10521,7 @@ errors++;
 if(data.check !== undefined){
 let data3 = data.check;
 if(!((data3 === "published") || (data3 === "not-published"))){
-const err18 = {instancePath:instancePath+"/check",schemaPath:"#/properties/check/enum",keyword:"enum",params:{allowedValues: schema1336.properties.check.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/check",schemaPath:"#/properties/check/enum",keyword:"enum",params:{allowedValues: schema1344.properties.check.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -10569,7 +10569,7 @@ errors++;
 if(data.standing !== undefined){
 let data5 = data.standing;
 if(!((data5 === "read") || (data5 === "sample"))){
-const err22 = {instancePath:instancePath+"/standing",schemaPath:"#/properties/standing/enum",keyword:"enum",params:{allowedValues: schema1336.properties.standing.enum},message:"must be equal to one of the allowed values"};
+const err22 = {instancePath:instancePath+"/standing",schemaPath:"#/properties/standing/enum",keyword:"enum",params:{allowedValues: schema1344.properties.standing.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -10642,7 +10642,7 @@ errors++;
 if(data6.runId !== undefined){
 let data8 = data6.runId;
 if(typeof data8 === "string"){
-if(!pattern783.test(data8)){
+if(!pattern792.test(data8)){
 const err28 = {instancePath:instancePath+"/source/runId",schemaPath:"#/properties/source/properties/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -10702,7 +10702,7 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!pattern784.test(data10)){
+if(!pattern793.test(data10)){
 const err33 = {instancePath:instancePath+"/source/readFrom",schemaPath:"#/properties/source/properties/readFrom/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_./-]+$"},message:"must match pattern \""+"^[A-Za-z0-9_./-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -10809,7 +10809,7 @@ errors++;
 if(data11.digest !== undefined){
 let data13 = data11.digest;
 if(typeof data13 === "string"){
-if(!pattern785.test(data13)){
+if(!pattern794.test(data13)){
 const err42 = {instancePath:instancePath+"/candidate/digest",schemaPath:"#/properties/candidate/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -10868,8 +10868,8 @@ errors++;
 }
 const len0 = data14.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate929(data14[i0], {instancePath:instancePath+"/cards/" + i0,parentData:data14,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate929.errors : vErrors.concat(validate929.errors);
+if(!(validate932(data14[i0], {instancePath:instancePath+"/cards/" + i0,parentData:data14,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate932.errors : vErrors.concat(validate932.errors);
 errors = vErrors.length;
 }
 }
@@ -10900,8 +10900,8 @@ errors++;
 }
 const len1 = data16.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate933(data16[i1], {instancePath:instancePath+"/bindings/" + i1,parentData:data16,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate933.errors : vErrors.concat(validate933.errors);
+if(!(validate936(data16[i1], {instancePath:instancePath+"/bindings/" + i1,parentData:data16,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate936.errors : vErrors.concat(validate936.errors);
 errors = vErrors.length;
 }
 }
@@ -10932,8 +10932,8 @@ errors++;
 }
 const len2 = data18.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate938(data18[i2], {instancePath:instancePath+"/links/" + i2,parentData:data18,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate938.errors : vErrors.concat(validate938.errors);
+if(!(validate941(data18[i2], {instancePath:instancePath+"/links/" + i2,parentData:data18,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate941.errors : vErrors.concat(validate941.errors);
 errors = vErrors.length;
 }
 }
@@ -10964,8 +10964,8 @@ errors++;
 }
 const len3 = data20.length;
 for(let i3=0; i3<len3; i3++){
-if(!(validate940(data20[i3], {instancePath:instancePath+"/circuits/" + i3,parentData:data20,parentDataProperty:i3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate940.errors : vErrors.concat(validate940.errors);
+if(!(validate943(data20[i3], {instancePath:instancePath+"/circuits/" + i3,parentData:data20,parentDataProperty:i3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate943.errors : vErrors.concat(validate943.errors);
 errors = vErrors.length;
 }
 }
@@ -10996,8 +10996,8 @@ errors++;
 }
 const len4 = data22.length;
 for(let i4=0; i4<len4; i4++){
-if(!(validate946(data22[i4], {instancePath:instancePath+"/frames/" + i4,parentData:data22,parentDataProperty:i4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate946.errors : vErrors.concat(validate946.errors);
+if(!(validate949(data22[i4], {instancePath:instancePath+"/frames/" + i4,parentData:data22,parentDataProperty:i4,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate949.errors : vErrors.concat(validate949.errors);
 errors = vErrors.length;
 }
 }
@@ -11028,8 +11028,8 @@ errors++;
 }
 const len5 = data24.length;
 for(let i5=0; i5<len5; i5++){
-if(!(validate948(data24[i5], {instancePath:instancePath+"/bodies/" + i5,parentData:data24,parentDataProperty:i5,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate948.errors : vErrors.concat(validate948.errors);
+if(!(validate951(data24[i5], {instancePath:instancePath+"/bodies/" + i5,parentData:data24,parentDataProperty:i5,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate951.errors : vErrors.concat(validate951.errors);
 errors = vErrors.length;
 }
 }
@@ -11060,8 +11060,8 @@ errors++;
 }
 const len6 = data26.length;
 for(let i6=0; i6<len6; i6++){
-if(!(validate950(data26[i6], {instancePath:instancePath+"/parameters/" + i6,parentData:data26,parentDataProperty:i6,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate950.errors : vErrors.concat(validate950.errors);
+if(!(validate953(data26[i6], {instancePath:instancePath+"/parameters/" + i6,parentData:data26,parentDataProperty:i6,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate953.errors : vErrors.concat(validate953.errors);
 errors = vErrors.length;
 }
 }
@@ -11097,8 +11097,8 @@ const _errs54 = errors;
 let valid20 = false;
 let passing0 = null;
 const _errs55 = errors;
-if(!(validate952(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate952.errors : vErrors.concat(validate952.errors);
+if(!(validate955(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate955.errors : vErrors.concat(validate955.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs55 === errors;
@@ -11108,8 +11108,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs56 = errors;
-if(!(validate954(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate954.errors : vErrors.concat(validate954.errors);
+if(!(validate957(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate957.errors : vErrors.concat(validate957.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs56 === errors;
@@ -11175,8 +11175,8 @@ errors++;
 }
 const len8 = data30.length;
 for(let i8=0; i8<len8; i8++){
-if(!(validate956(data30[i8], {instancePath:instancePath+"/flows/" + i8,parentData:data30,parentDataProperty:i8,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate956.errors : vErrors.concat(validate956.errors);
+if(!(validate959(data30[i8], {instancePath:instancePath+"/flows/" + i8,parentData:data30,parentDataProperty:i8,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate959.errors : vErrors.concat(validate959.errors);
 errors = vErrors.length;
 }
 }
@@ -11207,8 +11207,8 @@ errors++;
 }
 const len9 = data32.length;
 for(let i9=0; i9<len9; i9++){
-if(!(validate958(data32[i9], {instancePath:instancePath+"/outcomes/" + i9,parentData:data32,parentDataProperty:i9,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate958.errors : vErrors.concat(validate958.errors);
+if(!(validate961(data32[i9], {instancePath:instancePath+"/outcomes/" + i9,parentData:data32,parentDataProperty:i9,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate961.errors : vErrors.concat(validate961.errors);
 errors = vErrors.length;
 }
 }
@@ -11225,14 +11225,14 @@ errors++;
 }
 }
 if(data.proposal !== undefined){
-if(!(validate966(data.proposal, {instancePath:instancePath+"/proposal",parentData:data,parentDataProperty:"proposal",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate966.errors : vErrors.concat(validate966.errors);
+if(!(validate969(data.proposal, {instancePath:instancePath+"/proposal",parentData:data,parentDataProperty:"proposal",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate969.errors : vErrors.concat(validate969.errors);
 errors = vErrors.length;
 }
 }
 if(data.layout !== undefined){
-if(!(validate970(data.layout, {instancePath:instancePath+"/layout",parentData:data,parentDataProperty:"layout",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate970.errors : vErrors.concat(validate970.errors);
+if(!(validate973(data.layout, {instancePath:instancePath+"/layout",parentData:data,parentDataProperty:"layout",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate973.errors : vErrors.concat(validate973.errors);
 errors = vErrors.length;
 }
 }
@@ -11247,24 +11247,24 @@ vErrors.push(err67);
 }
 errors++;
 }
-validate928.errors = vErrors;
+validate931.errors = vErrors;
 return errors === 0;
 }
-validate928.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate931.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1421 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json","title":"Estate engineering screen: the view data of one page (DRAFT for review)","description":"data/screens/<page>.json, named for its page. What one page of the spatial workbench draws beside its scene: every word, the tools it offers and the states it can stand in. A state is one screen of the journey: a mode of the composer, what is chosen, what is open, how the camera looks and what the ledger holds. The page's script builds no word of its own and holds no state of its own: it draws these. A state is reached by the page's own tools and by its address (?state=<id>), so each one can be linked and reviewed. On approval the words join the composer's content file and the states become the cases the shared observation tests walk. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","page","title","about","scene","flat","tools","words","states"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"page":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The page's title in the browser."},"about":{"type":"string","minLength":20,"maxLength":280,"description":"What the page is for, in one or two plain sentences."},"scene":{"oneOf":[{"type":"object","additionalProperties":false,"required":["assembly"],"properties":{"assembly":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}}},{"type":"object","additionalProperties":false,"required":["sheet"],"properties":{"sheet":{"const":"kinds"}}}],"description":"What the viewport draws: an assembly of data/assemblies, or the sheet of every kind."},"flat":{"type":"object","additionalProperties":false,"required":["href","note"],"properties":{"href":{"type":"string","pattern":"^[A-Za-z0-9_./#?=&+-]+$","maxLength":200,"description":"Where the same composition is drawn flat: the composer as the app draws it today."},"note":{"type":"string","minLength":10,"maxLength":200}},"description":"Flat and Spatial are two views of one composition. Neither is limited: what one can do the other can."},"tools":{"type":"array","minItems":1,"maxItems":32,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The tools of data/catalog.json this page offers, by id."},"words":{"type":"object","minProperties":1,"maxProperties":240,"propertyNames":{"type":"string","pattern":"^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$","maxLength":60},"additionalProperties":{"type":"string","minLength":1,"maxLength":320},"description":"Every word the page draws that its scene, its kinds, its catalog and its changes do not already hold, by key. A word in braces is filled from the data: {name}. scripts/check.mjs proves every key the script reads is here and every word drawn is one the data declares."},"states":{"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"#/$defs/state"},"description":"The states of the page, in the order the journey walks them. The first is how the page opens."}},"$defs":{"state":{"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}},"entry":{"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
-const schema1424 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
-const pattern839 = new RegExp("^[A-Za-z0-9_./#?=&+-]+$", "u");
-const pattern841 = new RegExp("^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$", "u");
-const schema1425 = {"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}};
-const schema1431 = {"type":"number","minimum":0,"maximum":1};
-const schema1439 = {"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}};
-const pattern855 = new RegExp("^sha256:[0-9a-f]{8,64} \\(sample\\)$", "u");
+const schema1429 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json","title":"Estate engineering screen: the view data of one page (DRAFT for review)","description":"data/screens/<page>.json, named for its page. What one page of the spatial workbench draws beside its scene: every word, the tools it offers and the states it can stand in. A state is one screen of the journey: a mode of the composer, what is chosen, what is open, how the camera looks and what the ledger holds. The page's script builds no word of its own and holds no state of its own: it draws these. A state is reached by the page's own tools and by its address (?state=<id>), so each one can be linked and reviewed. On approval the words join the composer's content file and the states become the cases the shared observation tests walk. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","page","title","about","scene","flat","tools","words","states"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"page":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The page's title in the browser."},"about":{"type":"string","minLength":20,"maxLength":280,"description":"What the page is for, in one or two plain sentences."},"scene":{"oneOf":[{"type":"object","additionalProperties":false,"required":["assembly"],"properties":{"assembly":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}}},{"type":"object","additionalProperties":false,"required":["sheet"],"properties":{"sheet":{"const":"kinds"}}}],"description":"What the viewport draws: an assembly of data/assemblies, or the sheet of every kind."},"flat":{"type":"object","additionalProperties":false,"required":["href","note"],"properties":{"href":{"type":"string","pattern":"^[A-Za-z0-9_./#?=&+-]+$","maxLength":200,"description":"Where the same composition is drawn flat: the composer as the app draws it today."},"note":{"type":"string","minLength":10,"maxLength":200}},"description":"Flat and Spatial are two views of one composition. Neither is limited: what one can do the other can."},"tools":{"type":"array","minItems":1,"maxItems":32,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The tools of data/catalog.json this page offers, by id."},"words":{"type":"object","minProperties":1,"maxProperties":240,"propertyNames":{"type":"string","pattern":"^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$","maxLength":60},"additionalProperties":{"type":"string","minLength":1,"maxLength":320},"description":"Every word the page draws that its scene, its kinds, its catalog and its changes do not already hold, by key. A word in braces is filled from the data: {name}. scripts/check.mjs proves every key the script reads is here and every word drawn is one the data declares."},"states":{"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"#/$defs/state"},"description":"The states of the page, in the order the journey walks them. The first is how the page opens."}},"$defs":{"state":{"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}},"entry":{"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
+const schema1432 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
+const pattern848 = new RegExp("^[A-Za-z0-9_./#?=&+-]+$", "u");
+const pattern850 = new RegExp("^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$", "u");
+const schema1433 = {"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}};
+const schema1439 = {"type":"number","minimum":0,"maximum":1};
+const schema1447 = {"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}};
+const pattern864 = new RegExp("^sha256:[0-9a-f]{8,64} \\(sample\\)$", "u");
 
-function validate974(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate977(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate974.evaluated;
+const evaluated0 = validate977.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11337,7 +11337,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err6 = {instancePath:instancePath+"/change",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -11467,7 +11467,7 @@ errors++;
 if(data.digest !== undefined){
 let data4 = data.digest;
 if(typeof data4 === "string"){
-if(!pattern855.test(data4)){
+if(!pattern864.test(data4)){
 const err17 = {instancePath:instancePath+"/digest",schemaPath:"#/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64} \\(sample\\)$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64} \\(sample\\)$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -11500,16 +11500,16 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate974.errors = vErrors;
+validate977.errors = vErrors;
 return errors === 0;
 }
-validate974.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate977.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate973(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate976(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate973.evaluated;
+const evaluated0 = validate976.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11617,7 +11617,7 @@ errors++;
 if(data.mode !== undefined){
 let data1 = data.mode;
 if(!(((data1 === "compose") || (data1 === "simulate")) || (data1 === "review"))){
-const err9 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1425.properties.mode.enum},message:"must be equal to one of the allowed values"};
+const err9 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1433.properties.mode.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -11724,7 +11724,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern743.test(data5)){
+if(!pattern752.test(data5)){
 const err18 = {instancePath:instancePath+"/shows/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -11782,7 +11782,7 @@ if(data.set !== undefined){
 let data6 = data.set;
 if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
 for(const key1 in data6){
-if(!(func80.call(schema1425.properties.set.properties, key1))){
+if(!(func80.call(schema1433.properties.set.properties, key1))){
 const err22 = {instancePath:instancePath+"/set",schemaPath:"#/properties/set/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err22];
@@ -11806,7 +11806,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern797.test(data7)){
+if(!pattern806.test(data7)){
 const err24 = {instancePath:instancePath+"/set/select",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -11831,7 +11831,7 @@ errors++;
 if(data6.question !== undefined){
 let data8 = data6.question;
 if(!(((data8 === "what") || (data8 === "change")) || (data8 === "happened"))){
-const err26 = {instancePath:instancePath+"/set/question",schemaPath:"#/properties/set/properties/question/enum",keyword:"enum",params:{allowedValues: schema1425.properties.set.properties.question.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/set/question",schemaPath:"#/properties/set/properties/question/enum",keyword:"enum",params:{allowedValues: schema1433.properties.set.properties.question.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -11844,7 +11844,7 @@ errors++;
 if(data6.enter !== undefined){
 let data9 = data6.enter;
 if(typeof data9 === "string"){
-if(!pattern236.test(data9)){
+if(!pattern245.test(data9)){
 const err27 = {instancePath:instancePath+"/set/enter",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -11883,7 +11883,7 @@ const len1 = data10.length;
 for(let i2=0; i2<len1; i2++){
 let data11 = data10[i2];
 if(typeof data11 === "string"){
-if(!pattern236.test(data11)){
+if(!pattern245.test(data11)){
 const err30 = {instancePath:instancePath+"/set/open/" + i2,schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -11985,7 +11985,7 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(!pattern743.test(data13)){
+if(!pattern752.test(data13)){
 const err38 = {instancePath:instancePath+"/set/camera",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -12020,7 +12020,7 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(!pattern743.test(data14)){
+if(!pattern752.test(data14)){
 const err41 = {instancePath:instancePath+"/set/tool",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -12177,7 +12177,7 @@ const len2 = data21.length;
 for(let i4=0; i4<len2; i4++){
 let data22 = data21[i4];
 if(typeof data22 === "string"){
-if(!pattern237.test(data22)){
+if(!pattern246.test(data22)){
 const err54 = {instancePath:instancePath+"/set/bindings/" + i4,schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
@@ -12248,7 +12248,7 @@ const len3 = data23.length;
 for(let i6=0; i6<len3; i6++){
 let data24 = data23[i6];
 if(typeof data24 === "string"){
-if(!pattern236.test(data24)){
+if(!pattern245.test(data24)){
 const err59 = {instancePath:instancePath+"/set/removed/" + i6,schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err59];
@@ -12364,7 +12364,7 @@ vErrors.push(err67);
 }
 errors++;
 }
-if(!pattern797.test(data27)){
+if(!pattern806.test(data27)){
 const err68 = {instancePath:instancePath+"/set/moved/" + i8+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err68];
@@ -12496,8 +12496,8 @@ errors++;
 }
 const len6 = data30.length;
 for(let i10=0; i10<len6; i10++){
-if(!(validate974(data30[i10], {instancePath:instancePath+"/set/ledger/" + i10,parentData:data30,parentDataProperty:i10,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate974.errors : vErrors.concat(validate974.errors);
+if(!(validate977(data30[i10], {instancePath:instancePath+"/set/ledger/" + i10,parentData:data30,parentDataProperty:i10,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate977.errors : vErrors.concat(validate977.errors);
 errors = vErrors.length;
 }
 }
@@ -12561,7 +12561,7 @@ vErrors.push(err83);
 }
 errors++;
 }
-if(!pattern797.test(data33)){
+if(!pattern806.test(data33)){
 const err84 = {instancePath:instancePath+"/set/at/after",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err84];
@@ -12656,7 +12656,7 @@ vErrors.push(err91);
 }
 errors++;
 }
-if(!pattern797.test(key4)){
+if(!pattern806.test(key4)){
 const err92 = {instancePath:instancePath+"/set/pose",schemaPath:"#/properties/set/properties/pose/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err92];
@@ -12725,7 +12725,7 @@ vErrors.push(err97);
 }
 errors++;
 }
-if(!pattern743.test(key6)){
+if(!pattern752.test(key6)){
 const err98 = {instancePath:instancePath+"/set/pose/" + key5.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key6};
 if(vErrors === null){
 vErrors = [err98];
@@ -12854,7 +12854,7 @@ vErrors.push(err108);
 }
 errors++;
 }
-if(!pattern797.test(data39)){
+if(!pattern806.test(data39)){
 const err109 = {instancePath:instancePath+"/set/frame/" + i11,schemaPath:"#/properties/set/properties/frame/items/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err109];
@@ -12960,7 +12960,7 @@ vErrors.push(err116);
 }
 errors++;
 }
-if(!pattern743.test(data41)){
+if(!pattern752.test(data41)){
 const err117 = {instancePath:instancePath+"/set/act/action",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err117];
@@ -13052,17 +13052,17 @@ vErrors.push(err124);
 }
 errors++;
 }
-validate973.errors = vErrors;
+validate976.errors = vErrors;
 return errors === 0;
 }
-validate973.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate976.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate972(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate975(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate972.evaluated;
+const evaluated0 = validate975.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -13161,7 +13161,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1421.properties, key0))){
+if(!(func80.call(schema1429.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -13513,7 +13513,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern839.test(data9)){
+if(!pattern848.test(data9)){
 const err36 = {instancePath:instancePath+"/flat/href",schemaPath:"#/properties/flat/properties/href/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_./#?=&+-]+$"},message:"must match pattern \""+"^[A-Za-z0-9_./#?=&+-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -13619,7 +13619,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern743.test(data12)){
+if(!pattern752.test(data12)){
 const err45 = {instancePath:instancePath+"/tools/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -13709,7 +13709,7 @@ vErrors.push(err51);
 }
 errors++;
 }
-if(!pattern841.test(key4)){
+if(!pattern850.test(key4)){
 const err52 = {instancePath:instancePath+"/words",schemaPath:"#/properties/words/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err52];
@@ -13814,8 +13814,8 @@ errors++;
 }
 const len1 = data15.length;
 for(let i2=0; i2<len1; i2++){
-if(!(validate973(data15[i2], {instancePath:instancePath+"/states/" + i2,parentData:data15,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate973.errors : vErrors.concat(validate973.errors);
+if(!(validate976(data15[i2], {instancePath:instancePath+"/states/" + i2,parentData:data15,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate976.errors : vErrors.concat(validate976.errors);
 errors = vErrors.length;
 }
 }
@@ -13842,40 +13842,40 @@ vErrors.push(err62);
 }
 errors++;
 }
-validate972.errors = vErrors;
+validate975.errors = vErrors;
 return errors === 0;
 }
-validate972.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate975.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1458 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json","title":"Accepted Learning Studio business-world episode","description":"The composed episode and its references. Evidence and source lessons remain by identity and digest in their owning systems. Synthetic outcomes are labeled in the simulation and playback editions.","type":"object","additionalProperties":false,"required":["source","episode","diagram","scene","tabletop","retained","world","teaching","voices"],"properties":{"source":{"type":"object","additionalProperties":false,"required":["file","digest"],"properties":{"file":{"type":"string","pattern":"^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$"},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}},"episode":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json"},"diagram":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json"},"scene":{"type":"object","additionalProperties":false,"required":["diagram","objects","spacing"],"properties":{"diagram":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"objects":{"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}},"spacing":{"type":"object","additionalProperties":false,"required":["columns","rows"],"properties":{"columns":{"type":"array","items":{"type":"integer","minimum":0}},"rows":{"type":"array","items":{"type":"integer","minimum":0}}}},"variants":{"type":"object","minProperties":1,"propertyNames":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference"}}}},"tabletop":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json"},"retained":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json"},"world":{"type":"object","additionalProperties":false,"required":["roles","places","characters","existing"],"properties":{"roles":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/roles/items"}},"places":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/places/items"}},"characters":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/characters/items"}},"existing":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}}}},"teaching":{"type":"object","additionalProperties":false,"required":["invariant","promise","boundaries","conditions","proof"],"properties":{"invariant":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"promise":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"boundaries":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","owner","input","evidence","policy"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"owner":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"policy":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}},"conditions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","boundary","expected","observable"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"boundary":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"expected":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"observable":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}},"proof":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","text"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}}}},"voices":{"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-film/v1.json#/properties/voices/additionalProperties"}}}};
-const schema1461 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":48};
-const schema1663 = {"type":"object","additionalProperties":false,"properties":{"base":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"clothing":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"color":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"prop":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"fitting":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"motion":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"}},"required":["base"]};
-const schema1464 = {"type":"object","description":"Words that already exist in a content file, named by JSON pointer and drawn as they are. The pointer must reach a string.","required":["from","pointer"],"additionalProperties":false,"properties":{"from":{"type":"string","pattern":"^src/content/[a-z0-9/_-]+\\.json$"},"pointer":{"type":"string","pattern":"^(/[^/]+)+$"}}};
-const schema1734 = {"type":"object","required":["natural","basic","pitch","pace"],"additionalProperties":false,"properties":{"natural":{"type":"string"},"basic":{"type":"string"},"pitch":{"enum":["extraLow","low","default","high","extraHigh"]},"pace":{"type":"number","minimum":0.5,"maximum":2}}};
-const pattern873 = new RegExp("^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$", "u");
-const pattern639 = new RegExp("^sha256:[a-f0-9]{64}$", "u");
-const pattern138 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
-const pattern876 = new RegExp("^src/content/[a-z0-9/_-]+\\.json$", "u");
-const pattern877 = new RegExp("^(/[^/]+)+$", "u");
-const schema1459 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json","title":"The business world: an episode","description":"One simulated business-world episode from an approved composition, bound to the Learning Studio lesson that grounds its rules and evidence.","type":"object","required":["v","id","title","logline","label","teaches","scene","cast","story","elements","dispositions","conditions","beats","cards","decisions","simulation","playback"],"additionalProperties":false,"$defs":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"texts":{"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}},"element":{"type":"object","description":"says: what this element is in the story. from: the lesson's words it rests on, drawn beside it.","required":["says","from"],"additionalProperties":false,"properties":{"says":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/texts"}}},"frame":{"description":"What the shot frames: node and cast ids (a cast member where its mark puts it at the beat's end), every part of the scene, or the parts of the flow step the dot is on.","oneOf":[{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},{"enum":["all","step"]}]},"option":{"type":"object","required":["id","says","holds","because","shows"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"says":{"$ref":"#/$defs/text"},"holds":{"type":"boolean"},"because":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"shows":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"plays":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"flow":{"oneOf":[{"$ref":"#/$defs/id"},{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}],"description":"The flow or flows the path this option takes plays, when they are not the scene's."},"condition":{"$ref":"#/$defs/id"}},"description":"One answer to a decision. plays: the beats that play only when this option is chosen (the story's own when it is the decision's chosen, the learner's in training): a branch of the story, after the beat that asks. flow: the diagram flow those beats play, when it is not the scene's. condition: the declared condition this choice puts in force for every record from then on (none, or one the simulation injects)."}},"properties":{"v":{"const":1},"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"logline":{"$ref":"#/$defs/text"},"label":{"$ref":"#/$defs/text"},"teaches":{"type":"object","required":["course","module","lesson","brief","title","question"],"additionalProperties":false,"properties":{"course":{"$ref":"#/$defs/id"},"module":{"type":"string","pattern":"^(?:[A-Z])?[0-9]{2}$"},"lesson":{"type":"string","minLength":1,"maxLength":48},"brief":{"type":"string","minLength":1,"maxLength":48},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"question":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}},"scene":{"type":"object","description":"The stage: the lesson's orchestrated diagram (as this design proposes to revise it) and the flow the story plays, the places that dress its cells and the marks the cast stands on.","required":["diagram","flow","places","marks"],"additionalProperties":false,"properties":{"diagram":{"$ref":"#/$defs/id"},"flow":{"oneOf":[{"$ref":"#/$defs/id"},{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}],"description":"The flow of the proposed diagram the story's beats play, or the flows they play one after another when the story moves more information than one flow holds (a Learning Studio flow passes each edge once, twelve at most)."},"places":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["place","nodes"],"additionalProperties":false,"properties":{"place":{"$ref":"#/$defs/id"},"nodes":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}}},"marks":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"object","required":["id","node","offset","facing"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"node":{"$ref":"#/$defs/id"},"offset":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/vec2"},"facing":{"type":"number","minimum":-180,"maximum":180}}}},"does":{"type":"object","description":"What each node of the scene is responsible for, in a sentence: the inspector says it when the node is picked.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/text"}},"carries":{"type":"object","description":"What each edge of the scene carries, in a few words: the inspector says it beside the part on the other end.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/text"}}}},"cast":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"object","description":"A character on stage. plays: the diagram node this character is (the node keeps its identity; the character is drawn in its place). home: the mark they start on.","required":["character","home"],"additionalProperties":false,"properties":{"character":{"$ref":"#/$defs/id"},"plays":{"$ref":"#/$defs/id"},"home":{"$ref":"#/$defs/id"}}}},"story":{"type":"object","description":"What the told story assumes: the declared condition in force (one of simulation.inject) and the request it follows. Every beat's record is what the simulation judges for that request at the beat's story time.","required":["condition","request"],"additionalProperties":false,"properties":{"condition":{"$ref":"#/$defs/id"},"request":{"$ref":"#/$defs/id"}}},"elements":{"type":"object","required":["person","objective","obligation","complication","decision","evidence"],"additionalProperties":false,"properties":{"person":{"$ref":"#/$defs/element"},"objective":{"$ref":"#/$defs/element"},"obligation":{"$ref":"#/$defs/element"},"complication":{"$ref":"#/$defs/element"},"decision":{"$ref":"#/$defs/element"},"evidence":{"$ref":"#/$defs/element"}}},"dispositions":{"type":"object","required":["met","missed","open"],"additionalProperties":false,"properties":{"met":{"$ref":"#/$defs/text"},"missed":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"}}},"conditions":{"type":"object","description":"Where the lesson declares its laboratory conditions (an array of {id, condition, observable, …}) and which of them this episode draws.","required":["from","pointer","shown"],"additionalProperties":false,"properties":{"from":{"type":"string","pattern":"^src/content/[a-z0-9/_-]+\\.json$"},"pointer":{"type":"string","pattern":"^(/[^/]+)+$"},"shown":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}},"beats":{"type":"array","minItems":2,"maxItems":64,"items":{"type":"object","description":"One beat of the story, timed in seconds from its start. steps: the flow steps it plays, in order, starting at `at`, each a step of edges that set out together. blocking: the mark each cast member ends the beat on; a change is walked, starting at walkAt. actions: a cast member's own movement (an action of its rig) at a time. lines: what is said, and when. record: the followed request's disposition at the beat's end. card: the card the beat shows. decisions: the decisions the Interactive training edition stops for here.","required":["id","title","teaches","seconds","shot","lines","sound"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"teaches":{"enum":["invariant","promise","contract","composition","evidence","realization","evolution"]},"seconds":{"type":"number","minimum":3,"maximum":60},"clock":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"steps":{"type":"object","required":["at","edges"],"additionalProperties":false,"properties":{"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"},"edges":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}}},"blocking":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/id"}},"walkAt":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"},"actions":{"type":"array","maxItems":48,"items":{"type":"object","required":["who","action","at"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"action":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"}}}},"shot":{"type":"object","required":["frame","view"],"additionalProperties":false,"properties":{"frame":{"$ref":"#/$defs/frame"},"view":{"$ref":"#/$defs/id"}}},"lines":{"type":"array","maxItems":16,"items":{"type":"object","required":["speaker","at","text"],"additionalProperties":false,"properties":{"speaker":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"},"text":{"$ref":"#/$defs/text"}}}},"sound":{"type":"object","required":["intensity"],"additionalProperties":false,"properties":{"intensity":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"},"cues":{"type":"array","maxItems":6,"items":{"type":"object","required":["cue","at"],"additionalProperties":false,"properties":{"cue":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"}}}}}},"conditions":{"type":"array","maxItems":8,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"record":{"enum":["open","met","missed"]},"card":{"enum":["sli","debrief"]},"decisions":{"type":"array","minItems":1,"maxItems":8,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"tally":{"type":"object","description":"How many of the population stand at each stage as this beat plays (population.stages ids). The dashboard keeps the last tally of the beats played so far.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"integer","minimum":0,"maximum":100000}},"measured":{"type":"object","description":"The population's measures as this beat plays, by measure id (population.measures), where they change. The dashboard keeps each measure's last value of the beats played so far.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"number","minimum":0,"maximum":100000}},"journeys":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["mark","at"],"properties":{"mark":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"}}}}}}}},"cards":{"type":"object","required":["sli","debrief"],"additionalProperties":false,"properties":{"sli":{"type":"object","required":["title","top","bottom","policy","from"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"top":{"$ref":"#/$defs/text"},"bottom":{"$ref":"#/$defs/text"},"policy":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/texts"}}},"debrief":{"type":"object","required":["title","demonstrate","proof","next"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"demonstrate":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"proof":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","required":["name","text"],"additionalProperties":false,"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}},"next":{"type":"object","required":["lesson","title","says"],"additionalProperties":false,"properties":{"lesson":{"type":"string","pattern":"^[A-Z][0-9]{2}\\.[0-9]+$"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"says":{"$ref":"#/$defs/text"}}}}}}},"decisions":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","description":"A decision the character can legitimately make, from one of the lesson's exercises. Exactly one option holds. chosen: the option the story's character takes, so the story plays that option's beats; required when an option plays beats of its own.","required":["id","asks","exercise","prompt","options"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"asks":{"$ref":"#/$defs/text"},"exercise":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"prompt":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"options":{"type":"array","minItems":2,"maxItems":6,"items":{"$ref":"#/$defs/option"}},"chosen":{"$ref":"#/$defs/id"}}}},"simulation":{"type":"object","description":"What the Simulation edition can inject and observe, every one a condition the lesson declares, and the synthetic requests it judges (scripts/simulate.js). reconciled: when reconciliation establishes each request's result without an injected condition (none) and with each one; null when it does not within the simulated week. Every value here is simulated.","required":["inject","observe","baseline","requests","clock","rules","clockDays","baselineCondition"],"additionalProperties":false,"properties":{"inject":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"observe":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"baseline":{"$ref":"#/$defs/text"},"requests":{"type":"array","minItems":1,"maxItems":24,"items":{"type":"object","required":["id","label","admitted","received","deadline","reconciled","resultsByOption"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"admitted":{"enum":["accepted","refused"]},"received":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"deadline":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"reconciled":{"type":"object","required":["none"],"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},{"type":"null"}]}},"resultsByOption":{"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},{"type":"null"}]}}}}},"clock":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"}},"rules":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["state","minimum","scope"],"properties":{"state":{"enum":["open","missed","met","refused"]},"minimum":{"type":"integer","minimum":1},"scope":{"enum":["injected","always"]}}}},"clockDays":{"const":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]},"baselineCondition":{"const":"none"}}},"playback":{"type":"object","description":"What each kind of retained event lights on the flow when the Playback edition replays a run: the steps of edges it plays, in order.","required":["kinds"],"additionalProperties":false,"properties":{"kinds":{"type":"object","propertyNames":{"enum":["received","refused","accepted","acknowledged","reconciled","judged"]},"additionalProperties":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/id"}}}}}},"population":{"type":"object","description":"The population the story plays out over, when it is more than the requests the simulation follows (100 orders, say): how many there are, what one is called and the stages each one passes, counted beat by beat (beats[].tally). accepted names the stage that counts acceptance and fulfilled the one that counts the authoritative result; exception stages count the ones that left the path. The dashboard draws the tally as of the beat playing, beside the followed requests' own records.","required":["size","label","stages"],"additionalProperties":false,"properties":{"size":{"type":"integer","minimum":2,"maximum":100000},"label":{"$ref":"#/$defs/text"},"stages":{"type":"array","minItems":2,"maxItems":16,"items":{"type":"object","required":["id","label","kind"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"kind":{"enum":["accepted","progress","fulfilled","exception"]}}}},"measures":{"type":"array","maxItems":12,"description":"What the dashboard shows that is not a count of a stage (inventory accuracy, processing time), each with its unit; beats[].measured gives their values as the story plays.","items":{"type":"object","required":["id","label","unit"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"unit":{"enum":["percent","minutes","hours","count"]}}}}}},"words":{"type":"object","description":"Words this episode says in place of the world's (data/words.json), group then key: its role in training, what it calls a request. Any key the world has; nothing else.","minProperties":1,"propertyNames":{"pattern":"^[a-z][a-zA-Z0-9]*$"},"additionalProperties":{"type":"object","minProperties":1,"propertyNames":{"pattern":"^[a-z][a-zA-Z0-9]*$"},"additionalProperties":{"$ref":"#/$defs/text"}}},"draws":{"type":"object","description":"What an edition draws for this episode, in place of data/editions.json's, by edition id.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/text"}},"machines":{"type":"array","maxItems":96,"description":"The world's machines and equipment that stand in the story without being nodes of the lesson's diagram (a robot, a forklift, a truck, a parcel, a shelf rack, a conveyor): each is one of the world types (data/objects/world/), named on stage as a character is and starting on a mark. The beats move one as they move a cast member (blocking, walkAt), and it plays its type's move action (stage.move) while it travels; their actions play its rig's others.","items":{"type":"object","required":["id","object","name","home"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"object":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"home":{"$ref":"#/$defs/id"},"does":{"$ref":"#/$defs/text"}}}}}};
-const schema1477 = {"type":"array","items":{"type":"number","minimum":-10,"maximum":10},"minItems":2,"maxItems":2};
-const schema1490 = {"type":"string","description":"A time on the story's week, day then 24-hour time. Story time, never a measurement.","pattern":"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"};
-const schema1491 = {"type":"number","minimum":0,"maximum":600};
-const schema1504 = {"type":"number","minimum":0,"maximum":1};
-const pattern880 = new RegExp("^(?:[A-Z])?[0-9]{2}$", "u");
-const pattern756 = new RegExp("^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$", "u");
-const pattern927 = new RegExp("^[A-Z][0-9]{2}\\.[0-9]+$", "u");
-const pattern958 = new RegExp("^[a-z][a-zA-Z0-9]*$", "u");
-const schema1462 = {"oneOf":[{"$ref":"#/$defs/authored"},{"$ref":"#/$defs/pointer"},{"$ref":"#/$defs/quote"},{"$ref":"#/$defs/composed"}]};
-const schema1463 = {"type":"object","description":"Copy this design writes. Listed on the review page for the owner to confirm; it states nothing the lesson does not.","required":["authored"],"additionalProperties":false,"properties":{"authored":{"type":"string","minLength":1,"maxLength":400}}};
-const schema1465 = {"type":"object","required":["from","quote"],"additionalProperties":false,"properties":{"from":{"enum":["design-discussion.md","description"]},"quote":{"type":"string","minLength":1,"maxLength":400}}};
-const schema1466 = {"type":"object","required":["composed","run"],"additionalProperties":false,"properties":{"composed":{"type":"string","minLength":1,"maxLength":400},"run":{"type":"string","pattern":"^[0-9a-f][0-9a-f-]{7,63}$"}}};
-const pattern878 = new RegExp("^[0-9a-f][0-9a-f-]{7,63}$", "u");
+const schema1466 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json","title":"Accepted Learning Studio business-world episode","description":"The composed episode and its references. Evidence and source lessons remain by identity and digest in their owning systems. Synthetic outcomes are labeled in the simulation and playback editions.","type":"object","additionalProperties":false,"required":["source","episode","diagram","scene","tabletop","retained","world","teaching","voices"],"properties":{"source":{"type":"object","additionalProperties":false,"required":["file","digest"],"properties":{"file":{"type":"string","pattern":"^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$"},"digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}}},"episode":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json"},"diagram":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json"},"scene":{"type":"object","additionalProperties":false,"required":["diagram","objects","spacing"],"properties":{"diagram":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"objects":{"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}},"spacing":{"type":"object","additionalProperties":false,"required":["columns","rows"],"properties":{"columns":{"type":"array","items":{"type":"integer","minimum":0}},"rows":{"type":"array","items":{"type":"integer","minimum":0}}}},"variants":{"type":"object","minProperties":1,"propertyNames":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference"}}}},"tabletop":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json"},"retained":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json"},"world":{"type":"object","additionalProperties":false,"required":["roles","places","characters","existing"],"properties":{"roles":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/roles/items"}},"places":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/places/items"}},"characters":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/characters/items"}},"existing":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}}}},"teaching":{"type":"object","additionalProperties":false,"required":["invariant","promise","boundaries","conditions","proof"],"properties":{"invariant":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"promise":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"boundaries":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","owner","input","evidence","policy"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"owner":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"input":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"policy":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}},"conditions":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","boundary","expected","observable"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"boundary":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"expected":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"observable":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}},"proof":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","name","text"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}}}},"voices":{"type":"object","propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/content/learning-world-film/v1.json#/properties/voices/additionalProperties"}}}};
+const schema1469 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":48};
+const schema1671 = {"type":"object","additionalProperties":false,"properties":{"base":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"clothing":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"color":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"prop":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"fitting":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"motion":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"}},"required":["base"]};
+const schema1472 = {"type":"object","description":"Words that already exist in a content file, named by JSON pointer and drawn as they are. The pointer must reach a string.","required":["from","pointer"],"additionalProperties":false,"properties":{"from":{"type":"string","pattern":"^src/content/[a-z0-9/_-]+\\.json$"},"pointer":{"type":"string","pattern":"^(/[^/]+)+$"}}};
+const schema1742 = {"type":"object","required":["natural","basic","pitch","pace"],"additionalProperties":false,"properties":{"natural":{"type":"string"},"basic":{"type":"string"},"pitch":{"enum":["extraLow","low","default","high","extraHigh"]},"pace":{"type":"number","minimum":0.5,"maximum":2}}};
+const pattern882 = new RegExp("^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$", "u");
+const pattern648 = new RegExp("^sha256:[a-f0-9]{64}$", "u");
+const pattern147 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
+const pattern885 = new RegExp("^src/content/[a-z0-9/_-]+\\.json$", "u");
+const pattern886 = new RegExp("^(/[^/]+)+$", "u");
+const schema1467 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json","title":"The business world: an episode","description":"One simulated business-world episode from an approved composition, bound to the Learning Studio lesson that grounds its rules and evidence.","type":"object","required":["v","id","title","logline","label","teaches","scene","cast","story","elements","dispositions","conditions","beats","cards","decisions","simulation","playback"],"additionalProperties":false,"$defs":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"texts":{"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}},"element":{"type":"object","description":"says: what this element is in the story. from: the lesson's words it rests on, drawn beside it.","required":["says","from"],"additionalProperties":false,"properties":{"says":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/texts"}}},"frame":{"description":"What the shot frames: node and cast ids (a cast member where its mark puts it at the beat's end), every part of the scene, or the parts of the flow step the dot is on.","oneOf":[{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},{"enum":["all","step"]}]},"option":{"type":"object","required":["id","says","holds","because","shows"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"says":{"$ref":"#/$defs/text"},"holds":{"type":"boolean"},"because":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"shows":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"plays":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"flow":{"oneOf":[{"$ref":"#/$defs/id"},{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}],"description":"The flow or flows the path this option takes plays, when they are not the scene's."},"condition":{"$ref":"#/$defs/id"}},"description":"One answer to a decision. plays: the beats that play only when this option is chosen (the story's own when it is the decision's chosen, the learner's in training): a branch of the story, after the beat that asks. flow: the diagram flow those beats play, when it is not the scene's. condition: the declared condition this choice puts in force for every record from then on (none, or one the simulation injects)."}},"properties":{"v":{"const":1},"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"logline":{"$ref":"#/$defs/text"},"label":{"$ref":"#/$defs/text"},"teaches":{"type":"object","required":["course","module","lesson","brief","title","question"],"additionalProperties":false,"properties":{"course":{"$ref":"#/$defs/id"},"module":{"type":"string","pattern":"^(?:[A-Z])?[0-9]{2}$"},"lesson":{"type":"string","minLength":1,"maxLength":48},"brief":{"type":"string","minLength":1,"maxLength":48},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"question":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}},"scene":{"type":"object","description":"The stage: the lesson's orchestrated diagram (as this design proposes to revise it) and the flow the story plays, the places that dress its cells and the marks the cast stands on.","required":["diagram","flow","places","marks"],"additionalProperties":false,"properties":{"diagram":{"$ref":"#/$defs/id"},"flow":{"oneOf":[{"$ref":"#/$defs/id"},{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}],"description":"The flow of the proposed diagram the story's beats play, or the flows they play one after another when the story moves more information than one flow holds (a Learning Studio flow passes each edge once, twelve at most)."},"places":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","required":["place","nodes"],"additionalProperties":false,"properties":{"place":{"$ref":"#/$defs/id"},"nodes":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}}},"marks":{"type":"array","minItems":1,"maxItems":128,"items":{"type":"object","required":["id","node","offset","facing"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"node":{"$ref":"#/$defs/id"},"offset":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/vec2"},"facing":{"type":"number","minimum":-180,"maximum":180}}}},"does":{"type":"object","description":"What each node of the scene is responsible for, in a sentence: the inspector says it when the node is picked.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/text"}},"carries":{"type":"object","description":"What each edge of the scene carries, in a few words: the inspector says it beside the part on the other end.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/text"}}}},"cast":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"object","description":"A character on stage. plays: the diagram node this character is (the node keeps its identity; the character is drawn in its place). home: the mark they start on.","required":["character","home"],"additionalProperties":false,"properties":{"character":{"$ref":"#/$defs/id"},"plays":{"$ref":"#/$defs/id"},"home":{"$ref":"#/$defs/id"}}}},"story":{"type":"object","description":"What the told story assumes: the declared condition in force (one of simulation.inject) and the request it follows. Every beat's record is what the simulation judges for that request at the beat's story time.","required":["condition","request"],"additionalProperties":false,"properties":{"condition":{"$ref":"#/$defs/id"},"request":{"$ref":"#/$defs/id"}}},"elements":{"type":"object","required":["person","objective","obligation","complication","decision","evidence"],"additionalProperties":false,"properties":{"person":{"$ref":"#/$defs/element"},"objective":{"$ref":"#/$defs/element"},"obligation":{"$ref":"#/$defs/element"},"complication":{"$ref":"#/$defs/element"},"decision":{"$ref":"#/$defs/element"},"evidence":{"$ref":"#/$defs/element"}}},"dispositions":{"type":"object","required":["met","missed","open"],"additionalProperties":false,"properties":{"met":{"$ref":"#/$defs/text"},"missed":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"}}},"conditions":{"type":"object","description":"Where the lesson declares its laboratory conditions (an array of {id, condition, observable, …}) and which of them this episode draws.","required":["from","pointer","shown"],"additionalProperties":false,"properties":{"from":{"type":"string","pattern":"^src/content/[a-z0-9/_-]+\\.json$"},"pointer":{"type":"string","pattern":"^(/[^/]+)+$"},"shown":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}},"beats":{"type":"array","minItems":2,"maxItems":64,"items":{"type":"object","description":"One beat of the story, timed in seconds from its start. steps: the flow steps it plays, in order, starting at `at`, each a step of edges that set out together. blocking: the mark each cast member ends the beat on; a change is walked, starting at walkAt. actions: a cast member's own movement (an action of its rig) at a time. lines: what is said, and when. record: the followed request's disposition at the beat's end. card: the card the beat shows. decisions: the decisions the Interactive training edition stops for here.","required":["id","title","teaches","seconds","shot","lines","sound"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/text"},"teaches":{"enum":["invariant","promise","contract","composition","evidence","realization","evolution"]},"seconds":{"type":"number","minimum":3,"maximum":60},"clock":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"steps":{"type":"object","required":["at","edges"],"additionalProperties":false,"properties":{"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"},"edges":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}}}},"blocking":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/id"}},"walkAt":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"},"actions":{"type":"array","maxItems":48,"items":{"type":"object","required":["who","action","at"],"additionalProperties":false,"properties":{"who":{"$ref":"#/$defs/id"},"action":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"}}}},"shot":{"type":"object","required":["frame","view"],"additionalProperties":false,"properties":{"frame":{"$ref":"#/$defs/frame"},"view":{"$ref":"#/$defs/id"}}},"lines":{"type":"array","maxItems":16,"items":{"type":"object","required":["speaker","at","text"],"additionalProperties":false,"properties":{"speaker":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"},"text":{"$ref":"#/$defs/text"}}}},"sound":{"type":"object","required":["intensity"],"additionalProperties":false,"properties":{"intensity":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"},"cues":{"type":"array","maxItems":6,"items":{"type":"object","required":["cue","at"],"additionalProperties":false,"properties":{"cue":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"}}}}}},"conditions":{"type":"array","maxItems":8,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"record":{"enum":["open","met","missed"]},"card":{"enum":["sli","debrief"]},"decisions":{"type":"array","minItems":1,"maxItems":8,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"tally":{"type":"object","description":"How many of the population stand at each stage as this beat plays (population.stages ids). The dashboard keeps the last tally of the beats played so far.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"integer","minimum":0,"maximum":100000}},"measured":{"type":"object","description":"The population's measures as this beat plays, by measure id (population.measures), where they change. The dashboard keeps each measure's last value of the beats played so far.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"number","minimum":0,"maximum":100000}},"journeys":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["mark","at"],"properties":{"mark":{"$ref":"#/$defs/id"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"}}}}}}}},"cards":{"type":"object","required":["sli","debrief"],"additionalProperties":false,"properties":{"sli":{"type":"object","required":["title","top","bottom","policy","from"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"top":{"$ref":"#/$defs/text"},"bottom":{"$ref":"#/$defs/text"},"policy":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/texts"}}},"debrief":{"type":"object","required":["title","demonstrate","proof","next"],"additionalProperties":false,"properties":{"title":{"$ref":"#/$defs/text"},"demonstrate":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"proof":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"object","required":["name","text"],"additionalProperties":false,"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}}}},"next":{"type":"object","required":["lesson","title","says"],"additionalProperties":false,"properties":{"lesson":{"type":"string","pattern":"^[A-Z][0-9]{2}\\.[0-9]+$"},"title":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"says":{"$ref":"#/$defs/text"}}}}}}},"decisions":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","description":"A decision the character can legitimately make, from one of the lesson's exercises. Exactly one option holds. chosen: the option the story's character takes, so the story plays that option's beats; required when an option plays beats of its own.","required":["id","asks","exercise","prompt","options"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"asks":{"$ref":"#/$defs/text"},"exercise":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"prompt":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"options":{"type":"array","minItems":2,"maxItems":6,"items":{"$ref":"#/$defs/option"}},"chosen":{"$ref":"#/$defs/id"}}}},"simulation":{"type":"object","description":"What the Simulation edition can inject and observe, every one a condition the lesson declares, and the synthetic requests it judges (scripts/simulate.js). reconciled: when reconciliation establishes each request's result without an injected condition (none) and with each one; null when it does not within the simulated week. Every value here is simulated.","required":["inject","observe","baseline","requests","clock","rules","clockDays","baselineCondition"],"additionalProperties":false,"properties":{"inject":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"observe":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"baseline":{"$ref":"#/$defs/text"},"requests":{"type":"array","minItems":1,"maxItems":24,"items":{"type":"object","required":["id","label","admitted","received","deadline","reconciled","resultsByOption"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"admitted":{"enum":["accepted","refused"]},"received":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"deadline":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"reconciled":{"type":"object","required":["none"],"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},{"type":"null"}]}},"resultsByOption":{"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},{"type":"null"}]}}}}},"clock":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"}},"rules":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"required":["state","minimum","scope"],"properties":{"state":{"enum":["open","missed","met","refused"]},"minimum":{"type":"integer","minimum":1},"scope":{"enum":["injected","always"]}}}},"clockDays":{"const":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]},"baselineCondition":{"const":"none"}}},"playback":{"type":"object","description":"What each kind of retained event lights on the flow when the Playback edition replays a run: the steps of edges it plays, in order.","required":["kinds"],"additionalProperties":false,"properties":{"kinds":{"type":"object","propertyNames":{"enum":["received","refused","accepted","acknowledged","reconciled","judged"]},"additionalProperties":{"type":"array","minItems":1,"maxItems":6,"items":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/id"}}}}}},"population":{"type":"object","description":"The population the story plays out over, when it is more than the requests the simulation follows (100 orders, say): how many there are, what one is called and the stages each one passes, counted beat by beat (beats[].tally). accepted names the stage that counts acceptance and fulfilled the one that counts the authoritative result; exception stages count the ones that left the path. The dashboard draws the tally as of the beat playing, beside the followed requests' own records.","required":["size","label","stages"],"additionalProperties":false,"properties":{"size":{"type":"integer","minimum":2,"maximum":100000},"label":{"$ref":"#/$defs/text"},"stages":{"type":"array","minItems":2,"maxItems":16,"items":{"type":"object","required":["id","label","kind"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"kind":{"enum":["accepted","progress","fulfilled","exception"]}}}},"measures":{"type":"array","maxItems":12,"description":"What the dashboard shows that is not a count of a stage (inventory accuracy, processing time), each with its unit; beats[].measured gives their values as the story plays.","items":{"type":"object","required":["id","label","unit"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/text"},"unit":{"enum":["percent","minutes","hours","count"]}}}}}},"words":{"type":"object","description":"Words this episode says in place of the world's (data/words.json), group then key: its role in training, what it calls a request. Any key the world has; nothing else.","minProperties":1,"propertyNames":{"pattern":"^[a-z][a-zA-Z0-9]*$"},"additionalProperties":{"type":"object","minProperties":1,"propertyNames":{"pattern":"^[a-z][a-zA-Z0-9]*$"},"additionalProperties":{"$ref":"#/$defs/text"}}},"draws":{"type":"object","description":"What an edition draws for this episode, in place of data/editions.json's, by edition id.","minProperties":1,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/text"}},"machines":{"type":"array","maxItems":96,"description":"The world's machines and equipment that stand in the story without being nodes of the lesson's diagram (a robot, a forklift, a truck, a parcel, a shelf rack, a conveyor): each is one of the world types (data/objects/world/), named on stage as a character is and starting on a mark. The beats move one as they move a cast member (blocking, walkAt), and it plays its type's move action (stage.move) while it travels; their actions play its rig's others.","items":{"type":"object","required":["id","object","name","home"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"object":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/text"},"home":{"$ref":"#/$defs/id"},"does":{"$ref":"#/$defs/text"}}}}}};
+const schema1485 = {"type":"array","items":{"type":"number","minimum":-10,"maximum":10},"minItems":2,"maxItems":2};
+const schema1498 = {"type":"string","description":"A time on the story's week, day then 24-hour time. Story time, never a measurement.","pattern":"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"};
+const schema1499 = {"type":"number","minimum":0,"maximum":600};
+const schema1512 = {"type":"number","minimum":0,"maximum":1};
+const pattern889 = new RegExp("^(?:[A-Z])?[0-9]{2}$", "u");
+const pattern765 = new RegExp("^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$", "u");
+const pattern936 = new RegExp("^[A-Z][0-9]{2}\\.[0-9]+$", "u");
+const pattern967 = new RegExp("^[a-z][a-zA-Z0-9]*$", "u");
+const schema1470 = {"oneOf":[{"$ref":"#/$defs/authored"},{"$ref":"#/$defs/pointer"},{"$ref":"#/$defs/quote"},{"$ref":"#/$defs/composed"}]};
+const schema1471 = {"type":"object","description":"Copy this design writes. Listed on the review page for the owner to confirm; it states nothing the lesson does not.","required":["authored"],"additionalProperties":false,"properties":{"authored":{"type":"string","minLength":1,"maxLength":400}}};
+const schema1473 = {"type":"object","required":["from","quote"],"additionalProperties":false,"properties":{"from":{"enum":["design-discussion.md","description"]},"quote":{"type":"string","minLength":1,"maxLength":400}}};
+const schema1474 = {"type":"object","required":["composed","run"],"additionalProperties":false,"properties":{"composed":{"type":"string","minLength":1,"maxLength":400},"run":{"type":"string","pattern":"^[0-9a-f][0-9a-f-]{7,63}$"}}};
+const pattern887 = new RegExp("^[0-9a-f][0-9a-f-]{7,63}$", "u");
 
-function validate985(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate988(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate985.evaluated;
+const evaluated0 = validate988.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -13998,7 +13998,7 @@ errors++;
 if(data.from !== undefined){
 let data1 = data.from;
 if(typeof data1 === "string"){
-if(!pattern876.test(data1)){
+if(!pattern885.test(data1)){
 const err9 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -14023,7 +14023,7 @@ errors++;
 if(data.pointer !== undefined){
 let data2 = data.pointer;
 if(typeof data2 === "string"){
-if(!pattern877.test(data2)){
+if(!pattern886.test(data2)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -14106,7 +14106,7 @@ errors++;
 if(data.from !== undefined){
 let data3 = data.from;
 if(!((data3 === "design-discussion.md") || (data3 === "description"))){
-const err17 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/quote/properties/from/enum",keyword:"enum",params:{allowedValues: schema1465.properties.from.enum},message:"must be equal to one of the allowed values"};
+const err17 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/quote/properties/from/enum",keyword:"enum",params:{allowedValues: schema1473.properties.from.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -14247,7 +14247,7 @@ errors++;
 if(data.run !== undefined){
 let data6 = data.run;
 if(typeof data6 === "string"){
-if(!pattern878.test(data6)){
+if(!pattern887.test(data6)){
 const err28 = {instancePath:instancePath+"/run",schemaPath:"#/$defs/composed/properties/run/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f][0-9a-f-]{7,63}$"},message:"must match pattern \""+"^[0-9a-f][0-9a-f-]{7,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -14317,19 +14317,19 @@ vErrors = null;
 }
 }
 }
-validate985.errors = vErrors;
+validate988.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate985.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate988.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema1485 = {"type":"object","description":"says: what this element is in the story. from: the lesson's words it rests on, drawn beside it.","required":["says","from"],"additionalProperties":false,"properties":{"says":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/texts"}}};
-const schema1486 = {"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}};
+const schema1493 = {"type":"object","description":"says: what this element is in the story. from: the lesson's words it rests on, drawn beside it.","required":["says","from"],"additionalProperties":false,"properties":{"says":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/texts"}}};
+const schema1494 = {"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"}};
 
-function validate993(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate996(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate993.evaluated;
+const evaluated0 = validate996.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14396,7 +14396,7 @@ errors++;
 if(data0.from !== undefined){
 let data1 = data0.from;
 if(typeof data1 === "string"){
-if(!pattern876.test(data1)){
+if(!pattern885.test(data1)){
 const err5 = {instancePath:instancePath+"/" + i0+"/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -14421,7 +14421,7 @@ errors++;
 if(data0.pointer !== undefined){
 let data2 = data0.pointer;
 if(typeof data2 === "string"){
-if(!pattern877.test(data2)){
+if(!pattern886.test(data2)){
 const err7 = {instancePath:instancePath+"/" + i0+"/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -14466,16 +14466,16 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate993.errors = vErrors;
+validate996.errors = vErrors;
 return errors === 0;
 }
-validate993.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate996.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate991(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate994(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate991.evaluated;
+const evaluated0 = validate994.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14516,14 +14516,14 @@ errors++;
 }
 }
 if(data.says !== undefined){
-if(!(validate985(data.says, {instancePath:instancePath+"/says",parentData:data,parentDataProperty:"says",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data.says, {instancePath:instancePath+"/says",parentData:data,parentDataProperty:"says",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data.from !== undefined){
-if(!(validate993(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate996(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate996.errors : vErrors.concat(validate996.errors);
 errors = vErrors.length;
 }
 }
@@ -14538,17 +14538,17 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate991.errors = vErrors;
+validate994.errors = vErrors;
 return errors === 0;
 }
-validate991.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate994.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1499 = {"description":"What the shot frames: node and cast ids (a cast member where its mark puts it at the beat's end), every part of the scene, or the parts of the flow step the dot is on.","oneOf":[{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},{"enum":["all","step"]}]};
+const schema1507 = {"description":"What the shot frames: node and cast ids (a cast member where its mark puts it at the beat's end), every part of the scene, or the parts of the flow step the dot is on.","oneOf":[{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},{"enum":["all","step"]}]};
 
-function validate1005(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1008(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1005.evaluated;
+const evaluated0 = validate1008.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14594,7 +14594,7 @@ vErrors.push(err2);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err3 = {instancePath:instancePath+"/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -14655,7 +14655,7 @@ var items0 = true;
 }
 const _errs6 = errors;
 if(!((data === "all") || (data === "step"))){
-const err7 = {instancePath,schemaPath:"#/oneOf/1/enum",keyword:"enum",params:{allowedValues: schema1499.oneOf[1].enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath,schemaPath:"#/oneOf/1/enum",keyword:"enum",params:{allowedValues: schema1507.oneOf[1].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -14696,18 +14696,18 @@ vErrors = null;
 }
 }
 }
-validate1005.errors = vErrors;
+validate1008.errors = vErrors;
 evaluated0.items = items0;
 return errors === 0;
 }
-validate1005.evaluated = {"dynamicProps":false,"dynamicItems":true};
+validate1008.evaluated = {"dynamicProps":false,"dynamicItems":true};
 
-const schema1521 = {"type":"object","required":["id","says","holds","because","shows"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"says":{"$ref":"#/$defs/text"},"holds":{"type":"boolean"},"because":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"shows":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"plays":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"flow":{"oneOf":[{"$ref":"#/$defs/id"},{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}],"description":"The flow or flows the path this option takes plays, when they are not the scene's."},"condition":{"$ref":"#/$defs/id"}},"description":"One answer to a decision. plays: the beats that play only when this option is chosen (the story's own when it is the decision's chosen, the learner's in training): a branch of the story, after the beat that asks. flow: the diagram flow those beats play, when it is not the scene's. condition: the declared condition this choice puts in force for every record from then on (none, or one the simulation injects)."};
+const schema1529 = {"type":"object","required":["id","says","holds","because","shows"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/id"},"says":{"$ref":"#/$defs/text"},"holds":{"type":"boolean"},"because":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"shows":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"},"plays":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"flow":{"oneOf":[{"$ref":"#/$defs/id"},{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}}],"description":"The flow or flows the path this option takes plays, when they are not the scene's."},"condition":{"$ref":"#/$defs/id"}},"description":"One answer to a decision. plays: the beats that play only when this option is chosen (the story's own when it is the decision's chosen, the learner's in training): a branch of the story, after the beat that asks. flow: the diagram flow those beats play, when it is not the scene's. condition: the declared condition this choice puts in force for every record from then on (none, or one the simulation injects)."};
 
-function validate1016(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1019(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1016.evaluated;
+const evaluated0 = validate1019.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -14790,7 +14790,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err7 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -14813,8 +14813,8 @@ errors++;
 }
 }
 if(data.says !== undefined){
-if(!(validate985(data.says, {instancePath:instancePath+"/says",parentData:data,parentDataProperty:"says",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data.says, {instancePath:instancePath+"/says",parentData:data,parentDataProperty:"says",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -14868,7 +14868,7 @@ errors++;
 if(data3.from !== undefined){
 let data4 = data3.from;
 if(typeof data4 === "string"){
-if(!pattern876.test(data4)){
+if(!pattern885.test(data4)){
 const err13 = {instancePath:instancePath+"/because/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -14893,7 +14893,7 @@ errors++;
 if(data3.pointer !== undefined){
 let data5 = data3.pointer;
 if(typeof data5 === "string"){
-if(!pattern877.test(data5)){
+if(!pattern886.test(data5)){
 const err15 = {instancePath:instancePath+"/because/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -14965,7 +14965,7 @@ errors++;
 if(data6.from !== undefined){
 let data7 = data6.from;
 if(typeof data7 === "string"){
-if(!pattern876.test(data7)){
+if(!pattern885.test(data7)){
 const err21 = {instancePath:instancePath+"/shows/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -14990,7 +14990,7 @@ errors++;
 if(data6.pointer !== undefined){
 let data8 = data6.pointer;
 if(typeof data8 === "string"){
-if(!pattern877.test(data8)){
+if(!pattern886.test(data8)){
 const err23 = {instancePath:instancePath+"/shows/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -15061,7 +15061,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern743.test(data10)){
+if(!pattern752.test(data10)){
 const err29 = {instancePath:instancePath+"/plays/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -15132,7 +15132,7 @@ vErrors.push(err33);
 }
 errors++;
 }
-if(!pattern743.test(data11)){
+if(!pattern752.test(data11)){
 const err34 = {instancePath:instancePath+"/flow",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err34];
@@ -15194,7 +15194,7 @@ vErrors.push(err38);
 }
 errors++;
 }
-if(!pattern743.test(data12)){
+if(!pattern752.test(data12)){
 const err39 = {instancePath:instancePath+"/flow/" + i2,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err39];
@@ -15293,7 +15293,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern743.test(data13)){
+if(!pattern752.test(data13)){
 const err45 = {instancePath:instancePath+"/condition",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -15326,17 +15326,17 @@ vErrors.push(err47);
 }
 errors++;
 }
-validate1016.errors = vErrors;
+validate1019.errors = vErrors;
 return errors === 0;
 }
-validate1016.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1019.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate983(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate986(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate983.evaluated;
+const evaluated0 = validate986.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -15515,7 +15515,7 @@ vErrors.push(err16);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1459.properties, key0))){
+if(!(func80.call(schema1467.properties, key0))){
 const err17 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err17];
@@ -15551,7 +15551,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern743.test(data1)){
+if(!pattern752.test(data1)){
 const err20 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -15574,20 +15574,20 @@ errors++;
 }
 }
 if(data.title !== undefined){
-if(!(validate985(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data.logline !== undefined){
-if(!(validate985(data.logline, {instancePath:instancePath+"/logline",parentData:data,parentDataProperty:"logline",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data.logline, {instancePath:instancePath+"/logline",parentData:data,parentDataProperty:"logline",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data.label !== undefined){
-if(!(validate985(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -15679,7 +15679,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern743.test(data6)){
+if(!pattern752.test(data6)){
 const err30 = {instancePath:instancePath+"/teaches/course",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -15704,7 +15704,7 @@ errors++;
 if(data5.module !== undefined){
 let data7 = data5.module;
 if(typeof data7 === "string"){
-if(!pattern880.test(data7)){
+if(!pattern889.test(data7)){
 const err32 = {instancePath:instancePath+"/teaches/module",schemaPath:"#/properties/teaches/properties/module/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z])?[0-9]{2}$"},message:"must match pattern \""+"^(?:[A-Z])?[0-9]{2}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -15834,7 +15834,7 @@ errors++;
 if(data10.from !== undefined){
 let data11 = data10.from;
 if(typeof data11 === "string"){
-if(!pattern876.test(data11)){
+if(!pattern885.test(data11)){
 const err43 = {instancePath:instancePath+"/teaches/title/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err43];
@@ -15859,7 +15859,7 @@ errors++;
 if(data10.pointer !== undefined){
 let data12 = data10.pointer;
 if(typeof data12 === "string"){
-if(!pattern877.test(data12)){
+if(!pattern886.test(data12)){
 const err45 = {instancePath:instancePath+"/teaches/title/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -15931,7 +15931,7 @@ errors++;
 if(data13.from !== undefined){
 let data14 = data13.from;
 if(typeof data14 === "string"){
-if(!pattern876.test(data14)){
+if(!pattern885.test(data14)){
 const err51 = {instancePath:instancePath+"/teaches/question/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -15956,7 +15956,7 @@ errors++;
 if(data13.pointer !== undefined){
 let data15 = data13.pointer;
 if(typeof data15 === "string"){
-if(!pattern877.test(data15)){
+if(!pattern886.test(data15)){
 const err53 = {instancePath:instancePath+"/teaches/question/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -16070,7 +16070,7 @@ vErrors.push(err62);
 }
 errors++;
 }
-if(!pattern743.test(data17)){
+if(!pattern752.test(data17)){
 const err63 = {instancePath:instancePath+"/scene/diagram",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err63];
@@ -16109,7 +16109,7 @@ vErrors.push(err65);
 }
 errors++;
 }
-if(!pattern743.test(data18)){
+if(!pattern752.test(data18)){
 const err66 = {instancePath:instancePath+"/scene/flow",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err66];
@@ -16171,7 +16171,7 @@ vErrors.push(err70);
 }
 errors++;
 }
-if(!pattern743.test(data19)){
+if(!pattern752.test(data19)){
 const err71 = {instancePath:instancePath+"/scene/flow/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err71];
@@ -16329,7 +16329,7 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(!pattern743.test(data22)){
+if(!pattern752.test(data22)){
 const err82 = {instancePath:instancePath+"/scene/places/" + i2+"/place",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err82];
@@ -16388,7 +16388,7 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(!pattern743.test(data24)){
+if(!pattern752.test(data24)){
 const err87 = {instancePath:instancePath+"/scene/places/" + i2+"/nodes/" + i3,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err87];
@@ -16558,7 +16558,7 @@ vErrors.push(err100);
 }
 errors++;
 }
-if(!pattern743.test(data27)){
+if(!pattern752.test(data27)){
 const err101 = {instancePath:instancePath+"/scene/marks/" + i5+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err101];
@@ -16593,7 +16593,7 @@ vErrors.push(err103);
 }
 errors++;
 }
-if(!pattern743.test(data28)){
+if(!pattern752.test(data28)){
 const err104 = {instancePath:instancePath+"/scene/marks/" + i5+"/node",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err104];
@@ -16771,7 +16771,7 @@ vErrors.push(err118);
 }
 errors++;
 }
-if(!pattern743.test(key7)){
+if(!pattern752.test(key7)){
 const err119 = {instancePath:instancePath+"/scene/does",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key7};
 if(vErrors === null){
 vErrors = [err119];
@@ -16805,8 +16805,8 @@ errors++;
 }
 }
 for(const key8 in data32){
-if(!(validate985(data32[key8], {instancePath:instancePath+"/scene/does/" + key8.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data32,parentDataProperty:key8,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data32[key8], {instancePath:instancePath+"/scene/does/" + key8.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data32,parentDataProperty:key8,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -16848,7 +16848,7 @@ vErrors.push(err124);
 }
 errors++;
 }
-if(!pattern743.test(key9)){
+if(!pattern752.test(key9)){
 const err125 = {instancePath:instancePath+"/scene/carries",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key9};
 if(vErrors === null){
 vErrors = [err125];
@@ -16882,8 +16882,8 @@ errors++;
 }
 }
 for(const key10 in data34){
-if(!(validate985(data34[key10], {instancePath:instancePath+"/scene/carries/" + key10.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data34,parentDataProperty:key10,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data34[key10], {instancePath:instancePath+"/scene/carries/" + key10.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data34,parentDataProperty:key10,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -16983,7 +16983,7 @@ vErrors.push(err135);
 }
 errors++;
 }
-if(!pattern743.test(data38)){
+if(!pattern752.test(data38)){
 const err136 = {instancePath:instancePath+"/cast/" + i7+"/character",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err136];
@@ -17018,7 +17018,7 @@ vErrors.push(err138);
 }
 errors++;
 }
-if(!pattern743.test(data39)){
+if(!pattern752.test(data39)){
 const err139 = {instancePath:instancePath+"/cast/" + i7+"/plays",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err139];
@@ -17053,7 +17053,7 @@ vErrors.push(err141);
 }
 errors++;
 }
-if(!pattern743.test(data40)){
+if(!pattern752.test(data40)){
 const err142 = {instancePath:instancePath+"/cast/" + i7+"/home",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err142];
@@ -17147,7 +17147,7 @@ vErrors.push(err149);
 }
 errors++;
 }
-if(!pattern743.test(data42)){
+if(!pattern752.test(data42)){
 const err150 = {instancePath:instancePath+"/story/condition",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err150];
@@ -17182,7 +17182,7 @@ vErrors.push(err152);
 }
 errors++;
 }
-if(!pattern743.test(data43)){
+if(!pattern752.test(data43)){
 const err153 = {instancePath:instancePath+"/story/request",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err153];
@@ -17292,38 +17292,38 @@ errors++;
 }
 }
 if(data44.person !== undefined){
-if(!(validate991(data44.person, {instancePath:instancePath+"/elements/person",parentData:data44,parentDataProperty:"person",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate991.errors : vErrors.concat(validate991.errors);
+if(!(validate994(data44.person, {instancePath:instancePath+"/elements/person",parentData:data44,parentDataProperty:"person",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
 errors = vErrors.length;
 }
 }
 if(data44.objective !== undefined){
-if(!(validate991(data44.objective, {instancePath:instancePath+"/elements/objective",parentData:data44,parentDataProperty:"objective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate991.errors : vErrors.concat(validate991.errors);
+if(!(validate994(data44.objective, {instancePath:instancePath+"/elements/objective",parentData:data44,parentDataProperty:"objective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
 errors = vErrors.length;
 }
 }
 if(data44.obligation !== undefined){
-if(!(validate991(data44.obligation, {instancePath:instancePath+"/elements/obligation",parentData:data44,parentDataProperty:"obligation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate991.errors : vErrors.concat(validate991.errors);
+if(!(validate994(data44.obligation, {instancePath:instancePath+"/elements/obligation",parentData:data44,parentDataProperty:"obligation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
 errors = vErrors.length;
 }
 }
 if(data44.complication !== undefined){
-if(!(validate991(data44.complication, {instancePath:instancePath+"/elements/complication",parentData:data44,parentDataProperty:"complication",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate991.errors : vErrors.concat(validate991.errors);
+if(!(validate994(data44.complication, {instancePath:instancePath+"/elements/complication",parentData:data44,parentDataProperty:"complication",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
 errors = vErrors.length;
 }
 }
 if(data44.decision !== undefined){
-if(!(validate991(data44.decision, {instancePath:instancePath+"/elements/decision",parentData:data44,parentDataProperty:"decision",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate991.errors : vErrors.concat(validate991.errors);
+if(!(validate994(data44.decision, {instancePath:instancePath+"/elements/decision",parentData:data44,parentDataProperty:"decision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
 errors = vErrors.length;
 }
 }
 if(data44.evidence !== undefined){
-if(!(validate991(data44.evidence, {instancePath:instancePath+"/elements/evidence",parentData:data44,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate991.errors : vErrors.concat(validate991.errors);
+if(!(validate994(data44.evidence, {instancePath:instancePath+"/elements/evidence",parentData:data44,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
 errors = vErrors.length;
 }
 }
@@ -17385,20 +17385,20 @@ errors++;
 }
 }
 if(data51.met !== undefined){
-if(!(validate985(data51.met, {instancePath:instancePath+"/dispositions/met",parentData:data51,parentDataProperty:"met",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data51.met, {instancePath:instancePath+"/dispositions/met",parentData:data51,parentDataProperty:"met",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data51.missed !== undefined){
-if(!(validate985(data51.missed, {instancePath:instancePath+"/dispositions/missed",parentData:data51,parentDataProperty:"missed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data51.missed, {instancePath:instancePath+"/dispositions/missed",parentData:data51,parentDataProperty:"missed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data51.open !== undefined){
-if(!(validate985(data51.open, {instancePath:instancePath+"/dispositions/open",parentData:data51,parentDataProperty:"open",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data51.open, {instancePath:instancePath+"/dispositions/open",parentData:data51,parentDataProperty:"open",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -17462,7 +17462,7 @@ errors++;
 if(data55.from !== undefined){
 let data56 = data55.from;
 if(typeof data56 === "string"){
-if(!pattern876.test(data56)){
+if(!pattern885.test(data56)){
 const err173 = {instancePath:instancePath+"/conditions/from",schemaPath:"#/properties/conditions/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err173];
@@ -17487,7 +17487,7 @@ errors++;
 if(data55.pointer !== undefined){
 let data57 = data55.pointer;
 if(typeof data57 === "string"){
-if(!pattern877.test(data57)){
+if(!pattern886.test(data57)){
 const err175 = {instancePath:instancePath+"/conditions/pointer",schemaPath:"#/properties/conditions/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err175];
@@ -17536,7 +17536,7 @@ vErrors.push(err178);
 }
 errors++;
 }
-if(!pattern743.test(data59)){
+if(!pattern752.test(data59)){
 const err179 = {instancePath:instancePath+"/conditions/shown/" + i8,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err179];
@@ -17700,7 +17700,7 @@ vErrors.push(err192);
 errors++;
 }
 for(const key16 in data61){
-if(!(func80.call(schema1459.properties.beats.items.properties, key16))){
+if(!(func80.call(schema1467.properties.beats.items.properties, key16))){
 const err193 = {instancePath:instancePath+"/beats/" + i10,schemaPath:"#/properties/beats/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key16},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err193];
@@ -17724,7 +17724,7 @@ vErrors.push(err194);
 }
 errors++;
 }
-if(!pattern743.test(data62)){
+if(!pattern752.test(data62)){
 const err195 = {instancePath:instancePath+"/beats/" + i10+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err195];
@@ -17747,15 +17747,15 @@ errors++;
 }
 }
 if(data61.title !== undefined){
-if(!(validate985(data61.title, {instancePath:instancePath+"/beats/" + i10+"/title",parentData:data61,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data61.title, {instancePath:instancePath+"/beats/" + i10+"/title",parentData:data61,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data61.teaches !== undefined){
 let data64 = data61.teaches;
 if(!(((((((data64 === "invariant") || (data64 === "promise")) || (data64 === "contract")) || (data64 === "composition")) || (data64 === "evidence")) || (data64 === "realization")) || (data64 === "evolution"))){
-const err197 = {instancePath:instancePath+"/beats/" + i10+"/teaches",schemaPath:"#/properties/beats/items/properties/teaches/enum",keyword:"enum",params:{allowedValues: schema1459.properties.beats.items.properties.teaches.enum},message:"must be equal to one of the allowed values"};
+const err197 = {instancePath:instancePath+"/beats/" + i10+"/teaches",schemaPath:"#/properties/beats/items/properties/teaches/enum",keyword:"enum",params:{allowedValues: schema1467.properties.beats.items.properties.teaches.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err197];
 }
@@ -17803,7 +17803,7 @@ errors++;
 if(data61.clock !== undefined){
 let data66 = data61.clock;
 if(typeof data66 === "string"){
-if(!pattern756.test(data66)){
+if(!pattern765.test(data66)){
 const err201 = {instancePath:instancePath+"/beats/" + i10+"/clock",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err201];
@@ -17956,7 +17956,7 @@ vErrors.push(err213);
 }
 errors++;
 }
-if(!pattern743.test(data71)){
+if(!pattern752.test(data71)){
 const err214 = {instancePath:instancePath+"/beats/" + i10+"/steps/edges/" + i11+"/" + i12,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err214];
@@ -18060,7 +18060,7 @@ vErrors.push(err221);
 }
 errors++;
 }
-if(!pattern743.test(key18)){
+if(!pattern752.test(key18)){
 const err222 = {instancePath:instancePath+"/beats/" + i10+"/blocking",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key18};
 if(vErrors === null){
 vErrors = [err222];
@@ -18106,7 +18106,7 @@ vErrors.push(err225);
 }
 errors++;
 }
-if(!pattern743.test(data73)){
+if(!pattern752.test(data73)){
 const err226 = {instancePath:instancePath+"/beats/" + i10+"/blocking/" + key19.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err226];
@@ -18247,7 +18247,7 @@ vErrors.push(err237);
 }
 errors++;
 }
-if(!pattern743.test(data77)){
+if(!pattern752.test(data77)){
 const err238 = {instancePath:instancePath+"/beats/" + i10+"/actions/" + i14+"/who",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err238];
@@ -18282,7 +18282,7 @@ vErrors.push(err240);
 }
 errors++;
 }
-if(!pattern743.test(data78)){
+if(!pattern752.test(data78)){
 const err241 = {instancePath:instancePath+"/beats/" + i10+"/actions/" + i14+"/action",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err241];
@@ -18399,8 +18399,8 @@ errors++;
 }
 }
 if(data80.frame !== undefined){
-if(!(validate1005(data80.frame, {instancePath:instancePath+"/beats/" + i10+"/shot/frame",parentData:data80,parentDataProperty:"frame",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1005.errors : vErrors.concat(validate1005.errors);
+if(!(validate1008(data80.frame, {instancePath:instancePath+"/beats/" + i10+"/shot/frame",parentData:data80,parentDataProperty:"frame",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1008.errors : vErrors.concat(validate1008.errors);
 errors = vErrors.length;
 }
 }
@@ -18417,7 +18417,7 @@ vErrors.push(err251);
 }
 errors++;
 }
-if(!pattern743.test(data82)){
+if(!pattern752.test(data82)){
 const err252 = {instancePath:instancePath+"/beats/" + i10+"/shot/view",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err252];
@@ -18523,7 +18523,7 @@ vErrors.push(err260);
 }
 errors++;
 }
-if(!pattern743.test(data85)){
+if(!pattern752.test(data85)){
 const err261 = {instancePath:instancePath+"/beats/" + i10+"/lines/" + i15+"/speaker",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err261];
@@ -18581,8 +18581,8 @@ errors++;
 }
 }
 if(data84.text !== undefined){
-if(!(validate985(data84.text, {instancePath:instancePath+"/beats/" + i10+"/lines/" + i15+"/text",parentData:data84,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data84.text, {instancePath:instancePath+"/beats/" + i10+"/lines/" + i15+"/text",parentData:data84,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -18732,7 +18732,7 @@ vErrors.push(err277);
 }
 errors++;
 }
-if(!pattern743.test(data92)){
+if(!pattern752.test(data92)){
 const err278 = {instancePath:instancePath+"/beats/" + i10+"/sound/cues/" + i16+"/cue",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err278];
@@ -18852,7 +18852,7 @@ vErrors.push(err287);
 }
 errors++;
 }
-if(!pattern743.test(data95)){
+if(!pattern752.test(data95)){
 const err288 = {instancePath:instancePath+"/beats/" + i10+"/conditions/" + i17,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err288];
@@ -18909,7 +18909,7 @@ errors++;
 if(data61.record !== undefined){
 let data96 = data61.record;
 if(!(((data96 === "open") || (data96 === "met")) || (data96 === "missed"))){
-const err292 = {instancePath:instancePath+"/beats/" + i10+"/record",schemaPath:"#/properties/beats/items/properties/record/enum",keyword:"enum",params:{allowedValues: schema1459.properties.beats.items.properties.record.enum},message:"must be equal to one of the allowed values"};
+const err292 = {instancePath:instancePath+"/beats/" + i10+"/record",schemaPath:"#/properties/beats/items/properties/record/enum",keyword:"enum",params:{allowedValues: schema1467.properties.beats.items.properties.record.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err292];
 }
@@ -18922,7 +18922,7 @@ errors++;
 if(data61.card !== undefined){
 let data97 = data61.card;
 if(!((data97 === "sli") || (data97 === "debrief"))){
-const err293 = {instancePath:instancePath+"/beats/" + i10+"/card",schemaPath:"#/properties/beats/items/properties/card/enum",keyword:"enum",params:{allowedValues: schema1459.properties.beats.items.properties.card.enum},message:"must be equal to one of the allowed values"};
+const err293 = {instancePath:instancePath+"/beats/" + i10+"/card",schemaPath:"#/properties/beats/items/properties/card/enum",keyword:"enum",params:{allowedValues: schema1467.properties.beats.items.properties.card.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err293];
 }
@@ -18969,7 +18969,7 @@ vErrors.push(err296);
 }
 errors++;
 }
-if(!pattern743.test(data99)){
+if(!pattern752.test(data99)){
 const err297 = {instancePath:instancePath+"/beats/" + i10+"/decisions/" + i19,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err297];
@@ -19049,7 +19049,7 @@ vErrors.push(err302);
 }
 errors++;
 }
-if(!pattern743.test(key25)){
+if(!pattern752.test(key25)){
 const err303 = {instancePath:instancePath+"/beats/" + i10+"/tally",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key25};
 if(vErrors === null){
 vErrors = [err303];
@@ -19155,7 +19155,7 @@ vErrors.push(err311);
 }
 errors++;
 }
-if(!pattern743.test(key27)){
+if(!pattern752.test(key27)){
 const err312 = {instancePath:instancePath+"/beats/" + i10+"/measured",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key27};
 if(vErrors === null){
 vErrors = [err312];
@@ -19261,7 +19261,7 @@ vErrors.push(err320);
 }
 errors++;
 }
-if(!pattern743.test(key29)){
+if(!pattern752.test(key29)){
 const err321 = {instancePath:instancePath+"/beats/" + i10+"/journeys",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key29};
 if(vErrors === null){
 vErrors = [err321];
@@ -19356,7 +19356,7 @@ vErrors.push(err328);
 }
 errors++;
 }
-if(!pattern743.test(data107)){
+if(!pattern752.test(data107)){
 const err329 = {instancePath:instancePath+"/beats/" + i10+"/journeys/" + key30.replace(/~/g, "~0").replace(/\//g, "~1")+"/" + i21+"/mark",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err329];
@@ -19574,32 +19574,32 @@ errors++;
 }
 }
 if(data110.title !== undefined){
-if(!(validate985(data110.title, {instancePath:instancePath+"/cards/sli/title",parentData:data110,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data110.title, {instancePath:instancePath+"/cards/sli/title",parentData:data110,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data110.top !== undefined){
-if(!(validate985(data110.top, {instancePath:instancePath+"/cards/sli/top",parentData:data110,parentDataProperty:"top",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data110.top, {instancePath:instancePath+"/cards/sli/top",parentData:data110,parentDataProperty:"top",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data110.bottom !== undefined){
-if(!(validate985(data110.bottom, {instancePath:instancePath+"/cards/sli/bottom",parentData:data110,parentDataProperty:"bottom",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data110.bottom, {instancePath:instancePath+"/cards/sli/bottom",parentData:data110,parentDataProperty:"bottom",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data110.policy !== undefined){
-if(!(validate985(data110.policy, {instancePath:instancePath+"/cards/sli/policy",parentData:data110,parentDataProperty:"policy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data110.policy, {instancePath:instancePath+"/cards/sli/policy",parentData:data110,parentDataProperty:"policy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data110.from !== undefined){
-if(!(validate993(data110.from, {instancePath:instancePath+"/cards/sli/from",parentData:data110,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate996(data110.from, {instancePath:instancePath+"/cards/sli/from",parentData:data110,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate996.errors : vErrors.concat(validate996.errors);
 errors = vErrors.length;
 }
 }
@@ -19671,8 +19671,8 @@ errors++;
 }
 }
 if(data116.title !== undefined){
-if(!(validate985(data116.title, {instancePath:instancePath+"/cards/debrief/title",parentData:data116,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data116.title, {instancePath:instancePath+"/cards/debrief/title",parentData:data116,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -19714,7 +19714,7 @@ errors++;
 if(data118.from !== undefined){
 let data119 = data118.from;
 if(typeof data119 === "string"){
-if(!pattern876.test(data119)){
+if(!pattern885.test(data119)){
 const err357 = {instancePath:instancePath+"/cards/debrief/demonstrate/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err357];
@@ -19739,7 +19739,7 @@ errors++;
 if(data118.pointer !== undefined){
 let data120 = data118.pointer;
 if(typeof data120 === "string"){
-if(!pattern877.test(data120)){
+if(!pattern886.test(data120)){
 const err359 = {instancePath:instancePath+"/cards/debrief/demonstrate/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err359];
@@ -19870,7 +19870,7 @@ errors++;
 if(data123.from !== undefined){
 let data124 = data123.from;
 if(typeof data124 === "string"){
-if(!pattern876.test(data124)){
+if(!pattern885.test(data124)){
 const err370 = {instancePath:instancePath+"/cards/debrief/proof/" + i22+"/name/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err370];
@@ -19895,7 +19895,7 @@ errors++;
 if(data123.pointer !== undefined){
 let data125 = data123.pointer;
 if(typeof data125 === "string"){
-if(!pattern877.test(data125)){
+if(!pattern886.test(data125)){
 const err372 = {instancePath:instancePath+"/cards/debrief/proof/" + i22+"/name/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err372];
@@ -19967,7 +19967,7 @@ errors++;
 if(data126.from !== undefined){
 let data127 = data126.from;
 if(typeof data127 === "string"){
-if(!pattern876.test(data127)){
+if(!pattern885.test(data127)){
 const err378 = {instancePath:instancePath+"/cards/debrief/proof/" + i22+"/text/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err378];
@@ -19992,7 +19992,7 @@ errors++;
 if(data126.pointer !== undefined){
 let data128 = data126.pointer;
 if(typeof data128 === "string"){
-if(!pattern877.test(data128)){
+if(!pattern886.test(data128)){
 const err380 = {instancePath:instancePath+"/cards/debrief/proof/" + i22+"/text/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err380];
@@ -20098,7 +20098,7 @@ errors++;
 if(data129.lesson !== undefined){
 let data130 = data129.lesson;
 if(typeof data130 === "string"){
-if(!pattern927.test(data130)){
+if(!pattern936.test(data130)){
 const err389 = {instancePath:instancePath+"/cards/debrief/next/lesson",schemaPath:"#/properties/cards/properties/debrief/properties/next/properties/lesson/pattern",keyword:"pattern",params:{pattern: "^[A-Z][0-9]{2}\\.[0-9]+$"},message:"must match pattern \""+"^[A-Z][0-9]{2}\\.[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err389];
@@ -20158,7 +20158,7 @@ errors++;
 if(data131.from !== undefined){
 let data132 = data131.from;
 if(typeof data132 === "string"){
-if(!pattern876.test(data132)){
+if(!pattern885.test(data132)){
 const err394 = {instancePath:instancePath+"/cards/debrief/next/title/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err394];
@@ -20183,7 +20183,7 @@ errors++;
 if(data131.pointer !== undefined){
 let data133 = data131.pointer;
 if(typeof data133 === "string"){
-if(!pattern877.test(data133)){
+if(!pattern886.test(data133)){
 const err396 = {instancePath:instancePath+"/cards/debrief/next/title/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err396];
@@ -20218,8 +20218,8 @@ errors++;
 }
 }
 if(data129.says !== undefined){
-if(!(validate985(data129.says, {instancePath:instancePath+"/cards/debrief/next/says",parentData:data129,parentDataProperty:"says",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data129.says, {instancePath:instancePath+"/cards/debrief/next/says",parentData:data129,parentDataProperty:"says",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -20361,7 +20361,7 @@ vErrors.push(err410);
 }
 errors++;
 }
-if(!pattern743.test(data137)){
+if(!pattern752.test(data137)){
 const err411 = {instancePath:instancePath+"/decisions/" + i23+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err411];
@@ -20384,8 +20384,8 @@ errors++;
 }
 }
 if(data136.asks !== undefined){
-if(!(validate985(data136.asks, {instancePath:instancePath+"/decisions/" + i23+"/asks",parentData:data136,parentDataProperty:"asks",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data136.asks, {instancePath:instancePath+"/decisions/" + i23+"/asks",parentData:data136,parentDataProperty:"asks",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -20427,7 +20427,7 @@ errors++;
 if(data139.from !== undefined){
 let data140 = data139.from;
 if(typeof data140 === "string"){
-if(!pattern876.test(data140)){
+if(!pattern885.test(data140)){
 const err416 = {instancePath:instancePath+"/decisions/" + i23+"/exercise/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err416];
@@ -20452,7 +20452,7 @@ errors++;
 if(data139.pointer !== undefined){
 let data141 = data139.pointer;
 if(typeof data141 === "string"){
-if(!pattern877.test(data141)){
+if(!pattern886.test(data141)){
 const err418 = {instancePath:instancePath+"/decisions/" + i23+"/exercise/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err418];
@@ -20524,7 +20524,7 @@ errors++;
 if(data142.from !== undefined){
 let data143 = data142.from;
 if(typeof data143 === "string"){
-if(!pattern876.test(data143)){
+if(!pattern885.test(data143)){
 const err424 = {instancePath:instancePath+"/decisions/" + i23+"/prompt/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err424];
@@ -20549,7 +20549,7 @@ errors++;
 if(data142.pointer !== undefined){
 let data144 = data142.pointer;
 if(typeof data144 === "string"){
-if(!pattern877.test(data144)){
+if(!pattern886.test(data144)){
 const err426 = {instancePath:instancePath+"/decisions/" + i23+"/prompt/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err426];
@@ -20608,8 +20608,8 @@ errors++;
 }
 const len18 = data145.length;
 for(let i24=0; i24<len18; i24++){
-if(!(validate1016(data145[i24], {instancePath:instancePath+"/decisions/" + i23+"/options/" + i24,parentData:data145,parentDataProperty:i24,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1016.errors : vErrors.concat(validate1016.errors);
+if(!(validate1019(data145[i24], {instancePath:instancePath+"/decisions/" + i23+"/options/" + i24,parentData:data145,parentDataProperty:i24,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1019.errors : vErrors.concat(validate1019.errors);
 errors = vErrors.length;
 }
 }
@@ -20638,7 +20638,7 @@ vErrors.push(err432);
 }
 errors++;
 }
-if(!pattern743.test(data147)){
+if(!pattern752.test(data147)){
 const err433 = {instancePath:instancePath+"/decisions/" + i23+"/chosen",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err433];
@@ -20806,7 +20806,7 @@ vErrors.push(err447);
 }
 errors++;
 }
-if(!pattern743.test(data150)){
+if(!pattern752.test(data150)){
 const err448 = {instancePath:instancePath+"/simulation/inject/" + i25,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err448];
@@ -20877,7 +20877,7 @@ vErrors.push(err452);
 }
 errors++;
 }
-if(!pattern743.test(data152)){
+if(!pattern752.test(data152)){
 const err453 = {instancePath:instancePath+"/simulation/observe/" + i27,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err453];
@@ -20932,8 +20932,8 @@ errors++;
 }
 }
 if(data148.baseline !== undefined){
-if(!(validate985(data148.baseline, {instancePath:instancePath+"/simulation/baseline",parentData:data148,parentDataProperty:"baseline",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data148.baseline, {instancePath:instancePath+"/simulation/baseline",parentData:data148,parentDataProperty:"baseline",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -21059,7 +21059,7 @@ vErrors.push(err467);
 }
 errors++;
 }
-if(!pattern743.test(data156)){
+if(!pattern752.test(data156)){
 const err468 = {instancePath:instancePath+"/simulation/requests/" + i29+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err468];
@@ -21082,15 +21082,15 @@ errors++;
 }
 }
 if(data155.label !== undefined){
-if(!(validate985(data155.label, {instancePath:instancePath+"/simulation/requests/" + i29+"/label",parentData:data155,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data155.label, {instancePath:instancePath+"/simulation/requests/" + i29+"/label",parentData:data155,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data155.admitted !== undefined){
 let data158 = data155.admitted;
 if(!((data158 === "accepted") || (data158 === "refused"))){
-const err470 = {instancePath:instancePath+"/simulation/requests/" + i29+"/admitted",schemaPath:"#/properties/simulation/properties/requests/items/properties/admitted/enum",keyword:"enum",params:{allowedValues: schema1459.properties.simulation.properties.requests.items.properties.admitted.enum},message:"must be equal to one of the allowed values"};
+const err470 = {instancePath:instancePath+"/simulation/requests/" + i29+"/admitted",schemaPath:"#/properties/simulation/properties/requests/items/properties/admitted/enum",keyword:"enum",params:{allowedValues: schema1467.properties.simulation.properties.requests.items.properties.admitted.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err470];
 }
@@ -21103,7 +21103,7 @@ errors++;
 if(data155.received !== undefined){
 let data159 = data155.received;
 if(typeof data159 === "string"){
-if(!pattern756.test(data159)){
+if(!pattern765.test(data159)){
 const err471 = {instancePath:instancePath+"/simulation/requests/" + i29+"/received",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err471];
@@ -21128,7 +21128,7 @@ errors++;
 if(data155.deadline !== undefined){
 let data160 = data155.deadline;
 if(typeof data160 === "string"){
-if(!pattern756.test(data160)){
+if(!pattern765.test(data160)){
 const err473 = {instancePath:instancePath+"/simulation/requests/" + i29+"/deadline",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err473];
@@ -21176,7 +21176,7 @@ vErrors.push(err476);
 }
 errors++;
 }
-if(!pattern743.test(key46)){
+if(!pattern752.test(key46)){
 const err477 = {instancePath:instancePath+"/simulation/requests/" + i29+"/reconciled",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key46};
 if(vErrors === null){
 vErrors = [err477];
@@ -21216,7 +21216,7 @@ let valid158 = false;
 let passing1 = null;
 const _errs410 = errors;
 if(typeof data162 === "string"){
-if(!pattern756.test(data162)){
+if(!pattern765.test(data162)){
 const err480 = {instancePath:instancePath+"/simulation/requests/" + i29+"/reconciled/" + key47.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err480];
@@ -21314,7 +21314,7 @@ vErrors.push(err485);
 }
 errors++;
 }
-if(!pattern743.test(key48)){
+if(!pattern752.test(key48)){
 const err486 = {instancePath:instancePath+"/simulation/requests/" + i29+"/resultsByOption",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key48};
 if(vErrors === null){
 vErrors = [err486];
@@ -21354,7 +21354,7 @@ let valid163 = false;
 let passing2 = null;
 const _errs423 = errors;
 if(typeof data164 === "string"){
-if(!pattern756.test(data164)){
+if(!pattern765.test(data164)){
 const err489 = {instancePath:instancePath+"/simulation/requests/" + i29+"/resultsByOption/" + key49.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err489];
@@ -21487,7 +21487,7 @@ const len22 = data165.length;
 for(let i30=0; i30<len22; i30++){
 let data166 = data165[i30];
 if(typeof data166 === "string"){
-if(!pattern756.test(data166)){
+if(!pattern765.test(data166)){
 const err498 = {instancePath:instancePath+"/simulation/clock/" + i30,schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err498];
@@ -21572,7 +21572,7 @@ errors++;
 if(data168.state !== undefined){
 let data169 = data168.state;
 if(!((((data169 === "open") || (data169 === "missed")) || (data169 === "met")) || (data169 === "refused"))){
-const err505 = {instancePath:instancePath+"/simulation/rules/" + key50.replace(/~/g, "~0").replace(/\//g, "~1")+"/state",schemaPath:"#/properties/simulation/properties/rules/additionalProperties/properties/state/enum",keyword:"enum",params:{allowedValues: schema1459.properties.simulation.properties.rules.additionalProperties.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err505 = {instancePath:instancePath+"/simulation/rules/" + key50.replace(/~/g, "~0").replace(/\//g, "~1")+"/state",schemaPath:"#/properties/simulation/properties/rules/additionalProperties/properties/state/enum",keyword:"enum",params:{allowedValues: schema1467.properties.simulation.properties.rules.additionalProperties.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err505];
 }
@@ -21610,7 +21610,7 @@ errors++;
 if(data168.scope !== undefined){
 let data171 = data168.scope;
 if(!((data171 === "injected") || (data171 === "always"))){
-const err508 = {instancePath:instancePath+"/simulation/rules/" + key50.replace(/~/g, "~0").replace(/\//g, "~1")+"/scope",schemaPath:"#/properties/simulation/properties/rules/additionalProperties/properties/scope/enum",keyword:"enum",params:{allowedValues: schema1459.properties.simulation.properties.rules.additionalProperties.properties.scope.enum},message:"must be equal to one of the allowed values"};
+const err508 = {instancePath:instancePath+"/simulation/rules/" + key50.replace(/~/g, "~0").replace(/\//g, "~1")+"/scope",schemaPath:"#/properties/simulation/properties/rules/additionalProperties/properties/scope/enum",keyword:"enum",params:{allowedValues: schema1467.properties.simulation.properties.rules.additionalProperties.properties.scope.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err508];
 }
@@ -21645,8 +21645,8 @@ errors++;
 }
 }
 if(data148.clockDays !== undefined){
-if(!func0(data148.clockDays, schema1459.properties.simulation.properties.clockDays.const)){
-const err511 = {instancePath:instancePath+"/simulation/clockDays",schemaPath:"#/properties/simulation/properties/clockDays/const",keyword:"const",params:{allowedValue: schema1459.properties.simulation.properties.clockDays.const},message:"must be equal to constant"};
+if(!func0(data148.clockDays, schema1467.properties.simulation.properties.clockDays.const)){
+const err511 = {instancePath:instancePath+"/simulation/clockDays",schemaPath:"#/properties/simulation/properties/clockDays/const",keyword:"const",params:{allowedValue: schema1467.properties.simulation.properties.clockDays.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err511];
 }
@@ -21711,7 +21711,7 @@ if(data175 && typeof data175 == "object" && !Array.isArray(data175)){
 for(const key53 in data175){
 const _errs450 = errors;
 if(!((((((key53 === "received") || (key53 === "refused")) || (key53 === "accepted")) || (key53 === "acknowledged")) || (key53 === "reconciled")) || (key53 === "judged"))){
-const err516 = {instancePath:instancePath+"/playback/kinds",schemaPath:"#/properties/playback/properties/kinds/propertyNames/enum",keyword:"enum",params:{allowedValues: schema1459.properties.playback.properties.kinds.propertyNames.enum},message:"must be equal to one of the allowed values",propertyName:key53};
+const err516 = {instancePath:instancePath+"/playback/kinds",schemaPath:"#/properties/playback/properties/kinds/propertyNames/enum",keyword:"enum",params:{allowedValues: schema1467.properties.playback.properties.kinds.propertyNames.enum},message:"must be equal to one of the allowed values",propertyName:key53};
 if(vErrors === null){
 vErrors = [err516];
 }
@@ -21793,7 +21793,7 @@ vErrors.push(err522);
 }
 errors++;
 }
-if(!pattern743.test(data178)){
+if(!pattern752.test(data178)){
 const err523 = {instancePath:instancePath+"/playback/kinds/" + key54.replace(/~/g, "~0").replace(/\//g, "~1")+"/" + i31+"/" + i32,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err523];
@@ -21944,8 +21944,8 @@ errors++;
 }
 }
 if(data179.label !== undefined){
-if(!(validate985(data179.label, {instancePath:instancePath+"/population/label",parentData:data179,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data179.label, {instancePath:instancePath+"/population/label",parentData:data179,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -22031,7 +22031,7 @@ vErrors.push(err542);
 }
 errors++;
 }
-if(!pattern743.test(data184)){
+if(!pattern752.test(data184)){
 const err543 = {instancePath:instancePath+"/population/stages/" + i33+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err543];
@@ -22054,15 +22054,15 @@ errors++;
 }
 }
 if(data183.label !== undefined){
-if(!(validate985(data183.label, {instancePath:instancePath+"/population/stages/" + i33+"/label",parentData:data183,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data183.label, {instancePath:instancePath+"/population/stages/" + i33+"/label",parentData:data183,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data183.kind !== undefined){
 let data186 = data183.kind;
 if(!((((data186 === "accepted") || (data186 === "progress")) || (data186 === "fulfilled")) || (data186 === "exception"))){
-const err545 = {instancePath:instancePath+"/population/stages/" + i33+"/kind",schemaPath:"#/properties/population/properties/stages/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1459.properties.population.properties.stages.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err545 = {instancePath:instancePath+"/population/stages/" + i33+"/kind",schemaPath:"#/properties/population/properties/stages/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1467.properties.population.properties.stages.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err545];
 }
@@ -22168,7 +22168,7 @@ vErrors.push(err553);
 }
 errors++;
 }
-if(!pattern743.test(data189)){
+if(!pattern752.test(data189)){
 const err554 = {instancePath:instancePath+"/population/measures/" + i34+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err554];
@@ -22191,15 +22191,15 @@ errors++;
 }
 }
 if(data188.label !== undefined){
-if(!(validate985(data188.label, {instancePath:instancePath+"/population/measures/" + i34+"/label",parentData:data188,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data188.label, {instancePath:instancePath+"/population/measures/" + i34+"/label",parentData:data188,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
 if(data188.unit !== undefined){
 let data191 = data188.unit;
 if(!((((data191 === "percent") || (data191 === "minutes")) || (data191 === "hours")) || (data191 === "count"))){
-const err556 = {instancePath:instancePath+"/population/measures/" + i34+"/unit",schemaPath:"#/properties/population/properties/measures/items/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1459.properties.population.properties.measures.items.properties.unit.enum},message:"must be equal to one of the allowed values"};
+const err556 = {instancePath:instancePath+"/population/measures/" + i34+"/unit",schemaPath:"#/properties/population/properties/measures/items/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1467.properties.population.properties.measures.items.properties.unit.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err556];
 }
@@ -22261,7 +22261,7 @@ errors++;
 for(const key58 in data192){
 const _errs487 = errors;
 if(typeof key58 === "string"){
-if(!pattern958.test(key58)){
+if(!pattern967.test(key58)){
 const err561 = {instancePath:instancePath+"/words",schemaPath:"#/properties/words/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-zA-Z0-9]*$"},message:"must match pattern \""+"^[a-z][a-zA-Z0-9]*$"+"\"",propertyName:key58};
 if(vErrors === null){
 vErrors = [err561];
@@ -22300,7 +22300,7 @@ errors++;
 for(const key60 in data193){
 const _errs491 = errors;
 if(typeof key60 === "string"){
-if(!pattern958.test(key60)){
+if(!pattern967.test(key60)){
 const err564 = {instancePath:instancePath+"/words/" + key59.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/words/additionalProperties/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-zA-Z0-9]*$"},message:"must match pattern \""+"^[a-z][a-zA-Z0-9]*$"+"\"",propertyName:key60};
 if(vErrors === null){
 vErrors = [err564];
@@ -22324,8 +22324,8 @@ errors++;
 }
 }
 for(const key61 in data193){
-if(!(validate985(data193[key61], {instancePath:instancePath+"/words/" + key59.replace(/~/g, "~0").replace(/\//g, "~1")+"/" + key61.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data193,parentDataProperty:key61,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data193[key61], {instancePath:instancePath+"/words/" + key59.replace(/~/g, "~0").replace(/\//g, "~1")+"/" + key61.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data193,parentDataProperty:key61,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -22379,7 +22379,7 @@ vErrors.push(err569);
 }
 errors++;
 }
-if(!pattern743.test(key62)){
+if(!pattern752.test(key62)){
 const err570 = {instancePath:instancePath+"/draws",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key62};
 if(vErrors === null){
 vErrors = [err570];
@@ -22413,8 +22413,8 @@ errors++;
 }
 }
 for(const key63 in data195){
-if(!(validate985(data195[key63], {instancePath:instancePath+"/draws/" + key63.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data195,parentDataProperty:key63,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data195[key63], {instancePath:instancePath+"/draws/" + key63.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data195,parentDataProperty:key63,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -22512,7 +22512,7 @@ vErrors.push(err580);
 }
 errors++;
 }
-if(!pattern743.test(data199)){
+if(!pattern752.test(data199)){
 const err581 = {instancePath:instancePath+"/machines/" + i35+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err581];
@@ -22547,7 +22547,7 @@ vErrors.push(err583);
 }
 errors++;
 }
-if(!pattern743.test(data200)){
+if(!pattern752.test(data200)){
 const err584 = {instancePath:instancePath+"/machines/" + i35+"/object",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err584];
@@ -22570,8 +22570,8 @@ errors++;
 }
 }
 if(data198.name !== undefined){
-if(!(validate985(data198.name, {instancePath:instancePath+"/machines/" + i35+"/name",parentData:data198,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data198.name, {instancePath:instancePath+"/machines/" + i35+"/name",parentData:data198,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -22588,7 +22588,7 @@ vErrors.push(err586);
 }
 errors++;
 }
-if(!pattern743.test(data202)){
+if(!pattern752.test(data202)){
 const err587 = {instancePath:instancePath+"/machines/" + i35+"/home",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err587];
@@ -22611,8 +22611,8 @@ errors++;
 }
 }
 if(data198.does !== undefined){
-if(!(validate985(data198.does, {instancePath:instancePath+"/machines/" + i35+"/does",parentData:data198,parentDataProperty:"does",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
+if(!(validate988(data198.does, {instancePath:instancePath+"/machines/" + i35+"/does",parentData:data198,parentDataProperty:"does",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate988.errors : vErrors.concat(validate988.errors);
 errors = vErrors.length;
 }
 }
@@ -22651,20 +22651,20 @@ vErrors.push(err591);
 }
 errors++;
 }
-validate983.errors = vErrors;
+validate986.errors = vErrors;
 return errors === 0;
 }
-validate983.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate986.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1547 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json","title":"The business world: an episode's own floor","description":"The floor an episode of the business world plays on when it is no Learning Studio teaching diagram: the places (groups), the systems and stations the information moves through (nodes, each on a cell of the grid), the links between them (edges) and the paths the story's beats play (flows). It has the shape the Learning Studio's layout and renderer read (src/lib/learning-diagram.js), so the Spatial stage and the Flat drawing draw it as they draw a diagram, but none of the teaching diagram's limits on how much it holds: those keep a lesson's diagram readable, and a floor is a world the story moves through (the owner, 2026-11-21: \"I'm not sure why we would have these limits during our exploration phase\"). A flow may pass a link again, as a story does. Every icon is one the diagram theme declares and every meaning one it draws; check.mjs holds both against src/policy/learning-diagram-theme.json.","type":"object","required":["id","kind","title","groups","nodes","edges","flows"],"additionalProperties":false,"$defs":{"slug":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":64},"label":{"type":"string","minLength":1,"maxLength":400}},"properties":{"id":{"$ref":"#/$defs/slug"},"kind":{"const":"floor"},"derivedFrom":{"type":"object","required":["units"],"additionalProperties":false,"properties":{"units":{"type":"array","minItems":1,"items":{"type":"string"}}}},"title":{"$ref":"#/$defs/label"},"groups":{"type":"array","minItems":1,"items":{"type":"object","required":["id","label","icon","nodes","means"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"$ref":"#/$defs/label"},"icon":{"type":"string"},"nodes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"means":{"type":"string"}}}},"nodes":{"type":"array","minItems":1,"items":{"type":"object","required":["id","label","icon","at"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"$ref":"#/$defs/label"},"icon":{"type":"string"},"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0},"description":"The node's cell, [row, column]."}}}},"edges":{"type":"array","items":{"type":"object","required":["id","from","to","means"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"from":{"$ref":"#/$defs/slug"},"to":{"$ref":"#/$defs/slug"},"means":{"type":"string"}}}},"flows":{"type":"array","minItems":1,"items":{"type":"object","required":["id","label","edges","steps"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"$ref":"#/$defs/label"},"unit":{"type":"string"},"edges":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/slug"},"description":"The edges the dot travels, in order; an edge may come again."},"steps":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"description":"The flow a step at a time: each step the edges that set out together. Flattened, the steps are the flow's edges in order."}}}}}};
-const schema1548 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":64};
-const schema1549 = {"type":"string","minLength":1,"maxLength":400};
+const schema1555 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json","title":"The business world: an episode's own floor","description":"The floor an episode of the business world plays on when it is no Learning Studio teaching diagram: the places (groups), the systems and stations the information moves through (nodes, each on a cell of the grid), the links between them (edges) and the paths the story's beats play (flows). It has the shape the Learning Studio's layout and renderer read (src/lib/learning-diagram.js), so the Spatial stage and the Flat drawing draw it as they draw a diagram, but none of the teaching diagram's limits on how much it holds: those keep a lesson's diagram readable, and a floor is a world the story moves through (the owner, 2026-11-21: \"I'm not sure why we would have these limits during our exploration phase\"). A flow may pass a link again, as a story does. Every icon is one the diagram theme declares and every meaning one it draws; check.mjs holds both against src/policy/learning-diagram-theme.json.","type":"object","required":["id","kind","title","groups","nodes","edges","flows"],"additionalProperties":false,"$defs":{"slug":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":64},"label":{"type":"string","minLength":1,"maxLength":400}},"properties":{"id":{"$ref":"#/$defs/slug"},"kind":{"const":"floor"},"derivedFrom":{"type":"object","required":["units"],"additionalProperties":false,"properties":{"units":{"type":"array","minItems":1,"items":{"type":"string"}}}},"title":{"$ref":"#/$defs/label"},"groups":{"type":"array","minItems":1,"items":{"type":"object","required":["id","label","icon","nodes","means"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"$ref":"#/$defs/label"},"icon":{"type":"string"},"nodes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"means":{"type":"string"}}}},"nodes":{"type":"array","minItems":1,"items":{"type":"object","required":["id","label","icon","at"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"$ref":"#/$defs/label"},"icon":{"type":"string"},"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":0},"description":"The node's cell, [row, column]."}}}},"edges":{"type":"array","items":{"type":"object","required":["id","from","to","means"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"from":{"$ref":"#/$defs/slug"},"to":{"$ref":"#/$defs/slug"},"means":{"type":"string"}}}},"flows":{"type":"array","minItems":1,"items":{"type":"object","required":["id","label","edges","steps"],"additionalProperties":false,"properties":{"id":{"$ref":"#/$defs/slug"},"label":{"$ref":"#/$defs/label"},"unit":{"type":"string"},"edges":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/slug"},"description":"The edges the dot travels, in order; an edge may come again."},"steps":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/slug"}},"description":"The flow a step at a time: each step the edges that set out together. Flattened, the steps are the flow's edges in order."}}}}}};
+const schema1556 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":64};
+const schema1557 = {"type":"string","minLength":1,"maxLength":400};
 
-function validate1029(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1032(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1029.evaluated;
+const evaluated0 = validate1032.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -22767,7 +22767,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err9 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -23003,7 +23003,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern743.test(data8)){
+if(!pattern752.test(data8)){
 const err29 = {instancePath:instancePath+"/groups/" + i1+"/id",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -23099,7 +23099,7 @@ vErrors.push(err36);
 }
 errors++;
 }
-if(!pattern743.test(data12)){
+if(!pattern752.test(data12)){
 const err37 = {instancePath:instancePath+"/groups/" + i1+"/nodes/" + i2,schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err37];
@@ -23271,7 +23271,7 @@ vErrors.push(err50);
 }
 errors++;
 }
-if(!pattern743.test(data16)){
+if(!pattern752.test(data16)){
 const err51 = {instancePath:instancePath+"/nodes/" + i4+"/id",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -23497,7 +23497,7 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(!pattern743.test(data23)){
+if(!pattern752.test(data23)){
 const err70 = {instancePath:instancePath+"/edges/" + i6+"/id",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -23532,7 +23532,7 @@ vErrors.push(err72);
 }
 errors++;
 }
-if(!pattern743.test(data24)){
+if(!pattern752.test(data24)){
 const err73 = {instancePath:instancePath+"/edges/" + i6+"/from",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -23567,7 +23567,7 @@ vErrors.push(err75);
 }
 errors++;
 }
-if(!pattern743.test(data25)){
+if(!pattern752.test(data25)){
 const err76 = {instancePath:instancePath+"/edges/" + i6+"/to",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err76];
@@ -23707,7 +23707,7 @@ vErrors.push(err87);
 }
 errors++;
 }
-if(!pattern743.test(data29)){
+if(!pattern752.test(data29)){
 const err88 = {instancePath:instancePath+"/flows/" + i7+"/id",schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err88];
@@ -23803,7 +23803,7 @@ vErrors.push(err95);
 }
 errors++;
 }
-if(!pattern743.test(data33)){
+if(!pattern752.test(data33)){
 const err96 = {instancePath:instancePath+"/flows/" + i7+"/edges/" + i8,schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -23878,7 +23878,7 @@ vErrors.push(err101);
 }
 errors++;
 }
-if(!pattern743.test(data36)){
+if(!pattern752.test(data36)){
 const err102 = {instancePath:instancePath+"/flows/" + i7+"/steps/" + i9+"/" + i10,schemaPath:"#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err102];
@@ -23979,17 +23979,17 @@ vErrors.push(err109);
 }
 errors++;
 }
-validate1029.errors = vErrors;
+validate1032.errors = vErrors;
 return errors === 0;
 }
-validate1029.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1032.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1664 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json","title":"The business world: the tabletop kit of an episode","description":"What a team prints and assembles to rehearse the episode together. print: millimetres per world unit for 3D pieces and boards, the paper, a card's and a standee's size, a standee's base and the bleed. pieces: which characters and scene objects become pieces, as a standee (a flat figure on a base, its outline drawn from the object's own geometry) and or a model (an STL derived from the object's declared geometry). boards: the places, printed as floors with their cells. tokens: the workflow pieces the dot stands for. cards: which kinds of card are printed, every word from the episode's data. rounds: what the table does at each beat.","type":"object","required":["v","print","pieces","boards","tokens","cards","rounds","note"],"additionalProperties":false,"properties":{"v":{"const":1},"print":{"type":"object","required":["mmPerUnit","paper","cardMm","standeeMm","standeeBaseMm","bleedMm"],"additionalProperties":false,"properties":{"mmPerUnit":{"type":"number","minimum":5,"maximum":200},"paper":{"enum":["A4","Letter"]},"cardMm":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":20,"maximum":300}},"standeeMm":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":20,"maximum":300}},"standeeBaseMm":{"type":"number","minimum":5,"maximum":60},"bleedMm":{"type":"number","minimum":0,"maximum":10}}},"pieces":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","required":["of","id","as"],"additionalProperties":false,"properties":{"of":{"enum":["cast","node","machine"]},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"as":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["standee","model"]}}}}},"boards":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}},"tokens":{"type":"array","maxItems":24,"items":{"type":"object","required":["id","label","count","about"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"count":{"type":"integer","minimum":1,"maximum":40},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}}},"cards":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["beats","conditions","decisions","records"]}},"rounds":{"type":"array","maxItems":64,"items":{"type":"object","required":["beat","table"],"additionalProperties":false,"properties":{"beat":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"table":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}}},"note":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}};
+const schema1672 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json","title":"The business world: the tabletop kit of an episode","description":"What a team prints and assembles to rehearse the episode together. print: millimetres per world unit for 3D pieces and boards, the paper, a card's and a standee's size, a standee's base and the bleed. pieces: which characters and scene objects become pieces, as a standee (a flat figure on a base, its outline drawn from the object's own geometry) and or a model (an STL derived from the object's declared geometry). boards: the places, printed as floors with their cells. tokens: the workflow pieces the dot stands for. cards: which kinds of card are printed, every word from the episode's data. rounds: what the table does at each beat.","type":"object","required":["v","print","pieces","boards","tokens","cards","rounds","note"],"additionalProperties":false,"properties":{"v":{"const":1},"print":{"type":"object","required":["mmPerUnit","paper","cardMm","standeeMm","standeeBaseMm","bleedMm"],"additionalProperties":false,"properties":{"mmPerUnit":{"type":"number","minimum":5,"maximum":200},"paper":{"enum":["A4","Letter"]},"cardMm":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":20,"maximum":300}},"standeeMm":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":20,"maximum":300}},"standeeBaseMm":{"type":"number","minimum":5,"maximum":60},"bleedMm":{"type":"number","minimum":0,"maximum":10}}},"pieces":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","required":["of","id","as"],"additionalProperties":false,"properties":{"of":{"enum":["cast","node","machine"]},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"as":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["standee","model"]}}}}},"boards":{"type":"array","minItems":1,"maxItems":16,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}},"tokens":{"type":"array","maxItems":24,"items":{"type":"object","required":["id","label","count","about"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"count":{"type":"integer","minimum":1,"maximum":40},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}}},"cards":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["beats","conditions","decisions","records"]}},"rounds":{"type":"array","maxItems":64,"items":{"type":"object","required":["beat","table"],"additionalProperties":false,"properties":{"beat":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"table":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}}},"note":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}};
 
-function validate1096(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1099(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1096.evaluated;
+const evaluated0 = validate1099.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -24112,7 +24112,7 @@ errors++;
 if(data.from !== undefined){
 let data1 = data.from;
 if(typeof data1 === "string"){
-if(!pattern876.test(data1)){
+if(!pattern885.test(data1)){
 const err9 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -24137,7 +24137,7 @@ errors++;
 if(data.pointer !== undefined){
 let data2 = data.pointer;
 if(typeof data2 === "string"){
-if(!pattern877.test(data2)){
+if(!pattern886.test(data2)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -24220,7 +24220,7 @@ errors++;
 if(data.from !== undefined){
 let data3 = data.from;
 if(!((data3 === "design-discussion.md") || (data3 === "description"))){
-const err17 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/quote/properties/from/enum",keyword:"enum",params:{allowedValues: schema1465.properties.from.enum},message:"must be equal to one of the allowed values"};
+const err17 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/quote/properties/from/enum",keyword:"enum",params:{allowedValues: schema1473.properties.from.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -24361,7 +24361,7 @@ errors++;
 if(data.run !== undefined){
 let data6 = data.run;
 if(typeof data6 === "string"){
-if(!pattern878.test(data6)){
+if(!pattern887.test(data6)){
 const err28 = {instancePath:instancePath+"/run",schemaPath:"#/$defs/composed/properties/run/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f][0-9a-f-]{7,63}$"},message:"must match pattern \""+"^[0-9a-f][0-9a-f-]{7,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -24431,18 +24431,18 @@ vErrors = null;
 }
 }
 }
-validate1096.errors = vErrors;
+validate1099.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1096.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1099.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate1095(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1098(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1095.evaluated;
+const evaluated0 = validate1098.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -24667,7 +24667,7 @@ errors++;
 if(data1.paper !== undefined){
 let data3 = data1.paper;
 if(!((data3 === "A4") || (data3 === "Letter"))){
-const err20 = {instancePath:instancePath+"/print/paper",schemaPath:"#/properties/print/properties/paper/enum",keyword:"enum",params:{allowedValues: schema1664.properties.print.properties.paper.enum},message:"must be equal to one of the allowed values"};
+const err20 = {instancePath:instancePath+"/print/paper",schemaPath:"#/properties/print/properties/paper/enum",keyword:"enum",params:{allowedValues: schema1672.properties.print.properties.paper.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -24973,7 +24973,7 @@ errors++;
 if(data11.of !== undefined){
 let data12 = data11.of;
 if(!(((data12 === "cast") || (data12 === "node")) || (data12 === "machine"))){
-const err46 = {instancePath:instancePath+"/pieces/" + i2+"/of",schemaPath:"#/properties/pieces/items/properties/of/enum",keyword:"enum",params:{allowedValues: schema1664.properties.pieces.items.properties.of.enum},message:"must be equal to one of the allowed values"};
+const err46 = {instancePath:instancePath+"/pieces/" + i2+"/of",schemaPath:"#/properties/pieces/items/properties/of/enum",keyword:"enum",params:{allowedValues: schema1672.properties.pieces.items.properties.of.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -24996,7 +24996,7 @@ vErrors.push(err47);
 }
 errors++;
 }
-if(!pattern743.test(data13)){
+if(!pattern752.test(data13)){
 const err48 = {instancePath:instancePath+"/pieces/" + i2+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err48];
@@ -25035,7 +25035,7 @@ const len3 = data14.length;
 for(let i3=0; i3<len3; i3++){
 let data15 = data14[i3];
 if(!((data15 === "standee") || (data15 === "model"))){
-const err51 = {instancePath:instancePath+"/pieces/" + i2+"/as/" + i3,schemaPath:"#/properties/pieces/items/properties/as/items/enum",keyword:"enum",params:{allowedValues: schema1664.properties.pieces.items.properties.as.items.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/pieces/" + i2+"/as/" + i3,schemaPath:"#/properties/pieces/items/properties/as/items/enum",keyword:"enum",params:{allowedValues: schema1672.properties.pieces.items.properties.as.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -25138,7 +25138,7 @@ vErrors.push(err58);
 }
 errors++;
 }
-if(!pattern743.test(data17)){
+if(!pattern752.test(data17)){
 const err59 = {instancePath:instancePath+"/boards/" + i5,schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err59];
@@ -25274,7 +25274,7 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(!pattern743.test(data20)){
+if(!pattern752.test(data20)){
 const err70 = {instancePath:instancePath+"/tokens/" + i7+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -25297,8 +25297,8 @@ errors++;
 }
 }
 if(data19.label !== undefined){
-if(!(validate1096(data19.label, {instancePath:instancePath+"/tokens/" + i7+"/label",parentData:data19,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1096.errors : vErrors.concat(validate1096.errors);
+if(!(validate1099(data19.label, {instancePath:instancePath+"/tokens/" + i7+"/label",parentData:data19,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1099.errors : vErrors.concat(validate1099.errors);
 errors = vErrors.length;
 }
 }
@@ -25338,8 +25338,8 @@ errors++;
 }
 }
 if(data19.about !== undefined){
-if(!(validate1096(data19.about, {instancePath:instancePath+"/tokens/" + i7+"/about",parentData:data19,parentDataProperty:"about",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1096.errors : vErrors.concat(validate1096.errors);
+if(!(validate1099(data19.about, {instancePath:instancePath+"/tokens/" + i7+"/about",parentData:data19,parentDataProperty:"about",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1099.errors : vErrors.concat(validate1099.errors);
 errors = vErrors.length;
 }
 }
@@ -25384,7 +25384,7 @@ const len6 = data24.length;
 for(let i8=0; i8<len6; i8++){
 let data25 = data24[i8];
 if(!((((data25 === "beats") || (data25 === "conditions")) || (data25 === "decisions")) || (data25 === "records"))){
-const err78 = {instancePath:instancePath+"/cards/" + i8,schemaPath:"#/properties/cards/items/enum",keyword:"enum",params:{allowedValues: schema1664.properties.cards.items.enum},message:"must be equal to one of the allowed values"};
+const err78 = {instancePath:instancePath+"/cards/" + i8,schemaPath:"#/properties/cards/items/enum",keyword:"enum",params:{allowedValues: schema1672.properties.cards.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -25488,7 +25488,7 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(!pattern743.test(data28)){
+if(!pattern752.test(data28)){
 const err86 = {instancePath:instancePath+"/rounds/" + i10+"/beat",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err86];
@@ -25511,8 +25511,8 @@ errors++;
 }
 }
 if(data27.table !== undefined){
-if(!(validate1096(data27.table, {instancePath:instancePath+"/rounds/" + i10+"/table",parentData:data27,parentDataProperty:"table",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1096.errors : vErrors.concat(validate1096.errors);
+if(!(validate1099(data27.table, {instancePath:instancePath+"/rounds/" + i10+"/table",parentData:data27,parentDataProperty:"table",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1099.errors : vErrors.concat(validate1099.errors);
 errors = vErrors.length;
 }
 }
@@ -25541,8 +25541,8 @@ errors++;
 }
 }
 if(data.note !== undefined){
-if(!(validate1096(data.note, {instancePath:instancePath+"/note",parentData:data,parentDataProperty:"note",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1096.errors : vErrors.concat(validate1096.errors);
+if(!(validate1099(data.note, {instancePath:instancePath+"/note",parentData:data,parentDataProperty:"note",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1099.errors : vErrors.concat(validate1099.errors);
 errors = vErrors.length;
 }
 }
@@ -25557,18 +25557,18 @@ vErrors.push(err90);
 }
 errors++;
 }
-validate1095.errors = vErrors;
+validate1098.errors = vErrors;
 return errors === 0;
 }
-validate1095.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1098.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1674 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json","title":"The business world: a retained run the Playback edition replays","description":"A run kept as events, in story-time order, with what kind of run it is. This design keeps one: a simulated run of the episode's requests under a declared condition, written by scripts/check.mjs from scripts/simulate.js. A run of the real service would be retained evidence read by its run id, never this file.","type":"object","required":["v","episode","truth","condition","events"],"additionalProperties":false,"properties":{"v":{"const":1},"episode":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"truth":{"const":"simulated"},"condition":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"events":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","required":["at","request","kind"],"additionalProperties":false,"properties":{"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"request":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"kind":{"enum":["received","refused","accepted","acknowledged","reconciled","judged"]},"state":{"enum":["met","missed"]}}}}}};
+const schema1682 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json","title":"The business world: a retained run the Playback edition replays","description":"A run kept as events, in story-time order, with what kind of run it is. This design keeps one: a simulated run of the episode's requests under a declared condition, written by scripts/check.mjs from scripts/simulate.js. A run of the real service would be retained evidence read by its run id, never this file.","type":"object","required":["v","episode","truth","condition","events"],"additionalProperties":false,"properties":{"v":{"const":1},"episode":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"truth":{"const":"simulated"},"condition":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"events":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","required":["at","request","kind"],"additionalProperties":false,"properties":{"at":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"},"request":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"kind":{"enum":["received","refused","accepted","acknowledged","reconciled","judged"]},"state":{"enum":["met","missed"]}}}}}};
 
-function validate1102(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1105(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1102.evaluated;
+const evaluated0 = validate1105.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25663,7 +25663,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern743.test(data1)){
+if(!pattern752.test(data1)){
 const err8 = {instancePath:instancePath+"/episode",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -25710,7 +25710,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern743.test(data3)){
+if(!pattern752.test(data3)){
 const err12 = {instancePath:instancePath+"/condition",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -25804,7 +25804,7 @@ errors++;
 if(data5.at !== undefined){
 let data6 = data5.at;
 if(typeof data6 === "string"){
-if(!pattern756.test(data6)){
+if(!pattern765.test(data6)){
 const err20 = {instancePath:instancePath+"/events/" + i0+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock/pattern",keyword:"pattern",params:{pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"},message:"must match pattern \""+"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -25839,7 +25839,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern743.test(data7)){
+if(!pattern752.test(data7)){
 const err23 = {instancePath:instancePath+"/events/" + i0+"/request",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -25864,7 +25864,7 @@ errors++;
 if(data5.kind !== undefined){
 let data8 = data5.kind;
 if(!((((((data8 === "received") || (data8 === "refused")) || (data8 === "accepted")) || (data8 === "acknowledged")) || (data8 === "reconciled")) || (data8 === "judged"))){
-const err25 = {instancePath:instancePath+"/events/" + i0+"/kind",schemaPath:"#/properties/events/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1674.properties.events.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err25 = {instancePath:instancePath+"/events/" + i0+"/kind",schemaPath:"#/properties/events/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1682.properties.events.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -25877,7 +25877,7 @@ errors++;
 if(data5.state !== undefined){
 let data9 = data5.state;
 if(!((data9 === "met") || (data9 === "missed"))){
-const err26 = {instancePath:instancePath+"/events/" + i0+"/state",schemaPath:"#/properties/events/items/properties/state/enum",keyword:"enum",params:{allowedValues: schema1674.properties.events.items.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/events/" + i0+"/state",schemaPath:"#/properties/events/items/properties/state/enum",keyword:"enum",params:{allowedValues: schema1682.properties.events.items.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -25922,17 +25922,17 @@ vErrors.push(err29);
 }
 errors++;
 }
-validate1102.errors = vErrors;
+validate1105.errors = vErrors;
 return errors === 0;
 }
-validate1102.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1105.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1694 = {"type":"object","required":["id","label"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}};
+const schema1702 = {"type":"object","required":["id","label"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}};
 
-function validate1105(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1108(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1105.evaluated;
+const evaluated0 = validate1108.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26055,7 +26055,7 @@ errors++;
 if(data.from !== undefined){
 let data1 = data.from;
 if(typeof data1 === "string"){
-if(!pattern876.test(data1)){
+if(!pattern885.test(data1)){
 const err9 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -26080,7 +26080,7 @@ errors++;
 if(data.pointer !== undefined){
 let data2 = data.pointer;
 if(typeof data2 === "string"){
-if(!pattern877.test(data2)){
+if(!pattern886.test(data2)){
 const err11 = {instancePath:instancePath+"/pointer",schemaPath:"#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -26163,7 +26163,7 @@ errors++;
 if(data.from !== undefined){
 let data3 = data.from;
 if(!((data3 === "design-discussion.md") || (data3 === "description"))){
-const err17 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/quote/properties/from/enum",keyword:"enum",params:{allowedValues: schema1465.properties.from.enum},message:"must be equal to one of the allowed values"};
+const err17 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/quote/properties/from/enum",keyword:"enum",params:{allowedValues: schema1473.properties.from.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -26304,7 +26304,7 @@ errors++;
 if(data.run !== undefined){
 let data6 = data.run;
 if(typeof data6 === "string"){
-if(!pattern878.test(data6)){
+if(!pattern887.test(data6)){
 const err28 = {instancePath:instancePath+"/run",schemaPath:"#/$defs/composed/properties/run/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f][0-9a-f-]{7,63}$"},message:"must match pattern \""+"^[0-9a-f][0-9a-f-]{7,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -26374,17 +26374,17 @@ vErrors = null;
 }
 }
 }
-validate1105.errors = vErrors;
+validate1108.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1105.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1108.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate1114(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1117(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1114.evaluated;
+const evaluated0 = validate1117.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26437,7 +26437,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -26460,8 +26460,8 @@ errors++;
 }
 }
 if(data.label !== undefined){
-if(!(validate1105(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
+if(!(validate1108(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -26476,17 +26476,17 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate1114.errors = vErrors;
+validate1117.errors = vErrors;
 return errors === 0;
 }
-validate1114.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1117.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1696 = {"type":"object","required":["id","name","about"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}};
+const schema1704 = {"type":"object","required":["id","name","about"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"}}};
 
-function validate1117(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1120(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1117.evaluated;
+const evaluated0 = validate1120.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26549,7 +26549,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -26572,14 +26572,14 @@ errors++;
 }
 }
 if(data.name !== undefined){
-if(!(validate1105(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
+if(!(validate1108(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
 if(data.about !== undefined){
-if(!(validate1105(data.about, {instancePath:instancePath+"/about",parentData:data,parentDataProperty:"about",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
+if(!(validate1108(data.about, {instancePath:instancePath+"/about",parentData:data,parentDataProperty:"about",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -26594,17 +26594,17 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate1117.errors = vErrors;
+validate1120.errors = vErrors;
 return errors === 0;
 }
-validate1117.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1120.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1698 = {"type":"object","description":"A person in one role. object: the entity type that draws them (each character its own, told apart by what the role carries). place: where they work. episodes: the episodes that follow or include them.","required":["id","name","role","object","place","about","episodes"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"role":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"object":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"place":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"episodes":{"type":"array","uniqueItems":true,"maxItems":24,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}}}};
+const schema1706 = {"type":"object","description":"A person in one role. object: the entity type that draws them (each character its own, told apart by what the role carries). place: where they work. episodes: the episodes that follow or include them.","required":["id","name","role","object","place","about","episodes"],"additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"role":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"object":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"place":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"},"about":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"},"episodes":{"type":"array","uniqueItems":true,"maxItems":24,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"}}}};
 
-function validate1121(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1124(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1121.evaluated;
+const evaluated0 = validate1124.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -26707,7 +26707,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern743.test(data0)){
+if(!pattern752.test(data0)){
 const err9 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -26730,8 +26730,8 @@ errors++;
 }
 }
 if(data.name !== undefined){
-if(!(validate1105(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
+if(!(validate1108(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -26748,7 +26748,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern743.test(data2)){
+if(!pattern752.test(data2)){
 const err12 = {instancePath:instancePath+"/role",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -26783,7 +26783,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern743.test(data3)){
+if(!pattern752.test(data3)){
 const err15 = {instancePath:instancePath+"/object",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -26818,7 +26818,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern743.test(data4)){
+if(!pattern752.test(data4)){
 const err18 = {instancePath:instancePath+"/place",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -26841,8 +26841,8 @@ errors++;
 }
 }
 if(data.about !== undefined){
-if(!(validate1105(data.about, {instancePath:instancePath+"/about",parentData:data,parentDataProperty:"about",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
+if(!(validate1108(data.about, {instancePath:instancePath+"/about",parentData:data,parentDataProperty:"about",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1108.errors : vErrors.concat(validate1108.errors);
 errors = vErrors.length;
 }
 }
@@ -26873,7 +26873,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern743.test(data7)){
+if(!pattern752.test(data7)){
 const err22 = {instancePath:instancePath+"/episodes/" + i0,schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -26938,17 +26938,17 @@ vErrors.push(err26);
 }
 errors++;
 }
-validate1121.errors = vErrors;
+validate1124.errors = vErrors;
 return errors === 0;
 }
-validate1121.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1124.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate982(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate985(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate982.evaluated;
+const evaluated0 = validate985.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -27047,7 +27047,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1458.properties, key0))){
+if(!(func80.call(schema1466.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -27096,7 +27096,7 @@ errors++;
 if(data0.file !== undefined){
 let data1 = data0.file;
 if(typeof data1 === "string"){
-if(!pattern873.test(data1)){
+if(!pattern882.test(data1)){
 const err13 = {instancePath:instancePath+"/source/file",schemaPath:"#/properties/source/properties/file/pattern",keyword:"pattern",params:{pattern: "^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$"},message:"must match pattern \""+"^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -27121,7 +27121,7 @@ errors++;
 if(data0.digest !== undefined){
 let data2 = data0.digest;
 if(typeof data2 === "string"){
-if(!pattern639.test(data2)){
+if(!pattern648.test(data2)){
 const err15 = {instancePath:instancePath+"/source/digest",schemaPath:"#/properties/source/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[a-f0-9]{64}$"},message:"must match pattern \""+"^sha256:[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -27156,14 +27156,14 @@ errors++;
 }
 }
 if(data.episode !== undefined){
-if(!(validate983(data.episode, {instancePath:instancePath+"/episode",parentData:data,parentDataProperty:"episode",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate983.errors : vErrors.concat(validate983.errors);
+if(!(validate986(data.episode, {instancePath:instancePath+"/episode",parentData:data,parentDataProperty:"episode",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate986.errors : vErrors.concat(validate986.errors);
 errors = vErrors.length;
 }
 }
 if(data.diagram !== undefined){
-if(!(validate1029(data.diagram, {instancePath:instancePath+"/diagram",parentData:data,parentDataProperty:"diagram",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1029.errors : vErrors.concat(validate1029.errors);
+if(!(validate1032(data.diagram, {instancePath:instancePath+"/diagram",parentData:data,parentDataProperty:"diagram",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
 errors = vErrors.length;
 }
 }
@@ -27225,7 +27225,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern743.test(data6)){
+if(!pattern752.test(data6)){
 const err23 = {instancePath:instancePath+"/scene/diagram",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -27263,7 +27263,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern743.test(key3)){
+if(!pattern752.test(key3)){
 const err26 = {instancePath:instancePath+"/scene/objects",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key3};
 if(vErrors === null){
 vErrors = [err26];
@@ -27309,7 +27309,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern743.test(data8)){
+if(!pattern752.test(data8)){
 const err30 = {instancePath:instancePath+"/scene/objects/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -27488,7 +27488,7 @@ errors++;
 for(const key6 in data14){
 const _errs39 = errors;
 if(typeof key6 === "string"){
-if(!pattern138.test(key6)){
+if(!pattern147.test(key6)){
 const err44 = {instancePath:instancePath+"/scene/variants",schemaPath:"#/properties/scene/properties/variants/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\"",propertyName:key6};
 if(vErrors === null){
 vErrors = [err44];
@@ -27549,7 +27549,7 @@ errors++;
 if(data15.base !== undefined){
 let data16 = data15.base;
 if(typeof data16 === "string"){
-if(!pattern138.test(data16)){
+if(!pattern147.test(data16)){
 const err49 = {instancePath:instancePath+"/scene/variants/" + key7.replace(/~/g, "~0").replace(/\//g, "~1")+"/base",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference/properties/base/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -27574,7 +27574,7 @@ errors++;
 if(data15.clothing !== undefined){
 let data17 = data15.clothing;
 if(typeof data17 === "string"){
-if(!pattern138.test(data17)){
+if(!pattern147.test(data17)){
 const err51 = {instancePath:instancePath+"/scene/variants/" + key7.replace(/~/g, "~0").replace(/\//g, "~1")+"/clothing",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference/properties/clothing/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -27599,7 +27599,7 @@ errors++;
 if(data15.color !== undefined){
 let data18 = data15.color;
 if(typeof data18 === "string"){
-if(!pattern138.test(data18)){
+if(!pattern147.test(data18)){
 const err53 = {instancePath:instancePath+"/scene/variants/" + key7.replace(/~/g, "~0").replace(/\//g, "~1")+"/color",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference/properties/color/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -27624,7 +27624,7 @@ errors++;
 if(data15.prop !== undefined){
 let data19 = data15.prop;
 if(typeof data19 === "string"){
-if(!pattern138.test(data19)){
+if(!pattern147.test(data19)){
 const err55 = {instancePath:instancePath+"/scene/variants/" + key7.replace(/~/g, "~0").replace(/\//g, "~1")+"/prop",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference/properties/prop/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -27649,7 +27649,7 @@ errors++;
 if(data15.fitting !== undefined){
 let data20 = data15.fitting;
 if(typeof data20 === "string"){
-if(!pattern138.test(data20)){
+if(!pattern147.test(data20)){
 const err57 = {instancePath:instancePath+"/scene/variants/" + key7.replace(/~/g, "~0").replace(/\//g, "~1")+"/fitting",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference/properties/fitting/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err57];
@@ -27674,7 +27674,7 @@ errors++;
 if(data15.motion !== undefined){
 let data21 = data15.motion;
 if(typeof data21 === "string"){
-if(!pattern138.test(data21)){
+if(!pattern147.test(data21)){
 const err59 = {instancePath:instancePath+"/scene/variants/" + key7.replace(/~/g, "~0").replace(/\//g, "~1")+"/motion",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference/properties/motion/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err59];
@@ -27733,14 +27733,14 @@ errors++;
 }
 }
 if(data.tabletop !== undefined){
-if(!(validate1095(data.tabletop, {instancePath:instancePath+"/tabletop",parentData:data,parentDataProperty:"tabletop",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1095.errors : vErrors.concat(validate1095.errors);
+if(!(validate1098(data.tabletop, {instancePath:instancePath+"/tabletop",parentData:data,parentDataProperty:"tabletop",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1098.errors : vErrors.concat(validate1098.errors);
 errors = vErrors.length;
 }
 }
 if(data.retained !== undefined){
-if(!(validate1102(data.retained, {instancePath:instancePath+"/retained",parentData:data,parentDataProperty:"retained",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1102.errors : vErrors.concat(validate1102.errors);
+if(!(validate1105(data.retained, {instancePath:instancePath+"/retained",parentData:data,parentDataProperty:"retained",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1105.errors : vErrors.concat(validate1105.errors);
 errors = vErrors.length;
 }
 }
@@ -27804,8 +27804,8 @@ let data25 = data24.roles;
 if(Array.isArray(data25)){
 const len2 = data25.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate1114(data25[i2], {instancePath:instancePath+"/world/roles/" + i2,parentData:data25,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1114.errors : vErrors.concat(validate1114.errors);
+if(!(validate1117(data25[i2], {instancePath:instancePath+"/world/roles/" + i2,parentData:data25,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1117.errors : vErrors.concat(validate1117.errors);
 errors = vErrors.length;
 }
 }
@@ -27826,8 +27826,8 @@ let data27 = data24.places;
 if(Array.isArray(data27)){
 const len3 = data27.length;
 for(let i3=0; i3<len3; i3++){
-if(!(validate1117(data27[i3], {instancePath:instancePath+"/world/places/" + i3,parentData:data27,parentDataProperty:i3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1117.errors : vErrors.concat(validate1117.errors);
+if(!(validate1120(data27[i3], {instancePath:instancePath+"/world/places/" + i3,parentData:data27,parentDataProperty:i3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1120.errors : vErrors.concat(validate1120.errors);
 errors = vErrors.length;
 }
 }
@@ -27848,8 +27848,8 @@ let data29 = data24.characters;
 if(Array.isArray(data29)){
 const len4 = data29.length;
 for(let i4=0; i4<len4; i4++){
-if(!(validate1121(data29[i4], {instancePath:instancePath+"/world/characters/" + i4,parentData:data29,parentDataProperty:i4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1121.errors : vErrors.concat(validate1121.errors);
+if(!(validate1124(data29[i4], {instancePath:instancePath+"/world/characters/" + i4,parentData:data29,parentDataProperty:i4,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1124.errors : vErrors.concat(validate1124.errors);
 errors = vErrors.length;
 }
 }
@@ -27882,7 +27882,7 @@ vErrors.push(err72);
 }
 errors++;
 }
-if(!pattern743.test(data32)){
+if(!pattern752.test(data32)){
 const err73 = {instancePath:instancePath+"/world/existing/" + i5,schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -28031,7 +28031,7 @@ errors++;
 if(data34.from !== undefined){
 let data35 = data34.from;
 if(typeof data35 === "string"){
-if(!pattern876.test(data35)){
+if(!pattern885.test(data35)){
 const err86 = {instancePath:instancePath+"/teaching/invariant/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err86];
@@ -28056,7 +28056,7 @@ errors++;
 if(data34.pointer !== undefined){
 let data36 = data34.pointer;
 if(typeof data36 === "string"){
-if(!pattern877.test(data36)){
+if(!pattern886.test(data36)){
 const err88 = {instancePath:instancePath+"/teaching/invariant/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err88];
@@ -28128,7 +28128,7 @@ errors++;
 if(data37.from !== undefined){
 let data38 = data37.from;
 if(typeof data38 === "string"){
-if(!pattern876.test(data38)){
+if(!pattern885.test(data38)){
 const err94 = {instancePath:instancePath+"/teaching/promise/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err94];
@@ -28153,7 +28153,7 @@ errors++;
 if(data37.pointer !== undefined){
 let data39 = data37.pointer;
 if(typeof data39 === "string"){
-if(!pattern877.test(data39)){
+if(!pattern886.test(data39)){
 const err96 = {instancePath:instancePath+"/teaching/promise/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -28279,7 +28279,7 @@ vErrors.push(err106);
 }
 errors++;
 }
-if(!pattern743.test(data42)){
+if(!pattern752.test(data42)){
 const err107 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -28339,7 +28339,7 @@ errors++;
 if(data43.from !== undefined){
 let data44 = data43.from;
 if(typeof data44 === "string"){
-if(!pattern876.test(data44)){
+if(!pattern885.test(data44)){
 const err112 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/name/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err112];
@@ -28364,7 +28364,7 @@ errors++;
 if(data43.pointer !== undefined){
 let data45 = data43.pointer;
 if(typeof data45 === "string"){
-if(!pattern877.test(data45)){
+if(!pattern886.test(data45)){
 const err114 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/name/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err114];
@@ -28436,7 +28436,7 @@ errors++;
 if(data46.from !== undefined){
 let data47 = data46.from;
 if(typeof data47 === "string"){
-if(!pattern876.test(data47)){
+if(!pattern885.test(data47)){
 const err120 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/owner/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err120];
@@ -28461,7 +28461,7 @@ errors++;
 if(data46.pointer !== undefined){
 let data48 = data46.pointer;
 if(typeof data48 === "string"){
-if(!pattern877.test(data48)){
+if(!pattern886.test(data48)){
 const err122 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/owner/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err122];
@@ -28533,7 +28533,7 @@ errors++;
 if(data49.from !== undefined){
 let data50 = data49.from;
 if(typeof data50 === "string"){
-if(!pattern876.test(data50)){
+if(!pattern885.test(data50)){
 const err128 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/input/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err128];
@@ -28558,7 +28558,7 @@ errors++;
 if(data49.pointer !== undefined){
 let data51 = data49.pointer;
 if(typeof data51 === "string"){
-if(!pattern877.test(data51)){
+if(!pattern886.test(data51)){
 const err130 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/input/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err130];
@@ -28630,7 +28630,7 @@ errors++;
 if(data52.from !== undefined){
 let data53 = data52.from;
 if(typeof data53 === "string"){
-if(!pattern876.test(data53)){
+if(!pattern885.test(data53)){
 const err136 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/evidence/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err136];
@@ -28655,7 +28655,7 @@ errors++;
 if(data52.pointer !== undefined){
 let data54 = data52.pointer;
 if(typeof data54 === "string"){
-if(!pattern877.test(data54)){
+if(!pattern886.test(data54)){
 const err138 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/evidence/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err138];
@@ -28727,7 +28727,7 @@ errors++;
 if(data55.from !== undefined){
 let data56 = data55.from;
 if(typeof data56 === "string"){
-if(!pattern876.test(data56)){
+if(!pattern885.test(data56)){
 const err144 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/policy/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err144];
@@ -28752,7 +28752,7 @@ errors++;
 if(data55.pointer !== undefined){
 let data57 = data55.pointer;
 if(typeof data57 === "string"){
-if(!pattern877.test(data57)){
+if(!pattern886.test(data57)){
 const err146 = {instancePath:instancePath+"/teaching/boundaries/" + i6+"/policy/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err146];
@@ -28882,7 +28882,7 @@ vErrors.push(err156);
 }
 errors++;
 }
-if(!pattern743.test(data60)){
+if(!pattern752.test(data60)){
 const err157 = {instancePath:instancePath+"/teaching/conditions/" + i7+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err157];
@@ -28917,7 +28917,7 @@ vErrors.push(err159);
 }
 errors++;
 }
-if(!pattern743.test(data61)){
+if(!pattern752.test(data61)){
 const err160 = {instancePath:instancePath+"/teaching/conditions/" + i7+"/boundary",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err160];
@@ -28977,7 +28977,7 @@ errors++;
 if(data62.from !== undefined){
 let data63 = data62.from;
 if(typeof data63 === "string"){
-if(!pattern876.test(data63)){
+if(!pattern885.test(data63)){
 const err165 = {instancePath:instancePath+"/teaching/conditions/" + i7+"/expected/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err165];
@@ -29002,7 +29002,7 @@ errors++;
 if(data62.pointer !== undefined){
 let data64 = data62.pointer;
 if(typeof data64 === "string"){
-if(!pattern877.test(data64)){
+if(!pattern886.test(data64)){
 const err167 = {instancePath:instancePath+"/teaching/conditions/" + i7+"/expected/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err167];
@@ -29074,7 +29074,7 @@ errors++;
 if(data65.from !== undefined){
 let data66 = data65.from;
 if(typeof data66 === "string"){
-if(!pattern876.test(data66)){
+if(!pattern885.test(data66)){
 const err173 = {instancePath:instancePath+"/teaching/conditions/" + i7+"/observable/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err173];
@@ -29099,7 +29099,7 @@ errors++;
 if(data65.pointer !== undefined){
 let data67 = data65.pointer;
 if(typeof data67 === "string"){
-if(!pattern877.test(data67)){
+if(!pattern886.test(data67)){
 const err175 = {instancePath:instancePath+"/teaching/conditions/" + i7+"/observable/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err175];
@@ -29219,7 +29219,7 @@ vErrors.push(err184);
 }
 errors++;
 }
-if(!pattern743.test(data70)){
+if(!pattern752.test(data70)){
 const err185 = {instancePath:instancePath+"/teaching/proof/" + i8+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err185];
@@ -29279,7 +29279,7 @@ errors++;
 if(data71.from !== undefined){
 let data72 = data71.from;
 if(typeof data72 === "string"){
-if(!pattern876.test(data72)){
+if(!pattern885.test(data72)){
 const err190 = {instancePath:instancePath+"/teaching/proof/" + i8+"/name/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err190];
@@ -29304,7 +29304,7 @@ errors++;
 if(data71.pointer !== undefined){
 let data73 = data71.pointer;
 if(typeof data73 === "string"){
-if(!pattern877.test(data73)){
+if(!pattern886.test(data73)){
 const err192 = {instancePath:instancePath+"/teaching/proof/" + i8+"/name/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err192];
@@ -29376,7 +29376,7 @@ errors++;
 if(data74.from !== undefined){
 let data75 = data74.from;
 if(typeof data75 === "string"){
-if(!pattern876.test(data75)){
+if(!pattern885.test(data75)){
 const err198 = {instancePath:instancePath+"/teaching/proof/" + i8+"/text/from",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/from/pattern",keyword:"pattern",params:{pattern: "^src/content/[a-z0-9/_-]+\\.json$"},message:"must match pattern \""+"^src/content/[a-z0-9/_-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err198];
@@ -29401,7 +29401,7 @@ errors++;
 if(data74.pointer !== undefined){
 let data76 = data74.pointer;
 if(typeof data76 === "string"){
-if(!pattern877.test(data76)){
+if(!pattern886.test(data76)){
 const err200 = {instancePath:instancePath+"/teaching/proof/" + i8+"/text/pointer",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer/properties/pointer/pattern",keyword:"pattern",params:{pattern: "^(/[^/]+)+$"},message:"must match pattern \""+"^(/[^/]+)+$"+"\""};
 if(vErrors === null){
 vErrors = [err200];
@@ -29487,7 +29487,7 @@ vErrors.push(err206);
 }
 errors++;
 }
-if(!pattern743.test(key25)){
+if(!pattern752.test(key25)){
 const err207 = {instancePath:instancePath+"/voices",schemaPath:"https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key25};
 if(vErrors === null){
 vErrors = [err207];
@@ -29602,7 +29602,7 @@ errors++;
 if(data78.pitch !== undefined){
 let data81 = data78.pitch;
 if(!(((((data81 === "extraLow") || (data81 === "low")) || (data81 === "default")) || (data81 === "high")) || (data81 === "extraHigh"))){
-const err217 = {instancePath:instancePath+"/voices/" + key26.replace(/~/g, "~0").replace(/\//g, "~1")+"/pitch",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-film/v1.json#/properties/voices/additionalProperties/properties/pitch/enum",keyword:"enum",params:{allowedValues: schema1734.properties.pitch.enum},message:"must be equal to one of the allowed values"};
+const err217 = {instancePath:instancePath+"/voices/" + key26.replace(/~/g, "~0").replace(/\//g, "~1")+"/pitch",schemaPath:"https://www.sidefx.io/contracts/content/learning-world-film/v1.json#/properties/voices/additionalProperties/properties/pitch/enum",keyword:"enum",params:{allowedValues: schema1742.properties.pitch.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err217];
 }
@@ -29682,21 +29682,21 @@ vErrors.push(err223);
 }
 errors++;
 }
-validate982.errors = vErrors;
+validate985.errors = vErrors;
 return errors === 0;
 }
-validate982.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate985.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern617 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{64}$", "u");
-const pattern154 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern626 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{64}$", "u");
+const pattern163 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern155 = new RegExp("^c[0-9a-z]{12}$", "u");
+const pattern164 = new RegExp("^c[0-9a-z]{12}$", "u");
 
-function validate978(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate981(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate978.evaluated;
+const evaluated0 = validate981.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -29721,8 +29721,8 @@ errors++;
 }
 }
 if(data.artifact !== undefined){
-if(!(validate884(data.artifact, {instancePath:instancePath+"/artifact",parentData:data,parentDataProperty:"artifact",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate884.errors : vErrors.concat(validate884.errors);
+if(!(validate887(data.artifact, {instancePath:instancePath+"/artifact",parentData:data,parentDataProperty:"artifact",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate887.errors : vErrors.concat(validate887.errors);
 errors = vErrors.length;
 }
 }
@@ -29785,14 +29785,14 @@ errors++;
 }
 }
 if(data3.assembly !== undefined){
-if(!(validate928(data3.assembly, {instancePath:instancePath+"/artifact/assembly",parentData:data3,parentDataProperty:"assembly",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate928.errors : vErrors.concat(validate928.errors);
+if(!(validate931(data3.assembly, {instancePath:instancePath+"/artifact/assembly",parentData:data3,parentDataProperty:"assembly",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate931.errors : vErrors.concat(validate931.errors);
 errors = vErrors.length;
 }
 }
 if(data3.screen !== undefined){
-if(!(validate972(data3.screen, {instancePath:instancePath+"/artifact/screen",parentData:data3,parentDataProperty:"screen",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate972.errors : vErrors.concat(validate972.errors);
+if(!(validate975(data3.screen, {instancePath:instancePath+"/artifact/screen",parentData:data3,parentDataProperty:"screen",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate975.errors : vErrors.concat(validate975.errors);
 errors = vErrors.length;
 }
 }
@@ -29839,8 +29839,8 @@ errors++;
 }
 }
 if(data.artifact !== undefined){
-if(!(validate982(data.artifact, {instancePath:instancePath+"/artifact",parentData:data,parentDataProperty:"artifact",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate982.errors : vErrors.concat(validate982.errors);
+if(!(validate985(data.artifact, {instancePath:instancePath+"/artifact",parentData:data,parentDataProperty:"artifact",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate985.errors : vErrors.concat(validate985.errors);
 errors = vErrors.length;
 }
 }
@@ -29959,7 +29959,7 @@ errors++;
 if(data.id !== undefined){
 let data8 = data.id;
 if(typeof data8 === "string"){
-if(!pattern617.test(data8)){
+if(!pattern626.test(data8)){
 const err15 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -29984,7 +29984,7 @@ errors++;
 if(data.principalId !== undefined){
 let data9 = data.principalId;
 if(typeof data9 === "string"){
-if(!pattern154.test(data9)){
+if(!pattern163.test(data9)){
 const err17 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -30034,7 +30034,7 @@ errors++;
 if(data.grammar !== undefined){
 let data11 = data.grammar;
 if(!(((data11 === "pattern") || (data11 === "estate")) || (data11 === "world"))){
-const err21 = {instancePath:instancePath+"/grammar",schemaPath:"#/properties/grammar/enum",keyword:"enum",params:{allowedValues: schema1457.properties.grammar.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/grammar",schemaPath:"#/properties/grammar/enum",keyword:"enum",params:{allowedValues: schema1465.properties.grammar.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -30047,7 +30047,7 @@ errors++;
 if(data.compositionId !== undefined){
 let data12 = data.compositionId;
 if(typeof data12 === "string"){
-if(!pattern155.test(data12)){
+if(!pattern164.test(data12)){
 const err22 = {instancePath:instancePath+"/compositionId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId/pattern",keyword:"pattern",params:{pattern: "^c[0-9a-z]{12}$"},message:"must match pattern \""+"^c[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -30080,7 +30080,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-validate978.errors = vErrors;
+validate981.errors = vErrors;
 return errors === 0;
 }
-validate978.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate981.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

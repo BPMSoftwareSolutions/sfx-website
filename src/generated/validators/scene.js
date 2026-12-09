@@ -3,29 +3,29 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1174;
-const schema1859 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/scene/v5.json","title":"A scene","description":"One scene, whatever it shows, as data: the object types it uses, the things placed in it, the links between things, the paths things move along, its time and the tracks that play on it, and the camera that opens on it; and the layers a scene may add: chapters, choices that branch its time, measured series with a readout and the rules they keep, and camera views of its own. The one runtime (scripts/scene.js) plays every scene under this contract; building a scene writes this and nothing else (docs/contract-driven-spatial.md, a scene is data). The x-ids and x-ref annotations declare the scene's references; scripts/layer.mjs resolves every one, so a new member that names something is checked by declaring it here, with no code.","type":"object","additionalProperties":false,"required":["id","title","about","source","objects","things","time","tracks","camera"],"properties":{"$schema":{"type":"string","description":"The contract a scene file names, when it is a file; a scene built at runtime carries the design layer's pointer."},"id":{"$ref":"#/$defs/id","description":"The scene's id: its file is data/scenes/<id>.json and its page scenes/<id>.html."},"title":{"$ref":"#/$defs/words","description":"The scene's name, over it."},"about":{"type":"string","minLength":1,"maxLength":400,"description":"A line or two under the title: what the scene shows."},"source":{"type":"object","additionalProperties":false,"required":["description"],"properties":{"description":{"type":"string","minLength":1,"maxLength":4000,"description":"The description the scene was built from, verbatim."},"from":{"type":"string","minLength":1,"maxLength":200,"description":"Where an earlier form of the scene came from, when it was carried over from one (a file, from the repository's root). Absent: written as a scene."}},"description":"What the scene was built from."},"lighting":{"type":"object","additionalProperties":false,"required":["direction","ambient","diffuse"],"properties":{"direction":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"type":"number","minimum":-10,"maximum":10},{"type":"number","exclusiveMinimum":0,"maximum":10},{"type":"number","minimum":-10,"maximum":10}],"description":"World direction of the key light, with a positive up component."},"ambient":{"$ref":"#/$defs/opacity"},"diffuse":{"$ref":"#/$defs/opacity"}},"description":"Room lighting for modeled surfaces. Absent: use the Spatial lighting policy."},"objects":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The object types the scene uses, by id, each one in the catalog (data/layer.json catalog)."},"views":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","tilt","azimuth"],"properties":{"id":{"$ref":"#/$defs/id"},"tilt":{"type":"number","minimum":0,"maximum":90,"description":"How far the camera leans from looking straight down, in degrees."},"azimuth":{"type":"number","minimum":-360,"maximum":360,"description":"How far round the camera stands, in degrees; 0 looks along -z."}}},"description":"Camera views of the scene's own, beside the spatial policy's presets. Absent: the presets alone."},"voices":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","natural","basic"],"properties":{"id":{"$ref":"#/$defs/id"},"natural":{"type":"string","description":"The voice FilmCraft speaks it in when its natural voices are installed: one of the layer's (data/layer.json voice.speech)."},"basic":{"type":"string","description":"The voice FilmCraft speaks it in otherwise: one of its built-in ones."},"pitch":{"enum":["extraLow","low","default","high","extraHigh"],"description":"How high it speaks: FilmCraft's pitches, three semitones apart. Absent: default."},"pace":{"type":"number","minimum":0.5,"maximum":2,"description":"How fast it speaks, 1 as FilmCraft speaks. Absent: 1."}}},"description":"The voices the scene's lines are spoken in: a thing names the one it speaks in, and a line said by no thing (a narrator's) names its own. A scene with voices has every line spoken, and the time of each spoken line makes room for its voice (scripts/timeline.js). Absent: the lines are captions alone."},"things":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/thing"},"description":"Everything that stands in the scene, in the order it is drawn."},"effects":{"type":"array","minItems":1,"items":{"oneOf":[{"type":"object","additionalProperties":false,"required":["object","action","clip","mode","gain"],"properties":{"object":{"$ref":"#/$defs/id"},"action":{"$ref":"#/$defs/id"},"clip":{"$ref":"#/$defs/effectClip"},"mode":{"enum":["cycle","loop","hit"],"description":"Cycle fits one clip to a rig cycle; loop repeats the clip while the action is active; hit plays once when each action cycle begins."},"gain":{"$ref":"#/$defs/opacity"}},"description":"A sound emitted by a thing when it plays this rig action on the timeline."},{"type":"object","additionalProperties":false,"required":["link","clip","gain"],"properties":{"link":{"$ref":"#/$defs/id"},"clip":{"$ref":"#/$defs/effectClip"},"gain":{"$ref":"#/$defs/opacity"}},"description":"A one-shot sound emitted by the receiving thing when a flow reaches the end of this link."}]},"description":"Sound cues bound to actions and link arrivals on the selected timeline path."},"links":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","from","to"],"properties":{"id":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"What it carries, in a few words, on the cards of its ends. Absent: none."},"show":{"$ref":"#/$defs/show","description":"When its arrow is drawn. Absent: the scene's arrows, else the layer's."},"route":{"$ref":"#/$defs/route","description":"Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."},"mark":{"enum":["focus"],"description":"How it is marked: focus, the edge a piece of code carries out, drawn in the spatial policy's focus style (edges.focus) and its palette's focus color. Absent: unmarked."}}},"description":"What passes from one thing to another (an order, a reservation, an alert), drawn as an arrow from the first to the second, when and which way its show and route say; a flow track moves along it. Absent: none."},"arrows":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"show":{"$ref":"#/$defs/show","description":"When the scene's arrows are drawn. Absent: the layer's."},"route":{"$ref":"#/$defs/route","description":"Which way the scene's arrows and their dots go. Absent: the layer's."}},"description":"How the scene's links are drawn, member by member over the layer's (data/layer.json arrows); a link's own show and route win over these. Absent: the layer's."},"paths":{"type":"array","items":{"$ref":"#/$defs/path"},"description":"Lines through the scene that things move along. Absent: none."},"time":{"$ref":"#/$defs/time"},"tracks":{"type":"array","items":{"$ref":"#/$defs/track"},"description":"What plays on the scene's time: a thing moving along a path or going to a point, a thing playing an action of its type, something passing along links, a line said, the camera framing some things. Of two tracks on one thing, the later started decides."},"chapters":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","title","start"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/words"},"start":{"$ref":"#/$defs/start"}}},"description":"The scene's parts in order, each from its start until the next: the title shown while it plays, and the stops Previous and Next go to. Absent: none."},"choices":{"type":"array","items":{"$ref":"#/$defs/choice"},"description":"Where the scene's time branches. Every option's span is laid out on the time in turn; an option not chosen is skipped, with its tracks, chapters and values, and takes no time. Absent: none."},"series":{"type":"array","items":{"$ref":"#/$defs/series"},"description":"Values the scene measures as it plays (counts, percentages, durations), each holding its last value until the next. Absent: none."},"readout":{"type":"object","additionalProperties":false,"required":["title","series"],"properties":{"title":{"$ref":"#/$defs/words"},"series":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The series it shows, in order; one with a most is drawn as a meter."}},"description":"A panel over the scene showing series as they stand now. Absent: none."},"rules":{"type":"array","items":{"oneOf":[{"type":"object","additionalProperties":false,"required":["atMost"],"properties":{"atMost":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/id"},"description":"The first series is never more than the second."}}},{"type":"object","additionalProperties":false,"required":["rising"],"properties":{"rising":{"$ref":"#/$defs/id","description":"The series never goes down."}}}]},"description":"What the scene's series keep, on every path its choices take, checked with its contract. Absent: none."},"direction":{"type":"object","additionalProperties":false,"properties":{"rules":{"type":"array","items":{"$ref":"#/$defs/rule"},"description":"What the camera turns to, first rule first, between the chapter's shots. Absent: the layer's rules."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to a new frame, in seconds. Absent: the layer's."},"hold":{"type":"number","minimum":0,"maximum":60,"description":"How long the camera stays on what a rule turned it to after it ends, so it does not hop. Absent: the layer's."}},"description":"How the camera moves through the scene: the director's rules for what it turns to as the scene plays, over the chapters' shots. Absent: the layer's house direction."},"pacing":{"type":"object","additionalProperties":false,"properties":{"pace":{"type":"number","maximum":10,"description":"How fast the whole scene plays: 1 as written, 2 twice as fast. Absent: 1.","exclusiveMinimum":0},"chapters":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"pace":{"type":"number","maximum":10,"description":"How fast this chapter plays, over the scene's pace.","exclusiveMinimum":0},"limit":{"type":"number","maximum":3600,"description":"The most this chapter may take, in seconds: it plays as fast as it must to fit.","exclusiveMinimum":0}}},"description":"A chapter's own pace or time limit, by chapter id."},"chapterMax":{"type":"number","maximum":3600,"description":"The most any chapter may take, in seconds, where it has no limit of its own. Absent: the layer's, else none.","exclusiveMinimum":0},"lines":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number","minimum":0,"maximum":60,"description":"The least a line shows, in seconds as played."},"max":{"type":"number","minimum":0.5,"maximum":600,"description":"The most a line shows, in seconds as played."}},"description":"How long a line's caption shows, as played. Absent: the layer's."}},"description":"How fast the scene plays and the limits its chapters and lines keep. Absent: the layer's house pacing."},"camera":{"type":"object","additionalProperties":false,"required":["view","frame"],"properties":{"view":{"type":"string","description":"The camera's view as the scene opens: a preset of the spatial policy or one of the scene's views."},"frame":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The things the opening camera frames, where they stand as the scene opens."}},"description":"The camera as the scene opens, and where Fit returns it."},"model":{"$ref":"#/$defs/run"},"populations":{"type":"array","items":{"$ref":"#/$defs/population"},"x-uniqueBy":"id","description":"Things that stand as many times as the run says (the populations of the model, the units of a stage): every member its own object."},"piles":{"type":"array","items":{"$ref":"#/$defs/pile"},"x-uniqueBy":"id","description":"The run's items where they stand, a token each."},"flows":{"type":"array","items":{"$ref":"#/$defs/runFlow"},"x-uniqueBy":"id","description":"The run's items moving into a stage, a dot each."},"polls":{"$ref":"#/$defs/polls"},"attempts":{"$ref":"#/$defs/attempts"}},"$defs":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"},"words":{"type":"string","minLength":1,"maxLength":200},"vec3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000}},"show":{"enum":["always","flowing","never"],"description":"When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. A flow's dots move along it either way."},"route":{"enum":["arc","floor"],"description":"Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."},"start":{"type":"number","minimum":0,"maximum":36000,"description":"Seconds from the scene's start, on its time with every option laid out."},"thing":{"type":"object","additionalProperties":false,"required":["id","object","at"],"properties":{"id":{"$ref":"#/$defs/id"},"object":{"$ref":"#/$defs/id","description":"Its object type, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where its foot stands, in world units with y up; from its holder's foot, in the holder's units, when it is on one."},"facing":{"type":"number","minimum":-360,"maximum":360,"description":"Its turn about y in degrees; 0 faces +z. Absent: 0."},"scale":{"oneOf":[{"type":"number","exclusiveMinimum":0,"maximum":1000},{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000}}],"description":"How many times its type's size it stands: one number, or one along each of x, y and z (an area stretched to the floor it covers). Absent: 1."},"on":{"$ref":"#/$defs/id","description":"The thing it is mounted on or stands on: it is placed from that thing's foot and moves with it."},"tint":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."},"dim":{"type":"number","minimum":0,"maximum":1,"description":"How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."},"trace":{"type":"object","additionalProperties":false,"required":["choice","options"],"properties":{"choice":{"$ref":"#/$defs/id","description":"The scene's choice that picks the trace a person follows."},"options":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The options of that choice it lies on."}},"description":"The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."},"label":{"$ref":"#/$defs/words","description":"Its name, shown over it and on its card. Absent: no label, and its type's label on its card."},"voice":{"$ref":"#/$defs/id","description":"The voice its lines are spoken in, one of the scene's voices. Absent: it has none."},"ground":{"const":true,"description":"It is the ground the other things stand on: drawn under them, and never picked. Absent: an ordinary thing."},"facts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"$ref":"#/$defs/words"},"text":{"type":"string","minLength":1,"maxLength":600}}},"description":"What its card says of it, row by row, under its type's meaning. Absent: none."},"faces":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/print"},"description":"What is printed on its type's faces, by face id. A face left out is left blank."},"artwork":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/artwork"},"description":"Retained artwork on named faces of this thing, each of which must be left free of text printing."}},"description":"One thing in the scene: an object of a type, placed, turned and sized, with its name, what its card says and what its faces show."},"print":{"type":"object","additionalProperties":false,"required":["ground","lines"],"properties":{"ground":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The face's color under the words."},"align":{"enum":["start","center","end"],"description":"Where the block of lines stands across the face; each line is centered in it. Absent: center."},"inset":{"type":"number","minimum":0,"maximum":0.9,"description":"A part of the face's width the block leaves empty: on its start side when it stands at the end, on its end side when it stands at the start. Absent: 0."},"lines":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["text","height","color"],"properties":{"text":{"$ref":"#/$defs/words"},"height":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"The line's height as a part of the face's height; a line too wide for the face is drawn smaller."},"color":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor"},"weight":{"enum":[400,600,800],"description":"Absent: 600."}}},"description":"The lines printed on the face, top to bottom, the block centered on the face's height."}},"description":"What a face shows: lines of words on a ground color, printed (no light falls on them)."},"artwork":{"type":"object","additionalProperties":false,"required":["asset"],"properties":{"asset":{"$ref":"#/$defs/id","description":"An identity from the shared artwork catalog."},"repeat":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"World units per tile, horizontal and vertical in the face's own orientation. Omit to fit one image to the entire face."},"opacity":{"$ref":"#/$defs/opacity","description":"The artwork's initial opacity. Omit for fully visible."}}},"opacity":{"type":"number","minimum":0,"maximum":1},"effectClip":{"$ref":"#/$defs/id","description":"A reusable sound from the retained effects catalog."},"path":{"type":"object","additionalProperties":false,"required":["id","points"],"properties":{"id":{"$ref":"#/$defs/id"},"points":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/vec3"},"description":"The world points the path runs through, in order, joined by straight segments."}},"description":"A line through the scene that things move along, not drawn: what a thing moves on (a road, a floor) is an object of its own."},"time":{"type":"object","additionalProperties":false,"required":["seconds","loop","autoplay"],"properties":{"seconds":{"type":"number","exclusiveMinimum":0,"maximum":36000,"description":"How long the scene's time runs with every option laid out; a path through its choices skips the options it does not take."},"loop":{"type":"boolean","description":"Starts again from the start when it ends."},"autoplay":{"type":"boolean","description":"Plays as the page opens, unless the person asks for reduced motion."}},"description":"The scene's time."},"choice":{"type":"object","additionalProperties":false,"required":["id","ask","stop","chosen","options"],"properties":{"id":{"$ref":"#/$defs/id"},"ask":{"type":"string","minLength":1,"maxLength":400,"description":"The question the choice puts."},"stop":{"type":"boolean","description":"Playing stops where the choice is put, for the person to choose; otherwise the chosen option plays on."},"chosen":{"$ref":"#/$defs/id","description":"The option the scene takes unless the person chooses another."},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","label","from","to"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"from":{"$ref":"#/$defs/start","description":"Where the option's span starts on the scene's time."},"to":{"$ref":"#/$defs/start","description":"Where it ends."}}},"description":"The options, their spans laid out one after another; the choice is put where the first starts."}},"description":"A point where the scene's time branches."},"series":{"type":"object","additionalProperties":false,"required":["id","label","unit","values"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"unit":{"type":"string","description":"How a value is written: one of the layer's units."},"most":{"type":"number","exclusiveMinimum":0,"description":"The most it can be: a readout draws it as a meter out of this. Absent: a value alone."},"values":{"type":"array","minItems":1,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/start"},{"type":"number","minimum":-1000000000,"maximum":1000000000}],"items":false},"description":"[seconds, value] pairs in time order: from each time the series holds the value."}},"description":"A value the scene measures as it plays."},"track":{"oneOf":[{"type":"object","additionalProperties":false,"required":["print","face","start","show"],"properties":{"print":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"show":{"$ref":"#/$defs/print"},"said":{"const":true,"description":"The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown."}},"description":"At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."},{"type":"object","additionalProperties":false,"required":["fade","face","start","seconds","from","to","easing"],"properties":{"fade":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600},"from":{"$ref":"#/$defs/opacity"},"to":{"$ref":"#/$defs/opacity"},"easing":{"enum":["linear","smooth"]}},"description":"A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."},{"type":"object","additionalProperties":false,"required":["move","start","seconds"],"oneOf":[{"required":["path"]},{"required":["along"]}],"properties":{"move":{"$ref":"#/$defs/id","description":"The thing that moves."},"path":{"$ref":"#/$defs/id","description":"The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."},"along":{"type":"object","additionalProperties":false,"required":["thing","way"],"properties":{"thing":{"$ref":"#/$defs/id","description":"The thing whose way it is: a road, a conveyor."},"way":{"$ref":"#/$defs/id","description":"One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."}},"description":"A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to the end of its path or way, where it then stays."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it moves. Absent: none."}},"description":"A thing moving along a path of the scene's own, or along a way of another thing (a car along a road's lane)."},{"type":"object","additionalProperties":false,"required":["go","to","start","speed"],"properties":{"go":{"$ref":"#/$defs/id","description":"The thing that goes."},"to":{"$ref":"#/$defs/vec3","description":"The world point it goes to, in a straight line from where it stands when the track starts on the path being played."},"start":{"$ref":"#/$defs/start"},"speed":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How fast it goes, in world units a second."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it goes. Absent: none."},"face":{"type":"number","minimum":-360,"maximum":360,"description":"The way it turns to face once there, in degrees about y. Absent: the way it went."}},"description":"A thing going to a point, facing the way it goes."},{"type":"object","additionalProperties":false,"required":["act","action","start","repeat"],"properties":{"act":{"$ref":"#/$defs/id","description":"The thing that acts."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays."},"start":{"$ref":"#/$defs/start"},"repeat":{"enum":["once","loop"],"description":"Once, then holding its last key; or looping."}},"description":"A thing playing an action of its type."},{"type":"object","additionalProperties":false,"required":["flow","start","seconds"],"properties":{"flow":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The links something passes along at once, each from its start to its end in step: a fork when there are several."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to arrive; each link's end then plays the action an arrival plays (data/layer.json flow)."}},"description":"Something passing along links, a dot on each."},{"type":"object","additionalProperties":false,"required":["say","by","start","seconds"],"properties":{"say":{"type":"string","minLength":1,"maxLength":600,"description":"The words."},"by":{"$ref":"#/$defs/words","description":"Who says them, as the caption names them."},"who":{"$ref":"#/$defs/id","description":"The thing that says them, when one does. Absent: a voice not in the scene (a narrator)."},"action":{"$ref":"#/$defs/id","description":"The action of its speaker's type the speaker plays, looping, over what it is doing while the line is said (while its voice is heard, or, unspoken, while it shows): the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."},"voice":{"$ref":"#/$defs/id","description":"The voice the line is spoken in, one of the scene's voices: a narrator's, or another than its speaker's. Absent: its speaker's (who's voice)."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long the caption shows."}},"dependentRequired":{"action":["who"]},"description":"A line said, shown as a caption and, in a scene with voices, spoken in its voice; a thing that says it plays the line's action while it says it."},{"type":"object","additionalProperties":false,"required":["shot","view","start"],"properties":{"shot":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The things the camera frames, where they stand at each moment: a thing that moves is followed."},"view":{"type":"string","description":"The view it frames them from."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","maximum":3600,"description":"How long the shot holds; then the direction and the chapter's shot frame again. Absent: until the next shot.","exclusiveMinimum":0},"fixed":{"type":"boolean","description":"A shot the director locks: the direction's rules do not move the camera off it while it holds. Absent: the rules may."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to this shot, in seconds; 0 cuts. Absent: the direction's glide."},"zoom":{"type":"number","maximum":5,"description":"How much closer than a frame of its things the camera comes (more than 1 closer, less than 1 wider). Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"How fast the camera turns round its things while the shot holds, in degrees a second. Absent: still."}},"description":"The camera framing some things from a view: following a thing that moves, coming to them over its glide (or cutting), turning round them as it holds, until the next shot or its seconds run out. A fixed shot holds against the direction's rules. The person moving the camera takes over; Fit gives it back."}]},"rule":{"type":"object","additionalProperties":false,"required":["on"],"properties":{"on":{"enum":["say","flow","go","act"],"description":"What the camera turns to: a line said (by a thing), something passing along links, a thing going somewhere, a thing acting."},"listener":{"type":"boolean","description":"A line: frame the one spoken to as well: the last other thing that spoke in the chapter. Absent: the speaker alone."},"front":{"type":"boolean","description":"The camera comes round to the front of the one it turns to (a line's speaker, the thing going or acting, a flow's first start): the view's azimuth is measured from the way that thing faces, so 0 looks it in the face. Absent: the view's own azimuth."},"also":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Things kept in frame with it."},"view":{"type":"string","description":"The view it frames from. Absent: the chapter's shot's view, else the opening's."},"zoom":{"type":"number","maximum":5,"description":"As a shot's zoom. Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"As a shot's orbit. Absent: still."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to it. Absent: the direction's glide."},"hold":{"type":"number","minimum":0,"maximum":60,"description":"How long it stays on it after it ends. Absent: the direction's hold."}},"description":"A rule of the direction: when this happens, the camera turns to it."},"run":{"type":"object","additionalProperties":false,"required":["file","opens","pace","around","words"],"description":"A scene that plays a run of a model (the product specification for spatial simulation, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). The page carries the model resolved at its situation, and the simulation engine (public/js/simulation-model.js) runs it in the page, the same run every other view of the situation reads: its time is the run's window, played at pace seconds of the run a second, opening at an hour of the run's last day. Everything a population, a pile or a flow stands is what the run says at that moment. Absent: the scene plays its own tracks only.","properties":{"file":{"type":"string","pattern":"^src/content/simulation/models/[a-z0-9-]+\\.json$","description":"The model the scene plays: the application's model file (src/content/simulation/models), read where it lives. A scene shown alone runs it at its defaults; one shown in a situation (a workspace's) runs it at that situation."},"opens":{"type":"number","minimum":0,"maximum":24,"description":"The hour of the run's last day the scene opens at (17.5 is 17:30), held to the window."},"pace":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a second of play takes. Playing faster never changes what the run says."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) that the run's items stand in place of: one illustrative item, where every item of the run now stands as its own token. The scene does not stand them, nor anything on them."},"around":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How far round a member or an item the camera frames it when the person finds it or follows it, in world units, so it is seen among its neighbors."},"words":{"type":"object","additionalProperties":false,"required":["clock","since","placement","illustrative","today","none","unit","unitState","busy","count","batch","now","arrived","attempt","anAttempt","here","history","find","findButton","notFound","unitStates","outcomes","carries","held","transaction","recorded","waits","read","asked","from","of","then","started","deadline","ended","to","carriedBy","receipts","show","hide","notYet"],"description":"Every word the scene says of the run, on its clock and its cards.","properties":{"clock":{"$ref":"#/$defs/words","description":"The clock: the simulated time of day ({time}), said as simulated, so playback is never taken for observed time."},"since":{"$ref":"#/$defs/words","description":"When an item came to stand where it is ({time})."},"placement":{"$ref":"#/$defs/words","description":"The row that says where a member stands."},"illustrative":{"$ref":"#/$defs/words","description":"What that row says of a population placed for legibility, not by supplied geography."},"today":{"$ref":"#/$defs/words","description":"The row heading a member's batches today."},"none":{"$ref":"#/$defs/words","description":"What a row says when there is nothing yet."},"unit":{"$ref":"#/$defs/words","description":"A unit's name: {n} its number, {at} the member it stands at (its region)."},"unitState":{"$ref":"#/$defs/words","description":"The row of a unit's state."},"busy":{"$ref":"#/$defs/words","description":"The row of the requests a unit holds."},"count":{"$ref":"#/$defs/words","description":"A count ({n})."},"batch":{"$ref":"#/$defs/words","description":"What an item is called on its card."},"now":{"$ref":"#/$defs/words","description":"The row of an item's state now."},"arrived":{"$ref":"#/$defs/words","description":"The row of when an item came."},"attempt":{"$ref":"#/$defs/words","description":"The row of one attempt ({n} its number)."},"anAttempt":{"$ref":"#/$defs/words","description":"The kind one attempt's card names (a partner attempt), beside the attempts' own label for all of them."},"here":{"$ref":"#/$defs/words","description":"The row of where an item waits: {n} items there, {id} the one there longest."},"history":{"$ref":"#/$defs/words","description":"The heading of an item's entries, each a time and a state."},"find":{"$ref":"#/$defs/words","description":"The find field's label: a member or an item by its identity."},"findButton":{"$ref":"#/$defs/words","description":"The find button's words."},"notFound":{"$ref":"#/$defs/words","description":"What the find says when nothing is named {id}."},"carries":{"$ref":"#/$defs/words","description":"The row of what an item carries (a batch's transactions)."},"held":{"$ref":"#/$defs/words","description":"The row of what a member holds that no item carries yet ({n} of them, since {time})."},"transaction":{"$ref":"#/$defs/words","description":"What one held thing is called on its card (a transaction)."},"recorded":{"$ref":"#/$defs/words","description":"The row of when a held thing was recorded."},"waits":{"$ref":"#/$defs/words","description":"What a held thing's card says it waits for (its member's next item)."},"read":{"$ref":"#/$defs/words","description":"What one status read is called on its card."},"asked":{"$ref":"#/$defs/words","description":"The row of when a read was asked."},"from":{"$ref":"#/$defs/words","description":"The row of the member an occurrence came from."},"of":{"$ref":"#/$defs/words","description":"The row of the item an occurrence is of."},"then":{"$ref":"#/$defs/words","description":"The row of the state the item stood in at the occurrence."},"started":{"$ref":"#/$defs/words","description":"The row of when an attempt started."},"deadline":{"$ref":"#/$defs/words","description":"The row of an attempt's deadline."},"ended":{"$ref":"#/$defs/words","description":"The row of when an attempt ended."},"to":{"$ref":"#/$defs/words","description":"The row of the member an attempt went to."},"carriedBy":{"$ref":"#/$defs/words","description":"The row of the item that carries a record now."},"receipts":{"$ref":"#/$defs/words","description":"The row of the records an item carries: {first} to {last}, {n} of them."},"show":{"$ref":"#/$defs/words","description":"The words of the button that lays an item's records out beside it."},"hide":{"$ref":"#/$defs/words","description":"The words of the button that puts them back."},"notYet":{"$ref":"#/$defs/words","description":"What a record's card says before it is recorded: {time}."},"unitStates":{"type":"object","additionalProperties":false,"required":["starting","ready","busy","draining"],"description":"A unit's states as its card says them.","properties":{"starting":{"$ref":"#/$defs/words"},"ready":{"$ref":"#/$defs/words"},"busy":{"$ref":"#/$defs/words"},"draining":{"$ref":"#/$defs/words"}}},"outcomes":{"type":"object","additionalProperties":false,"required":["open","replied","expired"],"description":"An attempt's outcomes as an item's card says them: still waiting, replied, or past its deadline (a timeout says nothing of whether the remote work was done).","properties":{"open":{"$ref":"#/$defs/words"},"replied":{"$ref":"#/$defs/words"},"expired":{"$ref":"#/$defs/words"}}}}}}},"population":{"type":"object","additionalProperties":false,"required":["id","label","object","count","at","columns","spacing","placement"],"description":"A member for every member of one of the model's populations, or for every unit a stage of the model has standing at the moment: exactly that many, each its own selectable object with its own identity, at every distance, never one object for several and never a sample. Members stand in rows, in blocks of a group's size when a group is given, or at the member of another population they belong to (each region's units in that region); each takes the tone of what it is now (the state of its latest item, or its unit's state) on its marker and on its parts painted tint. However many there are, they are drawn at once by instancing that keeps every member's identity and picking.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"What a member is, on its card: the population's name."},"object":{"type":"string","description":"The object type every member stands as, one of the scene's objects."},"count":{"type":"object","additionalProperties":false,"description":"How many members: those of a population of the model, or the units a stage of the model has standing.","properties":{"population":{"$ref":"#/$defs/id"},"units":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["population"]},{"required":["units"]}]},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) this population stands in place of: one object that stood for all its members. The scene does not stand them, nor anything on them, so no one object stands for many."},"holds":{"type":"object","additionalProperties":false,"required":["carried","object","at","columns","rows","spacing"],"description":"What each member has recorded and no item has carried yet (the run's carries: a store's transactions since its last batch), one token for each, every one its own, in rows of columns and rows a layer, layer on layer, on the member, in the member's own units: a busier member shows more, and its next item carries them away.","properties":{"carried":{"$ref":"#/$defs/id","description":"What is held: the run's carries id."},"object":{"type":"string","description":"The object type every held token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where the tokens stand on a member, in its own units."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z, in the member's own units."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100,"description":"A token's size in the member's own units. Absent: 1."},"tone":{"type":"string","description":"The palette name of the tokens. Absent: the tone of the member's latest item's state."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."},"open":{"type":"object","additionalProperties":false,"required":["at","columns","rows","spacing"],"description":"How the records an item carries stand when its card lays them out: over its token, a token each, in rows of columns and rows a layer, layer on layer, in world units, each the same record (the same identity) it was while it waited at its member.","properties":{"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100}},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"shade":{"type":"number","minimum":0,"maximum":1,"description":"How much darker every other held token is, as a checkerboard in three dimensions (each token unlike its neighbours beside, behind and above it, and the same for what an opened item carries), so thousands of tokens read as separate records and never as one block. Absent: 0."}}},"at":{"$ref":"#/$defs/vec3","description":"Where the members stand from, or, per a holder, from each holder."},"facing":{"type":"number","minimum":-360,"maximum":360},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100},"columns":{"type":"integer","minimum":1,"maximum":1000,"description":"Members a row (of a block, when there are groups)."},"spacing":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"Between members along x and z."},"group":{"type":"object","additionalProperties":false,"required":["size","gap"],"description":"Members laid out in blocks of size, for legibility: each block rows of the population's columns, the blocks filling square shells (each shell adds a column, then a row, of blocks), so the whole stays square as it grows and no member ever moves when more are added; a gap between blocks. A block is a layout, never an entity: every member in it still stands.","properties":{"size":{"type":"integer","minimum":1},"gap":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1000}}}},"per":{"$ref":"#/$defs/id","description":"The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it."},"marker":{"type":"object","additionalProperties":false,"required":["mesh","at","size"],"description":"A part every member wears in the tone of what it is now.","properties":{"mesh":{"enum":["box","cylinder","sphere","hex","ring"]},"at":{"$ref":"#/$defs/vec3"},"size":{"$ref":"#/$defs/vec3"},"glow":{"type":"number","minimum":0,"maximum":1}}},"tones":{"type":"object","description":"A unit's state (starting, ready, busy, draining) and the palette name it takes; an item's state takes its tone from the model.","propertyNames":{"enum":["starting","ready","busy","draining"]},"additionalProperties":{"type":"string"}},"align":{"enum":["start","center","end"],"description":"Where the members stand from at along x: centred on it (absent), to its right (start) or to its left (end), so a population that grows grows away from what stands beside it."},"placement":{"enum":["illustrative"],"description":"What the members' places mean: illustrative, laid out for legibility, never a claim of supplied geography (one region does not put every store in one city). Each member's card says so."}}},"pile":{"type":"object","additionalProperties":false,"required":["id","label","states","object","at","columns","rows","spacing"],"description":"The items of the run standing in some states (at a stage, when one is named), one token for every item, each its own selectable identity: in rows of columns and rows a layer, layer on layer, each in its state's tone, at at, or at the member of a population they belong to (a partner's own). Exact: a pile of 101 is 101 tokens, and nothing caps it.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"Where these items wait or stand, on an item's card."},"states":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The model's states the pile holds."},"stage":{"$ref":"#/$defs/id","description":"Only the items at this stage of the model."},"object":{"type":"string","description":"The object type every token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3"},"per":{"$ref":"#/$defs/id","description":"A pile at each member of this population (one of the scene's), holding the items of that member."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"runFlow":{"type":"object","additionalProperties":false,"required":["id","stage","from","to","seconds"],"description":"Items moving as the run moves them: a dot for every item that enters a stage of the model, each its own item, travelling from where it was to where it goes over the seconds of play before it enters, so a busier minute sends more dots.","properties":{"id":{"$ref":"#/$defs/id"},"stage":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/runEnd"},"to":{"$ref":"#/$defs/runEnd"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tone":{"type":"string","description":"The palette name of its dots. Absent: the dot's."}}},"runEnd":{"type":"object","additionalProperties":false,"description":"Where a flow's dot goes from or to: a thing of the scene, or a population of it (the member the item went to).","properties":{"thing":{"$ref":"#/$defs/id"},"population":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["thing"]},{"required":["population"]}]},"polls":{"type":"object","additionalProperties":false,"required":["label","name","from","to","seconds","pile"],"description":"Every request that asks after an item (the model's polls: a store's status reads of its batch), each its own occurrence: named for its item and its place among them, asked at its own moment, a dot from the item's member to the thing that answers over the seconds of play before it, then a token among those answered in the last window, so a busier read load stands more tokens. Each is picked by its identity and its card says its item, when it was asked and the state its item stood in then.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An occurrence's name: {item} its item's, {n} its place among its item's (S-066·2·R17)."},"from":{"type":"object","additionalProperties":false,"required":["population"],"properties":{"population":{"$ref":"#/$defs/id"}},"description":"Where its dot starts: the item's own member of this population."},"to":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"The thing that answers it."},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60,"description":"Seconds of play its dot travels before it is asked."},"tone":{"type":"string","description":"The palette name of its dot and token."},"pile":{"type":"object","additionalProperties":false,"required":["object","at","columns","rows","spacing","window"],"description":"The occurrences answered in the last window, a token each at the thing, the newest on top.","properties":{"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a token stays."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}}}},"attempts":{"type":"object","additionalProperties":false,"required":["label","name","stage","from","lane","expired","seconds","tones"],"description":"Every attempt of a call of the model (a batch handed to its partner, and every retry), each its own occurrence: named for its item and its number, a dot from where calls leave to its member over the seconds of play before it starts, a token in that member's lane while it awaits the reply, a dot back when it is answered, and a token in the expired tray for a window when it passes its deadline. Each is picked by its identity and its card says its item, where it went, when it started, its deadline and its outcome.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An attempt's name: {item} its item's, {n} its number (S-066·2·A2)."},"stage":{"$ref":"#/$defs/id","description":"The call stage whose attempts these are."},"from":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"Where calls leave from."},"lane":{"type":"object","additionalProperties":false,"required":["per","object","at","columns","rows","spacing"],"description":"The attempts awaiting their reply, a token each in front of the member they went to, oldest first.","properties":{"per":{"$ref":"#/$defs/id"},"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"expired":{"type":"object","additionalProperties":false,"required":["thing","at","columns","rows","spacing","window"],"description":"The attempts that passed their deadline in the last window, a token each at the thing (the deadline), the newest on top.","properties":{"thing":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tones":{"type":"object","additionalProperties":false,"required":["first","retry","expired"],"properties":{"first":{"type":"string"},"retry":{"type":"string"},"expired":{"type":"string"}},"description":"The palette names of a first attempt, a retry, and one past its deadline."}}}}};
-const schema1860 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
-const schema1861 = {"type":"string","minLength":1,"maxLength":200};
-const schema1862 = {"type":"number","minimum":0,"maximum":1};
-const schema1898 = {"enum":["always","flowing","never"],"description":"When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. A flow's dots move along it either way."};
-const schema1899 = {"enum":["arc","floor"],"description":"Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."};
-const schema1905 = {"type":"object","additionalProperties":false,"required":["seconds","loop","autoplay"],"properties":{"seconds":{"type":"number","exclusiveMinimum":0,"maximum":36000,"description":"How long the scene's time runs with every option laid out; a path through its choices skips the options it does not take."},"loop":{"type":"boolean","description":"Starts again from the start when it ends."},"autoplay":{"type":"boolean","description":"Plays as the page opens, unless the person asks for reduced motion."}},"description":"The scene's time."};
-const schema1909 = {"type":"number","minimum":0,"maximum":36000,"description":"Seconds from the scene's start, on its time with every option laid out."};
+export const validate = validate1177;
+const schema1867 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/scene/v5.json","title":"A scene","description":"One scene, whatever it shows, as data: the object types it uses, the things placed in it, the links between things, the paths things move along, its time and the tracks that play on it, and the camera that opens on it; and the layers a scene may add: chapters, choices that branch its time, measured series with a readout and the rules they keep, and camera views of its own. The one runtime (scripts/scene.js) plays every scene under this contract; building a scene writes this and nothing else (docs/contract-driven-spatial.md, a scene is data). The x-ids and x-ref annotations declare the scene's references; scripts/layer.mjs resolves every one, so a new member that names something is checked by declaring it here, with no code.","type":"object","additionalProperties":false,"required":["id","title","about","source","objects","things","time","tracks","camera"],"properties":{"$schema":{"type":"string","description":"The contract a scene file names, when it is a file; a scene built at runtime carries the design layer's pointer."},"id":{"$ref":"#/$defs/id","description":"The scene's id: its file is data/scenes/<id>.json and its page scenes/<id>.html."},"title":{"$ref":"#/$defs/words","description":"The scene's name, over it."},"about":{"type":"string","minLength":1,"maxLength":400,"description":"A line or two under the title: what the scene shows."},"source":{"type":"object","additionalProperties":false,"required":["description"],"properties":{"description":{"type":"string","minLength":1,"maxLength":4000,"description":"The description the scene was built from, verbatim."},"from":{"type":"string","minLength":1,"maxLength":200,"description":"Where an earlier form of the scene came from, when it was carried over from one (a file, from the repository's root). Absent: written as a scene."}},"description":"What the scene was built from."},"lighting":{"type":"object","additionalProperties":false,"required":["direction","ambient","diffuse"],"properties":{"direction":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"type":"number","minimum":-10,"maximum":10},{"type":"number","exclusiveMinimum":0,"maximum":10},{"type":"number","minimum":-10,"maximum":10}],"description":"World direction of the key light, with a positive up component."},"ambient":{"$ref":"#/$defs/opacity"},"diffuse":{"$ref":"#/$defs/opacity"}},"description":"Room lighting for modeled surfaces. Absent: use the Spatial lighting policy."},"objects":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The object types the scene uses, by id, each one in the catalog (data/layer.json catalog)."},"views":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","tilt","azimuth"],"properties":{"id":{"$ref":"#/$defs/id"},"tilt":{"type":"number","minimum":0,"maximum":90,"description":"How far the camera leans from looking straight down, in degrees."},"azimuth":{"type":"number","minimum":-360,"maximum":360,"description":"How far round the camera stands, in degrees; 0 looks along -z."}}},"description":"Camera views of the scene's own, beside the spatial policy's presets. Absent: the presets alone."},"voices":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","natural","basic"],"properties":{"id":{"$ref":"#/$defs/id"},"natural":{"type":"string","description":"The voice FilmCraft speaks it in when its natural voices are installed: one of the layer's (data/layer.json voice.speech)."},"basic":{"type":"string","description":"The voice FilmCraft speaks it in otherwise: one of its built-in ones."},"pitch":{"enum":["extraLow","low","default","high","extraHigh"],"description":"How high it speaks: FilmCraft's pitches, three semitones apart. Absent: default."},"pace":{"type":"number","minimum":0.5,"maximum":2,"description":"How fast it speaks, 1 as FilmCraft speaks. Absent: 1."}}},"description":"The voices the scene's lines are spoken in: a thing names the one it speaks in, and a line said by no thing (a narrator's) names its own. A scene with voices has every line spoken, and the time of each spoken line makes room for its voice (scripts/timeline.js). Absent: the lines are captions alone."},"things":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/thing"},"description":"Everything that stands in the scene, in the order it is drawn."},"effects":{"type":"array","minItems":1,"items":{"oneOf":[{"type":"object","additionalProperties":false,"required":["object","action","clip","mode","gain"],"properties":{"object":{"$ref":"#/$defs/id"},"action":{"$ref":"#/$defs/id"},"clip":{"$ref":"#/$defs/effectClip"},"mode":{"enum":["cycle","loop","hit"],"description":"Cycle fits one clip to a rig cycle; loop repeats the clip while the action is active; hit plays once when each action cycle begins."},"gain":{"$ref":"#/$defs/opacity"}},"description":"A sound emitted by a thing when it plays this rig action on the timeline."},{"type":"object","additionalProperties":false,"required":["link","clip","gain"],"properties":{"link":{"$ref":"#/$defs/id"},"clip":{"$ref":"#/$defs/effectClip"},"gain":{"$ref":"#/$defs/opacity"}},"description":"A one-shot sound emitted by the receiving thing when a flow reaches the end of this link."}]},"description":"Sound cues bound to actions and link arrivals on the selected timeline path."},"links":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","from","to"],"properties":{"id":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"What it carries, in a few words, on the cards of its ends. Absent: none."},"show":{"$ref":"#/$defs/show","description":"When its arrow is drawn. Absent: the scene's arrows, else the layer's."},"route":{"$ref":"#/$defs/route","description":"Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."},"mark":{"enum":["focus"],"description":"How it is marked: focus, the edge a piece of code carries out, drawn in the spatial policy's focus style (edges.focus) and its palette's focus color. Absent: unmarked."}}},"description":"What passes from one thing to another (an order, a reservation, an alert), drawn as an arrow from the first to the second, when and which way its show and route say; a flow track moves along it. Absent: none."},"arrows":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"show":{"$ref":"#/$defs/show","description":"When the scene's arrows are drawn. Absent: the layer's."},"route":{"$ref":"#/$defs/route","description":"Which way the scene's arrows and their dots go. Absent: the layer's."}},"description":"How the scene's links are drawn, member by member over the layer's (data/layer.json arrows); a link's own show and route win over these. Absent: the layer's."},"paths":{"type":"array","items":{"$ref":"#/$defs/path"},"description":"Lines through the scene that things move along. Absent: none."},"time":{"$ref":"#/$defs/time"},"tracks":{"type":"array","items":{"$ref":"#/$defs/track"},"description":"What plays on the scene's time: a thing moving along a path or going to a point, a thing playing an action of its type, something passing along links, a line said, the camera framing some things. Of two tracks on one thing, the later started decides."},"chapters":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","title","start"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"$ref":"#/$defs/words"},"start":{"$ref":"#/$defs/start"}}},"description":"The scene's parts in order, each from its start until the next: the title shown while it plays, and the stops Previous and Next go to. Absent: none."},"choices":{"type":"array","items":{"$ref":"#/$defs/choice"},"description":"Where the scene's time branches. Every option's span is laid out on the time in turn; an option not chosen is skipped, with its tracks, chapters and values, and takes no time. Absent: none."},"series":{"type":"array","items":{"$ref":"#/$defs/series"},"description":"Values the scene measures as it plays (counts, percentages, durations), each holding its last value until the next. Absent: none."},"readout":{"type":"object","additionalProperties":false,"required":["title","series"],"properties":{"title":{"$ref":"#/$defs/words"},"series":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The series it shows, in order; one with a most is drawn as a meter."}},"description":"A panel over the scene showing series as they stand now. Absent: none."},"rules":{"type":"array","items":{"oneOf":[{"type":"object","additionalProperties":false,"required":["atMost"],"properties":{"atMost":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/id"},"description":"The first series is never more than the second."}}},{"type":"object","additionalProperties":false,"required":["rising"],"properties":{"rising":{"$ref":"#/$defs/id","description":"The series never goes down."}}}]},"description":"What the scene's series keep, on every path its choices take, checked with its contract. Absent: none."},"direction":{"type":"object","additionalProperties":false,"properties":{"rules":{"type":"array","items":{"$ref":"#/$defs/rule"},"description":"What the camera turns to, first rule first, between the chapter's shots. Absent: the layer's rules."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to a new frame, in seconds. Absent: the layer's."},"hold":{"type":"number","minimum":0,"maximum":60,"description":"How long the camera stays on what a rule turned it to after it ends, so it does not hop. Absent: the layer's."}},"description":"How the camera moves through the scene: the director's rules for what it turns to as the scene plays, over the chapters' shots. Absent: the layer's house direction."},"pacing":{"type":"object","additionalProperties":false,"properties":{"pace":{"type":"number","maximum":10,"description":"How fast the whole scene plays: 1 as written, 2 twice as fast. Absent: 1.","exclusiveMinimum":0},"chapters":{"type":"object","additionalProperties":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"pace":{"type":"number","maximum":10,"description":"How fast this chapter plays, over the scene's pace.","exclusiveMinimum":0},"limit":{"type":"number","maximum":3600,"description":"The most this chapter may take, in seconds: it plays as fast as it must to fit.","exclusiveMinimum":0}}},"description":"A chapter's own pace or time limit, by chapter id."},"chapterMax":{"type":"number","maximum":3600,"description":"The most any chapter may take, in seconds, where it has no limit of its own. Absent: the layer's, else none.","exclusiveMinimum":0},"lines":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number","minimum":0,"maximum":60,"description":"The least a line shows, in seconds as played."},"max":{"type":"number","minimum":0.5,"maximum":600,"description":"The most a line shows, in seconds as played."}},"description":"How long a line's caption shows, as played. Absent: the layer's."}},"description":"How fast the scene plays and the limits its chapters and lines keep. Absent: the layer's house pacing."},"camera":{"type":"object","additionalProperties":false,"required":["view","frame"],"properties":{"view":{"type":"string","description":"The camera's view as the scene opens: a preset of the spatial policy or one of the scene's views."},"frame":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The things the opening camera frames, where they stand as the scene opens."}},"description":"The camera as the scene opens, and where Fit returns it."},"model":{"$ref":"#/$defs/run"},"populations":{"type":"array","items":{"$ref":"#/$defs/population"},"x-uniqueBy":"id","description":"Things that stand as many times as the run says (the populations of the model, the units of a stage): every member its own object."},"piles":{"type":"array","items":{"$ref":"#/$defs/pile"},"x-uniqueBy":"id","description":"The run's items where they stand, a token each."},"flows":{"type":"array","items":{"$ref":"#/$defs/runFlow"},"x-uniqueBy":"id","description":"The run's items moving into a stage, a dot each."},"polls":{"$ref":"#/$defs/polls"},"attempts":{"$ref":"#/$defs/attempts"}},"$defs":{"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"},"words":{"type":"string","minLength":1,"maxLength":200},"vec3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000}},"show":{"enum":["always","flowing","never"],"description":"When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. A flow's dots move along it either way."},"route":{"enum":["arc","floor"],"description":"Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."},"start":{"type":"number","minimum":0,"maximum":36000,"description":"Seconds from the scene's start, on its time with every option laid out."},"thing":{"type":"object","additionalProperties":false,"required":["id","object","at"],"properties":{"id":{"$ref":"#/$defs/id"},"object":{"$ref":"#/$defs/id","description":"Its object type, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where its foot stands, in world units with y up; from its holder's foot, in the holder's units, when it is on one."},"facing":{"type":"number","minimum":-360,"maximum":360,"description":"Its turn about y in degrees; 0 faces +z. Absent: 0."},"scale":{"oneOf":[{"type":"number","exclusiveMinimum":0,"maximum":1000},{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000}}],"description":"How many times its type's size it stands: one number, or one along each of x, y and z (an area stretched to the floor it covers). Absent: 1."},"on":{"$ref":"#/$defs/id","description":"The thing it is mounted on or stands on: it is placed from that thing's foot and moves with it."},"tint":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."},"dim":{"type":"number","minimum":0,"maximum":1,"description":"How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."},"trace":{"type":"object","additionalProperties":false,"required":["choice","options"],"properties":{"choice":{"$ref":"#/$defs/id","description":"The scene's choice that picks the trace a person follows."},"options":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The options of that choice it lies on."}},"description":"The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."},"label":{"$ref":"#/$defs/words","description":"Its name, shown over it and on its card. Absent: no label, and its type's label on its card."},"voice":{"$ref":"#/$defs/id","description":"The voice its lines are spoken in, one of the scene's voices. Absent: it has none."},"ground":{"const":true,"description":"It is the ground the other things stand on: drawn under them, and never picked. Absent: an ordinary thing."},"facts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"$ref":"#/$defs/words"},"text":{"type":"string","minLength":1,"maxLength":600}}},"description":"What its card says of it, row by row, under its type's meaning. Absent: none."},"faces":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/print"},"description":"What is printed on its type's faces, by face id. A face left out is left blank."},"artwork":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/artwork"},"description":"Retained artwork on named faces of this thing, each of which must be left free of text printing."}},"description":"One thing in the scene: an object of a type, placed, turned and sized, with its name, what its card says and what its faces show."},"print":{"type":"object","additionalProperties":false,"required":["ground","lines"],"properties":{"ground":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The face's color under the words."},"align":{"enum":["start","center","end"],"description":"Where the block of lines stands across the face; each line is centered in it. Absent: center."},"inset":{"type":"number","minimum":0,"maximum":0.9,"description":"A part of the face's width the block leaves empty: on its start side when it stands at the end, on its end side when it stands at the start. Absent: 0."},"lines":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["text","height","color"],"properties":{"text":{"$ref":"#/$defs/words"},"height":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"The line's height as a part of the face's height; a line too wide for the face is drawn smaller."},"color":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor"},"weight":{"enum":[400,600,800],"description":"Absent: 600."}}},"description":"The lines printed on the face, top to bottom, the block centered on the face's height."}},"description":"What a face shows: lines of words on a ground color, printed (no light falls on them)."},"artwork":{"type":"object","additionalProperties":false,"required":["asset"],"properties":{"asset":{"$ref":"#/$defs/id","description":"An identity from the shared artwork catalog."},"repeat":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"World units per tile, horizontal and vertical in the face's own orientation. Omit to fit one image to the entire face."},"opacity":{"$ref":"#/$defs/opacity","description":"The artwork's initial opacity. Omit for fully visible."}}},"opacity":{"type":"number","minimum":0,"maximum":1},"effectClip":{"$ref":"#/$defs/id","description":"A reusable sound from the retained effects catalog."},"path":{"type":"object","additionalProperties":false,"required":["id","points"],"properties":{"id":{"$ref":"#/$defs/id"},"points":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/vec3"},"description":"The world points the path runs through, in order, joined by straight segments."}},"description":"A line through the scene that things move along, not drawn: what a thing moves on (a road, a floor) is an object of its own."},"time":{"type":"object","additionalProperties":false,"required":["seconds","loop","autoplay"],"properties":{"seconds":{"type":"number","exclusiveMinimum":0,"maximum":36000,"description":"How long the scene's time runs with every option laid out; a path through its choices skips the options it does not take."},"loop":{"type":"boolean","description":"Starts again from the start when it ends."},"autoplay":{"type":"boolean","description":"Plays as the page opens, unless the person asks for reduced motion."}},"description":"The scene's time."},"choice":{"type":"object","additionalProperties":false,"required":["id","ask","stop","chosen","options"],"properties":{"id":{"$ref":"#/$defs/id"},"ask":{"type":"string","minLength":1,"maxLength":400,"description":"The question the choice puts."},"stop":{"type":"boolean","description":"Playing stops where the choice is put, for the person to choose; otherwise the chosen option plays on."},"chosen":{"$ref":"#/$defs/id","description":"The option the scene takes unless the person chooses another."},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","label","from","to"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"from":{"$ref":"#/$defs/start","description":"Where the option's span starts on the scene's time."},"to":{"$ref":"#/$defs/start","description":"Where it ends."}}},"description":"The options, their spans laid out one after another; the choice is put where the first starts."}},"description":"A point where the scene's time branches."},"series":{"type":"object","additionalProperties":false,"required":["id","label","unit","values"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"unit":{"type":"string","description":"How a value is written: one of the layer's units."},"most":{"type":"number","exclusiveMinimum":0,"description":"The most it can be: a readout draws it as a meter out of this. Absent: a value alone."},"values":{"type":"array","minItems":1,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/start"},{"type":"number","minimum":-1000000000,"maximum":1000000000}],"items":false},"description":"[seconds, value] pairs in time order: from each time the series holds the value."}},"description":"A value the scene measures as it plays."},"track":{"oneOf":[{"type":"object","additionalProperties":false,"required":["print","face","start","show"],"properties":{"print":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"show":{"$ref":"#/$defs/print"},"said":{"const":true,"description":"The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown."}},"description":"At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."},{"type":"object","additionalProperties":false,"required":["fade","face","start","seconds","from","to","easing"],"properties":{"fade":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600},"from":{"$ref":"#/$defs/opacity"},"to":{"$ref":"#/$defs/opacity"},"easing":{"enum":["linear","smooth"]}},"description":"A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."},{"type":"object","additionalProperties":false,"required":["move","start","seconds"],"oneOf":[{"required":["path"]},{"required":["along"]}],"properties":{"move":{"$ref":"#/$defs/id","description":"The thing that moves."},"path":{"$ref":"#/$defs/id","description":"The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."},"along":{"type":"object","additionalProperties":false,"required":["thing","way"],"properties":{"thing":{"$ref":"#/$defs/id","description":"The thing whose way it is: a road, a conveyor."},"way":{"$ref":"#/$defs/id","description":"One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."}},"description":"A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to the end of its path or way, where it then stays."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it moves. Absent: none."}},"description":"A thing moving along a path of the scene's own, or along a way of another thing (a car along a road's lane)."},{"type":"object","additionalProperties":false,"required":["go","to","start","speed"],"properties":{"go":{"$ref":"#/$defs/id","description":"The thing that goes."},"to":{"$ref":"#/$defs/vec3","description":"The world point it goes to, in a straight line from where it stands when the track starts on the path being played."},"start":{"$ref":"#/$defs/start"},"speed":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How fast it goes, in world units a second."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it goes. Absent: none."},"face":{"type":"number","minimum":-360,"maximum":360,"description":"The way it turns to face once there, in degrees about y. Absent: the way it went."}},"description":"A thing going to a point, facing the way it goes."},{"type":"object","additionalProperties":false,"required":["act","action","start","repeat"],"properties":{"act":{"$ref":"#/$defs/id","description":"The thing that acts."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays."},"start":{"$ref":"#/$defs/start"},"repeat":{"enum":["once","loop"],"description":"Once, then holding its last key; or looping."}},"description":"A thing playing an action of its type."},{"type":"object","additionalProperties":false,"required":["flow","start","seconds"],"properties":{"flow":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The links something passes along at once, each from its start to its end in step: a fork when there are several."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to arrive; each link's end then plays the action an arrival plays (data/layer.json flow)."}},"description":"Something passing along links, a dot on each."},{"type":"object","additionalProperties":false,"required":["say","by","start","seconds"],"properties":{"say":{"type":"string","minLength":1,"maxLength":600,"description":"The words."},"by":{"$ref":"#/$defs/words","description":"Who says them, as the caption names them."},"who":{"$ref":"#/$defs/id","description":"The thing that says them, when one does. Absent: a voice not in the scene (a narrator)."},"action":{"$ref":"#/$defs/id","description":"The action of its speaker's type the speaker plays, looping, over what it is doing while the line is said (while its voice is heard, or, unspoken, while it shows): the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."},"voice":{"$ref":"#/$defs/id","description":"The voice the line is spoken in, one of the scene's voices: a narrator's, or another than its speaker's. Absent: its speaker's (who's voice)."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long the caption shows."}},"dependentRequired":{"action":["who"]},"description":"A line said, shown as a caption and, in a scene with voices, spoken in its voice; a thing that says it plays the line's action while it says it."},{"type":"object","additionalProperties":false,"required":["shot","view","start"],"properties":{"shot":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The things the camera frames, where they stand at each moment: a thing that moves is followed."},"view":{"type":"string","description":"The view it frames them from."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","maximum":3600,"description":"How long the shot holds; then the direction and the chapter's shot frame again. Absent: until the next shot.","exclusiveMinimum":0},"fixed":{"type":"boolean","description":"A shot the director locks: the direction's rules do not move the camera off it while it holds. Absent: the rules may."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to this shot, in seconds; 0 cuts. Absent: the direction's glide."},"zoom":{"type":"number","maximum":5,"description":"How much closer than a frame of its things the camera comes (more than 1 closer, less than 1 wider). Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"How fast the camera turns round its things while the shot holds, in degrees a second. Absent: still."}},"description":"The camera framing some things from a view: following a thing that moves, coming to them over its glide (or cutting), turning round them as it holds, until the next shot or its seconds run out. A fixed shot holds against the direction's rules. The person moving the camera takes over; Fit gives it back."}]},"rule":{"type":"object","additionalProperties":false,"required":["on"],"properties":{"on":{"enum":["say","flow","go","act"],"description":"What the camera turns to: a line said (by a thing), something passing along links, a thing going somewhere, a thing acting."},"listener":{"type":"boolean","description":"A line: frame the one spoken to as well: the last other thing that spoke in the chapter. Absent: the speaker alone."},"front":{"type":"boolean","description":"The camera comes round to the front of the one it turns to (a line's speaker, the thing going or acting, a flow's first start): the view's azimuth is measured from the way that thing faces, so 0 looks it in the face. Absent: the view's own azimuth."},"also":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Things kept in frame with it."},"view":{"type":"string","description":"The view it frames from. Absent: the chapter's shot's view, else the opening's."},"zoom":{"type":"number","maximum":5,"description":"As a shot's zoom. Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"As a shot's orbit. Absent: still."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to it. Absent: the direction's glide."},"hold":{"type":"number","minimum":0,"maximum":60,"description":"How long it stays on it after it ends. Absent: the direction's hold."}},"description":"A rule of the direction: when this happens, the camera turns to it."},"run":{"type":"object","additionalProperties":false,"required":["file","opens","pace","around","words"],"description":"A scene that plays a run of a model (the product specification for spatial simulation, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). The page carries the model resolved at its situation, and the simulation engine (public/js/simulation-model.js) runs it in the page, the same run every other view of the situation reads: its time is the run's window, played at pace seconds of the run a second, opening at an hour of the run's last day. Everything a population, a pile or a flow stands is what the run says at that moment. Absent: the scene plays its own tracks only.","properties":{"file":{"type":"string","pattern":"^src/content/simulation/models/[a-z0-9-]+\\.json$","description":"The model the scene plays: the application's model file (src/content/simulation/models), read where it lives. A scene shown alone runs it at its defaults; one shown in a situation (a workspace's) runs it at that situation."},"opens":{"type":"number","minimum":0,"maximum":24,"description":"The hour of the run's last day the scene opens at (17.5 is 17:30), held to the window."},"pace":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a second of play takes. Playing faster never changes what the run says."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) that the run's items stand in place of: one illustrative item, where every item of the run now stands as its own token. The scene does not stand them, nor anything on them."},"around":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How far round a member or an item the camera frames it when the person finds it or follows it, in world units, so it is seen among its neighbors."},"words":{"type":"object","additionalProperties":false,"required":["clock","since","placement","illustrative","today","none","unit","unitState","busy","count","batch","now","arrived","attempt","anAttempt","here","history","find","findButton","notFound","unitStates","outcomes","carries","held","transaction","recorded","waits","read","asked","from","of","then","started","deadline","ended","to","carriedBy","receipts","show","hide","notYet"],"description":"Every word the scene says of the run, on its clock and its cards.","properties":{"clock":{"$ref":"#/$defs/words","description":"The clock: the simulated time of day ({time}), said as simulated, so playback is never taken for observed time."},"since":{"$ref":"#/$defs/words","description":"When an item came to stand where it is ({time})."},"placement":{"$ref":"#/$defs/words","description":"The row that says where a member stands."},"illustrative":{"$ref":"#/$defs/words","description":"What that row says of a population placed for legibility, not by supplied geography."},"today":{"$ref":"#/$defs/words","description":"The row heading a member's batches today."},"none":{"$ref":"#/$defs/words","description":"What a row says when there is nothing yet."},"unit":{"$ref":"#/$defs/words","description":"A unit's name: {n} its number, {at} the member it stands at (its region)."},"unitState":{"$ref":"#/$defs/words","description":"The row of a unit's state."},"busy":{"$ref":"#/$defs/words","description":"The row of the requests a unit holds."},"count":{"$ref":"#/$defs/words","description":"A count ({n})."},"batch":{"$ref":"#/$defs/words","description":"What an item is called on its card."},"now":{"$ref":"#/$defs/words","description":"The row of an item's state now."},"arrived":{"$ref":"#/$defs/words","description":"The row of when an item came."},"attempt":{"$ref":"#/$defs/words","description":"The row of one attempt ({n} its number)."},"anAttempt":{"$ref":"#/$defs/words","description":"The kind one attempt's card names (a partner attempt), beside the attempts' own label for all of them."},"here":{"$ref":"#/$defs/words","description":"The row of where an item waits: {n} items there, {id} the one there longest."},"history":{"$ref":"#/$defs/words","description":"The heading of an item's entries, each a time and a state."},"find":{"$ref":"#/$defs/words","description":"The find field's label: a member or an item by its identity."},"findButton":{"$ref":"#/$defs/words","description":"The find button's words."},"notFound":{"$ref":"#/$defs/words","description":"What the find says when nothing is named {id}."},"carries":{"$ref":"#/$defs/words","description":"The row of what an item carries (a batch's transactions)."},"held":{"$ref":"#/$defs/words","description":"The row of what a member holds that no item carries yet ({n} of them, since {time})."},"transaction":{"$ref":"#/$defs/words","description":"What one held thing is called on its card (a transaction)."},"recorded":{"$ref":"#/$defs/words","description":"The row of when a held thing was recorded."},"waits":{"$ref":"#/$defs/words","description":"What a held thing's card says it waits for (its member's next item)."},"read":{"$ref":"#/$defs/words","description":"What one status read is called on its card."},"asked":{"$ref":"#/$defs/words","description":"The row of when a read was asked."},"from":{"$ref":"#/$defs/words","description":"The row of the member an occurrence came from."},"of":{"$ref":"#/$defs/words","description":"The row of the item an occurrence is of."},"then":{"$ref":"#/$defs/words","description":"The row of the state the item stood in at the occurrence."},"started":{"$ref":"#/$defs/words","description":"The row of when an attempt started."},"deadline":{"$ref":"#/$defs/words","description":"The row of an attempt's deadline."},"ended":{"$ref":"#/$defs/words","description":"The row of when an attempt ended."},"to":{"$ref":"#/$defs/words","description":"The row of the member an attempt went to."},"carriedBy":{"$ref":"#/$defs/words","description":"The row of the item that carries a record now."},"receipts":{"$ref":"#/$defs/words","description":"The row of the records an item carries: {first} to {last}, {n} of them."},"show":{"$ref":"#/$defs/words","description":"The words of the button that lays an item's records out beside it."},"hide":{"$ref":"#/$defs/words","description":"The words of the button that puts them back."},"notYet":{"$ref":"#/$defs/words","description":"What a record's card says before it is recorded: {time}."},"unitStates":{"type":"object","additionalProperties":false,"required":["starting","ready","busy","draining"],"description":"A unit's states as its card says them.","properties":{"starting":{"$ref":"#/$defs/words"},"ready":{"$ref":"#/$defs/words"},"busy":{"$ref":"#/$defs/words"},"draining":{"$ref":"#/$defs/words"}}},"outcomes":{"type":"object","additionalProperties":false,"required":["open","replied","expired"],"description":"An attempt's outcomes as an item's card says them: still waiting, replied, or past its deadline (a timeout says nothing of whether the remote work was done).","properties":{"open":{"$ref":"#/$defs/words"},"replied":{"$ref":"#/$defs/words"},"expired":{"$ref":"#/$defs/words"}}}}}}},"population":{"type":"object","additionalProperties":false,"required":["id","label","object","count","at","columns","spacing","placement"],"description":"A member for every member of one of the model's populations, or for every unit a stage of the model has standing at the moment: exactly that many, each its own selectable object with its own identity, at every distance, never one object for several and never a sample. Members stand in rows, in blocks of a group's size when a group is given, or at the member of another population they belong to (each region's units in that region); each takes the tone of what it is now (the state of its latest item, or its unit's state) on its marker and on its parts painted tint. However many there are, they are drawn at once by instancing that keeps every member's identity and picking.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"What a member is, on its card: the population's name."},"object":{"type":"string","description":"The object type every member stands as, one of the scene's objects."},"count":{"type":"object","additionalProperties":false,"description":"How many members: those of a population of the model, or the units a stage of the model has standing.","properties":{"population":{"$ref":"#/$defs/id"},"units":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["population"]},{"required":["units"]}]},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) this population stands in place of: one object that stood for all its members. The scene does not stand them, nor anything on them, so no one object stands for many."},"holds":{"type":"object","additionalProperties":false,"required":["carried","object","at","columns","rows","spacing"],"description":"What each member has recorded and no item has carried yet (the run's carries: a store's transactions since its last batch), one token for each, every one its own, in rows of columns and rows a layer, layer on layer, on the member, in the member's own units: a busier member shows more, and its next item carries them away.","properties":{"carried":{"$ref":"#/$defs/id","description":"What is held: the run's carries id."},"object":{"type":"string","description":"The object type every held token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where the tokens stand on a member, in its own units."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z, in the member's own units."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100,"description":"A token's size in the member's own units. Absent: 1."},"tone":{"type":"string","description":"The palette name of the tokens. Absent: the tone of the member's latest item's state."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."},"open":{"type":"object","additionalProperties":false,"required":["at","columns","rows","spacing"],"description":"How the records an item carries stand when its card lays them out: over its token, a token each, in rows of columns and rows a layer, layer on layer, in world units, each the same record (the same identity) it was while it waited at its member.","properties":{"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100}},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"shade":{"type":"number","minimum":0,"maximum":1,"description":"How much darker every other held token is, as a checkerboard in three dimensions (each token unlike its neighbours beside, behind and above it, and the same for what an opened item carries), so thousands of tokens read as separate records and never as one block. Absent: 0."}}},"at":{"$ref":"#/$defs/vec3","description":"Where the members stand from, or, per a holder, from each holder."},"facing":{"type":"number","minimum":-360,"maximum":360},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100},"columns":{"type":"integer","minimum":1,"maximum":1000,"description":"Members a row (of a block, when there are groups)."},"spacing":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"Between members along x and z."},"group":{"type":"object","additionalProperties":false,"required":["size","gap"],"description":"Members laid out in blocks of size, for legibility: each block rows of the population's columns, the blocks filling square shells (each shell adds a column, then a row, of blocks), so the whole stays square as it grows and no member ever moves when more are added; a gap between blocks. A block is a layout, never an entity: every member in it still stands.","properties":{"size":{"type":"integer","minimum":1},"gap":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1000}}}},"per":{"$ref":"#/$defs/id","description":"The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it."},"marker":{"type":"object","additionalProperties":false,"required":["mesh","at","size"],"description":"A part every member wears in the tone of what it is now.","properties":{"mesh":{"enum":["box","cylinder","sphere","hex","ring"]},"at":{"$ref":"#/$defs/vec3"},"size":{"$ref":"#/$defs/vec3"},"glow":{"type":"number","minimum":0,"maximum":1}}},"tones":{"type":"object","description":"A unit's state (starting, ready, busy, draining) and the palette name it takes; an item's state takes its tone from the model.","propertyNames":{"enum":["starting","ready","busy","draining"]},"additionalProperties":{"type":"string"}},"align":{"enum":["start","center","end"],"description":"Where the members stand from at along x: centred on it (absent), to its right (start) or to its left (end), so a population that grows grows away from what stands beside it."},"placement":{"enum":["illustrative"],"description":"What the members' places mean: illustrative, laid out for legibility, never a claim of supplied geography (one region does not put every store in one city). Each member's card says so."}}},"pile":{"type":"object","additionalProperties":false,"required":["id","label","states","object","at","columns","rows","spacing"],"description":"The items of the run standing in some states (at a stage, when one is named), one token for every item, each its own selectable identity: in rows of columns and rows a layer, layer on layer, each in its state's tone, at at, or at the member of a population they belong to (a partner's own). Exact: a pile of 101 is 101 tokens, and nothing caps it.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"Where these items wait or stand, on an item's card."},"states":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The model's states the pile holds."},"stage":{"$ref":"#/$defs/id","description":"Only the items at this stage of the model."},"object":{"type":"string","description":"The object type every token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3"},"per":{"$ref":"#/$defs/id","description":"A pile at each member of this population (one of the scene's), holding the items of that member."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"runFlow":{"type":"object","additionalProperties":false,"required":["id","stage","from","to","seconds"],"description":"Items moving as the run moves them: a dot for every item that enters a stage of the model, each its own item, travelling from where it was to where it goes over the seconds of play before it enters, so a busier minute sends more dots.","properties":{"id":{"$ref":"#/$defs/id"},"stage":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/runEnd"},"to":{"$ref":"#/$defs/runEnd"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tone":{"type":"string","description":"The palette name of its dots. Absent: the dot's."}}},"runEnd":{"type":"object","additionalProperties":false,"description":"Where a flow's dot goes from or to: a thing of the scene, or a population of it (the member the item went to).","properties":{"thing":{"$ref":"#/$defs/id"},"population":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["thing"]},{"required":["population"]}]},"polls":{"type":"object","additionalProperties":false,"required":["label","name","from","to","seconds","pile"],"description":"Every request that asks after an item (the model's polls: a store's status reads of its batch), each its own occurrence: named for its item and its place among them, asked at its own moment, a dot from the item's member to the thing that answers over the seconds of play before it, then a token among those answered in the last window, so a busier read load stands more tokens. Each is picked by its identity and its card says its item, when it was asked and the state its item stood in then.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An occurrence's name: {item} its item's, {n} its place among its item's (S-066·2·R17)."},"from":{"type":"object","additionalProperties":false,"required":["population"],"properties":{"population":{"$ref":"#/$defs/id"}},"description":"Where its dot starts: the item's own member of this population."},"to":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"The thing that answers it."},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60,"description":"Seconds of play its dot travels before it is asked."},"tone":{"type":"string","description":"The palette name of its dot and token."},"pile":{"type":"object","additionalProperties":false,"required":["object","at","columns","rows","spacing","window"],"description":"The occurrences answered in the last window, a token each at the thing, the newest on top.","properties":{"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a token stays."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}}}},"attempts":{"type":"object","additionalProperties":false,"required":["label","name","stage","from","lane","expired","seconds","tones"],"description":"Every attempt of a call of the model (a batch handed to its partner, and every retry), each its own occurrence: named for its item and its number, a dot from where calls leave to its member over the seconds of play before it starts, a token in that member's lane while it awaits the reply, a dot back when it is answered, and a token in the expired tray for a window when it passes its deadline. Each is picked by its identity and its card says its item, where it went, when it started, its deadline and its outcome.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An attempt's name: {item} its item's, {n} its number (S-066·2·A2)."},"stage":{"$ref":"#/$defs/id","description":"The call stage whose attempts these are."},"from":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"Where calls leave from."},"lane":{"type":"object","additionalProperties":false,"required":["per","object","at","columns","rows","spacing"],"description":"The attempts awaiting their reply, a token each in front of the member they went to, oldest first.","properties":{"per":{"$ref":"#/$defs/id"},"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"expired":{"type":"object","additionalProperties":false,"required":["thing","at","columns","rows","spacing","window"],"description":"The attempts that passed their deadline in the last window, a token each at the thing (the deadline), the newest on top.","properties":{"thing":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tones":{"type":"object","additionalProperties":false,"required":["first","retry","expired"],"properties":{"first":{"type":"string"},"retry":{"type":"string"},"expired":{"type":"string"}},"description":"The palette names of a first attempt, a retry, and one past its deadline."}}}}};
+const schema1868 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$"};
+const schema1869 = {"type":"string","minLength":1,"maxLength":200};
+const schema1870 = {"type":"number","minimum":0,"maximum":1};
+const schema1906 = {"enum":["always","flowing","never"],"description":"When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. A flow's dots move along it either way."};
+const schema1907 = {"enum":["arc","floor"],"description":"Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."};
+const schema1913 = {"type":"object","additionalProperties":false,"required":["seconds","loop","autoplay"],"properties":{"seconds":{"type":"number","exclusiveMinimum":0,"maximum":36000,"description":"How long the scene's time runs with every option laid out; a path through its choices skips the options it does not take."},"loop":{"type":"boolean","description":"Starts again from the start when it ends."},"autoplay":{"type":"boolean","description":"Plays as the page opens, unless the person asks for reduced motion."}},"description":"The scene's time."};
+const schema1917 = {"type":"number","minimum":0,"maximum":36000,"description":"Seconds from the scene's start, on its time with every option laid out."};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern1194 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
-const schema1867 = {"type":"object","additionalProperties":false,"required":["id","object","at"],"properties":{"id":{"$ref":"#/$defs/id"},"object":{"$ref":"#/$defs/id","description":"Its object type, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where its foot stands, in world units with y up; from its holder's foot, in the holder's units, when it is on one."},"facing":{"type":"number","minimum":-360,"maximum":360,"description":"Its turn about y in degrees; 0 faces +z. Absent: 0."},"scale":{"oneOf":[{"type":"number","exclusiveMinimum":0,"maximum":1000},{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000}}],"description":"How many times its type's size it stands: one number, or one along each of x, y and z (an area stretched to the floor it covers). Absent: 1."},"on":{"$ref":"#/$defs/id","description":"The thing it is mounted on or stands on: it is placed from that thing's foot and moves with it."},"tint":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."},"dim":{"type":"number","minimum":0,"maximum":1,"description":"How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."},"trace":{"type":"object","additionalProperties":false,"required":["choice","options"],"properties":{"choice":{"$ref":"#/$defs/id","description":"The scene's choice that picks the trace a person follows."},"options":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The options of that choice it lies on."}},"description":"The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."},"label":{"$ref":"#/$defs/words","description":"Its name, shown over it and on its card. Absent: no label, and its type's label on its card."},"voice":{"$ref":"#/$defs/id","description":"The voice its lines are spoken in, one of the scene's voices. Absent: it has none."},"ground":{"const":true,"description":"It is the ground the other things stand on: drawn under them, and never picked. Absent: an ordinary thing."},"facts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"$ref":"#/$defs/words"},"text":{"type":"string","minLength":1,"maxLength":600}}},"description":"What its card says of it, row by row, under its type's meaning. Absent: none."},"faces":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/print"},"description":"What is printed on its type's faces, by face id. A face left out is left blank."},"artwork":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/artwork"},"description":"Retained artwork on named faces of this thing, each of which must be left free of text printing."}},"description":"One thing in the scene: an object of a type, placed, turned and sized, with its name, what its card says and what its faces show."};
-const schema1870 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000}};
-const schema1574 = {"description":"A part’s color: one of the palette’s, \"tint\" (the tint of the plate the object stands on), or a mix of two of those.","oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"},{"type":"object","additionalProperties":false,"required":["mix"],"properties":{"mix":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"$ref":"#/$defs/unit"}],"items":false,"description":"Two colors and how far toward the second the color goes."}}}]};
-const schema1575 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-spatial-colors.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The Spatial view’s named colors (src/policy/learning-spatial.json palette); every color a part, ring, plate, floor, arc, dot, mix or tint names must be one of these","type":"string","enum":["bg","dark","shadow","slate","stroke","ice","core","accent","orchid","metal","white","rim","floor","grid","selection","violet","blue","teal","gold","ok","warn","stop","edge","dot","focus"]};
-const schema1579 = {"type":"number","minimum":0,"maximum":1,"description":"A share from 0 to 1."};
+const pattern1203 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
+const schema1875 = {"type":"object","additionalProperties":false,"required":["id","object","at"],"properties":{"id":{"$ref":"#/$defs/id"},"object":{"$ref":"#/$defs/id","description":"Its object type, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where its foot stands, in world units with y up; from its holder's foot, in the holder's units, when it is on one."},"facing":{"type":"number","minimum":-360,"maximum":360,"description":"Its turn about y in degrees; 0 faces +z. Absent: 0."},"scale":{"oneOf":[{"type":"number","exclusiveMinimum":0,"maximum":1000},{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000}}],"description":"How many times its type's size it stands: one number, or one along each of x, y and z (an area stretched to the floor it covers). Absent: 1."},"on":{"$ref":"#/$defs/id","description":"The thing it is mounted on or stands on: it is placed from that thing's foot and moves with it."},"tint":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."},"dim":{"type":"number","minimum":0,"maximum":1,"description":"How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."},"trace":{"type":"object","additionalProperties":false,"required":["choice","options"],"properties":{"choice":{"$ref":"#/$defs/id","description":"The scene's choice that picks the trace a person follows."},"options":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The options of that choice it lies on."}},"description":"The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."},"label":{"$ref":"#/$defs/words","description":"Its name, shown over it and on its card. Absent: no label, and its type's label on its card."},"voice":{"$ref":"#/$defs/id","description":"The voice its lines are spoken in, one of the scene's voices. Absent: it has none."},"ground":{"const":true,"description":"It is the ground the other things stand on: drawn under them, and never picked. Absent: an ordinary thing."},"facts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["label","text"],"properties":{"label":{"$ref":"#/$defs/words"},"text":{"type":"string","minLength":1,"maxLength":600}}},"description":"What its card says of it, row by row, under its type's meaning. Absent: none."},"faces":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/print"},"description":"What is printed on its type's faces, by face id. A face left out is left blank."},"artwork":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/artwork"},"description":"Retained artwork on named faces of this thing, each of which must be left free of text printing."}},"description":"One thing in the scene: an object of a type, placed, turned and sized, with its name, what its card says and what its faces show."};
+const schema1878 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10000,"maximum":10000}};
+const schema1582 = {"description":"A part’s color: one of the palette’s, \"tint\" (the tint of the plate the object stands on), or a mix of two of those.","oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"},{"type":"object","additionalProperties":false,"required":["mix"],"properties":{"mix":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"$ref":"#/$defs/unit"}],"items":false,"description":"Two colors and how far toward the second the color goes."}}}]};
+const schema1583 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/learning-spatial-colors.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"The Spatial view’s named colors (src/policy/learning-spatial.json palette); every color a part, ring, plate, floor, arc, dot, mix or tint names must be one of these","type":"string","enum":["bg","dark","shadow","slate","stroke","ice","core","accent","orchid","metal","white","rim","floor","grid","selection","violet","blue","teal","gold","ok","warn","stop","edge","dot","focus"]};
+const schema1587 = {"type":"number","minimum":0,"maximum":1,"description":"A share from 0 to 1."};
 
-function validate1176(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1179(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1176.evaluated;
+const evaluated0 = validate1179.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -47,7 +47,7 @@ vErrors.push(err0);
 errors++;
 }
 if(!(((((((((((((((((((((((((data === "bg") || (data === "dark")) || (data === "shadow")) || (data === "slate")) || (data === "stroke")) || (data === "ice")) || (data === "core")) || (data === "accent")) || (data === "orchid")) || (data === "metal")) || (data === "white")) || (data === "rim")) || (data === "floor")) || (data === "grid")) || (data === "selection")) || (data === "violet")) || (data === "blue")) || (data === "teal")) || (data === "gold")) || (data === "ok")) || (data === "warn")) || (data === "stop")) || (data === "edge")) || (data === "dot")) || (data === "focus"))){
-const err1 = {instancePath,schemaPath:"#/$defs/colorName/enum",keyword:"enum",params:{allowedValues: schema1575.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath,schemaPath:"#/$defs/colorName/enum",keyword:"enum",params:{allowedValues: schema1583.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -147,7 +147,7 @@ vErrors.push(err7);
 errors++;
 }
 if(!(((((((((((((((((((((((((data1 === "bg") || (data1 === "dark")) || (data1 === "shadow")) || (data1 === "slate")) || (data1 === "stroke")) || (data1 === "ice")) || (data1 === "core")) || (data1 === "accent")) || (data1 === "orchid")) || (data1 === "metal")) || (data1 === "white")) || (data1 === "rim")) || (data1 === "floor")) || (data1 === "grid")) || (data1 === "selection")) || (data1 === "violet")) || (data1 === "blue")) || (data1 === "teal")) || (data1 === "gold")) || (data1 === "ok")) || (data1 === "warn")) || (data1 === "stop")) || (data1 === "edge")) || (data1 === "dot")) || (data1 === "focus"))){
-const err8 = {instancePath:instancePath+"/mix/0",schemaPath:"#/$defs/colorName/enum",keyword:"enum",params:{allowedValues: schema1575.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/mix/0",schemaPath:"#/$defs/colorName/enum",keyword:"enum",params:{allowedValues: schema1583.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -222,7 +222,7 @@ vErrors.push(err11);
 errors++;
 }
 if(!(((((((((((((((((((((((((data2 === "bg") || (data2 === "dark")) || (data2 === "shadow")) || (data2 === "slate")) || (data2 === "stroke")) || (data2 === "ice")) || (data2 === "core")) || (data2 === "accent")) || (data2 === "orchid")) || (data2 === "metal")) || (data2 === "white")) || (data2 === "rim")) || (data2 === "floor")) || (data2 === "grid")) || (data2 === "selection")) || (data2 === "violet")) || (data2 === "blue")) || (data2 === "teal")) || (data2 === "gold")) || (data2 === "ok")) || (data2 === "warn")) || (data2 === "stop")) || (data2 === "edge")) || (data2 === "dot")) || (data2 === "focus"))){
-const err12 = {instancePath:instancePath+"/mix/1",schemaPath:"#/$defs/colorName/enum",keyword:"enum",params:{allowedValues: schema1575.enum},message:"must be equal to one of the allowed values"};
+const err12 = {instancePath:instancePath+"/mix/1",schemaPath:"#/$defs/colorName/enum",keyword:"enum",params:{allowedValues: schema1583.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -383,18 +383,18 @@ vErrors = null;
 }
 }
 }
-validate1176.errors = vErrors;
+validate1179.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1176.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1179.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema1882 = {"type":"object","additionalProperties":false,"required":["ground","lines"],"properties":{"ground":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The face's color under the words."},"align":{"enum":["start","center","end"],"description":"Where the block of lines stands across the face; each line is centered in it. Absent: center."},"inset":{"type":"number","minimum":0,"maximum":0.9,"description":"A part of the face's width the block leaves empty: on its start side when it stands at the end, on its end side when it stands at the start. Absent: 0."},"lines":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["text","height","color"],"properties":{"text":{"$ref":"#/$defs/words"},"height":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"The line's height as a part of the face's height; a line too wide for the face is drawn smaller."},"color":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor"},"weight":{"enum":[400,600,800],"description":"Absent: 600."}}},"description":"The lines printed on the face, top to bottom, the block centered on the face's height."}},"description":"What a face shows: lines of words on a ground color, printed (no light falls on them)."};
+const schema1890 = {"type":"object","additionalProperties":false,"required":["ground","lines"],"properties":{"ground":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor","description":"The face's color under the words."},"align":{"enum":["start","center","end"],"description":"Where the block of lines stands across the face; each line is centered in it. Absent: center."},"inset":{"type":"number","minimum":0,"maximum":0.9,"description":"A part of the face's width the block leaves empty: on its start side when it stands at the end, on its end side when it stands at the start. Absent: 0."},"lines":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["text","height","color"],"properties":{"text":{"$ref":"#/$defs/words"},"height":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"The line's height as a part of the face's height; a line too wide for the face is drawn smaller."},"color":{"$ref":"https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor"},"weight":{"enum":[400,600,800],"description":"Absent: 600."}}},"description":"The lines printed on the face, top to bottom, the block centered on the face's height."}},"description":"What a face shows: lines of words on a ground color, printed (no light falls on them)."};
 
-function validate1178(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1181(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1178.evaluated;
+const evaluated0 = validate1181.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -435,15 +435,15 @@ errors++;
 }
 }
 if(data.ground !== undefined){
-if(!(validate1176(data.ground, {instancePath:instancePath+"/ground",parentData:data,parentDataProperty:"ground",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
+if(!(validate1179(data.ground, {instancePath:instancePath+"/ground",parentData:data,parentDataProperty:"ground",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1179.errors : vErrors.concat(validate1179.errors);
 errors = vErrors.length;
 }
 }
 if(data.align !== undefined){
 let data1 = data.align;
 if(!(((data1 === "start") || (data1 === "center")) || (data1 === "end"))){
-const err3 = {instancePath:instancePath+"/align",schemaPath:"#/properties/align/enum",keyword:"enum",params:{allowedValues: schema1882.properties.align.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/align",schemaPath:"#/properties/align/enum",keyword:"enum",params:{allowedValues: schema1890.properties.align.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -618,15 +618,15 @@ errors++;
 }
 }
 if(data4.color !== undefined){
-if(!(validate1176(data4.color, {instancePath:instancePath+"/lines/" + i0+"/color",parentData:data4,parentDataProperty:"color",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
+if(!(validate1179(data4.color, {instancePath:instancePath+"/lines/" + i0+"/color",parentData:data4,parentDataProperty:"color",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1179.errors : vErrors.concat(validate1179.errors);
 errors = vErrors.length;
 }
 }
 if(data4.weight !== undefined){
 let data8 = data4.weight;
 if(!(((data8 === 400) || (data8 === 600)) || (data8 === 800))){
-const err18 = {instancePath:instancePath+"/lines/" + i0+"/weight",schemaPath:"#/properties/lines/items/properties/weight/enum",keyword:"enum",params:{allowedValues: schema1882.properties.lines.items.properties.weight.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/lines/" + i0+"/weight",schemaPath:"#/properties/lines/items/properties/weight/enum",keyword:"enum",params:{allowedValues: schema1890.properties.lines.items.properties.weight.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -671,17 +671,17 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate1178.errors = vErrors;
+validate1181.errors = vErrors;
 return errors === 0;
 }
-validate1178.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1181.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1884 = {"type":"object","additionalProperties":false,"required":["asset"],"properties":{"asset":{"$ref":"#/$defs/id","description":"An identity from the shared artwork catalog."},"repeat":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"World units per tile, horizontal and vertical in the face's own orientation. Omit to fit one image to the entire face."},"opacity":{"$ref":"#/$defs/opacity","description":"The artwork's initial opacity. Omit for fully visible."}}};
+const schema1892 = {"type":"object","additionalProperties":false,"required":["asset"],"properties":{"asset":{"$ref":"#/$defs/id","description":"An identity from the shared artwork catalog."},"repeat":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"World units per tile, horizontal and vertical in the face's own orientation. Omit to fit one image to the entire face."},"opacity":{"$ref":"#/$defs/opacity","description":"The artwork's initial opacity. Omit for fully visible."}}};
 
-function validate1182(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1185(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1182.evaluated;
+const evaluated0 = validate1185.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -714,7 +714,7 @@ errors++;
 if(data.asset !== undefined){
 let data0 = data.asset;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err2 = {instancePath:instancePath+"/asset",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -853,16 +853,16 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate1182.errors = vErrors;
+validate1185.errors = vErrors;
 return errors === 0;
 }
-validate1182.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1185.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1175(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1178(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1175.evaluated;
+const evaluated0 = validate1178.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -901,7 +901,7 @@ vErrors.push(err2);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1867.properties, key0))){
+if(!(func80.call(schema1875.properties, key0))){
 const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
@@ -915,7 +915,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -940,7 +940,7 @@ errors++;
 if(data.object !== undefined){
 let data1 = data.object;
 if(typeof data1 === "string"){
-if(!pattern1194.test(data1)){
+if(!pattern1203.test(data1)){
 const err6 = {instancePath:instancePath+"/object",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -1216,7 +1216,7 @@ vErrors = null;
 if(data.on !== undefined){
 let data7 = data.on;
 if(typeof data7 === "string"){
-if(!pattern1194.test(data7)){
+if(!pattern1203.test(data7)){
 const err27 = {instancePath:instancePath+"/on",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -1239,8 +1239,8 @@ errors++;
 }
 }
 if(data.tint !== undefined){
-if(!(validate1176(data.tint, {instancePath:instancePath+"/tint",parentData:data,parentDataProperty:"tint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1176.errors : vErrors.concat(validate1176.errors);
+if(!(validate1179(data.tint, {instancePath:instancePath+"/tint",parentData:data,parentDataProperty:"tint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1179.errors : vErrors.concat(validate1179.errors);
 errors = vErrors.length;
 }
 }
@@ -1317,7 +1317,7 @@ errors++;
 if(data10.choice !== undefined){
 let data11 = data10.choice;
 if(typeof data11 === "string"){
-if(!pattern1194.test(data11)){
+if(!pattern1203.test(data11)){
 const err35 = {instancePath:instancePath+"/trace/choice",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -1356,7 +1356,7 @@ const len2 = data12.length;
 for(let i2=0; i2<len2; i2++){
 let data13 = data12[i2];
 if(typeof data13 === "string"){
-if(!pattern1194.test(data13)){
+if(!pattern1203.test(data13)){
 const err38 = {instancePath:instancePath+"/trace/options/" + i2,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -1460,7 +1460,7 @@ errors++;
 if(data.voice !== undefined){
 let data15 = data.voice;
 if(typeof data15 === "string"){
-if(!pattern1194.test(data15)){
+if(!pattern1203.test(data15)){
 const err46 = {instancePath:instancePath+"/voice",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err46];
@@ -1651,8 +1651,8 @@ vErrors.push(err61);
 errors++;
 }
 for(const key3 in data21){
-if(!(validate1178(data21[key3], {instancePath:instancePath+"/faces/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data21,parentDataProperty:key3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1181(data21[key3], {instancePath:instancePath+"/faces/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data21,parentDataProperty:key3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1181.errors : vErrors.concat(validate1181.errors);
 errors = vErrors.length;
 }
 }
@@ -1682,8 +1682,8 @@ vErrors.push(err63);
 errors++;
 }
 for(const key4 in data23){
-if(!(validate1182(data23[key4], {instancePath:instancePath+"/artwork/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data23,parentDataProperty:key4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1182.errors : vErrors.concat(validate1182.errors);
+if(!(validate1185(data23[key4], {instancePath:instancePath+"/artwork/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data23,parentDataProperty:key4,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1185.errors : vErrors.concat(validate1185.errors);
 errors = vErrors.length;
 }
 }
@@ -1710,17 +1710,17 @@ vErrors.push(err65);
 }
 errors++;
 }
-validate1175.errors = vErrors;
+validate1178.errors = vErrors;
 return errors === 0;
 }
-validate1175.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1178.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1902 = {"type":"object","additionalProperties":false,"required":["id","points"],"properties":{"id":{"$ref":"#/$defs/id"},"points":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/vec3"},"description":"The world points the path runs through, in order, joined by straight segments."}},"description":"A line through the scene that things move along, not drawn: what a thing moves on (a road, a floor) is an object of its own."};
+const schema1910 = {"type":"object","additionalProperties":false,"required":["id","points"],"properties":{"id":{"$ref":"#/$defs/id"},"points":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/vec3"},"description":"The world points the path runs through, in order, joined by straight segments."}},"description":"A line through the scene that things move along, not drawn: what a thing moves on (a road, a floor) is an object of its own."};
 
-function validate1185(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1188(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1185.evaluated;
+const evaluated0 = validate1188.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1763,7 +1763,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err3 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -1893,17 +1893,17 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate1185.errors = vErrors;
+validate1188.errors = vErrors;
 return errors === 0;
 }
-validate1185.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1188.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1906 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["print","face","start","show"],"properties":{"print":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"show":{"$ref":"#/$defs/print"},"said":{"const":true,"description":"The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown."}},"description":"At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."},{"type":"object","additionalProperties":false,"required":["fade","face","start","seconds","from","to","easing"],"properties":{"fade":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600},"from":{"$ref":"#/$defs/opacity"},"to":{"$ref":"#/$defs/opacity"},"easing":{"enum":["linear","smooth"]}},"description":"A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."},{"type":"object","additionalProperties":false,"required":["move","start","seconds"],"oneOf":[{"required":["path"]},{"required":["along"]}],"properties":{"move":{"$ref":"#/$defs/id","description":"The thing that moves."},"path":{"$ref":"#/$defs/id","description":"The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."},"along":{"type":"object","additionalProperties":false,"required":["thing","way"],"properties":{"thing":{"$ref":"#/$defs/id","description":"The thing whose way it is: a road, a conveyor."},"way":{"$ref":"#/$defs/id","description":"One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."}},"description":"A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to the end of its path or way, where it then stays."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it moves. Absent: none."}},"description":"A thing moving along a path of the scene's own, or along a way of another thing (a car along a road's lane)."},{"type":"object","additionalProperties":false,"required":["go","to","start","speed"],"properties":{"go":{"$ref":"#/$defs/id","description":"The thing that goes."},"to":{"$ref":"#/$defs/vec3","description":"The world point it goes to, in a straight line from where it stands when the track starts on the path being played."},"start":{"$ref":"#/$defs/start"},"speed":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How fast it goes, in world units a second."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it goes. Absent: none."},"face":{"type":"number","minimum":-360,"maximum":360,"description":"The way it turns to face once there, in degrees about y. Absent: the way it went."}},"description":"A thing going to a point, facing the way it goes."},{"type":"object","additionalProperties":false,"required":["act","action","start","repeat"],"properties":{"act":{"$ref":"#/$defs/id","description":"The thing that acts."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays."},"start":{"$ref":"#/$defs/start"},"repeat":{"enum":["once","loop"],"description":"Once, then holding its last key; or looping."}},"description":"A thing playing an action of its type."},{"type":"object","additionalProperties":false,"required":["flow","start","seconds"],"properties":{"flow":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The links something passes along at once, each from its start to its end in step: a fork when there are several."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to arrive; each link's end then plays the action an arrival plays (data/layer.json flow)."}},"description":"Something passing along links, a dot on each."},{"type":"object","additionalProperties":false,"required":["say","by","start","seconds"],"properties":{"say":{"type":"string","minLength":1,"maxLength":600,"description":"The words."},"by":{"$ref":"#/$defs/words","description":"Who says them, as the caption names them."},"who":{"$ref":"#/$defs/id","description":"The thing that says them, when one does. Absent: a voice not in the scene (a narrator)."},"action":{"$ref":"#/$defs/id","description":"The action of its speaker's type the speaker plays, looping, over what it is doing while the line is said (while its voice is heard, or, unspoken, while it shows): the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."},"voice":{"$ref":"#/$defs/id","description":"The voice the line is spoken in, one of the scene's voices: a narrator's, or another than its speaker's. Absent: its speaker's (who's voice)."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long the caption shows."}},"dependentRequired":{"action":["who"]},"description":"A line said, shown as a caption and, in a scene with voices, spoken in its voice; a thing that says it plays the line's action while it says it."},{"type":"object","additionalProperties":false,"required":["shot","view","start"],"properties":{"shot":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The things the camera frames, where they stand at each moment: a thing that moves is followed."},"view":{"type":"string","description":"The view it frames them from."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","maximum":3600,"description":"How long the shot holds; then the direction and the chapter's shot frame again. Absent: until the next shot.","exclusiveMinimum":0},"fixed":{"type":"boolean","description":"A shot the director locks: the direction's rules do not move the camera off it while it holds. Absent: the rules may."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to this shot, in seconds; 0 cuts. Absent: the direction's glide."},"zoom":{"type":"number","maximum":5,"description":"How much closer than a frame of its things the camera comes (more than 1 closer, less than 1 wider). Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"How fast the camera turns round its things while the shot holds, in degrees a second. Absent: still."}},"description":"The camera framing some things from a view: following a thing that moves, coming to them over its glide (or cutting), turning round them as it holds, until the next shot or its seconds run out. A fixed shot holds against the direction's rules. The person moving the camera takes over; Fit gives it back."}]};
+const schema1914 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["print","face","start","show"],"properties":{"print":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"show":{"$ref":"#/$defs/print"},"said":{"const":true,"description":"The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown."}},"description":"At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."},{"type":"object","additionalProperties":false,"required":["fade","face","start","seconds","from","to","easing"],"properties":{"fade":{"$ref":"#/$defs/id"},"face":{"$ref":"#/$defs/id"},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600},"from":{"$ref":"#/$defs/opacity"},"to":{"$ref":"#/$defs/opacity"},"easing":{"enum":["linear","smooth"]}},"description":"A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."},{"type":"object","additionalProperties":false,"required":["move","start","seconds"],"oneOf":[{"required":["path"]},{"required":["along"]}],"properties":{"move":{"$ref":"#/$defs/id","description":"The thing that moves."},"path":{"$ref":"#/$defs/id","description":"The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."},"along":{"type":"object","additionalProperties":false,"required":["thing","way"],"properties":{"thing":{"$ref":"#/$defs/id","description":"The thing whose way it is: a road, a conveyor."},"way":{"$ref":"#/$defs/id","description":"One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."}},"description":"A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to the end of its path or way, where it then stays."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it moves. Absent: none."}},"description":"A thing moving along a path of the scene's own, or along a way of another thing (a car along a road's lane)."},{"type":"object","additionalProperties":false,"required":["go","to","start","speed"],"properties":{"go":{"$ref":"#/$defs/id","description":"The thing that goes."},"to":{"$ref":"#/$defs/vec3","description":"The world point it goes to, in a straight line from where it stands when the track starts on the path being played."},"start":{"$ref":"#/$defs/start"},"speed":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How fast it goes, in world units a second."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays, looping, while it goes. Absent: none."},"face":{"type":"number","minimum":-360,"maximum":360,"description":"The way it turns to face once there, in degrees about y. Absent: the way it went."}},"description":"A thing going to a point, facing the way it goes."},{"type":"object","additionalProperties":false,"required":["act","action","start","repeat"],"properties":{"act":{"$ref":"#/$defs/id","description":"The thing that acts."},"action":{"$ref":"#/$defs/id","description":"The action of its type it plays."},"start":{"$ref":"#/$defs/start"},"repeat":{"enum":["once","loop"],"description":"Once, then holding its last key; or looping."}},"description":"A thing playing an action of its type."},{"type":"object","additionalProperties":false,"required":["flow","start","seconds"],"properties":{"flow":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"The links something passes along at once, each from its start to its end in step: a fork when there are several."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long it takes to arrive; each link's end then plays the action an arrival plays (data/layer.json flow)."}},"description":"Something passing along links, a dot on each."},{"type":"object","additionalProperties":false,"required":["say","by","start","seconds"],"properties":{"say":{"type":"string","minLength":1,"maxLength":600,"description":"The words."},"by":{"$ref":"#/$defs/words","description":"Who says them, as the caption names them."},"who":{"$ref":"#/$defs/id","description":"The thing that says them, when one does. Absent: a voice not in the scene (a narrator)."},"action":{"$ref":"#/$defs/id","description":"The action of its speaker's type the speaker plays, looping, over what it is doing while the line is said (while its voice is heard, or, unspoken, while it shows): the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."},"voice":{"$ref":"#/$defs/id","description":"The voice the line is spoken in, one of the scene's voices: a narrator's, or another than its speaker's. Absent: its speaker's (who's voice)."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":3600,"description":"How long the caption shows."}},"dependentRequired":{"action":["who"]},"description":"A line said, shown as a caption and, in a scene with voices, spoken in its voice; a thing that says it plays the line's action while it says it."},{"type":"object","additionalProperties":false,"required":["shot","view","start"],"properties":{"shot":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The things the camera frames, where they stand at each moment: a thing that moves is followed."},"view":{"type":"string","description":"The view it frames them from."},"start":{"$ref":"#/$defs/start"},"seconds":{"type":"number","maximum":3600,"description":"How long the shot holds; then the direction and the chapter's shot frame again. Absent: until the next shot.","exclusiveMinimum":0},"fixed":{"type":"boolean","description":"A shot the director locks: the direction's rules do not move the camera off it while it holds. Absent: the rules may."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to this shot, in seconds; 0 cuts. Absent: the direction's glide."},"zoom":{"type":"number","maximum":5,"description":"How much closer than a frame of its things the camera comes (more than 1 closer, less than 1 wider). Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"How fast the camera turns round its things while the shot holds, in degrees a second. Absent: still."}},"description":"The camera framing some things from a view: following a thing that moves, coming to them over its glide (or cutting), turning round them as it holds, until the next shot or its seconds run out. A fixed shot holds against the direction's rules. The person moving the camera takes over; Fit gives it back."}]};
 
-function validate1187(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1190(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1187.evaluated;
+const evaluated0 = validate1190.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1970,7 +1970,7 @@ errors++;
 if(data.print !== undefined){
 let data0 = data.print;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err5 = {instancePath:instancePath+"/print",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -1995,7 +1995,7 @@ errors++;
 if(data.face !== undefined){
 let data1 = data.face;
 if(typeof data1 === "string"){
-if(!pattern1194.test(data1)){
+if(!pattern1203.test(data1)){
 const err7 = {instancePath:instancePath+"/face",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2053,8 +2053,8 @@ errors++;
 }
 }
 if(data.show !== undefined){
-if(!(validate1178(data.show, {instancePath:instancePath+"/show",parentData:data,parentDataProperty:"show",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
+if(!(validate1181(data.show, {instancePath:instancePath+"/show",parentData:data,parentDataProperty:"show",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1181.errors : vErrors.concat(validate1181.errors);
 errors = vErrors.length;
 }
 }
@@ -2174,7 +2174,7 @@ errors++;
 if(data.fade !== undefined){
 let data5 = data.fade;
 if(typeof data5 === "string"){
-if(!pattern1194.test(data5)){
+if(!pattern1203.test(data5)){
 const err22 = {instancePath:instancePath+"/fade",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -2199,7 +2199,7 @@ errors++;
 if(data.face !== undefined){
 let data6 = data.face;
 if(typeof data6 === "string"){
-if(!pattern1194.test(data6)){
+if(!pattern1203.test(data6)){
 const err24 = {instancePath:instancePath+"/face",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -2364,7 +2364,7 @@ errors++;
 if(data.easing !== undefined){
 let data11 = data.easing;
 if(!((data11 === "linear") || (data11 === "smooth"))){
-const err38 = {instancePath:instancePath+"/easing",schemaPath:"#/oneOf/1/properties/easing/enum",keyword:"enum",params:{allowedValues: schema1906.oneOf[1].properties.easing.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/easing",schemaPath:"#/oneOf/1/properties/easing/enum",keyword:"enum",params:{allowedValues: schema1914.oneOf[1].properties.easing.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -2511,7 +2511,7 @@ errors++;
 if(data.move !== undefined){
 let data12 = data.move;
 if(typeof data12 === "string"){
-if(!pattern1194.test(data12)){
+if(!pattern1203.test(data12)){
 const err47 = {instancePath:instancePath+"/move",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -2536,7 +2536,7 @@ errors++;
 if(data.path !== undefined){
 let data13 = data.path;
 if(typeof data13 === "string"){
-if(!pattern1194.test(data13)){
+if(!pattern1203.test(data13)){
 const err49 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -2596,7 +2596,7 @@ errors++;
 if(data14.thing !== undefined){
 let data15 = data14.thing;
 if(typeof data15 === "string"){
-if(!pattern1194.test(data15)){
+if(!pattern1203.test(data15)){
 const err54 = {instancePath:instancePath+"/along/thing",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
@@ -2621,7 +2621,7 @@ errors++;
 if(data14.way !== undefined){
 let data16 = data14.way;
 if(typeof data16 === "string"){
-if(!pattern1194.test(data16)){
+if(!pattern1203.test(data16)){
 const err56 = {instancePath:instancePath+"/along/way",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
@@ -2728,7 +2728,7 @@ errors++;
 if(data.action !== undefined){
 let data19 = data.action;
 if(typeof data19 === "string"){
-if(!pattern1194.test(data19)){
+if(!pattern1203.test(data19)){
 const err65 = {instancePath:instancePath+"/action",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err65];
@@ -2831,7 +2831,7 @@ errors++;
 if(data.go !== undefined){
 let data20 = data.go;
 if(typeof data20 === "string"){
-if(!pattern1194.test(data20)){
+if(!pattern1203.test(data20)){
 const err73 = {instancePath:instancePath+"/go",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -2997,7 +2997,7 @@ errors++;
 if(data.action !== undefined){
 let data25 = data.action;
 if(typeof data25 === "string"){
-if(!pattern1194.test(data25)){
+if(!pattern1203.test(data25)){
 const err87 = {instancePath:instancePath+"/action",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err87];
@@ -3135,7 +3135,7 @@ errors++;
 if(data.act !== undefined){
 let data27 = data.act;
 if(typeof data27 === "string"){
-if(!pattern1194.test(data27)){
+if(!pattern1203.test(data27)){
 const err98 = {instancePath:instancePath+"/act",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err98];
@@ -3160,7 +3160,7 @@ errors++;
 if(data.action !== undefined){
 let data28 = data.action;
 if(typeof data28 === "string"){
-if(!pattern1194.test(data28)){
+if(!pattern1203.test(data28)){
 const err100 = {instancePath:instancePath+"/action",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err100];
@@ -3220,7 +3220,7 @@ errors++;
 if(data.repeat !== undefined){
 let data30 = data.repeat;
 if(!((data30 === "once") || (data30 === "loop"))){
-const err105 = {instancePath:instancePath+"/repeat",schemaPath:"#/oneOf/4/properties/repeat/enum",keyword:"enum",params:{allowedValues: schema1906.oneOf[4].properties.repeat.enum},message:"must be equal to one of the allowed values"};
+const err105 = {instancePath:instancePath+"/repeat",schemaPath:"#/oneOf/4/properties/repeat/enum",keyword:"enum",params:{allowedValues: schema1914.oneOf[4].properties.repeat.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err105];
 }
@@ -3315,7 +3315,7 @@ const len1 = data31.length;
 for(let i1=0; i1<len1; i1++){
 let data32 = data31[i1];
 if(typeof data32 === "string"){
-if(!pattern1194.test(data32)){
+if(!pattern1203.test(data32)){
 const err112 = {instancePath:instancePath+"/flow/" + i1,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err112];
@@ -3590,7 +3590,7 @@ errors++;
 if(data.who !== undefined){
 let data37 = data.who;
 if(typeof data37 === "string"){
-if(!pattern1194.test(data37)){
+if(!pattern1203.test(data37)){
 const err134 = {instancePath:instancePath+"/who",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err134];
@@ -3615,7 +3615,7 @@ errors++;
 if(data.action !== undefined){
 let data38 = data.action;
 if(typeof data38 === "string"){
-if(!pattern1194.test(data38)){
+if(!pattern1203.test(data38)){
 const err136 = {instancePath:instancePath+"/action",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err136];
@@ -3640,7 +3640,7 @@ errors++;
 if(data.voice !== undefined){
 let data39 = data.voice;
 if(typeof data39 === "string"){
-if(!pattern1194.test(data39)){
+if(!pattern1203.test(data39)){
 const err138 = {instancePath:instancePath+"/voice",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err138];
@@ -3832,7 +3832,7 @@ const len2 = data42.length;
 for(let i3=0; i3<len2; i3++){
 let data43 = data42[i3];
 if(typeof data43 === "string"){
-if(!pattern1194.test(data43)){
+if(!pattern1203.test(data43)){
 const err153 = {instancePath:instancePath+"/shot/" + i3,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err153];
@@ -4117,18 +4117,18 @@ vErrors = null;
 }
 }
 }
-validate1187.errors = vErrors;
+validate1190.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1187.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1190.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema1940 = {"type":"object","additionalProperties":false,"required":["id","ask","stop","chosen","options"],"properties":{"id":{"$ref":"#/$defs/id"},"ask":{"type":"string","minLength":1,"maxLength":400,"description":"The question the choice puts."},"stop":{"type":"boolean","description":"Playing stops where the choice is put, for the person to choose; otherwise the chosen option plays on."},"chosen":{"$ref":"#/$defs/id","description":"The option the scene takes unless the person chooses another."},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","label","from","to"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"from":{"$ref":"#/$defs/start","description":"Where the option's span starts on the scene's time."},"to":{"$ref":"#/$defs/start","description":"Where it ends."}}},"description":"The options, their spans laid out one after another; the choice is put where the first starts."}},"description":"A point where the scene's time branches."};
+const schema1948 = {"type":"object","additionalProperties":false,"required":["id","ask","stop","chosen","options"],"properties":{"id":{"$ref":"#/$defs/id"},"ask":{"type":"string","minLength":1,"maxLength":400,"description":"The question the choice puts."},"stop":{"type":"boolean","description":"Playing stops where the choice is put, for the person to choose; otherwise the chosen option plays on."},"chosen":{"$ref":"#/$defs/id","description":"The option the scene takes unless the person chooses another."},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","label","from","to"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"from":{"$ref":"#/$defs/start","description":"Where the option's span starts on the scene's time."},"to":{"$ref":"#/$defs/start","description":"Where it ends."}}},"description":"The options, their spans laid out one after another; the choice is put where the first starts."}},"description":"A point where the scene's time branches."};
 
-function validate1190(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1193(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1190.evaluated;
+const evaluated0 = validate1193.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4201,7 +4201,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -4273,7 +4273,7 @@ errors++;
 if(data.chosen !== undefined){
 let data3 = data.chosen;
 if(typeof data3 === "string"){
-if(!pattern1194.test(data3)){
+if(!pattern1203.test(data3)){
 const err12 = {instancePath:instancePath+"/chosen",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -4367,7 +4367,7 @@ errors++;
 if(data5.id !== undefined){
 let data6 = data5.id;
 if(typeof data6 === "string"){
-if(!pattern1194.test(data6)){
+if(!pattern1203.test(data6)){
 const err20 = {instancePath:instancePath+"/options/" + i0+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -4529,17 +4529,17 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate1190.errors = vErrors;
+validate1193.errors = vErrors;
 return errors === 0;
 }
-validate1190.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1193.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1947 = {"type":"object","additionalProperties":false,"required":["id","label","unit","values"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"unit":{"type":"string","description":"How a value is written: one of the layer's units."},"most":{"type":"number","exclusiveMinimum":0,"description":"The most it can be: a readout draws it as a meter out of this. Absent: a value alone."},"values":{"type":"array","minItems":1,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/start"},{"type":"number","minimum":-1000000000,"maximum":1000000000}],"items":false},"description":"[seconds, value] pairs in time order: from each time the series holds the value."}},"description":"A value the scene measures as it plays."};
+const schema1955 = {"type":"object","additionalProperties":false,"required":["id","label","unit","values"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words"},"unit":{"type":"string","description":"How a value is written: one of the layer's units."},"most":{"type":"number","exclusiveMinimum":0,"description":"The most it can be: a readout draws it as a meter out of this. Absent: a value alone."},"values":{"type":"array","minItems":1,"items":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[{"$ref":"#/$defs/start"},{"type":"number","minimum":-1000000000,"maximum":1000000000}],"items":false},"description":"[seconds, value] pairs in time order: from each time the series holds the value."}},"description":"A value the scene measures as it plays."};
 
-function validate1192(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1195(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1192.evaluated;
+const evaluated0 = validate1195.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4602,7 +4602,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -4850,17 +4850,17 @@ vErrors.push(err25);
 }
 errors++;
 }
-validate1192.errors = vErrors;
+validate1195.errors = vErrors;
 return errors === 0;
 }
-validate1192.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1195.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1955 = {"type":"object","additionalProperties":false,"required":["on"],"properties":{"on":{"enum":["say","flow","go","act"],"description":"What the camera turns to: a line said (by a thing), something passing along links, a thing going somewhere, a thing acting."},"listener":{"type":"boolean","description":"A line: frame the one spoken to as well: the last other thing that spoke in the chapter. Absent: the speaker alone."},"front":{"type":"boolean","description":"The camera comes round to the front of the one it turns to (a line's speaker, the thing going or acting, a flow's first start): the view's azimuth is measured from the way that thing faces, so 0 looks it in the face. Absent: the view's own azimuth."},"also":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Things kept in frame with it."},"view":{"type":"string","description":"The view it frames from. Absent: the chapter's shot's view, else the opening's."},"zoom":{"type":"number","maximum":5,"description":"As a shot's zoom. Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"As a shot's orbit. Absent: still."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to it. Absent: the direction's glide."},"hold":{"type":"number","minimum":0,"maximum":60,"description":"How long it stays on it after it ends. Absent: the direction's hold."}},"description":"A rule of the direction: when this happens, the camera turns to it."};
+const schema1963 = {"type":"object","additionalProperties":false,"required":["on"],"properties":{"on":{"enum":["say","flow","go","act"],"description":"What the camera turns to: a line said (by a thing), something passing along links, a thing going somewhere, a thing acting."},"listener":{"type":"boolean","description":"A line: frame the one spoken to as well: the last other thing that spoke in the chapter. Absent: the speaker alone."},"front":{"type":"boolean","description":"The camera comes round to the front of the one it turns to (a line's speaker, the thing going or acting, a flow's first start): the view's azimuth is measured from the way that thing faces, so 0 looks it in the face. Absent: the view's own azimuth."},"also":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Things kept in frame with it."},"view":{"type":"string","description":"The view it frames from. Absent: the chapter's shot's view, else the opening's."},"zoom":{"type":"number","maximum":5,"description":"As a shot's zoom. Absent: 1.","exclusiveMinimum":0},"orbit":{"type":"number","minimum":-90,"maximum":90,"description":"As a shot's orbit. Absent: still."},"glide":{"type":"number","minimum":0,"maximum":30,"description":"How long the camera takes to come to it. Absent: the direction's glide."},"hold":{"type":"number","minimum":0,"maximum":60,"description":"How long it stays on it after it ends. Absent: the direction's hold."}},"description":"A rule of the direction: when this happens, the camera turns to it."};
 
-function validate1194(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1197(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1194.evaluated;
+const evaluated0 = validate1197.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4879,7 +4879,7 @@ vErrors.push(err0);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1955.properties, key0))){
+if(!(func80.call(schema1963.properties, key0))){
 const err1 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err1];
@@ -4893,7 +4893,7 @@ errors++;
 if(data.on !== undefined){
 let data0 = data.on;
 if(!((((data0 === "say") || (data0 === "flow")) || (data0 === "go")) || (data0 === "act"))){
-const err2 = {instancePath:instancePath+"/on",schemaPath:"#/properties/on/enum",keyword:"enum",params:{allowedValues: schema1955.properties.on.enum},message:"must be equal to one of the allowed values"};
+const err2 = {instancePath:instancePath+"/on",schemaPath:"#/properties/on/enum",keyword:"enum",params:{allowedValues: schema1963.properties.on.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -4934,7 +4934,7 @@ const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
 let data4 = data3[i0];
 if(typeof data4 === "string"){
-if(!pattern1194.test(data4)){
+if(!pattern1203.test(data4)){
 const err5 = {instancePath:instancePath+"/also/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -5131,18 +5131,18 @@ vErrors.push(err21);
 }
 errors++;
 }
-validate1194.errors = vErrors;
+validate1197.errors = vErrors;
 return errors === 0;
 }
-validate1194.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1197.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1958 = {"type":"object","additionalProperties":false,"required":["file","opens","pace","around","words"],"description":"A scene that plays a run of a model (the product specification for spatial simulation, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). The page carries the model resolved at its situation, and the simulation engine (public/js/simulation-model.js) runs it in the page, the same run every other view of the situation reads: its time is the run's window, played at pace seconds of the run a second, opening at an hour of the run's last day. Everything a population, a pile or a flow stands is what the run says at that moment. Absent: the scene plays its own tracks only.","properties":{"file":{"type":"string","pattern":"^src/content/simulation/models/[a-z0-9-]+\\.json$","description":"The model the scene plays: the application's model file (src/content/simulation/models), read where it lives. A scene shown alone runs it at its defaults; one shown in a situation (a workspace's) runs it at that situation."},"opens":{"type":"number","minimum":0,"maximum":24,"description":"The hour of the run's last day the scene opens at (17.5 is 17:30), held to the window."},"pace":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a second of play takes. Playing faster never changes what the run says."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) that the run's items stand in place of: one illustrative item, where every item of the run now stands as its own token. The scene does not stand them, nor anything on them."},"around":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How far round a member or an item the camera frames it when the person finds it or follows it, in world units, so it is seen among its neighbors."},"words":{"type":"object","additionalProperties":false,"required":["clock","since","placement","illustrative","today","none","unit","unitState","busy","count","batch","now","arrived","attempt","anAttempt","here","history","find","findButton","notFound","unitStates","outcomes","carries","held","transaction","recorded","waits","read","asked","from","of","then","started","deadline","ended","to","carriedBy","receipts","show","hide","notYet"],"description":"Every word the scene says of the run, on its clock and its cards.","properties":{"clock":{"$ref":"#/$defs/words","description":"The clock: the simulated time of day ({time}), said as simulated, so playback is never taken for observed time."},"since":{"$ref":"#/$defs/words","description":"When an item came to stand where it is ({time})."},"placement":{"$ref":"#/$defs/words","description":"The row that says where a member stands."},"illustrative":{"$ref":"#/$defs/words","description":"What that row says of a population placed for legibility, not by supplied geography."},"today":{"$ref":"#/$defs/words","description":"The row heading a member's batches today."},"none":{"$ref":"#/$defs/words","description":"What a row says when there is nothing yet."},"unit":{"$ref":"#/$defs/words","description":"A unit's name: {n} its number, {at} the member it stands at (its region)."},"unitState":{"$ref":"#/$defs/words","description":"The row of a unit's state."},"busy":{"$ref":"#/$defs/words","description":"The row of the requests a unit holds."},"count":{"$ref":"#/$defs/words","description":"A count ({n})."},"batch":{"$ref":"#/$defs/words","description":"What an item is called on its card."},"now":{"$ref":"#/$defs/words","description":"The row of an item's state now."},"arrived":{"$ref":"#/$defs/words","description":"The row of when an item came."},"attempt":{"$ref":"#/$defs/words","description":"The row of one attempt ({n} its number)."},"anAttempt":{"$ref":"#/$defs/words","description":"The kind one attempt's card names (a partner attempt), beside the attempts' own label for all of them."},"here":{"$ref":"#/$defs/words","description":"The row of where an item waits: {n} items there, {id} the one there longest."},"history":{"$ref":"#/$defs/words","description":"The heading of an item's entries, each a time and a state."},"find":{"$ref":"#/$defs/words","description":"The find field's label: a member or an item by its identity."},"findButton":{"$ref":"#/$defs/words","description":"The find button's words."},"notFound":{"$ref":"#/$defs/words","description":"What the find says when nothing is named {id}."},"carries":{"$ref":"#/$defs/words","description":"The row of what an item carries (a batch's transactions)."},"held":{"$ref":"#/$defs/words","description":"The row of what a member holds that no item carries yet ({n} of them, since {time})."},"transaction":{"$ref":"#/$defs/words","description":"What one held thing is called on its card (a transaction)."},"recorded":{"$ref":"#/$defs/words","description":"The row of when a held thing was recorded."},"waits":{"$ref":"#/$defs/words","description":"What a held thing's card says it waits for (its member's next item)."},"read":{"$ref":"#/$defs/words","description":"What one status read is called on its card."},"asked":{"$ref":"#/$defs/words","description":"The row of when a read was asked."},"from":{"$ref":"#/$defs/words","description":"The row of the member an occurrence came from."},"of":{"$ref":"#/$defs/words","description":"The row of the item an occurrence is of."},"then":{"$ref":"#/$defs/words","description":"The row of the state the item stood in at the occurrence."},"started":{"$ref":"#/$defs/words","description":"The row of when an attempt started."},"deadline":{"$ref":"#/$defs/words","description":"The row of an attempt's deadline."},"ended":{"$ref":"#/$defs/words","description":"The row of when an attempt ended."},"to":{"$ref":"#/$defs/words","description":"The row of the member an attempt went to."},"carriedBy":{"$ref":"#/$defs/words","description":"The row of the item that carries a record now."},"receipts":{"$ref":"#/$defs/words","description":"The row of the records an item carries: {first} to {last}, {n} of them."},"show":{"$ref":"#/$defs/words","description":"The words of the button that lays an item's records out beside it."},"hide":{"$ref":"#/$defs/words","description":"The words of the button that puts them back."},"notYet":{"$ref":"#/$defs/words","description":"What a record's card says before it is recorded: {time}."},"unitStates":{"type":"object","additionalProperties":false,"required":["starting","ready","busy","draining"],"description":"A unit's states as its card says them.","properties":{"starting":{"$ref":"#/$defs/words"},"ready":{"$ref":"#/$defs/words"},"busy":{"$ref":"#/$defs/words"},"draining":{"$ref":"#/$defs/words"}}},"outcomes":{"type":"object","additionalProperties":false,"required":["open","replied","expired"],"description":"An attempt's outcomes as an item's card says them: still waiting, replied, or past its deadline (a timeout says nothing of whether the remote work was done).","properties":{"open":{"$ref":"#/$defs/words"},"replied":{"$ref":"#/$defs/words"},"expired":{"$ref":"#/$defs/words"}}}}}}};
-const pattern1246 = new RegExp("^src/content/simulation/models/[a-z0-9-]+\\.json$", "u");
+const schema1966 = {"type":"object","additionalProperties":false,"required":["file","opens","pace","around","words"],"description":"A scene that plays a run of a model (the product specification for spatial simulation, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). The page carries the model resolved at its situation, and the simulation engine (public/js/simulation-model.js) runs it in the page, the same run every other view of the situation reads: its time is the run's window, played at pace seconds of the run a second, opening at an hour of the run's last day. Everything a population, a pile or a flow stands is what the run says at that moment. Absent: the scene plays its own tracks only.","properties":{"file":{"type":"string","pattern":"^src/content/simulation/models/[a-z0-9-]+\\.json$","description":"The model the scene plays: the application's model file (src/content/simulation/models), read where it lives. A scene shown alone runs it at its defaults; one shown in a situation (a workspace's) runs it at that situation."},"opens":{"type":"number","minimum":0,"maximum":24,"description":"The hour of the run's last day the scene opens at (17.5 is 17:30), held to the window."},"pace":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a second of play takes. Playing faster never changes what the run says."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) that the run's items stand in place of: one illustrative item, where every item of the run now stands as its own token. The scene does not stand them, nor anything on them."},"around":{"type":"number","exclusiveMinimum":0,"maximum":1000,"description":"How far round a member or an item the camera frames it when the person finds it or follows it, in world units, so it is seen among its neighbors."},"words":{"type":"object","additionalProperties":false,"required":["clock","since","placement","illustrative","today","none","unit","unitState","busy","count","batch","now","arrived","attempt","anAttempt","here","history","find","findButton","notFound","unitStates","outcomes","carries","held","transaction","recorded","waits","read","asked","from","of","then","started","deadline","ended","to","carriedBy","receipts","show","hide","notYet"],"description":"Every word the scene says of the run, on its clock and its cards.","properties":{"clock":{"$ref":"#/$defs/words","description":"The clock: the simulated time of day ({time}), said as simulated, so playback is never taken for observed time."},"since":{"$ref":"#/$defs/words","description":"When an item came to stand where it is ({time})."},"placement":{"$ref":"#/$defs/words","description":"The row that says where a member stands."},"illustrative":{"$ref":"#/$defs/words","description":"What that row says of a population placed for legibility, not by supplied geography."},"today":{"$ref":"#/$defs/words","description":"The row heading a member's batches today."},"none":{"$ref":"#/$defs/words","description":"What a row says when there is nothing yet."},"unit":{"$ref":"#/$defs/words","description":"A unit's name: {n} its number, {at} the member it stands at (its region)."},"unitState":{"$ref":"#/$defs/words","description":"The row of a unit's state."},"busy":{"$ref":"#/$defs/words","description":"The row of the requests a unit holds."},"count":{"$ref":"#/$defs/words","description":"A count ({n})."},"batch":{"$ref":"#/$defs/words","description":"What an item is called on its card."},"now":{"$ref":"#/$defs/words","description":"The row of an item's state now."},"arrived":{"$ref":"#/$defs/words","description":"The row of when an item came."},"attempt":{"$ref":"#/$defs/words","description":"The row of one attempt ({n} its number)."},"anAttempt":{"$ref":"#/$defs/words","description":"The kind one attempt's card names (a partner attempt), beside the attempts' own label for all of them."},"here":{"$ref":"#/$defs/words","description":"The row of where an item waits: {n} items there, {id} the one there longest."},"history":{"$ref":"#/$defs/words","description":"The heading of an item's entries, each a time and a state."},"find":{"$ref":"#/$defs/words","description":"The find field's label: a member or an item by its identity."},"findButton":{"$ref":"#/$defs/words","description":"The find button's words."},"notFound":{"$ref":"#/$defs/words","description":"What the find says when nothing is named {id}."},"carries":{"$ref":"#/$defs/words","description":"The row of what an item carries (a batch's transactions)."},"held":{"$ref":"#/$defs/words","description":"The row of what a member holds that no item carries yet ({n} of them, since {time})."},"transaction":{"$ref":"#/$defs/words","description":"What one held thing is called on its card (a transaction)."},"recorded":{"$ref":"#/$defs/words","description":"The row of when a held thing was recorded."},"waits":{"$ref":"#/$defs/words","description":"What a held thing's card says it waits for (its member's next item)."},"read":{"$ref":"#/$defs/words","description":"What one status read is called on its card."},"asked":{"$ref":"#/$defs/words","description":"The row of when a read was asked."},"from":{"$ref":"#/$defs/words","description":"The row of the member an occurrence came from."},"of":{"$ref":"#/$defs/words","description":"The row of the item an occurrence is of."},"then":{"$ref":"#/$defs/words","description":"The row of the state the item stood in at the occurrence."},"started":{"$ref":"#/$defs/words","description":"The row of when an attempt started."},"deadline":{"$ref":"#/$defs/words","description":"The row of an attempt's deadline."},"ended":{"$ref":"#/$defs/words","description":"The row of when an attempt ended."},"to":{"$ref":"#/$defs/words","description":"The row of the member an attempt went to."},"carriedBy":{"$ref":"#/$defs/words","description":"The row of the item that carries a record now."},"receipts":{"$ref":"#/$defs/words","description":"The row of the records an item carries: {first} to {last}, {n} of them."},"show":{"$ref":"#/$defs/words","description":"The words of the button that lays an item's records out beside it."},"hide":{"$ref":"#/$defs/words","description":"The words of the button that puts them back."},"notYet":{"$ref":"#/$defs/words","description":"What a record's card says before it is recorded: {time}."},"unitStates":{"type":"object","additionalProperties":false,"required":["starting","ready","busy","draining"],"description":"A unit's states as its card says them.","properties":{"starting":{"$ref":"#/$defs/words"},"ready":{"$ref":"#/$defs/words"},"busy":{"$ref":"#/$defs/words"},"draining":{"$ref":"#/$defs/words"}}},"outcomes":{"type":"object","additionalProperties":false,"required":["open","replied","expired"],"description":"An attempt's outcomes as an item's card says them: still waiting, replied, or past its deadline (a timeout says nothing of whether the remote work was done).","properties":{"open":{"$ref":"#/$defs/words"},"replied":{"$ref":"#/$defs/words"},"expired":{"$ref":"#/$defs/words"}}}}}}};
+const pattern1255 = new RegExp("^src/content/simulation/models/[a-z0-9-]+\\.json$", "u");
 
-function validate1196(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1199(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1196.evaluated;
+const evaluated0 = validate1199.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5215,7 +5215,7 @@ errors++;
 if(data.file !== undefined){
 let data0 = data.file;
 if(typeof data0 === "string"){
-if(!pattern1246.test(data0)){
+if(!pattern1255.test(data0)){
 const err6 = {instancePath:instancePath+"/file",schemaPath:"#/properties/file/pattern",keyword:"pattern",params:{pattern: "^src/content/simulation/models/[a-z0-9-]+\\.json$"},message:"must match pattern \""+"^src/content/simulation/models/[a-z0-9-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -5314,7 +5314,7 @@ const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
 let data4 = data3[i0];
 if(typeof data4 === "string"){
-if(!pattern1194.test(data4)){
+if(!pattern1203.test(data4)){
 const err14 = {instancePath:instancePath+"/stands/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -5817,7 +5817,7 @@ vErrors.push(err61);
 errors++;
 }
 for(const key1 in data6){
-if(!(func80.call(schema1958.properties.words.properties, key1))){
+if(!(func80.call(schema1966.properties.words.properties, key1))){
 const err62 = {instancePath:instancePath+"/words",schemaPath:"#/properties/words/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err62];
@@ -7585,17 +7585,17 @@ vErrors.push(err213);
 }
 errors++;
 }
-validate1196.errors = vErrors;
+validate1199.errors = vErrors;
 return errors === 0;
 }
-validate1196.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1199.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2006 = {"type":"object","additionalProperties":false,"required":["id","label","object","count","at","columns","spacing","placement"],"description":"A member for every member of one of the model's populations, or for every unit a stage of the model has standing at the moment: exactly that many, each its own selectable object with its own identity, at every distance, never one object for several and never a sample. Members stand in rows, in blocks of a group's size when a group is given, or at the member of another population they belong to (each region's units in that region); each takes the tone of what it is now (the state of its latest item, or its unit's state) on its marker and on its parts painted tint. However many there are, they are drawn at once by instancing that keeps every member's identity and picking.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"What a member is, on its card: the population's name."},"object":{"type":"string","description":"The object type every member stands as, one of the scene's objects."},"count":{"type":"object","additionalProperties":false,"description":"How many members: those of a population of the model, or the units a stage of the model has standing.","properties":{"population":{"$ref":"#/$defs/id"},"units":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["population"]},{"required":["units"]}]},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) this population stands in place of: one object that stood for all its members. The scene does not stand them, nor anything on them, so no one object stands for many."},"holds":{"type":"object","additionalProperties":false,"required":["carried","object","at","columns","rows","spacing"],"description":"What each member has recorded and no item has carried yet (the run's carries: a store's transactions since its last batch), one token for each, every one its own, in rows of columns and rows a layer, layer on layer, on the member, in the member's own units: a busier member shows more, and its next item carries them away.","properties":{"carried":{"$ref":"#/$defs/id","description":"What is held: the run's carries id."},"object":{"type":"string","description":"The object type every held token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where the tokens stand on a member, in its own units."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z, in the member's own units."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100,"description":"A token's size in the member's own units. Absent: 1."},"tone":{"type":"string","description":"The palette name of the tokens. Absent: the tone of the member's latest item's state."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."},"open":{"type":"object","additionalProperties":false,"required":["at","columns","rows","spacing"],"description":"How the records an item carries stand when its card lays them out: over its token, a token each, in rows of columns and rows a layer, layer on layer, in world units, each the same record (the same identity) it was while it waited at its member.","properties":{"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100}},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"shade":{"type":"number","minimum":0,"maximum":1,"description":"How much darker every other held token is, as a checkerboard in three dimensions (each token unlike its neighbours beside, behind and above it, and the same for what an opened item carries), so thousands of tokens read as separate records and never as one block. Absent: 0."}}},"at":{"$ref":"#/$defs/vec3","description":"Where the members stand from, or, per a holder, from each holder."},"facing":{"type":"number","minimum":-360,"maximum":360},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100},"columns":{"type":"integer","minimum":1,"maximum":1000,"description":"Members a row (of a block, when there are groups)."},"spacing":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"Between members along x and z."},"group":{"type":"object","additionalProperties":false,"required":["size","gap"],"description":"Members laid out in blocks of size, for legibility: each block rows of the population's columns, the blocks filling square shells (each shell adds a column, then a row, of blocks), so the whole stays square as it grows and no member ever moves when more are added; a gap between blocks. A block is a layout, never an entity: every member in it still stands.","properties":{"size":{"type":"integer","minimum":1},"gap":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1000}}}},"per":{"$ref":"#/$defs/id","description":"The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it."},"marker":{"type":"object","additionalProperties":false,"required":["mesh","at","size"],"description":"A part every member wears in the tone of what it is now.","properties":{"mesh":{"enum":["box","cylinder","sphere","hex","ring"]},"at":{"$ref":"#/$defs/vec3"},"size":{"$ref":"#/$defs/vec3"},"glow":{"type":"number","minimum":0,"maximum":1}}},"tones":{"type":"object","description":"A unit's state (starting, ready, busy, draining) and the palette name it takes; an item's state takes its tone from the model.","propertyNames":{"enum":["starting","ready","busy","draining"]},"additionalProperties":{"type":"string"}},"align":{"enum":["start","center","end"],"description":"Where the members stand from at along x: centred on it (absent), to its right (start) or to its left (end), so a population that grows grows away from what stands beside it."},"placement":{"enum":["illustrative"],"description":"What the members' places mean: illustrative, laid out for legibility, never a claim of supplied geography (one region does not put every store in one city). Each member's card says so."}}};
+const schema2014 = {"type":"object","additionalProperties":false,"required":["id","label","object","count","at","columns","spacing","placement"],"description":"A member for every member of one of the model's populations, or for every unit a stage of the model has standing at the moment: exactly that many, each its own selectable object with its own identity, at every distance, never one object for several and never a sample. Members stand in rows, in blocks of a group's size when a group is given, or at the member of another population they belong to (each region's units in that region); each takes the tone of what it is now (the state of its latest item, or its unit's state) on its marker and on its parts painted tint. However many there are, they are drawn at once by instancing that keeps every member's identity and picking.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"What a member is, on its card: the population's name."},"object":{"type":"string","description":"The object type every member stands as, one of the scene's objects."},"count":{"type":"object","additionalProperties":false,"description":"How many members: those of a population of the model, or the units a stage of the model has standing.","properties":{"population":{"$ref":"#/$defs/id"},"units":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["population"]},{"required":["units"]}]},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) this population stands in place of: one object that stood for all its members. The scene does not stand them, nor anything on them, so no one object stands for many."},"holds":{"type":"object","additionalProperties":false,"required":["carried","object","at","columns","rows","spacing"],"description":"What each member has recorded and no item has carried yet (the run's carries: a store's transactions since its last batch), one token for each, every one its own, in rows of columns and rows a layer, layer on layer, on the member, in the member's own units: a busier member shows more, and its next item carries them away.","properties":{"carried":{"$ref":"#/$defs/id","description":"What is held: the run's carries id."},"object":{"type":"string","description":"The object type every held token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3","description":"Where the tokens stand on a member, in its own units."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z, in the member's own units."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100,"description":"A token's size in the member's own units. Absent: 1."},"tone":{"type":"string","description":"The palette name of the tokens. Absent: the tone of the member's latest item's state."},"stands":{"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true,"description":"The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."},"open":{"type":"object","additionalProperties":false,"required":["at","columns","rows","spacing"],"description":"How the records an item carries stand when its card lays them out: over its token, a token each, in rows of columns and rows a layer, layer on layer, in world units, each the same record (the same identity) it was while it waited at its member.","properties":{"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100}},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"shade":{"type":"number","minimum":0,"maximum":1,"description":"How much darker every other held token is, as a checkerboard in three dimensions (each token unlike its neighbours beside, behind and above it, and the same for what an opened item carries), so thousands of tokens read as separate records and never as one block. Absent: 0."}}},"at":{"$ref":"#/$defs/vec3","description":"Where the members stand from, or, per a holder, from each holder."},"facing":{"type":"number","minimum":-360,"maximum":360},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100},"columns":{"type":"integer","minimum":1,"maximum":1000,"description":"Members a row (of a block, when there are groups)."},"spacing":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","exclusiveMinimum":0,"maximum":1000},"description":"Between members along x and z."},"group":{"type":"object","additionalProperties":false,"required":["size","gap"],"description":"Members laid out in blocks of size, for legibility: each block rows of the population's columns, the blocks filling square shells (each shell adds a column, then a row, of blocks), so the whole stays square as it grows and no member ever moves when more are added; a gap between blocks. A block is a layout, never an entity: every member in it still stands.","properties":{"size":{"type":"integer","minimum":1},"gap":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1000}}}},"per":{"$ref":"#/$defs/id","description":"The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it."},"marker":{"type":"object","additionalProperties":false,"required":["mesh","at","size"],"description":"A part every member wears in the tone of what it is now.","properties":{"mesh":{"enum":["box","cylinder","sphere","hex","ring"]},"at":{"$ref":"#/$defs/vec3"},"size":{"$ref":"#/$defs/vec3"},"glow":{"type":"number","minimum":0,"maximum":1}}},"tones":{"type":"object","description":"A unit's state (starting, ready, busy, draining) and the palette name it takes; an item's state takes its tone from the model.","propertyNames":{"enum":["starting","ready","busy","draining"]},"additionalProperties":{"type":"string"}},"align":{"enum":["start","center","end"],"description":"Where the members stand from at along x: centred on it (absent), to its right (start) or to its left (end), so a population that grows grows away from what stands beside it."},"placement":{"enum":["illustrative"],"description":"What the members' places mean: illustrative, laid out for legibility, never a claim of supplied geography (one region does not put every store in one city). Each member's card says so."}}};
 
-function validate1198(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1201(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1198.evaluated;
+const evaluated0 = validate1201.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7684,7 +7684,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2006.properties, key0))){
+if(!(func80.call(schema2014.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -7698,7 +7698,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err9 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -7851,7 +7851,7 @@ errors++;
 if(data3.population !== undefined){
 let data4 = data3.population;
 if(typeof data4 === "string"){
-if(!pattern1194.test(data4)){
+if(!pattern1203.test(data4)){
 const err19 = {instancePath:instancePath+"/count/population",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -7876,7 +7876,7 @@ errors++;
 if(data3.units !== undefined){
 let data5 = data3.units;
 if(typeof data5 === "string"){
-if(!pattern1194.test(data5)){
+if(!pattern1203.test(data5)){
 const err21 = {instancePath:instancePath+"/count/units",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -7917,7 +7917,7 @@ const len0 = data6.length;
 for(let i0=0; i0<len0; i0++){
 let data7 = data6[i0];
 if(typeof data7 === "string"){
-if(!pattern1194.test(data7)){
+if(!pattern1203.test(data7)){
 const err24 = {instancePath:instancePath+"/stands/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -8035,7 +8035,7 @@ vErrors.push(err33);
 errors++;
 }
 for(const key2 in data8){
-if(!(func80.call(schema2006.properties.holds.properties, key2))){
+if(!(func80.call(schema2014.properties.holds.properties, key2))){
 const err34 = {instancePath:instancePath+"/holds",schemaPath:"#/properties/holds/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err34];
@@ -8049,7 +8049,7 @@ errors++;
 if(data8.carried !== undefined){
 let data9 = data8.carried;
 if(typeof data9 === "string"){
-if(!pattern1194.test(data9)){
+if(!pattern1203.test(data9)){
 const err35 = {instancePath:instancePath+"/holds/carried",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -8349,7 +8349,7 @@ const len3 = data19.length;
 for(let i4=0; i4<len3; i4++){
 let data20 = data19[i4];
 if(typeof data20 === "string"){
-if(!pattern1194.test(data20)){
+if(!pattern1203.test(data20)){
 const err60 = {instancePath:instancePath+"/holds/stands/" + i4,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -9157,7 +9157,7 @@ errors++;
 if(data.per !== undefined){
 let data41 = data.per;
 if(typeof data41 === "string"){
-if(!pattern1194.test(data41)){
+if(!pattern1203.test(data41)){
 const err128 = {instancePath:instancePath+"/per",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err128];
@@ -9227,7 +9227,7 @@ errors++;
 if(data42.mesh !== undefined){
 let data43 = data42.mesh;
 if(!(((((data43 === "box") || (data43 === "cylinder")) || (data43 === "sphere")) || (data43 === "hex")) || (data43 === "ring"))){
-const err134 = {instancePath:instancePath+"/marker/mesh",schemaPath:"#/properties/marker/properties/mesh/enum",keyword:"enum",params:{allowedValues: schema2006.properties.marker.properties.mesh.enum},message:"must be equal to one of the allowed values"};
+const err134 = {instancePath:instancePath+"/marker/mesh",schemaPath:"#/properties/marker/properties/mesh/enum",keyword:"enum",params:{allowedValues: schema2014.properties.marker.properties.mesh.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err134];
 }
@@ -9432,7 +9432,7 @@ if(data49 && typeof data49 == "object" && !Array.isArray(data49)){
 for(const key6 in data49){
 const _errs122 = errors;
 if(!((((key6 === "starting") || (key6 === "ready")) || (key6 === "busy")) || (key6 === "draining"))){
-const err151 = {instancePath:instancePath+"/tones",schemaPath:"#/properties/tones/propertyNames/enum",keyword:"enum",params:{allowedValues: schema2006.properties.tones.propertyNames.enum},message:"must be equal to one of the allowed values",propertyName:key6};
+const err151 = {instancePath:instancePath+"/tones",schemaPath:"#/properties/tones/propertyNames/enum",keyword:"enum",params:{allowedValues: schema2014.properties.tones.propertyNames.enum},message:"must be equal to one of the allowed values",propertyName:key6};
 if(vErrors === null){
 vErrors = [err151];
 }
@@ -9480,7 +9480,7 @@ errors++;
 if(data.align !== undefined){
 let data51 = data.align;
 if(!(((data51 === "start") || (data51 === "center")) || (data51 === "end"))){
-const err155 = {instancePath:instancePath+"/align",schemaPath:"#/properties/align/enum",keyword:"enum",params:{allowedValues: schema2006.properties.align.enum},message:"must be equal to one of the allowed values"};
+const err155 = {instancePath:instancePath+"/align",schemaPath:"#/properties/align/enum",keyword:"enum",params:{allowedValues: schema2014.properties.align.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err155];
 }
@@ -9492,7 +9492,7 @@ errors++;
 }
 if(data.placement !== undefined){
 if(!(data.placement === "illustrative")){
-const err156 = {instancePath:instancePath+"/placement",schemaPath:"#/properties/placement/enum",keyword:"enum",params:{allowedValues: schema2006.properties.placement.enum},message:"must be equal to one of the allowed values"};
+const err156 = {instancePath:instancePath+"/placement",schemaPath:"#/properties/placement/enum",keyword:"enum",params:{allowedValues: schema2014.properties.placement.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err156];
 }
@@ -9513,17 +9513,17 @@ vErrors.push(err157);
 }
 errors++;
 }
-validate1198.errors = vErrors;
+validate1201.errors = vErrors;
 return errors === 0;
 }
-validate1198.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1201.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2020 = {"type":"object","additionalProperties":false,"required":["id","label","states","object","at","columns","rows","spacing"],"description":"The items of the run standing in some states (at a stage, when one is named), one token for every item, each its own selectable identity: in rows of columns and rows a layer, layer on layer, each in its state's tone, at at, or at the member of a population they belong to (a partner's own). Exact: a pile of 101 is 101 tokens, and nothing caps it.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"Where these items wait or stand, on an item's card."},"states":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The model's states the pile holds."},"stage":{"$ref":"#/$defs/id","description":"Only the items at this stage of the model."},"object":{"type":"string","description":"The object type every token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3"},"per":{"$ref":"#/$defs/id","description":"A pile at each member of this population (one of the scene's), holding the items of that member."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}};
+const schema2028 = {"type":"object","additionalProperties":false,"required":["id","label","states","object","at","columns","rows","spacing"],"description":"The items of the run standing in some states (at a stage, when one is named), one token for every item, each its own selectable identity: in rows of columns and rows a layer, layer on layer, each in its state's tone, at at, or at the member of a population they belong to (a partner's own). Exact: a pile of 101 is 101 tokens, and nothing caps it.","properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/words","description":"Where these items wait or stand, on an item's card."},"states":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/id"},"description":"The model's states the pile holds."},"stage":{"$ref":"#/$defs/id","description":"Only the items at this stage of the model."},"object":{"type":"string","description":"The object type every token stands as, one of the scene's objects."},"at":{"$ref":"#/$defs/vec3"},"per":{"$ref":"#/$defs/id","description":"A pile at each member of this population (one of the scene's), holding the items of that member."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}};
 
-function validate1200(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1203(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1200.evaluated;
+const evaluated0 = validate1203.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -9612,7 +9612,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2020.properties, key0))){
+if(!(func80.call(schema2028.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -9626,7 +9626,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err9 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -9700,7 +9700,7 @@ const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
 let data3 = data2[i0];
 if(typeof data3 === "string"){
-if(!pattern1194.test(data3)){
+if(!pattern1203.test(data3)){
 const err15 = {instancePath:instancePath+"/states/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -9737,7 +9737,7 @@ errors++;
 if(data.stage !== undefined){
 let data4 = data.stage;
 if(typeof data4 === "string"){
-if(!pattern1194.test(data4)){
+if(!pattern1203.test(data4)){
 const err18 = {instancePath:instancePath+"/stage",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -9845,7 +9845,7 @@ errors++;
 if(data.per !== undefined){
 let data8 = data.per;
 if(typeof data8 === "string"){
-if(!pattern1194.test(data8)){
+if(!pattern1203.test(data8)){
 const err27 = {instancePath:instancePath+"/per",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -10054,18 +10054,18 @@ vErrors.push(err44);
 }
 errors++;
 }
-validate1200.errors = vErrors;
+validate1203.errors = vErrors;
 return errors === 0;
 }
-validate1200.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1203.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2027 = {"type":"object","additionalProperties":false,"required":["id","stage","from","to","seconds"],"description":"Items moving as the run moves them: a dot for every item that enters a stage of the model, each its own item, travelling from where it was to where it goes over the seconds of play before it enters, so a busier minute sends more dots.","properties":{"id":{"$ref":"#/$defs/id"},"stage":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/runEnd"},"to":{"$ref":"#/$defs/runEnd"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tone":{"type":"string","description":"The palette name of its dots. Absent: the dot's."}}};
-const schema2030 = {"type":"object","additionalProperties":false,"description":"Where a flow's dot goes from or to: a thing of the scene, or a population of it (the member the item went to).","properties":{"thing":{"$ref":"#/$defs/id"},"population":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["thing"]},{"required":["population"]}]};
+const schema2035 = {"type":"object","additionalProperties":false,"required":["id","stage","from","to","seconds"],"description":"Items moving as the run moves them: a dot for every item that enters a stage of the model, each its own item, travelling from where it was to where it goes over the seconds of play before it enters, so a busier minute sends more dots.","properties":{"id":{"$ref":"#/$defs/id"},"stage":{"$ref":"#/$defs/id"},"from":{"$ref":"#/$defs/runEnd"},"to":{"$ref":"#/$defs/runEnd"},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tone":{"type":"string","description":"The palette name of its dots. Absent: the dot's."}}};
+const schema2038 = {"type":"object","additionalProperties":false,"description":"Where a flow's dot goes from or to: a thing of the scene, or a population of it (the member the item went to).","properties":{"thing":{"$ref":"#/$defs/id"},"population":{"$ref":"#/$defs/id"}},"oneOf":[{"required":["thing"]},{"required":["population"]}]};
 
-function validate1203(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1206(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1203.evaluated;
+const evaluated0 = validate1206.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10154,7 +10154,7 @@ errors++;
 if(data.thing !== undefined){
 let data0 = data.thing;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err4 = {instancePath:instancePath+"/thing",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -10179,7 +10179,7 @@ errors++;
 if(data.population !== undefined){
 let data1 = data.population;
 if(typeof data1 === "string"){
-if(!pattern1194.test(data1)){
+if(!pattern1203.test(data1)){
 const err6 = {instancePath:instancePath+"/population",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -10212,16 +10212,16 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate1203.errors = vErrors;
+validate1206.errors = vErrors;
 return errors === 0;
 }
-validate1203.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1206.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1202(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1205(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1202.evaluated;
+const evaluated0 = validate1205.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10294,7 +10294,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern1194.test(data0)){
+if(!pattern1203.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -10319,7 +10319,7 @@ errors++;
 if(data.stage !== undefined){
 let data1 = data.stage;
 if(typeof data1 === "string"){
-if(!pattern1194.test(data1)){
+if(!pattern1203.test(data1)){
 const err8 = {instancePath:instancePath+"/stage",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -10342,14 +10342,14 @@ errors++;
 }
 }
 if(data.from !== undefined){
-if(!(validate1203(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1203.errors : vErrors.concat(validate1203.errors);
+if(!(validate1206(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1206.errors : vErrors.concat(validate1206.errors);
 errors = vErrors.length;
 }
 }
 if(data.to !== undefined){
-if(!(validate1203(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1203.errors : vErrors.concat(validate1203.errors);
+if(!(validate1206(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1206.errors : vErrors.concat(validate1206.errors);
 errors = vErrors.length;
 }
 }
@@ -10411,17 +10411,17 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate1202.errors = vErrors;
+validate1205.errors = vErrors;
 return errors === 0;
 }
-validate1202.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1205.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2033 = {"type":"object","additionalProperties":false,"required":["label","name","from","to","seconds","pile"],"description":"Every request that asks after an item (the model's polls: a store's status reads of its batch), each its own occurrence: named for its item and its place among them, asked at its own moment, a dot from the item's member to the thing that answers over the seconds of play before it, then a token among those answered in the last window, so a busier read load stands more tokens. Each is picked by its identity and its card says its item, when it was asked and the state its item stood in then.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An occurrence's name: {item} its item's, {n} its place among its item's (S-066·2·R17)."},"from":{"type":"object","additionalProperties":false,"required":["population"],"properties":{"population":{"$ref":"#/$defs/id"}},"description":"Where its dot starts: the item's own member of this population."},"to":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"The thing that answers it."},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60,"description":"Seconds of play its dot travels before it is asked."},"tone":{"type":"string","description":"The palette name of its dot and token."},"pile":{"type":"object","additionalProperties":false,"required":["object","at","columns","rows","spacing","window"],"description":"The occurrences answered in the last window, a token each at the thing, the newest on top.","properties":{"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a token stays."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}}}};
+const schema2041 = {"type":"object","additionalProperties":false,"required":["label","name","from","to","seconds","pile"],"description":"Every request that asks after an item (the model's polls: a store's status reads of its batch), each its own occurrence: named for its item and its place among them, asked at its own moment, a dot from the item's member to the thing that answers over the seconds of play before it, then a token among those answered in the last window, so a busier read load stands more tokens. Each is picked by its identity and its card says its item, when it was asked and the state its item stood in then.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An occurrence's name: {item} its item's, {n} its place among its item's (S-066·2·R17)."},"from":{"type":"object","additionalProperties":false,"required":["population"],"properties":{"population":{"$ref":"#/$defs/id"}},"description":"Where its dot starts: the item's own member of this population."},"to":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"The thing that answers it."},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60,"description":"Seconds of play its dot travels before it is asked."},"tone":{"type":"string","description":"The palette name of its dot and token."},"pile":{"type":"object","additionalProperties":false,"required":["object","at","columns","rows","spacing","window"],"description":"The occurrences answered in the last window, a token each at the thing, the newest on top.","properties":{"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400,"description":"Seconds of the run a token stays."},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}}}};
 
-function validate1207(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1210(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1207.evaluated;
+const evaluated0 = validate1210.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -10599,7 +10599,7 @@ errors++;
 if(data2.population !== undefined){
 let data3 = data2.population;
 if(typeof data3 === "string"){
-if(!pattern1194.test(data3)){
+if(!pattern1203.test(data3)){
 const err15 = {instancePath:instancePath+"/from/population",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -10661,7 +10661,7 @@ errors++;
 if(data4.thing !== undefined){
 let data5 = data4.thing;
 if(typeof data5 === "string"){
-if(!pattern1194.test(data5)){
+if(!pattern1203.test(data5)){
 const err20 = {instancePath:instancePath+"/to/thing",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -11134,17 +11134,17 @@ vErrors.push(err60);
 }
 errors++;
 }
-validate1207.errors = vErrors;
+validate1210.errors = vErrors;
 return errors === 0;
 }
-validate1207.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1210.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2038 = {"type":"object","additionalProperties":false,"required":["label","name","stage","from","lane","expired","seconds","tones"],"description":"Every attempt of a call of the model (a batch handed to its partner, and every retry), each its own occurrence: named for its item and its number, a dot from where calls leave to its member over the seconds of play before it starts, a token in that member's lane while it awaits the reply, a dot back when it is answered, and a token in the expired tray for a window when it passes its deadline. Each is picked by its identity and its card says its item, where it went, when it started, its deadline and its outcome.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An attempt's name: {item} its item's, {n} its number (S-066·2·A2)."},"stage":{"$ref":"#/$defs/id","description":"The call stage whose attempts these are."},"from":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"Where calls leave from."},"lane":{"type":"object","additionalProperties":false,"required":["per","object","at","columns","rows","spacing"],"description":"The attempts awaiting their reply, a token each in front of the member they went to, oldest first.","properties":{"per":{"$ref":"#/$defs/id"},"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"expired":{"type":"object","additionalProperties":false,"required":["thing","at","columns","rows","spacing","window"],"description":"The attempts that passed their deadline in the last window, a token each at the thing (the deadline), the newest on top.","properties":{"thing":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tones":{"type":"object","additionalProperties":false,"required":["first","retry","expired"],"properties":{"first":{"type":"string"},"retry":{"type":"string"},"expired":{"type":"string"}},"description":"The palette names of a first attempt, a retry, and one past its deadline."}}};
+const schema2046 = {"type":"object","additionalProperties":false,"required":["label","name","stage","from","lane","expired","seconds","tones"],"description":"Every attempt of a call of the model (a batch handed to its partner, and every retry), each its own occurrence: named for its item and its number, a dot from where calls leave to its member over the seconds of play before it starts, a token in that member's lane while it awaits the reply, a dot back when it is answered, and a token in the expired tray for a window when it passes its deadline. Each is picked by its identity and its card says its item, where it went, when it started, its deadline and its outcome.","properties":{"label":{"$ref":"#/$defs/words"},"name":{"type":"string","minLength":1,"maxLength":120,"description":"An attempt's name: {item} its item's, {n} its number (S-066·2·A2)."},"stage":{"$ref":"#/$defs/id","description":"The call stage whose attempts these are."},"from":{"type":"object","additionalProperties":false,"required":["thing"],"properties":{"thing":{"$ref":"#/$defs/id"}},"description":"Where calls leave from."},"lane":{"type":"object","additionalProperties":false,"required":["per","object","at","columns","rows","spacing"],"description":"The attempts awaiting their reply, a token each in front of the member they went to, oldest first.","properties":{"per":{"$ref":"#/$defs/id"},"object":{"type":"string"},"at":{"$ref":"#/$defs/vec3"},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"expired":{"type":"object","additionalProperties":false,"required":["thing","at","columns","rows","spacing","window"],"description":"The attempts that passed their deadline in the last window, a token each at the thing (the deadline), the newest on top.","properties":{"thing":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vec3"},"window":{"type":"number","exclusiveMinimum":0,"maximum":86400},"columns":{"type":"integer","minimum":1,"maximum":1000},"rows":{"type":"integer","minimum":1,"maximum":1000},"spacing":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":100},"description":"Between tokens along x, y (a layer) and z."},"scale":{"type":"number","exclusiveMinimum":0,"maximum":100}}},"seconds":{"type":"number","exclusiveMinimum":0,"maximum":60},"tones":{"type":"object","additionalProperties":false,"required":["first","retry","expired"],"properties":{"first":{"type":"string"},"retry":{"type":"string"},"expired":{"type":"string"}},"description":"The palette names of a first attempt, a retry, and one past its deadline."}}};
 
-function validate1209(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1212(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1209.evaluated;
+const evaluated0 = validate1212.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -11317,7 +11317,7 @@ errors++;
 if(data.stage !== undefined){
 let data2 = data.stage;
 if(typeof data2 === "string"){
-if(!pattern1194.test(data2)){
+if(!pattern1203.test(data2)){
 const err15 = {instancePath:instancePath+"/stage",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -11367,7 +11367,7 @@ errors++;
 if(data3.thing !== undefined){
 let data4 = data3.thing;
 if(typeof data4 === "string"){
-if(!pattern1194.test(data4)){
+if(!pattern1203.test(data4)){
 const err19 = {instancePath:instancePath+"/from/thing",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -11479,7 +11479,7 @@ errors++;
 if(data5.per !== undefined){
 let data6 = data5.per;
 if(typeof data6 === "string"){
-if(!pattern1194.test(data6)){
+if(!pattern1203.test(data6)){
 const err29 = {instancePath:instancePath+"/lane/per",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -11850,7 +11850,7 @@ errors++;
 if(data15.thing !== undefined){
 let data16 = data15.thing;
 if(typeof data16 === "string"){
-if(!pattern1194.test(data16)){
+if(!pattern1203.test(data16)){
 const err61 = {instancePath:instancePath+"/expired/thing",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err61];
@@ -12305,17 +12305,17 @@ vErrors.push(err99);
 }
 errors++;
 }
-validate1209.errors = vErrors;
+validate1212.errors = vErrors;
 return errors === 0;
 }
-validate1209.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1212.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1174(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1177(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/scene/v5.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1174.evaluated;
+const evaluated0 = validate1177.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -12414,7 +12414,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1859.properties, key0))){
+if(!(func80.call(schema1867.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -12440,7 +12440,7 @@ errors++;
 if(data.id !== undefined){
 let data1 = data.id;
 if(typeof data1 === "string"){
-if(!pattern1194.test(data1)){
+if(!pattern1203.test(data1)){
 const err11 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -12924,7 +12924,7 @@ const len1 = data14.length;
 for(let i0=0; i0<len1; i0++){
 let data15 = data14[i0];
 if(typeof data15 === "string"){
-if(!pattern1194.test(data15)){
+if(!pattern1203.test(data15)){
 const err52 = {instancePath:instancePath+"/objects/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err52];
@@ -13030,7 +13030,7 @@ errors++;
 if(data17.id !== undefined){
 let data18 = data17.id;
 if(typeof data18 === "string"){
-if(!pattern1194.test(data18)){
+if(!pattern1203.test(data18)){
 const err60 = {instancePath:instancePath+"/views/" + i2+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -13208,7 +13208,7 @@ errors++;
 if(data22.id !== undefined){
 let data23 = data22.id;
 if(typeof data23 === "string"){
-if(!pattern1194.test(data23)){
+if(!pattern1203.test(data23)){
 const err75 = {instancePath:instancePath+"/voices/" + i3+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err75];
@@ -13257,7 +13257,7 @@ errors++;
 if(data22.pitch !== undefined){
 let data26 = data22.pitch;
 if(!(((((data26 === "extraLow") || (data26 === "low")) || (data26 === "default")) || (data26 === "high")) || (data26 === "extraHigh"))){
-const err79 = {instancePath:instancePath+"/voices/" + i3+"/pitch",schemaPath:"#/properties/voices/items/properties/pitch/enum",keyword:"enum",params:{allowedValues: schema1859.properties.voices.items.properties.pitch.enum},message:"must be equal to one of the allowed values"};
+const err79 = {instancePath:instancePath+"/voices/" + i3+"/pitch",schemaPath:"#/properties/voices/items/properties/pitch/enum",keyword:"enum",params:{allowedValues: schema1867.properties.voices.items.properties.pitch.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -13341,8 +13341,8 @@ errors++;
 }
 const len4 = data28.length;
 for(let i4=0; i4<len4; i4++){
-if(!(validate1175(data28[i4], {instancePath:instancePath+"/things/" + i4,parentData:data28,parentDataProperty:i4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1175.errors : vErrors.concat(validate1175.errors);
+if(!(validate1178(data28[i4], {instancePath:instancePath+"/things/" + i4,parentData:data28,parentDataProperty:i4,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1178.errors : vErrors.concat(validate1178.errors);
 errors = vErrors.length;
 }
 }
@@ -13444,7 +13444,7 @@ errors++;
 if(data31.object !== undefined){
 let data32 = data31.object;
 if(typeof data32 === "string"){
-if(!pattern1194.test(data32)){
+if(!pattern1203.test(data32)){
 const err94 = {instancePath:instancePath+"/effects/" + i5+"/object",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err94];
@@ -13469,7 +13469,7 @@ errors++;
 if(data31.action !== undefined){
 let data33 = data31.action;
 if(typeof data33 === "string"){
-if(!pattern1194.test(data33)){
+if(!pattern1203.test(data33)){
 const err96 = {instancePath:instancePath+"/effects/" + i5+"/action",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -13494,7 +13494,7 @@ errors++;
 if(data31.clip !== undefined){
 let data34 = data31.clip;
 if(typeof data34 === "string"){
-if(!pattern1194.test(data34)){
+if(!pattern1203.test(data34)){
 const err98 = {instancePath:instancePath+"/effects/" + i5+"/clip",schemaPath:"#/$defs/effectClip/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err98];
@@ -13519,7 +13519,7 @@ errors++;
 if(data31.mode !== undefined){
 let data35 = data31.mode;
 if(!(((data35 === "cycle") || (data35 === "loop")) || (data35 === "hit"))){
-const err100 = {instancePath:instancePath+"/effects/" + i5+"/mode",schemaPath:"#/properties/effects/items/oneOf/0/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1859.properties.effects.items.oneOf[0].properties.mode.enum},message:"must be equal to one of the allowed values"};
+const err100 = {instancePath:instancePath+"/effects/" + i5+"/mode",schemaPath:"#/properties/effects/items/oneOf/0/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1867.properties.effects.items.oneOf[0].properties.mode.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err100];
 }
@@ -13628,7 +13628,7 @@ errors++;
 if(data31.link !== undefined){
 let data37 = data31.link;
 if(typeof data37 === "string"){
-if(!pattern1194.test(data37)){
+if(!pattern1203.test(data37)){
 const err109 = {instancePath:instancePath+"/effects/" + i5+"/link",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err109];
@@ -13653,7 +13653,7 @@ errors++;
 if(data31.clip !== undefined){
 let data38 = data31.clip;
 if(typeof data38 === "string"){
-if(!pattern1194.test(data38)){
+if(!pattern1203.test(data38)){
 const err111 = {instancePath:instancePath+"/effects/" + i5+"/clip",schemaPath:"#/$defs/effectClip/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err111];
@@ -13821,7 +13821,7 @@ errors++;
 if(data41.id !== undefined){
 let data42 = data41.id;
 if(typeof data42 === "string"){
-if(!pattern1194.test(data42)){
+if(!pattern1203.test(data42)){
 const err123 = {instancePath:instancePath+"/links/" + i6+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err123];
@@ -13846,7 +13846,7 @@ errors++;
 if(data41.from !== undefined){
 let data43 = data41.from;
 if(typeof data43 === "string"){
-if(!pattern1194.test(data43)){
+if(!pattern1203.test(data43)){
 const err125 = {instancePath:instancePath+"/links/" + i6+"/from",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err125];
@@ -13871,7 +13871,7 @@ errors++;
 if(data41.to !== undefined){
 let data44 = data41.to;
 if(typeof data44 === "string"){
-if(!pattern1194.test(data44)){
+if(!pattern1203.test(data44)){
 const err127 = {instancePath:instancePath+"/links/" + i6+"/to",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err127];
@@ -13931,7 +13931,7 @@ errors++;
 if(data41.show !== undefined){
 let data46 = data41.show;
 if(!(((data46 === "always") || (data46 === "flowing")) || (data46 === "never"))){
-const err132 = {instancePath:instancePath+"/links/" + i6+"/show",schemaPath:"#/$defs/show/enum",keyword:"enum",params:{allowedValues: schema1898.enum},message:"must be equal to one of the allowed values"};
+const err132 = {instancePath:instancePath+"/links/" + i6+"/show",schemaPath:"#/$defs/show/enum",keyword:"enum",params:{allowedValues: schema1906.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err132];
 }
@@ -13944,7 +13944,7 @@ errors++;
 if(data41.route !== undefined){
 let data47 = data41.route;
 if(!((data47 === "arc") || (data47 === "floor"))){
-const err133 = {instancePath:instancePath+"/links/" + i6+"/route",schemaPath:"#/$defs/route/enum",keyword:"enum",params:{allowedValues: schema1899.enum},message:"must be equal to one of the allowed values"};
+const err133 = {instancePath:instancePath+"/links/" + i6+"/route",schemaPath:"#/$defs/route/enum",keyword:"enum",params:{allowedValues: schema1907.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err133];
 }
@@ -13956,7 +13956,7 @@ errors++;
 }
 if(data41.mark !== undefined){
 if(!(data41.mark === "focus")){
-const err134 = {instancePath:instancePath+"/links/" + i6+"/mark",schemaPath:"#/properties/links/items/properties/mark/enum",keyword:"enum",params:{allowedValues: schema1859.properties.links.items.properties.mark.enum},message:"must be equal to one of the allowed values"};
+const err134 = {instancePath:instancePath+"/links/" + i6+"/mark",schemaPath:"#/properties/links/items/properties/mark/enum",keyword:"enum",params:{allowedValues: schema1867.properties.links.items.properties.mark.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err134];
 }
@@ -14018,7 +14018,7 @@ errors++;
 if(data49.show !== undefined){
 let data50 = data49.show;
 if(!(((data50 === "always") || (data50 === "flowing")) || (data50 === "never"))){
-const err139 = {instancePath:instancePath+"/arrows/show",schemaPath:"#/$defs/show/enum",keyword:"enum",params:{allowedValues: schema1898.enum},message:"must be equal to one of the allowed values"};
+const err139 = {instancePath:instancePath+"/arrows/show",schemaPath:"#/$defs/show/enum",keyword:"enum",params:{allowedValues: schema1906.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err139];
 }
@@ -14031,7 +14031,7 @@ errors++;
 if(data49.route !== undefined){
 let data51 = data49.route;
 if(!((data51 === "arc") || (data51 === "floor"))){
-const err140 = {instancePath:instancePath+"/arrows/route",schemaPath:"#/$defs/route/enum",keyword:"enum",params:{allowedValues: schema1899.enum},message:"must be equal to one of the allowed values"};
+const err140 = {instancePath:instancePath+"/arrows/route",schemaPath:"#/$defs/route/enum",keyword:"enum",params:{allowedValues: schema1907.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err140];
 }
@@ -14058,8 +14058,8 @@ let data52 = data.paths;
 if(Array.isArray(data52)){
 const len7 = data52.length;
 for(let i7=0; i7<len7; i7++){
-if(!(validate1185(data52[i7], {instancePath:instancePath+"/paths/" + i7,parentData:data52,parentDataProperty:i7,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1185.errors : vErrors.concat(validate1185.errors);
+if(!(validate1188(data52[i7], {instancePath:instancePath+"/paths/" + i7,parentData:data52,parentDataProperty:i7,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1188.errors : vErrors.concat(validate1188.errors);
 errors = vErrors.length;
 }
 }
@@ -14196,8 +14196,8 @@ let data58 = data.tracks;
 if(Array.isArray(data58)){
 const len8 = data58.length;
 for(let i8=0; i8<len8; i8++){
-if(!(validate1187(data58[i8], {instancePath:instancePath+"/tracks/" + i8,parentData:data58,parentDataProperty:i8,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1187.errors : vErrors.concat(validate1187.errors);
+if(!(validate1190(data58[i8], {instancePath:instancePath+"/tracks/" + i8,parentData:data58,parentDataProperty:i8,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1190.errors : vErrors.concat(validate1190.errors);
 errors = vErrors.length;
 }
 }
@@ -14265,7 +14265,7 @@ errors++;
 if(data61.id !== undefined){
 let data62 = data61.id;
 if(typeof data62 === "string"){
-if(!pattern1194.test(data62)){
+if(!pattern1203.test(data62)){
 const err158 = {instancePath:instancePath+"/chapters/" + i9+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err158];
@@ -14386,8 +14386,8 @@ let data65 = data.choices;
 if(Array.isArray(data65)){
 const len10 = data65.length;
 for(let i10=0; i10<len10; i10++){
-if(!(validate1190(data65[i10], {instancePath:instancePath+"/choices/" + i10,parentData:data65,parentDataProperty:i10,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1190.errors : vErrors.concat(validate1190.errors);
+if(!(validate1193(data65[i10], {instancePath:instancePath+"/choices/" + i10,parentData:data65,parentDataProperty:i10,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
 errors = vErrors.length;
 }
 }
@@ -14408,8 +14408,8 @@ let data67 = data.series;
 if(Array.isArray(data67)){
 const len11 = data67.length;
 for(let i11=0; i11<len11; i11++){
-if(!(validate1192(data67[i11], {instancePath:instancePath+"/series/" + i11,parentData:data67,parentDataProperty:i11,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1192.errors : vErrors.concat(validate1192.errors);
+if(!(validate1195(data67[i11], {instancePath:instancePath+"/series/" + i11,parentData:data67,parentDataProperty:i11,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1195.errors : vErrors.concat(validate1195.errors);
 errors = vErrors.length;
 }
 }
@@ -14512,7 +14512,7 @@ const len12 = data71.length;
 for(let i12=0; i12<len12; i12++){
 let data72 = data71[i12];
 if(typeof data72 === "string"){
-if(!pattern1194.test(data72)){
+if(!pattern1203.test(data72)){
 const err177 = {instancePath:instancePath+"/readout/series/" + i12,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err177];
@@ -14618,7 +14618,7 @@ const len14 = data75.length;
 for(let i14=0; i14<len14; i14++){
 let data76 = data75[i14];
 if(typeof data76 === "string"){
-if(!pattern1194.test(data76)){
+if(!pattern1203.test(data76)){
 const err185 = {instancePath:instancePath+"/rules/" + i13+"/atMost/" + i14,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err185];
@@ -14696,7 +14696,7 @@ errors++;
 if(data74.rising !== undefined){
 let data77 = data74.rising;
 if(typeof data77 === "string"){
-if(!pattern1194.test(data77)){
+if(!pattern1203.test(data77)){
 const err191 = {instancePath:instancePath+"/rules/" + i13+"/rising",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err191];
@@ -14797,8 +14797,8 @@ let data79 = data78.rules;
 if(Array.isArray(data79)){
 const len15 = data79.length;
 for(let i15=0; i15<len15; i15++){
-if(!(validate1194(data79[i15], {instancePath:instancePath+"/direction/rules/" + i15,parentData:data79,parentDataProperty:i15,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1194.errors : vErrors.concat(validate1194.errors);
+if(!(validate1197(data79[i15], {instancePath:instancePath+"/direction/rules/" + i15,parentData:data79,parentDataProperty:i15,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
@@ -15296,7 +15296,7 @@ const len16 = data95.length;
 for(let i16=0; i16<len16; i16++){
 let data96 = data95[i16];
 if(typeof data96 === "string"){
-if(!pattern1194.test(data96)){
+if(!pattern1203.test(data96)){
 const err238 = {instancePath:instancePath+"/camera/frame/" + i16,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err238];
@@ -15343,8 +15343,8 @@ errors++;
 }
 }
 if(data.model !== undefined){
-if(!(validate1196(data.model, {instancePath:instancePath+"/model",parentData:data,parentDataProperty:"model",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1196.errors : vErrors.concat(validate1196.errors);
+if(!(validate1199(data.model, {instancePath:instancePath+"/model",parentData:data,parentDataProperty:"model",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1199.errors : vErrors.concat(validate1199.errors);
 errors = vErrors.length;
 }
 }
@@ -15353,8 +15353,8 @@ let data98 = data.populations;
 if(Array.isArray(data98)){
 const len17 = data98.length;
 for(let i17=0; i17<len17; i17++){
-if(!(validate1198(data98[i17], {instancePath:instancePath+"/populations/" + i17,parentData:data98,parentDataProperty:i17,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
+if(!(validate1201(data98[i17], {instancePath:instancePath+"/populations/" + i17,parentData:data98,parentDataProperty:i17,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1201.errors : vErrors.concat(validate1201.errors);
 errors = vErrors.length;
 }
 }
@@ -15385,8 +15385,8 @@ let data100 = data.piles;
 if(Array.isArray(data100)){
 const len18 = data100.length;
 for(let i18=0; i18<len18; i18++){
-if(!(validate1200(data100[i18], {instancePath:instancePath+"/piles/" + i18,parentData:data100,parentDataProperty:i18,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1200.errors : vErrors.concat(validate1200.errors);
+if(!(validate1203(data100[i18], {instancePath:instancePath+"/piles/" + i18,parentData:data100,parentDataProperty:i18,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1203.errors : vErrors.concat(validate1203.errors);
 errors = vErrors.length;
 }
 }
@@ -15417,8 +15417,8 @@ let data102 = data.flows;
 if(Array.isArray(data102)){
 const len19 = data102.length;
 for(let i19=0; i19<len19; i19++){
-if(!(validate1202(data102[i19], {instancePath:instancePath+"/flows/" + i19,parentData:data102,parentDataProperty:i19,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
+if(!(validate1205(data102[i19], {instancePath:instancePath+"/flows/" + i19,parentData:data102,parentDataProperty:i19,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1205.errors : vErrors.concat(validate1205.errors);
 errors = vErrors.length;
 }
 }
@@ -15445,14 +15445,14 @@ errors++;
 }
 }
 if(data.polls !== undefined){
-if(!(validate1207(data.polls, {instancePath:instancePath+"/polls",parentData:data,parentDataProperty:"polls",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1207.errors : vErrors.concat(validate1207.errors);
+if(!(validate1210(data.polls, {instancePath:instancePath+"/polls",parentData:data,parentDataProperty:"polls",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
 errors = vErrors.length;
 }
 }
 if(data.attempts !== undefined){
-if(!(validate1209(data.attempts, {instancePath:instancePath+"/attempts",parentData:data,parentDataProperty:"attempts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1209.errors : vErrors.concat(validate1209.errors);
+if(!(validate1212(data.attempts, {instancePath:instancePath+"/attempts",parentData:data,parentDataProperty:"attempts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1212.errors : vErrors.concat(validate1212.errors);
 errors = vErrors.length;
 }
 }
@@ -15467,7 +15467,7 @@ vErrors.push(err248);
 }
 errors++;
 }
-validate1174.errors = vErrors;
+validate1177.errors = vErrors;
 return errors === 0;
 }
-validate1174.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1177.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

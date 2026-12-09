@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/design-manifest/v1.json",
+  "title": "Published design's manifest",
+  "description": "What a published design (cms/design) serves: every address its pages reach, as its own server or its files served it on the publishing machine (scripts/designs/publish.mjs), each with the digest, type and size of what it answered there. Kept as a binary by its own SHA-256 (`design-<first 24 hex digits>`), validated before it is stored and after it is read. An address is a path from the server's root without its leading slash: its own folder's, and another design's or another folder's where its pages reach it (designs/run-analysis/ and designs/circuit-maintenance/styles/circuit.css alike). One that ends in a slash is a folder's own address.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["design", "files"],
+  "properties": {
+    "design": { "$ref": "https://www.sidefx.io/contracts/cms/design/v1.json#/$defs/name" },
+    "files": {
+      "type": "object",
+      "propertyNames": {
+        "maxLength": 600,
+        "pattern": "^[a-z][a-z0-9-]*/(?:[^/\\\\\\u0000-\\u001f?#]+/)*[^/\\\\\\u0000-\\u001f?#]*$",
+        "not": { "pattern": "(?:^|/)\\.{1,2}(?:/|$)|(?:^|/)\\." },
+        "$comment": "Never a dot segment or a dotfile: what a design serves is under its server's roots."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "type", "bytes"],
+        "properties": {
+          "sha256": { "$ref": "https://www.sidefx.io/contracts/cms/design/v1.json#/$defs/sha256" },
+          "type": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z]+/[a-z0-9.+-]+(?:;\\s*charset=[a-z0-9-]+)?$", "description": "The content type it answered with." },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "design": "run-analysis",
+      "files": {
+        "designs/run-analysis/": { "sha256": "9a1e5c3b7d2f4e6081a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708", "type": "text/html; charset=utf-8", "bytes": 500 },
+        "designs/run-analysis/js/review.js": { "sha256": "2304f6cd2f4c0148e891a3427aeb49600cc5d3545730b498cbf114c79def53ef", "type": "text/javascript; charset=utf-8", "bytes": 48211 },
+        "designs/circuit-maintenance/styles/circuit.css": { "sha256": "51a62316df552e61b0b7c8ba0281b772037f324ceb3aa8a11e7caea552f39c79", "type": "text/css; charset=utf-8", "bytes": 30117 }
+      }
+    }
+  ]
+}

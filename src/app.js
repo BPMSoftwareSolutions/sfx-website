@@ -41,7 +41,7 @@ import { schemas as querySchemas } from './generated/query.js';
 import { httpPolicy } from './policy/http.js';
 import { cmsPolicy } from './policy/cms.js';
 import { designsPolicy } from './policy/designs.js';
-import { createDesignHost } from './server/workbench/design-host.js';
+import { createDesignStore } from './server/workbench/designs-store.js';
 import { endpoints } from './policy/endpoints.js';
 import { crawlerPolicy } from './policy/crawlers.js';
 import { sfxApiPolicy } from './policy/sfx-api.js';
@@ -182,9 +182,7 @@ export const NOTICES = messages.notices;
  *   estateDatabase?: import('./server/workbench/estate-database.js').EstateDatabase,
  *   estateAuthoring?: ReturnType<typeof import('./server/workbench/estate-authoring.js').createEstateAuthoring>,
  *   learningSources?: Readonly<Record<string, string>>,
- *   designsRoot?: string,
- * }} opts  designsRoot: tests only, a folder holding a designs folder of its own in place of the repository's (policy/designs).
- *   sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
+ * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
  *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
  *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
  *   contracts/policy/access.schema.json like the shipped file (test/helpers/identity.js checks it)
@@ -270,6 +268,8 @@ export function createApp(opts) {
   const cms = createCms({ store: content, policy: cmsPolicy, mediaPath: endpoints.media, logger, now });
   // Product logos named by reference (collection marks; designs/marks), served beside media.
   const marks = createMarks({ store: content, extensions: cmsPolicy.media.extensions, path: endpoints.marks, ttlSeconds: cmsPolicy.cache.publicTtlSeconds, now, logger });
+  // Published designs (collection designs; Workbench › Designs), served at the designs endpoint behind the workbench's sign-in.
+  const designs = createDesignStore({ store: content, folder: designsPolicy.folder, listSeconds: designsPolicy.list.seconds, now, logger });
   // The site date: the sitemap's lastmod for registered pages, and the feeds' date when they are empty.
   const lastmod = new Date(startedAt).toISOString().slice(0, 10);
   const cmsPublic = createCmsPublic({
@@ -447,11 +447,10 @@ export function createApp(opts) {
     libraryCopy,
     marks,
     marksPageSize: cmsPolicy.marks.pageSize,
-    // Workbench › Designs (policy/designs): the repository's designs, served on this machine when one is opened. The deployed image carries
-    // no designs folder, so there it has nothing to list or start; an observation run may hand in another root.
+    // Workbench › Designs (policy/designs): the published designs, kept in the content store and served at the designs endpoint.
     designsCopy,
-    designHost: createDesignHost({ root: opts.designsRoot ?? ROOT_DIR, policy: designsPolicy, logger }),
-    designsPolicy,
+    designStore: designs,
+    designRoots: designsPolicy.files.roots,
     learningCopy,
     learningCatalog,
     // The course source the image retains (content/workbench-learning-sources); an observation run may hand in other objects to
@@ -534,5 +533,5 @@ export function createApp(opts) {
     workbench,
   });
 
-  return { handler, assets, store, content, cms, cmsPublic, marks, readings, config };
+  return { handler, assets, store, content, cms, cmsPublic, marks, designs, readings, config };
 }

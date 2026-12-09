@@ -3,30 +3,30 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1211;
-const schema2046 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-workspace/v1.json","title":"Workbench workspace query","type":"object","propertyNames":{"pattern":"^[a-z][a-z0-9-]*$"},"additionalProperties":{"type":"string"},"properties":{"theme":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/theme"},"view":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/view"},"layout":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/layout"},"t":{"type":"string","pattern":"^[0-9]{1,4}(?:\\.[0-9]{1,3})?$"},"trace":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/trace"},"step":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/step"},"part":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/part"},"play":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/play"},"tour":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/tour"},"expand":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/expand"},"flows":{"enum":["all","one"]}},"examples":[{"theme":"light"}]};
-const schema2048 = {"enum":["dark","light"],"$comment":"The figure's theme."};
-const schema2049 = {"enum":["flat","spatial"],"$comment":"The figure's view."};
-const schema2050 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}$","$comment":"A Reveal flow's layout id (the Layout drop-down); one the diagram does not offer is ignored."};
-const schema2051 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$","$comment":"The trace (a named flow of the diagram) the figure shows; one it does not declare is ignored."};
-const schema2052 = {"type":"string","pattern":"^[1-9][0-9]{0,2}$","$comment":"The step of the trace shown, counting from 1; written as the contract writes the answer's index, a digit string."};
-const schema2053 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,95}$","$comment":"The figure's own prefix where the page shows it (a Reveal flow's), so the ids its drawing defines are its own when the page holds several."};
-const schema2054 = {"enum":["1"],"$comment":"Present: the figure plays when drawn. Absent: it waits."};
-const schema2055 = {"enum":["off"],"$comment":"off: the figure plays only the picked trace, again and again. Absent: it plays every trace in turn (Autoplay traces)."};
-const schema2056 = {"enum":["1"],"$comment":"Present: the figure is drawn expanded. Absent: in place."};
-const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+export const validate = validate1214;
+const schema2054 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-workspace/v1.json","title":"Workbench workspace query","type":"object","propertyNames":{"pattern":"^[a-z][a-z0-9-]*$"},"additionalProperties":{"type":"string"},"properties":{"theme":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/theme"},"view":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/view"},"layout":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/layout"},"t":{"type":"string","pattern":"^[0-9]{1,4}(?:\\.[0-9]{1,3})?$"},"trace":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/trace"},"step":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/step"},"part":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/part"},"play":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/play"},"tour":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/tour"},"expand":{"$ref":"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/expand"},"flows":{"enum":["all","one"]}},"examples":[{"theme":"light"}]};
+const schema2056 = {"enum":["dark","light"],"$comment":"The figure's theme."};
+const schema2057 = {"enum":["flat","spatial"],"$comment":"The figure's view."};
+const schema2058 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}$","$comment":"A Reveal flow's layout id (the Layout drop-down); one the diagram does not offer is ignored."};
+const schema2059 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$","$comment":"The trace (a named flow of the diagram) the figure shows; one it does not declare is ignored."};
+const schema2060 = {"type":"string","pattern":"^[1-9][0-9]{0,2}$","$comment":"The step of the trace shown, counting from 1; written as the contract writes the answer's index, a digit string."};
+const schema2061 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,95}$","$comment":"The figure's own prefix where the page shows it (a Reveal flow's), so the ids its drawing defines are its own when the page holds several."};
+const schema2062 = {"enum":["1"],"$comment":"Present: the figure plays when drawn. Absent: it waits."};
+const schema2063 = {"enum":["off"],"$comment":"off: the figure plays only the picked trace, again and again. Absent: it plays every trace in turn (Autoplay traces)."};
+const schema2064 = {"enum":["1"],"$comment":"Present: the figure is drawn expanded. Absent: in place."};
+const pattern752 = new RegExp("^[a-z][a-z0-9-]*$", "u");
 const pattern112 = new RegExp("^[a-z][a-z0-9-]{0,47}$", "u");
-const pattern1283 = new RegExp("^[0-9]{1,4}(?:\\.[0-9]{1,3})?$", "u");
-const pattern1194 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
-const pattern1277 = new RegExp("^[1-9][0-9]{0,2}$", "u");
-const pattern1281 = new RegExp("^[a-z][a-z0-9-]{0,95}$", "u");
+const pattern1292 = new RegExp("^[0-9]{1,4}(?:\\.[0-9]{1,3})?$", "u");
+const pattern1203 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
+const pattern1286 = new RegExp("^[1-9][0-9]{0,2}$", "u");
+const pattern1290 = new RegExp("^[a-z][a-z0-9-]{0,95}$", "u");
 const func80 = Object.prototype.hasOwnProperty;
 
-function validate1211(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1214(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/query/workbench-workspace/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1211.evaluated;
+const evaluated0 = validate1214.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -37,7 +37,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 for(const key0 in data){
 const _errs1 = errors;
 if(typeof key0 === "string"){
-if(!pattern743.test(key0)){
+if(!pattern752.test(key0)){
 const err0 = {instancePath,schemaPath:"#/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err0];
@@ -61,7 +61,7 @@ errors++;
 }
 }
 for(const key1 in data){
-if(!(func80.call(schema2046.properties, key1))){
+if(!(func80.call(schema2054.properties, key1))){
 if(typeof data[key1] !== "string"){
 const err2 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/additionalProperties/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
@@ -77,7 +77,7 @@ errors++;
 if(data.theme !== undefined){
 let data1 = data.theme;
 if(!((data1 === "dark") || (data1 === "light"))){
-const err3 = {instancePath:instancePath+"/theme",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/theme/enum",keyword:"enum",params:{allowedValues: schema2048.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/theme",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/theme/enum",keyword:"enum",params:{allowedValues: schema2056.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -90,7 +90,7 @@ errors++;
 if(data.view !== undefined){
 let data2 = data.view;
 if(!((data2 === "flat") || (data2 === "spatial"))){
-const err4 = {instancePath:instancePath+"/view",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/view/enum",keyword:"enum",params:{allowedValues: schema2049.enum},message:"must be equal to one of the allowed values"};
+const err4 = {instancePath:instancePath+"/view",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/view/enum",keyword:"enum",params:{allowedValues: schema2057.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -128,7 +128,7 @@ errors++;
 if(data.t !== undefined){
 let data4 = data.t;
 if(typeof data4 === "string"){
-if(!pattern1283.test(data4)){
+if(!pattern1292.test(data4)){
 const err7 = {instancePath:instancePath+"/t",schemaPath:"#/properties/t/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,4}(?:\\.[0-9]{1,3})?$"},message:"must match pattern \""+"^[0-9]{1,4}(?:\\.[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -153,7 +153,7 @@ errors++;
 if(data.trace !== undefined){
 let data5 = data.trace;
 if(typeof data5 === "string"){
-if(!pattern1194.test(data5)){
+if(!pattern1203.test(data5)){
 const err9 = {instancePath:instancePath+"/trace",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/trace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -178,7 +178,7 @@ errors++;
 if(data.step !== undefined){
 let data6 = data.step;
 if(typeof data6 === "string"){
-if(!pattern1277.test(data6)){
+if(!pattern1286.test(data6)){
 const err11 = {instancePath:instancePath+"/step",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/step/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,2}$"},message:"must match pattern \""+"^[1-9][0-9]{0,2}$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -203,7 +203,7 @@ errors++;
 if(data.part !== undefined){
 let data7 = data.part;
 if(typeof data7 === "string"){
-if(!pattern1281.test(data7)){
+if(!pattern1290.test(data7)){
 const err13 = {instancePath:instancePath+"/part",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/part/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,95}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,95}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -227,7 +227,7 @@ errors++;
 }
 if(data.play !== undefined){
 if(!(data.play === "1")){
-const err15 = {instancePath:instancePath+"/play",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/play/enum",keyword:"enum",params:{allowedValues: schema2054.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/play",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/play/enum",keyword:"enum",params:{allowedValues: schema2062.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -239,7 +239,7 @@ errors++;
 }
 if(data.tour !== undefined){
 if(!(data.tour === "off")){
-const err16 = {instancePath:instancePath+"/tour",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/tour/enum",keyword:"enum",params:{allowedValues: schema2055.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/tour",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/tour/enum",keyword:"enum",params:{allowedValues: schema2063.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -251,7 +251,7 @@ errors++;
 }
 if(data.expand !== undefined){
 if(!(data.expand === "1")){
-const err17 = {instancePath:instancePath+"/expand",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/expand/enum",keyword:"enum",params:{allowedValues: schema2056.enum},message:"must be equal to one of the allowed values"};
+const err17 = {instancePath:instancePath+"/expand",schemaPath:"https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/expand/enum",keyword:"enum",params:{allowedValues: schema2064.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -264,7 +264,7 @@ errors++;
 if(data.flows !== undefined){
 let data11 = data.flows;
 if(!((data11 === "all") || (data11 === "one"))){
-const err18 = {instancePath:instancePath+"/flows",schemaPath:"#/properties/flows/enum",keyword:"enum",params:{allowedValues: schema2046.properties.flows.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/flows",schemaPath:"#/properties/flows/enum",keyword:"enum",params:{allowedValues: schema2054.properties.flows.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -285,7 +285,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate1211.errors = vErrors;
+validate1214.errors = vErrors;
 return errors === 0;
 }
-validate1211.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1214.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

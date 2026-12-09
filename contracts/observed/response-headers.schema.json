@@ -1,16 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v5.json",
+  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v6.json",
   "title": "Observed response headers",
-  "description": "What a real response must carry, per response class. Tests capture actual responses from the running app (every route, assets, health, feeds, admin, protocol and error pages, redirects, the workbench's review page and the delivered document it frames; development, HTTPS and production modes) and validate {class, production, https, headers} against this contract. Header names are lower-case (as Node reports them).",
-  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. v2: no response ever sets a cookie (the privacy policy promises this; previously a hand-written test). v3: admin responses may set exactly one cookie, the sealed admin session; every other response still sets none (docs/sfx-api-integration-plan.md, H6 and HD3). v4 (docs/gcp-integration-plan.md GD12, section 5.1): the deliveredDocument class, a delivered page's verified bytes on the review's page route, with pins of its own: a sandbox with no allowances, no script source, nothing loaded but inline styles and data: images, framed by this origin only (frame-ancestors 'self', X-Frame-Options SAMEORIGIN), never cached, behind the admin gate. Every other class keeps every pin it had, the review page's (an admin page whose frame-src is this origin) included.",
+  "description": "What a real response must carry, per response class. Tests capture actual responses from the running app (every route, assets, health, feeds, admin, protocol and error pages, redirects, the workbench's review page and the delivered document it frames, a published design's file; development, HTTPS and production modes) and validate {class, production, https, headers} against this contract. Header names are lower-case (as Node reports them).",
+  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. v2: no response ever sets a cookie (the privacy policy promises this; previously a hand-written test). v3: admin responses may set exactly one cookie, the sealed admin session; every other response still sets none (docs/sfx-api-integration-plan.md, H6 and HD3). v4 (docs/gcp-integration-plan.md GD12, section 5.1): the deliveredDocument class, a delivered page's verified bytes on the review's page route, with pins of its own: a sandbox with no allowances, no script source, nothing loaded but inline styles and data: images, framed by this origin only (frame-ancestors 'self', X-Frame-Options SAMEORIGIN), never cached, behind the admin gate. Every other class keeps every pin it had, the review page's (an admin page whose frame-src is this origin) included. v6 (Workbench › Designs, docs/workbench.md#designs): the designFile class, a published design's file at the designs endpoint, behind the workbench's sign-in, with pins of its own: this origin's sources only, its own inline scripts and styles, blob: and data: images and media, never eval and never an object, framed by this origin only, private and asked again against its digest. Every other class still refuses blob: and a second 'unsafe-inline'.",
   "type": "object",
   "additionalProperties": false,
   "required": ["class", "production", "https", "headers"],
   "properties": {
     "class": {
-      "enum": ["page", "private", "admin", "versionedAsset", "unversionedAsset", "feed", "redirect", "deliveredDocument"],
-      "$comment": "page: HTML pages and the 404 page. private: form pages, health JSON, protocol/error pages, PRG redirects. admin: admin pages (the workbench's review page among them) and CSV. redirect: 301 normalization redirects. deliveredDocument: the review's page route answering verified bytes."
+      "enum": ["page", "private", "admin", "versionedAsset", "unversionedAsset", "feed", "redirect", "deliveredDocument", "designFile"],
+      "$comment": "page: HTML pages and the 404 page. private: form pages, health JSON, protocol/error pages, PRG redirects. admin: admin pages (the workbench's review page among them) and CSV. redirect: 301 normalization redirects. deliveredDocument: the review's page route answering verified bytes. designFile: a published design's file at the designs endpoint (v6)."
     },
     "production": { "type": "boolean" },
     "https": { "type": "boolean" },
@@ -32,12 +32,12 @@
         "content-security-policy": {
           "type": "string",
           "allOf": [
-            { "not": { "pattern": "\\*|(?:^| )(?:https?|blob|filesystem):(?:[ ;]|$)" }, "$comment": "No wildcards or scheme-wide sources anywhere." },
-            { "not": { "pattern": "unsafe-(?!inline')|'unsafe-inline'.*'unsafe-inline'" }, "$comment": "No unsafe-* source but one 'unsafe-inline', which only the delivered document's style-src may carry (below)." }
+            { "not": { "pattern": "\\*|(?:^| )(?:https?|filesystem):(?:[ ;]|$)" }, "$comment": "No wildcards or web-wide scheme sources anywhere." },
+            { "not": { "pattern": "unsafe-(?!inline')" }, "$comment": "No unsafe-* source but 'unsafe-inline': never eval, anywhere." }
           ]
         },
-        "x-content-type-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/headers/properties/contentTypeOptions" },
-        "referrer-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/$defs/referrerPolicy" },
+        "x-content-type-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/headers/properties/contentTypeOptions" },
+        "referrer-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/$defs/referrerPolicy" },
         "x-frame-options": { "enum": ["DENY", "SAMEORIGIN"], "$comment": "DENY on every class but the delivered document (below)." },
         "permissions-policy": {
           "type": "string",
@@ -51,14 +51,14 @@
             { "not": { "pattern": "\\*" } }
           ]
         },
-        "cross-origin-opener-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/headers/properties/crossOriginOpenerPolicy" },
-        "cross-origin-resource-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/headers/properties/crossOriginResourcePolicy" },
+        "cross-origin-opener-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/headers/properties/crossOriginOpenerPolicy" },
+        "cross-origin-resource-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/headers/properties/crossOriginResourcePolicy" },
         "strict-transport-security": {
           "type": "string",
           "pattern": "^max-age=(?:3153[6-9][0-9]{3}|315[4-9][0-9]{4}|31[6-9][0-9]{5}|3[2-9][0-9]{6}|[4-9][0-9]{7}|[1-9][0-9]{8,})(?:; includeSubDomains)?(?:; preload)?$",
           "$comment": "max-age of at least one year."
         },
-        "x-robots-tag": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/headers/properties/privateRobots" },
+        "x-robots-tag": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/headers/properties/privateRobots" },
         "cache-control": { "type": "string" },
         "content-disposition": { "type": "string" }
       }
@@ -66,8 +66,8 @@
   },
   "allOf": [
     {
-      "$comment": "Every class but the delivered document carries the site-wide directive set's pins, and DENY.",
-      "if": { "type": "object", "properties": { "class": { "not": { "const": "deliveredDocument" } } } },
+      "$comment": "Every class but the delivered document and a design's file carries the site-wide directive set's pins, and DENY.",
+      "if": { "type": "object", "properties": { "class": { "not": { "enum": ["deliveredDocument", "designFile"] } } } },
       "then": {
         "type": "object",
         "properties": {
@@ -88,7 +88,42 @@
                   { "not": { "pattern": "(?:^|; )sandbox(?: |;|$)" } }
                 ]
               },
-              "x-frame-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/headers/properties/frameOptions" }
+              "x-frame-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/headers/properties/frameOptions" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v6: no blob: source, and one 'unsafe-inline' at most (the delivered document's style-src), on every class but a design's file.",
+      "if": { "type": "object", "properties": { "class": { "not": { "const": "designFile" } } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "properties": { "content-security-policy": { "type": "string", "not": { "pattern": "(?:^| )blob:(?:[ ;]|$)|'unsafe-inline'.*'unsafe-inline'" } } } } } }
+    },
+    {
+      "$comment": "v6: a published design's file (policy/http v4 responseClasses.designFile), served at the designs endpoint behind the workbench's sign-in. Its policy replaces the site's: every source this origin, inline scripts and styles, blob: and data: for images and media; never another site's script, never eval, never an object; framed by this origin only; private, asked again against its digest.",
+      "if": { "type": "object", "properties": { "class": { "const": "designFile" } } },
+      "then": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "type": "object",
+            "required": ["cache-control", "content-type", "etag"],
+            "properties": {
+              "content-security-policy": {
+                "type": "string",
+                "allOf": [
+                  { "pattern": "^default-src 'self'(?:;|$)" },
+                  { "pattern": "(?:^|; )script-src 'self'(?: 'unsafe-inline')?(?:;|$)", "$comment": "This origin's scripts, inline ones too, and nothing else." },
+                  { "pattern": "(?:^|; )frame-ancestors 'self'(?:;|$)" },
+                  { "pattern": "(?:^|; )base-uri 'self'(?:;|$)" },
+                  { "pattern": "(?:^|; )form-action 'self'(?:;|$)" },
+                  { "pattern": "(?:^|; )object-src 'none'(?:;|$)" },
+                  { "not": { "pattern": "(?:^|; )sandbox(?: |;|$)" } }
+                ]
+              },
+              "x-frame-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/responseClasses/properties/designFile/properties/frameOptions" },
+              "cache-control": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/responseClasses/properties/designFile/properties/cacheControl" },
+              "etag": { "type": "string", "pattern": "^\"[a-f0-9]{64}\"$", "$comment": "Its digest." }
             }
           }
         }
@@ -117,9 +152,9 @@
                   { "not": { "pattern": "script-src|allow-|https://" }, "$comment": "No script source, no sandbox allowance, no remote origin." }
                 ]
               },
-              "x-frame-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/responseClasses/properties/deliveredDocument/properties/frameOptions" },
-              "cache-control": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/responseClasses/properties/deliveredDocument/properties/cacheControl" },
-              "content-type": { "$ref": "https://www.sidefx.io/contracts/policy/http/v3.json#/properties/responseClasses/properties/deliveredDocument/properties/contentType" },
+              "x-frame-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/responseClasses/properties/deliveredDocument/properties/frameOptions" },
+              "cache-control": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/responseClasses/properties/deliveredDocument/properties/cacheControl" },
+              "content-type": { "$ref": "https://www.sidefx.io/contracts/policy/http/v4.json#/properties/responseClasses/properties/deliveredDocument/properties/contentType" },
               "content-disposition": { "type": "string", "pattern": "^(?:inline|attachment); filename=\"[A-Za-z0-9][A-Za-z0-9._-]{0,99}\"$" }
             }
           }
@@ -127,8 +162,8 @@
       }
     },
     {
-      "$comment": "v3: visitors get no cookies (the privacy policy's promise). Only an admin response may set one (the delivered document is served behind the admin gate too, v4), and only the sealed admin session (src/lib/seal.js), with exactly the attributes contracts/policy/sfx-api.schema.json fixes as const: the __Host- prefix, Path=/, HttpOnly, Secure, SameSite=Strict. Max-Age=0 with an empty value clears it.",
-      "if": { "type": "object", "properties": { "class": { "enum": ["admin", "deliveredDocument"] } } },
+      "$comment": "v3: visitors get no cookies (the privacy policy's promise). Only an admin response may set one (the delivered document is served behind the admin gate too, v4, and so is a design's file, v6), and only the sealed admin session (src/lib/seal.js), with exactly the attributes contracts/policy/sfx-api.schema.json fixes as const: the __Host- prefix, Path=/, HttpOnly, Secure, SameSite=Strict. Max-Age=0 with an empty value clears it.",
+      "if": { "type": "object", "properties": { "class": { "enum": ["admin", "deliveredDocument", "designFile"] } } },
       "then": {
         "type": "object",
         "properties": {
@@ -149,8 +184,8 @@
       "else": { "type": "object", "properties": { "headers": { "type": "object", "not": { "required": ["strict-transport-security"] } } } }
     },
     {
-      "$comment": "Production upgrades insecure subresource requests; development does not. The delivered document loads no network subresource at all (default-src 'none'), so its directive set is exactly the class's.",
-      "if": { "type": "object", "properties": { "production": { "const": true }, "class": { "not": { "const": "deliveredDocument" } } } },
+      "$comment": "Production upgrades insecure subresource requests; development does not. The delivered document loads no network subresource at all (default-src 'none'), so its directive set is exactly the class's; a design's file loads only this origin's, so its set is exactly its class's too.",
+      "if": { "type": "object", "properties": { "production": { "const": true }, "class": { "not": { "enum": ["deliveredDocument", "designFile"] } } } },
       "then": { "type": "object", "properties": { "headers": { "type": "object", "properties": { "content-security-policy": { "type": "string", "pattern": "(?:^|; )upgrade-insecure-requests$" } } } } },
       "else": { "type": "object", "properties": { "headers": { "type": "object", "properties": { "content-security-policy": { "type": "string", "not": { "pattern": "upgrade-insecure-requests" } } } } } }
     },
