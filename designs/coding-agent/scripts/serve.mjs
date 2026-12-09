@@ -5,7 +5,9 @@
  * Workbench's own stylesheets and fonts (public/css, public/fonts) and the modules its conversation is drawn with (its icons and emblem,
  * src/views/workbench, with what they import); and circuit maintenance's engine, read where that design keeps it, for its SEJ evaluator.
  * The destinations a line opens, Circuit Maintenance and Run Analysis, are those designs' own servers, started beside this one on free
- * ports and closed with it, so each opens as it is. Nothing is written for a page. Ctrl+C stops it.
+ * ports and closed with it, and answered through this one at their own addresses (/designs/<design>/), with what their pages read from
+ * elsewhere (asked of the destination whose page asked), so a page names each beside its own (../<design>/<page>) and it opens as it is,
+ * here and wherever the design is published. Nothing is written for a page. Ctrl+C stops it.
  *
  *   node designs/coding-agent/scripts/serve.mjs [--port <port>]    default 4196
  *
@@ -42,8 +44,15 @@ const send = (res, status, type, body) => { res.writeHead(status, { 'content-typ
 const sendFile = (res, file) => send(res, 200, TYPES[/** @type {keyof TYPES} */ (path.extname(file))] ?? 'application/octet-stream', fs.readFileSync(file));
 const missing = (/** @type {string} */ file, /** @type {string} */ within) => !file.startsWith(within) || !fs.existsSync(file) || !fs.statSync(file).isFile();
 
-/** @param {Record<string, string>} away @returns {(req: http.IncomingMessage, res: http.ServerResponse) => void} */
-const answerer = (away) => (req, res) => {
+/** A request passed to a destination's own server, unchanged. @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} origin */
+function proxy(req, res, origin) {
+  const out = http.request(`${origin}${req.url}`, { method: req.method, headers: { ...req.headers, host: new URL(origin).host } }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.pipe(res); });
+  out.on('error', (e) => { if (!res.headersSent) send(res, 502, 'text/plain', String(e)); });
+  req.pipe(out);
+}
+
+/** @param {{ served: string, origin: string }[]} besides each destination's address here, and its own server's origin @returns {(req: http.IncomingMessage, res: http.ServerResponse) => void} */
+const answerer = (besides) => (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'GET only');
   let p;
   try { p = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname); } catch { return send(res, 400, 'text/plain', 'bad address'); }
@@ -55,9 +64,17 @@ const answerer = (away) => (req, res) => {
       return missing(file, dir) ? send(res, 404, 'text/plain', 'not found') : sendFile(res, file);
     }
   }
-  if (!p.startsWith(BASE)) return send(res, 404, 'text/plain', 'not found');
+  const by = besides.find((b) => p.startsWith(b.served));
+  if (by) return proxy(req, res, by.origin);
+  if (!p.startsWith(BASE)) {
+    // What a destination's page reads outside its own folder (its artwork, an engine it borrows) is asked of the destination that asked.
+    let from = '';
+    try { from = new URL(req.headers.referer ?? '').pathname; } catch { /* no page asked */ }
+    const asker = besides.find((b) => from.startsWith(b.served));
+    return asker ? proxy(req, res, asker.origin) : send(res, 404, 'text/plain', 'not found');
+  }
   const rel = p.slice(BASE.length) || 'index.html';
-  if (rel === 'bundle.json') return send(res, 200, TYPES['.json'], JSON.stringify(bundle({ away })));
+  if (rel === 'bundle.json') return send(res, 200, TYPES['.json'], JSON.stringify(bundle()));
   if (rel === 'icons.svg') return send(res, 200, TYPES['.svg'], String(iconSprite().value ?? iconSprite()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
   const file = path.resolve(DESIGN, rel);
   if (!SERVED.some((s) => (s.endsWith('/') ? rel.startsWith(s) : rel === s)) || missing(file, DESIGN + path.sep)) return send(res, 404, 'text/plain', 'not found');
@@ -69,18 +86,18 @@ const answerer = (away) => (req, res) => {
  * @param {number} port @returns {Promise<{url: string, close: () => Promise<void>}>}
  */
 export async function start(port) {
-  /** @type {Record<string, string>} */
-  const away = {};
+  /** @type {{ served: string, origin: string }[]} */
+  const besides = [];
   /** @type {{ close: () => Promise<void> }[]} */
   const others = [];
   for (const design of ['circuit-maintenance', 'run-analysis']) {
     const { start: begin } = await import(pathToFileURL(path.join(ROOT, 'designs', design, 'scripts/serve.mjs')).href);
     const s = await begin(0);
-    away[design] = s.url;
+    besides.push({ served: `/designs/${design}/`, origin: new URL(s.url).origin });
     others.push(s);
   }
   return new Promise((resolve, reject) => {
-    const answer = answerer(away);
+    const answer = answerer(besides);
     const server = http.createServer((req, res) => { try { answer(req, res); } catch (e) { if (!res.headersSent) send(res, 500, 'text/plain', String(e)); } });
     server.on('error', reject);
     server.listen(port, '127.0.0.1', () => {

@@ -93,7 +93,7 @@ What the owner asked since is held the same way, each part at its steps (`reques
 - **The code's.** The Node and Python files are the design's own ([data/code](data/code)), and each is run for real in its own language on every example. Only the answers from outside the code are simulated, the same answers the circuit's runs get.
 - **Read by reference.** The dividend authoring is circuit maintenance's session, description and scene. The blocked invocation and the claim rules are Run Analysis's. `data/sources.json` names each by path and pointer, and `scripts/bundle.mjs` reads them where they are kept, never copied. Each line that rests on one names it.
 - **Read from the identity database, for reference.** What the conversation package has today, read from its catalog views (`scripts/conversation-read.mjs`, [data/identity/conversation.json](data/identity/conversation.json)). No row was read, and nothing in the design is decided by it.
-- **Destinations as they are.** Circuit Maintenance and Run Analysis open over the conversation at the place a line names. Each is served by its own server, and the conversation keeps its place while one is open.
+- **Destinations as they are.** Circuit Maintenance and Run Analysis open over the conversation at the place a line names. Each is served by its own server, answered through this design's at its own address beside this one (`../<design>/<page>`), so it opens the same here and in Workbench › Designs, and the conversation keeps its place while one is open.
 
 ## Where conversations live, and what manages them
 

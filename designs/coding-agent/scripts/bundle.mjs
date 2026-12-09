@@ -6,9 +6,9 @@
  * invocation, and the needs circuit maintenance already records that this design shares. Read as they are, never copied. The server answers
  * bundle.json with it and scripts/check.mjs holds it.
  *
- *   import { bundle } from './bundle.mjs';   const D = bundle();   bundle({ away: { 'circuit-maintenance': url, 'run-analysis': url } })
+ *   import { bundle } from './bundle.mjs';   const D = bundle();
  *
- * `away` names where each destination's own server answers; without it a destination is its page beside this one (../<design>/<page>).
+ * A destination is its page beside this one (../<design>/<page>): the server answers each there, and so does the app where it is published.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,8 +26,8 @@ const folder = (dir) => Object.fromEntries(fs.readdirSync(path.join(DESIGN, dir)
 /** @param {any} doc @param {string} p */
 const at = (doc, p) => (!p ? doc : p.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((o, k) => o?.[k], doc));
 
-/** @param {{ away?: Record<string, string> }} [opts] @returns {any} */
-export function bundle(opts = {}) {
+/** @returns {any} */
+export function bundle() {
   /** @type {any} */
   const D = {};
   for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
@@ -43,7 +43,7 @@ export function bundle(opts = {}) {
     if (s.text) src.doc = raw;
     else if (s.scene) { const sc = JSON.parse(raw); src.doc = null; src.scene = s.scene; src.beats = sc.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => b.id)); }
     else src.doc = at(JSON.parse(raw), s.pointer ?? '');
-    if (s.opens) src.href = opts.away?.[s.opens.design] ? `${opts.away[s.opens.design]}${s.opens.page}` : `../${s.opens.design}/${s.opens.page}`;
+    if (s.opens) src.href = `../${s.opens.design}/${s.opens.page}`;
     D.sources[s.id] = src;
   }
   // The needs circuit maintenance already records, by ID, for the ones this design shares rather than writes again.

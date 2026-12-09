@@ -11,7 +11,7 @@
   "pages": { "extensions": [".html"], "first": "index.html", "depth": 2, "most": 24 },
   "about": { "chars": 240 },
   "files": {
-    "roots": ["designs", "public", "docs", "flight-work"],
+    "roots": ["designs", "public", "docs", "flight-work", "src"],
     "index": "index.html",
     "types": {
       ".html": "text/html; charset=utf-8",
