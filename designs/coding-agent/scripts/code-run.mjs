@@ -9,9 +9,13 @@
  *   node designs/coding-agent/scripts/code-run.mjs                 run every program and write data/code-runs.json
  *   node designs/coding-agent/scripts/code-run.mjs triage-ticket   run one program, keeping the others as they are
  *
- * Each language runs under its harness (scripts/code/): a Node file in this process, a Python file with `python -I`.
+ * Each language runs under its harness (scripts/code/): a Node file in this process, a Python file with `python -I -B`, a C# file built beside
+ * scripts/code/csharp/Program.cs with `dotnet build` and run with `dotnet`, and a Java file compiled beside scripts/code/java/Harness.java with
+ * `javac -parameters` and run with `java`. What a build makes goes under the system's temporary folder, and nothing is written beside the file
+ * or into the repository but data/code-runs.json. Each needs its runtime on the PATH: Node 20, Python 3, the .NET 10 SDK and a JDK 21.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -21,10 +25,29 @@ import { runCases } from './code/run-node.mjs';
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(DESIGN, '../..');
 const OUT = path.join(DESIGN, 'data/code-runs.json');
-/** The harness each language runs under: a function in this process, or a command that reads the request on stdin. @type {Record<string, string[] | ((req: any) => Promise<any>)>} */
+const BUILT = path.join(os.tmpdir(), 'sfx-coding-agent-code-run');
+const CODE = path.join(DESIGN, 'scripts/code');
+/** A command run to its end, its output answered. @param {string} cmd @param {string[]} args @param {string} [input] */
+function run(cmd, args, input) {
+  const r = spawnSync(cmd, args, { input, encoding: 'utf8', cwd: DESIGN, maxBuffer: 64 << 20 });
+  if (r.status !== 0) throw new Error(`${cmd} ${args[0]} failed\n${r.stderr || r.stdout || r.error}`);
+  return r.stdout;
+}
+/** The harness each language runs under: the request in, what came back out. @type {Record<string, (req: any) => Promise<any>>} */
 const HARNESS = {
   node: runCases,
-  python: ['python', '-I', path.join(DESIGN, 'scripts/code/run_python.py')],
+  python: async (req) => JSON.parse(run('python', ['-I', '-B', path.join(CODE, 'run_python.py')], JSON.stringify(req))),
+  csharp: async (req) => {
+    const out = path.join(BUILT, 'csharp');
+    run('dotnet', ['build', path.join(CODE, 'csharp/Harness.csproj'), `-p:Attached=${req.file}`, '--artifacts-path', out, '-nologo', '-v', 'q']);
+    return JSON.parse(run('dotnet', [path.join(out, 'bin/Harness/debug/Harness.dll')], JSON.stringify(req)));
+  },
+  java: async (req) => {
+    const out = path.join(BUILT, 'java');
+    fs.rmSync(out, { recursive: true, force: true });
+    run('javac', ['-parameters', '-d', out, path.join(CODE, 'java/Harness.java'), req.file]);
+    return JSON.parse(run('java', ['-cp', out, 'Harness'], JSON.stringify(req)));
+  },
 };
 
 const readJson = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -42,8 +65,8 @@ function sourceAt(ref) {
 
 /** One program run on every example. @param {any} P */
 async function runProgram(P) {
-  const run = HARNESS[P.language];
-  if (!run) throw new Error(`${P.id}: no harness for ${P.language}`);
+  const harness = HARNESS[P.language];
+  if (!harness) throw new Error(`${P.id}: no harness for ${P.language}`);
   const file = path.join(DESIGN, P.file), text = fs.readFileSync(file, 'utf8');
   const cases = P.examples.map((/** @type {any} */ ex) => ({
     id: ex.id,
@@ -54,13 +77,7 @@ async function runProgram(P) {
     })),
   }));
   const req = { file, entry: P.entry.name, cases };
-  let got;
-  if (typeof run === 'function') got = await run(req);
-  else {
-    const r = spawnSync(run[0], run.slice(1), { input: JSON.stringify(req), encoding: 'utf8', cwd: DESIGN });
-    if (r.status !== 0) throw new Error(`${P.id}: the ${P.language} harness failed\n${r.stderr}`);
-    got = JSON.parse(r.stdout);
-  }
+  const got = await harness(req);
   return { file: P.file, digest: digestOf(text), runtime: got.runtime, observed: got.results };
 }
 

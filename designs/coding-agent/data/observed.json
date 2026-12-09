@@ -769,6 +769,475 @@
       }
     },
     {
+      "scene": "node",
+      "after": "attach",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "plan",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 1,
+        "open": 0,
+        "live": "Working 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "read",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Looking for what can classify a ticket 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "code",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 1,
+        "live": "Looking for what can classify a ticket 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "mapped",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 2,
+        "live": "Looking for what can classify a ticket 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "guard",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 3,
+        "live": "Looking for what can classify a ticket 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "part",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 4,
+        "live": "Looking for what can classify a ticket 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "bound",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 4,
+        "open": 4,
+        "live": "Working 5s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "call",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 4,
+        "open": 5,
+        "live": "Working 5s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "sej",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 5,
+        "open": 5,
+        "live": "Working 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "node",
+      "after": "beside",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 5,
+        "open": 6,
+        "live": "Working 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "built",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 6,
+        "live": "Working 11s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "drawn",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 7,
+        "open": 7,
+        "live": "Working 11s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "differs",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 9,
+        "open": 7,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "w9",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 9,
+        "open": 8,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "where",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 9,
+        "open": 9,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "edited",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 9,
+        "live": "Working 16s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "same",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 12,
+        "open": 9,
+        "live": "Worked for 20s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "approve",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 12,
+        "open": 9,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "admitted",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 13,
+        "open": 9,
+        "live": "Working 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "classified",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 14,
+        "open": 9,
+        "live": "Working 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "ended",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 16,
+        "open": 9,
+        "live": "Working 5s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "finished",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 17,
+        "open": 9,
+        "live": "Worked for 6s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "node",
+      "after": "finished",
+      "closed": true,
+      "facts": {
+        "turns": 2,
+        "entries": 17,
+        "open": 0,
+        "live": "Worked for 6s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
       "scene": "pickup",
       "after": "ask",
       "closed": false,
@@ -1164,6 +1633,475 @@
         "entries": 13,
         "open": 0,
         "live": "Worked for 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "attach",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "plan",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 1,
+        "open": 0,
+        "live": "Working 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "read",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Looking for what reads a company's statements 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "code",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 1,
+        "live": "Looking for what reads a company's statements 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "mapped",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 2,
+        "live": "Looking for what reads a company's statements 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "guard",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 3,
+        "live": "Looking for what reads a company's statements 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "part",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 4,
+        "live": "Looking for what reads a company's statements 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "bound",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 4,
+        "open": 4,
+        "live": "Working 5s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "call",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 4,
+        "open": 5,
+        "live": "Working 5s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "sej",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 5,
+        "live": "Working 8s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "python",
+      "after": "beside",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 6,
+        "live": "Working 8s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "built",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 8,
+        "open": 6,
+        "live": "Working 11s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "drawn",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 8,
+        "open": 7,
+        "live": "Working 11s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "differs",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 7,
+        "live": "Working 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "msft",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 8,
+        "live": "Working 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "where",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 9,
+        "live": "Working 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "edited",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 9,
+        "live": "Working 17s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "same",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 13,
+        "open": 9,
+        "live": "Worked for 21s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "approve",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 13,
+        "open": 9,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "admitted",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 14,
+        "open": 9,
+        "live": "Working 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "read-back",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 15,
+        "open": 9,
+        "live": "Working 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "ended",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 9,
+        "live": "Working 5s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "finished",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 19,
+        "open": 9,
+        "live": "Worked for 6s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "finished",
+      "closed": true,
+      "facts": {
+        "turns": 2,
+        "entries": 19,
+        "open": 0,
+        "live": "Worked for 6s",
         "latest": false,
         "queued": 0,
         "draft": "",

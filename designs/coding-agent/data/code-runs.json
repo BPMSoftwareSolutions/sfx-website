@@ -66,6 +66,141 @@
         }
       }
     },
+    "invoice-late-fee": {
+      "file": "data/code/InvoiceLateFee.cs",
+      "digest": "sha256:67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70",
+      "runtime": ".NET 10.0.6",
+      "observed": {
+        "contoso": {
+          "returned": {
+            "Status": "FeeDue",
+            "Fee": 15.45,
+            "Owed": 1858.05
+          }
+        },
+        "northwind": {
+          "returned": {
+            "Status": "FeeDue",
+            "Fee": 30.82,
+            "Owed": 2531.07
+          }
+        },
+        "wide-world": {
+          "returned": {
+            "Status": "FeeDue",
+            "Fee": 30.92,
+            "Owed": 2538.47
+          }
+        },
+        "northwind-12": {
+          "returned": {
+            "Status": "FeeDue",
+            "Fee": 20.55,
+            "Owed": 2520.8
+          }
+        },
+        "fabrikam": {
+          "returned": {
+            "Status": "FeeCapped",
+            "Fee": 50,
+            "Owed": 12450
+          }
+        },
+        "tailspin": {
+          "returned": {
+            "Status": "InGrace",
+            "Fee": 0,
+            "Owed": 640
+          }
+        },
+        "adventure": {
+          "returned": {
+            "Status": "NotDue",
+            "Fee": null,
+            "Owed": null
+          }
+        },
+        "missing": {
+          "returned": {
+            "Status": "NotFound",
+            "Fee": null,
+            "Owed": null
+          }
+        },
+        "down": {
+          "raised": "HttpRequestException",
+          "message": "Response status code does not indicate success: 503 (Service Unavailable)."
+        },
+        "bad-id": {
+          "raised": "ArgumentException",
+          "message": "not an invoice id: INV-20931 (Parameter 'invoiceId')"
+        }
+      }
+    },
+    "stock-reorder": {
+      "file": "data/code/StockReorder.java",
+      "digest": "sha256:649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d",
+      "runtime": "Java 21.0.12",
+      "observed": {
+        "espresso": {
+          "returned": {
+            "decision": "REORDER",
+            "orderUnits": 216,
+            "available": 90
+          }
+        },
+        "filters": {
+          "returned": {
+            "decision": "IN_STOCK",
+            "orderUnits": 0,
+            "available": 780
+          }
+        },
+        "decaf": {
+          "returned": {
+            "decision": "DISCONTINUED",
+            "orderUnits": 0,
+            "available": 30
+          }
+        },
+        "syrup": {
+          "returned": {
+            "decision": "DISCONTINUED",
+            "orderUnits": 0,
+            "available": 18
+          }
+        },
+        "cups": {
+          "returned": {
+            "decision": "REORDER",
+            "orderUnits": 1200,
+            "available": -60
+          }
+        },
+        "espresso-lean": {
+          "returned": {
+            "decision": "REORDER",
+            "orderUnits": 96,
+            "available": 90
+          }
+        },
+        "unknown": {
+          "returned": {
+            "decision": "UNKNOWN_SKU",
+            "orderUnits": 0,
+            "available": 0
+          }
+        },
+        "down": {
+          "raised": "SQLException",
+          "message": "answered FAILED"
+        },
+        "bad-sku": {
+          "raised": "IllegalArgumentException",
+          "message": "not a SKU: caf-10442"
+        }
+      }
+    },
     "triage-ticket": {
       "file": "data/code/triage-ticket.mjs",
       "digest": "sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",

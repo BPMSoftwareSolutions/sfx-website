@@ -1,0 +1,163 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "csharp",
+  "short": "From C#",
+  "title": "Attach a C# file, and get its capability circuit",
+  "about": "The engineer attaches a C# class that works out the late fee on an overdue invoice and asks for it as a capability circuit. The agent reads it construct by construct, composes the billing API's request with its key named in the vault, binds the GET to http-exchange, writes the fee as SEJ in whole cents and lays the circuit out. Run beside the code on ten examples, one differs: Math.Round takes a half cent to the even cent, where the circuit rounded it up. The agent mends it, both agree, and the circuit runs live on Contoso's invoice, lit step by step.",
+  "covers": ["attach", "construct", "call", "sej", "circuit", "parity", "difficulty", "live"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "attach",
+      "title": "Attach the file",
+      "beats": [
+        {
+          "id": "attach",
+          "say": "The engineer has a C# class that works out late fees. From the + menu they attach it, and ask for it as a capability circuit.",
+          "do": [{ "click": "act:plus" }, { "wait": 300 }, { "click": "attach:fee-file" }, { "wait": 300 }, { "type": "input:prompt", "text": "Can you turn this into a capability circuit? It works out the late fee on an overdue invoice." }, { "wait": 400 }, { "click": "act:send" }]
+        },
+        {
+          "id": "plan",
+          "say": "SideFX says what it will do: read the class, find where it calls the billing API, write its request and its fee as SEJ, and check the circuit against the code first.",
+          "do": [{ "clock": 1.5 }]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read the code",
+      "beats": [
+        {
+          "id": "read",
+          "say": "It reads the class: 63 lines, 23 constructs in AssessAsync. Nothing opens.",
+          "do": [{ "clock": 2 }]
+        },
+        {
+          "id": "code",
+          "say": "The engineer opens the file: numbered, every line the agent read marked.",
+          "do": [{ "click": "open:c1.1/read" }]
+        },
+        {
+          "id": "mapped",
+          "say": "Each construct and the part it becomes: the parameters are four input fields, the rate in basis points and the cap in cents, the FeeStatus enum the outcomes.",
+          "do": [{ "click": "open:c1.1/mapped" }]
+        },
+        {
+          "id": "guard",
+          "say": "One construct: the key the code reads from the environment becomes a credential named in the vault, so the key itself never enters the run.",
+          "do": [{ "click": "open:c1.1/mapped/m5" }]
+        },
+        {
+          "id": "part",
+          "say": "Where it stands: invoice-request, picked out on the circuit.",
+          "do": [{ "click": "open:c1.1/mapped/m5/part" }]
+        },
+        {
+          "id": "bound",
+          "say": "It looks for what calls an API with a key, and binds the code's GET to http-exchange.",
+          "do": [{ "clock": 1.9 }]
+        },
+        {
+          "id": "call",
+          "say": "The call opened: the candidates it weighed, and what each lacks.",
+          "do": [{ "click": "open:c1.1/call" }]
+        }
+      ]
+    },
+    {
+      "id": "sej",
+      "title": "Write the SEJ",
+      "beats": [
+        {
+          "id": "sej",
+          "say": "It writes two steps as SEJ: invoice-request for the request, and work-fee for the fee in whole cents.",
+          "do": [{ "clock": 3.1 }]
+        },
+        {
+          "id": "beside",
+          "say": "The fee opened: the code's arithmetic beside the SEJ that works it out in whole cents.",
+          "do": [{ "click": "open:c1.1/sej-fee" }]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "Lay out the circuit",
+      "beats": [
+        {
+          "id": "built",
+          "say": "It writes the blueprint and lays the circuit out with Circuit Maintenance's own engine.",
+          "do": [{ "clock": 3.1 }]
+        },
+        {
+          "id": "drawn",
+          "say": "The circuit: the invoice id and three terms, the composed request, the call to http-exchange, the fee, and six outcomes.",
+          "do": [{ "click": "open:c1.1/built" }]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it against the code",
+      "beats": [
+        {
+          "id": "differs",
+          "say": "It runs the code in .NET and the circuit on the same ten examples. One differs, and it says why: Math.Round takes a half cent to the even cent.",
+          "do": [{ "clock": 3.6 }]
+        },
+        {
+          "id": "northwind",
+          "say": "The difficulty opened on Northwind: 3082 cents from the code, 3083 from the circuit.",
+          "do": [{ "click": "open:c1.1/difficulty" }]
+        },
+        {
+          "id": "where",
+          "say": "Where work-fee works it out: at revision 1, a half cent rounds up.",
+          "do": [{ "click": "open:c1.1/difficulty/sej-work-fee" }]
+        },
+        {
+          "id": "edited",
+          "say": "It edits work-fee: a remainder of exactly half a cent goes to the even cent. Revision 2.",
+          "do": [{ "clock": 2.1 }]
+        },
+        {
+          "id": "same",
+          "say": "It runs both again, and all ten are the same. It asks before running live.",
+          "do": [{ "clock": 3.4 }]
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Run it live",
+      "beats": [
+        {
+          "id": "approve",
+          "say": "The engineer says run it.",
+          "do": [{ "click": "approve:c1.1/ready" }]
+        },
+        {
+          "id": "admitted",
+          "say": "The run is admitted at revision 2. The input lights gold, and the request is composed for http-exchange.",
+          "do": [{ "clock": 1 }]
+        },
+        {
+          "id": "read-back",
+          "say": "The billing API answers 200. The call lights green, and the fee is worked out.",
+          "do": [{ "clock": 2.6 }]
+        },
+        {
+          "id": "ended",
+          "say": "1545 cents, FEE_DUE, as the code does. The outcome lights green, with the capability's own message beneath.",
+          "do": [{ "clock": 1.6 }]
+        },
+        {
+          "id": "finished",
+          "say": "It finishes: what changed, what was checked, and what's still open.",
+          "do": [{ "clock": 0.6 }]
+        }
+      ]
+    }
+  ]
+}

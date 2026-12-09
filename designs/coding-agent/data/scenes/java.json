@@ -1,0 +1,163 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "java",
+  "short": "From Java",
+  "title": "Attach a Java file, and get its capability circuit",
+  "about": "The engineer attaches a Java class that says whether a SKU needs reordering and asks for it as a capability circuit. The agent reads it construct by construct, composes its JDBC query as the statement a reader runs, binds the read to sql-database-reader, writes the stock rules as SEJ and lays the circuit out. Run beside the code on nine examples, one differs: the code's equalsIgnoreCase ignores case, where the circuit compared the status exactly. The agent mends it, both agree, and the circuit runs live on the espresso beans, lit step by step.",
+  "covers": ["attach", "construct", "call", "sej", "circuit", "parity", "difficulty", "live"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "attach",
+      "title": "Attach the file",
+      "beats": [
+        {
+          "id": "attach",
+          "say": "The engineer has a Java class that decides reorders. From the + menu they attach it, and ask for it as a capability circuit.",
+          "do": [{ "click": "act:plus" }, { "wait": 300 }, { "click": "attach:reorder-file" }, { "wait": 300 }, { "type": "input:prompt", "text": "Can you turn this into a capability circuit? It says whether a SKU needs reordering." }, { "wait": 400 }, { "click": "act:send" }]
+        },
+        {
+          "id": "plan",
+          "say": "SideFX says what it will do: read the class, find where it queries the warehouse, write its query and its stock rules as SEJ, and check the circuit against the code first.",
+          "do": [{ "clock": 1.5 }]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read the code",
+      "beats": [
+        {
+          "id": "read",
+          "say": "It reads the class: 70 lines, 22 constructs in advise. Nothing opens.",
+          "do": [{ "clock": 2 }]
+        },
+        {
+          "id": "code",
+          "say": "The engineer opens the file: numbered, every line the agent read marked.",
+          "do": [{ "click": "open:c1.1/read" }]
+        },
+        {
+          "id": "mapped",
+          "say": "Each construct and the part it becomes: the parameters are three input fields, the shorter overload their defaults, the Decision enum the outcomes.",
+          "do": [{ "click": "open:c1.1/mapped" }]
+        },
+        {
+          "id": "guard",
+          "say": "One construct: the JDBC query becomes the statement the reader runs, its question mark named @sku.",
+          "do": [{ "click": "open:c1.1/mapped/m4" }]
+        },
+        {
+          "id": "part",
+          "say": "Where it stands: stock-request, picked out on the circuit.",
+          "do": [{ "click": "open:c1.1/mapped/m4/part" }]
+        },
+        {
+          "id": "bound",
+          "say": "It looks for what runs a query on a database, and binds the code's read to sql-database-reader.",
+          "do": [{ "clock": 1.9 }]
+        },
+        {
+          "id": "call",
+          "say": "The call opened: the candidates it weighed, and what each lacks.",
+          "do": [{ "click": "open:c1.1/call" }]
+        }
+      ]
+    },
+    {
+      "id": "sej",
+      "title": "Write the SEJ",
+      "beats": [
+        {
+          "id": "sej",
+          "say": "It writes two steps as SEJ: stock-request for the query, and work-reorder for the stock rules.",
+          "do": [{ "clock": 3.1 }]
+        },
+        {
+          "id": "beside",
+          "say": "The stock rules opened: each line of the code beside the SEJ it became, Math.ceilDiv included.",
+          "do": [{ "click": "open:c1.1/sej-rules" }]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "Lay out the circuit",
+      "beats": [
+        {
+          "id": "built",
+          "say": "It writes the blueprint and lays the circuit out with Circuit Maintenance's own engine.",
+          "do": [{ "clock": 3.1 }]
+        },
+        {
+          "id": "drawn",
+          "say": "The circuit: the SKU and two terms, the composed query, the call to sql-database-reader, the stock rules, and five outcomes.",
+          "do": [{ "click": "open:c1.1/built" }]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it against the code",
+      "beats": [
+        {
+          "id": "differs",
+          "say": "It runs the code in Java and the circuit on the same nine examples. One differs, and it says why: equalsIgnoreCase ignores case, and the circuit didn't.",
+          "do": [{ "clock": 3.6 }]
+        },
+        {
+          "id": "decaf",
+          "say": "The difficulty opened on the decaf beans: DISCONTINUED from the code, an order for 72 units from the circuit.",
+          "do": [{ "click": "open:c1.1/difficulty" }]
+        },
+        {
+          "id": "where",
+          "say": "Where work-reorder decides it: at revision 1, the status is compared exactly.",
+          "do": [{ "click": "open:c1.1/difficulty/sej-work-reorder" }]
+        },
+        {
+          "id": "edited",
+          "say": "It edits work-reorder: the status is lower-cased before it's compared. Revision 2.",
+          "do": [{ "clock": 2.1 }]
+        },
+        {
+          "id": "same",
+          "say": "It runs both again, and all nine are the same. It asks before running live.",
+          "do": [{ "clock": 3.4 }]
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Run it live",
+      "beats": [
+        {
+          "id": "approve",
+          "say": "The engineer says run it.",
+          "do": [{ "click": "approve:c1.1/ready" }]
+        },
+        {
+          "id": "admitted",
+          "say": "The run is admitted at revision 2. The input lights gold, and the query is composed for sql-database-reader.",
+          "do": [{ "clock": 1 }]
+        },
+        {
+          "id": "read-back",
+          "say": "The warehouse answers: 130 on hand, 40 reserved. The read lights green, and the stock rules run.",
+          "do": [{ "clock": 2.6 }]
+        },
+        {
+          "id": "ended",
+          "say": "216 units, REORDER, as the code does. The outcome lights green, with the capability's own message beneath.",
+          "do": [{ "clock": 1.6 }]
+        },
+        {
+          "id": "finished",
+          "say": "It finishes: what changed, what was checked, and what's still open.",
+          "do": [{ "clock": 0.6 }]
+        }
+      ]
+    }
+  ]
+}

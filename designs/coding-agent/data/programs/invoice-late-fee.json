@@ -1,0 +1,341 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "invoice-late-fee",
+  "simulated": true,
+  "about": "A C# class that works out the late fee on an overdue invoice, attached and reverse engineered: its parameters become the circuit's input and its invoice id check the id's pattern, its billing client and its GET a composed request and a step bound to http-exchange, the key it reads from the environment a credential named in the vault, its arithmetic one step of SEJ in whole cents, and each FeeStatus it returns an outcome, the HttpRequestException it throws on an error status included. The first SEJ rounds a half cent up, where C#'s Math.Round rounds a half to the even cent, and running both on the examples catches it on Northwind's invoice. The invoices and the billing API's answers are the design's own.",
+  "title": "Invoice late fee, from C#",
+  "language": "csharp",
+  "file": "data/code/InvoiceLateFee.cs",
+  "entry": { "name": "AssessAsync", "deps": { "billing": "read-invoice" } },
+  "constructs": [
+    { "id": "statuses", "lines": [13, 13], "text": "public enum FeeStatus { FeeDue, FeeCapped, InGrace, NotDue, NotFound }", "kind": "return", "says": "Each member of FeeStatus is an outcome of the circuit, named as the circuit names them: FEE_DUE, FEE_CAPPED, IN_GRACE, NOT_DUE and NOT_FOUND.", "becomes": { "part": "then" } },
+    { "id": "invoice", "lines": [15, 15], "text": "public sealed record Invoice(string Id, string Status, long AmountRemaining, string Currency, int DaysPastDue);", "kind": "schema", "says": "The invoice the billing API answers: work-fee reads the same members from the answer's body.", "becomes": { "part": "operation:work-fee" } },
+    { "id": "late-fee", "lines": [17, 17], "text": "public sealed record LateFee(FeeStatus Status, decimal? Fee = null, decimal? Owed = null);", "kind": "return", "says": "What a LateFee holds besides its status is what the result carries: the fee and what's owed, in cents.", "becomes": { "part": "then" } },
+    { "id": "pattern", "lines": [21, 21], "text": "new(\"^in_[A-Za-z0-9]{8,24}$\")", "kind": "guard", "says": "The invoice id's regular expression becomes the field's pattern.", "becomes": { "part": "field:invoiceId" } },
+    { "id": "client", "lines": [23, 30], "text": "new Uri(\"https://billing.internal.example/v1/\")", "kind": "call", "says": "The billing client's address and headers become the request invoice-request composes for the call.", "becomes": { "part": "operation:invoice-request", "step": "invoice-request", "ptr": "/fields/url" } },
+    { "id": "key", "lines": [27, 27], "text": "Environment.GetEnvironmentVariable(\"BILLING_API_KEY\")", "kind": "secret", "says": "The key read from the environment becomes a credential named by reference, billing-api-key, released from the vault inside the call and never part of the run.", "becomes": { "part": "operation:invoice-request", "step": "invoice-request", "ptr": "/fields/credentialReference" } },
+    { "id": "signature", "lines": [32, 37], "text": "public static async Task<LateFee> AssessAsync(", "kind": "signature", "says": "Its parameters become the circuit's input: four fields. The HttpClient is the call.", "becomes": { "part": "given" } },
+    { "id": "invoice-id", "lines": [33, 33], "text": "string invoiceId,", "kind": "parameter", "says": "invoiceId is a required field.", "becomes": { "part": "field:invoiceId" } },
+    { "id": "rate", "lines": [34, 34], "text": "decimal annualRate = 0.18m,", "kind": "default", "says": "annualRate becomes annualRateBps, in basis points: 0.18 is 1800.", "becomes": { "part": "field:annualRateBps" } },
+    { "id": "grace", "lines": [35, 35], "text": "int graceDays = 10,", "kind": "default", "says": "graceDays stays as it is: 10 days.", "becomes": { "part": "field:graceDays" } },
+    { "id": "max-fee", "lines": [36, 36], "text": "decimal maxFee = 50m,", "kind": "default", "says": "maxFee becomes maxFeeCents: $50 is 5000.", "becomes": { "part": "field:maxFeeCents" } },
+    { "id": "guard", "lines": [39, 40], "text": "throw new ArgumentException(", "kind": "raise", "says": "The ArgumentException becomes the pattern's refusal: a bad id is refused before the run starts.", "becomes": { "part": "field:invoiceId" } },
+    { "id": "get", "lines": [43, 43], "text": "await billing.GetAsync($\"invoices/{invoiceId}\")", "kind": "call", "says": "The GET becomes the step read-invoice, bound to http-exchange, its URL composed from the invoice id.", "becomes": { "part": "operation:read-invoice" } },
+    { "id": "not-found", "lines": [44, 45], "text": "if (response.StatusCode == HttpStatusCode.NotFound)", "kind": "branch", "says": "A 404 is the outcome NOT_FOUND, selected by the answer's own status code.", "becomes": { "part": "variant:NOT_FOUND" } },
+    { "id": "unavailable", "lines": [46, 46], "text": "response.EnsureSuccessStatusCode();", "kind": "raise", "says": "Any other error status makes the code throw HttpRequestException; the circuit ends BILLING_UNAVAILABLE instead.", "becomes": { "part": "variant:BILLING_UNAVAILABLE" } },
+    { "id": "body", "lines": [47, 48], "text": "ReadFromJsonAsync<Invoice>()", "kind": "lookup", "says": "Reading the body as an Invoice becomes parse-json on the answer's body.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/bindings/invoice" } },
+    { "id": "not-due", "lines": [50, 51], "text": "if (invoice.Status != \"open\" || invoice.AmountRemaining <= 0)", "kind": "condition", "says": "An invoice that isn't open, or owes nothing, is NOT_DUE.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/value/when" } },
+    { "id": "owed", "lines": [53, 53], "text": "var owed = invoice.AmountRemaining / 100m;", "kind": "arithmetic", "says": "The amount comes in cents and the circuit keeps it in cents, so nothing is divided.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/value/then/then/bindings/owed" } },
+    { "id": "days", "lines": [54, 56], "text": "var days = invoice.DaysPastDue - graceDays;", "kind": "arithmetic", "says": "The days past the grace period; none is IN_GRACE, with nothing to pay but what's owed.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/value/then/then/bindings/days" } },
+    { "id": "fee", "lines": [58, 58], "text": "owed * annualRate * days / 365m", "kind": "arithmetic", "says": "The fee worked out exactly in whole numbers: cents × basis points × days, over 10,000 × 365.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/value/then/then/value/then/bindings/scaled" } },
+    { "id": "rounded", "lines": [58, 58], "text": "Math.Round(", "kind": "rounding", "says": "Math.Round rounds a half to the even cent, so the circuit rounds the remainder the same way.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/value/then/then/value/then/bindings/fee" } },
+    { "id": "cap", "lines": [59, 60], "text": "if (fee > maxFee)", "kind": "condition", "says": "A fee over the cap is FEE_CAPPED, charged at the cap.", "becomes": { "part": "operation:work-fee", "step": "work-fee", "ptr": "/then/value/then/then/value/then/value/when" } },
+    { "id": "returned", "lines": [61, 61], "text": "return new LateFee(FeeStatus.FeeDue, fee, owed + fee);", "kind": "return", "says": "Otherwise the fee is due: FEE_DUE, with the fee and what's owed with it.", "becomes": { "part": "variant:FEE_DUE" } }
+  ],
+  "calls": [
+    {
+      "step": "read-invoice",
+      "code": "billing.GetAsync($\"invoices/{invoiceId}\")",
+      "capability": "http-exchange",
+      "words": ["HTTP", "GET", "bearer key", "billing API"],
+      "candidates": [
+        { "capability": "http-exchange", "match": 90, "gives": "One HTTP request with a credential named by reference and released from the vault inside the call: the status, the body and the allowed headers come back.", "lacks": "" },
+        { "capability": "http-exchange-public", "match": 68, "gives": "One HTTP request to a public endpoint.", "lacks": "No credential: the billing API needs its bearer key." },
+        { "capability": "observe-governed-http-exchange", "match": 51, "gives": "An HTTP exchange observed with its transport testimony.", "lacks": "It observes an exchange; it doesn't make one for the code." },
+        { "capability": "scrape-web-page", "match": 33, "gives": "A web page's text.", "lacks": "A page's text, not a JSON API's answer, and no credential." }
+      ]
+    }
+  ],
+  "specification": {
+    "capability": {
+      "id": "assess-invoice-late-fee",
+      "promise": "Tell what's owed on an overdue invoice: the late fee for the days past its grace period, up to a cap.",
+      "intent": "Read one invoice from the billing API and work out its late fee at an annual rate for every day past the grace period, capped, in whole cents.",
+      "outcome": "FEE_DUE or FEE_CAPPED with the fee and what's owed; IN_GRACE or NOT_DUE when there's no fee; NOT_FOUND or BILLING_UNAVAILABLE when it can't say.",
+      "domain": "financial",
+      "inquiries": ["What's the late fee on this invoice?", "Is a late fee due on Northwind's invoice?", "How much is owed on this overdue invoice with interest?"],
+      "offered": true
+    },
+    "feature": {
+      "title": "Invoice late fee",
+      "narrative": ["As a billing clerk", "I want the late fee on an overdue invoice worked out the same way every time", "So that what we charge is what our terms say"],
+      "scenarios": [
+        { "title": "Overdue past its grace period", "outcome": "FEE_DUE", "steps": ["Given an open invoice 35 days past due", "And a grace period of 10 days", "When its late fee is assessed", "Then the fee for 25 days at 18% a year is due, rounded to the cent as Math.Round rounds"] },
+        { "title": "A fee over the cap", "outcome": "FEE_CAPPED", "steps": ["Given a fee that works out over $50", "When its late fee is assessed", "Then $50 is charged"] },
+        { "title": "Inside the grace period", "outcome": "IN_GRACE", "steps": ["Given an open invoice 6 days past due", "When its late fee is assessed", "Then no fee is due yet"] },
+        { "title": "Nothing to pay", "outcome": "NOT_DUE", "steps": ["Given an invoice that is paid", "When its late fee is assessed", "Then it is NOT_DUE"] },
+        { "title": "No such invoice", "outcome": "NOT_FOUND", "steps": ["Given an invoice id the billing API answers 404 for", "When its late fee is assessed", "Then the outcome is NOT_FOUND"] },
+        { "title": "The billing API is down", "outcome": "BILLING_UNAVAILABLE", "steps": ["Given the billing API answers 503", "When its late fee is assessed", "Then the outcome is BILLING_UNAVAILABLE"] }
+      ]
+    },
+    "providers": [
+      { "id": "http-exchange", "use": "existing", "for": "Reads the invoice from the billing API with its bearer key." }
+    ],
+    "scenarios": [
+      {
+        "id": "assess-invoice-late-fee",
+        "given": {
+          "fields": [
+            { "name": "invoiceId", "type": "string", "required": true, "description": "The invoice's id in the billing system.", "pattern": "^in_[A-Za-z0-9]{8,24}$", "example": "in_7KcD2mVq9RtW" },
+            { "name": "annualRateBps", "type": "integer", "required": false, "description": "The annual interest rate on what's owed, in basis points.", "default": "1800", "example": "1800" },
+            { "name": "graceDays", "type": "integer", "required": false, "description": "The days past due before a fee runs.", "default": "10", "example": "10" },
+            { "name": "maxFeeCents", "type": "integer", "required": false, "description": "The most a late fee can be, in cents.", "default": "5000", "example": "5000" }
+          ]
+        },
+        "event": {
+          "steps": [
+            { "name": "invoice-request", "kind": "transform", "does": "Compose the billing API's request for the invoice, with its key named by reference.", "uses": ["invoiceId"] },
+            { "name": "read-invoice", "kind": "invocation", "does": "Read the invoice from the billing API.", "provider": "http-exchange", "passes": [{ "to": "method", "from": "invoice-request.method" }, { "to": "url", "from": "invoice-request.url" }, { "to": "credentialReference", "from": "invoice-request.credentialReference" }, { "to": "credentialHeader", "from": "invoice-request.credentialHeader" }, { "to": "credentialPrefix", "from": "invoice-request.credentialPrefix" }, { "to": "accept", "from": "invoice-request.accept" }] },
+            { "name": "work-fee", "kind": "transform", "does": "Work out the late fee and what's owed in whole cents, rounded as Math.Round rounds.", "uses": ["read-invoice", "annualRateBps", "graceDays", "maxFeeCents"] }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            { "id": "NOT_FOUND", "classification": "failure", "when": "The billing API has no such invoice.", "step": "read-invoice", "path": "statusCode", "test": "equals", "is": "404" },
+            { "id": "BILLING_UNAVAILABLE", "classification": "failure", "when": "The billing API answered with another error.", "step": "read-invoice", "path": "status", "test": "equals", "is": "HTTP_ERROR" },
+            { "id": "NOT_DUE", "classification": "success", "when": "The invoice isn't open, or owes nothing.", "step": "work-fee", "path": "assessment", "test": "equals", "is": "NOT_DUE" },
+            { "id": "IN_GRACE", "classification": "success", "when": "It is no more days past due than the grace period.", "step": "work-fee", "path": "assessment", "test": "equals", "is": "IN_GRACE" },
+            { "id": "FEE_CAPPED", "classification": "success", "when": "The fee works out over the cap.", "step": "work-fee", "path": "assessment", "test": "equals", "is": "FEE_CAPPED" },
+            { "id": "FEE_DUE", "classification": "success", "when": "A fee is due under the cap.", "step": "work-fee", "path": "assessment", "test": "equals", "is": "FEE_DUE" }
+          ],
+          "carries": [
+            { "name": "feeCents", "from": "work-fee", "path": "feeCents" },
+            { "name": "owedCents", "from": "work-fee", "path": "owedCents" }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Assessing {invoiceId}",
+      "steps": [
+        { "step": "invoice-request", "doing": "Composing the request", "done": "Composed the request" },
+        { "step": "read-invoice", "doing": "Reading the invoice", "done": "Read the invoice" },
+        { "step": "work-fee", "doing": "Working out the fee", "done": "Worked out the fee" }
+      ],
+      "outcomes": [
+        { "outcome": "FEE_DUE", "say": "A late fee is due on {invoiceId}", "shows": [{ "label": "Late fee", "from": "feeCents", "as": "number", "unit": "¢" }, { "label": "Owed with it", "from": "owedCents", "as": "number", "unit": "¢" }] },
+        { "outcome": "FEE_CAPPED", "say": "{invoiceId}'s late fee is capped", "shows": [{ "label": "Late fee", "from": "feeCents", "as": "number", "unit": "¢" }, { "label": "Owed with it", "from": "owedCents", "as": "number", "unit": "¢" }] },
+        { "outcome": "IN_GRACE", "say": "{invoiceId} is still in its grace period", "shows": [{ "label": "Owed", "from": "owedCents", "as": "number", "unit": "¢" }] },
+        { "outcome": "NOT_DUE", "say": "Nothing is due on {invoiceId}", "shows": [] },
+        { "outcome": "NOT_FOUND", "say": "No invoice {invoiceId}", "shows": [] },
+        { "outcome": "BILLING_UNAVAILABLE", "say": "The billing API couldn't answer for {invoiceId}", "shows": [] }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The request, and the fee as the code writes it, in whole cents.",
+      "sej": {
+        "invoice-request": {
+          "op": "object",
+          "fields": {
+            "method": { "op": "literal", "value": "GET" },
+            "url": { "op": "format", "template": "https://billing.internal.example/v1/invoices/{invoiceId}", "values": { "invoiceId": { "op": "path", "path": "invoiceId" } } },
+            "credentialReference": { "op": "literal", "value": "billing-api-key" },
+            "credentialHeader": { "op": "literal", "value": "Authorization" },
+            "credentialPrefix": { "op": "literal", "value": "Bearer" },
+            "accept": { "op": "literal", "value": "application/json" }
+          }
+        },
+        "work-fee": {
+          "op": "if",
+          "when": { "op": "equals", "left": { "op": "path", "path": "read-invoice.status" }, "right": { "op": "literal", "value": "EXCHANGED" } },
+          "then": {
+            "op": "let",
+            "bindings": { "invoice": { "op": "parse-json", "value": { "op": "path", "path": "read-invoice.body" } } },
+            "value": {
+              "op": "if",
+              "when": { "op": "equals", "left": { "op": "path", "from": "invoice", "path": "status" }, "right": { "op": "literal", "value": "open" } },
+              "then": {
+                "op": "if",
+                "when": { "op": "greater-than", "left": { "op": "path", "from": "invoice", "path": "amountRemaining" }, "right": { "op": "literal", "value": 0 } },
+                "then": {
+                  "op": "let",
+                  "bindings": {
+                    "owed": { "op": "path", "from": "invoice", "path": "amountRemaining" },
+                    "days": { "op": "subtract", "left": { "op": "path", "from": "invoice", "path": "daysPastDue" }, "right": { "op": "path", "path": "graceDays" } }
+                  },
+                  "value": {
+                    "op": "if",
+                    "when": { "op": "greater-than", "left": { "op": "path", "from": "days", "path": "" }, "right": { "op": "literal", "value": 0 } },
+                    "then": {
+                      "op": "let",
+                      "bindings": {
+                        "scaled": { "op": "multiply", "left": { "op": "multiply", "left": { "op": "path", "from": "owed", "path": "" }, "right": { "op": "path", "path": "annualRateBps" } }, "right": { "op": "path", "from": "days", "path": "" } },
+                        "divisor": { "op": "literal", "value": 3650000 },
+                        "fee": { "op": "divide", "left": { "op": "add", "left": { "op": "multiply", "left": { "op": "path", "from": "scaled", "path": "" }, "right": { "op": "literal", "value": 2 } }, "right": { "op": "path", "from": "divisor", "path": "" } }, "right": { "op": "multiply", "left": { "op": "path", "from": "divisor", "path": "" }, "right": { "op": "literal", "value": 2 } } }
+                      },
+                      "value": {
+                        "op": "if",
+                        "when": { "op": "greater-than", "left": { "op": "path", "from": "fee", "path": "" }, "right": { "op": "path", "path": "maxFeeCents" } },
+                        "then": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "FEE_CAPPED" }, "feeCents": { "op": "path", "path": "maxFeeCents" }, "owedCents": { "op": "add", "left": { "op": "path", "from": "owed", "path": "" }, "right": { "op": "path", "path": "maxFeeCents" } } } },
+                        "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "FEE_DUE" }, "feeCents": { "op": "path", "from": "fee", "path": "" }, "owedCents": { "op": "add", "left": { "op": "path", "from": "owed", "path": "" }, "right": { "op": "path", "from": "fee", "path": "" } } } }
+                      }
+                    },
+                    "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "IN_GRACE" }, "feeCents": { "op": "literal", "value": 0 }, "owedCents": { "op": "path", "from": "owed", "path": "" } } }
+                  }
+                },
+                "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "NOT_DUE" }, "feeCents": { "op": "literal", "value": null }, "owedCents": { "op": "literal", "value": null } } }
+              },
+              "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "NOT_DUE" }, "feeCents": { "op": "literal", "value": null }, "owedCents": { "op": "literal", "value": null } } }
+            }
+          },
+          "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": null }, "feeCents": { "op": "literal", "value": null }, "owedCents": { "op": "literal", "value": null } } }
+        }
+      }
+    },
+    {
+      "n": 2,
+      "note": "The fee rounds as Math.Round does: a remainder of exactly half a cent goes to the even cent, where the first rounded every half up.",
+      "sej": {
+        "invoice-request": {
+          "op": "object",
+          "fields": {
+            "method": { "op": "literal", "value": "GET" },
+            "url": { "op": "format", "template": "https://billing.internal.example/v1/invoices/{invoiceId}", "values": { "invoiceId": { "op": "path", "path": "invoiceId" } } },
+            "credentialReference": { "op": "literal", "value": "billing-api-key" },
+            "credentialHeader": { "op": "literal", "value": "Authorization" },
+            "credentialPrefix": { "op": "literal", "value": "Bearer" },
+            "accept": { "op": "literal", "value": "application/json" }
+          }
+        },
+        "work-fee": {
+          "op": "if",
+          "when": { "op": "equals", "left": { "op": "path", "path": "read-invoice.status" }, "right": { "op": "literal", "value": "EXCHANGED" } },
+          "then": {
+            "op": "let",
+            "bindings": { "invoice": { "op": "parse-json", "value": { "op": "path", "path": "read-invoice.body" } } },
+            "value": {
+              "op": "if",
+              "when": { "op": "equals", "left": { "op": "path", "from": "invoice", "path": "status" }, "right": { "op": "literal", "value": "open" } },
+              "then": {
+                "op": "if",
+                "when": { "op": "greater-than", "left": { "op": "path", "from": "invoice", "path": "amountRemaining" }, "right": { "op": "literal", "value": 0 } },
+                "then": {
+                  "op": "let",
+                  "bindings": {
+                    "owed": { "op": "path", "from": "invoice", "path": "amountRemaining" },
+                    "days": { "op": "subtract", "left": { "op": "path", "from": "invoice", "path": "daysPastDue" }, "right": { "op": "path", "path": "graceDays" } }
+                  },
+                  "value": {
+                    "op": "if",
+                    "when": { "op": "greater-than", "left": { "op": "path", "from": "days", "path": "" }, "right": { "op": "literal", "value": 0 } },
+                    "then": {
+                      "op": "let",
+                      "bindings": {
+                        "scaled": { "op": "multiply", "left": { "op": "multiply", "left": { "op": "path", "from": "owed", "path": "" }, "right": { "op": "path", "path": "annualRateBps" } }, "right": { "op": "path", "from": "days", "path": "" } },
+                        "divisor": { "op": "literal", "value": 3650000 },
+                        "whole": { "op": "divide", "left": { "op": "path", "from": "scaled", "path": "" }, "right": { "op": "path", "from": "divisor", "path": "" } },
+                        "twice": { "op": "multiply", "left": { "op": "modulo", "left": { "op": "path", "from": "scaled", "path": "" }, "right": { "op": "path", "from": "divisor", "path": "" } }, "right": { "op": "literal", "value": 2 } },
+                        "fee": {
+                          "op": "if",
+                          "when": { "op": "greater-than", "left": { "op": "path", "from": "twice", "path": "" }, "right": { "op": "path", "from": "divisor", "path": "" } },
+                          "then": { "op": "add", "left": { "op": "path", "from": "whole", "path": "" }, "right": { "op": "literal", "value": 1 } },
+                          "else": {
+                            "op": "if",
+                            "when": { "op": "equals", "left": { "op": "path", "from": "twice", "path": "" }, "right": { "op": "path", "from": "divisor", "path": "" } },
+                            "then": { "op": "add", "left": { "op": "path", "from": "whole", "path": "" }, "right": { "op": "modulo", "left": { "op": "path", "from": "whole", "path": "" }, "right": { "op": "literal", "value": 2 } } },
+                            "else": { "op": "path", "from": "whole", "path": "" }
+                          }
+                        }
+                      },
+                      "value": {
+                        "op": "if",
+                        "when": { "op": "greater-than", "left": { "op": "path", "from": "fee", "path": "" }, "right": { "op": "path", "path": "maxFeeCents" } },
+                        "then": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "FEE_CAPPED" }, "feeCents": { "op": "path", "path": "maxFeeCents" }, "owedCents": { "op": "add", "left": { "op": "path", "from": "owed", "path": "" }, "right": { "op": "path", "path": "maxFeeCents" } } } },
+                        "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "FEE_DUE" }, "feeCents": { "op": "path", "from": "fee", "path": "" }, "owedCents": { "op": "add", "left": { "op": "path", "from": "owed", "path": "" }, "right": { "op": "path", "from": "fee", "path": "" } } } }
+                      }
+                    },
+                    "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "IN_GRACE" }, "feeCents": { "op": "literal", "value": 0 }, "owedCents": { "op": "path", "from": "owed", "path": "" } } }
+                  }
+                },
+                "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "NOT_DUE" }, "feeCents": { "op": "literal", "value": null }, "owedCents": { "op": "literal", "value": null } } }
+              },
+              "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": "NOT_DUE" }, "feeCents": { "op": "literal", "value": null }, "owedCents": { "op": "literal", "value": null } } }
+            }
+          },
+          "else": { "op": "object", "fields": { "assessment": { "op": "literal", "value": null }, "feeCents": { "op": "literal", "value": null }, "owedCents": { "op": "literal", "value": null } } }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      { "code": "Status", "circuit": "status", "values": { "FeeDue": "FEE_DUE", "FeeCapped": "FEE_CAPPED", "InGrace": "IN_GRACE", "NotDue": "NOT_DUE", "NotFound": "NOT_FOUND" } },
+      { "code": "Fee", "circuit": "feeCents", "scale": 100 },
+      { "code": "Owed", "circuit": "owedCents", "scale": 100 }
+    ],
+    "raises": { "ArgumentException": "admission", "HttpRequestException": "BILLING_UNAVAILABLE" }
+  },
+  "examples": [
+    {
+      "id": "contoso", "label": "Contoso, 27 days past due",
+      "args": { "invoiceId": "in_3QvB8nTx2LkP" },
+      "given": { "invoiceId": "in_3QvB8nTx2LkP", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_3QvB8nTx2LkP\",\"status\":\"open\",\"amountRemaining\":184260,\"currency\":\"usd\",\"daysPastDue\":27}" } }
+    },
+    {
+      "id": "northwind", "label": "Northwind Traders, 35 days past due",
+      "args": { "invoiceId": "in_7KcD2mVq9RtW" },
+      "given": { "invoiceId": "in_7KcD2mVq9RtW", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_7KcD2mVq9RtW\",\"status\":\"open\",\"amountRemaining\":250025,\"currency\":\"usd\",\"daysPastDue\":35}" } }
+    },
+    {
+      "id": "wide-world", "label": "Wide World Importers, 35 days past due",
+      "args": { "invoiceId": "in_9HfR4cWy6MsJ" },
+      "given": { "invoiceId": "in_9HfR4cWy6MsJ", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_9HfR4cWy6MsJ\",\"status\":\"open\",\"amountRemaining\":250755,\"currency\":\"usd\",\"daysPastDue\":35}" } }
+    },
+    {
+      "id": "northwind-12", "label": "Northwind Traders, at 12%",
+      "args": { "invoiceId": "in_7KcD2mVq9RtW", "annualRate": 0.12 },
+      "given": { "invoiceId": "in_7KcD2mVq9RtW", "annualRateBps": 1200, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_7KcD2mVq9RtW\",\"status\":\"open\",\"amountRemaining\":250025,\"currency\":\"usd\",\"daysPastDue\":35}" } }
+    },
+    {
+      "id": "fabrikam", "label": "Fabrikam, 70 days past due",
+      "args": { "invoiceId": "in_5TgN1pZe8VbC" },
+      "given": { "invoiceId": "in_5TgN1pZe8VbC", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_5TgN1pZe8VbC\",\"status\":\"open\",\"amountRemaining\":1240000,\"currency\":\"usd\",\"daysPastDue\":70}" } }
+    },
+    {
+      "id": "tailspin", "label": "Tailspin Toys, 6 days past due",
+      "args": { "invoiceId": "in_2WjK7rDu4XaE" },
+      "given": { "invoiceId": "in_2WjK7rDu4XaE", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_2WjK7rDu4XaE\",\"status\":\"open\",\"amountRemaining\":64000,\"currency\":\"usd\",\"daysPastDue\":6}" } }
+    },
+    {
+      "id": "adventure", "label": "Adventure Works, paid",
+      "args": { "invoiceId": "in_8LmQ3sHv5YdF" },
+      "given": { "invoiceId": "in_8LmQ3sHv5YdF", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "EXCHANGED", "statusCode": 200, "contentType": "application/json", "body": "{\"id\":\"in_8LmQ3sHv5YdF\",\"status\":\"paid\",\"amountRemaining\":0,\"currency\":\"usd\",\"daysPastDue\":0}" } }
+    },
+    {
+      "id": "missing", "label": "An invoice that doesn't exist",
+      "args": { "invoiceId": "in_0000000000ZZ" },
+      "given": { "invoiceId": "in_0000000000ZZ", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "HTTP_ERROR", "statusCode": 404, "contentType": "application/json", "body": "{\"error\":{\"code\":\"invoice_not_found\"}}" } }
+    },
+    {
+      "id": "down", "label": "The billing API down",
+      "args": { "invoiceId": "in_3QvB8nTx2LkP" },
+      "given": { "invoiceId": "in_3QvB8nTx2LkP", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": { "read-invoice": { "status": "HTTP_ERROR", "statusCode": 503, "contentType": "text/plain", "body": "Service Unavailable" } }
+    },
+    {
+      "id": "bad-id", "label": "An id that isn't the billing system's",
+      "args": { "invoiceId": "INV-20931" },
+      "given": { "invoiceId": "INV-20931", "annualRateBps": 1800, "graceDays": 10, "maxFeeCents": 5000 },
+      "answers": {}
+    }
+  ],
+  "run": "contoso",
+  "kernels": [
+    { "id": "java", "word": "Java" },
+    { "id": "node", "word": "Node" },
+    { "id": "python", "word": "Python" },
+    { "id": "csharp", "word": "C#" },
+    { "id": "rust", "word": "Rust", "planned": true }
+  ]
+}

@@ -54,6 +54,18 @@
       "path": "designs/coding-agent/data/code/earnings_quality.py",
       "text": true,
       "about": "The Python file the person attaches: it grades a company's earnings quality from its statements."
+    },
+    {
+      "id": "csharpLateFee",
+      "path": "designs/coding-agent/data/code/InvoiceLateFee.cs",
+      "text": true,
+      "about": "The C# file the person attaches: it works out the late fee on an overdue invoice it reads from the billing API."
+    },
+    {
+      "id": "javaReorder",
+      "path": "designs/coding-agent/data/code/StockReorder.java",
+      "text": true,
+      "about": "The Java file the person attaches: it says whether a SKU needs reordering from its stock in the warehouse database."
     }
   ]
 }

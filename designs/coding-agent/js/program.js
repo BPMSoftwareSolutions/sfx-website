@@ -68,7 +68,8 @@ export function changesOf(a, b, at = '') {
 
 /**
  * The code's answer on an example read as the circuit's, by the program's own reading (parity): each member the code returns beside the
- * member of the circuit's result it is, scaled where the circuit keeps whole numbers; an error the code raises beside the admission refusal
+ * member of the circuit's result it is, scaled where the circuit keeps whole numbers and named as the circuit names it where the language
+ * names it otherwise (parity.returns values); an error the code raises beside the admission refusal
  * or the outcome it is.
  * @param {any} P @param {any} observed what the code returned or raised on the example @param {any} run the circuit's run on it
  */
@@ -82,7 +83,7 @@ export function parityOf(P, observed, run) {
   const got = observed.returned ?? {};
   const rows = P.parity.returns.map((/** @type {any} */ m) => {
     const raw = got[m.code] ?? null;
-    const codeValue = raw != null && m.scale && typeof raw === 'number' ? Math.round(raw * m.scale) : raw;
+    const codeValue = raw != null && m.scale && typeof raw === 'number' ? Math.round(raw * m.scale) : typeof raw === 'string' && m.values ? m.values[raw] ?? raw : raw;
     const circuitValue = !run.admitted ? null : m.circuit === 'status' ? run.result?.status ?? null : run.result?.[m.circuit] ?? null;
     return { code: m.code, circuit: m.circuit, codeValue, circuitValue, same: run.admitted && JSON.stringify(codeValue) === JSON.stringify(circuitValue) };
   });
@@ -230,7 +231,9 @@ function exampleNode(ctx, P, n, ex) {
 function resultCard(ctx, P, run, ex) {
   const o = P.specification.experience.outcomes.find((/** @type {any} */ x) => x.outcome === run.outcome?.id);
   const ok = run.outcome?.classification === 'success';
-  const shows = (o?.shows ?? []).map((/** @type {any} */ s) => `<span class="ca-show-v"><small>${esc(s.label)}</small><b>${esc(shown(run.result?.[s.from]))}${esc(s.unit ?? '')}</b></span>`).join('');
+  // A unit that is a word stands a space from its number (216 units); a sign sits against it (87%, 1545¢).
+  const unit = (/** @type {string} */ u) => (/^\p{L}/u.test(u) ? ` ${u}` : u);
+  const shows = (o?.shows ?? []).map((/** @type {any} */ s) => `<span class="ca-show-v"><small>${esc(s.label)}</small><b>${esc(shown(run.result?.[s.from]))}${esc(unit(s.unit ?? ''))}</b></span>`).join('');
   return `<div class="wb-result ca-message${ok ? '' : ' is-warn'}"><div class="wb-result-ico">${icon(ok ? 'check-circle' : 'alert', 'wb-i-sm')}</div><div><div class="wb-result-t">${esc(fill(o?.say ?? run.outcome?.id ?? '', ex.given))}</div><div class="wb-result-m"><code>${esc(run.outcome?.id ?? '')}</code>${shows}</div></div></div>`;
 }
 

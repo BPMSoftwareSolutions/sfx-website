@@ -1,0 +1,24 @@
+<!--
+  Builds an attached C# file beside Program.cs, the harness scripts/code-run.mjs runs it with. The file is named by the Attached property,
+  and what is built goes where the caller's artifacts path says, never into this folder:
+
+    dotnet build designs/coding-agent/scripts/code/csharp/Harness.csproj -p:Attached=<file.cs> (and its artifacts path)
+
+  Implicit usings are on, as a new .NET project has them.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CodeRun</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="$(Attached)" />
+  </ItemGroup>
+</Project>

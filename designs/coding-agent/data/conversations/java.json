@@ -1,0 +1,70 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "java",
+  "title": "Stock reorder, from Java",
+  "about": "The engineer attaches a Java class that says whether a SKU needs reordering and asks for it as a capability circuit. The agent reads the class construct by construct, composes its JDBC query as the statement a reader runs, binds the read to sql-database-reader, writes the stock rules as SEJ, lays the circuit out with circuit maintenance's engine, and runs the code (in Java) and the circuit side by side on nine examples. One differs: the code's equalsIgnoreCase ignores case, where the circuit compared the status exactly. It mends it, both agree on every example, and on the engineer's word the circuit runs live on the espresso beans, lit step by step. Every result is the program's (data/programs/stock-reorder.json), worked out by scripts/programs.mjs and observed of the code by scripts/code-run.mjs.",
+  "simulated": true,
+  "program": "stock-reorder",
+  "files": [
+    { "id": "reorder-file", "name": "StockReorder.java", "about": "Says whether a SKU needs reordering", "from": "javaReorder" }
+  ],
+  "replies": [
+    {
+      "id": "build",
+      "example": "Can you turn this into a capability circuit? It says whether a SKU needs reordering.",
+      "when": ["\\b(turn|convert|make|reverse|build|into)\\b", "circuit|capability"],
+      "attach": "reorder-file",
+      "entries": [
+        { "id": "s1", "at": 0.4, "kind": "status", "text": "Reading StockReorder.java" },
+        { "id": "plan", "at": 1.3, "kind": "say", "text": "I'll read what advise does, find where it queries the warehouse, and write its query and its stock rules as SEJ. Then I'll run the code and the circuit side by side on every example before anything runs live." },
+        { "id": "read", "at": 2.8, "kind": "did", "line": "Read {name} · {lines} lines, {constructs} constructs in {entry}", "object": { "kind": "code" } },
+        { "id": "mapped", "at": 3.2, "kind": "group", "line": "Mapped each construct to a part of the circuit", "members": { "from": "stock-reorder#/constructs", "kind": "construct", "line": "Line {span} · {says}" } },
+        { "id": "s2", "at": 3.5, "kind": "status", "text": "Looking for what runs a query on a database" },
+        { "id": "call", "at": 5.3, "kind": "did", "line": "Bound the warehouse query to {capability} · {match}% match", "object": { "kind": "call", "step": "read-stock" } },
+        { "id": "s3", "at": 5.6, "kind": "status", "text": "Writing the query and the stock rules as SEJ" },
+        { "id": "sej-query", "at": 6.7, "kind": "did", "line": "Wrote {step} as SEJ · {nodes} nodes", "object": { "kind": "sej", "step": "stock-request", "revision": 1 } },
+        { "id": "sej-rules", "at": 8.2, "kind": "did", "line": "Wrote {step} as SEJ · {nodes} nodes", "object": { "kind": "sej", "step": "work-reorder", "revision": 1 } },
+        { "id": "s4", "at": 8.5, "kind": "status", "text": "Laying out the circuit" },
+        { "id": "blueprint", "at": 9.6, "kind": "did", "line": "Wrote the blueprint for {capability.id}", "object": { "kind": "blueprint", "from": "stock-reorder#/specification" } },
+        { "id": "built", "at": 11.3, "kind": "did", "line": "Laid out {cap} · {fields} fields, {steps} steps, {outcomes} outcomes", "object": { "kind": "built", "revision": 1 } },
+        { "id": "s5", "at": 11.6, "kind": "status", "text": "Running the code and the circuit on 9 examples" },
+        { "id": "parity1", "at": 14.4, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 1 } },
+        { "id": "difficulty", "at": 14.9, "kind": "difficulty", "text": "One example differs. The warehouse marks the decaf beans DISCONTINUED, in capitals. The code's equalsIgnoreCase stops the reorder there, but the circuit compared the status exactly and ordered 72 units. I'm lower-casing the status before the circuit compares it.", "object": { "kind": "parity", "revision": 1, "example": "decaf" } },
+        { "id": "s6", "at": 15.2, "kind": "status", "text": "Comparing the status as equalsIgnoreCase does" },
+        { "id": "sej2", "at": 17.0, "kind": "did", "line": "Edited {step} · the status is compared ignoring case, as equalsIgnoreCase does", "object": { "kind": "sej", "step": "work-reorder", "revision": 2, "base": 1 } },
+        { "id": "s7", "at": 17.3, "kind": "status", "text": "Running both again" },
+        { "id": "parity2", "at": 19.8, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 2 } },
+        {
+          "id": "ready", "at": 20.4, "kind": "decision",
+          "text": "The circuit now returns what the code returns on all 9 examples. A failed read ends WAREHOUSE_UNAVAILABLE where the code throws SQLException, and a lowercase SKU is refused at admission where it throws IllegalArgumentException. Want me to run it live on the espresso beans?",
+          "consequence": "It runs on the circuit at revision 2. read-stock goes to sql-database-reader on the warehouse's data source, and the stock rules run as SEJ.",
+          "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run it live.", "reply": "run" } }
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "example": "Run it live.",
+      "when": ["^\\s*(yes|run|go)\\b"],
+      "after": ["build"],
+      "entries": [
+        { "id": "s1", "at": 0.3, "kind": "status", "text": "Admitting the run" },
+        { "id": "live", "at": 0.9, "kind": "show", "object": { "kind": "live", "revision": 2, "example": "espresso" } },
+        { "id": "composed", "at": 1.3, "kind": "did", "line": "{step} · the query for {value.input.sku} on {value.dataSource}", "object": { "kind": "live", "revision": 2, "example": "espresso", "step": "stock-request" } },
+        { "id": "wait", "at": 1.5, "kind": "pending", "text": "Waiting on sql-database-reader for {given.sku}", "last": "statement sent, no answer yet", "of": { "kind": "live", "revision": 2, "example": "espresso" } },
+        { "id": "read", "at": 3.4, "kind": "did", "resolves": "wait", "line": "{step} · {answer.value.0.on_hand} on hand, {answer.value.0.reserved} reserved", "object": { "kind": "live", "revision": 2, "example": "espresso", "step": "read-stock" } },
+        { "id": "s2", "at": 3.7, "kind": "status", "text": "Working out the reorder" },
+        { "id": "worked", "at": 4.3, "kind": "did", "line": "{step} · {value.decision}, {value.orderUnits} units with {value.available} available", "object": { "kind": "live", "revision": 2, "example": "espresso", "step": "work-reorder" } },
+        { "id": "ended", "at": 4.9, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "revision": 2, "example": "espresso" } },
+        {
+          "id": "finished", "at": 5.5, "kind": "done",
+          "text": "{outcome} for the espresso beans: order {result.orderUnits} units, with {result.available} available, as the code says.",
+          "of": { "kind": "live", "revision": 2, "example": "espresso" },
+          "changed": ["{cap} at revision {revision}: its input, the query composed for the warehouse's data source, the read bound to sql-database-reader, the stock rules as SEJ and its five outcomes"],
+          "checked": ["9 examples against the code, run in Java, all the same", "the live run on the espresso beans"],
+          "open": ["It isn't in the catalogue yet: say so and I'll author it"]
+        }
+      ]
+    }
+  ]
+}

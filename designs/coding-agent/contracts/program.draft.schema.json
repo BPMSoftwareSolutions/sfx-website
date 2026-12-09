@@ -101,9 +101,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["returns", "raises"],
-      "description": "How the code's answer reads as the circuit's: each member of what the code returns and the member of the circuit's result it is (status is the outcome), scaled where the circuit keeps whole numbers; and each error the code raises, as the admission refusal or the outcome it is.",
+      "description": "How the code's answer reads as the circuit's: each member of what the code returns and the member of the circuit's result it is (status is the outcome), scaled where the circuit keeps whole numbers and each value named as the circuit names it; and each error the code raises, as the admission refusal or the outcome it is.",
       "properties": {
-        "returns": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["code", "circuit"], "properties": { "code": { "type": "string", "minLength": 1 }, "circuit": { "type": "string", "minLength": 1 }, "scale": { "type": "integer", "minimum": 1 } } } },
+        "returns": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["code", "circuit"], "properties": { "code": { "type": "string", "minLength": 1 }, "circuit": { "type": "string", "minLength": 1 }, "scale": { "type": "integer", "minimum": 1 }, "values": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 }, "description": "What each value the code returns is as the circuit names it, where the language names it otherwise: a C# enum member by its outcome." } } } },
         "raises": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^(admission|[A-Z][A-Z0-9_]*)$" } }
       }
     },
