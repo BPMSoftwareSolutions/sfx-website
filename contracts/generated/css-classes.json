@@ -1542,7 +1542,7 @@
     "wb-des-frame",
     "wb-des-grid",
     "wb-des-head",
-    "wb-des-is-empty",
+    "wb-des-idle",
     "wb-des-kind",
     "wb-des-name",
     "wb-des-note",

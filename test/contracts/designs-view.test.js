@@ -19,10 +19,12 @@ import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { designsView, designView } from '../../src/server/workbench/designs-admin.js';
 import { assertContract, contractId, contractValidator } from '../helpers/contracts.js';
 import { assertCspSafe } from '../helpers/csp.js';
+import { renderedHookTargets } from '../helpers/markup.js';
 
 const listView = contractId('workbench/designs-view.schema.json');
 const oneView = contractId('workbench/design-view.schema.json');
 const pageContext = contractId('page-context.schema.json');
+const classesSeen = contractId('observed/rendered-classes.schema.json');
 const examplesOf = (/** @type {string} */ id) => /** @type {any[]} */ (/** @type {any} */ (contractValidator().getSchema(id)).schema.examples);
 const lists = examplesOf(listView);
 const ones = examplesOf(oneView);
@@ -85,6 +87,12 @@ function oneInOrder(d) {
 test('every state of both pages is CSP-safe (G2), a design\'s frame and its own tab as its response class grants them', () => {
   for (const [i, example] of lists.entries()) assertCspSafe(drawList(example), contextOf('workbench-designs', example).origin, `list example ${i + 1}`);
   for (const [i, example] of ones.entries()) assertCspSafe(drawOne(example), contextOf('workbench-design', example).origin, `design example ${i + 1}`);
+});
+
+// Every class each state draws is one a stylesheet defines, held as the observation run holds every page it draws.
+test('every class either page draws, in every state, is one a stylesheet defines (observed/rendered-classes)', () => {
+  for (const [i, example] of lists.entries()) assertContract(classesSeen, { source: 'page', classes: [...renderedHookTargets(drawList(example)).classes] }, `list example ${i + 1}`);
+  for (const [i, example] of ones.entries()) assertContract(classesSeen, { source: 'page', classes: [...renderedHookTargets(drawOne(example)).classes] }, `design example ${i + 1}`);
 });
 
 /** @param {string} label @param {string} text @param {string[]} parts */

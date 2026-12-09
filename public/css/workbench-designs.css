@@ -18,6 +18,7 @@
 .wb-des-tip b{color:var(--text);font-weight:600}
 .wb-des-kind:hover .wb-des-tip,.wb-des-tile:focus-visible .wb-des-tip{display:flex}
 .wb-des-state{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:12px}
+.wb-des-idle{color:var(--muted-2)}
 .wb-des-serving{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--text)}
 .wb-des-starting{color:var(--text)}
 .wb-des-failed{border-color:rgba(var(--danger-rgb),.5);color:rgb(var(--danger-rgb))}
@@ -48,7 +49,7 @@
 .wb-des-printed{display:flex;flex-direction:column;gap:6px;width:100%;margin:8px 0;text-align:left}
 .wb-des-printed-h{color:var(--muted-2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .wb-des-printed pre{max-height:320px;margin:0;padding:12px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);color:var(--text);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
-.wb-des-is-empty .wb-empty{max-width:760px;width:100%;margin:48px auto 0}
+.wb-des-one>.wb-empty{max-width:760px;width:100%;margin:48px auto 0}
 
 @media (max-width:720px){
   .wb-des{padding:20px 16px 60px}

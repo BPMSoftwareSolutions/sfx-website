@@ -53,7 +53,7 @@ export default function render(ctx) {
       ${L.available ? html`<form class="wb-des-search" method="get" action="${L.href}" role="search">
         ${icon('search', 'wb-i-sm')}<input type="search" name="q" value="${L.query ?? ''}" maxlength="80" placeholder="${C.search}" aria-label="${C.search}" autocomplete="off" spellcheck="false">
       </form>` : ''}
-      <div class="wb-des-results">${results(L)}</div>
+      ${results(L)}
     </div>`,
   });
 }

@@ -47,7 +47,7 @@ export default function render(ctx) {
     where: { kind: 'designs' },
     top: html`${crumb(d.list, 'layout', C.crumb)}${pageTitle(d.kind === 'server' ? 'plug' : 'file', d.title)}`,
     styles: ['/css/workbench-designs.css'],
-    body: html`<div class="wb-des wb-des-one wb-des-is-${d.state}">
+    body: html`<div class="wb-des wb-des-one">
       <div class="wb-des-head"><h1>${d.title}</h1>
         ${d.pages.length > 1 ? html`<nav class="wb-des-tabs" aria-label="${D.pagesLabel}">${d.pages.map((/** @type {any} */ p) => html`<a class="wb-des-tab" href="${p.href}"${p.current ? html` aria-current="page"` : ''}>${p.label}</a>`)}</nav>` : ''}
       </div>
