@@ -1,0 +1,11 @@
+{
+ "$schema": "../../../contracts/source.draft.schema.json",
+ "database": "identity",
+ "object": "evidence.read_run_timing",
+ "type": "P",
+ "digest": "51c654906a2339424c5d276cf7ec4c38e6730bc1f78d47f889faabe4b103da27",
+ "source": "CREATE OR ALTER PROCEDURE evidence.read_run_timing @input nvarchar(max)\nAS\nBEGIN\n    SET NOCOUNT ON;\n    DECLARE @principal uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId'));\n    DECLARE @id nvarchar(4000) = JSON_VALUE(@input, '$.runId');\n    SELECT COALESCE((\n        SELECT r.run_id AS runId,\n               CONVERT(datetimeoffset(7), r.admitted_at) AS admittedAt,\n               CONVERT(datetimeoffset(7), c.completed_at) AS completedAt\n        FROM evidence.run AS r\n        JOIN evidence.run_completion AS c ON c.run_id = r.run_id\n        WHERE r.principal_id = @principal AND LEN(@id) <= 128\n          AND r.run_id = CONVERT(varchar(128), @id)\n        FOR JSON PATH, WITHOUT_ARRAY_WRAPPER\n    ), N'{}') AS value;\nEND;\nGO\nGRANT EXECUTE ON OBJECT::evidence.read_run_timing TO sfx_evidence_runtime;\n",
+ "uses": [],
+ "usedBy": [],
+ "declared": "declarations/28-read-run-timing.identity.sql"
+}

@@ -1,0 +1,11 @@
+{
+ "$schema": "../../../contracts/source.draft.schema.json",
+ "database": "identity",
+ "object": "evidence.digest_agent_attachment",
+ "type": "P",
+ "digest": "d399ff70d227de349fb0d6c0bab88d42c76554c8e2739feffba5676c265e7050",
+ "source": "CREATE OR ALTER PROCEDURE evidence.digest_agent_attachment @input nvarchar(max)\nAS\nBEGIN\n    SET NOCOUNT ON;\n    DECLARE @content varchar(max) = (SELECT content FROM OPENJSON(@input) WITH (content varchar(max) '$.content'));\n    DECLARE @bytes varbinary(max) = NULL;\n    BEGIN TRY\n        IF @content IS NOT NULL AND LEN(@content) > 0 AND @content NOT LIKE '%[^A-Za-z0-9+/=]%'\n            SET @bytes = CAST(N'' AS xml).value('xs:base64Binary(sql:variable(\"@content\"))', 'varbinary(max)');\n    END TRY\n    BEGIN CATCH\n        SET @bytes = NULL;\n    END CATCH;\n    SELECT (\n        SELECT CASE WHEN @bytes IS NULL THEN NULL\n                    ELSE N'sha256:' + LOWER(CONVERT(nvarchar(64), HASHBYTES('SHA2_256', @bytes), 2)) END AS digest,\n               CASE WHEN @bytes IS NULL THEN NULL ELSE DATALENGTH(@bytes) END AS size\n        FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES\n    ) AS value;\nEND;\nGO\nGRANT EXECUTE ON OBJECT::evidence.digest_agent_attachment TO sfx_evidence_runtime;\n",
+ "uses": [],
+ "usedBy": [],
+ "declared": "declarations/31-agent-conversations.identity.sql"
+}

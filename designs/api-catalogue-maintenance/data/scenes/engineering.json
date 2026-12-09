@@ -1,0 +1,281 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "engineering",
+  "short": "The rest of it",
+  "title": "Infrastructure planned and applied, a credential stored, the identity database, the declarations, a release",
+  "about": "Every other engineering change, from the same screen. The development cluster's file is edited, planned and applied from its plan. A credential gets a new value through a field that never shows it. The identity database's objects open as sfx-api declares them. The declarations open in the circuit maintenance workbench, here on the page. And sfx-api's newest commit is released as revision 13, then revision 12 is served again.",
+  "covers": [
+    "engineering",
+    "infrastructure",
+    "credentials",
+    "identity",
+    "declarations",
+    "releases",
+    "apply",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "infrastructure",
+      "title": "Infrastructure",
+      "beats": [
+        {
+          "id": "infra",
+          "say": "Infrastructure is the OpenTofu for Google Cloud: three revisions, each file with the blocks it declares.",
+          "do": [
+            {
+              "click": "area:infrastructure"
+            }
+          ]
+        },
+        {
+          "id": "cluster",
+          "say": "The development cluster.",
+          "do": [
+            {
+              "click": "file:revision-1c/cluster.tf"
+            }
+          ]
+        },
+        {
+          "id": "infra-edit",
+          "say": "Phase 2 turns ServiceAccount tokens off on the DNS endpoint.",
+          "do": [
+            {
+              "click": "act:infra-edit"
+            },
+            {
+              "type": "input:find",
+              "text": "enable_k8s_tokens_via_dns = true"
+            },
+            {
+              "type": "input:with",
+              "text": "enable_k8s_tokens_via_dns = false"
+            }
+          ]
+        },
+        {
+          "id": "infra-replace",
+          "say": "One line changes.",
+          "do": [
+            {
+              "click": "replace"
+            }
+          ]
+        },
+        {
+          "id": "plan",
+          "say": "The plan: the cluster changes in place, one setting from true to false. Nothing is created or destroyed.",
+          "do": [
+            {
+              "click": "preflight"
+            }
+          ]
+        },
+        {
+          "id": "infra-stage",
+          "say": "Stage it.",
+          "do": [
+            {
+              "click": "stage"
+            }
+          ]
+        },
+        {
+          "id": "infra-apply",
+          "say": "Applied from that plan, and only that plan.",
+          "do": [
+            {
+              "click": "act:apply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "credentials",
+      "title": "A credential",
+      "beats": [
+        {
+          "id": "creds",
+          "say": "Credentials: the references the records and the circuits name. A value is never shown.",
+          "do": [
+            {
+              "click": "crumb:catalogue"
+            },
+            {
+              "click": "area:credentials"
+            }
+          ]
+        },
+        {
+          "id": "rapid",
+          "say": "RAPID_API_KEY, named by three records.",
+          "do": [
+            {
+              "click": "cred:RAPID_API_KEY"
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "say": "A new value goes into a field that never shows it.",
+          "do": [
+            {
+              "click": "act:cred-store"
+            },
+            {
+              "type": "input:secret",
+              "text": "not-a-real-value"
+            }
+          ]
+        },
+        {
+          "id": "stored",
+          "say": "Stored as version 2. The page keeps nothing of it.",
+          "do": [
+            {
+              "click": "store"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "title": "The identity database",
+      "beats": [
+        {
+          "id": "identity",
+          "say": "The identity database's objects, as sfx-api declares them.",
+          "do": [
+            {
+              "click": "crumb:catalogue"
+            },
+            {
+              "click": "area:identity"
+            }
+          ]
+        },
+        {
+          "id": "timing",
+          "say": "evidence.read_run_timing, its whole source. It changes the same way as the estate's.",
+          "do": [
+            {
+              "click": "obj:identity:evidence.read_run_timing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "declarations",
+      "title": "Declarations",
+      "beats": [
+        {
+          "id": "declarations",
+          "say": "The declarations open in the circuit maintenance workbench, here on the page: 862 capabilities, each on its scenario circuit.",
+          "do": [
+            {
+              "click": "crumb:catalogue"
+            },
+            {
+              "click": "area:declarations"
+            }
+          ]
+        },
+        {
+          "id": "author",
+          "say": "The catalogue authors each declaration whole, and the estate stores it as given. That's what the backend must add.",
+          "do": [
+            {
+              "hover": "tile:cap:author-capability"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "releases",
+      "title": "A release",
+      "beats": [
+        {
+          "id": "releases",
+          "say": "Releases: revision 12 is served, and sfx-api has four commits since its image was built.",
+          "do": [
+            {
+              "click": "crumb:catalogue"
+            },
+            {
+              "click": "area:releases"
+            }
+          ]
+        },
+        {
+          "id": "commit",
+          "say": "The newest one.",
+          "do": [
+            {
+              "click": "commit:5880577"
+            }
+          ]
+        },
+        {
+          "id": "release",
+          "say": "Releasing it builds the image, proves its kernels, and serves it as revision 13.",
+          "do": [
+            {
+              "click": "act:release"
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "say": "Building the image is something the backend must add.",
+          "do": [
+            {
+              "hover": "step:build"
+            }
+          ]
+        },
+        {
+          "id": "release-stage",
+          "say": "Stage it.",
+          "do": [
+            {
+              "click": "stage"
+            }
+          ]
+        },
+        {
+          "id": "release-apply",
+          "say": "Revision 13 is served.",
+          "do": [
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "And revision 12 can be served again on a word.",
+          "do": [
+            {
+              "click": "act:roll-back-revision"
+            }
+          ]
+        },
+        {
+          "id": "back-apply",
+          "say": "Revision 12 is served again.",
+          "do": [
+            {
+              "click": "act:apply"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

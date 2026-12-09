@@ -14,10 +14,14 @@
  *     screens and parts name beats the scenes hold, and no scene has two beats of one id;
  *   - every scene plays: each beat replayed from the start (js/scene.js, the code the player runs), each click, hover and field held to the
  *     screen the state before it draws (a target that is not drawn, or is disabled, is a finding), and every screen drawn with no undefined,
- *     NaN or [object (a route's {name} is sfx-api's own path syntax, so a brace is no finding here);
+ *     NaN, [object or a counted word left unfilled ({n|change|changes}; a route's {name} is sfx-api's own path syntax, so a bare brace is no
+ *     finding here);
  *   - the scenes end where they say: the catalogue scene's candidate activates verified (every command compiles, every fixture ends as it
  *     expects) and its rollback puts the pointer back on the record's active generation; the retire scene's activated catalogue no longer names
- *     the retired command, and its last change set cannot be published while a refusing finding stands;
+ *     the retired command, and its last change set cannot be published while a refusing finding stands; the sql scene's change applies, its
+ *     rollback puts the object's original digest back, its new object stands created, the object changed outside the record is recorded and
+ *     its drift clears, and the record holds its four changes; the engineering scene's file is applied from its plan, its credential is stored
+ *     as the next version, and after a release the revision before is served again;
  *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check).
  */
 import fs from 'node:fs';
@@ -31,6 +35,7 @@ const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/work
 const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { objectOf, fileOf, credOf, revisionsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -60,7 +65,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = ['data', 'data/circuits', 'data/scenes'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = ['data', 'data/circuits', 'data/scenes', 'data/sources/estate', 'data/sources/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -133,7 +138,7 @@ const K = D.kinds;
 
 // ------------------------------------------------------------------ the scenes, played
 {
-  const bad = /undefined|NaN|\[object /;
+  const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
   const active = D.catalogue.generations.find((/** @type {any} */ g) => g.state === 'active').id;
   for (const id of D.story.scenes) {
     const scene = D.scenes[id];
@@ -177,6 +182,27 @@ const K = D.kinds;
         ...(served && !served.commands.includes(retired) ? [] : [`the active catalogue still names ${retired}`]),
         ...(refusing.length ? [] : ['no refusing finding stands at its end']),
         ...(publish?.disabled ? [] : ['Publish is not disabled at its end']),
+      ]);
+    }
+    if (id === 'sql') {
+      const S0 = initial(D, scene.start), key = (/** @type {any} */ s) => String(s?.sel ?? '').replace(/^obj:/, '');
+      const opened = key(after.open), made = key(after.created), drifted = key(S);
+      const was = objectOf(S0, D, opened)?.digest;
+      report('scene sql: its change applies, its rollback puts the original digest back, its new object stands, and the drift it records clears', [
+        ...(objectOf(after.recorded, D, opened)?.digest !== was ? [] : [`applying left ${opened} at its original digest`]),
+        ...(objectOf(after['rollback-apply'], D, opened)?.digest === was ? [] : [`the rollback left ${opened} at ${objectOf(after['rollback-apply'], D, opened)?.digest}, not ${was}`]),
+        ...(objectOf(after.created, D, made)?.state === 'created' ? [] : [`${made} was not created`]),
+        ...(objectOf(S0, D, drifted)?.drift && !objectOf(S, D, drifted)?.drift ? [] : [`${drifted} did not go from changed outside the record to recorded`]),
+        ...(S.X.record.length === S0.X.record.length + 4 ? [] : [`the record holds ${S.X.record.length - S0.X.record.length} new changes, not 4`]),
+      ]);
+    }
+    if (id === 'engineering') {
+      const S0 = initial(D, scene.start), file = String(after.cluster?.sel ?? '').replace(/^file:/, ''), ref = String(after.rapid?.sel ?? '').replace(/^cred:/, '');
+      report('scene engineering: its file is applied from its plan, its credential is stored as the next version, and the revision before is served again', [
+        ...(fileOf(S, D, file) && fileOf(S, D, file).digest !== fileOf(S0, D, file)?.digest && S.X.receipts[file]?.plan?.length ? [] : [`${file} was not applied from a plan`]),
+        ...(credOf(S, D, ref)?.stored?.version === D.kinds.areas.credentials.simulated.version + 1 ? [] : [`${ref} is not at version ${D.kinds.areas.credentials.simulated.version + 1}`]),
+        ...(revisionsOf(S, D).length === revisionsOf(S0, D).length + 1 ? [] : ['no revision was released']),
+        ...(S.X.active === S0.X.active ? [] : [`it ends serving revision ${S.X.active}, not ${S0.X.active}`]),
       ]);
     }
   }

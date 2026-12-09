@@ -2,7 +2,7 @@
   "$schema": "../contracts/story.draft.schema.json",
   "about": "The review page's words and what it shows: the scenes in order, the screens each passes through (drawn from the scene's own replay, never pictures), what you maintain and where, and what is sfx-api's and what is the design's.",
   "title": "API catalogue maintenance",
-  "lede": "Keeping the API's capability catalogue from sfx-platform: what it serves, every generation and the pointer, each command down to its circuit, and the publisher's own lifecycle. A change is staged, published as a candidate that grants nothing, activated only once every command compiles and every fixture ends as it expects, and rolled back by its digest.",
+  "lede": "Keeping the API's capability catalogue, and everything else the platform runs on, from sfx-platform. The catalogue: what it serves, every generation and the pointer, each command down to its circuit, and the publisher's lifecycle. Then the engineering: the estate's SQL and the identity database's, the infrastructure, the credentials, the declarations and the releases, every change made on this screen with its preflight, its apply and its record.",
   "how": [
     {
       "glyph": "stages",
@@ -19,6 +19,10 @@
     {
       "glyph": "publish",
       "text": "Stage a fixture, a route or a new command; publish the change set as a candidate; activate it, or roll back."
+    },
+    {
+      "glyph": "assembly",
+      "text": "Below the catalogue, the engineering: open an area to change a stored procedure whole, plan infrastructure, store a credential, open a declaration or release sfx-api. Each change is checked here, preflighted, staged and applied on its own, and what the backend must add is drawn on the step that needs it."
     }
   ],
   "sections": {
@@ -37,7 +41,9 @@
   },
   "scenes": [
     "catalogue",
-    "retire"
+    "retire",
+    "sql",
+    "engineering"
   ],
   "screens": [
     {
@@ -81,6 +87,72 @@
       "after": "changes",
       "title": "A change set that cannot be published",
       "note": "A route moved onto one the image keeps: the change panel names the refusal, and Publish waits."
+    },
+    {
+      "scene": "sql",
+      "after": "area",
+      "title": "Estate SQL",
+      "note": "Every object of the estate by schema, the record along the top, red rings where it was changed outside the record."
+    },
+    {
+      "scene": "sql",
+      "after": "open",
+      "title": "A procedure, whole",
+      "note": "analysis.finance_position_analysis_step: its source with line numbers, what it uses, what runs it."
+    },
+    {
+      "scene": "sql",
+      "after": "preflight",
+      "title": "A change, preflighted",
+      "note": "One line out, one in; nothing refuses it; the preflight held and kept nothing; the lifecycle with each capability."
+    },
+    {
+      "scene": "sql",
+      "after": "changes",
+      "title": "Changes, with their gates",
+      "note": "The procedure waits with its preflight, to be applied on its own."
+    },
+    {
+      "scene": "sql",
+      "after": "grant",
+      "title": "A grant, refused",
+      "note": "A new procedure with a grant in it: SQL_CHANGE_TOKEN_REFUSED before anything runs."
+    },
+    {
+      "scene": "sql",
+      "after": "need",
+      "title": "What the backend must add",
+      "note": "Creating an object: the step that needs it says so, and what apply-estate-sql-change must take."
+    },
+    {
+      "scene": "sql",
+      "after": "drift-open",
+      "title": "Changed outside the record",
+      "note": "Installed isn’t what the record last made it: record what’s installed."
+    },
+    {
+      "scene": "engineering",
+      "after": "plan",
+      "title": "An infrastructure plan",
+      "note": "The development cluster changed in place: one setting, true to false."
+    },
+    {
+      "scene": "engineering",
+      "after": "store",
+      "title": "A credential’s new value",
+      "note": "Typed into a field that never shows it, stored once in the vault."
+    },
+    {
+      "scene": "engineering",
+      "after": "declarations",
+      "title": "The declarations",
+      "note": "The circuit maintenance workbench, here on the page."
+    },
+    {
+      "scene": "engineering",
+      "after": "release-apply",
+      "title": "Revision 13 served",
+      "note": "sfx-api’s newest commit built, proven and served; revision 12 ready to serve again."
     }
   ],
   "parts": [
@@ -191,6 +263,138 @@
         ]
       ],
       "tone": "plain"
+    },
+    {
+      "glyph": "statement",
+      "word": "A SQL object",
+      "tone": "blue",
+      "does": "Change a procedure, function, view or trigger whole, with find and replace; preflight it, stage it, apply it, read it back; roll it back; add a column to a table; retire one nothing uses.",
+      "beats": [
+        [
+          "sql",
+          "edit"
+        ],
+        [
+          "sql",
+          "preflight"
+        ],
+        [
+          "sql",
+          "apply"
+        ],
+        [
+          "sql",
+          "rollback-apply"
+        ]
+      ]
+    },
+    {
+      "glyph": "plus",
+      "word": "A new SQL object",
+      "tone": "green",
+      "does": "Create a procedure, function, view or table from its kind’s shape, held to the same refusals before its preflight.",
+      "beats": [
+        [
+          "sql",
+          "new"
+        ],
+        [
+          "sql",
+          "grant"
+        ],
+        [
+          "sql",
+          "created"
+        ]
+      ]
+    },
+    {
+      "glyph": "stale",
+      "word": "Changed outside the record",
+      "tone": "amber",
+      "does": "An object whose installed digest isn’t the record’s last: record what’s installed, or put back what the record holds.",
+      "beats": [
+        [
+          "sql",
+          "drift-open"
+        ],
+        [
+          "sql",
+          "drift-apply"
+        ]
+      ]
+    },
+    {
+      "glyph": "cloud",
+      "word": "Infrastructure",
+      "tone": "blue",
+      "does": "Edit a configuration file whole, plan it, and apply that plan.",
+      "beats": [
+        [
+          "engineering",
+          "infra-edit"
+        ],
+        [
+          "engineering",
+          "plan"
+        ],
+        [
+          "engineering",
+          "infra-apply"
+        ]
+      ]
+    },
+    {
+      "glyph": "key",
+      "word": "A credential",
+      "tone": "amber",
+      "does": "Store a new value for a reference, through a field that never shows it.",
+      "beats": [
+        [
+          "engineering",
+          "store"
+        ],
+        [
+          "engineering",
+          "stored"
+        ]
+      ]
+    },
+    {
+      "glyph": "contract",
+      "word": "A declaration",
+      "tone": "green",
+      "does": "Open the circuit maintenance workbench on the page, on the capability a procedure is run by.",
+      "beats": [
+        [
+          "sql",
+          "run-by"
+        ],
+        [
+          "engineering",
+          "declarations"
+        ]
+      ]
+    },
+    {
+      "glyph": "release",
+      "word": "A release",
+      "tone": "blue",
+      "does": "Release a commit of sfx-api as the next revision, and serve the one before again.",
+      "beats": [
+        [
+          "engineering",
+          "release"
+        ],
+        [
+          "engineering",
+          "release-apply"
+        ],
+        [
+          "engineering",
+          "back-apply"
+        ]
+      ]
     }
   ],
   "real": [
@@ -209,6 +413,18 @@
     {
       "glyph": "connect",
       "text": "A command's circuit is drawn by the circuit maintenance design's own engine and stylesheet, from its own circuit contract: one drawing for every circuit."
+    },
+    {
+      "glyph": "database",
+      "text": "The engineering is read where it's kept (scripts/engineering-read.mjs and scripts/bundle.mjs): the estate's 936 SQL objects and its record of SQL changes with SELECTs only, the identity database's objects from sfx-api's declarations, the infrastructure's files from infra/, the credential references the records name (never a value), and sfx-api's commits since the image the cluster serves. An object's source is read when it's opened, once."
+    },
+    {
+      "glyph": "flask",
+      "text": "The engineering changes are simulated too: a preflight, an apply, a plan, a store and a release answer by each capability's declared rules, and their run IDs are the design's, named by the digest of what ran. Nothing is written to the estate, the cloud, the vault or the cluster."
+    },
+    {
+      "glyph": "catalog",
+      "text": "Each step names the capability it calls and whether the backend has it: served today, approved and not built (apply-estate-sql-change), or something the backend must add (kinds.json areas.capabilities and needs). The screens show everything a person should be able to do; what's missing is the backend's list."
     }
   ]
 }

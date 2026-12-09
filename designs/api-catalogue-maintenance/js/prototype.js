@@ -4,7 +4,9 @@
  * keystroke and key to the one step (js/app.js step), as the scenes do. They add only what a page adds: the camera over the drawing (the
  * circuit maintenance design's js/camera.js), the popup a part opens on hover or focus, the theme, and a try's dot travelling the command's
  * circuit along its own wires (that design's js/lights.js routeOf), lighting each part as it passes and leaving it lit. With ?scene=<id> they
- * hand the page to the scene player (js/player.js). Framed (&framed=1), they stand inside another page's shell and take its theme.
+ * hand the page to the scene player (js/player.js). Framed (&framed=1), they stand inside another page's shell and take its theme. An
+ * engineering object opened whose source the screens don't hold is read once where the estate keeps it (the server's source/), and kept for
+ * the page's life.
  *
  *   prototype.html[?scene=<id>][&at=<beat>][&play=0][&guided=1][&theme=light|dark][&open=<command>][&sel=<part>][&framed=1]
  */
@@ -65,6 +67,23 @@ function render(o = {}) {
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', document.body.classList.contains('is-expanded'));
+  readSource();
+}
+
+/** Sources read here, by key, for the page's life. @type {Map<string, any>} */
+const got = new Map();
+const reading = new Set();
+/** The object open in an area, read where the estate keeps it when the screens don't hold its source. */
+function readSource() {
+  const t = S.view === 'area' && typeof S.sel === 'string' && S.sel.startsWith('obj:') ? S.sel.slice(4) : null;
+  if (!t || S.X.src[t] || D.sources[t] || S.X.installed[t]?.source) return;
+  const db = t.slice(0, t.indexOf(':')), name = t.slice(t.indexOf(':') + 1);
+  if (D.engineering.databases.find((/** @type {any} */ d) => d.id === db)?.objects.some((/** @type {any[]} */ o) => o[2] === 'U' && `${o[0]}.${o[1]}` === name)) return;
+  const keep = (/** @type {any} */ v) => { got.set(t, v); S = { ...S, X: { ...S.X, src: { ...S.X.src, [t]: v } } }; render({ glide: false }); };
+  if (got.has(t)) { keep(got.get(t)); return; }
+  if (reading.has(t)) return;
+  reading.add(t);
+  fetch(`source/${db}/${name}`).then((r) => r.json()).then(keep, (e) => keep({ key: t, error: String(e) })).finally(() => reading.delete(t));
 }
 
 // ------------------------------------------------------------------ camera

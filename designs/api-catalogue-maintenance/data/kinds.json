@@ -42,7 +42,463 @@
   "receipt": "host-catalog-receipt.v1",
   "document": "catalog/{domain}/{id}/capability.json",
   "templates": [
-    { "id": "answer-from-capability", "word": "Answer from an estate capability", "glyph": "connect", "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.", "calls": "{target}", "circuit": { "$schema": "../../contracts/circuit.draft.schema.json", "id": "{id}", "name": "{id}", "namespace": "sidefx:capabilities", "source": { "file": "designs/api-catalogue-maintenance/data/kinds.json", "read": "2026-12-07T00:00:00.000Z", "model": 0, "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "authority": { "id": "{id}.v1", "version": 0, "digest": null } }, "emblem": null, "words": { "actor": "caller", "intent": "Answer {target} to the caller, as an API response.", "outcome": null, "promise": null, "columns": "filled" }, "label": "current", "identity": { "family": "{id}", "siblings": [], "callers": [], "product": false, "domain": null, "proposed": null, "disposition": null }, "experience": null, "given": { "contract": "{id}-request.v1", "fields": [] }, "event": { "id": "{id}-requested", "state": null }, "providers": [ { "id": "generic-capability-invocation", "name": "generic-capability-invocation", "role": "platform", "declared": true, "fixture": false, "via": null, "emblem": null }, { "id": "{target}", "name": "{target}", "role": "capability", "declared": true, "fixture": false, "via": null, "emblem": null } ], "slots": [ { "id": "{id}-prepare", "platform": "sda-authority-transformation-port.v1" }, { "id": "{id}-call", "platform": "generic-capability-invocation.v1" }, { "id": "{id}-answer", "platform": "sda-authority-transformation-port.v1" } ], "operations": [ { "name": "prepare", "kind": "transformation", "slot": "{id}-prepare", "provider": null, "calls": null, "dispatch": false, "language": "plain", "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"{target}\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"{target}\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"path\",\"path\":\"\"}}}}", "digest": null }, { "name": "call", "kind": "invocation", "slot": "{id}-call", "provider": "generic-capability-invocation", "calls": "{target}", "dispatch": true, "language": "plain", "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}", "digest": null }, { "name": "answer", "kind": "transformation", "slot": "{id}-answer", "provider": null, "calls": null, "dispatch": false, "language": "plain", "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"api-response.v1\"},\"status\":{\"op\":\"literal\",\"value\":200},\"body\":{\"op\":\"path\",\"path\":\"result\"}}}}", "digest": null } ], "then": { "contract": "{id}-result.v1", "variants": [ { "id": "RETURNED", "classification": "success" } ], "named": [] } } },
-    {"id":"author-declaration","word":"Author a declaration in the catalogue","glyph":"assembly","about":"The shape the catalogue's authoring capabilities have (author-capability, author-provider): the declaration compiled and composed whole, its digests minted and its completeness checked by the host's own operations, then stored through the estate's one persistence contract against its expected digest and read back by its digest. Nothing in it calls an estate writer.","calls":"store-declaration","circuit":{"$schema":"../../contracts/circuit.draft.schema.json","id":"{id}","name":"{id}","namespace":"sidefx:capabilities","source":{"file":"designs/api-catalogue-maintenance/data/kinds.json","read":"2026-12-07T00:00:00.000Z","model":0,"definition":"sha256:0000000000000000000000000000000000000000000000000000000000000000","authority":{"id":"{id}.v1","version":0,"digest":null}},"emblem":null,"words":{"actor":"caller","intent":"Author one declaration whole in the API catalogue, and have the estate store it as given.","outcome":"AUTHORED with the declaration's digest; UNCHANGED when it was already stored; INCOMPLETE or STALE_DIGEST when it is refused before anything is stored","promise":null,"columns":"filled"},"label":"current","identity":{"family":"{id}","siblings":[],"callers":[],"product":false,"domain":null,"proposed":null,"disposition":null},"experience":null,"given":{"contract":"{id}-request.v1","fields":[{"name":"declaration","type":"object","required":true},{"name":"expectedDigest","type":"string","required":false}]},"event":{"id":"{id}-requested","state":null},"providers":[{"id":"generic-capability-invocation","name":"generic-capability-invocation","role":"platform","declared":true,"fixture":false,"via":null,"emblem":null},{"id":"store-declaration","name":"The estate's persistence contract","role":"capability","declared":true,"fixture":false,"via":null,"emblem":null}],"slots":[{"id":"{id}-compile","platform":"sda-authority-transformation-port.v1"},{"id":"{id}-compose","platform":"sda-authority-transformation-port.v1"},{"id":"{id}-digest","platform":"sda-authority-transformation-port.v1"},{"id":"{id}-complete","platform":"sda-authority-transformation-port.v1"},{"id":"{id}-store-request","platform":"sda-authority-transformation-port.v1"},{"id":"{id}-store","platform":"generic-capability-invocation.v1"},{"id":"{id}-answer","platform":"sda-authority-transformation-port.v1"}],"operations":[{"name":"compile","kind":"transformation","slot":"{id}-compile","provider":null,"calls":null,"dispatch":false,"language":"plain","binding":"{\"expression\":{\"op\":\"object\",\"fields\":{\"declaration\":{\"op\":\"path\",\"path\":\"declaration\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}","digest":null},{"name":"compose","kind":"transformation","slot":"{id}-compose","provider":null,"calls":null,"dispatch":false,"language":"plain","binding":"{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"declaration\"},\"composed\":{\"op\":\"literal\",\"value\":true}}}}","digest":null},{"name":"digest","kind":"transformation","slot":"{id}-digest","provider":null,"calls":null,"dispatch":false,"language":"plain","binding":"{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"canonicalize\",\"value\":{\"op\":\"path\",\"path\":\"document\"}}}}}","digest":null},{"name":"complete","kind":"transformation","slot":"{id}-complete","provider":null,"calls":null,"dispatch":false,"language":"plain","binding":"{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest\"},\"complete\":{\"op\":\"every\",\"items\":{\"op\":\"path\",\"path\":\"checks\"},\"test\":{\"op\":\"path\",\"path\":\"holds\"}}}}}","digest":null},{"name":"store-request","kind":"transformation","slot":"{id}-store-request","provider":null,"calls":null,"dispatch":false,"language":"plain","binding":"{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"store-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}}}","digest":null},{"name":"store","kind":"invocation","slot":"{id}-store","provider":"generic-capability-invocation","calls":"store-declaration","dispatch":true,"language":"plain","binding":"{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}","digest":null},{"name":"answer","kind":"transformation","slot":"{id}-answer","provider":null,"calls":null,"dispatch":false,"language":"plain","binding":"{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"{id}-result.v1\"},\"status\":{\"op\":\"path\",\"path\":\"result.status\"},\"digest\":{\"op\":\"path\",\"path\":\"result.digest\"}}}}","digest":null}],"then":{"contract":"{id}-result.v1","variants":[{"id":"AUTHORED","classification":"success"},{"id":"UNCHANGED","classification":"success"},{"id":"INCOMPLETE","classification":"failure"},{"id":"STALE_DIGEST","classification":"failure"}],"named":[]}}}
-  ]
+    {
+      "id": "answer-from-capability",
+      "word": "Answer from an estate capability",
+      "glyph": "connect",
+      "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
+      "calls": "{target}",
+      "circuit": {
+        "$schema": "../../contracts/circuit.draft.schema.json",
+        "id": "{id}",
+        "name": "{id}",
+        "namespace": "sidefx:capabilities",
+        "source": {
+          "file": "designs/api-catalogue-maintenance/data/kinds.json",
+          "read": "2026-12-07T00:00:00.000Z",
+          "model": 0,
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "authority": { "id": "{id}.v1", "version": 0, "digest": null }
+        },
+        "emblem": null,
+        "words": { "actor": "caller", "intent": "Answer {target} to the caller, as an API response.", "outcome": null, "promise": null, "columns": "filled" },
+        "label": "current",
+        "identity": { "family": "{id}", "siblings": [], "callers": [], "product": false, "domain": null, "proposed": null, "disposition": null },
+        "experience": null,
+        "given": { "contract": "{id}-request.v1", "fields": [] },
+        "event": { "id": "{id}-requested", "state": null },
+        "providers": [
+          {
+            "id": "generic-capability-invocation",
+            "name": "generic-capability-invocation",
+            "role": "platform",
+            "declared": true,
+            "fixture": false,
+            "via": null,
+            "emblem": null
+          },
+          { "id": "{target}", "name": "{target}", "role": "capability", "declared": true, "fixture": false, "via": null, "emblem": null }
+        ],
+        "slots": [
+          { "id": "{id}-prepare", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-call", "platform": "generic-capability-invocation.v1" },
+          { "id": "{id}-answer", "platform": "sda-authority-transformation-port.v1" }
+        ],
+        "operations": [
+          {
+            "name": "prepare",
+            "kind": "transformation",
+            "slot": "{id}-prepare",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"{target}\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"{target}\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"path\",\"path\":\"\"}}}}",
+            "digest": null
+          },
+          {
+            "name": "call",
+            "kind": "invocation",
+            "slot": "{id}-call",
+            "provider": "generic-capability-invocation",
+            "calls": "{target}",
+            "dispatch": true,
+            "language": "plain",
+            "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+            "digest": null
+          },
+          {
+            "name": "answer",
+            "kind": "transformation",
+            "slot": "{id}-answer",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"api-response.v1\"},\"status\":{\"op\":\"literal\",\"value\":200},\"body\":{\"op\":\"path\",\"path\":\"result\"}}}}",
+            "digest": null
+          }
+        ],
+        "then": {
+          "contract": "{id}-result.v1",
+          "variants": [
+            { "id": "RETURNED", "classification": "success" }
+          ],
+          "named": []
+        }
+      }
+    },
+    {
+      "id": "author-declaration",
+      "word": "Author a declaration in the catalogue",
+      "glyph": "assembly",
+      "about": "The shape the catalogue's authoring capabilities have (author-capability, author-provider): the declaration compiled and composed whole, its digests minted and its completeness checked by the host's own operations, then stored through the estate's one persistence contract against its expected digest and read back by its digest. Nothing in it calls an estate writer.",
+      "calls": "store-declaration",
+      "circuit": {
+        "$schema": "../../contracts/circuit.draft.schema.json",
+        "id": "{id}",
+        "name": "{id}",
+        "namespace": "sidefx:capabilities",
+        "source": {
+          "file": "designs/api-catalogue-maintenance/data/kinds.json",
+          "read": "2026-12-07T00:00:00.000Z",
+          "model": 0,
+          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "authority": { "id": "{id}.v1", "version": 0, "digest": null }
+        },
+        "emblem": null,
+        "words": {
+          "actor": "caller",
+          "intent": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+          "outcome": "AUTHORED with the declaration's digest; UNCHANGED when it was already stored; INCOMPLETE or STALE_DIGEST when it is refused before anything is stored",
+          "promise": null,
+          "columns": "filled"
+        },
+        "label": "current",
+        "identity": { "family": "{id}", "siblings": [], "callers": [], "product": false, "domain": null, "proposed": null, "disposition": null },
+        "experience": null,
+        "given": {
+          "contract": "{id}-request.v1",
+          "fields": [
+            { "name": "declaration", "type": "object", "required": true },
+            { "name": "expectedDigest", "type": "string", "required": false }
+          ]
+        },
+        "event": { "id": "{id}-requested", "state": null },
+        "providers": [
+          {
+            "id": "generic-capability-invocation",
+            "name": "generic-capability-invocation",
+            "role": "platform",
+            "declared": true,
+            "fixture": false,
+            "via": null,
+            "emblem": null
+          },
+          {
+            "id": "store-declaration",
+            "name": "The estate's persistence contract",
+            "role": "capability",
+            "declared": true,
+            "fixture": false,
+            "via": null,
+            "emblem": null
+          }
+        ],
+        "slots": [
+          { "id": "{id}-compile", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-compose", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-digest", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-complete", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-store-request", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-store", "platform": "generic-capability-invocation.v1" },
+          { "id": "{id}-answer", "platform": "sda-authority-transformation-port.v1" }
+        ],
+        "operations": [
+          {
+            "name": "compile",
+            "kind": "transformation",
+            "slot": "{id}-compile",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"declaration\":{\"op\":\"path\",\"path\":\"declaration\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}",
+            "digest": null
+          },
+          {
+            "name": "compose",
+            "kind": "transformation",
+            "slot": "{id}-compose",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"declaration\"},\"composed\":{\"op\":\"literal\",\"value\":true}}}}",
+            "digest": null
+          },
+          {
+            "name": "digest",
+            "kind": "transformation",
+            "slot": "{id}-digest",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"canonicalize\",\"value\":{\"op\":\"path\",\"path\":\"document\"}}}}}",
+            "digest": null
+          },
+          {
+            "name": "complete",
+            "kind": "transformation",
+            "slot": "{id}-complete",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest\"},\"complete\":{\"op\":\"every\",\"items\":{\"op\":\"path\",\"path\":\"checks\"},\"test\":{\"op\":\"path\",\"path\":\"holds\"}}}}}",
+            "digest": null
+          },
+          {
+            "name": "store-request",
+            "kind": "transformation",
+            "slot": "{id}-store-request",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"store-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}}}",
+            "digest": null
+          },
+          {
+            "name": "store",
+            "kind": "invocation",
+            "slot": "{id}-store",
+            "provider": "generic-capability-invocation",
+            "calls": "store-declaration",
+            "dispatch": true,
+            "language": "plain",
+            "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+            "digest": null
+          },
+          {
+            "name": "answer",
+            "kind": "transformation",
+            "slot": "{id}-answer",
+            "provider": null,
+            "calls": null,
+            "dispatch": false,
+            "language": "plain",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"{id}-result.v1\"},\"status\":{\"op\":\"path\",\"path\":\"result.status\"},\"digest\":{\"op\":\"path\",\"path\":\"result.digest\"}}}}",
+            "digest": null
+          }
+        ],
+        "then": {
+          "contract": "{id}-result.v1",
+          "variants": [
+            { "id": "AUTHORED", "classification": "success" },
+            { "id": "UNCHANGED", "classification": "success" },
+            { "id": "INCOMPLETE", "classification": "failure" },
+            { "id": "STALE_DIGEST", "classification": "failure" }
+          ],
+          "named": []
+        }
+      }
+    }
+  ],
+  "areas": {
+    "order": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases"],
+    "sql": {
+      "word": "Estate SQL",
+      "glyph": "database",
+      "tone": "blue",
+      "kind": "sql",
+      "database": "estate",
+      "about": "Every procedure, function, view, trigger and table the estate's database holds. A change is the object's whole source, checked here, run as a preflight that keeps nothing, then committed and read back by its digest, and the estate's record keeps it.",
+      "keep": ["estate:analysis.finance_position_analysis_step"],
+      "recordKinds": ["engineering-change", "engineering-revision", "owner-sql"],
+      "capabilities": [
+        "apply-estate-sql-change",
+        "read-estate-sql-inventory",
+        "read-estate-sql-object",
+        "read-engineering-change-record",
+        "read-retained-sql-source",
+        "record-estate-sql-object"
+      ]
+    },
+    "identity": {
+      "word": "Identity SQL",
+      "glyph": "user",
+      "tone": "violet",
+      "kind": "sql",
+      "database": "identity",
+      "about": "The identity database's objects as sfx-api declares them (its declarations/*.identity.sql): the run evidence and the agent conversations. Changed the same way as the estate's, on the identity database.",
+      "capabilities": ["apply-estate-sql-change", "read-estate-sql-inventory", "read-estate-sql-object"]
+    },
+    "infrastructure": {
+      "word": "Infrastructure",
+      "glyph": "cloud",
+      "tone": "teal",
+      "kind": "files",
+      "read": "infra/gcp-integration",
+      "match": "\\.tf$",
+      "about": "The OpenTofu configuration of SideFX on Google Cloud, a revision to a folder. A change is a file edited whole, planned (what it would create, change and destroy), then applied from that plan.",
+      "capabilities": ["plan-infrastructure", "apply-infrastructure-plan", "read-infrastructure-state"]
+    },
+    "credentials": {
+      "word": "Credentials",
+      "glyph": "key",
+      "tone": "amber",
+      "kind": "references",
+      "read": ["docs", "src/content", "scripts/gcp-integration", "designs/circuit-maintenance/data/circuits"],
+      "about": "The credential references the records and the estate's circuits name. A value is typed once into a field that never shows it, stored in the host's vault, and never answered back: a reference shows only that it is stored, its version and when.",
+      "capabilities": ["store-credential", "read-credential-non-disclosure", "list-credential-references"],
+      "simulated": { "version": 1 }
+    },
+    "declarations": {
+      "word": "Declarations",
+      "glyph": "contract",
+      "tone": "green",
+      "kind": "workbench",
+      "workbench": "designs/circuit-maintenance/prototype.html",
+      "about": "Every capability the estate declares, maintained on its scenario circuit in the circuit maintenance workbench, here in the screen. The catalogue authors each declaration whole and the estate stores it as given.",
+      "capabilities": ["author-capability", "store-declaration"]
+    },
+    "releases": {
+      "word": "Releases",
+      "glyph": "release",
+      "tone": "blue",
+      "kind": "releases",
+      "about": "sfx-api's image and the revision the cluster serves. A release builds the image from a commit, proves its kernels run, serves it as the next revision, and can go back to the one before.",
+      "capabilities": ["build-api-image", "accept-hosted-execution-profile", "roll-out-api-revision", "summarize-release-checks"]
+    },
+    "objectTypes": {
+      "P": { "word": "Procedure", "glyph": "statement", "tone": "blue", "create": "PROCEDURE" },
+      "FN": { "word": "Scalar function", "glyph": "calc", "tone": "green", "create": "FUNCTION" },
+      "IF": { "word": "Inline function", "glyph": "braces", "tone": "teal", "create": "FUNCTION" },
+      "TF": { "word": "Table function", "glyph": "funnel", "tone": "teal", "create": "FUNCTION" },
+      "V": { "word": "View", "glyph": "eye", "tone": "violet", "create": "VIEW" },
+      "TR": { "word": "Trigger", "glyph": "bolt", "tone": "amber", "create": "TRIGGER" },
+      "U": { "word": "Table", "glyph": "rows", "tone": "plain", "create": "TABLE" }
+    },
+    "newSql": {
+      "P": "CREATE OR ALTER PROCEDURE {schema}.{name}\n @input nvarchar(max)\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT @input AS [value];\nEND\n",
+      "FN": "CREATE OR ALTER FUNCTION {schema}.{name}(@input nvarchar(max))\nRETURNS nvarchar(max)\nAS\nBEGIN\n RETURN @input;\nEND\n",
+      "IF": "CREATE OR ALTER FUNCTION {schema}.{name}(@input nvarchar(max))\nRETURNS TABLE\nAS\nRETURN (SELECT @input AS [value]);\n",
+      "V": "CREATE OR ALTER VIEW {schema}.{name}\nAS\nSELECT CAST(NULL AS nvarchar(max)) AS [value];\n",
+      "U": "CREATE TABLE {schema}.{name} (\n {name}_pk bigint IDENTITY(1,1) NOT NULL PRIMARY KEY,\n created_at datetime2 NOT NULL DEFAULT SYSUTCDATETIME()\n);\n"
+    },
+    "columnTypes": ["nvarchar(200)", "nvarchar(max)", "int", "bigint", "bit", "datetime2", "varbinary(32)", "decimal(19,4)"],
+    "verbs": {
+      "revise": { "word": "Revise", "glyph": "pencil", "capability": "apply-estate-sql-change", "needs": [] },
+      "create": { "word": "Create", "glyph": "plus", "capability": "apply-estate-sql-change", "needs": ["sql-create"] },
+      "drop": { "word": "Retire", "glyph": "archive", "capability": "apply-estate-sql-change", "needs": ["sql-drop"] },
+      "add-column": { "word": "Add a column", "glyph": "rows", "capability": "apply-estate-sql-change", "needs": ["sql-table"] },
+      "rollback": { "word": "Roll back", "glyph": "undo", "capability": "apply-estate-sql-change", "needs": [] },
+      "record": { "word": "Record", "glyph": "ledger", "capability": "record-estate-sql-object", "needs": [] },
+      "plan": { "word": "Apply a plan", "glyph": "difference", "capability": "apply-infrastructure-plan", "needs": [] },
+      "store": { "word": "Store a value", "glyph": "key", "capability": "store-credential", "needs": [] },
+      "release": { "word": "Release", "glyph": "release", "capability": "roll-out-api-revision", "needs": [] },
+      "roll-back-revision": { "word": "Serve the revision before", "glyph": "undo", "capability": "roll-out-api-revision", "needs": [] }
+    },
+    "capabilities": {
+      "apply-estate-sql-change": {
+        "status": "approved",
+        "where": "catalogue",
+        "feature": "features/apply-estate-sql-change.feature",
+        "does": "Applies one SQL object's revised source: a preflight that keeps nothing, then a commit in one transaction, the installed definition read back with the revised source's digest. Refuses a refused token, a moved base, a commit with no preflight of the same change, and a source over its bound."
+      },
+      "read-estate-sql-inventory": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Lists every object a database holds: its schema, name, type, size, the digest of its installed definition, when it last changed, and how many objects it uses and is used by. The map this area draws.",
+        "today": "This design reads it with SELECTs through the capability console's read-only window on the estate database."
+      },
+      "read-estate-sql-object": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Answers one object's whole definition with its digest, and the objects it uses and is used by: the source an edit opens with."
+      },
+      "read-engineering-change-record": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Answers the estate's record of SQL changes (model.engineering_change): each change, when, its kind, and every object's digests before and after. The timeline this area draws.",
+        "today": "read-engineering-change-history, an estate capability."
+      },
+      "read-retained-sql-source": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Answers the source a recorded change installed, by its digest: what a rollback of an earlier change applies again."
+      },
+      "record-estate-sql-object": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Records an object changed outside the record: its installed definition and digest become a change in the record, so the record holds what is installed."
+      },
+      "plan-infrastructure": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Plans a configuration revision with OpenTofu: every resource it would create, change or destroy, kept as a plan by its digest.",
+        "today": "plan-infrastructure, an estate capability."
+      },
+      "apply-infrastructure-plan": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Applies a plan by its digest, only the plan reviewed, and answers what the cloud holds after it.",
+        "today": "apply-infrastructure-plan, an estate capability."
+      },
+      "read-infrastructure-state": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Answers the resources the cloud holds now for a configuration, to compare with its files."
+      },
+      "store-credential": {
+        "status": "exists",
+        "where": "host",
+        "does": "Stores a value under a reference in the host's vault. The value is sent once and never answered; the receipt names the reference and its version."
+      },
+      "read-credential-non-disclosure": {
+        "status": "exists",
+        "where": "estate",
+        "does": "Answers whether a reference is stored, its version and when, never its value."
+      },
+      "list-credential-references": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Lists every reference the vault holds, each with its version, when it was stored and by whom, never a value."
+      },
+      "author-capability": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Takes a capability's whole source and its choices, composes the declaration, mints its digests, checks it is complete and has the estate store it (the circuit maintenance design's need)."
+      },
+      "store-declaration": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Has the estate store a finished declaration as given, against its expected digest."
+      },
+      "build-api-image": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Builds sfx-api's image from a commit and answers its digest, its files' digest and its pin."
+      },
+      "accept-hosted-execution-profile": {
+        "status": "exists",
+        "where": "host",
+        "does": "Proves an image's kernels run (POST /hosted-execution/acceptance) before it is served."
+      },
+      "roll-out-api-revision": {
+        "status": "need",
+        "where": "catalogue",
+        "does": "Serves an accepted image as the next revision on the cluster, and serves the revision before it again on a word."
+      },
+      "summarize-release-checks": {
+        "status": "exists",
+        "where": "estate",
+        "does": "Summarizes a release's checks into one readiness, with the checks that failed."
+      }
+    },
+    "needs": {
+      "sql-create": {
+        "capability": "apply-estate-sql-change",
+        "word": "Creates as well as revises",
+        "what": "apply-estate-sql-change revises an object that exists. Creating one asks it to take a change with no current digest: the same checks, preflight, commit and read-back."
+      },
+      "sql-drop": {
+        "capability": "apply-estate-sql-change",
+        "word": "Retires an object",
+        "what": "apply-estate-sql-change drops an object nothing uses: its preflight answers what still refers to it, the drop is committed and recorded with its last digest."
+      },
+      "sql-table": {
+        "capability": "apply-estate-sql-change",
+        "word": "Changes a table's columns",
+        "what": "apply-estate-sql-change adds a column to a table: a preflight, the commit, the table read back with its columns."
+      },
+      "sql-data-source": {
+        "capability": "apply-estate-sql-change",
+        "word": "Changes another database",
+        "what": "apply-estate-sql-change takes the database it changes, so the identity database's objects change the same way (the estate's apply-data-source-revision does this today)."
+      }
+    }
+  }
 }

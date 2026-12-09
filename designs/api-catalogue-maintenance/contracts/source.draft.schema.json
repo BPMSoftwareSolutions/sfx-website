@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/source.draft.json",
+  "title": "One SQL object's whole source, kept for the scenes that change it",
+  "description": "data/sources/<database>/<schema.name>.json, written by scripts/engineering-read.mjs for each object kinds.json areas.sql.keep names (the estate's) and each object sfx-api's declarations/*.identity.sql declares (the identity database's): its whole definition as installed or declared, the SHA-256 of that text's UTF-8 bytes (the estate's record names a definition by it), and the objects it uses and is used by. Every other object's source is read when it is opened, never kept.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "database", "object", "type", "digest", "source", "uses", "usedBy"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/source.draft.schema.json" },
+    "database": { "enum": ["estate", "identity"] },
+    "object": { "type": "string", "pattern": "^[A-Za-z_][\\w]*\\.[A-Za-z_][\\w]*$" },
+    "type": { "enum": ["P", "FN", "IF", "TF", "V", "TR"] },
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "source": { "type": "string", "minLength": 1 },
+    "uses": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z_][\\w]*\\.[A-Za-z_][\\w]*$" } },
+    "usedBy": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z_][\\w]*\\.[A-Za-z_][\\w]*$" } },
+    "declared": { "type": "string", "pattern": "^declarations/[\\w.-]+\\.sql$" }
+  }
+}

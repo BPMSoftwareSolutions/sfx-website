@@ -1,0 +1,330 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "sql",
+  "short": "Change estate SQL",
+  "title": "Change a stored procedure, roll it back, create one, and record one changed outside the record",
+  "about": "The estate's SQL, from the catalogue's screen. A procedure that analyze-financial-position runs is found by name and changed whole: one line, held to apply-estate-sql-change's refusals as it's typed, run as a preflight that keeps nothing, staged, applied, read back with its new digest and kept in the record. Then rolled back the same way. Then a new procedure: a grant in it is refused before anything runs, and creating is drawn with what the backend must add. Last, a function someone changed outside the record is recorded as it's installed.",
+  "covers": [
+    "engineering",
+    "sql",
+    "preflight",
+    "apply",
+    "record",
+    "drift",
+    "new",
+    "rollback",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "open",
+      "title": "Open a procedure",
+      "beats": [
+        {
+          "id": "engineering",
+          "say": "Below the catalogue is everything else the platform runs on. Estate SQL is the estate's database: 936 objects.",
+          "do": [
+            {
+              "hover": "area:sql"
+            }
+          ]
+        },
+        {
+          "id": "area",
+          "say": "Every procedure, function, view, trigger and table, by schema. The record's changes run along the top, and a red ring is an object someone changed outside the record.",
+          "do": [
+            {
+              "click": "area:sql"
+            }
+          ]
+        },
+        {
+          "id": "find",
+          "say": "Find one by its name.",
+          "do": [
+            {
+              "type": "input:q",
+              "text": "finance_position"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "The procedure behind analyze-financial-position. Here's its whole source, what it uses, and what runs it.",
+          "do": [
+            {
+              "click": "pick:obj:estate:analysis.finance_position_analysis_step"
+            }
+          ]
+        },
+        {
+          "id": "run-by",
+          "say": "Two steps of analyze-financial-position run it, prepare and analyze. Click there and the workbench opens on that circuit.",
+          "do": [
+            {
+              "hover": "tile:o-runby"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": "Change it",
+      "beats": [
+        {
+          "id": "edit",
+          "say": "Edit its whole source. Find and replace is there for a small change like this one.",
+          "do": [
+            {
+              "click": "act:sql-edit"
+            }
+          ]
+        },
+        {
+          "id": "find-text",
+          "say": "The default scenario count is 2000.",
+          "do": [
+            {
+              "type": "input:find",
+              "text": "),2000)"
+            },
+            {
+              "type": "input:with",
+              "text": "),4000)"
+            }
+          ]
+        },
+        {
+          "id": "replace",
+          "say": "Make it 4000. One line changes, and nothing would refuse it.",
+          "do": [
+            {
+              "click": "replace"
+            }
+          ]
+        },
+        {
+          "id": "preflight",
+          "say": "The preflight runs the change and rolls it back. It would alter the procedure, and the three objects it names are all in the database.",
+          "do": [
+            {
+              "click": "preflight"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it.",
+          "do": [
+            {
+              "click": "stage"
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "say": "Changes holds it with its gate: a preflight of this same change held.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "say": "Apply it. It's committed, read back with its new digest, and the record keeps the change.",
+          "do": [
+            {
+              "click": "apply:x1"
+            }
+          ]
+        },
+        {
+          "id": "recorded",
+          "say": "The record's newest change is this one, with the digests before and after.",
+          "do": [
+            {
+              "hover": "tile:o-recorded"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rollback",
+      "title": "Roll it back",
+      "beats": [
+        {
+          "id": "rollback",
+          "say": "Roll back puts back the source it had before, through the same checks.",
+          "do": [
+            {
+              "click": "act:sql-rollback"
+            }
+          ]
+        },
+        {
+          "id": "rollback-preflight",
+          "say": "Preflight again: the line goes back from 4000 to 2000.",
+          "do": [
+            {
+              "click": "preflight"
+            }
+          ]
+        },
+        {
+          "id": "rollback-stage",
+          "say": "Stage it.",
+          "do": [
+            {
+              "click": "stage"
+            }
+          ]
+        },
+        {
+          "id": "rollback-apply",
+          "say": "Applied. The digest read back is the one it had when we opened it.",
+          "do": [
+            {
+              "click": "act:apply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "title": "A new procedure",
+      "beats": [
+        {
+          "id": "new",
+          "say": "A new object starts from its kind's shape, in the schema you pick.",
+          "do": [
+            {
+              "click": "act:sql-new"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Name it, and the source follows the name.",
+          "do": [
+            {
+              "type": "input:name",
+              "text": "fpa_scenario_default"
+            }
+          ]
+        },
+        {
+          "id": "grant",
+          "say": "Write it with a grant at the end, and it's refused before anything runs: SQL_CHANGE_TOKEN_REFUSED. The preflight can't start.",
+          "do": [
+            {
+              "type": "input:source",
+              "text": "CREATE OR ALTER PROCEDURE analysis.fpa_scenario_default\n @input nvarchar(max)\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT (SELECT COALESCE(TRY_CONVERT(int, JSON_VALUE(@input, '$.scenarioCount')), 4000) AS scenarioCount FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS [value];\nEND\nGRANT EXECUTE ON analysis.fpa_scenario_default TO public;\n"
+            }
+          ]
+        },
+        {
+          "id": "no-grant",
+          "say": "Without the grant, nothing would refuse it.",
+          "do": [
+            {
+              "type": "input:source",
+              "text": "CREATE OR ALTER PROCEDURE analysis.fpa_scenario_default\n @input nvarchar(max)\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT (SELECT COALESCE(TRY_CONVERT(int, JSON_VALUE(@input, '$.scenarioCount')), 4000) AS scenarioCount FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS [value];\nEND\n"
+            }
+          ]
+        },
+        {
+          "id": "new-preflight",
+          "say": "The preflight would create the procedure.",
+          "do": [
+            {
+              "click": "preflight"
+            }
+          ]
+        },
+        {
+          "id": "need",
+          "say": "apply-estate-sql-change revises an object that exists. Creating one is what the backend must add, and the step says so.",
+          "do": [
+            {
+              "hover": "step:commit"
+            }
+          ]
+        },
+        {
+          "id": "new-stage",
+          "say": "Stage it.",
+          "do": [
+            {
+              "click": "stage"
+            }
+          ]
+        },
+        {
+          "id": "new-changes",
+          "say": "It waits in Changes with its preflight.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "created",
+          "say": "Created and read back. Its dot joins the analysis schema.",
+          "do": [
+            {
+              "click": "apply:x5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drift",
+      "title": "Changed outside the record",
+      "beats": [
+        {
+          "id": "drift-area",
+          "say": "Back to the area. 16 objects were changed outside the record.",
+          "do": [
+            {
+              "click": "crumb:area"
+            }
+          ]
+        },
+        {
+          "id": "drift-open",
+          "say": "analysis.fv_draft_capability_purification: installed is 7ecd26c5, and the record last made it 4538ec20.",
+          "do": [
+            {
+              "click": "tile:a-drift"
+            }
+          ]
+        },
+        {
+          "id": "drift-record",
+          "say": "Record what's installed. The record will hold it, and the red ring goes.",
+          "do": [
+            {
+              "click": "act:record"
+            }
+          ]
+        },
+        {
+          "id": "drift-apply",
+          "say": "Recorded.",
+          "do": [
+            {
+              "click": "act:apply"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

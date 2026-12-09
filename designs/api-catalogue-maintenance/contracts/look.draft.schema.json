@@ -5,7 +5,7 @@
   "description": "data/look.json: the catalogue canvas and its rows, each kind of chip, the lens, the camera, the run's dot and the scene player, in pixels and milliseconds. Colours are the circuit maintenance design's stylesheet's.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "canvas", "circuit", "generation", "domain", "command", "host", "lens", "camera", "run", "player"],
+  "required": ["$schema", "about", "canvas", "circuit", "generation", "domain", "command", "host", "lens", "camera", "run", "player", "area"],
   "$defs": {
     "sizes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 } }
   },
@@ -28,6 +28,7 @@
         "cps": { "type": "number", "exclusiveMinimum": 0 }, "hover": { "type": "number", "minimum": 0 }, "hold": { "type": "number", "minimum": 0 }, "perWord": { "type": "number", "minimum": 0 },
         "gap": { "type": "number", "minimum": 0 }, "speeds": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } }, "height": { "type": "number", "minimum": 0 }
       }
-    }
+    },
+    "area": {"allOf":[{"$ref":"#/$defs/sizes"},{"required":["width","pad","title","head","rowGap","dot","dotGap","legend","timeline","fileW","fileHead","fileRow","fileGap","credW","credH","credCols","credGap","revW","revH","revGap","commitW","commitH","frameH","srcMost","editorRows"]}]}
   }
 }

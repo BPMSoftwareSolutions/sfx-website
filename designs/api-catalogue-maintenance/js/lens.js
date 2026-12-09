@@ -8,6 +8,7 @@ import { esc, cut } from '../../circuit-maintenance/js/draw.js';
 import { fill, live } from '../../circuit-maintenance/js/model.js';
 import { btn, choices, icon, input } from '../../circuit-maintenance/js/lens.js';
 import { activeOf, commandOf, findingsOf, findingsOfCommand, genOf, newCommandOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { engChangesOf } from './areas.js';
 
 /** @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
@@ -290,7 +291,7 @@ export function commitOf(S, D) {
 
 // ------------------------------------------------------------------ the change set
 
-/** Every staged change, by command, what would refuse its activation, and Publish. @param {any} S @param {any} D */
+/** Every staged change, by command, what would refuse its activation, and Publish; then the engineering changes, each applied on its own. @param {any} S @param {any} D */
 export function changesOf(S, D) {
   const W = D.surface.changes, V = D.surface.verbs;
   const caps = [...new Set(S.changes.map((/** @type {any} */ ch) => ch.cap))];
@@ -307,7 +308,7 @@ export function changesOf(S, D) {
     ...(refusing.length ? refusing.map((f) => ({ ok: false, word: fill(W.refusing, { code: f.rule.refuses, id: f.key, title: f.rule.title }) })) : [{ ok: true, word: W.none }]),
     { ok: live_.every((/** @type {any} */ c) => c.fixtures.length), word: fill(W.fixtures, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }) },
   ];
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, m: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(W.publish)}</span>`, 'act primary', !S.changes.length || refusing.length > 0)}</div></header><div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, m: caps.length }) : S.X.staged.length ? W.engOnly : W.empty)}</p></div><div class="chips">${btn('changes:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(W.publish)}</span>`, 'act primary', !S.changes.length || refusing.length > 0)}</div></header>${S.changes.length || !S.X.staged.length ? `<div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div>` : ''}${engChangesOf(S, D)}</section>`;
 }
 
 // ------------------------------------------------------------------ popups
