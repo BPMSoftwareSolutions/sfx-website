@@ -117,7 +117,7 @@
     "host": {
       "allOf": [
         { "$ref": "#/$defs/sizes" },
-        { "required": ["w", "h", "dot", "dotGap", "cols"] }
+        { "required": ["w", "h", "dot", "dotGap", "cols", "pic", "picGap"] }
       ]
     },
     "lens": {

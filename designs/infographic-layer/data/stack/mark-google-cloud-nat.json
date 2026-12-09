@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-cloud-nat",
+  "description": "Cloud NAT: its mark, for Cloud NAT, drawn from its vector (cloud.google.com).",
+  "original": "0ce89be97a6dd811e48a5ce6d6ee0d121eed32415dc56ac81ea8e536d139c30c.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

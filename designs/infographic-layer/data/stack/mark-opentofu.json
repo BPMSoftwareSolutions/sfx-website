@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-opentofu",
+  "description": "OpenTofu: its mark, for OpenTofu, drawn from its vector (jsDelivr).",
+  "original": "a213d7fe24cb413fa457eb21866172ee4a4c9c7ba842432209f565e86f96c292.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

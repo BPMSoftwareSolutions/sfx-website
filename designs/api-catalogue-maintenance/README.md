@@ -24,7 +24,7 @@ node designs/api-catalogue-maintenance/scripts/serve.mjs                        
 node designs/api-catalogue-maintenance/scripts/read.mjs [--api <sfx-api folder>] [--check]   read the catalogue and its circuits again from the sfx-api repository (read only)
 node designs/api-catalogue-maintenance/scripts/engineering-read.mjs [--api <sfx-api folder>] [--check]   read the engineering areas again: the databases' objects and the record (SELECT only, as your Azure CLI sign-in), the credential references and the releases
 node designs/api-catalogue-maintenance/scripts/platform-read.mjs [--api <sfx-api folder>] [--check]   read the platform sfx-api runs on again, from sfx-api's own files (read only, nothing is called)
-node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,beats-<scene>,play-<scene>] [--theme dark|light|both]
+node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,host,sql,beats-<scene>,play-<scene>] [--theme dark|light|both]
 ```
 
 The pages:
@@ -142,22 +142,27 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
 
 Clicking a tier opens its lens: its settings as sfx-api's files hold them, its Pods, its cost and every finding on it. **Change it** opens the tier's editor: each setting a choice, the plan beside it (every Kubernetes object or resource it would create, change or destroy), the cost before and after, and the findings the change would stand on. A finding's chip repairs it in one click. A change is planned (a dry run kept by its digest), staged in Changes beside every other, and applied from that plan only: a plan of another change, or a change that would stand on a danger, is refused at apply, with why. **Run the load test** plays the strategy's three loads (today's busiest hour, ten times it, 10K users at peak) at today's cost of a request or stage 2's proposed one, with the autoscaler left to work: each load's Pods, utilization, wait, p95 and cost an hour, and every class measured against its objective.
 
-**Icons are the guides** ([AGENTS.md rule 6](../../AGENTS.md)). Each part is drawn with the picture its data names (`art`, an asset id of the infographic layer's retained artwork, the same files cloud storage keeps), else its glyph:
-
-- Google Cloud and the cluster have the Google Cloud logo. The request tier has Kubernetes, and Cloud Storage has its own logo.
-- The vault and Cloud SQL have the emblems of the estate's vault-file and SQL Server providers.
-- Each kernel language has its logo: .NET, Python and OpenJDK.
-- A capability the estate does today has the emblem of the provider that does it: OpenTofu's plan and apply with a vault-held Google credential, and SQL Server's batch. Every other capability has a glyph of its own.
-
-A logo stands on a plate that sets it off: light behind a dark mark, dark behind a light one, as the mark sets record its colour. A tile that lists parts (a class's tiers, a tier's classes, stages and capabilities, a Pod's kernels by language) is a row of their icons. Each icon links to its part, and its popup says what it indicates: a tier's Pods, cost and findings; a class's verdict and objective; a stage's state and exit; a capability's status, purpose and provider. The popup floats beside the icon, kept inside the window.
-
-The layer has no logo tile yet for Node.js, OpenTofu, Valkey, Microsoft SQL Server, Persistent Disk or Filestore, so those are drawn with glyphs. The CNCF landscape the logo library pins holds the logos of OpenTofu, Valkey, Microsoft SQL Server and Persistent Disk, and the layer's marks tool makes a tile of each.
-
 Everything about scale is data: `data/scale.json` holds the tiers, every setting with its choices and where its value is read, the twelve rules that raise findings (each with its repair), the classes, the stages with their exits, and the load model; `data/platform.json` holds what sfx-api's files say the platform is, read by `scripts/platform-read.mjs`. Nothing in the code names a tier, a setting, a rule, a class or a stage. A setting not yet in force on staging (stage 4's and 5's) is drawn and changed as the strategy declares it.
 
 `?scene=scale` plays it: today's platform and its one request Pod; the load test at today's cost, where that one Pod refuses nearly every request at 10K users and C (capacity) says why; stage 4 (Valkey for shared state, the vault on zonal Filestore with one writer, the Gateway that drains and compresses, the request tier on a rolling update with a disruption budget and its limit at its request) applied tier by tier, until its exit holds; stage 5's cluster, workers, singletons and autoscaler; then the load test again. At today's cost 10K users take all 800 Pods the tier may have, about $200 an hour, and the reads still miss; at stage 2's proposed cost they take 25 Pods, about $10 an hour. L1 stays missed there: stage 2's p50 of 50 ms, under the tail staging measures, comes to a p95 above L1's 100 ms.
 
 Each step names its capability, with its mark. Served today: `publish-host-capabilities`. The catalogue must add `read-gcp-platform` (the cluster's objects, Pods and settings as they run), `plan-gke-workload` and `apply-gke-workload-plan` (a workload's change as a server-side dry run kept by digest, and applied only from that plan), `plan-infrastructure`, `apply-infrastructure-plan` and `read-infrastructure-state` (the OpenTofu's, for which the estate holds infrastructure plans today), `read-gcp-cost` (from the billing export), `run-declared-load-test` and `read-service-levels` (each class as measured, landed in the ledger). What each does is in `data/kinds.json`, and a step's popup says it in full.
+
+## Icons are the guides
+
+The owner, 2026-12-09: “Now, we got all those icons in the app, cloud storage, and workspace. Are we using all the SVG assets in our UI components to achieve that optimal UX?” They weren't: the design drew only the app's generic glyphs. And: “yes, make the tiles and roll it out”.
+
+So each part is drawn with the picture its data names (`art`: an asset id of the infographic layer's retained artwork, the same files cloud storage keeps), else its glyph ([AGENTS.md rule 6](../../AGENTS.md)). A picture can be named anywhere in `kinds.json`, `scale.json` or `surface.json`; the bundle resolves each one, and `check.mjs` holds every one retained with its file (24 today). Every picture is true to what it stands for: a product's logo where the part is that product, an estate provider's emblem where that provider does the work.
+
+- **The catalogue's host row:** sfx-api has the Google Kubernetes Engine logo (its cluster), with its four kernels under its name as .NET, Node.js, Python and OpenJDK. The catalogue store has Cloud Storage's (its bucket). In sfx-api's lens its kernels are a row of those logos; in the store's lens the bucket has Cloud Storage's.
+- **Engineering:** Estate SQL and Identity SQL have the Microsoft SQL Server logo, Google Cloud its own, OpenTofu its own, Credentials the emblem of the host's vault file, and Releases Docker's (sfx-api's image is built from its Dockerfile). Declarations keeps its glyph: it is the circuit maintenance workbench, not a product. Each chip's popup names its area, what it does, what it holds and what is pictured.
+- **SQL:** each database in Object Explorer and on the toolbar has the SQL Server logo, as SSMS draws its server.
+- **Google Cloud:** the overview has the Google Cloud logo, and the cluster GKE's. The gateway has Cloud Load Balancing's, the request tier Kubernetes', Cloud Storage and Cloud SQL their own, and the vault the emblem of the estate's vault-file provider. A setting stands as the product it sets (the load balancer, Cloud CDN, Cloud Armor), or as the product its choice puts in place (Memorystore or Firestore for shared state, Persistent Disk or Filestore for the vault). Each choice in the editor carries its logo. Cloud SQL's lens shows where the databases are today: Microsoft Azure, with each database's size and the estate's saturated hours in its popup, reached through Cloud NAT.
+- **Capabilities:** one the estate does today has the emblem of the provider that does it (OpenTofu's plan and apply with a vault-held Google credential, and SQL Server's batch). Every other capability has a glyph of its own.
+
+A logo stands on a plate that sets it off: light behind a dark mark, dark behind a light one, as the mark sets record its colour. A tile that lists parts is a row of their icons: a class's tiers, a tier's classes, stages and capabilities, a Pod's kernels by language, sfx-api's kernels. Each icon links to its part. Its popup says what it indicates and floats above the icon (below it when there's no room), kept inside the window, so it never covers the icons beside it.
+
+The fifteen logos this needed were made with the infographic layer's marks tool, in its company-stacks set ([its record](../infographic-layer/README.md#google-cloud-and-the-platform-fifteen-marks-for-the-api-catalogue-maintenance-design)). Valkey's is made but not drawn here: the shared-state choice is Memorystore for Valkey, so Memorystore's logo stands for it.
 
 ## What is sfx-api's, and what is the design's
 
@@ -198,6 +203,7 @@ Each step names its capability, with its mark. Served today: `publish-host-capab
   - none of these grows with the number of commands beyond the catalogue's own documents.
 - **Engineering.** `data/engineering.json` is 236 KB: the 941 objects (schema, name, type, size, a 16-character digest and when changed), the 345 changes, the 9 references and the 4 commits, with no source. The sources kept are 44 KB (one estate procedure and the identity database's five). Any other source is read when it is opened, one SELECT of one object, about its own size, then held. The OpenTofu files are 5 files read from the repository. In the build an area is one read (its inventory), opening an object in SQL is one more (`read-estate-sql-object`), each F5 is one run of `execute-estate-sql` whatever it holds, and any other change is its preflight or plan run and its apply run. None of this grows with the size of anything else.
 - **Google Cloud.** `data/platform.json` is 8 KB and `data/scale.json` 51 KB, neither growing with the number of Pods: a Pod is drawn from its tier's count. In the build the view is one read (`read-gcp-platform`), a tier's change its plan run and its apply run, and the load test one run, its cost one read.
+- **Pictures.** 24 named, 395 KB in all, each a file the infographic layer keeps by its digest, loaded once by the browser and cached. Only the pictures a screen draws are loaded, and their number grows with the products and providers named, never with the number of Pods, commands or objects.
 - **Checks.** `check.mjs` takes about five seconds, with no browser.
 
 ## Files
@@ -222,7 +228,7 @@ Each step names its capability, with its mark. Served today: `publish-host-capab
   - `sql-grid.js`: a result's grid (its selection, its copies as tab-separated text, CSV or JSON, its saves, its column widths, Results to Text);
   - `sql-draw.js`: SQL drawn (the menu bar, the toolbar, Object Explorer, Properties, the splitters and docks, the tabs, the editor, the results, the status bar, the right-click menus and the dialogs);
   - `areas.js`: the other areas' canvases, lenses, editors and their share of Changes;
-  - `art.js`: a part's picture, wherever it is drawn (the logo, emblem or tile its data names, else its glyph);
+  - `art.js`: a part's picture, wherever it is drawn (the logo, emblem or tile its data names, else its glyph), a row of icons, and choices with their pictures;
   - `gcp.js`: Google Cloud's model (settings, conditions and findings, Pods and cost, a change's plan and apply, the classes and the load test), and `gcp-draw.js`: its canvas, lenses, editors and popups;
   - `app.js`: state and view;
   - `scene.js` and `player.js`: the scene grammar and player of the circuit maintenance design;

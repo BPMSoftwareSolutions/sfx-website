@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-cloud-armor",
+  "description": "Cloud Armor: its mark, for Cloud Armor, drawn from its vector (cloud.google.com).",
+  "original": "150bc6a64e82227670896d16fe72f84f623d88d44d1a90ae312a4027683af50c.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

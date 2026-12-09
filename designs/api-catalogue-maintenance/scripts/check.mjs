@@ -35,7 +35,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { DESIGN, ROOT, bundle } from './bundle.mjs';
+import { DESIGN, ROOT, artNamed, bundle } from './bundle.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
@@ -116,11 +116,7 @@ const K = D.kinds;
 // ------------------------------------------------------------------ pictures
 {
   const found = [];
-  /** @type {Set<string>} */
-  const named = new Set();
-  /** @param {any} v */
-  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'art' && typeof x === 'string') named.add(x); else walk(x); } };
-  walk(D.kinds.areas); walk(D.scale);
+  const named = artNamed(D);
   for (const id of named) {
     const A = D.art[id];
     if (!A) found.push(`${id}: in none of the infographic layer's catalogs`);

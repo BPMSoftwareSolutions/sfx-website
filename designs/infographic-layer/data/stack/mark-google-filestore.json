@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-filestore",
+  "description": "Filestore: its mark, for Filestore, drawn from its vector (cloud.google.com).",
+  "original": "f73681b66319802f4f46ea0903ba2c43bd55982b0300c9dee4ef4f2dafb61c0a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

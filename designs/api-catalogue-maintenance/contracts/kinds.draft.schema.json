@@ -597,6 +597,7 @@
             "word": { "type": "string", "minLength": 1, "maxLength": 40 },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
             "kind": { "const": "sql" },
             "about": { "type": "string", "minLength": 1, "maxLength": 400 },
             "capabilities": {
@@ -625,6 +626,7 @@
             "word": { "type": "string", "minLength": 1, "maxLength": 40 },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
             "kind": { "const": "sql" },
             "about": { "type": "string", "minLength": 1, "maxLength": 400 },
             "capabilities": {
@@ -665,6 +667,7 @@
             "within": { "const": "gcp", "description": "The area it opens from: OpenTofu is one level under Google Cloud, never a tab of its own." },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
             "kind": { "const": "files" },
             "about": { "type": "string", "minLength": 1, "maxLength": 400 },
             "capabilities": {
@@ -685,6 +688,7 @@
             "word": { "type": "string", "minLength": 1, "maxLength": 40 },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
             "kind": { "const": "references" },
             "about": { "type": "string", "minLength": 1, "maxLength": 400 },
             "capabilities": {
@@ -717,6 +721,7 @@
             "word": { "type": "string", "minLength": 1, "maxLength": 40 },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
             "kind": { "const": "workbench" },
             "about": { "type": "string", "minLength": 1, "maxLength": 400 },
             "capabilities": {
@@ -736,6 +741,7 @@
             "word": { "type": "string", "minLength": 1, "maxLength": 40 },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
             "kind": { "const": "releases" },
             "about": { "type": "string", "minLength": 1, "maxLength": 400 },
             "capabilities": {

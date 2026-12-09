@@ -186,8 +186,15 @@ function pop(t) {
   popEl.hidden = false;
   const r = el.getBoundingClientRect(), p = popEl.getBoundingClientRect();
   let x = r.right + 12, y = r.top;
-  if (x + p.width > innerWidth - 8) x = Math.max(8, r.left - p.width - 12);
-  if (y + p.height > innerHeight - 8) y = Math.max(8, innerHeight - p.height - 8);
+  if (el.classList.contains('gp-ico')) {
+    // An icon of a row: above it (below when there is no room), so it never covers the icons beside it.
+    x = Math.min(Math.max(8, r.left), innerWidth - p.width - 8);
+    y = r.top - p.height - 10;
+    if (y < 8) y = r.bottom + 10;
+  } else {
+    if (x + p.width > innerWidth - 8) x = Math.max(8, r.left - p.width - 12);
+    if (y + p.height > innerHeight - 8) y = Math.max(8, innerHeight - p.height - 8);
+  }
   popEl.style.left = `${x}px`;
   popEl.style.top = `${Math.max(8, y)}px`;
 }

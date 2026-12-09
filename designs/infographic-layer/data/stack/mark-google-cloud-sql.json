@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-cloud-sql",
+  "description": "Cloud SQL: its mark, for Cloud SQL, drawn from its vector (cloud.google.com).",
+  "original": "cda1782d48f4b48a7176bdda5f74726bde8025d017ff99b5ae2a30b50f57a41f.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

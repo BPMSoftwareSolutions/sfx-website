@@ -10,7 +10,11 @@
  *   review              the review page, top and each section
  *   screens             the free screens: the catalogue, a circuit chip hovered, a generation, a command, its circuit opened and tried, a tile hovered
  *   gcp                 Google Cloud: its overview, a class with its tiers' icons and one hovered, a Pod with a kernel language's logo hovered, the
- *                       cluster with a capability's emblem hovered
+ *                       cluster with a capability's emblem hovered, the data tier's Azure starting point hovered, the gateway's settings by their
+ *                       logos, and the vault's storage editor with each choice's logo
+ *   host                the catalogue's host row (GKE, Cloud Storage, the kernels' logos) hovered, its lens with a kernel hovered, the store's lens,
+ *                       and the Engineering row
+ *   sql                 SQL: Object Explorer and the toolbar's databases by the SQL Server logo
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
  *   play-<scene>        the scene played by its player at speed, a shot every few seconds
  *
@@ -72,6 +76,18 @@ const LOOKS = [
     await click(page, '[data-t="ico:k-tiers:request"]'); await page.sleep(900); await shot('tier');
     await click(page, '[data-t="pod:request-1"]'); await page.sleep(900); await hover(page, '[data-t="ico:p-workers:python"]'); await page.sleep(500); await shot('pod-hover');
     await click(page, '[data-t="tier:cluster"]'); await page.sleep(900); await hover(page, '[data-t="ico:l-caps:plan-infrastructure"]'); await page.sleep(500); await shot('cap-hover');
+    await page.goto(`${page.base}prototype.html?view=gcp&sel=tier:data&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600); await hover(page, '[data-t="ico:t-today:on"]'); await page.sleep(500); await shot('data-today');
+    await page.goto(`${page.base}prototype.html?view=gcp&sel=tier:gateway&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600); await shot('gateway');
+    await page.goto(`${page.base}prototype.html?view=gcp&sel=tier:vault&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600); await click(page, '[data-t="act:gcp-scale"]'); await page.sleep(900); await shot('vault-editor');
+  } },
+  { name: 'host', address: 'prototype.html', async take(page, shot) {
+    await page.sleep(2600); await hover(page, '[data-t="host:host"]'); await page.sleep(500); await shot('host-row');
+    await click(page, '[data-t="host:host"]'); await page.sleep(900); await hover(page, '[data-t="ico:h-kernels:node"]'); await page.sleep(500); await shot('kernels');
+    await hover(page, '[data-t="area:sql"]'); await page.sleep(500); await shot('engineering');
+    await page.goto(`${page.base}prototype.html?sel=host:store&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600); await shot('store');
+  } },
+  { name: 'sql', address: 'prototype.html?view=sql', async take(page, shot) {
+    await page.sleep(2600); await shot('explorer');
   } },
   ...story.scenes.map((/** @type {string} */ id) => ({ name: `beats-${id}`, address: `prototype.html?scene=${id}&play=0&at=0`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {
     const n = beatsOf(id).length;

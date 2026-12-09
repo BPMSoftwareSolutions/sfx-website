@@ -54,14 +54,20 @@ export function bundle() {
   return D;
 }
 
-/** Every picture the data names, resolved where the infographic layer retains it: { id: { kind, description, url } }. @param {any} D */
-function artOf(D) {
-  const A = D.kinds.art;
+/** Every picture the data names (an `art` anywhere in kinds.json, scale.json or surface.json). @param {any} D @returns {Set<string>} */
+export function artNamed(D) {
   /** @type {Set<string>} */
   const named = new Set();
   /** @param {any} v */
   const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'art' && typeof x === 'string') named.add(x); else walk(x); } };
-  walk(D.kinds.areas); walk(D.scale);
+  walk(D.kinds); walk(D.scale); walk(D.surface);
+  return named;
+}
+
+/** Every picture the data names, resolved where the infographic layer retains it: { id: { kind, description, url } }. @param {any} D */
+function artOf(D) {
+  const A = D.kinds.art;
+  const named = artNamed(D);
   // Each logo's product name and colour, from the mark sets: a light mark stands on a dark plate.
   /** @type {Record<string, { name: string, fill?: string }>} */
   const marks = {};

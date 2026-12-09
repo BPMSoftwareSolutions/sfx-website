@@ -47,8 +47,8 @@
     "changed": "+{a} ~{r} −{x}",
     "domain": "{word} · {n}",
     "host": {
-      "host": { "word": "sfx-api", "glyph": "cloud", "sub": "revision {revision} · {cluster}" },
-      "store": { "word": "The catalogue store", "glyph": "database", "sub": "{pointer} · read every {refresh} s" },
+      "host": { "word": "sfx-api", "glyph": "cloud", "art": "mark-google-kubernetes-engine", "sub": "revision {revision} · {cluster}" },
+      "store": { "word": "The catalogue store", "glyph": "database", "art": "mark-google-cloud-storage", "sub": "{pointer} · read every {refresh} s" },
       "bootstrap": { "word": "Kept by the image", "glyph": "lock", "sub": "{n} capabilities no catalogue may name" },
       "governed": { "word": "The governed lane", "glyph": "shield", "sub": "{n} writers of declared changes" },
       "installed": { "word": "Installed providers", "glyph": "plug", "sub": "{n} platform capabilities" },
@@ -132,9 +132,9 @@
       "domain": { "word": "{word}", "glyph": "route" },
       "origin": { "word": "Serves at", "glyph": "globe" },
       "image": { "word": "Image", "glyph": "digest", "sub": "built from {built}" },
-      "kernels": { "word": "Kernels", "glyph": "cube" },
+      "kernels": { "word": "Kernels", "glyph": "cube", "pop": "sfx-api’s revision {revision} runs {lang} kernels. Press it for where they run on Google Cloud." },
       "acceptance": { "word": "Accepted", "glyph": "verified", "sub": "T1 through T9 passed" },
-      "bucket": { "word": "Bucket", "glyph": "database" },
+      "bucket": { "word": "Bucket", "glyph": "database", "sub": "In {what}" },
       "pointerAt": { "word": "Pointer", "glyph": "pin" },
       "documents": { "word": "Documents", "glyph": "digest", "sub": "immutable, each under its digest" },
       "publisher": { "word": "Publishes as", "glyph": "key", "sub": "only the host's operator" },
@@ -237,6 +237,8 @@
     "document": "Document",
     "routes": "Routes",
     "meaning": "What it does",
+    "pictured": "Pictured",
+    "holds": "Holds",
     "what": "Names"
   },
   "toasts": {
@@ -805,6 +807,12 @@
     "langPop": "{n} {lang} {n|kernel|kernels} in the {role} role.",
     "tierPop": "{pods} {pods|Pod|Pods} · {month} a month · {found} {found|finding|findings}",
     "providerToday": "The estate’s provider today: {d}",
+    "today": {
+      "db": "{db}: {sku}, capacity {capacity}{serverless} · {used} of {max} GiB",
+      "serverless": ", serverless",
+      "saturated": "The estate’s database was at its DTU limit in {n} hours of the month.",
+      "via": "The cluster reaches {on} through {via} until the migration moves the databases to Cloud SQL."
+    },
     "pictured": "Pictured",
     "tiles": {
       "pods": "Pods",

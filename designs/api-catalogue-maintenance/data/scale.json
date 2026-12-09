@@ -25,7 +25,7 @@
     },
     "node": {
       "word": "Node.js",
-      "glyph": "braces"
+      "art": "mark-nodejs"
     },
     "python": {
       "word": "Python",
@@ -58,6 +58,7 @@
       "id": "gateway",
       "word": "Gateway",
       "glyph": "route",
+      "art": "mark-google-cloud-load-balancing",
       "col": 1,
       "holds": "The global external load balancer. Today a GKE Ingress (a classic Application Load Balancer, in maintenance mode); the target is the Gateway API, with compression, Cloud CDN for digest-addressed content and Cloud Armor for traffic outside the API.",
       "from": "04-platform.md#the-target-topology",
@@ -86,6 +87,7 @@
         {
           "id": "kind",
           "word": "Load balancer",
+          "art": "mark-google-cloud-load-balancing",
           "object": "Gateway/api",
           "field": "the API's gateway",
           "read": "workload.ingress.kind",
@@ -120,6 +122,7 @@
         {
           "id": "cdn",
           "word": "Cloud CDN",
+          "art": "mark-google-cloud-cdn",
           "object": "Gateway/api",
           "field": "CDN for digest-addressed content",
           "today": "off",
@@ -137,6 +140,7 @@
         {
           "id": "armor",
           "word": "Cloud Armor",
+          "art": "mark-google-cloud-armor",
           "object": "SecurityPolicy/api",
           "field": "rules for traffic outside the API",
           "today": "off",
@@ -488,11 +492,13 @@
             },
             {
               "value": "valkey",
-              "word": "Memorystore (Valkey)"
+              "word": "Memorystore (Valkey)",
+              "art": "mark-google-memorystore"
             },
             {
               "value": "firestore",
-              "word": "Firestore"
+              "word": "Firestore",
+              "art": "mark-google-firestore"
             }
           ]
         }
@@ -555,15 +561,18 @@
           "choices": [
             {
               "value": "ReadWriteOnce",
-              "word": "Regional disk, one node"
+              "word": "Regional disk, one node",
+              "art": "mark-google-persistent-disk"
             },
             {
               "value": "filestore-zonal",
-              "word": "Filestore zonal, 100 GiB"
+              "word": "Filestore zonal, 100 GiB",
+              "art": "mark-google-filestore"
             },
             {
               "value": "filestore-regional",
-              "word": "Filestore regional, 100 GiB"
+              "word": "Filestore regional, 100 GiB",
+              "art": "mark-google-filestore"
             }
           ]
         },
@@ -857,7 +866,7 @@
       "id": "data",
       "word": "Cloud SQL",
       "glyph": "database",
-      "art": "sql-server-client",
+      "art": "mark-google-cloud-sql",
       "col": 5,
       "holds": "The estate (sidefx) and identity databases land on one Cloud SQL for SQL Server 2025 instance at 4 vCPU, on a private address: the migration's step 3 copies them, step 5 cuts over. Until then they are Azure SQL in eastus, reached through Cloud NAT, and every request crosses clouds twice.",
       "from": "designs/gcp-cluster (the migration) and 05-database.md",
@@ -877,13 +886,19 @@
       "cost": {
         "month": "databases"
       },
+      "today": {
+        "word": "Where it is today",
+        "facts": "databases",
+        "art": "mark-microsoft-azure",
+        "via": "mark-google-cloud-nat"
+      },
       "settings": []
     },
     {
       "id": "cluster",
       "word": "The cluster",
       "glyph": "cluster",
-      "art": "mark-google-cloud",
+      "art": "mark-google-kubernetes-engine",
       "col": 0,
       "holds": "GKE Autopilot: each Pod billed per second for what it requests, nodes provisioned on their own, Managed Prometheus and the Filestore and Cloud Storage drivers already in place. A new node takes 80–120 s.",
       "from": "04-platform.md#are-we-using-the-platform-effectively",

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-cloud-cdn",
+  "description": "Cloud CDN: its mark, for Cloud CDN, drawn from its vector (cloud.google.com).",
+  "original": "62093810a9e911f045ac1b3e034a980b3552770ba16f1e281084dd8124e1fad3.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

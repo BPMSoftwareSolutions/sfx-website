@@ -1204,3 +1204,16 @@ node designs/infographic-layer/scripts/cutouts.mjs motorworks-objects data/real-
 ```
 
 **What it costs.** The 15 PNGs are 1,707,714 bytes (10 KB for the drill to 753 KB for the crated motor), each loaded once by its digest by any page that places it. The 15 recipes are 15.6 KB, the inventory page 13.7 KB and the trace tool 6.6 KB. Making all 15 takes about 17 seconds. There are no estate reads or runs.
+
+## Google Cloud and the platform: fifteen marks for the API catalogue maintenance design
+
+The owner, 2026-12-09, on the [API catalogue maintenance design](../api-catalogue-maintenance/README.md#icons-are-the-guides): “Are we using all the SVG assets in our UI components to achieve that optimal UX?” And, asked whether to make the logos it lacked and roll them out: “yes, make the tiles and roll it out”.
+
+Fifteen marks join the company-stacks set, made the way its others are (`scripts/marks.mjs company-stacks`, then `scripts/art.mjs` with PhotoCraft 0.23.1's Windows portable CLI, its zip's SHA-256 the one the release lists):
+
+- **From Simple Icons 16.37.0:** Node.js and OpenTofu.
+- **From SVG Logos** (gilbarbara/logos, at the commit Harness's mark is pinned to): Valkey.
+- **From Devicon 2.16.0:** Microsoft SQL Server and Microsoft Azure.
+- **From Google Cloud's own icon download** (`google-cloud-icons.zip`, Google's product icons for architecture diagrams): Google Kubernetes Engine, Cloud SQL, Memorystore, Persistent Disk, Filestore, Cloud Load Balancing, Cloud Armor, Cloud CDN, Cloud NAT and Firestore. Each vector is kept in `data/originals` by its digest, so the tile never depends on the download staying the same.
+
+The 41 marks already in the set came out of the marks tool byte for byte as before. **What it costs:** 15 vectors, 28 KB; 15 tiles, 217 KB, each loaded once by its digest by any page that draws it.

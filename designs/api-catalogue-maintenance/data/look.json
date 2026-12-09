@@ -40,7 +40,9 @@
     "h": 96,
     "dot": 9,
     "dotGap": 4,
-    "cols": 18
+    "cols": 18,
+    "pic": 20,
+    "picGap": 10
   },
   "lens": {
     "most": 10,

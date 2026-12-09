@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-memorystore",
+  "description": "Memorystore: its mark, for Memorystore, drawn from its vector (cloud.google.com).",
+  "original": "bae742ca70700d459b1214ade7badb1c84c2a5ab0d4a8d84985633dd909a0f7f.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

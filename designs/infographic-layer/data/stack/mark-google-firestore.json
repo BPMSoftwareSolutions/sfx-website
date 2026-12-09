@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-firestore",
+  "description": "Firestore: its mark, for Firestore, drawn from its vector (cloud.google.com).",
+  "original": "50d78e83d1f1f0d6c20c7abc912c90c1fe1b28ddf6e26ab6a3a69e11483499b5.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

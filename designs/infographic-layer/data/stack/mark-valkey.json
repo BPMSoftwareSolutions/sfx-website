@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-valkey",
+  "description": "Valkey: its mark, for Valkey, drawn from its vector (jsDelivr).",
+  "original": "60fa457f9d3580736c7e7599204c10f1299c594f4eef499f323834515e63c386.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-persistent-disk",
+  "description": "Persistent Disk: its mark, for Persistent Disk, drawn from its vector (cloud.google.com).",
+  "original": "4defebdbb7a549a7e351a073149c75a0578586eaa2d71e9857b5d2e3f5156920.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

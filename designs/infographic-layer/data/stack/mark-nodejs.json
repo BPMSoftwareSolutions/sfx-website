@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-nodejs",
+  "description": "Node.js: its mark, for Node.js, drawn from its vector (jsDelivr).",
+  "original": "a9950479c7be3bc1ce0ab1b70edfceb7cd750707a0eaf1fe8a5f7e400eaa5c47.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

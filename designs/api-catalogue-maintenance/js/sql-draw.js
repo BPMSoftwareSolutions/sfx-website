@@ -9,6 +9,7 @@
  * look.json `sql`. Pure: a state in, markup out.
  */
 import { esc } from '../../circuit-maintenance/js/draw.js';
+import { picHtml } from './art.js';
 import { btn, icon } from '../../circuit-maintenance/js/lens.js';
 import { historyOf, linksOf, objectOf, objectsOf, runByOf } from './engineering.js';
 import { clock, cmdOf, dbsOf, dig, dirtyOf, enabledOf, fill, findsOf, nodeOpen, num, onOf, tabOf, when } from './sql.js';
@@ -122,7 +123,7 @@ function toolbarOf(S, D) {
   const dbs = dbsOf(D), db = tab?.db ?? dbs[0].id;
   const items = K.toolbar.map((/** @type {string} */ it) => {
     if (it === '|') return '<i class="sx-sep" aria-hidden="true"></i>';
-    if (it === '@db') return `<span class="sx-dbs" role="radiogroup" aria-label="${esc(W.dbs)}">${dbs.map((d) => btn(`usedb:${d.id}`, { usedb: d.id }, `${icon(d.glyph)}<span>${esc(d.name)}</span>`, `sx-db-b${d.id === db ? ' on' : ''}`, !!tab?.key && d.id !== db)).join('')}</span>`;
+    if (it === '@db') return `<span class="sx-dbs" role="radiogroup" aria-label="${esc(W.dbs)}">${dbs.map((d) => btn(`usedb:${d.id}`, { usedb: d.id }, `${picHtml(D, d.art, d.glyph)}<span>${esc(d.name)}</span>`, `sx-db-b${d.id === db ? ' on' : ''}`, !!tab?.key && d.id !== db)).join('')}</span>`;
     if (it === '@exec') return tab?.run
       ? bt('sql:cancel', cmdOf(S, D, 'cancel'), `${icon('stop')}<span>${esc(W.cancel)}</span><kbd>${esc(W.cancelKey)}</kbd>`, 'tb sx-tb sx-exec is-running', false, ` title="${esc(titleOf(D, 'cancel'))}"`)
       : bt('sql:exec', cmdOf(S, D, 'exec'), `${icon('play')}<span>${esc(W.exec)}</span><kbd>${esc(W.execKey)}</kbd>`, 'tb primary sx-tb sx-exec', !enabledOf(S, D, 'exec'), ` title="${esc(titleOf(D, 'exec'))}"`);
@@ -157,7 +158,7 @@ function explorerOf(S, D) {
       }).join('') : '';
       return `${head}${rows ? `<div class="sx-kids">${rows}</div>` : ''}`;
     }).join('');
-    return `<div class="sx-row sx-db">${btn(`node:${d.id}`, { node: `db:${d.id}` }, `${icon(dbOpen ? 'chev-down' : 'chev-right', 'sx-tw')}${icon(d.glyph)}<span>${esc(d.name)}</span><small>${esc(d.word)}</small>`, 'sx-node')}</div>${dbOpen ? `<div class="sx-kids">${folders || `<p class="sx-none">${esc(W.none)}</p>`}</div>` : ''}`;
+    return `<div class="sx-row sx-db">${btn(`node:${d.id}`, { node: `db:${d.id}` }, `${icon(dbOpen ? 'chev-down' : 'chev-right', 'sx-tw')}${picHtml(D, d.art, d.glyph)}<span>${esc(d.name)}</span><small>${esc(d.word)}</small>`, 'sx-node')}</div>${dbOpen ? `<div class="sx-kids">${folders || `<p class="sx-none">${esc(W.none)}</p>`}</div>` : ''}`;
   }).join('');
   const acts = K.explorerBar.map((/** @type {string} */ id) => bt(`oe:${id}`, cmdOf(S, D, id), `${icon(id === 'explorer' ? 'x' : K.commands[id].glyph)}<span class="sr">${esc(id === 'explorer' ? W.hideExplorer : W.commands[id])}</span>`, 'sx-x', false, ` title="${esc(id === 'explorer' ? `${W.hideExplorer} (${keyOf(D, id)})` : titleOf(D, id))}"`)).join('');
   return `<aside class="sx-explorer" aria-label="${esc(W.explorer)}"><header class="sx-h">${icon('layers')}<b>${esc(W.explorer)}</b><span class="sx-hacts">${acts}</span></header><label class="sx-filter">${icon('search')}<input data-t="input:filter" data-form="filter" value="${esc(S.form.filter ?? '')}" placeholder="${esc(W.filterHint)}" aria-label="${esc(W.filter)}" autocomplete="off" spellcheck="false"></label><div class="sx-tree" role="tree">${dbs}</div></aside>`;

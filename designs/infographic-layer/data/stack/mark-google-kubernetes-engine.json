@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-kubernetes-engine",
+  "description": "Google Kubernetes Engine: its mark, for Google Kubernetes Engine, drawn from its vector (cloud.google.com).",
+  "original": "68aa1382f2447a1cf42739f074bd1f363784a2d995390ee50a40c2b5ea15bfb4.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

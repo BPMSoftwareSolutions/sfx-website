@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-microsoft-sql-server",
+  "description": "Microsoft SQL Server: its mark, for Microsoft SQL Server, drawn from its vector (jsDelivr).",
+  "original": "81092f1212f869e42e18e15bd545bebd570dc68dc943078b5d273ac67c0e6a0c.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

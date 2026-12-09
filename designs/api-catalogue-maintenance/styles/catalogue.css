@@ -543,6 +543,9 @@ button.sx-g { cursor: pointer; }
 .pop-float > b .art-pic { width: 22px; height: 22px; }
 .art-plate.p-dark { fill: #1c2534; stroke: color-mix(in srgb, var(--line2) 90%, transparent); }
 .art-pic.a-mark.p-dark { background: #1c2534; }
+/* A logo where a glyph of 16 px stood: the SQL tree, the toolbar's databases, a choice. */
+.sx-node > .art-pic, .sx-db-b > .art-pic, .opt > .art-pic { width: 18px; height: 18px; }
+.sx-node > .art-pic.a-mark, .sx-db-b > .art-pic.a-mark, .opt > .art-pic.a-mark { padding: 1px; border-radius: 5px; }
 
 /* A tile whose value is a row of icons: each a link to its part, its popup on hover or focus. */
 .tile.gp-row { grid-column: span 2; min-height: 0; }

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-microsoft-azure",
+  "description": "Microsoft Azure: its mark, for Microsoft Azure, drawn from its vector (jsDelivr).",
+  "original": "9a249a368bcc9a1a2fbbad762622eeccc659b833eaf908e80dfc0e6145058292.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

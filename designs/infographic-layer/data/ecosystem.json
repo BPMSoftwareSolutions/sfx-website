@@ -1330,6 +1330,156 @@
         512,
         512
       ]
+    },
+    "mark-nodejs": {
+      "sha256": "a42b783e6f62e04501ac135b7abd060d700ce1d10646d1c11ee0fac3329eeb19",
+      "description": "Node.js: its mark, for Node.js, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-nodejs",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-opentofu": {
+      "sha256": "6bc59db76f2213e3278c3ccf1e993a97190ba6baa8f3e7da9a3bc130d105dce7",
+      "description": "OpenTofu: its mark, for OpenTofu, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-opentofu",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-valkey": {
+      "sha256": "df4d6e3fb26d1c406ef364e371efcbb1320a336ea8cb466af37bf752db2757c7",
+      "description": "Valkey: its mark, for Valkey, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-valkey",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-microsoft-sql-server": {
+      "sha256": "f4b38f63b309a017ee9b9a2675bee4c43e9311c3a3c52474495ef5b75eb93d95",
+      "description": "Microsoft SQL Server: its mark, for Microsoft SQL Server, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-microsoft-sql-server",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-microsoft-azure": {
+      "sha256": "03fab03d1ab86bcc783fb0069edf677ca6376f9ee4e3429c4ec81f13dd2684a7",
+      "description": "Microsoft Azure: its mark, for Microsoft Azure, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-microsoft-azure",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-kubernetes-engine": {
+      "sha256": "16693df201780145f4e4eefdd449c01627c1785b35736b9e8d3daa4323e076a3",
+      "description": "Google Kubernetes Engine: its mark, for Google Kubernetes Engine, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-kubernetes-engine",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-sql": {
+      "sha256": "224cffb1c577d2db8746da5042323cfb060531c9738552df21ce94e7a1c2d3bd",
+      "description": "Cloud SQL: its mark, for Cloud SQL, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-sql",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-memorystore": {
+      "sha256": "7783de244b167c4d13ec2eb599ba2fe6bf9cc6a3bb4644c2f4ac469690c8234a",
+      "description": "Memorystore: its mark, for Memorystore, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-memorystore",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-persistent-disk": {
+      "sha256": "7895e394b5d806e30272a17b7aef2332f74755909f167ed9bc8ab2ee1693b3c9",
+      "description": "Persistent Disk: its mark, for Persistent Disk, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-persistent-disk",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-filestore": {
+      "sha256": "6153673d3246e58181b4ed5805f4fea870c5d4323773805b3567434483c7443d",
+      "description": "Filestore: its mark, for Filestore, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-filestore",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-load-balancing": {
+      "sha256": "f1b275b57137162f8131af43089c2132c3d84c71395cfe2b0633c10abf37edca",
+      "description": "Cloud Load Balancing: its mark, for Cloud Load Balancing, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-load-balancing",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-armor": {
+      "sha256": "acd0a0724573ad06d28ab9e97bdad96d4cf530b4e71dc96e1788e8c534b258da",
+      "description": "Cloud Armor: its mark, for Cloud Armor, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-armor",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-cdn": {
+      "sha256": "ad5ca1381aad654986c2761963cfe5f15896901ee8606314e12bca2bf50356aa",
+      "description": "Cloud CDN: its mark, for Cloud CDN, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-cdn",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-nat": {
+      "sha256": "789651ba948053e26725cd191caabb0aeb0f73dc6b03593710d537dcaed7df8d",
+      "description": "Cloud NAT: its mark, for Cloud NAT, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-nat",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-firestore": {
+      "sha256": "add8fbe462d39e3ba332dfc065387f608acdb2fde576e7a03abc7f59e9cbfed3",
+      "description": "Firestore: its mark, for Firestore, drawn from its vector (cloud.google.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-firestore",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }

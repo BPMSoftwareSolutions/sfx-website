@@ -142,7 +142,9 @@ export function drawCatalogue(S, D) {
     let x = x0;
     for (const [id, v] of parts) {
       const w = D.surface.catalogue.host[id], t = `host:${id}`;
-      body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${glyph(w.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(fill(w.sub, v), Hh.w - 28, 11.5))}</text>`));
+      // sfx-api's kernels stand under its name, each its language's logo.
+      const kernels = id === 'host' ? H.kernels.map((/** @type {string} */ k, /** @type {number} */ n) => { const Lg = D.scale.languages[k] ?? { glyph: 'braces' }; return picSvg(D, Lg.art, Lg.glyph ?? 'braces', x + 16 + n * (Hh.pic + Hh.picGap), y + 62, Hh.pic); }).join('') : '';
+      body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${picSvg(D, w.art, w.glyph, x + 12, y + 12, 20)}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(fill(w.sub, v), Hh.w - 28, 11.5))}</text>${kernels}`));
       if (id === 'bootstrap') D.catalogue.bootstrap.forEach((/** @type {any} */ b, /** @type {number} */ k) => {
         const dx = x + 14 + (k % Hh.cols) * (Hh.dot + Hh.dotGap), dy = y + 60 + Math.floor(k / Hh.cols) * (Hh.dot + Hh.dotGap);
         body.push(`<rect class="ac-boot${b.routes.length ? ' routed' : ''}${on(`boot:${b.id}`)}" x="${dx}" y="${dy}" width="${Hh.dot}" height="${Hh.dot}" rx="2" data-t="${esc(`boot:${b.id}`)}" data-cmd="${cmd({ sel: `boot:${b.id}` })}" tabindex="0" role="button" aria-label="${esc(b.id)}"/>`);

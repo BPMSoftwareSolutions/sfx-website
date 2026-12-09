@@ -15,7 +15,7 @@ import { btn, choices, icon } from '../../circuit-maintenance/js/lens.js';
 import { tile } from './lens.js';
 import { areaPopupOf, capTile, chipOf, headOf, stepsOf } from './areas.js';
 import { blocksOf, filesOf, stageChange } from './engineering.js';
-import { artWord, picHtml, picSvg } from './art.js';
+import { artWord, picChoices, picHtml, picSvg, rowTile } from './art.js';
 import {
   allKernels, applyScale, classNow, costOf, findingsAll, findingsOn, gcpFactsOf, holds, inForce, loadTest, monthOf, planRun, platformOf, podHour, podsOf,
   rpsOf, scaleChange, stageMet, tierOf, tierPlanOf, tiersOf, valuesOf, wordOf,
@@ -278,13 +278,16 @@ function conditionTiles(S, D, c, k) {
 }
 
 /**
- * A tile whose value is a row of icons, the guides: each icon what it stands for (its picture, else its glyph), a link to it, and on hover or
- * focus a popup saying what it indicates. @param {string} t
- * @param {{ word: string, glyph: string, tone?: string, sub?: string, items: { id: string, pic: string, word: string, pop: string, em?: string, n?: number, tone?: string, go: any }[] }} v
+ * Where a tier's holdings stand before the migration moves them, as a row of two icons: the provider they stand on (each database's size and
+ * how full it is in its popup, from the platform's facts) and what the cluster reaches it through. @param {any} D @param {string} key @param {any} T
  */
-function rowTile(t, v) {
-  const items = v.items.map((x) => btn(`ico:${t}:${x.id}`, x.go, `${x.pic}${x.n != null ? `<i class="gp-ico-n">${x.n}</i>` : ''}<span class="pop" role="tooltip"><b>${esc(x.word)}</b><span>${esc(x.pop)}</span>${x.em ? `<em>${esc(x.em)}</em>` : ''}</span>`, `gp-ico tone-${x.tone ?? 'plain'}`)).join('');
-  return `<div class="tile gp-row tone-${v.tone ?? 'plain'}" data-t="tile:${esc(t)}">${icon(v.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(v.word)}</span><span class="gp-icos">${items}</span>${v.sub ? `<small class="tile-s">${esc(v.sub)}</small>` : ''}</div>`;
+function todayTile(D, key, T) {
+  const W = D.surface.gcp.today, F = D.platform[T.facts], gib = (/** @type {number} */ b) => (b / 2 ** 30).toFixed(1);
+  const dbs = ['estate', 'identity'].filter((k) => F[k]).map((k) => fill(W.db, { db: k, sku: F[k].sku, capacity: F[k].capacity, serverless: F[k].serverless ? W.serverless : '', used: gib(F[k].usedBytes), max: gib(F[k].maxBytes) }));
+  return rowTile('t-today', { word: T.word, glyph: 'history', sub: F.server, items: [
+    { id: 'on', pic: picHtml(D, T.art, 'database'), word: artWord(D, T.art), pop: [F.server, ...dbs].join('\n'), em: fill(W.saturated, { n: F.saturated }), go: { sel: `tier:${key}` } },
+    { id: 'via', pic: picHtml(D, T.via, 'route'), word: artWord(D, T.via), pop: fill(W.via, { via: artWord(D, T.via), on: artWord(D, T.art) }), go: { sel: `tier:${key}` } },
+  ] });
 }
 
 /** A tier as an icon of a row: its picture, what it holds now, and what the picture shows. @param {any} S @param {any} D @param {string} id */
@@ -329,10 +332,14 @@ export function gcpLensOf(S, D) {
   if (kind === 'tier' && key) {
     const t = tierOf(D, key), v = valuesOf(S, D, key), fs = foundOn(S, D, key), pods = podsOf(S, D, key), m = monthOf(S, D, key);
     head = headOf({ glyph: t.glyph, pic: picHtml(D, t.art, t.glyph, 'medal-img'), title: t.word, sub: t.holds, tone: worst(fs) === 'danger' ? 'red' : worst(fs) === 'warn' ? 'amber' : 'blue', chips: fs.map((/** @type {any} */ r) => findingChip(D, r)) });
-    for (const s of t.settings.filter((/** @type {any} */ x) => inForce(x, v))) tiles.push(tile(`s-${s.id}`, { word: s.word, glyph: 'sliders', value: wordOf(s, v[s.id]), sub: s.object, pop: `${s.object}\n${s.field}\n\n${S.G.set[key]?.[s.id] !== undefined ? W.applied : s.read ? fill(W.read, { read: s.read, repo: P.source.repository, commit: P.source.commit }) : W.stated}`, go: { gedit: 'gcp-scale', tier: key } }));
+    for (const s of t.settings.filter((/** @type {any} */ x) => inForce(x, v))) {
+      const art = s.choices.find((/** @type {any} */ c) => c.value === v[s.id])?.art ?? s.art;
+      tiles.push(tile(`s-${s.id}`, { word: s.word, glyph: 'sliders', ...(art ? { pic: picHtml(D, art, 'sliders') } : {}), value: wordOf(s, v[s.id]), sub: s.object, pop: `${s.object}\n${s.field}\n\n${S.G.set[key]?.[s.id] !== undefined ? W.applied : s.read ? fill(W.read, { read: s.read, repo: P.source.repository, commit: P.source.commit }) : W.stated}`, go: { gedit: 'gcp-scale', tier: key } }));
+    }
     if (t.pods) tiles.push(tile('t-pods', { word: T.pods, glyph: 'cube', value: pods.length ? fill(W.pods, { n: pods.length, cpu: pods[0].cpu, memory: pods[0].memory }) : W.podsNone, sub: pods.length ? fill(W.kernelsIn, { n: pods[0].kernels.length, roles: [...new Set(pods[0].kernels.map((k) => k.role))].join(', ') }) : W.podsNoneSub, go: pods.length ? { sel: `pod:${pods[0].id}` } : { gedit: 'gcp-scale', tier: key } }));
     if (t.cost || t.pods) tiles.push(tile('t-month', { word: T.month, glyph: 'calc', value: m == null ? W.monthNone : usd(m), sub: m == null ? undefined : t.pods ? fill(T.monthPods, { hour: usd2(pods.reduce((a, p) => a + podHour(D, p.cpu, p.memory, key === 'request'), 0)) }) : T.monthFixed, pop: fill(T.monthPop, { vcpu: D.scale.prices.vcpuHour, gib: D.scale.prices.gibHour, from: D.scale.prices.from }) }));
     if (S.G.receipts[key]) tiles.push(receiptTile(D, S.G.receipts[key]));
+    if (t.today) tiles.push(todayTile(D, key, t.today));
     tiles.push(...listTiles(S, D, t.classes, t.stages, t.capabilities));
     if (t.settings.length) acts.push(act(D, 'gcp-scale', { gedit: 'gcp-scale', tier: key }, { primary: !fs.length }));
     const st = S.X.staged.find((/** @type {any} */ c) => c.area === 'gcp' && c.key === key);
@@ -420,7 +427,7 @@ export function gcpEditorOf(S, D) {
   // A tier's settings, each a row of choices; beside them what the change would do: its plan, the findings it would stand on, its cost.
   const tier = ed.key, t = tierOf(D, tier), was = valuesOf(S, D, tier);
   const now = Object.fromEntries(t.settings.map((/** @type {any} */ s) => [s.id, f[s.id] === undefined ? was[s.id] : f[s.id]]));
-  const fields = t.settings.filter((/** @type {any} */ s) => inForce(s, now)).map((/** @type {any} */ s) => `<div class="fld gp-fld${now[s.id] !== was[s.id] ? ' changed' : ''}"><span>${esc(s.word)}<small>${esc(`${s.object} · ${s.field}`)}</small></span>${choices(S, s.id, s.choices.map((/** @type {any} */ c) => ({ value: c.value, word: c.word })))}</div>`).join('');
+  const fields = t.settings.filter((/** @type {any} */ s) => inForce(s, now)).map((/** @type {any} */ s) => `<div class="fld gp-fld${now[s.id] !== was[s.id] ? ' changed' : ''}"><span>${esc(s.word)}<small>${esc(`${s.object} · ${s.field}`)}</small></span>${picChoices(S, D, s.id, s.choices)}</div>`).join('');
   const plan = tierPlanOf(D, tier, was, now);
   const c = scaleChange(S, D, tier, now);
   const held = !!ed.pre && ed.pre.digest === c.digest, stale = !!ed.pre && !held;

@@ -394,6 +394,35 @@
               }
             }
           },
+          "today": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "facts",
+              "art",
+              "via"
+            ],
+            "description": "Where what the tier holds stands before the migration moves it: the platform facts that say so (platform.json), the provider it stands on and what the cluster reaches it through, each by its logo.",
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "facts": {
+                "enum": [
+                  "databases"
+                ]
+              },
+              "art": {
+                "$ref": "#/$defs/art"
+              },
+              "via": {
+                "$ref": "#/$defs/art"
+              }
+            }
+          },
           "verb": {
             "enum": [
               "scale",
@@ -421,6 +450,10 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 40
+                },
+                "art": {
+                  "$ref": "#/$defs/art",
+                  "description": "The product the setting sets, by its logo, drawn in place of the setting’s glyph."
                 },
                 "object": {
                   "type": "string",
@@ -518,6 +551,10 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 60
+                      },
+                      "art": {
+                        "$ref": "#/$defs/art",
+                        "description": "The product the choice puts in place, by its logo: drawn on the choice, and on the setting while it is chosen."
                       }
                     }
                   }
