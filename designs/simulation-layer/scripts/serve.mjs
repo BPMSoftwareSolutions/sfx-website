@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, loadLayer } from './layer.mjs';
 import { BASE, ROUTES, reviewOf, runPageOf, experimentPageOf, worldPageOf, refusedOf } from './pages.mjs';
 
@@ -93,7 +94,7 @@ export function start(port) {
   });
 }
 
-if (import.meta.url === new URL(process.argv[1] ?? '', 'file://').href) {
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const i = process.argv.indexOf('--port'), port = i >= 0 ? Number(process.argv[i + 1]) : 4189;
   const s = await start(port);
   console.log(s.url);

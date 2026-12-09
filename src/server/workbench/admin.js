@@ -72,6 +72,7 @@ import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
 import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
 import { createLibraryAdmin, isLibraryRoute } from './library-admin.js';
+import { createDesignsAdmin, isDesignsRoute } from './designs-admin.js';
 import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
 import { createSceneBuilder } from './scene-builder.js';
 import { reportOf, reportHtml, reportMarkdown } from '../../lib/workspace/report.js';
@@ -129,7 +130,7 @@ import { createCaptures } from './captures.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|'learning-workspace'|'library-logos'|import('./learning-admin.js').LearningKind} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|'learning-workspace'|'library-logos'|'designs'|'design'|import('./learning-admin.js').LearningKind} PageKind */
 
 /** The id of the coach's section on the learning workspace page: where the coach's posts and links land. */
 const COACH_ANCHOR = 'coach';
@@ -202,6 +203,9 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   libraryCopy: {page: {title: string, description: string}, sets: Record<string, string>},
  *   marks: ReturnType<typeof import('../cms/marks.js').createMarks>,
  *   marksPageSize: number,
+ *   designsCopy: {page: {title: string, description: string}, design: {own: string}},
+ *   designHost: import('./design-host.js').DesignHost,
+ *   designsPolicy: import('../../policy/designs.js').DesignsPolicy,
  *   learningCopy: any,
  *   learningCatalog: any,
  *   learningSources: Readonly<Record<string, string>>,
@@ -342,6 +346,20 @@ export function createWorkbenchAdmin(deps) {
     pageSize: deps.marksPageSize,
     renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
     page: deps.libraryCopy.page,
+  });
+  // Workbench › Designs (policy/designs): every design in the repository's designs folder, and one served on this machine, framed; viewing a
+  // design serves it and admits nothing. The deployed image carries no designs, so there the list is empty.
+  const designsAdmin = createDesignsAdmin({
+    host: deps.designHost,
+    href: paths.designs(),
+    hrefOf: paths.design,
+    refreshSeconds: deps.designsPolicy.start.refreshSeconds,
+    folder: deps.designsPolicy.folder,
+    headers: responseClasses.designPage,
+    renderPage: (req, res, url, viewer, kind, page, data, headers) => render(req, res, url, viewer, kind, data, { page, ...(headers ? { headers } : {}) }),
+    notFound: (req, res, url) => renderer.notFound(req, res, url),
+    page: deps.designsCopy.page,
+    own: deps.designsCopy.design.own,
   });
   // The Learning Studio (designs/learning-studio): declared content drawn as it is, under the project that hosts it, and
   // the course's retained source, checked against its declared digests once, here.
@@ -1255,6 +1273,7 @@ export function createWorkbenchAdmin(deps) {
         return declareAdmin({ req, res, url, viewer, route, post: posted, base: await baseOf(viewer, await docsOf(viewer), undefined) });
       }
       if (isLibraryRoute(route)) return libraryAdmin({ req, res, url, viewer, route, base: await baseOf(viewer, await docsOf(viewer), undefined) });
+      if (isDesignsRoute(route)) return designsAdmin({ req, res, url, viewer, route, base: await baseOf(viewer, await docsOf(viewer), undefined) });
       if (isComposeRoute(route)) {
         const allowed = /** @type {Intent[]} */ ([...(/** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] ?? [])]);
         const posted = req.method === 'POST' ? await readPost(req, res, viewer, allowed, policy.formBodyBytes) : undefined;

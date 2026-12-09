@@ -52,7 +52,8 @@
       "contentType": "text/html; charset=utf-8",
       "disposition": { "inline": "inline", "download": "attachment" }
     },
-    "reviewPage": { "frameSrc": ["'self'"] }
+    "reviewPage": { "frameSrc": ["'self'"] },
+    "designPage": { "frameSrc": ["http://127.0.0.1:*"] }
   },
   "cache": {
     "page": { "noCache": true },

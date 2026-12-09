@@ -37,6 +37,8 @@ export const LEARNING_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 export const LESSON_SLUG = /^(?:[0-9]{2}-[0-9]{1,2}|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
 /** The Learning Studio lesson's tabs after Explore, its own path (contracts/query/workbench-learning.schema.json tab). */
 export const LESSON_TABS = Object.freeze(['predict', 'compare', 'explain', 'check']);
+/** A design's name: its folder under the repository's designs folder (Workbench › Designs; policy/designs). */
+export const DESIGN_NAME = /^[a-z0-9][a-z0-9-]{0,79}$/;
 /** A course file as the source reader addresses it: its own name, unique in its course (content/workbench-learning-catalog). */
 export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
 
@@ -81,6 +83,8 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'view-history', id: string, revision?: number}
  *   | {kind: 'archived'}
  *   | {kind: 'library-logos'}
+ *   | {kind: 'designs'}
+ *   | {kind: 'design', id: string}
  *   | {kind: 'compose'}
  *   | {kind: 'compose-latest'}
  *   | {kind: 'composition', id: string}
@@ -166,6 +170,10 @@ export function workbenchPaths(base) {
     archived: () => `${base}/archived`,
     /** The logo library (designs/marks); ?set= ?q= ?cat= ?mark= ?page= what it shows. */
     libraryLogos: () => `${base}/library/logos`,
+    /** Workbench › Designs: every design in the repository's designs folder (policy/designs); ?q= the search. */
+    designs: () => `${base}/designs`,
+    /** One design, served on this machine and shown framed; ?page= one of its pages. @param {string} name its folder */
+    design: (name) => `${base}/designs/${name}`,
     /** The Capability Composer: the person's compositions (docs/capability-composer-plan.md 7.2). */
     compose: () => `${base}/compose`,
     /** The person's newest composition, or their compositions when they have none: a GET that changes nothing (6.8). */
@@ -213,8 +221,10 @@ export function workbenchPaths(base) {
         if (parts[0] === 'compose') return { kind: 'compose' };
         if (parts[0] === 'author') return { kind: 'author-list' };
         if (parts[0] === 'declare') return { kind: 'declare' };
+        if (parts[0] === 'designs') return { kind: 'designs' };
         return null;
       }
+      if (parts[0] === 'designs') return parts.length === 2 && DESIGN_NAME.test(parts[1]) ? { kind: 'design', id: parts[1] } : null;
       if (parts[0] === 'library') return parts.length === 2 && parts[1] === 'logos' ? { kind: 'library-logos' } : null;
       if (parts[0] === 'network' && parts[1] === 'views') {
         if (parts.length === 2) return { kind: 'views' };

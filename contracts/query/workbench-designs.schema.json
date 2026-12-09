@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-designs/v1.json",
+  "title": "Query parameters of Workbench › Designs",
+  "description": "What Workbench › Designs (/designs under the adminWorkbench endpoint; src/server/workbench/designs-admin.js) reads from its query string: on the list, ?q the search; on a design, ?page the page shown, one of its pages by its path under the design's folder. Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and a page the design doesn't have shows its first.",
+  "$comment": "Apart from query/workbench so that the designs need no version of the workbench's shared contracts.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "q": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[\\p{L}\\p{N} ._:/'’&()+,-]+$",
+      "$comment": "The search: a plain filter over each design's folder name, title and summary."
+    },
+    "page": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*)*$",
+      "$comment": "A path under the design's folder: names of letters, digits, dashes and underscores, with dots inside a name only, so no part is . or .. and none is hidden."
+    }
+  },
+  "examples": [
+    { "q": "circuit" },
+    { "page": "prototype.html" },
+    { "page": "reference/sidefx-learning-studio-spatial-v05/index.html" }
+  ]
+}

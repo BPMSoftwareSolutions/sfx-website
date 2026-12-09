@@ -170,7 +170,7 @@ export async function start({ port = 4185 } = {}) {
   };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === decodeURIComponent(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2), at = args.indexOf('--port');
   const s = await start({ port: at >= 0 ? Number(args[at + 1]) : 4185 });
   console.log(say('serveReview', { url: s.url }));

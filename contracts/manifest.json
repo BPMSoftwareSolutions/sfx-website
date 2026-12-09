@@ -43,7 +43,7 @@
       "description": "Every committed composition case, in bytes: a case keeps only the members its check reads (CE2)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/http/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/http/v3.json",
       "file": "src/policy/http.json",
       "description": "HTTP policy: CSP, security headers, HSTS, the two response classes of the review (the delivered document and the review page that frames it), cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
     },
@@ -376,6 +376,11 @@
       "description": "Admin access policy: which SideFX principals may use the content and lead surfaces; validated at load (src/policy/access.js). Empty admits nobody."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/policy/designs/v1.json",
+      "file": "src/policy/designs.json",
+      "description": "Designs policy: how Workbench › Designs serves the repository's designs on the machine running the app (the designs folder, a design's own server and its port flag, the read-only server of the repository's files, the pages, the start waits); validated at load (src/policy/designs.js)."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/content/identity/v1.json",
       "file": "src/content/identity.json",
       "description": "Admin sign-in copy: the sign-in page, a message per sign-in outcome, the viewer bar and the break-glass challenge."
@@ -649,6 +654,11 @@
       "schema": "https://www.sidefx.io/contracts/content/workbench-library/v1.json",
       "file": "src/content/workbench-library.json",
       "description": "The logo library's and Insert a logo's own words (src/content/workbench.js libraryCopy; designs/marks): navigation, each set's title, the search, categories, counts and empty states, a logo's detail and the picker. The chrome's words only: every mark's title, source and terms are data (cms/mark)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-designs/v1.json",
+      "file": "src/content/workbench-designs.json",
+      "description": "Workbench › Designs: the words of the designs list and of a design served in the workbench."
     },
     {
       "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
@@ -2976,7 +2986,7 @@
       "description": "Every Layout drop-down a Learning Studio page draws, recorded by the learning observation tests (test/helpers/workbench-learning.js layoutsObserved) from the markup and by the layouts' unit test (test/contracts/learning-infographics.test.js) with the same helper: a select in a form with a button, the Reveal flow's layouts in order, the one shown selected, before Flat | Spatial and Dark | Light"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
+      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v5.json",
       "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages, the workbench review page and the delivered document its page route serves) in development, HTTPS and production modes (test/contracts/observed.test.js)"
     },
     {
@@ -2992,7 +3002,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v50.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v51.json",
       "description": "Every ctx the server passes to a view while the observation tests request every route of the site: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {

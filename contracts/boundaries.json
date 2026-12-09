@@ -599,6 +599,12 @@
           "enforcedBy": [
             "runtime-validator"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/workbench-designs/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },
@@ -629,7 +635,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v50.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v51.json",
           "enforcedBy": [
             "observed"
           ]
@@ -655,7 +661,7 @@
       "carries": "Security headers (CSP, HSTS, framing), cache classes, compression and limits on every response",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/http/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/http/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -663,7 +669,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
+          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v5.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1502,6 +1508,13 @@
           ]
         },
         {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-designs/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
           "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v9.json",
           "enforcedBy": [
             "runtime-data",
@@ -1989,6 +2002,22 @@
           "schema": "https://www.sidefx.io/contracts/content/identity/v1.json",
           "enforcedBy": [
             "runtime-data",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workbench-designs",
+      "from": "operator",
+      "to": "server",
+      "carries": "How Workbench › Designs serves the repository's designs on the machine running the app",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/designs/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
             "editor-bundle"
           ]
         }

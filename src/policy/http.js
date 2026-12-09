@@ -30,6 +30,7 @@ import { loadData } from '../lib/data.js';
  *       disposition: {inline: string, download: string},
  *     },
  *     reviewPage: {frameSrc: string[]},
+ *     designPage: {frameSrc: string[]},
  *   },
  *   cache: {page: CacheDirective, private: CacheDirective, versionedAsset: CacheDirective, unversionedAsset: CacheDirective, feed: CacheDirective},
  *   compression: {encodings: string[], dynamic: CompressionLevels, static: CompressionLevels},

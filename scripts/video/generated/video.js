@@ -3,15 +3,15 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_google_error = validate2085;
-const schema3905 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/google-error/v1.json","title":"Google's answer: a refusal","description":"What Google answers when it refuses a request: the API's error object (its code, message and reasons) or the OAuth token endpoint's error and description. The publisher validates it and stops with its message, never partly using what it asked for.","type":"object","required":["error"],"oneOf":[{"properties":{"error":{"type":"object","required":["code","message"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"errors":{"type":"array","items":{"type":"object","properties":{"reason":{"type":"string"},"message":{"type":"string"}}}}}}}},{"properties":{"error":{"type":"string","minLength":1},"error_description":{"type":"string"}}}]};
+export const validate_google_error = validate2086;
+const schema3906 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/google-error/v1.json","title":"Google's answer: a refusal","description":"What Google answers when it refuses a request: the API's error object (its code, message and reasons) or the OAuth token endpoint's error and description. The publisher validates it and stops with its message, never partly using what it asked for.","type":"object","required":["error"],"oneOf":[{"properties":{"error":{"type":"object","required":["code","message"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"errors":{"type":"array","items":{"type":"object","properties":{"reason":{"type":"string"},"message":{"type":"string"}}}}}}}},{"properties":{"error":{"type":"string","minLength":1},"error_description":{"type":"string"}}}]};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate2085(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2086(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/google-error/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2085.evaluated;
+const evaluated0 = validate2086.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -245,32 +245,32 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate2085.errors = vErrors;
+validate2086.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate2085.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate2086.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_production = validate2086;
-const schema3906 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/production/v3.json","title":"A spatial film and its independently renderable editions","type":"object","additionalProperties":false,"required":["version","id","scene","editions"],"properties":{"version":{"const":1},"id":{"$ref":"#/$defs/id"},"scene":{"$ref":"#/$defs/id"},"editions":{"type":"array","minItems":1,"x-uniqueBy":"id","items":{"$ref":"#/$defs/edition"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"time":{"type":"number","minimum":0},"positive":{"type":"number","exclusiveMinimum":0},"vector":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},"edition":{"type":"object","additionalProperties":false,"required":["id","profile","narration","captions"],"properties":{"id":{"$ref":"#/$defs/id"},"profile":{"$ref":"#/$defs/id"},"range":{"type":"object","required":["from","to"],"additionalProperties":false,"properties":{"from":{"$ref":"#/$defs/time"},"to":{"$ref":"#/$defs/positive"}}},"choices":{"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/id"}},"narration":{"oneOf":[{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"silent"}}},{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"spoken"},"voice":{"type":"string","minLength":1},"pitch":{"enum":["low","default","high"]},"pace":{"$ref":"#/$defs/positive"},"lines":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","required":["start","say"],"additionalProperties":false,"properties":{"start":{"$ref":"#/$defs/time"},"say":{"type":"string","minLength":1}}}}}}]},"captions":{"enum":["srt","none"]},"thumbnail":{"type":"object","additionalProperties":false,"required":["at","title"],"description":"The delivery's thumbnail: the film's picture at one authored second, with a card in the policy's thumbnail style.","properties":{"at":{"$ref":"#/$defs/time","description":"The authored second whose picture it shows."},"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1}}},"youtube":{"type":"object","additionalProperties":false,"required":["title","description","tags","category","language","privacy","madeForKids","captionTrack"],"description":"How the edition is published to YouTube. The description's paragraphs come first; the scene's own source note and the delivery's chapters, as YouTube timestamps, are added after them.","properties":{"title":{"type":"string","minLength":1,"maxLength":100},"description":{"type":"array","minItems":1,"items":{"type":"string","minLength":1,"pattern":"^[^<>]*$"},"description":"Paragraphs, in order. YouTube refuses angle brackets in a description."},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^<>,]*$"}},"category":{"type":"string","pattern":"^[0-9]+$","description":"A YouTube video category id (28: Science & Technology)."},"language":{"type":"string","pattern":"^[a-z]{2}(-[A-Z]{2})?$","description":"The language of its title, description, narration and captions."},"privacy":{"enum":["private","unlisted","public"],"description":"The visibility it is uploaded with. An API project YouTube has not audited has its uploads held private whatever is asked."},"madeForKids":{"type":"boolean"},"captionTrack":{"type":"string","minLength":1,"maxLength":150,"description":"The name the delivery's caption track carries in the player's caption menu, beside its language."}}},"titleCard":{"type":"object","additionalProperties":false,"required":["title","start","fadeIn","hold","fadeOut"],"description":"A title card over the picture as the film begins, in the production policy's house style: the site's mark and name, the title, and an optional subtitle. Its times are seconds of the finished film.","properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1},"start":{"$ref":"#/$defs/time"},"fadeIn":{"$ref":"#/$defs/positive"},"hold":{"$ref":"#/$defs/time"},"fadeOut":{"$ref":"#/$defs/positive"}}},"shots":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","additionalProperties":false,"required":["start","seconds","shot","view"],"properties":{"start":{"$ref":"#/$defs/time"},"seconds":{"$ref":"#/$defs/positive"},"shot":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"view":{"$ref":"#/$defs/id"},"zoom":{"$ref":"#/$defs/positive"},"endZoom":{"$ref":"#/$defs/positive"},"orbit":{"type":"number"}}}},"scene":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"title":{"type":"string","minLength":1},"exposure":{"$ref":"#/$defs/positive"},"placements":{"type":"array","minItems":1,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id"],"minProperties":2,"properties":{"id":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vector"},"on":{"$ref":"#/$defs/id"},"facing":{"type":"number"},"scale":{"oneOf":[{"$ref":"#/$defs/positive"},{"$ref":"#/$defs/vector"}]}}}}}}},"if":{"properties":{"narration":{"type":"object","properties":{"mode":{"const":"silent"}}}}},"then":{"properties":{"captions":{"const":"none"}}}}}};
-const schema3907 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$"};
+export const validate_production = validate2087;
+const schema3907 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/production/v3.json","title":"A spatial film and its independently renderable editions","type":"object","additionalProperties":false,"required":["version","id","scene","editions"],"properties":{"version":{"const":1},"id":{"$ref":"#/$defs/id"},"scene":{"$ref":"#/$defs/id"},"editions":{"type":"array","minItems":1,"x-uniqueBy":"id","items":{"$ref":"#/$defs/edition"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"time":{"type":"number","minimum":0},"positive":{"type":"number","exclusiveMinimum":0},"vector":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},"edition":{"type":"object","additionalProperties":false,"required":["id","profile","narration","captions"],"properties":{"id":{"$ref":"#/$defs/id"},"profile":{"$ref":"#/$defs/id"},"range":{"type":"object","required":["from","to"],"additionalProperties":false,"properties":{"from":{"$ref":"#/$defs/time"},"to":{"$ref":"#/$defs/positive"}}},"choices":{"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/id"}},"narration":{"oneOf":[{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"silent"}}},{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"spoken"},"voice":{"type":"string","minLength":1},"pitch":{"enum":["low","default","high"]},"pace":{"$ref":"#/$defs/positive"},"lines":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","required":["start","say"],"additionalProperties":false,"properties":{"start":{"$ref":"#/$defs/time"},"say":{"type":"string","minLength":1}}}}}}]},"captions":{"enum":["srt","none"]},"thumbnail":{"type":"object","additionalProperties":false,"required":["at","title"],"description":"The delivery's thumbnail: the film's picture at one authored second, with a card in the policy's thumbnail style.","properties":{"at":{"$ref":"#/$defs/time","description":"The authored second whose picture it shows."},"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1}}},"youtube":{"type":"object","additionalProperties":false,"required":["title","description","tags","category","language","privacy","madeForKids","captionTrack"],"description":"How the edition is published to YouTube. The description's paragraphs come first; the scene's own source note and the delivery's chapters, as YouTube timestamps, are added after them.","properties":{"title":{"type":"string","minLength":1,"maxLength":100},"description":{"type":"array","minItems":1,"items":{"type":"string","minLength":1,"pattern":"^[^<>]*$"},"description":"Paragraphs, in order. YouTube refuses angle brackets in a description."},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^<>,]*$"}},"category":{"type":"string","pattern":"^[0-9]+$","description":"A YouTube video category id (28: Science & Technology)."},"language":{"type":"string","pattern":"^[a-z]{2}(-[A-Z]{2})?$","description":"The language of its title, description, narration and captions."},"privacy":{"enum":["private","unlisted","public"],"description":"The visibility it is uploaded with. An API project YouTube has not audited has its uploads held private whatever is asked."},"madeForKids":{"type":"boolean"},"captionTrack":{"type":"string","minLength":1,"maxLength":150,"description":"The name the delivery's caption track carries in the player's caption menu, beside its language."}}},"titleCard":{"type":"object","additionalProperties":false,"required":["title","start","fadeIn","hold","fadeOut"],"description":"A title card over the picture as the film begins, in the production policy's house style: the site's mark and name, the title, and an optional subtitle. Its times are seconds of the finished film.","properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1},"start":{"$ref":"#/$defs/time"},"fadeIn":{"$ref":"#/$defs/positive"},"hold":{"$ref":"#/$defs/time"},"fadeOut":{"$ref":"#/$defs/positive"}}},"shots":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","additionalProperties":false,"required":["start","seconds","shot","view"],"properties":{"start":{"$ref":"#/$defs/time"},"seconds":{"$ref":"#/$defs/positive"},"shot":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"view":{"$ref":"#/$defs/id"},"zoom":{"$ref":"#/$defs/positive"},"endZoom":{"$ref":"#/$defs/positive"},"orbit":{"type":"number"}}}},"scene":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"title":{"type":"string","minLength":1},"exposure":{"$ref":"#/$defs/positive"},"placements":{"type":"array","minItems":1,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id"],"minProperties":2,"properties":{"id":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vector"},"on":{"$ref":"#/$defs/id"},"facing":{"type":"number"},"scale":{"oneOf":[{"$ref":"#/$defs/positive"},{"$ref":"#/$defs/vector"}]}}}}}}},"if":{"properties":{"narration":{"type":"object","properties":{"mode":{"const":"silent"}}}}},"then":{"properties":{"captions":{"const":"none"}}}}}};
+const schema3908 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$"};
 const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
-const schema3909 = {"type":"object","additionalProperties":false,"required":["id","profile","narration","captions"],"properties":{"id":{"$ref":"#/$defs/id"},"profile":{"$ref":"#/$defs/id"},"range":{"type":"object","required":["from","to"],"additionalProperties":false,"properties":{"from":{"$ref":"#/$defs/time"},"to":{"$ref":"#/$defs/positive"}}},"choices":{"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/id"}},"narration":{"oneOf":[{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"silent"}}},{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"spoken"},"voice":{"type":"string","minLength":1},"pitch":{"enum":["low","default","high"]},"pace":{"$ref":"#/$defs/positive"},"lines":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","required":["start","say"],"additionalProperties":false,"properties":{"start":{"$ref":"#/$defs/time"},"say":{"type":"string","minLength":1}}}}}}]},"captions":{"enum":["srt","none"]},"thumbnail":{"type":"object","additionalProperties":false,"required":["at","title"],"description":"The delivery's thumbnail: the film's picture at one authored second, with a card in the policy's thumbnail style.","properties":{"at":{"$ref":"#/$defs/time","description":"The authored second whose picture it shows."},"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1}}},"youtube":{"type":"object","additionalProperties":false,"required":["title","description","tags","category","language","privacy","madeForKids","captionTrack"],"description":"How the edition is published to YouTube. The description's paragraphs come first; the scene's own source note and the delivery's chapters, as YouTube timestamps, are added after them.","properties":{"title":{"type":"string","minLength":1,"maxLength":100},"description":{"type":"array","minItems":1,"items":{"type":"string","minLength":1,"pattern":"^[^<>]*$"},"description":"Paragraphs, in order. YouTube refuses angle brackets in a description."},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^<>,]*$"}},"category":{"type":"string","pattern":"^[0-9]+$","description":"A YouTube video category id (28: Science & Technology)."},"language":{"type":"string","pattern":"^[a-z]{2}(-[A-Z]{2})?$","description":"The language of its title, description, narration and captions."},"privacy":{"enum":["private","unlisted","public"],"description":"The visibility it is uploaded with. An API project YouTube has not audited has its uploads held private whatever is asked."},"madeForKids":{"type":"boolean"},"captionTrack":{"type":"string","minLength":1,"maxLength":150,"description":"The name the delivery's caption track carries in the player's caption menu, beside its language."}}},"titleCard":{"type":"object","additionalProperties":false,"required":["title","start","fadeIn","hold","fadeOut"],"description":"A title card over the picture as the film begins, in the production policy's house style: the site's mark and name, the title, and an optional subtitle. Its times are seconds of the finished film.","properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1},"start":{"$ref":"#/$defs/time"},"fadeIn":{"$ref":"#/$defs/positive"},"hold":{"$ref":"#/$defs/time"},"fadeOut":{"$ref":"#/$defs/positive"}}},"shots":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","additionalProperties":false,"required":["start","seconds","shot","view"],"properties":{"start":{"$ref":"#/$defs/time"},"seconds":{"$ref":"#/$defs/positive"},"shot":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"view":{"$ref":"#/$defs/id"},"zoom":{"$ref":"#/$defs/positive"},"endZoom":{"$ref":"#/$defs/positive"},"orbit":{"type":"number"}}}},"scene":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"title":{"type":"string","minLength":1},"exposure":{"$ref":"#/$defs/positive"},"placements":{"type":"array","minItems":1,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id"],"minProperties":2,"properties":{"id":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vector"},"on":{"$ref":"#/$defs/id"},"facing":{"type":"number"},"scale":{"oneOf":[{"$ref":"#/$defs/positive"},{"$ref":"#/$defs/vector"}]}}}}}}},"if":{"properties":{"narration":{"type":"object","properties":{"mode":{"const":"silent"}}}}},"then":{"properties":{"captions":{"const":"none"}}}};
-const schema3912 = {"type":"number","minimum":0};
-const schema3913 = {"type":"number","exclusiveMinimum":0};
-const schema3931 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}};
+const schema3910 = {"type":"object","additionalProperties":false,"required":["id","profile","narration","captions"],"properties":{"id":{"$ref":"#/$defs/id"},"profile":{"$ref":"#/$defs/id"},"range":{"type":"object","required":["from","to"],"additionalProperties":false,"properties":{"from":{"$ref":"#/$defs/time"},"to":{"$ref":"#/$defs/positive"}}},"choices":{"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/id"}},"narration":{"oneOf":[{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"silent"}}},{"type":"object","additionalProperties":false,"required":["mode"],"properties":{"mode":{"const":"spoken"},"voice":{"type":"string","minLength":1},"pitch":{"enum":["low","default","high"]},"pace":{"$ref":"#/$defs/positive"},"lines":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","required":["start","say"],"additionalProperties":false,"properties":{"start":{"$ref":"#/$defs/time"},"say":{"type":"string","minLength":1}}}}}}]},"captions":{"enum":["srt","none"]},"thumbnail":{"type":"object","additionalProperties":false,"required":["at","title"],"description":"The delivery's thumbnail: the film's picture at one authored second, with a card in the policy's thumbnail style.","properties":{"at":{"$ref":"#/$defs/time","description":"The authored second whose picture it shows."},"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1}}},"youtube":{"type":"object","additionalProperties":false,"required":["title","description","tags","category","language","privacy","madeForKids","captionTrack"],"description":"How the edition is published to YouTube. The description's paragraphs come first; the scene's own source note and the delivery's chapters, as YouTube timestamps, are added after them.","properties":{"title":{"type":"string","minLength":1,"maxLength":100},"description":{"type":"array","minItems":1,"items":{"type":"string","minLength":1,"pattern":"^[^<>]*$"},"description":"Paragraphs, in order. YouTube refuses angle brackets in a description."},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^<>,]*$"}},"category":{"type":"string","pattern":"^[0-9]+$","description":"A YouTube video category id (28: Science & Technology)."},"language":{"type":"string","pattern":"^[a-z]{2}(-[A-Z]{2})?$","description":"The language of its title, description, narration and captions."},"privacy":{"enum":["private","unlisted","public"],"description":"The visibility it is uploaded with. An API project YouTube has not audited has its uploads held private whatever is asked."},"madeForKids":{"type":"boolean"},"captionTrack":{"type":"string","minLength":1,"maxLength":150,"description":"The name the delivery's caption track carries in the player's caption menu, beside its language."}}},"titleCard":{"type":"object","additionalProperties":false,"required":["title","start","fadeIn","hold","fadeOut"],"description":"A title card over the picture as the film begins, in the production policy's house style: the site's mark and name, the title, and an optional subtitle. Its times are seconds of the finished film.","properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string","minLength":1},"start":{"$ref":"#/$defs/time"},"fadeIn":{"$ref":"#/$defs/positive"},"hold":{"$ref":"#/$defs/time"},"fadeOut":{"$ref":"#/$defs/positive"}}},"shots":{"type":"array","minItems":1,"x-uniqueBy":"start","items":{"type":"object","additionalProperties":false,"required":["start","seconds","shot","view"],"properties":{"start":{"$ref":"#/$defs/time"},"seconds":{"$ref":"#/$defs/positive"},"shot":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"view":{"$ref":"#/$defs/id"},"zoom":{"$ref":"#/$defs/positive"},"endZoom":{"$ref":"#/$defs/positive"},"orbit":{"type":"number"}}}},"scene":{"type":"object","additionalProperties":false,"minProperties":1,"properties":{"title":{"type":"string","minLength":1},"exposure":{"$ref":"#/$defs/positive"},"placements":{"type":"array","minItems":1,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id"],"minProperties":2,"properties":{"id":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/vector"},"on":{"$ref":"#/$defs/id"},"facing":{"type":"number"},"scale":{"oneOf":[{"$ref":"#/$defs/positive"},{"$ref":"#/$defs/vector"}]}}}}}}},"if":{"properties":{"narration":{"type":"object","properties":{"mode":{"const":"silent"}}}}},"then":{"properties":{"captions":{"const":"none"}}}};
+const schema3913 = {"type":"number","minimum":0};
+const schema3914 = {"type":"number","exclusiveMinimum":0};
+const schema3932 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}};
 const func80 = Object.prototype.hasOwnProperty;
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern2664 = new RegExp("^[^<>]*$", "u");
-const pattern2665 = new RegExp("^[^<>,]*$", "u");
+const pattern2666 = new RegExp("^[^<>]*$", "u");
+const pattern2667 = new RegExp("^[^<>,]*$", "u");
 const pattern8 = new RegExp("^[0-9]+$", "u");
-const pattern2667 = new RegExp("^[a-z]{2}(-[A-Z]{2})?$", "u");
+const pattern2669 = new RegExp("^[a-z]{2}(-[A-Z]{2})?$", "u");
 
-function validate2087(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2088(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2087.evaluated;
+const evaluated0 = validate2088.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -398,7 +398,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema3909.properties, key0))){
+if(!(func80.call(schema3910.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -754,7 +754,7 @@ errors++;
 if(data10.pitch !== undefined){
 let data14 = data10.pitch;
 if(!(((data14 === "low") || (data14 === "default")) || (data14 === "high"))){
-const err36 = {instancePath:instancePath+"/narration/pitch",schemaPath:"#/properties/narration/oneOf/1/properties/pitch/enum",keyword:"enum",params:{allowedValues: schema3909.properties.narration.oneOf[1].properties.pitch.enum},message:"must be equal to one of the allowed values"};
+const err36 = {instancePath:instancePath+"/narration/pitch",schemaPath:"#/properties/narration/oneOf/1/properties/pitch/enum",keyword:"enum",params:{allowedValues: schema3910.properties.narration.oneOf[1].properties.pitch.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -972,7 +972,7 @@ vErrors = null;
 if(data.captions !== undefined){
 let data20 = data.captions;
 if(!((data20 === "srt") || (data20 === "none"))){
-const err52 = {instancePath:instancePath+"/captions",schemaPath:"#/properties/captions/enum",keyword:"enum",params:{allowedValues: schema3909.properties.captions.enum},message:"must be equal to one of the allowed values"};
+const err52 = {instancePath:instancePath+"/captions",schemaPath:"#/properties/captions/enum",keyword:"enum",params:{allowedValues: schema3910.properties.captions.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -1261,7 +1261,7 @@ vErrors.push(err76);
 }
 errors++;
 }
-if(!pattern2664.test(data28)){
+if(!pattern2666.test(data28)){
 const err77 = {instancePath:instancePath+"/youtube/description/" + i1,schemaPath:"#/properties/youtube/properties/description/items/pattern",keyword:"pattern",params:{pattern: "^[^<>]*$"},message:"must match pattern \""+"^[^<>]*$"+"\""};
 if(vErrors === null){
 vErrors = [err77];
@@ -1322,7 +1322,7 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(!pattern2665.test(data30)){
+if(!pattern2667.test(data30)){
 const err82 = {instancePath:instancePath+"/youtube/tags/" + i2,schemaPath:"#/properties/youtube/properties/tags/items/pattern",keyword:"pattern",params:{pattern: "^[^<>,]*$"},message:"must match pattern \""+"^[^<>,]*$"+"\""};
 if(vErrors === null){
 vErrors = [err82];
@@ -1408,7 +1408,7 @@ errors++;
 if(data25.language !== undefined){
 let data32 = data25.language;
 if(typeof data32 === "string"){
-if(!pattern2667.test(data32)){
+if(!pattern2669.test(data32)){
 const err88 = {instancePath:instancePath+"/youtube/language",schemaPath:"#/properties/youtube/properties/language/pattern",keyword:"pattern",params:{pattern: "^[a-z]{2}(-[A-Z]{2})?$"},message:"must match pattern \""+"^[a-z]{2}(-[A-Z]{2})?$"+"\""};
 if(vErrors === null){
 vErrors = [err88];
@@ -1433,7 +1433,7 @@ errors++;
 if(data25.privacy !== undefined){
 let data33 = data25.privacy;
 if(!(((data33 === "private") || (data33 === "unlisted")) || (data33 === "public"))){
-const err90 = {instancePath:instancePath+"/youtube/privacy",schemaPath:"#/properties/youtube/properties/privacy/enum",keyword:"enum",params:{allowedValues: schema3909.properties.youtube.properties.privacy.enum},message:"must be equal to one of the allowed values"};
+const err90 = {instancePath:instancePath+"/youtube/privacy",schemaPath:"#/properties/youtube/properties/privacy/enum",keyword:"enum",params:{allowedValues: schema3910.properties.youtube.properties.privacy.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -2447,17 +2447,17 @@ vErrors.push(err170);
 }
 errors++;
 }
-validate2087.errors = vErrors;
+validate2088.errors = vErrors;
 return errors === 0;
 }
-validate2087.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2088.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2086(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2087(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/production/v3.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2086.evaluated;
+const evaluated0 = validate2087.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2594,8 +2594,8 @@ errors++;
 }
 const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate2087(data3[i0], {instancePath:instancePath+"/editions/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2087.errors : vErrors.concat(validate2087.errors);
+if(!(validate2088(data3[i0], {instancePath:instancePath+"/editions/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2088.errors : vErrors.concat(validate2088.errors);
 errors = vErrors.length;
 }
 }
@@ -2632,21 +2632,21 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate2086.errors = vErrors;
+validate2087.errors = vErrors;
 return errors === 0;
 }
-validate2086.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2087.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_profile = validate2089;
-const schema3935 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/profile/v1.json","title":"Video delivery profile","type":"object","additionalProperties":false,"required":["container","width","height","fps","captureCodec","videoBitrate","audioBitrate"],"properties":{"container":{"enum":["mp4","webm"]},"width":{"type":"integer","minimum":2,"multipleOf":2},"height":{"type":"integer","minimum":2,"multipleOf":2},"fps":{"type":"integer","minimum":1},"captureCodec":{"type":"string","pattern":"^avc1\\.64[0-9a-fA-F]{4}$","description":"H.264 High profile and level requested from the browser encoder."},"videoBitrate":{"type":"integer","minimum":1},"audioBitrate":{"type":"integer","minimum":1}}};
-const pattern2672 = new RegExp("^avc1\\.64[0-9a-fA-F]{4}$", "u");
+export const validate_profile = validate2090;
+const schema3936 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/profile/v1.json","title":"Video delivery profile","type":"object","additionalProperties":false,"required":["container","width","height","fps","captureCodec","videoBitrate","audioBitrate"],"properties":{"container":{"enum":["mp4","webm"]},"width":{"type":"integer","minimum":2,"multipleOf":2},"height":{"type":"integer","minimum":2,"multipleOf":2},"fps":{"type":"integer","minimum":1},"captureCodec":{"type":"string","pattern":"^avc1\\.64[0-9a-fA-F]{4}$","description":"H.264 High profile and level requested from the browser encoder."},"videoBitrate":{"type":"integer","minimum":1},"audioBitrate":{"type":"integer","minimum":1}}};
+const pattern2674 = new RegExp("^avc1\\.64[0-9a-fA-F]{4}$", "u");
 
-function validate2089(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2090(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/profile/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2089.evaluated;
+const evaluated0 = validate2090.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2739,7 +2739,7 @@ errors++;
 if(data.container !== undefined){
 let data0 = data.container;
 if(!((data0 === "mp4") || (data0 === "webm"))){
-const err8 = {instancePath:instancePath+"/container",schemaPath:"#/properties/container/enum",keyword:"enum",params:{allowedValues: schema3935.properties.container.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/container",schemaPath:"#/properties/container/enum",keyword:"enum",params:{allowedValues: schema3936.properties.container.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -2849,7 +2849,7 @@ errors++;
 if(data.captureCodec !== undefined){
 let data4 = data.captureCodec;
 if(typeof data4 === "string"){
-if(!pattern2672.test(data4)){
+if(!pattern2674.test(data4)){
 const err17 = {instancePath:instancePath+"/captureCodec",schemaPath:"#/properties/captureCodec/pattern",keyword:"pattern",params:{pattern: "^avc1\\.64[0-9a-fA-F]{4}$"},message:"must match pattern \""+"^avc1\\.64[0-9a-fA-F]{4}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -2932,24 +2932,24 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate2089.errors = vErrors;
+validate2090.errors = vErrors;
 return errors === 0;
 }
-validate2089.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2090.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_publication = validate2090;
-const schema3936 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/publication/v1.json","title":"A published delivery","description":"What the publisher records once a delivery is on YouTube, at the policy's youtube.publications path: which delivery (by its receipt's input digest) went to which video, with the visibility asked for and the one YouTube gave it, and whether the thumbnail and captions were set. A delivery with a record is never uploaded again.","type":"object","additionalProperties":false,"required":["version","production","edition","inputDigest","videoId","url","channelId","asked","privacy","thumbnail","published"],"properties":{"version":{"const":1},"production":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"edition":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"inputDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"videoId":{"type":"string","pattern":"^[A-Za-z0-9_-]{6,}$"},"url":{"type":"string","pattern":"^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$"},"channelId":{"type":"string","minLength":1},"asked":{"enum":["private","unlisted","public"]},"privacy":{"enum":["private","unlisted","public"]},"thumbnail":{"type":"boolean","description":"Whether YouTube accepted the thumbnail (a channel without custom thumbnails refuses it)."},"captionId":{"type":"string","minLength":1},"published":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"}}};
-const pattern1394 = new RegExp("^[0-9a-f]{64}$", "u");
-const pattern2676 = new RegExp("^[A-Za-z0-9_-]{6,}$", "u");
-const pattern2677 = new RegExp("^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$", "u");
+export const validate_publication = validate2091;
+const schema3937 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/publication/v1.json","title":"A published delivery","description":"What the publisher records once a delivery is on YouTube, at the policy's youtube.publications path: which delivery (by its receipt's input digest) went to which video, with the visibility asked for and the one YouTube gave it, and whether the thumbnail and captions were set. A delivery with a record is never uploaded again.","type":"object","additionalProperties":false,"required":["version","production","edition","inputDigest","videoId","url","channelId","asked","privacy","thumbnail","published"],"properties":{"version":{"const":1},"production":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"edition":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"inputDigest":{"type":"string","pattern":"^[0-9a-f]{64}$"},"videoId":{"type":"string","pattern":"^[A-Za-z0-9_-]{6,}$"},"url":{"type":"string","pattern":"^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$"},"channelId":{"type":"string","minLength":1},"asked":{"enum":["private","unlisted","public"]},"privacy":{"enum":["private","unlisted","public"]},"thumbnail":{"type":"boolean","description":"Whether YouTube accepted the thumbnail (a channel without custom thumbnails refuses it)."},"captionId":{"type":"string","minLength":1},"published":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"}}};
+const pattern1396 = new RegExp("^[0-9a-f]{64}$", "u");
+const pattern2678 = new RegExp("^[A-Za-z0-9_-]{6,}$", "u");
+const pattern2679 = new RegExp("^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$", "u");
 const pattern132 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 
-function validate2090(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2091(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/publication/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2090.evaluated;
+const evaluated0 = validate2091.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3068,7 +3068,7 @@ vErrors.push(err10);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema3936.properties, key0))){
+if(!(func80.call(schema3937.properties, key0))){
 const err11 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err11];
@@ -3144,7 +3144,7 @@ errors++;
 if(data.inputDigest !== undefined){
 let data3 = data.inputDigest;
 if(typeof data3 === "string"){
-if(!pattern1394.test(data3)){
+if(!pattern1396.test(data3)){
 const err17 = {instancePath:instancePath+"/inputDigest",schemaPath:"#/properties/inputDigest/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -3169,7 +3169,7 @@ errors++;
 if(data.videoId !== undefined){
 let data4 = data.videoId;
 if(typeof data4 === "string"){
-if(!pattern2676.test(data4)){
+if(!pattern2678.test(data4)){
 const err19 = {instancePath:instancePath+"/videoId",schemaPath:"#/properties/videoId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]{6,}$"},message:"must match pattern \""+"^[A-Za-z0-9_-]{6,}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -3194,7 +3194,7 @@ errors++;
 if(data.url !== undefined){
 let data5 = data.url;
 if(typeof data5 === "string"){
-if(!pattern2677.test(data5)){
+if(!pattern2679.test(data5)){
 const err21 = {instancePath:instancePath+"/url",schemaPath:"#/properties/url/pattern",keyword:"pattern",params:{pattern: "^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$"},message:"must match pattern \""+"^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -3244,7 +3244,7 @@ errors++;
 if(data.asked !== undefined){
 let data7 = data.asked;
 if(!(((data7 === "private") || (data7 === "unlisted")) || (data7 === "public"))){
-const err25 = {instancePath:instancePath+"/asked",schemaPath:"#/properties/asked/enum",keyword:"enum",params:{allowedValues: schema3936.properties.asked.enum},message:"must be equal to one of the allowed values"};
+const err25 = {instancePath:instancePath+"/asked",schemaPath:"#/properties/asked/enum",keyword:"enum",params:{allowedValues: schema3937.properties.asked.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -3257,7 +3257,7 @@ errors++;
 if(data.privacy !== undefined){
 let data8 = data.privacy;
 if(!(((data8 === "private") || (data8 === "unlisted")) || (data8 === "public"))){
-const err26 = {instancePath:instancePath+"/privacy",schemaPath:"#/properties/privacy/enum",keyword:"enum",params:{allowedValues: schema3936.properties.privacy.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/privacy",schemaPath:"#/properties/privacy/enum",keyword:"enum",params:{allowedValues: schema3937.properties.privacy.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -3340,24 +3340,24 @@ vErrors.push(err32);
 }
 errors++;
 }
-validate2090.errors = vErrors;
+validate2091.errors = vErrors;
 return errors === 0;
 }
-validate2090.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2091.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_receipt = validate2091;
-const schema3937 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/receipt/v2.json","title":"Verified local film delivery","type":"object","additionalProperties":false,"required":["version","production","edition","scene","profile","inputDigest","frames","seconds","audio","chapters","tools","files"],"properties":{"version":{"const":1},"production":{"$ref":"#/$defs/id"},"edition":{"$ref":"#/$defs/id"},"scene":{"$ref":"#/$defs/id"},"profile":{"$ref":"https://www.sidefx.io/contracts/video/profile/v1.json"},"inputDigest":{"$ref":"#/$defs/digest"},"frames":{"type":"integer","minimum":1},"seconds":{"type":"number","exclusiveMinimum":0},"chapters":{"type":"array","description":"The movie's chapters as packaged: each title, and where it starts and ends in the film, in milliseconds.","items":{"type":"object","additionalProperties":false,"required":["title","start","end"],"properties":{"title":{"type":"string","minLength":1},"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1}}}},"audio":{"type":"boolean"},"tools":{"type":"object","additionalProperties":false,"required":["chrome","ffmpeg","ffprobe","node"],"properties":{"chrome":{"type":"string"},"ffmpeg":{"type":"string"},"ffprobe":{"type":"string"},"node":{"type":"string"},"filmcraft":{"type":"string"}}},"files":{"type":"array","minItems":1,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","sha256"],"properties":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$"},"sha256":{"$ref":"#/$defs/digest"}}}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}}};
-const schema3938 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$"};
-const schema3942 = {"type":"string","pattern":"^[a-f0-9]{64}$"};
+export const validate_receipt = validate2092;
+const schema3938 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/receipt/v2.json","title":"Verified local film delivery","type":"object","additionalProperties":false,"required":["version","production","edition","scene","profile","inputDigest","frames","seconds","audio","chapters","tools","files"],"properties":{"version":{"const":1},"production":{"$ref":"#/$defs/id"},"edition":{"$ref":"#/$defs/id"},"scene":{"$ref":"#/$defs/id"},"profile":{"$ref":"https://www.sidefx.io/contracts/video/profile/v1.json"},"inputDigest":{"$ref":"#/$defs/digest"},"frames":{"type":"integer","minimum":1},"seconds":{"type":"number","exclusiveMinimum":0},"chapters":{"type":"array","description":"The movie's chapters as packaged: each title, and where it starts and ends in the film, in milliseconds.","items":{"type":"object","additionalProperties":false,"required":["title","start","end"],"properties":{"title":{"type":"string","minLength":1},"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1}}}},"audio":{"type":"boolean"},"tools":{"type":"object","additionalProperties":false,"required":["chrome","ffmpeg","ffprobe","node"],"properties":{"chrome":{"type":"string"},"ffmpeg":{"type":"string"},"ffprobe":{"type":"string"},"node":{"type":"string"},"filmcraft":{"type":"string"}}},"files":{"type":"array","minItems":1,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","sha256"],"properties":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$"},"sha256":{"$ref":"#/$defs/digest"}}}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}}};
+const schema3939 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$"};
+const schema3943 = {"type":"string","pattern":"^[a-f0-9]{64}$"};
 const pattern120 = new RegExp("^[a-f0-9]{64}$", "u");
-const pattern2684 = new RegExp("^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$", "u");
+const pattern2686 = new RegExp("^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$", "u");
 
-function validate2091(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2092(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/receipt/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2091.evaluated;
+const evaluated0 = validate2092.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3486,7 +3486,7 @@ vErrors.push(err11);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema3937.properties, key0))){
+if(!(func80.call(schema3938.properties, key0))){
 const err12 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err12];
@@ -3672,7 +3672,7 @@ errors++;
 if(data4.container !== undefined){
 let data5 = data4.container;
 if(!((data5 === "mp4") || (data5 === "webm"))){
-const err28 = {instancePath:instancePath+"/profile/container",schemaPath:"https://www.sidefx.io/contracts/video/profile/v1.json/properties/container/enum",keyword:"enum",params:{allowedValues: schema3935.properties.container.enum},message:"must be equal to one of the allowed values"};
+const err28 = {instancePath:instancePath+"/profile/container",schemaPath:"https://www.sidefx.io/contracts/video/profile/v1.json/properties/container/enum",keyword:"enum",params:{allowedValues: schema3936.properties.container.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -3782,7 +3782,7 @@ errors++;
 if(data4.captureCodec !== undefined){
 let data9 = data4.captureCodec;
 if(typeof data9 === "string"){
-if(!pattern2672.test(data9)){
+if(!pattern2674.test(data9)){
 const err37 = {instancePath:instancePath+"/profile/captureCodec",schemaPath:"https://www.sidefx.io/contracts/video/profile/v1.json/properties/captureCodec/pattern",keyword:"pattern",params:{pattern: "^avc1\\.64[0-9a-fA-F]{4}$"},message:"must match pattern \""+"^avc1\\.64[0-9a-fA-F]{4}$"+"\""};
 if(vErrors === null){
 vErrors = [err37];
@@ -4280,7 +4280,7 @@ errors++;
 if(data28.name !== undefined){
 let data29 = data28.name;
 if(typeof data29 === "string"){
-if(!pattern2684.test(data29)){
+if(!pattern2686.test(data29)){
 const err78 = {instancePath:instancePath+"/files/" + i1+"/name",schemaPath:"#/properties/files/items/properties/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$"+"\""};
 if(vErrors === null){
 vErrors = [err78];
@@ -4372,35 +4372,35 @@ vErrors.push(err85);
 }
 errors++;
 }
-validate2091.errors = vErrors;
+validate2092.errors = vErrors;
 return errors === 0;
 }
-validate2091.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2092.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_settings = validate2092;
-const schema3944 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/settings/v5.json","title":"Local video production policy","type":"object","additionalProperties":false,"required":["$schema","segmentSeconds","audio","captions","speech","titleCard","thumbnail","youtube"],"properties":{"$schema":{"type":"string"},"segmentSeconds":{"type":"integer","minimum":1},"audio":{"type":"object","additionalProperties":false,"required":["peakDb","rangeLu","dynamics"],"properties":{"peakDb":{"type":"number","minimum":-9,"maximum":0},"rangeLu":{"type":"number","minimum":1,"maximum":50},"dynamics":{"type":"object","additionalProperties":false,"required":["thresholdDb","ratio","attackMs","releaseMs"],"description":"How the narration is compressed before the track is measured and lifted by one gain to the film's loudness. A synthetic voice's syllable peaks sit about 22 dB over its average, which no single gain lifts to the target loudness without passing the peak level.","properties":{"thresholdDb":{"type":"number","minimum":-40,"maximum":0},"ratio":{"type":"number","minimum":1,"maximum":10},"attackMs":{"type":"number","minimum":0.1,"maximum":200},"releaseMs":{"type":"number","minimum":5,"maximum":2000}}}}},"captions":{"type":"object","additionalProperties":false,"required":["lineWidth","pauseSeconds","silenceDb"],"properties":{"lineWidth":{"type":"integer","minimum":1},"pauseSeconds":{"type":"number","exclusiveMinimum":0},"silenceDb":{"type":"number","maximum":0}}},"speech":{"type":"object","additionalProperties":false,"required":["standard","rules","says"],"description":"The language structure every line a film speaks holds, so a narrator sounds like a person talking a teammate through what is on screen, not a machine reading captions. Each rule is one measure of a small fixed set (scripts/video/speech.mjs), its bounds and its words data; a spoken edition whose lines break one is refused.","properties":{"standard":{"type":"string","pattern":"^designs/[a-z0-9-]+/[A-Z]+\\.md$","description":"The repository's writing standard these measures hold narration to."},"rules":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/speechRule"}},"says":{"type":"array","maxItems":80,"description":"Written forms the narrator is given another way: an acronym said letter by letter (AI as A I), a name said as it sounds. The voice is given the spoken form and the caption keeps the written one; the rules measure the line as it is said. Longest first where one holds another.","items":{"type":"object","additionalProperties":false,"required":["write","say"],"properties":{"write":{"type":"string","minLength":1,"maxLength":40,"description":"As a caption writes it, a whole word."},"say":{"type":"string","minLength":1,"maxLength":80,"description":"As the narrator is given it."}}}}}},"titleCard":{"$ref":"#/$defs/card","description":"The house style of an edition's title card, laid over the picture as each frame is captured."},"thumbnail":{"type":"object","additionalProperties":false,"required":["width","height","quality","card"],"description":"A delivery's thumbnail: one still of the film at the edition's chosen second, its card set larger than the film's so it reads at a thumbnail's size, scaled down from the delivery's frame and kept as a JPEG.","properties":{"width":{"type":"integer","minimum":640,"maximum":3840},"height":{"type":"integer","minimum":360,"maximum":2160},"quality":{"type":"integer","minimum":2,"maximum":31,"description":"FFmpeg's JPEG quality scale: lower is finer and larger."},"card":{"$ref":"#/$defs/card"}}},"youtube":{"type":"object","additionalProperties":false,"required":["authorize","token","videos","thumbnails","captions","scope","chunkBytes","retries","limits","client","session","publications"],"description":"Where the publisher reaches the YouTube Data API and keeps what it holds on the owner's machine. The OAuth client and the session are the owner's, kept outside the repository; publication records sit beside the deliveries.","properties":{"authorize":{"$ref":"#/$defs/endpoint"},"token":{"$ref":"#/$defs/endpoint"},"videos":{"$ref":"#/$defs/endpoint","description":"The resumable upload endpoint for a video."},"thumbnails":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that sets a video's thumbnail."},"captions":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that adds a caption track."},"scope":{"type":"string","pattern":"^https://www\\.googleapis\\.com/auth/[a-z.-]+$","description":"The one scope the owner grants: uploading a video, setting its thumbnail and adding its captions."},"chunkBytes":{"type":"integer","minimum":262144,"multipleOf":262144,"description":"Bytes sent in each request of a resumable upload (a multiple of 256 KiB, as the API requires)."},"retries":{"type":"integer","minimum":0,"maximum":10,"description":"How many times in a row a dropped or failed upload request is tried again, each after twice the wait of the last, before the publisher stops."},"limits":{"type":"object","additionalProperties":false,"required":["descriptionBytes","chapters","chapterSeconds"],"description":"YouTube's own rules for what it accepts: a description's length, and the chapter list it turns into chapters (at least so many, the first at 0:00, each at least so long).","properties":{"descriptionBytes":{"type":"integer","minimum":1},"chapters":{"type":"integer","minimum":1},"chapterSeconds":{"type":"number","exclusiveMinimum":0}}},"client":{"$ref":"#/$defs/home","description":"The owner's OAuth client (a Desktop app client downloaded from Google Cloud), never in the repository."},"session":{"$ref":"#/$defs/home","description":"The owner's refresh token after sign-in, written readable by the owner alone."},"publications":{"type":"string","pattern":"^data/[a-z0-9/-]+$","description":"Where each published delivery's record is kept, under the repository's ignored data directory."}}}},"$defs":{"speechRule":{"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches that do not count. An acronym is never one: it is said letter by letter, so its spoken form is listed under the speech policy's says."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]},"share":{"type":"number","exclusiveMinimum":0,"maximum":1},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"file":{"type":"string","pattern":"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"},"endpoint":{"type":"string","pattern":"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},"home":{"type":"string","pattern":"^~/[A-Za-z0-9/._-]+\\.json$"},"type":{"type":"object","additionalProperties":false,"required":["size","weight","tracking","color"],"properties":{"size":{"$ref":"#/$defs/share"},"weight":{"type":"integer","minimum":100,"maximum":900},"tracking":{"type":"number","minimum":-0.2,"maximum":1,"description":"Letter spacing, in ems."},"color":{"$ref":"#/$defs/color"}}},"card":{"type":"object","additionalProperties":false,"required":["at","mark","font","name","heading","subtitle","gap","scrim","shadow"],"description":"A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.","properties":{"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1},"description":"Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows."},"mark":{"type":"object","additionalProperties":false,"required":["src","size"],"properties":{"src":{"$ref":"#/$defs/file","description":"The site's mark, an SVG in the repository."},"size":{"$ref":"#/$defs/share"}}},"font":{"type":"object","additionalProperties":false,"required":["family","src"],"properties":{"family":{"type":"string","minLength":1},"src":{"$ref":"#/$defs/file","description":"The site's typeface, a WOFF2 in the repository."}}},"name":{"$ref":"#/$defs/type","description":"The site's name, beside its mark."},"heading":{"$ref":"#/$defs/type"},"subtitle":{"$ref":"#/$defs/type"},"gap":{"$ref":"#/$defs/share","description":"The space between the card's rows."},"scrim":{"type":"object","additionalProperties":false,"required":["color","opacity","reach"],"description":"A soft shade behind the card, darkest at its middle, so the words read over any picture.","properties":{"color":{"$ref":"#/$defs/color"},"opacity":{"type":"number","minimum":0,"maximum":1},"reach":{"$ref":"#/$defs/share","description":"How far the shade reaches beyond the card's edges."}}},"shadow":{"type":"object","additionalProperties":false,"required":["color","blur"],"properties":{"color":{"$ref":"#/$defs/color"},"blur":{"$ref":"#/$defs/share"}}}}}}};
-const schema3945 = {"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches that do not count. An acronym is never one: it is said letter by letter, so its spoken form is listed under the speech policy's says."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]};
-const schema3958 = {"type":"string","pattern":"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"};
-const schema3963 = {"type":"string","pattern":"^~/[A-Za-z0-9/._-]+\\.json$"};
-const pattern2686 = new RegExp("^designs/[a-z0-9-]+/[A-Z]+\\.md$", "u");
-const pattern2687 = new RegExp("^[a-z']+$", "u");
-const pattern2694 = new RegExp("^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$", "u");
-const pattern2699 = new RegExp("^https://www\\.googleapis\\.com/auth/[a-z.-]+$", "u");
-const pattern2700 = new RegExp("^~/[A-Za-z0-9/._-]+\\.json$", "u");
-const pattern2702 = new RegExp("^data/[a-z0-9/-]+$", "u");
-const schema3946 = {"type":"object","additionalProperties":false,"required":["at","mark","font","name","heading","subtitle","gap","scrim","shadow"],"description":"A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.","properties":{"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1},"description":"Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows."},"mark":{"type":"object","additionalProperties":false,"required":["src","size"],"properties":{"src":{"$ref":"#/$defs/file","description":"The site's mark, an SVG in the repository."},"size":{"$ref":"#/$defs/share"}}},"font":{"type":"object","additionalProperties":false,"required":["family","src"],"properties":{"family":{"type":"string","minLength":1},"src":{"$ref":"#/$defs/file","description":"The site's typeface, a WOFF2 in the repository."}}},"name":{"$ref":"#/$defs/type","description":"The site's name, beside its mark."},"heading":{"$ref":"#/$defs/type"},"subtitle":{"$ref":"#/$defs/type"},"gap":{"$ref":"#/$defs/share","description":"The space between the card's rows."},"scrim":{"type":"object","additionalProperties":false,"required":["color","opacity","reach"],"description":"A soft shade behind the card, darkest at its middle, so the words read over any picture.","properties":{"color":{"$ref":"#/$defs/color"},"opacity":{"type":"number","minimum":0,"maximum":1},"reach":{"$ref":"#/$defs/share","description":"How far the shade reaches beyond the card's edges."}}},"shadow":{"type":"object","additionalProperties":false,"required":["color","blur"],"properties":{"color":{"$ref":"#/$defs/color"},"blur":{"$ref":"#/$defs/share"}}}}};
-const schema3947 = {"type":"string","pattern":"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"};
-const schema3948 = {"type":"number","exclusiveMinimum":0,"maximum":1};
-const schema3952 = {"type":"string","pattern":"^#[0-9a-fA-F]{6}$"};
-const pattern2689 = new RegExp("^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$", "u");
-const pattern2691 = new RegExp("^#[0-9a-fA-F]{6}$", "u");
-const schema3950 = {"type":"object","additionalProperties":false,"required":["size","weight","tracking","color"],"properties":{"size":{"$ref":"#/$defs/share"},"weight":{"type":"integer","minimum":100,"maximum":900},"tracking":{"type":"number","minimum":-0.2,"maximum":1,"description":"Letter spacing, in ems."},"color":{"$ref":"#/$defs/color"}}};
+export const validate_settings = validate2093;
+const schema3945 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/settings/v5.json","title":"Local video production policy","type":"object","additionalProperties":false,"required":["$schema","segmentSeconds","audio","captions","speech","titleCard","thumbnail","youtube"],"properties":{"$schema":{"type":"string"},"segmentSeconds":{"type":"integer","minimum":1},"audio":{"type":"object","additionalProperties":false,"required":["peakDb","rangeLu","dynamics"],"properties":{"peakDb":{"type":"number","minimum":-9,"maximum":0},"rangeLu":{"type":"number","minimum":1,"maximum":50},"dynamics":{"type":"object","additionalProperties":false,"required":["thresholdDb","ratio","attackMs","releaseMs"],"description":"How the narration is compressed before the track is measured and lifted by one gain to the film's loudness. A synthetic voice's syllable peaks sit about 22 dB over its average, which no single gain lifts to the target loudness without passing the peak level.","properties":{"thresholdDb":{"type":"number","minimum":-40,"maximum":0},"ratio":{"type":"number","minimum":1,"maximum":10},"attackMs":{"type":"number","minimum":0.1,"maximum":200},"releaseMs":{"type":"number","minimum":5,"maximum":2000}}}}},"captions":{"type":"object","additionalProperties":false,"required":["lineWidth","pauseSeconds","silenceDb"],"properties":{"lineWidth":{"type":"integer","minimum":1},"pauseSeconds":{"type":"number","exclusiveMinimum":0},"silenceDb":{"type":"number","maximum":0}}},"speech":{"type":"object","additionalProperties":false,"required":["standard","rules","says"],"description":"The language structure every line a film speaks holds, so a narrator sounds like a person talking a teammate through what is on screen, not a machine reading captions. Each rule is one measure of a small fixed set (scripts/video/speech.mjs), its bounds and its words data; a spoken edition whose lines break one is refused.","properties":{"standard":{"type":"string","pattern":"^designs/[a-z0-9-]+/[A-Z]+\\.md$","description":"The repository's writing standard these measures hold narration to."},"rules":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/speechRule"}},"says":{"type":"array","maxItems":80,"description":"Written forms the narrator is given another way: an acronym said letter by letter (AI as A I), a name said as it sounds. The voice is given the spoken form and the caption keeps the written one; the rules measure the line as it is said. Longest first where one holds another.","items":{"type":"object","additionalProperties":false,"required":["write","say"],"properties":{"write":{"type":"string","minLength":1,"maxLength":40,"description":"As a caption writes it, a whole word."},"say":{"type":"string","minLength":1,"maxLength":80,"description":"As the narrator is given it."}}}}}},"titleCard":{"$ref":"#/$defs/card","description":"The house style of an edition's title card, laid over the picture as each frame is captured."},"thumbnail":{"type":"object","additionalProperties":false,"required":["width","height","quality","card"],"description":"A delivery's thumbnail: one still of the film at the edition's chosen second, its card set larger than the film's so it reads at a thumbnail's size, scaled down from the delivery's frame and kept as a JPEG.","properties":{"width":{"type":"integer","minimum":640,"maximum":3840},"height":{"type":"integer","minimum":360,"maximum":2160},"quality":{"type":"integer","minimum":2,"maximum":31,"description":"FFmpeg's JPEG quality scale: lower is finer and larger."},"card":{"$ref":"#/$defs/card"}}},"youtube":{"type":"object","additionalProperties":false,"required":["authorize","token","videos","thumbnails","captions","scope","chunkBytes","retries","limits","client","session","publications"],"description":"Where the publisher reaches the YouTube Data API and keeps what it holds on the owner's machine. The OAuth client and the session are the owner's, kept outside the repository; publication records sit beside the deliveries.","properties":{"authorize":{"$ref":"#/$defs/endpoint"},"token":{"$ref":"#/$defs/endpoint"},"videos":{"$ref":"#/$defs/endpoint","description":"The resumable upload endpoint for a video."},"thumbnails":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that sets a video's thumbnail."},"captions":{"$ref":"#/$defs/endpoint","description":"The upload endpoint that adds a caption track."},"scope":{"type":"string","pattern":"^https://www\\.googleapis\\.com/auth/[a-z.-]+$","description":"The one scope the owner grants: uploading a video, setting its thumbnail and adding its captions."},"chunkBytes":{"type":"integer","minimum":262144,"multipleOf":262144,"description":"Bytes sent in each request of a resumable upload (a multiple of 256 KiB, as the API requires)."},"retries":{"type":"integer","minimum":0,"maximum":10,"description":"How many times in a row a dropped or failed upload request is tried again, each after twice the wait of the last, before the publisher stops."},"limits":{"type":"object","additionalProperties":false,"required":["descriptionBytes","chapters","chapterSeconds"],"description":"YouTube's own rules for what it accepts: a description's length, and the chapter list it turns into chapters (at least so many, the first at 0:00, each at least so long).","properties":{"descriptionBytes":{"type":"integer","minimum":1},"chapters":{"type":"integer","minimum":1},"chapterSeconds":{"type":"number","exclusiveMinimum":0}}},"client":{"$ref":"#/$defs/home","description":"The owner's OAuth client (a Desktop app client downloaded from Google Cloud), never in the repository."},"session":{"$ref":"#/$defs/home","description":"The owner's refresh token after sign-in, written readable by the owner alone."},"publications":{"type":"string","pattern":"^data/[a-z0-9/-]+$","description":"Where each published delivery's record is kept, under the repository's ignored data directory."}}}},"$defs":{"speechRule":{"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches that do not count. An acronym is never one: it is said letter by letter, so its spoken form is listed under the speech policy's says."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]},"share":{"type":"number","exclusiveMinimum":0,"maximum":1},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"file":{"type":"string","pattern":"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"},"endpoint":{"type":"string","pattern":"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},"home":{"type":"string","pattern":"^~/[A-Za-z0-9/._-]+\\.json$"},"type":{"type":"object","additionalProperties":false,"required":["size","weight","tracking","color"],"properties":{"size":{"$ref":"#/$defs/share"},"weight":{"type":"integer","minimum":100,"maximum":900},"tracking":{"type":"number","minimum":-0.2,"maximum":1,"description":"Letter spacing, in ems."},"color":{"$ref":"#/$defs/color"}}},"card":{"type":"object","additionalProperties":false,"required":["at","mark","font","name","heading","subtitle","gap","scrim","shadow"],"description":"A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.","properties":{"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1},"description":"Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows."},"mark":{"type":"object","additionalProperties":false,"required":["src","size"],"properties":{"src":{"$ref":"#/$defs/file","description":"The site's mark, an SVG in the repository."},"size":{"$ref":"#/$defs/share"}}},"font":{"type":"object","additionalProperties":false,"required":["family","src"],"properties":{"family":{"type":"string","minLength":1},"src":{"$ref":"#/$defs/file","description":"The site's typeface, a WOFF2 in the repository."}}},"name":{"$ref":"#/$defs/type","description":"The site's name, beside its mark."},"heading":{"$ref":"#/$defs/type"},"subtitle":{"$ref":"#/$defs/type"},"gap":{"$ref":"#/$defs/share","description":"The space between the card's rows."},"scrim":{"type":"object","additionalProperties":false,"required":["color","opacity","reach"],"description":"A soft shade behind the card, darkest at its middle, so the words read over any picture.","properties":{"color":{"$ref":"#/$defs/color"},"opacity":{"type":"number","minimum":0,"maximum":1},"reach":{"$ref":"#/$defs/share","description":"How far the shade reaches beyond the card's edges."}}},"shadow":{"type":"object","additionalProperties":false,"required":["color","blur"],"properties":{"color":{"$ref":"#/$defs/color"},"blur":{"$ref":"#/$defs/share"}}}}}}};
+const schema3946 = {"type":"object","required":["id","measure","finding","why"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"measure":{"enum":["pattern","words","short","repeats","size","opens"]},"finding":{"type":"string","minLength":1,"maxLength":80,"description":"What a finding of this rule says."},"why":{"type":"string","minLength":1,"maxLength":300,"description":"Why a listener hears it as a machine."}},"oneOf":[{"required":["pattern","per","max"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"pattern"},"finding":true,"why":true,"pattern":{"type":"string","minLength":1,"maxLength":600,"description":"A regular expression, matched against the line as it is heard."},"flags":{"enum":["i"]},"per":{"enum":["line","sentence"]},"max":{"type":"integer","minimum":0,"maximum":20,"description":"The most matches a line or sentence may hold."},"except":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":40},"description":"Matches that do not count. An acronym is never one: it is said letter by letter, so its spoken form is listed under the speech policy's says."}}},{"required":["min","max"],"additionalProperties":false,"description":"The words in each sentence.","properties":{"id":true,"measure":{"const":"words"},"finding":true,"why":true,"min":{"type":"integer","minimum":1,"maximum":20},"max":{"type":"integer","minimum":4,"maximum":60}}},{"required":["under","most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"short"},"finding":true,"why":true,"under":{"type":"integer","minimum":2,"maximum":20,"description":"A sentence of fewer words is short."},"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most short sentences in a row."}}},{"required":["max","keep"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"repeats"},"finding":true,"why":true,"max":{"type":"integer","minimum":1,"maximum":6,"description":"The most times one word is said in a sentence."},"keep":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z']+$"},"description":"Words a sentence may say as often as it needs."}}},{"required":["sentences","words"],"additionalProperties":false,"description":"The most sentences and words in one line.","properties":{"id":true,"measure":{"const":"size"},"finding":true,"why":true,"sentences":{"type":"integer","minimum":1,"maximum":12},"words":{"type":"integer","minimum":4,"maximum":200}}},{"required":["most"],"additionalProperties":false,"properties":{"id":true,"measure":{"const":"opens"},"finding":true,"why":true,"most":{"type":"integer","minimum":1,"maximum":6,"description":"The most lines in a row that open with the same word."}}}]};
+const schema3959 = {"type":"string","pattern":"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"};
+const schema3964 = {"type":"string","pattern":"^~/[A-Za-z0-9/._-]+\\.json$"};
+const pattern2688 = new RegExp("^designs/[a-z0-9-]+/[A-Z]+\\.md$", "u");
+const pattern2689 = new RegExp("^[a-z']+$", "u");
+const pattern2696 = new RegExp("^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$", "u");
+const pattern2701 = new RegExp("^https://www\\.googleapis\\.com/auth/[a-z.-]+$", "u");
+const pattern2702 = new RegExp("^~/[A-Za-z0-9/._-]+\\.json$", "u");
+const pattern2704 = new RegExp("^data/[a-z0-9/-]+$", "u");
+const schema3947 = {"type":"object","additionalProperties":false,"required":["at","mark","font","name","heading","subtitle","gap","scrim","shadow"],"description":"A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.","properties":{"at":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1},"description":"Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows."},"mark":{"type":"object","additionalProperties":false,"required":["src","size"],"properties":{"src":{"$ref":"#/$defs/file","description":"The site's mark, an SVG in the repository."},"size":{"$ref":"#/$defs/share"}}},"font":{"type":"object","additionalProperties":false,"required":["family","src"],"properties":{"family":{"type":"string","minLength":1},"src":{"$ref":"#/$defs/file","description":"The site's typeface, a WOFF2 in the repository."}}},"name":{"$ref":"#/$defs/type","description":"The site's name, beside its mark."},"heading":{"$ref":"#/$defs/type"},"subtitle":{"$ref":"#/$defs/type"},"gap":{"$ref":"#/$defs/share","description":"The space between the card's rows."},"scrim":{"type":"object","additionalProperties":false,"required":["color","opacity","reach"],"description":"A soft shade behind the card, darkest at its middle, so the words read over any picture.","properties":{"color":{"$ref":"#/$defs/color"},"opacity":{"type":"number","minimum":0,"maximum":1},"reach":{"$ref":"#/$defs/share","description":"How far the shade reaches beyond the card's edges."}}},"shadow":{"type":"object","additionalProperties":false,"required":["color","blur"],"properties":{"color":{"$ref":"#/$defs/color"},"blur":{"$ref":"#/$defs/share"}}}}};
+const schema3948 = {"type":"string","pattern":"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"};
+const schema3949 = {"type":"number","exclusiveMinimum":0,"maximum":1};
+const schema3953 = {"type":"string","pattern":"^#[0-9a-fA-F]{6}$"};
+const pattern2691 = new RegExp("^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$", "u");
+const pattern2693 = new RegExp("^#[0-9a-fA-F]{6}$", "u");
+const schema3951 = {"type":"object","additionalProperties":false,"required":["size","weight","tracking","color"],"properties":{"size":{"$ref":"#/$defs/share"},"weight":{"type":"integer","minimum":100,"maximum":900},"tracking":{"type":"number","minimum":-0.2,"maximum":1,"description":"Letter spacing, in ems."},"color":{"$ref":"#/$defs/color"}}};
 
-function validate2094(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2095(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2094.evaluated;
+const evaluated0 = validate2095.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4568,7 +4568,7 @@ errors++;
 if(data.color !== undefined){
 let data3 = data.color;
 if(typeof data3 === "string"){
-if(!pattern2691.test(data3)){
+if(!pattern2693.test(data3)){
 const err14 = {instancePath:instancePath+"/color",schemaPath:"#/$defs/color/pattern",keyword:"pattern",params:{pattern: "^#[0-9a-fA-F]{6}$"},message:"must match pattern \""+"^#[0-9a-fA-F]{6}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -4601,16 +4601,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate2094.errors = vErrors;
+validate2095.errors = vErrors;
 return errors === 0;
 }
-validate2094.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2095.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2093(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2094(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2093.evaluated;
+const evaluated0 = validate2094.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4709,7 +4709,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema3946.properties, key0))){
+if(!(func80.call(schema3947.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -4829,7 +4829,7 @@ errors++;
 if(data2.src !== undefined){
 let data3 = data2.src;
 if(typeof data3 === "string"){
-if(!pattern2689.test(data3)){
+if(!pattern2691.test(data3)){
 const err19 = {instancePath:instancePath+"/mark/src",schemaPath:"#/$defs/file/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -4961,7 +4961,7 @@ errors++;
 if(data5.src !== undefined){
 let data7 = data5.src;
 if(typeof data7 === "string"){
-if(!pattern2689.test(data7)){
+if(!pattern2691.test(data7)){
 const err30 = {instancePath:instancePath+"/font/src",schemaPath:"#/$defs/file/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -4996,20 +4996,20 @@ errors++;
 }
 }
 if(data.name !== undefined){
-if(!(validate2094(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2094.errors : vErrors.concat(validate2094.errors);
+if(!(validate2095(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2095.errors : vErrors.concat(validate2095.errors);
 errors = vErrors.length;
 }
 }
 if(data.heading !== undefined){
-if(!(validate2094(data.heading, {instancePath:instancePath+"/heading",parentData:data,parentDataProperty:"heading",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2094.errors : vErrors.concat(validate2094.errors);
+if(!(validate2095(data.heading, {instancePath:instancePath+"/heading",parentData:data,parentDataProperty:"heading",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2095.errors : vErrors.concat(validate2095.errors);
 errors = vErrors.length;
 }
 }
 if(data.subtitle !== undefined){
-if(!(validate2094(data.subtitle, {instancePath:instancePath+"/subtitle",parentData:data,parentDataProperty:"subtitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2094.errors : vErrors.concat(validate2094.errors);
+if(!(validate2095(data.subtitle, {instancePath:instancePath+"/subtitle",parentData:data,parentDataProperty:"subtitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2095.errors : vErrors.concat(validate2095.errors);
 errors = vErrors.length;
 }
 }
@@ -5096,7 +5096,7 @@ errors++;
 if(data12.color !== undefined){
 let data13 = data12.color;
 if(typeof data13 === "string"){
-if(!pattern2691.test(data13)){
+if(!pattern2693.test(data13)){
 const err40 = {instancePath:instancePath+"/scrim/color",schemaPath:"#/$defs/color/pattern",keyword:"pattern",params:{pattern: "^#[0-9a-fA-F]{6}$"},message:"must match pattern \""+"^#[0-9a-fA-F]{6}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -5238,7 +5238,7 @@ errors++;
 if(data16.color !== undefined){
 let data17 = data16.color;
 if(typeof data17 === "string"){
-if(!pattern2691.test(data17)){
+if(!pattern2693.test(data17)){
 const err52 = {instancePath:instancePath+"/shadow/color",schemaPath:"#/$defs/color/pattern",keyword:"pattern",params:{pattern: "^#[0-9a-fA-F]{6}$"},message:"must match pattern \""+"^#[0-9a-fA-F]{6}$"+"\""};
 if(vErrors === null){
 vErrors = [err52];
@@ -5318,17 +5318,17 @@ vErrors.push(err58);
 }
 errors++;
 }
-validate2093.errors = vErrors;
+validate2094.errors = vErrors;
 return errors === 0;
 }
-validate2093.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2094.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2092(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2093(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/settings/v5.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2092.evaluated;
+const evaluated0 = validate2093.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5979,7 +5979,7 @@ errors++;
 if(data14.standard !== undefined){
 let data15 = data14.standard;
 if(typeof data15 === "string"){
-if(!pattern2686.test(data15)){
+if(!pattern2688.test(data15)){
 const err56 = {instancePath:instancePath+"/speech/standard",schemaPath:"#/properties/speech/properties/standard/pattern",keyword:"pattern",params:{pattern: "^designs/[a-z0-9-]+/[A-Z]+\\.md$"},message:"must match pattern \""+"^designs/[a-z0-9-]+/[A-Z]+\\.md$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
@@ -6063,7 +6063,7 @@ vErrors.push(err62);
 errors++;
 }
 for(const key5 in data17){
-if(!(func80.call(schema3945.oneOf[0].properties, key5))){
+if(!(func80.call(schema3946.oneOf[0].properties, key5))){
 const err63 = {instancePath:instancePath+"/speech/rules/" + i0,schemaPath:"#/$defs/speechRule/oneOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err63];
@@ -6123,7 +6123,7 @@ errors++;
 }
 if(data17.flags !== undefined){
 if(!(data17.flags === "i")){
-const err68 = {instancePath:instancePath+"/speech/rules/" + i0+"/flags",schemaPath:"#/$defs/speechRule/oneOf/0/properties/flags/enum",keyword:"enum",params:{allowedValues: schema3945.oneOf[0].properties.flags.enum},message:"must be equal to one of the allowed values"};
+const err68 = {instancePath:instancePath+"/speech/rules/" + i0+"/flags",schemaPath:"#/$defs/speechRule/oneOf/0/properties/flags/enum",keyword:"enum",params:{allowedValues: schema3946.oneOf[0].properties.flags.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -6136,7 +6136,7 @@ errors++;
 if(data17.per !== undefined){
 let data21 = data17.per;
 if(!((data21 === "line") || (data21 === "sentence"))){
-const err69 = {instancePath:instancePath+"/speech/rules/" + i0+"/per",schemaPath:"#/$defs/speechRule/oneOf/0/properties/per/enum",keyword:"enum",params:{allowedValues: schema3945.oneOf[0].properties.per.enum},message:"must be equal to one of the allowed values"};
+const err69 = {instancePath:instancePath+"/speech/rules/" + i0+"/per",schemaPath:"#/$defs/speechRule/oneOf/0/properties/per/enum",keyword:"enum",params:{allowedValues: schema3946.oneOf[0].properties.per.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -6631,7 +6631,7 @@ const len2 = data33.length;
 for(let i3=0; i3<len2; i3++){
 let data34 = data33[i3];
 if(typeof data34 === "string"){
-if(!pattern2687.test(data34)){
+if(!pattern2689.test(data34)){
 const err107 = {instancePath:instancePath+"/speech/rules/" + i0+"/keep/" + i3,schemaPath:"#/$defs/speechRule/oneOf/3/properties/keep/items/pattern",keyword:"pattern",params:{pattern: "^[a-z']+$"},message:"must match pattern \""+"^[a-z']+$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -7030,7 +7030,7 @@ errors++;
 if(data17.measure !== undefined){
 let data41 = data17.measure;
 if(!((((((data41 === "pattern") || (data41 === "words")) || (data41 === "short")) || (data41 === "repeats")) || (data41 === "size")) || (data41 === "opens"))){
-const err135 = {instancePath:instancePath+"/speech/rules/" + i0+"/measure",schemaPath:"#/$defs/speechRule/properties/measure/enum",keyword:"enum",params:{allowedValues: schema3945.properties.measure.enum},message:"must be equal to one of the allowed values"};
+const err135 = {instancePath:instancePath+"/speech/rules/" + i0+"/measure",schemaPath:"#/$defs/speechRule/properties/measure/enum",keyword:"enum",params:{allowedValues: schema3946.properties.measure.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err135];
 }
@@ -7290,8 +7290,8 @@ errors++;
 }
 }
 if(data.titleCard !== undefined){
-if(!(validate2093(data.titleCard, {instancePath:instancePath+"/titleCard",parentData:data,parentDataProperty:"titleCard",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2093.errors : vErrors.concat(validate2093.errors);
+if(!(validate2094(data.titleCard, {instancePath:instancePath+"/titleCard",parentData:data,parentDataProperty:"titleCard",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2094.errors : vErrors.concat(validate2094.errors);
 errors = vErrors.length;
 }
 }
@@ -7456,8 +7456,8 @@ errors++;
 }
 }
 if(data49.card !== undefined){
-if(!(validate2093(data49.card, {instancePath:instancePath+"/thumbnail/card",parentData:data49,parentDataProperty:"card",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2093.errors : vErrors.concat(validate2093.errors);
+if(!(validate2094(data49.card, {instancePath:instancePath+"/thumbnail/card",parentData:data49,parentDataProperty:"card",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2094.errors : vErrors.concat(validate2094.errors);
 errors = vErrors.length;
 }
 }
@@ -7597,7 +7597,7 @@ vErrors.push(err183);
 errors++;
 }
 for(const key13 in data54){
-if(!(func80.call(schema3944.properties.youtube.properties, key13))){
+if(!(func80.call(schema3945.properties.youtube.properties, key13))){
 const err184 = {instancePath:instancePath+"/youtube",schemaPath:"#/properties/youtube/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key13},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err184];
@@ -7611,7 +7611,7 @@ errors++;
 if(data54.authorize !== undefined){
 let data55 = data54.authorize;
 if(typeof data55 === "string"){
-if(!pattern2694.test(data55)){
+if(!pattern2696.test(data55)){
 const err185 = {instancePath:instancePath+"/youtube/authorize",schemaPath:"#/$defs/endpoint/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},message:"must match pattern \""+"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err185];
@@ -7636,7 +7636,7 @@ errors++;
 if(data54.token !== undefined){
 let data56 = data54.token;
 if(typeof data56 === "string"){
-if(!pattern2694.test(data56)){
+if(!pattern2696.test(data56)){
 const err187 = {instancePath:instancePath+"/youtube/token",schemaPath:"#/$defs/endpoint/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},message:"must match pattern \""+"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err187];
@@ -7661,7 +7661,7 @@ errors++;
 if(data54.videos !== undefined){
 let data57 = data54.videos;
 if(typeof data57 === "string"){
-if(!pattern2694.test(data57)){
+if(!pattern2696.test(data57)){
 const err189 = {instancePath:instancePath+"/youtube/videos",schemaPath:"#/$defs/endpoint/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},message:"must match pattern \""+"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err189];
@@ -7686,7 +7686,7 @@ errors++;
 if(data54.thumbnails !== undefined){
 let data58 = data54.thumbnails;
 if(typeof data58 === "string"){
-if(!pattern2694.test(data58)){
+if(!pattern2696.test(data58)){
 const err191 = {instancePath:instancePath+"/youtube/thumbnails",schemaPath:"#/$defs/endpoint/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},message:"must match pattern \""+"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err191];
@@ -7711,7 +7711,7 @@ errors++;
 if(data54.captions !== undefined){
 let data59 = data54.captions;
 if(typeof data59 === "string"){
-if(!pattern2694.test(data59)){
+if(!pattern2696.test(data59)){
 const err193 = {instancePath:instancePath+"/youtube/captions",schemaPath:"#/$defs/endpoint/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"},message:"must match pattern \""+"^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err193];
@@ -7736,7 +7736,7 @@ errors++;
 if(data54.scope !== undefined){
 let data60 = data54.scope;
 if(typeof data60 === "string"){
-if(!pattern2699.test(data60)){
+if(!pattern2701.test(data60)){
 const err195 = {instancePath:instancePath+"/youtube/scope",schemaPath:"#/properties/youtube/properties/scope/pattern",keyword:"pattern",params:{pattern: "^https://www\\.googleapis\\.com/auth/[a-z.-]+$"},message:"must match pattern \""+"^https://www\\.googleapis\\.com/auth/[a-z.-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err195];
@@ -7964,7 +7964,7 @@ errors++;
 if(data54.client !== undefined){
 let data67 = data54.client;
 if(typeof data67 === "string"){
-if(!pattern2700.test(data67)){
+if(!pattern2702.test(data67)){
 const err214 = {instancePath:instancePath+"/youtube/client",schemaPath:"#/$defs/home/pattern",keyword:"pattern",params:{pattern: "^~/[A-Za-z0-9/._-]+\\.json$"},message:"must match pattern \""+"^~/[A-Za-z0-9/._-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err214];
@@ -7989,7 +7989,7 @@ errors++;
 if(data54.session !== undefined){
 let data68 = data54.session;
 if(typeof data68 === "string"){
-if(!pattern2700.test(data68)){
+if(!pattern2702.test(data68)){
 const err216 = {instancePath:instancePath+"/youtube/session",schemaPath:"#/$defs/home/pattern",keyword:"pattern",params:{pattern: "^~/[A-Za-z0-9/._-]+\\.json$"},message:"must match pattern \""+"^~/[A-Za-z0-9/._-]+\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err216];
@@ -8014,7 +8014,7 @@ errors++;
 if(data54.publications !== undefined){
 let data69 = data54.publications;
 if(typeof data69 === "string"){
-if(!pattern2702.test(data69)){
+if(!pattern2704.test(data69)){
 const err218 = {instancePath:instancePath+"/youtube/publications",schemaPath:"#/properties/youtube/properties/publications/pattern",keyword:"pattern",params:{pattern: "^data/[a-z0-9/-]+$"},message:"must match pattern \""+"^data/[a-z0-9/-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err218];
@@ -8059,20 +8059,20 @@ vErrors.push(err221);
 }
 errors++;
 }
-validate2092.errors = vErrors;
+validate2093.errors = vErrors;
 return errors === 0;
 }
-validate2092.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2093.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_youtube_caption = validate2100;
-const schema3965 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-caption/v1.json","title":"YouTube's answer: a caption track","description":"The caption resource YouTube answers when the publisher adds the delivery's SRT track (captions.insert): its id and the language it was filed under. Validated before a member is read. Strict on what is read, tolerant of the rest.","type":"object","required":["kind","id","snippet"],"properties":{"kind":{"const":"youtube#caption"},"id":{"type":"string","minLength":1},"snippet":{"type":"object","required":["language"],"properties":{"language":{"type":"string","minLength":1}}}}};
+export const validate_youtube_caption = validate2101;
+const schema3966 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-caption/v1.json","title":"YouTube's answer: a caption track","description":"The caption resource YouTube answers when the publisher adds the delivery's SRT track (captions.insert): its id and the language it was filed under. Validated before a member is read. Strict on what is read, tolerant of the rest.","type":"object","required":["kind","id","snippet"],"properties":{"kind":{"const":"youtube#caption"},"id":{"type":"string","minLength":1},"snippet":{"type":"object","required":["language"],"properties":{"language":{"type":"string","minLength":1}}}}};
 
-function validate2100(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2101(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/youtube-caption/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2100.evaluated;
+const evaluated0 = validate2101.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8208,21 +8208,21 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate2100.errors = vErrors;
+validate2101.errors = vErrors;
 return errors === 0;
 }
-validate2100.evaluated = {"props":{"kind":true,"id":true,"snippet":true},"dynamicProps":false,"dynamicItems":false};
+validate2101.evaluated = {"props":{"kind":true,"id":true,"snippet":true},"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_youtube_client = validate2101;
-const schema3966 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-client/v1.json","title":"The owner's OAuth client for the YouTube publisher","description":"The Desktop app client the owner downloads from Google Cloud (APIs & Services, Credentials) and keeps at the policy's youtube.client path, outside the repository. The publisher validates it before it reads a member. Strict on what is read, tolerant of the rest.","type":"object","required":["installed"],"properties":{"installed":{"type":"object","required":["client_id","client_secret"],"properties":{"client_id":{"type":"string","pattern":"\\.apps\\.googleusercontent\\.com$"},"client_secret":{"type":"string","minLength":1}}}}};
-const pattern2703 = new RegExp("\\.apps\\.googleusercontent\\.com$", "u");
+export const validate_youtube_client = validate2102;
+const schema3967 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-client/v1.json","title":"The owner's OAuth client for the YouTube publisher","description":"The Desktop app client the owner downloads from Google Cloud (APIs & Services, Credentials) and keeps at the policy's youtube.client path, outside the repository. The publisher validates it before it reads a member. Strict on what is read, tolerant of the rest.","type":"object","required":["installed"],"properties":{"installed":{"type":"object","required":["client_id","client_secret"],"properties":{"client_id":{"type":"string","pattern":"\\.apps\\.googleusercontent\\.com$"},"client_secret":{"type":"string","minLength":1}}}}};
+const pattern2705 = new RegExp("\\.apps\\.googleusercontent\\.com$", "u");
 
-function validate2101(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2102(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/youtube-client/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2101.evaluated;
+const evaluated0 = validate2102.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8266,7 +8266,7 @@ errors++;
 if(data0.client_id !== undefined){
 let data1 = data0.client_id;
 if(typeof data1 === "string"){
-if(!pattern2703.test(data1)){
+if(!pattern2705.test(data1)){
 const err3 = {instancePath:instancePath+"/installed/client_id",schemaPath:"#/properties/installed/properties/client_id/pattern",keyword:"pattern",params:{pattern: "\\.apps\\.googleusercontent\\.com$"},message:"must match pattern \""+"\\.apps\\.googleusercontent\\.com$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -8336,20 +8336,20 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate2101.errors = vErrors;
+validate2102.errors = vErrors;
 return errors === 0;
 }
-validate2101.evaluated = {"props":{"installed":true},"dynamicProps":false,"dynamicItems":false};
+validate2102.evaluated = {"props":{"installed":true},"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_youtube_session = validate2102;
-const schema3967 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-session/v1.json","title":"The owner's YouTube session","description":"What the publisher keeps after the owner signs in, at the policy's youtube.session path (outside the repository, readable by the owner alone): the client it was granted to, the scope and the refresh token. Never printed or logged.","type":"object","additionalProperties":false,"required":["version","clientId","scope","refreshToken","signedIn"],"properties":{"version":{"const":1},"clientId":{"type":"string","pattern":"\\.apps\\.googleusercontent\\.com$"},"scope":{"type":"string","minLength":1},"refreshToken":{"type":"string","minLength":1},"signedIn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"}}};
+export const validate_youtube_session = validate2103;
+const schema3968 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-session/v1.json","title":"The owner's YouTube session","description":"What the publisher keeps after the owner signs in, at the policy's youtube.session path (outside the repository, readable by the owner alone): the client it was granted to, the scope and the refresh token. Never printed or logged.","type":"object","additionalProperties":false,"required":["version","clientId","scope","refreshToken","signedIn"],"properties":{"version":{"const":1},"clientId":{"type":"string","pattern":"\\.apps\\.googleusercontent\\.com$"},"scope":{"type":"string","minLength":1},"refreshToken":{"type":"string","minLength":1},"signedIn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"}}};
 
-function validate2102(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2103(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/youtube-session/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2102.evaluated;
+const evaluated0 = validate2103.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8434,7 +8434,7 @@ errors++;
 if(data.clientId !== undefined){
 let data1 = data.clientId;
 if(typeof data1 === "string"){
-if(!pattern2703.test(data1)){
+if(!pattern2705.test(data1)){
 const err7 = {instancePath:instancePath+"/clientId",schemaPath:"#/properties/clientId/pattern",keyword:"pattern",params:{pattern: "\\.apps\\.googleusercontent\\.com$"},message:"must match pattern \""+"\\.apps\\.googleusercontent\\.com$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -8542,20 +8542,20 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate2102.errors = vErrors;
+validate2103.errors = vErrors;
 return errors === 0;
 }
-validate2102.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2103.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_youtube_thumbnail = validate2103;
-const schema3968 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-thumbnail/v1.json","title":"YouTube's answer: a thumbnail set","description":"What YouTube answers when the publisher sets a video's thumbnail (thumbnails.set). Validated before it is recorded. Strict on what is read, tolerant of the rest.","type":"object","required":["kind","items"],"properties":{"kind":{"const":"youtube#thumbnailSetResponse"},"items":{"type":"array","minItems":1,"items":{"type":"object"}}}};
+export const validate_youtube_thumbnail = validate2104;
+const schema3969 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-thumbnail/v1.json","title":"YouTube's answer: a thumbnail set","description":"What YouTube answers when the publisher sets a video's thumbnail (thumbnails.set). Validated before it is recorded. Strict on what is read, tolerant of the rest.","type":"object","required":["kind","items"],"properties":{"kind":{"const":"youtube#thumbnailSetResponse"},"items":{"type":"array","minItems":1,"items":{"type":"object"}}}};
 
-function validate2103(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2104(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/youtube-thumbnail/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2103.evaluated;
+const evaluated0 = validate2104.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8645,20 +8645,20 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate2103.errors = vErrors;
+validate2104.errors = vErrors;
 return errors === 0;
 }
-validate2103.evaluated = {"props":{"kind":true,"items":true},"dynamicProps":false,"dynamicItems":false};
+validate2104.evaluated = {"props":{"kind":true,"items":true},"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_youtube_token = validate2104;
-const schema3969 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-token/v1.json","title":"Google's answer: an OAuth token","description":"What Google's token endpoint answers when the publisher exchanges the owner's sign-in code or refreshes the session: a short-lived access token for the granted scope, and on sign-in the refresh token the session keeps. Validated before a member is read. Strict on what is read, tolerant of the rest.","type":"object","required":["access_token","expires_in","token_type","scope"],"properties":{"access_token":{"type":"string","minLength":1},"expires_in":{"type":"integer","minimum":1},"token_type":{"const":"Bearer"},"scope":{"type":"string","minLength":1},"refresh_token":{"type":"string","minLength":1}}};
+export const validate_youtube_token = validate2105;
+const schema3970 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-token/v1.json","title":"Google's answer: an OAuth token","description":"What Google's token endpoint answers when the publisher exchanges the owner's sign-in code or refreshes the session: a short-lived access token for the granted scope, and on sign-in the refresh token the session keeps. Validated before a member is read. Strict on what is read, tolerant of the rest.","type":"object","required":["access_token","expires_in","token_type","scope"],"properties":{"access_token":{"type":"string","minLength":1},"expires_in":{"type":"integer","minimum":1},"token_type":{"const":"Bearer"},"scope":{"type":"string","minLength":1},"refresh_token":{"type":"string","minLength":1}}};
 
-function validate2104(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2105(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/youtube-token/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2104.evaluated;
+const evaluated0 = validate2105.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8829,20 +8829,20 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate2104.errors = vErrors;
+validate2105.errors = vErrors;
 return errors === 0;
 }
-validate2104.evaluated = {"props":{"access_token":true,"expires_in":true,"token_type":true,"scope":true,"refresh_token":true},"dynamicProps":false,"dynamicItems":false};
+validate2105.evaluated = {"props":{"access_token":true,"expires_in":true,"token_type":true,"scope":true,"refresh_token":true},"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_youtube_video = validate2105;
-const schema3970 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-video/v1.json","title":"YouTube's answer: an uploaded video","description":"The video resource YouTube answers when a resumable upload completes (videos.insert): its id, the channel it went to and the visibility YouTube gave it, which may be private whatever was asked while the API project is unaudited. Validated before a member is read. Strict on what is read, tolerant of the rest.","type":"object","required":["kind","id","snippet","status"],"properties":{"kind":{"const":"youtube#video"},"id":{"type":"string","pattern":"^[A-Za-z0-9_-]{6,}$"},"snippet":{"type":"object","required":["channelId","title"],"properties":{"channelId":{"type":"string","minLength":1},"title":{"type":"string","minLength":1}}},"status":{"type":"object","required":["uploadStatus","privacyStatus"],"properties":{"uploadStatus":{"type":"string","minLength":1},"privacyStatus":{"enum":["private","unlisted","public"]}}}}};
+export const validate_youtube_video = validate2106;
+const schema3971 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/video/youtube-video/v1.json","title":"YouTube's answer: an uploaded video","description":"The video resource YouTube answers when a resumable upload completes (videos.insert): its id, the channel it went to and the visibility YouTube gave it, which may be private whatever was asked while the API project is unaudited. Validated before a member is read. Strict on what is read, tolerant of the rest.","type":"object","required":["kind","id","snippet","status"],"properties":{"kind":{"const":"youtube#video"},"id":{"type":"string","pattern":"^[A-Za-z0-9_-]{6,}$"},"snippet":{"type":"object","required":["channelId","title"],"properties":{"channelId":{"type":"string","minLength":1},"title":{"type":"string","minLength":1}}},"status":{"type":"object","required":["uploadStatus","privacyStatus"],"properties":{"uploadStatus":{"type":"string","minLength":1},"privacyStatus":{"enum":["private","unlisted","public"]}}}}};
 
-function validate2105(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2106(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/video/youtube-video/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2105.evaluated;
+const evaluated0 = validate2106.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -8905,7 +8905,7 @@ errors++;
 if(data.id !== undefined){
 let data1 = data.id;
 if(typeof data1 === "string"){
-if(!pattern2676.test(data1)){
+if(!pattern2678.test(data1)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]{6,}$"},message:"must match pattern \""+"^[A-Za-z0-9_-]{6,}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -9063,7 +9063,7 @@ errors++;
 if(data5.privacyStatus !== undefined){
 let data7 = data5.privacyStatus;
 if(!(((data7 === "private") || (data7 === "unlisted")) || (data7 === "public"))){
-const err18 = {instancePath:instancePath+"/status/privacyStatus",schemaPath:"#/properties/status/properties/privacyStatus/enum",keyword:"enum",params:{allowedValues: schema3970.properties.status.properties.privacyStatus.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/status/privacyStatus",schemaPath:"#/properties/status/properties/privacyStatus/enum",keyword:"enum",params:{allowedValues: schema3971.properties.status.properties.privacyStatus.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -9096,10 +9096,10 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate2105.errors = vErrors;
+validate2106.errors = vErrors;
 return errors === 0;
 }
-validate2105.evaluated = {"props":{"kind":true,"id":true,"snippet":true,"status":true},"dynamicProps":false,"dynamicItems":false};
+validate2106.evaluated = {"props":{"kind":true,"id":true,"snippet":true,"status":true},"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/video). */
 export const schemas = {

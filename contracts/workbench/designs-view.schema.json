@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/designs-view/v1.json",
+  "title": "Designs view",
+  "description": "What Workbench › Designs draws (src/views/pages/workbench-designs.js), built when asked for from the repository's designs folder (src/server/workbench/design-host.js; src/server/workbench/designs-admin.js): every design that matches the search, each with its title, what it is about, how it is served, how its server stands now and how many pages it has, and a link that opens it. available is false where the checkout has no designs folder (the deployed image carries none). Every word is the page's copy (content/workbench-designs); every value here is data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["token", "nav", "network", "designs"],
+  "properties": {
+    "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token" },
+    "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav" },
+    "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState" },
+    "designs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["href", "available", "total", "items"],
+      "properties": {
+        "href": { "type": "string", "pattern": "^/admin/workbench/designs$", "description": "The list's own address: the search is a GET form to it." },
+        "available": { "type": "boolean", "description": "Whether this checkout has a designs folder." },
+        "query": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The search, when one was asked for." },
+        "clear": { "$ref": "#/$defs/href", "description": "Every design again, when a search was asked for." },
+        "total": { "type": "integer", "minimum": 0, "description": "Every design the folder holds." },
+        "items": {
+          "type": "array",
+          "description": "The designs that match, by folder name.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "title", "kind", "state", "pages", "href"],
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "title": { "$ref": "#/$defs/line" },
+              "about": { "type": "string", "minLength": 1, "maxLength": 600, "description": "The first paragraph of its README, cut to policy/designs about.chars." },
+              "kind": { "$ref": "#/$defs/kind" },
+              "state": { "enum": ["idle", "starting", "serving", "failed"], "description": "How its server stands now: one with its own server stands on its own; the rest are serving once the files server has started." },
+              "pages": { "type": "integer", "minimum": 0 },
+              "href": { "type": "string", "pattern": "^/admin/workbench/designs/[a-z0-9][a-z0-9-]*$", "description": "Opening it: Workbench › Designs › it." }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "line": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "href": { "type": "string", "pattern": "^/admin/workbench/designs(?:\\?[^\\s#]*)?$" },
+    "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$", "description": "The design's folder (policy/designs name)." },
+    "kind": { "enum": ["server", "files"], "description": "server: served by its own server, started when it is opened; files: served from its files." }
+  },
+  "examples": [
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "designs": {
+        "href": "/admin/workbench/designs",
+        "available": true,
+        "total": 4,
+        "items": [
+          { "name": "api-catalogue-maintenance", "title": "API catalogue maintenance (design)", "about": "These screens keep sfx-api's capability catalogue from sfx-platform.", "kind": "server", "state": "serving", "pages": 2, "href": "/admin/workbench/designs/api-catalogue-maintenance" },
+          { "name": "capability-experience", "title": "The capability experience (design)", "about": "How every capability the estate runs looks to the person who runs it.", "kind": "server", "state": "starting", "pages": 1, "href": "/admin/workbench/designs/capability-experience" },
+          { "name": "marks", "title": "Logo library (design)", "about": "Every product logo the studio can show, kept once and named by reference.", "kind": "files", "state": "idle", "pages": 2, "href": "/admin/workbench/designs/marks" },
+          { "name": "templates", "title": "templates", "kind": "files", "state": "idle", "pages": 0, "href": "/admin/workbench/designs/templates" }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "designs": {
+        "href": "/admin/workbench/designs",
+        "available": true,
+        "query": "circuit",
+        "clear": "/admin/workbench/designs",
+        "total": 44,
+        "items": [
+          { "name": "circuit-maintenance", "title": "Circuit maintenance (design)", "about": "Every capability the estate declares, maintained on its scenario circuit.", "kind": "server", "state": "failed", "pages": 2, "href": "/admin/workbench/designs/circuit-maintenance" }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "designs": {
+        "href": "/admin/workbench/designs",
+        "available": true,
+        "query": "zzzz",
+        "clear": "/admin/workbench/designs",
+        "total": 44,
+        "items": []
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "designs": {
+        "href": "/admin/workbench/designs",
+        "available": false,
+        "total": 0,
+        "items": []
+      }
+    }
+  ]
+}

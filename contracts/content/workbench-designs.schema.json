@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-designs/v1.json",
+  "title": "Designs copy",
+  "description": "Every word of Workbench › Designs (src/content/workbench-designs.json): navigation, the page title, the list's search, count and empty states, the two ways a design is served, the states of its server, and a design served in the workbench. The chrome only: a design's title, what it is about and its pages are data, read from the design (src/server/workbench/design-host.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "nav", "page", "crumb", "title", "about", "search", "count", "empty", "emptyHint", "clear", "none", "noneHint", "pages", "kinds", "states", "design"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rail", "side", "palette"],
+      "properties": { "rail": { "$ref": "#/$defs/words" }, "side": { "$ref": "#/$defs/words" }, "palette": { "$ref": "#/$defs/words" } }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": { "title": { "$ref": "#/$defs/words" }, "description": { "$ref": "#/$defs/words" } }
+    },
+    "crumb": { "$ref": "#/$defs/words" },
+    "title": { "$ref": "#/$defs/words" },
+    "about": { "$ref": "#/$defs/words" },
+    "search": { "$ref": "#/$defs/words" },
+    "count": { "$ref": "#/$defs/words", "description": "{shown} and {total}: the designs that match, of every one." },
+    "empty": { "$ref": "#/$defs/words", "description": "{query}: the search that matched nothing." },
+    "emptyHint": { "$ref": "#/$defs/words" },
+    "clear": { "$ref": "#/$defs/words" },
+    "none": { "$ref": "#/$defs/words" },
+    "noneHint": { "$ref": "#/$defs/words" },
+    "pages": { "$ref": "#/$defs/words", "description": "{n}: how many pages a design has." },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["server", "files"],
+      "description": "The two ways a design is served, each with the popup its icon opens.",
+      "properties": { "server": { "$ref": "#/$defs/kind" }, "files": { "$ref": "#/$defs/kind" } }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idle", "starting", "serving", "failed"],
+      "properties": { "idle": { "$ref": "#/$defs/words" }, "starting": { "$ref": "#/$defs/words" }, "serving": { "$ref": "#/$defs/words" }, "failed": { "$ref": "#/$defs/words" } }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pagesLabel", "own", "open", "address", "frame", "starting", "startingHint", "check", "failed", "exited", "timedOut", "printed", "silent", "again", "nothing", "nothingHint"],
+      "properties": {
+        "pagesLabel": { "$ref": "#/$defs/words" },
+        "own": { "$ref": "#/$defs/words", "description": "The design's own page: its folder's address." },
+        "open": { "$ref": "#/$defs/words" },
+        "address": { "$ref": "#/$defs/words", "description": "{address}: where it is served." },
+        "frame": { "$ref": "#/$defs/words", "description": "{title}: the design's title; the frame's accessible name." },
+        "starting": { "$ref": "#/$defs/words" },
+        "startingHint": { "$ref": "#/$defs/words", "description": "{seconds}: how often the page asks again." },
+        "check": { "$ref": "#/$defs/words" },
+        "failed": { "$ref": "#/$defs/words" },
+        "exited": { "$ref": "#/$defs/words", "description": "{code}: how its server ended." },
+        "timedOut": { "$ref": "#/$defs/words", "description": "{seconds}: how long it was given." },
+        "printed": { "$ref": "#/$defs/words" },
+        "silent": { "$ref": "#/$defs/words" },
+        "again": { "$ref": "#/$defs/words" },
+        "nothing": { "$ref": "#/$defs/words" },
+        "nothingHint": { "$ref": "#/$defs/words" }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]*$",
+      "$comment": "One message: no control character except a line break."
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word", "tip"],
+      "properties": { "word": { "$ref": "#/$defs/words" }, "tip": { "$ref": "#/$defs/words" } }
+    }
+  }
+}

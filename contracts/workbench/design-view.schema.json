@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/design-view/v1.json",
+  "title": "Design view",
+  "description": "What Workbench › Designs › a design draws (src/views/pages/workbench-design.js), built when it is opened (src/server/workbench/designs-admin.js), which serves it (src/server/workbench/design-host.js): its title, what it is about, how it is served, its pages, and then, by how its server stands, the page shown framed where it is served with a link that opens it in its own tab (serving), that it is starting and asks again (starting), what its server printed last and how it ended (failed), or that it holds nothing to show (empty). Every word is the page's copy (content/workbench-designs); every value here is data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["token", "nav", "network", "design"],
+  "properties": {
+    "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token" },
+    "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav" },
+    "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState" },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "title", "kind", "list", "state", "pages"],
+      "properties": {
+        "name": { "$ref": "https://www.sidefx.io/contracts/workbench/designs-view/v1.json#/$defs/name" },
+        "title": { "$ref": "https://www.sidefx.io/contracts/workbench/designs-view/v1.json#/$defs/line" },
+        "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "kind": { "$ref": "https://www.sidefx.io/contracts/workbench/designs-view/v1.json#/$defs/kind" },
+        "list": { "type": "string", "pattern": "^/admin/workbench/designs$", "description": "Back to every design." },
+        "state": { "enum": ["serving", "starting", "failed", "empty"], "description": "empty: it holds no page and no README, so nothing is served." },
+        "pages": {
+          "type": "array",
+          "description": "Its pages, its own first: each a link that shows it here.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "href"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Its path under the design's folder, or the copy's word for the design's own page." },
+              "href": { "type": "string", "pattern": "^/admin/workbench/designs/[a-z0-9][a-z0-9-]*(?:\\?page=[^\\s#&]+)?$" },
+              "current": { "const": true }
+            }
+          }
+        },
+        "address": { "$ref": "#/$defs/origin", "description": "Where it is served, when it is serving." },
+        "frame": { "$ref": "#/$defs/served", "description": "The page shown, where it is served: the frame's address and the link that opens it in its own tab." },
+        "refresh": { "type": "integer", "minimum": 1, "maximum": 60, "description": "Starting: how often the page asks again, in seconds (policy/designs start.refreshSeconds)." },
+        "output": { "type": "array", "maxItems": 400, "items": { "type": "string", "maxLength": 2000 }, "description": "Failed: the last lines its server printed." },
+        "code": { "type": ["integer", "null"], "description": "Failed: how its server ended; null when it was stopped." },
+        "seconds": { "type": "integer", "minimum": 1, "description": "Failed: how long it was given to answer on its port, when it didn't." }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "serving" } } }, "then": { "required": ["address", "frame"] }, "else": { "not": { "anyOf": [{ "required": ["address"] }, { "required": ["frame"] }] } } },
+        { "if": { "properties": { "state": { "const": "starting" } } }, "then": { "required": ["refresh"] }, "else": { "not": { "required": ["refresh"] } } },
+        { "if": { "properties": { "state": { "const": "failed" } } }, "then": { "required": ["output", "code"] }, "else": { "not": { "anyOf": [{ "required": ["output"] }, { "required": ["code"] }, { "required": ["seconds"] }] } } },
+        { "if": { "properties": { "state": { "const": "empty" } } }, "then": { "properties": { "pages": { "type": "array", "maxItems": 0 } } }, "else": { "properties": { "pages": { "type": "array", "minItems": 1 } } } }
+      ]
+    }
+  },
+  "$defs": {
+    "origin": { "type": "string", "pattern": "^http://127\\.0\\.0\\.1:[0-9]{1,5}$" },
+    "served": { "type": "string", "pattern": "^http://127\\.0\\.0\\.1:[0-9]{1,5}/[a-z][a-z0-9-]*/[a-z0-9][a-z0-9-]*/[^\\s#]*$" }
+  },
+  "examples": [
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "design": {
+        "name": "api-catalogue-maintenance",
+        "title": "API catalogue maintenance (design)",
+        "about": "These screens keep sfx-api's capability catalogue from sfx-platform.",
+        "kind": "server",
+        "list": "/admin/workbench/designs",
+        "state": "serving",
+        "pages": [
+          { "label": "Its own page", "href": "/admin/workbench/designs/api-catalogue-maintenance" },
+          { "label": "prototype.html", "href": "/admin/workbench/designs/api-catalogue-maintenance?page=prototype.html", "current": true }
+        ],
+        "address": "http://127.0.0.1:51495",
+        "frame": "http://127.0.0.1:51495/designs/api-catalogue-maintenance/prototype.html"
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "design": {
+        "name": "capability-experience",
+        "title": "The capability experience (design)",
+        "kind": "server",
+        "list": "/admin/workbench/designs",
+        "state": "starting",
+        "pages": [{ "label": "Its own page", "href": "/admin/workbench/designs/capability-experience", "current": true }],
+        "refresh": 3
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "design": {
+        "name": "circuit-maintenance",
+        "title": "Circuit maintenance (design)",
+        "about": "Every capability the estate declares, maintained on its scenario circuit.",
+        "kind": "server",
+        "list": "/admin/workbench/designs",
+        "state": "failed",
+        "pages": [{ "label": "Its own page", "href": "/admin/workbench/designs/circuit-maintenance", "current": true }],
+        "output": ["Error: listen EADDRINUSE: address already in use 127.0.0.1:4192"],
+        "code": 1
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "design": {
+        "name": "sre-coach",
+        "title": "SRE Coach (design)",
+        "kind": "server",
+        "list": "/admin/workbench/designs",
+        "state": "failed",
+        "pages": [{ "label": "Its own page", "href": "/admin/workbench/designs/sre-coach", "current": true }],
+        "output": [],
+        "code": null,
+        "seconds": 90
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": { "pinned": [], "projects": [], "groups": [], "archivedCount": 0 },
+      "network": { "state": "ok", "capability": "ask-model", "namespace": "sidefx:capabilities" },
+      "design": {
+        "name": "templates",
+        "title": "templates",
+        "kind": "files",
+        "list": "/admin/workbench/designs",
+        "state": "empty",
+        "pages": []
+      }
+    }
+  ]
+}

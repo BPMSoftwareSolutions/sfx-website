@@ -1,0 +1,57 @@
+/* Workbench › Designs, and one design served and framed in the workbench (src/views/pages/workbench-designs.js, workbench-design.js;
+ * policy/designs). On the workbench's tokens, dark like the workbench. No inline styles anywhere (CSP). */
+
+/* ============================================================ the list: a tile for each design */
+.wb-des{min-width:0;padding:32px 32px 80px;max-width:1240px;width:100%;margin:0 auto}
+.wb-body .wb-des h1{max-width:none;margin:12px 0 0;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-0.03em;line-height:1.15}
+.wb-des-search{display:flex;align-items:center;gap:8px;max-width:420px;margin:22px 0 14px;padding:6px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--muted)}
+.wb-des-search:focus-within{border-color:var(--accent)}
+.wb-des-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text)}
+.wb-des-search input::-webkit-search-cancel-button{filter:invert(.7)}
+.wb-des-count{margin:0 0 10px;color:var(--muted);font-size:13px}
+.wb-des-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.wb-des-tile{position:relative;display:flex;flex-direction:column;gap:6px;height:100%;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--raise);color:var(--text);transition:border-color .15s}
+.wb-des-tile:hover,.wb-des-tile:focus-visible{border-color:var(--line-2)}
+.wb-des-tile-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.wb-des-kind{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--panel-2);color:var(--muted)}
+.wb-des-tip{position:absolute;z-index:20;top:calc(100% + 6px);left:0;display:none;flex-direction:column;gap:4px;width:240px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--raise-2);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);color:var(--muted);font-size:12.5px;line-height:1.45}
+.wb-des-tip b{color:var(--text);font-weight:600}
+.wb-des-kind:hover .wb-des-tip,.wb-des-tile:focus-visible .wb-des-tip{display:flex}
+.wb-des-state{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:12px}
+.wb-des-serving{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--text)}
+.wb-des-starting{color:var(--text)}
+.wb-des-failed{border-color:rgba(var(--danger-rgb),.5);color:rgb(var(--danger-rgb))}
+.wb-des-title{font-size:14.5px;font-weight:600;line-height:1.3}
+.wb-des-name{overflow:hidden;color:var(--muted-2);font-size:12px;white-space:nowrap;text-overflow:ellipsis}
+.wb-des-about{display:-webkit-box;overflow:hidden;color:var(--muted);font-size:13px;line-height:1.45;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.wb-des-pages{margin-top:auto;padding-top:4px;color:var(--muted-2);font-size:12px}
+.wb-des-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);text-align:center}
+.wb-des-empty b{color:var(--text);font-size:15px}
+.wb-des-empty .wb-btn{margin-top:8px}
+
+/* ============================================================ one design: its pages, and the one shown filling the view */
+.wb-des-one{display:flex;flex-direction:column;gap:10px;height:100%;max-width:none;padding:12px 16px 16px}
+.wb-des-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.wb-body .wb-des-one .wb-des-head h1{margin:0;font-size:18px;letter-spacing:-0.015em}
+.wb-des-tabs{display:flex;flex-wrap:wrap;gap:4px;width:max-content;max-width:100%;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.wb-des-tab{padding:5px 12px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:500}
+.wb-des-tab:hover{color:var(--text)}
+.wb-des-tab[aria-current]{background:var(--raise-2);color:var(--text)}
+.wb-des-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.wb-des-address{color:var(--muted);font-size:13px;font-family:var(--mono,ui-monospace,monospace)}
+.wb-des-frame{flex:1;width:100%;min-height:480px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wb-des-note{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:760px;width:100%;margin:48px auto 0;padding:30px 24px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);font-size:13.5px;text-align:center}
+.wb-des-note b{color:var(--text);font-size:15px}
+.wb-des-note .wb-btn{margin-top:6px}
+.wb-des-fail{border-color:rgba(var(--danger-rgb),.45)}
+.wb-des-fail>.wb-i-lg{color:rgb(var(--danger-rgb))}
+.wb-des-printed{display:flex;flex-direction:column;gap:6px;width:100%;margin:8px 0;text-align:left}
+.wb-des-printed-h{color:var(--muted-2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.wb-des-printed pre{max-height:320px;margin:0;padding:12px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);color:var(--text);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.wb-des-is-empty .wb-empty{max-width:760px;width:100%;margin:48px auto 0}
+
+@media (max-width:720px){
+  .wb-des{padding:20px 16px 60px}
+  .wb-des-one{padding:8px}
+  .wb-des-frame{min-height:360px}
+}

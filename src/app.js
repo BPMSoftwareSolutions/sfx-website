@@ -40,6 +40,8 @@ import { validators } from './generated/lead-forms.js';
 import { schemas as querySchemas } from './generated/query.js';
 import { httpPolicy } from './policy/http.js';
 import { cmsPolicy } from './policy/cms.js';
+import { designsPolicy } from './policy/designs.js';
+import { createDesignHost } from './server/workbench/design-host.js';
 import { endpoints } from './policy/endpoints.js';
 import { crawlerPolicy } from './policy/crawlers.js';
 import { sfxApiPolicy } from './policy/sfx-api.js';
@@ -52,7 +54,7 @@ import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
 import { estateKinds, estateSettings, pageCatalog as estatePageCatalog } from './policy/workbench-estate.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, libraryCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, libraryCopy, designsCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from './content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage } from './policy/learning-source.js';
 // The studio's teaching diagrams: laid out, linted and checked against the catalog when the app loads; a violation stops the server (src/policy/learning-diagram.js).
 import { learningDiagrams } from './policy/learning-diagram.js';
@@ -180,7 +182,9 @@ export const NOTICES = messages.notices;
  *   estateDatabase?: import('./server/workbench/estate-database.js').EstateDatabase,
  *   estateAuthoring?: ReturnType<typeof import('./server/workbench/estate-authoring.js').createEstateAuthoring>,
  *   learningSources?: Readonly<Record<string, string>>,
- * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
+ *   designsRoot?: string,
+ * }} opts  designsRoot: tests only, a folder holding a designs folder of its own in place of the repository's (policy/designs).
+ *   sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
  *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
  *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
  *   contracts/policy/access.schema.json like the shipped file (test/helpers/identity.js checks it)
@@ -443,6 +447,11 @@ export function createApp(opts) {
     libraryCopy,
     marks,
     marksPageSize: cmsPolicy.marks.pageSize,
+    // Workbench › Designs (policy/designs): the repository's designs, served on this machine when one is opened. The deployed image carries
+    // no designs folder, so there it has nothing to list or start; an observation run may hand in another root.
+    designsCopy,
+    designHost: createDesignHost({ root: opts.designsRoot ?? ROOT_DIR, policy: designsPolicy, logger }),
+    designsPolicy,
     learningCopy,
     learningCatalog,
     // The course source the image retains (content/workbench-learning-sources); an observation run may hand in other objects to

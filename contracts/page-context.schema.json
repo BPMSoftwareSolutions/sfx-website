@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v50.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v51.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the observation tests request every route of the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1443,6 +1443,8 @@
                         "workbench-learning",
                         "workbench-learning-scene-builder",
                         "workbench-library-logos",
+                        "workbench-designs",
+                        "workbench-design",
                         "workbench-learning-path",
                         "workbench-learning-course",
                         "workbench-learning-lesson",
@@ -1741,6 +1743,70 @@
         "properties": {
           "data": {
             "$ref": "https://www.sidefx.io/contracts/workbench/library-logos-view/v1.json"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v51: Workbench › Designs, workbench-designs, receives data in its own shape (workbench/designs-view).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-designs"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/designs-view/v1.json"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v51: a design served in Workbench › Designs, workbench-design, receives data in its own shape (workbench/design-view).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-design"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/design-view/v1.json"
           }
         }
       }
@@ -2873,6 +2939,8 @@
             "workbench-learning",
             "workbench-learning-scene-builder",
             "workbench-library-logos",
+            "workbench-designs",
+            "workbench-design",
             "workbench-learning-path",
             "workbench-learning-course",
             "workbench-learning-lesson",

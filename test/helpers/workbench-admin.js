@@ -602,6 +602,11 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   await b.get('library: nothing matches', paths.withQuery(paths.libraryLogos(), { q: 'zzzz' }));
   await b.get('library: the search of Insert a logo', paths.withQuery(paths.libraryLogos(), { set: 'all', q: 'k' }));
 
+  // Designs: every design of this checkout, and a search that matches nothing. Opening one starts its server, so the drive never does
+  // (test/invariants/design-host.test.js serves and stops them on a folder of its own).
+  await b.get('designs', paths.designs());
+  await b.get('designs: nothing matches', paths.withQuery(paths.designs(), { q: 'zzzz' }));
+
   // Delete: the confirmation, then the conversation is gone.
   const confirm = await b.get('delete confirmation', paths.withQuery(paths.conversation(inProject), { confirm: 'delete' }));
   ({ location } = await submit(b, 'delete', confirm, paths.conversation(inProject), { intent: 'delete', confirm: 'delete' }));
