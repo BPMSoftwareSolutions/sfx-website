@@ -18,7 +18,7 @@
         "required": ["id", "path", "about"],
         "properties": {
           "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
-          "path": { "type": "string", "pattern": "^designs/[a-z0-9-]+/[^\\s]+\\.(json|md)$" },
+          "path": { "type": "string", "pattern": "^designs/[a-z0-9-]+/[^\\s]+\\.(json|md|mjs|js|py|cs|java)$" },
           "pointer": { "type": "string", "pattern": "^(/[^/]+)+$" },
           "text": { "const": true },
           "scene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },

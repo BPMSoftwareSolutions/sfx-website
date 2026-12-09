@@ -12,6 +12,7 @@
 import { sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { run, traceOf, diffOf, nodeAt, rulesOf } from './sej.js';
 import { icon as wbIcon } from '../../../src/views/workbench/icons.js';
+import { PROGRAM_KINDS, programFacts, programNode } from './program.js';
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -26,10 +27,10 @@ const get = (v, k) => k.split('.').reduce((/** @type {any} */ o, p) => o?.[p], v
 export const fill = (s, v) => String(s ?? '').replace(/\{([\w.]+)(?::(\d+))?(?:\|([^}]*))?\}/g, (m, k, n, d) => { const x = get(v, k); if (x == null) return d ?? m; const t = Array.isArray(x) ? x.join(', ') : typeof x === 'object' ? JSON.stringify(x) : String(x); return n ? t.slice(0, Number(n)) : t; });
 /** The value a JSON pointer names. @param {any} doc @param {string} p */
 export const pointer = (doc, p) => (!p || p === '/' ? doc : p.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((o, k) => o?.[k], doc));
-/** A reference into a source the design reads by reference: name#/pointer. @param {any} D @param {string} ref */
+/** A reference into a source the design reads by reference, or into one of its programs by the program's id: name#/pointer. @param {any} D @param {string} ref */
 export function sourceAt(D, ref) {
   const [name, p] = String(ref).split('#');
-  const src = D.sources[name];
+  const src = D.sources[name] ?? (D.programs?.[name] ? { doc: D.programs[name] } : null);
   if (!src) throw new Error(`no source ${name}`);
   return pointer(src.doc, p ?? '');
 }
@@ -180,6 +181,7 @@ export function factsOf(o, ctx) {
   if (o.kind === 'run' && ctx.D.sources.dividend && o.from) Object.assign(base, dividendRun(D, o.from));
   if (o.kind === 'selection' && o.from) { const r = dividendTry(D, o.from); Object.assign(base, { step: r.step, k: r.k + 1 }); }
   if (o.kind === 'claim') Object.assign(base, { propositions: new Set((o.findings ?? []).map((/** @type {any} */ f) => f.proposition)).size });
+  if (PROGRAM_KINDS.has(o.kind)) Object.assign(base, programFacts(o, ctx));
   return base;
 }
 
@@ -222,6 +224,7 @@ export function nodeOf(o, ctx) {
   const s = ctx.subject ? subjectOf(D, ctx.subject) : null;
   const n = s ? revisionIn(D, o, ctx) : 0;
   const cm = ctx.beat ? [rel('circuit', W.openCircuit, () => ({ body: `${p(W.circuitNote)}${out(`go:${ctx.key}`, circuitAt(D, ctx.beat), W.openCircuit)}`, more: [] }))] : [];
+  if (PROGRAM_KINDS.has(o.kind)) { const r = programNode(o, ctx); if (r) return r; }
   switch (o.kind) {
     case 'answer': {
       const cites = (o.cites ?? []).map((/** @type {any} */ c) => ({ ...c, text: sourceAt(D, c.from) }));

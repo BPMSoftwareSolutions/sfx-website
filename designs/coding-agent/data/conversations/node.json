@@ -1,0 +1,68 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "node",
+  "title": "Ticket router, from Node",
+  "about": "The engineer attaches a Node file that routes support tickets and asks for it as a capability circuit. The agent reads the file construct by construct, binds its model call to ask-model, writes its routing rules as SEJ, lays the circuit out with circuit maintenance's engine, and runs the code (in Node) and the circuit side by side on eight examples. One differs: the SEJ left out the code's default queue. It mends it, both agree on every example, and on the engineer's word the circuit runs live on the enterprise ticket, lit step by step. Every result is the program's (data/programs/triage-ticket.json), worked out by scripts/programs.mjs and observed of the code by scripts/code-run.mjs.",
+  "simulated": true,
+  "program": "triage-ticket",
+  "files": [
+    { "id": "triage-file", "name": "triage-ticket.mjs", "about": "Routes a support ticket after a model reads it", "from": "nodeTriage" }
+  ],
+  "replies": [
+    {
+      "id": "build",
+      "example": "Turn this into a capability circuit. It routes our support tickets.",
+      "when": ["\\b(turn|convert|make|reverse|build|into)\\b", "circuit|capability"],
+      "attach": "triage-file",
+      "entries": [
+        { "id": "s1", "at": 0.4, "kind": "status", "text": "Reading triage-ticket.mjs" },
+        { "id": "plan", "at": 1.3, "kind": "say", "text": "I'll read what triageTicket does, find what it calls outside itself, and write its routing rules as SEJ. Then I'll run the code and the circuit side by side on every example before anything runs live." },
+        { "id": "read", "at": 2.8, "kind": "did", "line": "Read {name} · {lines} lines, {constructs} constructs in {entry}", "object": { "kind": "code" } },
+        { "id": "mapped", "at": 3.2, "kind": "group", "line": "Mapped each construct to a part of the circuit", "members": { "from": "triage-ticket#/constructs", "kind": "construct", "line": "Line {span} · {says}" } },
+        { "id": "s2", "at": 3.5, "kind": "status", "text": "Looking for what can classify a ticket" },
+        { "id": "call", "at": 5.3, "kind": "did", "line": "Bound classify to {capability} · {match}% match", "object": { "kind": "call", "step": "classify-ticket" } },
+        { "id": "s3", "at": 5.6, "kind": "status", "text": "Writing the routing rules as SEJ" },
+        { "id": "sej1", "at": 7.8, "kind": "did", "line": "Wrote {step} as SEJ · {nodes} nodes", "object": { "kind": "sej", "step": "route-ticket", "revision": 1 } },
+        { "id": "s4", "at": 8.1, "kind": "status", "text": "Laying out the circuit" },
+        { "id": "blueprint", "at": 9.2, "kind": "did", "line": "Wrote the blueprint for {capability.id}", "object": { "kind": "blueprint", "from": "triage-ticket#/specification" } },
+        { "id": "built", "at": 10.9, "kind": "did", "line": "Laid out {cap} · {fields} fields, {steps} steps, {outcomes} outcomes", "object": { "kind": "built", "revision": 1 } },
+        { "id": "s5", "at": 11.2, "kind": "status", "text": "Running the code and the circuit on 8 examples" },
+        { "id": "parity1", "at": 14.0, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 1 } },
+        { "id": "difficulty", "at": 14.5, "kind": "difficulty", "text": "One example differs. On the W-9 question the code puts the ticket in the SUPPORT queue, and the circuit gives it no queue at all. My SEJ reads the queue table but leaves out the code's ?? 'SUPPORT'. I'm adding it.", "object": { "kind": "parity", "revision": 1, "example": "w9" } },
+        { "id": "s6", "at": 14.8, "kind": "status", "text": "Adding the default queue" },
+        { "id": "sej2", "at": 16.6, "kind": "did", "line": "Edited {step} · a category the queue table doesn't name goes to SUPPORT", "object": { "kind": "sej", "step": "route-ticket", "revision": 2, "base": 1 } },
+        { "id": "s7", "at": 16.9, "kind": "status", "text": "Running both again" },
+        { "id": "parity2", "at": 19.4, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 2 } },
+        {
+          "id": "ready", "at": 20.0, "kind": "decision",
+          "text": "The circuit now returns what the code returns on all 8 examples, and a blank subject is refused at admission where the code throws. Want me to run it live on the enterprise ticket?",
+          "consequence": "It runs on the circuit at revision 2. classify-ticket goes to openai, as the code's call does, and the routing runs as SEJ.",
+          "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run it live.", "reply": "run" } }
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "example": "Run it live.",
+      "when": ["^\\s*(yes|run|go)\\b"],
+      "after": ["build"],
+      "entries": [
+        { "id": "s1", "at": 0.3, "kind": "status", "text": "Admitting the run" },
+        { "id": "live", "at": 0.9, "kind": "show", "object": { "kind": "live", "revision": 2, "example": "enterprise" } },
+        { "id": "wait", "at": 1.2, "kind": "pending", "text": "Waiting on openai to classify the ticket", "last": "request sent, no answer yet" },
+        { "id": "classified", "at": 3.6, "kind": "did", "resolves": "wait", "line": "{step} · {answer.normalizedResponse.structuredValue.category}, {answer.normalizedResponse.structuredValue.urgency}, confidence {answer.normalizedResponse.structuredValue.confidence}", "object": { "kind": "live", "revision": 2, "example": "enterprise", "step": "classify-ticket" } },
+        { "id": "s2", "at": 3.9, "kind": "status", "text": "Routing the ticket" },
+        { "id": "routed", "at": 4.6, "kind": "did", "line": "{step} · {value.route}", "object": { "kind": "live", "revision": 2, "example": "enterprise", "step": "route-ticket" } },
+        { "id": "ended", "at": 5.2, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "revision": 2, "example": "enterprise" } },
+        {
+          "id": "finished", "at": 5.8, "kind": "done",
+          "text": "It paged on-call: a {result.urgency}-urgency {result.category} from a customer on the {given.tier} tier, as the code does.",
+          "of": { "kind": "live", "revision": 2, "example": "enterprise" },
+          "changed": ["{cap} at revision {revision}: its input, the model call bound to ask-model, the routing as SEJ and its three outcomes"],
+          "checked": ["8 examples against the code, run in Node, all the same", "the live run on the enterprise ticket"],
+          "open": ["It isn't in the catalogue yet: say so and I'll author it"]
+        }
+      ]
+    }
+  ]
+}

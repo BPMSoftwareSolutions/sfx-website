@@ -26,6 +26,35 @@
         "properties": { "n": { "type": "integer", "minimum": 1, "maximum": 8 }, "text": { "type": "string", "minLength": 1 }, "beats": { "type": "array", "minItems": 1, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "minItems": 2, "maxItems": 2 } } }
       }
     },
+    "requests": {
+      "type": "array",
+      "description": "What the owner asked after the brief, in their words, each with its own acceptance: the parts of the request and the steps of the scenes that show each. The brief's acceptance stays its own eight.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "by", "asked", "acceptance"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "by": { "type": "string", "minLength": 1 },
+          "asked": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "acceptance": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["n", "text", "beats"],
+              "properties": {
+                "n": { "type": "integer", "minimum": 1 },
+                "text": { "type": "string", "minLength": 1 },
+                "beats": { "type": "array", "minItems": 1, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/id" }], "minItems": 2, "maxItems": 2 } }
+              }
+            }
+          },
+          "next": { "type": "string", "minLength": 1, "description": "What follows, and when." }
+        }
+      }
+    },
     "real": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/glyphed" } },
     "conversations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
     "fallback": { "$ref": "#/$defs/id" },

@@ -1,0 +1,302 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "earnings-quality",
+  "simulated": true,
+  "about": "A Python module that grades a company's earnings quality, attached and reverse engineered: its parameters become the circuit's input and its ticker check the ticker's pattern, its call to the statements service a step bound to read-yahoo-financial-statements, its arithmetic one step of SEJ and its grading another, and each Verdict it returns an outcome, the KeyError it raises on partial statements included. SEJ works in whole numbers, so the conversion is kept in percent and the thresholds with it; the first SEJ divides the way SEJ does, dropping the remainder, where the code rounds, and running both on the examples catches it. McDonald's and Microsoft are read from the dividend session's runs by reference, the same simulated statements; the other companies are the design's own.",
+  "title": "Earnings quality, from Python",
+  "language": "python",
+  "file": "data/code/earnings_quality.py",
+  "entry": { "name": "earnings_quality", "deps": { "read": "read-statements" } },
+  "constructs": [
+    { "id": "pattern", "lines": [17, 17], "text": "TICKER = re.compile(r\"[A-Z][A-Z.]{0,9}\")", "kind": "guard", "says": "The ticker's regular expression becomes the field's pattern.", "becomes": { "part": "field:ticker" } },
+    { "id": "quality", "lines": [20, 25], "text": "class Quality(str, Enum):", "kind": "return", "says": "Each member of the enum is an outcome of the circuit.", "becomes": { "part": "then" } },
+    { "id": "verdict", "lines": [28, 32], "text": "class Verdict:", "kind": "return", "says": "What a Verdict holds besides its quality is what the result carries: the conversion, in percent, and the free cash flow.", "becomes": { "part": "then" } },
+    { "id": "service", "lines": [35, 37], "text": "urllib.request.urlopen(STATEMENTS.format(ticker=ticker), timeout=10)", "kind": "call", "says": "The statements service answers the document read-yahoo-financial-statements does, so the circuit reads it there.", "becomes": { "part": "operation:read-statements" } },
+    { "id": "signature", "lines": [40, 46], "text": "def earnings_quality(", "kind": "signature", "says": "Its parameters become the circuit's input: three fields.", "becomes": { "part": "given" } },
+    { "id": "ticker", "lines": [41, 41], "text": "ticker: str,", "kind": "parameter", "says": "ticker is a required field.", "becomes": { "part": "field:ticker" } },
+    { "id": "strong-at", "lines": [42, 42], "text": "strong_at: float = 1.0,", "kind": "default", "says": "strong_at becomes strongAtPct, a whole percent: 1.0 is 100.", "becomes": { "part": "field:strongAtPct" } },
+    { "id": "weak-below", "lines": [43, 43], "text": "weak_below: float = 0.8,", "kind": "default", "says": "weak_below becomes weakBelowPct: 0.8 is 80.", "becomes": { "part": "field:weakBelowPct" } },
+    { "id": "guard", "lines": [47, 48], "text": "raise ValueError(f\"not a ticker: {ticker!r}\")", "kind": "raise", "says": "The ValueError becomes the pattern's refusal: a bad ticker is refused before the run starts.", "becomes": { "part": "field:ticker" } },
+    { "id": "read", "lines": [50, 50], "text": "found = read(ticker)", "kind": "call", "says": "The call becomes the step read-statements, passing the ticker.", "becomes": { "part": "operation:read-statements" } },
+    { "id": "none", "lines": [51, 52], "text": "if found[\"status\"] == \"NO_STATEMENTS\":", "kind": "branch", "says": "No statements is the outcome NO_STATEMENTS, selected by the reader's own status.", "becomes": { "part": "variant:NO_STATEMENTS" } },
+    { "id": "figures", "lines": [54, 56], "text": "free_cash_flow = from_operations + found[\"cashFlow\"][\"capitalExpenditure\"][0]", "kind": "arithmetic", "says": "The three figures and the free cash flow become the first step of SEJ.", "becomes": { "part": "operation:work-conversion", "step": "work-conversion", "ptr": "/value/then/value/fields/freeCashFlow" } },
+    { "id": "missing", "lines": [54, 54], "text": "found[\"income\"][\"netIncome\"][0]", "kind": "raise", "says": "Partial statements make the code raise KeyError here; the circuit ends STATEMENTS_PARTIAL instead.", "becomes": { "part": "variant:STATEMENTS_PARTIAL" } },
+    { "id": "loss", "lines": [58, 59], "text": "if net_income <= 0:", "kind": "condition", "says": "A loss is graded before any ratio: the outcome LOSS_MAKING.", "becomes": { "part": "operation:grade-earnings", "step": "grade-earnings", "ptr": "/value/fields/quality/else/value/when" } },
+    { "id": "conversion", "lines": [61, 61], "text": "conversion = from_operations / net_income", "kind": "arithmetic", "says": "The division becomes the conversion in whole percent.", "becomes": { "part": "operation:work-conversion", "step": "work-conversion", "ptr": "/value/then/value/fields/conversionPct" } },
+    { "id": "grades", "lines": [62, 67], "text": "if conversion >= strong_at:", "kind": "condition", "says": "Each comparison is made on the exact figures, multiplied out, so nothing is rounded before it's compared.", "becomes": { "part": "operation:grade-earnings", "step": "grade-earnings", "ptr": "/value/fields/quality/else/value/then" } },
+    { "id": "rounded", "lines": [68, 68], "text": "round(conversion, 2)", "kind": "rounding", "says": "round(…, 2) becomes adding half before dividing, so the percent rounds the way the code does.", "becomes": { "part": "operation:work-conversion", "step": "work-conversion", "ptr": "/value/then/value/fields/conversionPct/then" } },
+    { "id": "returned", "lines": [68, 68], "text": "return Verdict(quality, round(conversion, 2), free_cash_flow)", "kind": "return", "says": "Each quality it returns is an outcome: STRONG, ADEQUATE or WEAK.", "becomes": { "part": "variant:STRONG" } }
+  ],
+  "calls": [
+    {
+      "step": "read-statements",
+      "code": "read(ticker)",
+      "capability": "read-yahoo-financial-statements",
+      "words": ["statements", "net income", "operating cash flow", "capital expenditure"],
+      "candidates": [
+        { "capability": "read-yahoo-financial-statements", "match": 91, "gives": "A ticker's income statement, balance sheet and cash flow, latest year first, and NO_STATEMENTS or PARTIAL when it can't read them.", "lacks": "" },
+        { "capability": "fetch-financial-fundamentals", "match": 64, "gives": "A ticker's fundamentals as one document.", "lacks": "Not the statements' own lines: no operating cash flow or capital expenditure by year." },
+        { "capability": "fetch-finance15-module", "match": 52, "gives": "One fundamentals module from yahoo-finance15.", "lacks": "One module per call, and the cash flow module answers quarters first." },
+        { "capability": "normalize-financial-position", "match": 40, "gives": "The FPA score's inputs, normalized.", "lacks": "It answers ratios already worked out, not the figures the code divides." }
+      ]
+    }
+  ],
+  "specification": {
+    "capability": {
+      "id": "assess-earnings-quality",
+      "promise": "Tell how much of a company's profit arrives as cash: strong, adequate or weak earnings quality, or a loss.",
+      "intent": "Read one company's latest annual statements, work out its cash conversion and free cash flow, and grade its earnings quality against two thresholds.",
+      "outcome": "STRONG, ADEQUATE, WEAK or LOSS_MAKING with the conversion and the free cash flow; NO_STATEMENTS or STATEMENTS_PARTIAL when it can't say.",
+      "domain": "financial",
+      "inquiries": ["How much of this company's profit turns into cash?", "Is McDonald's earnings quality strong?", "Does this company's operating cash flow cover its net income?"],
+      "offered": true
+    },
+    "feature": {
+      "title": "Earnings quality",
+      "narrative": ["As an analyst", "I want to know how much of a company's profit arrives as cash", "So that I can tell earnings I can trust from earnings on paper"],
+      "scenarios": [
+        { "title": "Cash at or above profit is strong", "outcome": "STRONG", "steps": ["Given the ticker \"MCD\"", "And its operating cash flow is at least its net income", "When its earnings quality is graded", "Then it is STRONG, with the conversion in percent"] },
+        { "title": "Most of the profit as cash is adequate", "outcome": "ADEQUATE", "steps": ["Given a conversion of at least 80% but under 100%", "When its earnings quality is graded", "Then it is ADEQUATE"] },
+        { "title": "Less of it is weak", "outcome": "WEAK", "steps": ["Given a conversion under 80%", "When its earnings quality is graded", "Then it is WEAK"] },
+        { "title": "A loss is graded as a loss", "outcome": "LOSS_MAKING", "steps": ["Given a net income of zero or less", "When its earnings quality is graded", "Then it is LOSS_MAKING, with its free cash flow and no conversion"] },
+        { "title": "No statements for the ticker", "outcome": "NO_STATEMENTS", "steps": ["Given a ticker the statements reader finds nothing for", "When its earnings quality is graded", "Then the outcome is NO_STATEMENTS"] },
+        { "title": "Statements that came back partial", "outcome": "STATEMENTS_PARTIAL", "steps": ["Given statements missing the net income", "When its earnings quality is graded", "Then the outcome is STATEMENTS_PARTIAL"] }
+      ]
+    },
+    "providers": [
+      { "id": "read-yahoo-financial-statements", "use": "existing", "for": "Reads the latest annual statements for the ticker." }
+    ],
+    "scenarios": [
+      {
+        "id": "assess-earnings-quality",
+        "given": {
+          "fields": [
+            { "name": "ticker", "type": "string", "required": true, "description": "The stock symbol as its exchange lists it.", "pattern": "^[A-Z][A-Z.]{0,9}$", "example": "MCD" },
+            { "name": "strongAtPct", "type": "integer", "required": false, "description": "The conversion at or above which earnings are strong, in whole percent.", "default": "100", "example": "100" },
+            { "name": "weakBelowPct", "type": "integer", "required": false, "description": "The conversion below which earnings are weak, in whole percent.", "default": "80", "example": "80" }
+          ]
+        },
+        "event": {
+          "steps": [
+            { "name": "read-statements", "kind": "invocation", "does": "Read the latest annual statements for the ticker.", "provider": "read-yahoo-financial-statements", "passes": [{ "to": "ticker", "from": "ticker" }] },
+            { "name": "work-conversion", "kind": "transform", "does": "Work out the net income, the cash from operations, the free cash flow and the conversion in whole percent, rounded as the code rounds.", "uses": ["read-statements"] },
+            { "name": "grade-earnings", "kind": "transform", "does": "Grade the earnings quality against the two thresholds, on the exact figures.", "uses": ["work-conversion", "strongAtPct", "weakBelowPct"] }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            { "id": "NO_STATEMENTS", "classification": "failure", "when": "The statements reader finds nothing for the ticker.", "step": "read-statements", "path": "status", "test": "equals", "is": "NO_STATEMENTS" },
+            { "id": "STATEMENTS_PARTIAL", "classification": "failure", "when": "The statements came back without a figure the grade needs.", "step": "read-statements", "path": "status", "test": "equals", "is": "PARTIAL" },
+            { "id": "LOSS_MAKING", "classification": "success", "when": "Net income is zero or less.", "step": "grade-earnings", "path": "quality", "test": "equals", "is": "LOSS_MAKING" },
+            { "id": "STRONG", "classification": "success", "when": "The conversion is at or above the strong threshold.", "step": "grade-earnings", "path": "quality", "test": "equals", "is": "STRONG" },
+            { "id": "ADEQUATE", "classification": "success", "when": "The conversion is at or above the weak threshold, under the strong one.", "step": "grade-earnings", "path": "quality", "test": "equals", "is": "ADEQUATE" },
+            { "id": "WEAK", "classification": "success", "when": "The conversion is under the weak threshold.", "step": "grade-earnings", "path": "quality", "test": "equals", "is": "WEAK" }
+          ],
+          "carries": [
+            { "name": "conversionPct", "from": "work-conversion", "path": "conversionPct" },
+            { "name": "freeCashFlow", "from": "work-conversion", "path": "freeCashFlow" }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Reading {ticker}'s statements",
+      "steps": [
+        { "step": "read-statements", "doing": "Reading the statements", "done": "Read the statements" },
+        { "step": "work-conversion", "doing": "Working out the conversion", "done": "Worked out the conversion" },
+        { "step": "grade-earnings", "doing": "Grading its earnings", "done": "Graded its earnings" }
+      ],
+      "outcomes": [
+        { "outcome": "STRONG", "say": "{ticker}'s earnings arrive as cash", "shows": [{ "label": "Cash conversion", "from": "conversionPct", "as": "number", "unit": "%" }, { "label": "Free cash flow", "from": "freeCashFlow", "as": "number" }] },
+        { "outcome": "ADEQUATE", "say": "Most of {ticker}'s earnings arrive as cash", "shows": [{ "label": "Cash conversion", "from": "conversionPct", "as": "number", "unit": "%" }, { "label": "Free cash flow", "from": "freeCashFlow", "as": "number" }] },
+        { "outcome": "WEAK", "say": "Less of {ticker}'s earnings arrive as cash", "shows": [{ "label": "Cash conversion", "from": "conversionPct", "as": "number", "unit": "%" }, { "label": "Free cash flow", "from": "freeCashFlow", "as": "number" }] },
+        { "outcome": "LOSS_MAKING", "say": "{ticker} made a loss", "shows": [{ "label": "Free cash flow", "from": "freeCashFlow", "as": "number" }] },
+        { "outcome": "NO_STATEMENTS", "say": "No statements for {ticker}", "shows": [] },
+        { "outcome": "STATEMENTS_PARTIAL", "say": "{ticker}'s statements came back partial", "shows": [] }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The arithmetic and the grading, as the code writes them, in whole numbers.",
+      "sej": {
+        "work-conversion": {
+          "op": "let",
+          "bindings": { "read": { "op": "includes", "value": { "op": "path", "path": "read-statements.status" }, "in": { "op": "literal", "value": ["RETURNED", "STATEMENTS_READ"] } } },
+          "value": {
+            "op": "if",
+            "when": { "op": "path", "from": "read", "path": "" },
+            "then": {
+              "op": "let",
+              "bindings": {
+                "netIncome": { "op": "path", "path": "read-statements.income.netIncome.0" },
+                "fromOperations": { "op": "path", "path": "read-statements.cashFlow.operatingCashFlow.0" },
+                "capitalExpenditure": { "op": "path", "path": "read-statements.cashFlow.capitalExpenditure.0" }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "netIncome": { "op": "path", "from": "netIncome", "path": "" },
+                  "fromOperations": { "op": "path", "from": "fromOperations", "path": "" },
+                  "freeCashFlow": { "op": "add", "left": { "op": "path", "from": "fromOperations", "path": "" }, "right": { "op": "path", "from": "capitalExpenditure", "path": "" } },
+                  "conversionPct": {
+                    "op": "if",
+                    "when": { "op": "greater-than", "left": { "op": "path", "from": "netIncome", "path": "" }, "right": { "op": "literal", "value": 0 } },
+                    "then": { "op": "divide", "left": { "op": "multiply", "left": { "op": "path", "from": "fromOperations", "path": "" }, "right": { "op": "literal", "value": 100 } }, "right": { "op": "path", "from": "netIncome", "path": "" } },
+                    "else": { "op": "literal", "value": null }
+                  }
+                }
+              }
+            },
+            "else": { "op": "object", "fields": { "netIncome": { "op": "literal", "value": null }, "fromOperations": { "op": "literal", "value": null }, "freeCashFlow": { "op": "literal", "value": null }, "conversionPct": { "op": "literal", "value": null } } }
+          }
+        },
+        "grade-earnings": {
+          "op": "let",
+          "bindings": { "netIncome": { "op": "path", "path": "work-conversion.netIncome" } },
+          "value": {
+            "op": "object",
+            "fields": {
+              "quality": {
+                "op": "if",
+                "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "literal", "value": "null" } },
+                "then": { "op": "literal", "value": null },
+                "else": {
+                  "op": "let",
+                  "bindings": { "cashTimes100": { "op": "multiply", "left": { "op": "path", "path": "work-conversion.fromOperations" }, "right": { "op": "literal", "value": 100 } } },
+                  "value": {
+                    "op": "if",
+                    "when": { "op": "greater-than", "left": { "op": "path", "from": "netIncome", "path": "" }, "right": { "op": "literal", "value": 0 } },
+                    "then": {
+                      "op": "if",
+                      "when": { "op": "greater-than", "left": { "op": "multiply", "left": { "op": "path", "path": "strongAtPct" }, "right": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "path", "from": "cashTimes100", "path": "" } },
+                      "then": {
+                        "op": "if",
+                        "when": { "op": "greater-than", "left": { "op": "multiply", "left": { "op": "path", "path": "weakBelowPct" }, "right": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "path", "from": "cashTimes100", "path": "" } },
+                        "then": { "op": "literal", "value": "WEAK" },
+                        "else": { "op": "literal", "value": "ADEQUATE" }
+                      },
+                      "else": { "op": "literal", "value": "STRONG" }
+                    },
+                    "else": { "op": "literal", "value": "LOSS_MAKING" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "n": 2,
+      "note": "The conversion rounds as round() does: half is added before dividing, where SEJ's division drops the remainder.",
+      "sej": {
+        "work-conversion": {
+          "op": "let",
+          "bindings": { "read": { "op": "includes", "value": { "op": "path", "path": "read-statements.status" }, "in": { "op": "literal", "value": ["RETURNED", "STATEMENTS_READ"] } } },
+          "value": {
+            "op": "if",
+            "when": { "op": "path", "from": "read", "path": "" },
+            "then": {
+              "op": "let",
+              "bindings": {
+                "netIncome": { "op": "path", "path": "read-statements.income.netIncome.0" },
+                "fromOperations": { "op": "path", "path": "read-statements.cashFlow.operatingCashFlow.0" },
+                "capitalExpenditure": { "op": "path", "path": "read-statements.cashFlow.capitalExpenditure.0" }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "netIncome": { "op": "path", "from": "netIncome", "path": "" },
+                  "fromOperations": { "op": "path", "from": "fromOperations", "path": "" },
+                  "freeCashFlow": { "op": "add", "left": { "op": "path", "from": "fromOperations", "path": "" }, "right": { "op": "path", "from": "capitalExpenditure", "path": "" } },
+                  "conversionPct": {
+                    "op": "if",
+                    "when": { "op": "greater-than", "left": { "op": "path", "from": "netIncome", "path": "" }, "right": { "op": "literal", "value": 0 } },
+                    "then": { "op": "divide", "left": { "op": "add", "left": { "op": "multiply", "left": { "op": "path", "from": "fromOperations", "path": "" }, "right": { "op": "literal", "value": 200 } }, "right": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "multiply", "left": { "op": "path", "from": "netIncome", "path": "" }, "right": { "op": "literal", "value": 2 } } },
+                    "else": { "op": "literal", "value": null }
+                  }
+                }
+              }
+            },
+            "else": { "op": "object", "fields": { "netIncome": { "op": "literal", "value": null }, "fromOperations": { "op": "literal", "value": null }, "freeCashFlow": { "op": "literal", "value": null }, "conversionPct": { "op": "literal", "value": null } } }
+          }
+        },
+        "grade-earnings": {
+          "op": "let",
+          "bindings": { "netIncome": { "op": "path", "path": "work-conversion.netIncome" } },
+          "value": {
+            "op": "object",
+            "fields": {
+              "quality": {
+                "op": "if",
+                "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "literal", "value": "null" } },
+                "then": { "op": "literal", "value": null },
+                "else": {
+                  "op": "let",
+                  "bindings": { "cashTimes100": { "op": "multiply", "left": { "op": "path", "path": "work-conversion.fromOperations" }, "right": { "op": "literal", "value": 100 } } },
+                  "value": {
+                    "op": "if",
+                    "when": { "op": "greater-than", "left": { "op": "path", "from": "netIncome", "path": "" }, "right": { "op": "literal", "value": 0 } },
+                    "then": {
+                      "op": "if",
+                      "when": { "op": "greater-than", "left": { "op": "multiply", "left": { "op": "path", "path": "strongAtPct" }, "right": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "path", "from": "cashTimes100", "path": "" } },
+                      "then": {
+                        "op": "if",
+                        "when": { "op": "greater-than", "left": { "op": "multiply", "left": { "op": "path", "path": "weakBelowPct" }, "right": { "op": "path", "from": "netIncome", "path": "" } }, "right": { "op": "path", "from": "cashTimes100", "path": "" } },
+                        "then": { "op": "literal", "value": "WEAK" },
+                        "else": { "op": "literal", "value": "ADEQUATE" }
+                      },
+                      "else": { "op": "literal", "value": "STRONG" }
+                    },
+                    "else": { "op": "literal", "value": "LOSS_MAKING" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      { "code": "quality", "circuit": "status" },
+      { "code": "conversion", "circuit": "conversionPct", "scale": 100 },
+      { "code": "free_cash_flow", "circuit": "freeCashFlow" }
+    ],
+    "raises": { "ValueError": "admission", "KeyError": "STATEMENTS_PARTIAL" }
+  },
+  "examples": [
+    { "id": "mcd", "label": "McDonald's", "args": { "ticker": "MCD" }, "given": { "ticker": "MCD", "strongAtPct": 100, "weakBelowPct": 80 }, "answers": { "read-statements": { "from": "dividend#/runs/0/answers/fetch-statements" } } },
+    { "id": "msft", "label": "Microsoft", "args": { "ticker": "MSFT" }, "given": { "ticker": "MSFT", "strongAtPct": 100, "weakBelowPct": 80 }, "answers": { "read-statements": { "from": "dividend#/runs/1/answers/fetch-statements" } } },
+    { "id": "mcd-strict", "label": "McDonald's, strong at 1.2", "args": { "ticker": "MCD", "strong_at": 1.2 }, "given": { "ticker": "MCD", "strongAtPct": 120, "weakBelowPct": 80 }, "answers": { "read-statements": { "from": "dividend#/runs/0/answers/fetch-statements" } } },
+    {
+      "id": "adequate", "label": "Sample Retail", "args": { "ticker": "SMPL" }, "given": { "ticker": "SMPL", "strongAtPct": 100, "weakBelowPct": 80 },
+      "answers": { "read-statements": { "status": "STATEMENTS_READ", "ticker": "SMPL", "companyName": "Sample Retail Co. (simulated)", "currency": "USD", "periods": ["FY2025"], "income": { "netIncome": [2000000000] }, "cashFlow": { "operatingCashFlow": [1800000000], "capitalExpenditure": [-400000000], "dividendsPaid": [-600000000] }, "sources": ["Income statement FY2025", "Cash flow statement FY2025"] } }
+    },
+    {
+      "id": "weak", "label": "Sample Widgets", "args": { "ticker": "WDGT" }, "given": { "ticker": "WDGT", "strongAtPct": 100, "weakBelowPct": 80 },
+      "answers": { "read-statements": { "status": "STATEMENTS_READ", "ticker": "WDGT", "companyName": "Sample Widgets Inc. (simulated)", "currency": "USD", "periods": ["FY2025"], "income": { "netIncome": [1250000000] }, "cashFlow": { "operatingCashFlow": [999500000], "capitalExpenditure": [-310000000], "dividendsPaid": [-200000000] }, "sources": ["Income statement FY2025", "Cash flow statement FY2025"] } }
+    },
+    {
+      "id": "loss", "label": "Sample Labs", "args": { "ticker": "LABS" }, "given": { "ticker": "LABS", "strongAtPct": 100, "weakBelowPct": 80 },
+      "answers": { "read-statements": { "status": "STATEMENTS_READ", "ticker": "LABS", "companyName": "Sample Labs (simulated)", "currency": "USD", "periods": ["FY2025"], "income": { "netIncome": [-310000000] }, "cashFlow": { "operatingCashFlow": [120000000], "capitalExpenditure": [-95000000], "dividendsPaid": [0] }, "sources": ["Income statement FY2025", "Cash flow statement FY2025"] } }
+    },
+    { "id": "none", "label": "No statements", "args": { "ticker": "ZZZZ" }, "given": { "ticker": "ZZZZ", "strongAtPct": 100, "weakBelowPct": 80 }, "answers": { "read-statements": { "status": "NO_STATEMENTS", "ticker": "ZZZZ" } } },
+    {
+      "id": "partial", "label": "Partial statements", "args": { "ticker": "PRTL" }, "given": { "ticker": "PRTL", "strongAtPct": 100, "weakBelowPct": 80 },
+      "answers": { "read-statements": { "status": "PARTIAL", "ticker": "PRTL", "companyName": "Sample Partial Co. (simulated)", "currency": "USD", "periods": ["FY2025"], "income": {}, "cashFlow": { "operatingCashFlow": [410000000], "capitalExpenditure": [-120000000] }, "sources": ["Cash flow statement FY2025"] } }
+    },
+    { "id": "lowercase", "label": "A lowercase ticker", "args": { "ticker": "mcd" }, "given": { "ticker": "mcd", "strongAtPct": 100, "weakBelowPct": 80 }, "answers": {} }
+  ],
+  "run": "mcd",
+  "kernels": [
+    { "id": "java", "word": "Java" },
+    { "id": "node", "word": "Node" },
+    { "id": "python", "word": "Python" },
+    { "id": "csharp", "word": "C#" },
+    { "id": "rust", "word": "Rust", "planned": true }
+  ]
+}

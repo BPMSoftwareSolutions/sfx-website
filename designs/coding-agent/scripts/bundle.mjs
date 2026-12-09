@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { programsOf, cmDrawing } from './programs.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
@@ -47,6 +48,10 @@ export function bundle(opts = {}) {
   }
   // The needs circuit maintenance already records, by ID, for the ones this design shares rather than writes again.
   const cmNeeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/needs.json'), 'utf8')).needs;
+  // Each attached code file's program, made into its circuit and run by circuit maintenance's engine (scripts/programs.mjs), and what that
+  // design's blueprint drawing reads to draw it.
+  D.programs = programsOf(D.sources);
+  D.cm = cmDrawing();
   D.needs = { ...D.needs, shared: Object.fromEntries(D.needs.shared.map((/** @type {string} */ id) => [id, cmNeeds.find((/** @type {any} */ n) => n.id === id) ?? null])) };
   return D;
 }

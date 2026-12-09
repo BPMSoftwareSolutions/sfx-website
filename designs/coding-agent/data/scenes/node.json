@@ -1,0 +1,163 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "node",
+  "short": "From Node",
+  "title": "Attach a Node file, and get its capability circuit",
+  "about": "The engineer attaches a Node file that routes support tickets and asks for it as a capability circuit. The agent reads it construct by construct, binds its model call to ask-model, writes its routing rules as SEJ and lays the circuit out. Run beside the code on eight examples, one differs; the agent says so, mends the SEJ, and both agree. Then the circuit runs live on the enterprise ticket, lit step by step, and ends where the code ends.",
+  "covers": ["attach", "construct", "call", "sej", "circuit", "parity", "difficulty", "live"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "attach",
+      "title": "Attach the file",
+      "beats": [
+        {
+          "id": "attach",
+          "say": "The engineer has a Node file that routes support tickets. From the + menu they attach it, and ask for it as a capability circuit.",
+          "do": [{ "click": "act:plus" }, { "wait": 300 }, { "click": "attach:triage-file" }, { "wait": 300 }, { "type": "input:prompt", "text": "Turn this into a capability circuit. It routes our support tickets." }, { "wait": 400 }, { "click": "act:send" }]
+        },
+        {
+          "id": "plan",
+          "say": "SideFX says what it will do: read the function, find what it calls outside itself, write its rules as SEJ, and check the circuit against the code before anything runs live.",
+          "do": [{ "clock": 1.5 }]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read the code",
+      "beats": [
+        {
+          "id": "read",
+          "say": "It reads the file: 58 lines, 19 constructs in triageTicket. One compact line, and a group of what each construct becomes. Nothing opens.",
+          "do": [{ "clock": 2 }]
+        },
+        {
+          "id": "code",
+          "say": "The engineer opens the file: as attached, numbered, every line the agent read marked.",
+          "do": [{ "click": "open:c1.1/read" }]
+        },
+        {
+          "id": "mapped",
+          "say": "Then the group: each construct and the part of the circuit it becomes. The parameters are the input, the model call a step, each return an outcome.",
+          "do": [{ "click": "open:c1.1/mapped" }]
+        },
+        {
+          "id": "guard",
+          "say": "One construct: the guard that throws on a blank subject becomes the subject field's pattern, so a blank subject is refused before the run starts.",
+          "do": [{ "click": "open:c1.1/mapped/m10" }]
+        },
+        {
+          "id": "part",
+          "say": "Where it stands: the subject field, picked out on the circuit as Circuit Maintenance draws it.",
+          "do": [{ "click": "open:c1.1/mapped/m10/part" }]
+        },
+        {
+          "id": "bound",
+          "say": "It looks for what can classify a ticket and binds the model call to ask-model. The code's key and prompt leave with it: the host holds the key, and the prompt is the role's instructions.",
+          "do": [{ "clock": 1.9 }]
+        },
+        {
+          "id": "call",
+          "say": "The call opened: the code as written, the candidates it weighed and why ask-model.",
+          "do": [{ "click": "open:c1.1/call" }]
+        }
+      ]
+    },
+    {
+      "id": "sej",
+      "title": "Write the SEJ",
+      "beats": [
+        {
+          "id": "sej",
+          "say": "It writes the routing rules as SEJ: route-ticket, at revision 1.",
+          "do": [{ "clock": 2.5 }]
+        },
+        {
+          "id": "beside",
+          "say": "Opened: each line of the code beside the SEJ it became, with the pointer where it sits.",
+          "do": [{ "click": "open:c1.1/sej1" }]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "Lay out the circuit",
+      "beats": [
+        {
+          "id": "built",
+          "say": "It writes the blueprint and lays the circuit out with Circuit Maintenance's own engine.",
+          "do": [{ "clock": 3.1 }]
+        },
+        {
+          "id": "drawn",
+          "say": "The circuit: the input, the model call out to ask-model and openai, the routing in SEJ, and the three outcomes.",
+          "do": [{ "click": "open:c1.1/built" }]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it against the code",
+      "beats": [
+        {
+          "id": "differs",
+          "say": "It runs the code in Node and the circuit on the same eight examples. One differs, and it says so plainly: the W-9 ticket gets no queue.",
+          "do": [{ "clock": 3.6 }]
+        },
+        {
+          "id": "w9",
+          "say": "The difficulty opened: the code's answer beside the circuit's, member by member. The queue differs.",
+          "do": [{ "click": "open:c1.1/difficulty" }]
+        },
+        {
+          "id": "where",
+          "say": "Where route-ticket works the queue out: the code's ?? 'SUPPORT' has nothing beside it at revision 1.",
+          "do": [{ "click": "open:c1.1/difficulty/sej-route-ticket" }]
+        },
+        {
+          "id": "edited",
+          "say": "It edits route-ticket: a category the queue table doesn't name goes to SUPPORT. Revision 2.",
+          "do": [{ "clock": 2.1 }]
+        },
+        {
+          "id": "same",
+          "say": "It runs both again, and all eight are the same. It asks before running live.",
+          "do": [{ "clock": 3.4 }]
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Run it live",
+      "beats": [
+        {
+          "id": "approve",
+          "say": "The engineer says run it.",
+          "do": [{ "click": "approve:c1.1/ready" }]
+        },
+        {
+          "id": "admitted",
+          "say": "The run is admitted on the circuit at revision 2. The input lights gold, and the model call goes out to openai.",
+          "do": [{ "clock": 1 }]
+        },
+        {
+          "id": "classified",
+          "say": "openai answers: a bug, high urgency, 0.81 sure. The call lights green, and the routing runs.",
+          "do": [{ "clock": 2.7 }]
+        },
+        {
+          "id": "ended",
+          "say": "It ends PAGE_ON_CALL, as the code does. The outcome lights green, with the capability's own message beneath.",
+          "do": [{ "clock": 1.6 }]
+        },
+        {
+          "id": "finished",
+          "say": "It finishes: what changed, what was checked, and what's still open.",
+          "do": [{ "clock": 0.6 }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/sources.draft.schema.json",
-  "about": "What the conversations read by reference, each where its design keeps it, never copied: a line names one as name#/pointer. The design's own pickup subject; Run Analysis's claim rules and its blocked-invocation story; the circuit maintenance design's dividend authoring session, the description ChatGPT wrote for it, and its agent scene, whose beats a line opens Circuit Maintenance at. A source that opens a destination names the design and page it opens.",
+  "about": "What the conversations read by reference, each where its design keeps it, never copied: a line names one as name#/pointer. The design's own pickup subject and the code files a person attaches (each program, data/programs, is read by its own id the same way); Run Analysis's claim rules and its blocked-invocation story; the circuit maintenance design's dividend authoring session, the description ChatGPT wrote for it, and its agent scene, whose beats a line opens Circuit Maintenance at. A source that opens a destination names the design and page it opens.",
   "sources": [
     {
       "id": "pickup",
@@ -42,6 +42,18 @@
         "design": "circuit-maintenance",
         "page": "prototype.html"
       }
+    },
+    {
+      "id": "nodeTriage",
+      "path": "designs/coding-agent/data/code/triage-ticket.mjs",
+      "text": true,
+      "about": "The Node file the person attaches: it routes a support ticket after a model reads it."
+    },
+    {
+      "id": "pythonEarnings",
+      "path": "designs/coding-agent/data/code/earnings_quality.py",
+      "text": true,
+      "about": "The Python file the person attaches: it grades a company's earnings quality from its statements."
     }
   ]
 }

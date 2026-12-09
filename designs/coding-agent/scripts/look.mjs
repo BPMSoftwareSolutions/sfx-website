@@ -18,6 +18,8 @@
  *   away        Run Analysis laid over the conversation, and back
  *   player      the correction scene playing on the conversation
  *   beats-<id>  every beat of a scene, paused at it
+ *   screens-<id> each screen of a scene the review page shows (data/story.json screens), paused at its beat and scrolled to what is open,
+ *               as the review page scrolls it
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +29,8 @@ import { DESIGN, start } from './serve.mjs';
 const ROOT = path.resolve(DESIGN, '../..');
 const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
 const { bundle } = await import(pathToFileURL(path.join(DESIGN, 'scripts/bundle.mjs')).href);
-const { beatsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { beatsOf, replay } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { threadOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
@@ -123,11 +126,28 @@ for (const id of Object.keys(D.scenes)) {
   } });
 }
 
+for (const id of Object.keys(D.scenes)) {
+  const screens = D.story.screens.filter((/** @type {any} */ x) => x.scene === id);
+  if (!screens.length) continue;
+  LOOKS.push({ name: `screens-${id}`, address: '', async take(page, shot) {
+    for (const x of screens) {
+      await page.goto(`${page.base}${sceneAt(id, x.after)}`);
+      await page.until(ready, 20000);
+      await click(page, '[data-pl="close"]');
+      // Where the review page scrolls it: the thread's anchor, or the end when the thread follows.
+      const th = threadOf(replay(D, D.scenes[id], beatsOf(D.scenes[id]).findIndex((/** @type {any} */ b) => b.id === x.after) + 1));
+      await page.evaluate(`(() => { const v = document.querySelector('.wb-view'), a = ${JSON.stringify(th.follow || !th.anchor ? null : `d:${th.anchor}`)}; const el = a && document.querySelector('[data-t="' + CSS.escape(a) + '"]'); if (v) v.scrollTop = el ? el.offsetTop - 120 : v.scrollHeight; })()`);
+      await sleep(500);
+      await shot(x.after);
+    }
+  } });
+}
+
 const server = await start(0);
 const browser = await launch();
 let threw = false;
 // The live walk and the reload after it share a browser profile, so the conversation kept in it is the live walk's.
-const wanted = LOOKS.filter((l) => (only ? only.includes(l.name) : !l.name.startsWith('beats-')));
+const wanted = LOOKS.filter((l) => (only ? only.includes(l.name) : !l.name.startsWith('beats-') && !l.name.startsWith('screens-')));
 try {
   for (const look of wanted) {
     const page = /** @type {Page} */ (await browser.page({ width: look.width ?? width, height }));

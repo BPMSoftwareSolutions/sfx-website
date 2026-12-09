@@ -13,6 +13,7 @@
     "about": { "type": "string", "minLength": 1 },
     "simulated": { "const": true },
     "subject": { "$ref": "#/$defs/id", "description": "The design's own simulated declaration the conversation authors (data/subjects); its revisions are what a message pins." },
+    "program": { "$ref": "#/$defs/id", "description": "The attached code file's program the conversation reverse engineers (data/programs): what its code, construct, call, sej, built, parity and live lines open onto (js/program.js)." },
     "files": {
       "type": "array",
       "description": "Files the composer offers to attach, each read from a source.",
@@ -32,7 +33,7 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "ref": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*#(/[^/]*)*$", "description": "A source by its name and a JSON pointer into it." },
+    "ref": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9-]*#(/[^/]*)*$", "description": "A source by its name (data/sources.json), or a program by its id (data/programs), and a JSON pointer into it." },
     "words": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "example": {
       "oneOf": [
@@ -122,8 +123,8 @@
       ]
     },
     "kind": {
-      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json"],
-      "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js)."
+      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live"],
+      "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js; an attached code file's kinds, js/program.js)."
     },
     "object": {
       "type": "object",
@@ -134,6 +135,7 @@
         "from": { "$ref": "#/$defs/ref" },
         "revision": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "enum": ["current", "anchor"] }], "description": "The subject's revision: a number, the one the message pinned (current), or the one the person had open when they asked (anchor)." },
         "base": { "type": "integer", "minimum": 1 },
+        "step": { "$ref": "#/$defs/id", "description": "A step of the program's circuit: the call a call line binds, the step whose SEJ a sej line shows, the step a live line says is done." },
         "example": { "$ref": "#/$defs/id" },
         "requirement": { "$ref": "#/$defs/id" },
         "words": { "$ref": "#/$defs/words" },

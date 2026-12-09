@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/program.draft.json",
+  "title": "A code file reverse engineered into SEJ and a capability circuit",
+  "description": "One code file an engineer attaches, in one of the kernels' languages, and what the agent makes of it: each construct it reads (a span of the file, what kind of thing it is and the part of the circuit or the SEJ node it becomes), each call it finds and the catalogue capability that does it, the blueprint it writes (circuit maintenance's specification, held to that design's contracts/specification.draft.schema.json where it is kept), the SEJ it writes for each step that works a value out, at each revision, the examples it checks the circuit against the code on, and how the code's answer reads as the circuit's. The circuit itself is laid out from the blueprint and the SEJ by circuit maintenance's own engine (js/agent.js layoutOf), and run there (runBuilt); what the code itself returns on each example is observed by running it in its own language (scripts/code-run.mjs, kept in data/code-runs.json). Draft: the design's, never shipped, never stored in an estate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "simulated", "about", "title", "language", "file", "entry", "constructs", "calls", "specification", "revisions", "parity", "examples", "run", "kernels"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id" },
+    "simulated": { "const": true },
+    "about": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "language": { "enum": ["node", "python", "csharp", "java"], "description": "The kernel language the file is written in; its word and runtime are surface.json `languages`." },
+    "file": { "type": "string", "pattern": "^data/code/[A-Za-z0-9_.-]+$", "description": "The file as the engineer attaches it, kept in this design." },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "deps"],
+      "description": "The function the agent reverse engineers, and what it is handed in place of each outside call when it is run on an example: each dependency's name in the code and the step of the circuit whose answer it returns.",
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+        "deps": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "constructs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What the agent read, in the file's order: each a span of lines holding the text given, and what it becomes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "lines", "text", "kind", "says", "becomes"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 }, "description": "The first and last line, counted from 1." },
+          "text": { "type": "string", "minLength": 1, "description": "Words the span holds, exactly, so a changed file is caught." },
+          "kind": { "enum": ["signature", "parameter", "default", "guard", "call", "prompt", "schema", "secret", "catch", "branch", "condition", "lookup", "arithmetic", "rounding", "return", "raise"] },
+          "says": { "type": "string", "minLength": 1, "description": "What it becomes, in a sentence." },
+          "becomes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["part"],
+            "properties": {
+              "part": { "type": "string", "pattern": "^(given|then|event|capability|(field|operation|model|provider|slot|variant):[A-Za-z0-9._-]+)$", "description": "The part of the circuit it becomes, as the blueprint names it." },
+              "step": { "$ref": "#/$defs/id", "description": "The step whose SEJ holds it." },
+              "ptr": { "type": "string", "pattern": "^(/[^/]*)*$", "description": "Where in that step's SEJ, at the last revision." }
+            },
+            "dependentRequired": { "ptr": ["step"] }
+          }
+        }
+      }
+    },
+    "calls": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Each call the code makes outside itself, the step it becomes, the catalogue capabilities the agent weighed for it (each in the estate's catalogue, data/catalogue-index.json of circuit maintenance) and the one it binds; and how the code's own client sees the answer: the part of it the client returns, and the statuses it raises on.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "code", "capability", "words", "candidates"],
+        "properties": {
+          "step": { "$ref": "#/$defs/id" },
+          "code": { "type": "string", "minLength": 1, "description": "The call as the code writes it." },
+          "capability": { "$ref": "#/$defs/id" },
+          "words": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "candidates": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capability", "match", "gives", "lacks"],
+              "properties": { "capability": { "$ref": "#/$defs/id" }, "match": { "type": "integer", "minimum": 0, "maximum": 100 }, "gives": { "type": "string", "minLength": 1 }, "lacks": { "type": "string" } }
+            }
+          },
+          "gives": { "type": "string", "pattern": "^(/[^/]*)*$", "description": "What of the capability's answer the code's client returns, as a pointer; absent: all of it." },
+          "raises": { "type": "object", "additionalProperties": false, "required": ["path", "unless"], "properties": { "path": { "type": "string", "minLength": 1 }, "unless": { "type": "array", "minItems": 1, "items": { "type": "string" } } }, "description": "The client raises unless the answer's value at path is one of these." }
+        }
+      }
+    },
+    "specification": { "type": "object", "description": "The blueprint, in circuit maintenance's specification grammar (its contracts/specification.draft.schema.json, which the check holds it to)." },
+    "models": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "description": "The model provider each model role selects (circuit maintenance's data/models.json): the one the code asks." },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The SEJ of each step that works a value out, at each revision, with what changed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["n", "note", "sej"],
+        "properties": {
+          "n": { "type": "integer", "minimum": 1 },
+          "note": { "type": "string", "minLength": 1 },
+          "sej": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/sej" } }
+        }
+      }
+    },
+    "parity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["returns", "raises"],
+      "description": "How the code's answer reads as the circuit's: each member of what the code returns and the member of the circuit's result it is (status is the outcome), scaled where the circuit keeps whole numbers; and each error the code raises, as the admission refusal or the outcome it is.",
+      "properties": {
+        "returns": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["code", "circuit"], "properties": { "code": { "type": "string", "minLength": 1 }, "circuit": { "type": "string", "minLength": 1 }, "scale": { "type": "integer", "minimum": 1 } } } },
+        "raises": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^(admission|[A-Z][A-Z0-9_]*)$" } }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "args", "given", "answers"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "type": "string", "minLength": 1 },
+          "args": { "type": "object", "description": "What the code is called with." },
+          "given": { "type": "object", "description": "What the circuit is given: every field." },
+          "answers": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "object", "additionalProperties": false, "required": ["from"], "properties": { "from": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*#(/[^/]*)*$" } } }, { "type": "object", "not": { "required": ["from"] } }] }, "description": "Each call's answer, by step, simulated: the capability's own answer, or read from a source by reference." }
+        }
+      }
+    },
+    "run": { "$ref": "#/$defs/id", "description": "The example the conversation runs live." },
+    "kernels": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "word"], "properties": { "id": { "$ref": "#/$defs/id" }, "word": { "type": "string", "minLength": 1 }, "planned": { "const": true } } }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "sej": { "type": "object", "required": ["op"], "properties": { "op": { "type": "string", "minLength": 1 } }, "description": "An SEJ expression, as circuit maintenance's evaluator (designs/circuit-maintenance/js/sej.js) reads it." }
+  }
+}

@@ -5,7 +5,7 @@
   "description": "The words, by section, so no word is a literal in the code; a word may carry {name} slots the code fills from data. A glyph is one of the app's sprite (the check holds it). Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "brand", "tag", "product", "agent", "simulation", "rail", "side", "top", "thread", "composer", "away", "sej", "results", "findings", "inspect", "player", "transcript"],
+  "required": ["$schema", "about", "brand", "tag", "product", "agent", "simulation", "rail", "side", "top", "thread", "composer", "away", "sej", "results", "findings", "inspect", "player", "program", "transcript"],
   "properties": {
     "$schema": { "type": "string" },
     "about": { "type": "string", "minLength": 1 },
@@ -39,6 +39,7 @@
     "findings": { "type": "object", "additionalProperties": false, "required": ["supported", "contradicted", "unresolved", "conflicting"], "properties": { "supported": { "type": "string" }, "contradicted": { "type": "string" }, "unresolved": { "type": "string" }, "conflicting": { "type": "string" } } },
     "inspect": { "$ref": "#/$defs/words" },
     "player": { "$ref": "#/$defs/words" },
+    "program": { "$ref": "#/$defs/words", "description": "The words of what a line about an attached code file opens onto (js/program.js): the file, a construct, a call, the SEJ beside the code, the circuit, the code and the circuit side by side, the live run." },
     "transcript": { "$ref": "#/$defs/words" }
   },
   "$defs": {

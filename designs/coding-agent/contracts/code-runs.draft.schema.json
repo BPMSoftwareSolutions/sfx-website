@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/code-runs.draft.json",
+  "title": "What each attached code file returned, run in its own language",
+  "description": "Written by scripts/code-run.mjs, never by hand: for each program (data/programs), the file it ran, the digest of that file's text (sha256 of its UTF-8, as circuit maintenance's js/declaration.js takes it), the runtime that ran it, and on each example what the code returned or the error it raised. scripts/check.mjs holds the digest to the file as it is now, so a changed file is run again before anything reads it. Draft: the design's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "programs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "programs": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "digest", "runtime", "observed"],
+        "properties": {
+          "file": { "type": "string", "pattern": "^data/code/[A-Za-z0-9_.-]+$" },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "runtime": { "type": "string", "pattern": "^(Node|Python|\\.NET|Java) [0-9][0-9.]*$" },
+          "observed": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+            "additionalProperties": {
+              "oneOf": [
+                { "type": "object", "additionalProperties": false, "required": ["returned"], "properties": { "returned": {} } },
+                { "type": "object", "additionalProperties": false, "required": ["raised", "message"], "properties": { "raised": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, "message": { "type": "string" } } }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

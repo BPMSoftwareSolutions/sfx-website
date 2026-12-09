@@ -1,0 +1,297 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "triage-ticket",
+  "simulated": true,
+  "about": "A Node module that routes a customer support ticket, attached and reverse engineered: its ticket becomes the circuit's input and its blank-subject guard the subject's pattern, its call to OpenAI a model step asked through ask-model with the code's own prompt and schema, its rules after the call one step of SEJ (the try and catch, the confidence floor, the || and &&, the queue map and its ?? default), and each object it returns an outcome. The first SEJ leaves out the ?? default, and running both on the examples catches it.",
+  "title": "Ticket triage, from Node",
+  "language": "node",
+  "file": "data/code/triage-ticket.mjs",
+  "entry": { "name": "triageTicket", "deps": { "classify": "classify-ticket" } },
+  "constructs": [
+    { "id": "queues", "lines": [5, 5], "text": "const QUEUES = { billing: 'BILLING', bug: 'ENGINEERING', 'how-to': 'SUPPORT' };", "kind": "lookup", "says": "The queue map is a literal the routing step looks the category up in.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/value/then/value/else/else/fields/queue/bindings/queue/value" } },
+    { "id": "schema", "lines": [7, 16], "text": "enum: ['billing', 'bug', 'how-to', 'outage', 'other']", "kind": "schema", "says": "The answer's schema becomes what the model role answers: a category, an urgency and a confidence.", "becomes": { "part": "model:classify-ticket" } },
+    { "id": "classify", "lines": [19, 35], "text": "export async function classify(text)", "kind": "call", "says": "The call to OpenAI becomes a model step, asked through ask-model.", "becomes": { "part": "operation:classify-ticket" } },
+    { "id": "key", "lines": [22, 22], "text": "process.env.OPENAI_API_KEY", "kind": "secret", "says": "The key leaves the code: ask-model reads it from the host vault, so no run ever holds it.", "becomes": { "part": "provider:ask-model" } },
+    { "id": "prompt", "lines": [24, 26], "text": "Read a customer support ticket. Say what it is about, how urgent it is, and how sure you are.", "kind": "prompt", "says": "The model and its system prompt become the role's model provider and its instructions, word for word.", "becomes": { "part": "model:classify-ticket" } },
+    { "id": "parse", "lines": [34, 34], "text": "JSON.parse(body.choices[0].message.content)", "kind": "call", "says": "No parsing: ask-model answers under the role's schema, and the step reads its structured value.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/bindings/ticket" } },
+    { "id": "ticket", "lines": [41, 41], "text": "triageTicket({ subject, body = '', tier = 'standard' }", "kind": "signature", "says": "The ticket it takes becomes the circuit's input: three fields.", "becomes": { "part": "given" } },
+    { "id": "subject", "lines": [41, 41], "text": "subject", "kind": "parameter", "says": "subject is a required field.", "becomes": { "part": "field:subject" } },
+    { "id": "body", "lines": [41, 41], "text": "body = ''", "kind": "default", "says": "body is optional, empty when it isn't given.", "becomes": { "part": "field:body" } },
+    { "id": "tier", "lines": [41, 41], "text": "tier = 'standard'", "kind": "default", "says": "tier is optional, one of standard or enterprise, standard when it isn't given.", "becomes": { "part": "field:tier" } },
+    { "id": "guard", "lines": [42, 42], "text": "if (!subject?.trim()) throw new TypeError('a ticket needs a subject');", "kind": "guard", "says": "The guard becomes the subject's pattern: a blank subject is refused before the run starts, as the TypeError refused it.", "becomes": { "part": "field:subject" } },
+    { "id": "caught", "lines": [45, 49], "text": "return { route: 'MANUAL', reason: 'model-failed' };", "kind": "catch", "says": "The catch becomes the first test: when the model doesn't answer, the ticket goes to a person.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/value/else" } },
+    { "id": "read", "lines": [51, 51], "text": "const { category, urgency, confidence } = read;", "kind": "parameter", "says": "The three values it takes from the answer become names the rules read.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/value/then/bindings" } },
+    { "id": "unsure", "lines": [52, 52], "text": "if (confidence < 0.6) return { route: 'MANUAL', reason: 'unsure', category };", "kind": "condition", "says": "Under 60% sure, a person decides.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/value/then/value/when" } },
+    { "id": "page", "lines": [54, 56], "text": "category === 'outage' || (urgency === 'high' && tier === 'enterprise')", "kind": "condition", "says": "The || and the && become some and every over the tests they join.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/value/then/value/else/when" } },
+    { "id": "queue", "lines": [57, 57], "text": "QUEUES[category] ?? 'SUPPORT'", "kind": "lookup", "says": "The lookup with its ?? becomes a lookup, and SUPPORT when it finds nothing.", "becomes": { "part": "operation:route-ticket", "step": "route-ticket", "ptr": "/value/then/value/else/else/fields/queue" } },
+    { "id": "manual", "lines": [48, 52], "text": "route: 'MANUAL'", "kind": "return", "says": "Every object it returns with route MANUAL ends the circuit at MANUAL.", "becomes": { "part": "variant:MANUAL" } },
+    { "id": "paged", "lines": [55, 55], "text": "return { route: 'PAGE_ON_CALL', category, urgency };", "kind": "return", "says": "route PAGE_ON_CALL is the outcome PAGE_ON_CALL.", "becomes": { "part": "variant:PAGE_ON_CALL" } },
+    { "id": "queued", "lines": [57, 57], "text": "return { route: 'QUEUE'", "kind": "return", "says": "route QUEUE is the outcome QUEUE, carrying its queue.", "becomes": { "part": "variant:QUEUE" } }
+  ],
+  "calls": [
+    {
+      "step": "classify-ticket",
+      "code": "model.classify(`${subject}\\n\\n${body}`)",
+      "capability": "ask-model",
+      "words": ["model", "classify", "ticket"],
+      "candidates": [
+        { "capability": "ask-model", "match": 93, "gives": "Asks the selected model provider one request under a schema, the key read from the host vault.", "lacks": "" },
+        { "capability": "ask-system-one", "match": 58, "gives": "Typed questions answered with a probability.", "lacks": "It answers questions about a state, not a category and an urgency from free text." },
+        { "capability": "model-set-capability-generate-summary", "match": 31, "gives": "Writes a summary with a model.", "lacks": "It writes text; the rules need typed values." }
+      ],
+      "gives": "/normalizedResponse/structuredValue",
+      "raises": { "path": "status", "unless": ["RETURNED"] }
+    }
+  ],
+  "models": { "classify-ticket": "openai" },
+  "specification": {
+    "capability": {
+      "id": "triage-support-ticket",
+      "promise": "Send a customer support ticket where it belongs: page whoever is on call, put it in its team's queue, or hand it to a person.",
+      "intent": "Ask a model what a ticket is about, how urgent it is and how sure it is, then choose its route by the team's rules.",
+      "outcome": "PAGE_ON_CALL for an outage or an enterprise customer's urgent ticket, QUEUE with its team's queue, or MANUAL when the model isn't sure or doesn't answer.",
+      "domain": "sla",
+      "inquiries": ["Where should this support ticket go?", "Does this ticket need to page someone?", "Which queue does a billing question go to?"],
+      "offered": true
+    },
+    "feature": {
+      "title": "Support ticket triage",
+      "narrative": ["As a support lead", "I want every ticket routed the moment it arrives", "So that an outage pages someone and the rest reach the right team"],
+      "scenarios": [
+        { "title": "An outage pages whoever is on call", "outcome": "PAGE_ON_CALL", "steps": ["Given a ticket the model reads as an outage", "When the ticket is triaged", "Then it pages whoever is on call"] },
+        { "title": "An enterprise customer's urgent ticket pages too", "outcome": "PAGE_ON_CALL", "steps": ["Given an enterprise customer's ticket the model reads as high urgency", "When the ticket is triaged", "Then it pages whoever is on call"] },
+        { "title": "Everything else goes to its team's queue", "outcome": "QUEUE", "steps": ["Given a ticket the model reads as billing", "When the ticket is triaged", "Then it goes to the BILLING queue", "And a category no team owns goes to SUPPORT"] },
+        { "title": "A person decides when the model isn't sure", "outcome": "MANUAL", "steps": ["Given the model is less than 60% sure, or doesn't answer", "When the ticket is triaged", "Then a person routes it"] }
+      ]
+    },
+    "providers": [
+      { "id": "ask-model", "use": "existing", "for": "Reads the ticket and says its category, its urgency and how sure it is." }
+    ],
+    "scenarios": [
+      {
+        "id": "triage-support-ticket",
+        "given": {
+          "fields": [
+            { "name": "subject", "type": "string", "required": true, "description": "The ticket's subject line; it can't be blank.", "pattern": "\\S", "example": "Invoice export fails for our finance team" },
+            { "name": "body", "type": "string", "required": false, "description": "What the customer wrote.", "default": "", "example": "Every export since Monday stops at 40%." },
+            { "name": "tier", "type": "enum", "required": false, "description": "The customer's support tier.", "values": ["standard", "enterprise"], "default": "standard" }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "classify-ticket",
+              "kind": "model",
+              "does": "Ask a model what the ticket is about, how urgent it is and how sure it is.",
+              "provider": "ask-model",
+              "role": "classify-ticket",
+              "instructions": "Read a customer support ticket. Say what it is about, how urgent it is, and how sure you are.",
+              "answers": [
+                { "name": "category", "type": "enum", "values": ["billing", "bug", "how-to", "outage", "other"], "description": "What the ticket is about." },
+                { "name": "urgency", "type": "enum", "values": ["low", "normal", "high"], "description": "How urgent it is." },
+                { "name": "confidence", "type": "number", "description": "How sure the model is, from 0 to 1." }
+              ],
+              "uses": ["subject", "body"]
+            },
+            { "name": "route-ticket", "kind": "transform", "does": "Choose the ticket's route by the team's rules, from what the model said and the customer's tier.", "uses": ["classify-ticket", "tier"] }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            { "id": "PAGE_ON_CALL", "classification": "success", "when": "An outage, or an enterprise customer's urgent ticket.", "step": "route-ticket", "path": "route", "test": "equals", "is": "PAGE_ON_CALL" },
+            { "id": "QUEUE", "classification": "success", "when": "Any other ticket the model is sure of, in its team's queue.", "step": "route-ticket", "path": "route", "test": "equals", "is": "QUEUE" },
+            { "id": "MANUAL", "classification": "success", "when": "The model is less than 60% sure, or doesn't answer.", "step": "route-ticket", "path": "route", "test": "equals", "is": "MANUAL" }
+          ],
+          "carries": [
+            { "name": "queue", "from": "route-ticket", "path": "queue" },
+            { "name": "category", "from": "route-ticket", "path": "category" },
+            { "name": "urgency", "from": "route-ticket", "path": "urgency" },
+            { "name": "reason", "from": "route-ticket", "path": "reason" }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Reading the ticket",
+      "steps": [
+        { "step": "classify-ticket", "doing": "Reading the ticket", "done": "Read the ticket" },
+        { "step": "route-ticket", "doing": "Choosing its route", "done": "Chose its route" }
+      ],
+      "outcomes": [
+        { "outcome": "PAGE_ON_CALL", "say": "Paging whoever is on call", "shows": [{ "label": "Category", "from": "category", "as": "badge" }, { "label": "Urgency", "from": "urgency", "as": "badge" }] },
+        { "outcome": "QUEUE", "say": "Sent to its team's queue", "shows": [{ "label": "Queue", "from": "queue", "as": "badge" }, { "label": "Category", "from": "category", "as": "words" }] },
+        { "outcome": "MANUAL", "say": "A person will route this ticket", "shows": [{ "label": "Why", "from": "reason", "as": "words" }] }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The rules after the call, as the code writes them.",
+      "sej": {
+        "route-ticket": {
+          "op": "let",
+          "bindings": {
+            "answered": { "op": "equals", "left": { "op": "path", "path": "classify-ticket.status" }, "right": { "op": "literal", "value": "RETURNED" } },
+            "ticket": { "op": "path", "path": "classify-ticket.normalizedResponse.structuredValue" }
+          },
+          "value": {
+            "op": "if",
+            "when": { "op": "path", "from": "answered", "path": "" },
+            "then": {
+              "op": "let",
+              "bindings": {
+                "category": { "op": "path", "from": "ticket", "path": "category" },
+                "urgency": { "op": "path", "from": "ticket", "path": "urgency" },
+                "confidence": { "op": "path", "from": "ticket", "path": "confidence" }
+              },
+              "value": {
+                "op": "if",
+                "when": { "op": "greater-than", "left": { "op": "literal", "value": 0.6 }, "right": { "op": "path", "from": "confidence", "path": "" } },
+                "then": { "op": "object", "fields": { "route": { "op": "literal", "value": "MANUAL" }, "reason": { "op": "literal", "value": "unsure" }, "category": { "op": "path", "from": "category", "path": "" }, "urgency": { "op": "literal", "value": null }, "queue": { "op": "literal", "value": null } } },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "some",
+                    "from": { "op": "array", "items": [
+                      { "op": "equals", "left": { "op": "path", "from": "category", "path": "" }, "right": { "op": "literal", "value": "outage" } },
+                      { "op": "every", "from": { "op": "array", "items": [
+                        { "op": "equals", "left": { "op": "path", "from": "urgency", "path": "" }, "right": { "op": "literal", "value": "high" } },
+                        { "op": "equals", "left": { "op": "path", "path": "tier" }, "right": { "op": "literal", "value": "enterprise" } }
+                      ] }, "as": "test", "where": { "op": "path", "from": "test", "path": "" } }
+                    ] },
+                    "as": "test",
+                    "where": { "op": "path", "from": "test", "path": "" }
+                  },
+                  "then": { "op": "object", "fields": { "route": { "op": "literal", "value": "PAGE_ON_CALL" }, "reason": { "op": "literal", "value": null }, "category": { "op": "path", "from": "category", "path": "" }, "urgency": { "op": "path", "from": "urgency", "path": "" }, "queue": { "op": "literal", "value": null } } },
+                  "else": { "op": "object", "fields": { "route": { "op": "literal", "value": "QUEUE" }, "reason": { "op": "literal", "value": null }, "category": { "op": "path", "from": "category", "path": "" }, "urgency": { "op": "path", "from": "urgency", "path": "" }, "queue": { "op": "lookup", "value": { "op": "literal", "value": { "billing": "BILLING", "bug": "ENGINEERING", "how-to": "SUPPORT" } }, "path": { "op": "path", "from": "category", "path": "" } } } }
+                }
+              }
+            },
+            "else": { "op": "object", "fields": { "route": { "op": "literal", "value": "MANUAL" }, "reason": { "op": "literal", "value": "model-failed" }, "category": { "op": "literal", "value": null }, "urgency": { "op": "literal", "value": null }, "queue": { "op": "literal", "value": null } } }
+          }
+        }
+      }
+    },
+    {
+      "n": 2,
+      "note": "A category the queue map doesn't name goes to SUPPORT, as the code's ?? says.",
+      "sej": {
+        "route-ticket": {
+          "op": "let",
+          "bindings": {
+            "answered": { "op": "equals", "left": { "op": "path", "path": "classify-ticket.status" }, "right": { "op": "literal", "value": "RETURNED" } },
+            "ticket": { "op": "path", "path": "classify-ticket.normalizedResponse.structuredValue" }
+          },
+          "value": {
+            "op": "if",
+            "when": { "op": "path", "from": "answered", "path": "" },
+            "then": {
+              "op": "let",
+              "bindings": {
+                "category": { "op": "path", "from": "ticket", "path": "category" },
+                "urgency": { "op": "path", "from": "ticket", "path": "urgency" },
+                "confidence": { "op": "path", "from": "ticket", "path": "confidence" }
+              },
+              "value": {
+                "op": "if",
+                "when": { "op": "greater-than", "left": { "op": "literal", "value": 0.6 }, "right": { "op": "path", "from": "confidence", "path": "" } },
+                "then": { "op": "object", "fields": { "route": { "op": "literal", "value": "MANUAL" }, "reason": { "op": "literal", "value": "unsure" }, "category": { "op": "path", "from": "category", "path": "" }, "urgency": { "op": "literal", "value": null }, "queue": { "op": "literal", "value": null } } },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "some",
+                    "from": { "op": "array", "items": [
+                      { "op": "equals", "left": { "op": "path", "from": "category", "path": "" }, "right": { "op": "literal", "value": "outage" } },
+                      { "op": "every", "from": { "op": "array", "items": [
+                        { "op": "equals", "left": { "op": "path", "from": "urgency", "path": "" }, "right": { "op": "literal", "value": "high" } },
+                        { "op": "equals", "left": { "op": "path", "path": "tier" }, "right": { "op": "literal", "value": "enterprise" } }
+                      ] }, "as": "test", "where": { "op": "path", "from": "test", "path": "" } }
+                    ] },
+                    "as": "test",
+                    "where": { "op": "path", "from": "test", "path": "" }
+                  },
+                  "then": { "op": "object", "fields": { "route": { "op": "literal", "value": "PAGE_ON_CALL" }, "reason": { "op": "literal", "value": null }, "category": { "op": "path", "from": "category", "path": "" }, "urgency": { "op": "path", "from": "urgency", "path": "" }, "queue": { "op": "literal", "value": null } } },
+                  "else": { "op": "object", "fields": { "route": { "op": "literal", "value": "QUEUE" }, "reason": { "op": "literal", "value": null }, "category": { "op": "path", "from": "category", "path": "" }, "urgency": { "op": "path", "from": "urgency", "path": "" }, "queue": {
+                    "op": "let",
+                    "bindings": { "queue": { "op": "lookup", "value": { "op": "literal", "value": { "billing": "BILLING", "bug": "ENGINEERING", "how-to": "SUPPORT" } }, "path": { "op": "path", "from": "category", "path": "" } } },
+                    "value": { "op": "if", "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "from": "queue", "path": "" } }, "right": { "op": "literal", "value": "null" } }, "then": { "op": "literal", "value": "SUPPORT" }, "else": { "op": "path", "from": "queue", "path": "" } }
+                  } } }
+                }
+              }
+            },
+            "else": { "op": "object", "fields": { "route": { "op": "literal", "value": "MANUAL" }, "reason": { "op": "literal", "value": "model-failed" }, "category": { "op": "literal", "value": null }, "urgency": { "op": "literal", "value": null }, "queue": { "op": "literal", "value": null } } }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      { "code": "route", "circuit": "status" },
+      { "code": "queue", "circuit": "queue" },
+      { "code": "category", "circuit": "category" },
+      { "code": "urgency", "circuit": "urgency" },
+      { "code": "reason", "circuit": "reason" }
+    ],
+    "raises": { "TypeError": "admission" }
+  },
+  "examples": [
+    {
+      "id": "outage", "label": "Checkout is down",
+      "args": { "subject": "Checkout is down for every customer", "body": "Since 09:40 every card payment fails with a 502.", "tier": "standard" },
+      "given": { "subject": "Checkout is down for every customer", "body": "Since 09:40 every card payment fails with a 502.", "tier": "standard" },
+      "answers": { "classify-ticket": { "status": "RETURNED", "normalizedResponse": { "structuredValue": { "category": "outage", "urgency": "high", "confidence": 0.94 } } } }
+    },
+    {
+      "id": "enterprise", "label": "Invoice export fails, enterprise",
+      "args": { "subject": "Invoice export fails for our finance team", "body": "Every export since Monday stops at 40% and our month end is Friday.", "tier": "enterprise" },
+      "given": { "subject": "Invoice export fails for our finance team", "body": "Every export since Monday stops at 40% and our month end is Friday.", "tier": "enterprise" },
+      "answers": { "classify-ticket": { "status": "RETURNED", "normalizedResponse": { "structuredValue": { "category": "bug", "urgency": "high", "confidence": 0.81 } } } }
+    },
+    {
+      "id": "standard-high", "label": "Invoice export fails, standard",
+      "args": { "subject": "Invoice export fails", "body": "Every export stops at 40%.", "tier": "standard" },
+      "given": { "subject": "Invoice export fails", "body": "Every export stops at 40%.", "tier": "standard" },
+      "answers": { "classify-ticket": { "status": "RETURNED", "normalizedResponse": { "structuredValue": { "category": "bug", "urgency": "high", "confidence": 0.86 } } } }
+    },
+    {
+      "id": "billing", "label": "Charged twice",
+      "args": { "subject": "Charged twice for March", "body": "Two identical charges on the 3rd.", "tier": "standard" },
+      "given": { "subject": "Charged twice for March", "body": "Two identical charges on the 3rd.", "tier": "standard" },
+      "answers": { "classify-ticket": { "status": "RETURNED", "normalizedResponse": { "structuredValue": { "category": "billing", "urgency": "normal", "confidence": 0.9 } } } }
+    },
+    {
+      "id": "w9", "label": "A W-9, please",
+      "args": { "subject": "Can you send us your W-9?", "body": "Our accounts team needs it on file.", "tier": "standard" },
+      "given": { "subject": "Can you send us your W-9?", "body": "Our accounts team needs it on file.", "tier": "standard" },
+      "answers": { "classify-ticket": { "status": "RETURNED", "normalizedResponse": { "structuredValue": { "category": "other", "urgency": "low", "confidence": 0.77 } } } }
+    },
+    {
+      "id": "unsure", "label": "Something looks off",
+      "args": { "subject": "Something looks off", "body": "Not sure what happened, but the numbers seem wrong.", "tier": "standard" },
+      "given": { "subject": "Something looks off", "body": "Not sure what happened, but the numbers seem wrong.", "tier": "standard" },
+      "answers": { "classify-ticket": { "status": "RETURNED", "normalizedResponse": { "structuredValue": { "category": "bug", "urgency": "normal", "confidence": 0.41 } } } }
+    },
+    {
+      "id": "model-down", "label": "The model doesn't answer",
+      "args": { "subject": "Password reset email never arrives", "body": "Tried three times today.", "tier": "standard" },
+      "given": { "subject": "Password reset email never arrives", "body": "Tried three times today.", "tier": "standard" },
+      "answers": { "classify-ticket": { "status": "PROVIDER_UNAVAILABLE" } }
+    },
+    {
+      "id": "blank", "label": "A blank subject",
+      "args": { "subject": "   ", "body": "Please help", "tier": "standard" },
+      "given": { "subject": "   ", "body": "Please help", "tier": "standard" },
+      "answers": {}
+    }
+  ],
+  "run": "enterprise",
+  "kernels": [
+    { "id": "java", "word": "Java" },
+    { "id": "node", "word": "Node" },
+    { "id": "python", "word": "Python" },
+    { "id": "csharp", "word": "C#" },
+    { "id": "rust", "word": "Rust", "planned": true }
+  ]
+}

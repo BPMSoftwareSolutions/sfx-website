@@ -32,6 +32,7 @@ const shots = T.screens.map((/** @type {any} */ x, /** @type {number} */ i) => {
 }).join('');
 
 const acceptance = T.acceptance.map((/** @type {any} */ a) => `<tr><td>${a.n}</td><td>${esc(a.text)}</td><td><div class="beats">${a.beats.map((/** @type {[string, string]} */ [s, b]) => beatLink(s, b)).join('')}</div></td></tr>`).join('');
+const requests = (T.requests ?? []).map((/** @type {any} */ r) => `<div class="asked">${r.asked.map((/** @type {string} */ q) => `<blockquote>${esc(q)}</blockquote>`).join('')}<p class="meta">${esc(r.by)}</p></div><table class="parts"><tbody>${r.acceptance.map((/** @type {any} */ a) => `<tr><td>${a.n}</td><td>${esc(a.text)}</td><td><div class="beats">${a.beats.map((/** @type {[string, string]} */ [s, b]) => beatLink(s, b)).join('')}</div></td></tr>`).join('')}</tbody></table>${r.next ? `<p class="sub">${esc(r.next)}</p>` : ''}`).join('');
 const needs = D.needs.needs.map((/** @type {any} */ n) => `<tr><td>${esc(n.word)}<small class="where">${esc([W.where[n.where], n.via].filter(Boolean).join(' · '))}</small></td><td>${esc(n.what)}</td><td>${n.today ? `<span class="meta">${esc(fill(W.today, { path: n.today }))}</span>` : ''}<div class="beats">${(n.seen ?? []).map((/** @type {string} */ s) => { const [a, b] = s.split('#'); return beatLink(a, b); }).join('')}</div></td></tr>`).join('')
   + Object.entries(D.needs.shared).map(([id, n]) => `<tr><td>${esc(id)}</td><td>${esc(/** @type {any} */ (n)?.what ?? '')}</td><td><span class="meta">${esc(W.shared)}</span></td></tr>`).join('');
 
@@ -42,6 +43,7 @@ page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand', 'wb
   + `<h2>${esc(W.scenes)}</h2><p class="sub">${esc(W.scenesSub)}</p><div class="cards">${scenes}</div>`
   + `<h2>${esc(W.screens)}</h2><p class="sub">${esc(W.screensSub)}</p><div class="shots">${shots}</div>`
   + `<h2>${esc(W.acceptance)}</h2><p class="sub">${esc(W.acceptanceSub)}</p><table class="parts"><tbody>${acceptance}</tbody></table>`
+  + (requests ? `<h2>${esc(W.asked)}</h2><p class="sub">${esc(W.askedSub)}</p>${requests}` : '')
   + `<h2>${esc(W.needs)}</h2><p class="sub">${esc(W.needsSub)}</p><table class="parts needs"><tbody>${needs}</tbody></table>`
   + `<h2>${esc(W.real)}</h2><ul class="real">${T.real.map((/** @type {any} */ r) => `<li>${icon(r.glyph, 'wb-i-sm')}<span>${esc(r.text)}</span></li>`).join('')}</ul>`;
 

@@ -23,6 +23,11 @@
  *   - the dividend replay leaves out nothing of circuit maintenance's session: every reply plays to its end in the dividend scene, and every
  *     passage, question, provider, try, member, change, approval word and run the session keeps is named by a line;
  *   - the runs come out as the conversations say: the pickup run on Python is AVAILABLE, and after the shelf correction the run is SHORT;
+ *   - each attached code file's program holds what its conversation says of it: its blueprint holds circuit maintenance's specification
+ *     contract and lays out with nothing found, each call's capabilities are in the catalogue and the bound one is its step's provider, each
+ *     construct's words are on its lines, its part is a part of the drawn circuit and its pointer a node of the last SEJ, what the code
+ *     returned was observed of the file as it is now (scripts/code-run.mjs), the example a difficulty names differs at its revision and every
+ *     example is the same at the last, and the run the conversation plays is admitted, ends in success and is the same as the code;
  *   - every screen's rendered observations are the ones pinned in data/observed.json.
  */
 import fs from 'node:fs';
@@ -35,7 +40,7 @@ const write = process.argv.includes('--write');
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act, opens, leftOut, replay } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view, viewOf, observe, threadOf, transcriptOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { sourceAt, revOf, examplesOf, outcomeOf, nodeOf, keysOf } = await import(pathToFileURL(path.join(DESIGN, 'js/inspect.js')).href);
+const { sourceAt, pointer: pointerAt, revOf, examplesOf, outcomeOf, nodeOf, keysOf } = await import(pathToFileURL(path.join(DESIGN, 'js/inspect.js')).href);
 const { entriesOf, conversationOf } = await import(pathToFileURL(path.join(DESIGN, 'js/stream.js')).href);
 
 let failed = 0;
@@ -65,7 +70,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes', 'data/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes', 'data/identity', 'data/programs'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -114,6 +119,7 @@ const C = D.conversations;
   for (const [cid, conv] of Object.entries(C)) {
     if (conv.id !== cid) found.push(`conversations/${cid}: its id is ${conv.id}`);
     if (conv.subject && !D.subjects[conv.subject]) found.push(`${cid}: subject ${conv.subject} isn't kept`);
+    if (conv.program && !D.programs[conv.program]) found.push(`${cid}: program ${conv.program} isn't kept`);
     for (const f of conv.files ?? []) if (!D.sources[f.from]) found.push(`${cid}/files/${f.id}: no source ${f.from}`);
     for (const x of conv.elsewhere ?? []) resolves(x.from, `${cid}/elsewhere`);
     const ids = new Set(conv.replies.map((/** @type {any} */ r) => r.id));
@@ -146,6 +152,7 @@ const C = D.conversations;
   const beat = (s, b, at) => { if (!D.scenes[s] || !beatsOf(D.scenes[s]).some((/** @type {any} */ x) => x.id === b)) found.push(`${at}: ${s}#${b} is no beat of the scenes`); };
   for (const x of T.screens) beat(x.scene, x.after, 'story/screens');
   T.acceptance.forEach((/** @type {any} */ a, /** @type {number} */ i) => { if (a.n !== i + 1) found.push(`story/acceptance/${i}: numbered ${a.n}`); for (const [s, b] of a.beats) beat(s, b, `story/acceptance/${a.n}`); });
+  for (const r of T.requests ?? []) r.acceptance.forEach((/** @type {any} */ a, /** @type {number} */ i) => { if (a.n !== i + 1) found.push(`story/requests/${r.id}/${i}: numbered ${a.n}`); for (const [s, b] of a.beats) beat(s, b, `story/requests/${r.id}/${a.n}`); });
   for (const c of [...T.conversations, T.fallback]) if (!C[c]) found.push(`story: conversation ${c} isn't kept`);
   if (C[T.fallback] && C[T.fallback].replies[0].when.length) found.push(`story: the fallback's first reply has patterns`);
   for (const x of T.examples) { const [c, r] = x.reply.split('#'); const y = C[c]?.replies.find((/** @type {any} */ z) => z.id === r); if (!y?.example) found.push(`story/examples: ${x.reply} offers no example`); }
@@ -296,6 +303,56 @@ const pins = [];
   lastRun(ends.pickup?.open, 'AVAILABLE', 'pickup');
   lastRun(ends.correction?.open, 'SHORT', 'correction');
   report('the pickup run is AVAILABLE, and SHORT after the shelf correction', found);
+}
+
+// ------------------------------------------------------------------ the programs
+{
+  const found = [];
+  const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+  const specOk = ajv.compile(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/specification.draft.schema.json'), 'utf8')));
+  const catalogue = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/catalogue-index.json'), 'utf8')).capabilities.map((/** @type {any} */ c) => c[0]));
+  for (const [id, P] of Object.entries(D.programs)) {
+    const at = `programs/${id}`;
+    if (!specOk(P.specification)) for (const e of specOk.errors ?? []) found.push(`${at}/specification${e.instancePath}: ${e.message}`);
+    for (const x of P.built.findings) found.push(`${at}: laying it out found ${x}`);
+    const steps = P.specification.scenarios.flatMap((/** @type {any} */ sc) => sc.event.steps);
+    for (const c of P.calls) {
+      for (const x of [c.capability, ...c.candidates.map((/** @type {any} */ y) => y.capability)]) if (!catalogue.has(x)) found.push(`${at}/calls/${c.step}: ${x} isn't in the catalogue`);
+      if (!c.candidates.some((/** @type {any} */ y) => y.capability === c.capability)) found.push(`${at}/calls/${c.step}: binds ${c.capability}, which it didn't weigh`);
+      if (steps.find((/** @type {any} */ st) => st.name === c.step)?.provider !== c.capability) found.push(`${at}/calls/${c.step}: the blueprint's step isn't bound to ${c.capability}`);
+    }
+    for (const step of Object.values(P.entry.deps)) if (!P.calls.some((/** @type {any} */ c) => c.step === step)) found.push(`${at}/entry: ${step} is no call`);
+    const lines = P.code.split('\n'), last = P.revisions[P.revisions.length - 1];
+    const R = P.built.revisions[last.n], parts = new Set(layoutCircuit(R.circuit, R.roles, D.cm.look.layout, { edit: false }).parts.map((/** @type {any} */ x) => x.t));
+    for (const c of P.constructs) {
+      const [a, b] = c.lines;
+      if (a > b || b > lines.length) found.push(`${at}/constructs/${c.id}: lines ${a}–${b} aren't in the file`);
+      else if (!lines.slice(a - 1, b).join('\n').includes(c.text)) found.push(`${at}/constructs/${c.id}: lines ${a}–${b} don't hold ${c.text}`);
+      if (!parts.has(c.becomes.part)) found.push(`${at}/constructs/${c.id}: ${c.becomes.part} is no part of the circuit`);
+      if (c.becomes.ptr && pointerAt(last.sej[c.becomes.step], c.becomes.ptr) === undefined) found.push(`${at}/constructs/${c.id}: ${c.becomes.ptr} is no node of ${c.becomes.step} at revision ${last.n}`);
+    }
+    if (!P.observed) found.push(`${at}: the code was never run (node designs/coding-agent/scripts/code-run.mjs)`);
+    else {
+      if (!P.observed.current) found.push(`${at}: ${P.file} changed since it was run (node designs/coding-agent/scripts/code-run.mjs)`);
+      for (const ex of P.examples) if (!P.observed.results[ex.id]) found.push(`${at}: the code wasn't run on ${ex.id}`);
+    }
+    for (const ex of P.examples) if (!R.runs[ex.id].parity.same) found.push(`${at}: at revision ${last.n}, ${ex.id} isn't the same as the code`);
+    const run = R.runs[P.run];
+    if (!run?.admitted || run.outcome?.classification !== 'success') found.push(`${at}: the run on ${P.run} doesn't end in success`);
+  }
+  // What each conversation says of its program: the difficulty's example differs at its revision, and each live line's step is the run's.
+  for (const [cid, conv] of Object.entries(C)) {
+    const P = conv.program ? D.programs[conv.program] : null;
+    if (!P) continue;
+    for (const r of conv.replies) for (const e of r.entries ?? []) {
+      const o = e.object, at = `${cid}#${r.id}/${e.id}`;
+      if (!o) continue;
+      if (e.kind === 'difficulty' && o.kind === 'parity' && P.built.revisions[o.revision]?.runs[o.example]?.parity.same !== false) found.push(`${at}: ${o.example} doesn't differ at revision ${o.revision}`);
+      if (o.kind === 'live' && o.step && !P.built.revisions[o.revision]?.runs[o.example ?? P.run]?.steps.some((/** @type {any} */ s) => s.op === o.step)) found.push(`${at}: ${o.step} isn't a step of the run`);
+      if ((o.kind === 'sej' || o.kind === 'call') && !P.specification.scenarios.some((/** @type {any} */ sc) => sc.event.steps.some((/** @type {any} */ st) => st.name === o.step))) found.push(`${at}: ${o.step} is no step of the blueprint`);
+    }
+  }
+  report(`each of the ${Object.keys(D.programs).length} code files' programs holds what its conversation says of it`, found);
 }
 
 // ------------------------------------------------------------------ every relation draws

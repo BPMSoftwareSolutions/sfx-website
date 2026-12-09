@@ -1,0 +1,132 @@
+{
+  "$schema": "../contracts/code-runs.draft.schema.json",
+  "about": "What each attached code file returned or raised on each of its program's examples, run in its own language by scripts/code-run.mjs, under the digest of the file it ran and the runtime that ran it. Written by that tool, never by hand.",
+  "programs": {
+    "earnings-quality": {
+      "file": "data/code/earnings_quality.py",
+      "digest": "sha256:6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703",
+      "runtime": "Python 3.12.10",
+      "observed": {
+        "mcd": {
+          "returned": {
+            "quality": "STRONG",
+            "conversion": 1.17,
+            "free_cash_flow": 7000000000
+          }
+        },
+        "msft": {
+          "returned": {
+            "quality": "STRONG",
+            "conversion": 1.34,
+            "free_cash_flow": 71611000000
+          }
+        },
+        "mcd-strict": {
+          "returned": {
+            "quality": "ADEQUATE",
+            "conversion": 1.17,
+            "free_cash_flow": 7000000000
+          }
+        },
+        "adequate": {
+          "returned": {
+            "quality": "ADEQUATE",
+            "conversion": 0.9,
+            "free_cash_flow": 1400000000
+          }
+        },
+        "weak": {
+          "returned": {
+            "quality": "WEAK",
+            "conversion": 0.8,
+            "free_cash_flow": 689500000
+          }
+        },
+        "loss": {
+          "returned": {
+            "quality": "LOSS_MAKING",
+            "conversion": null,
+            "free_cash_flow": 25000000
+          }
+        },
+        "none": {
+          "returned": {
+            "quality": "NO_STATEMENTS",
+            "conversion": null,
+            "free_cash_flow": null
+          }
+        },
+        "partial": {
+          "raised": "KeyError",
+          "message": "'netIncome'"
+        },
+        "lowercase": {
+          "raised": "ValueError",
+          "message": "not a ticker: 'mcd'"
+        }
+      }
+    },
+    "triage-ticket": {
+      "file": "data/code/triage-ticket.mjs",
+      "digest": "sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "outage": {
+          "returned": {
+            "route": "PAGE_ON_CALL",
+            "category": "outage",
+            "urgency": "high"
+          }
+        },
+        "enterprise": {
+          "returned": {
+            "route": "PAGE_ON_CALL",
+            "category": "bug",
+            "urgency": "high"
+          }
+        },
+        "standard-high": {
+          "returned": {
+            "route": "QUEUE",
+            "queue": "ENGINEERING",
+            "category": "bug",
+            "urgency": "high"
+          }
+        },
+        "billing": {
+          "returned": {
+            "route": "QUEUE",
+            "queue": "BILLING",
+            "category": "billing",
+            "urgency": "normal"
+          }
+        },
+        "w9": {
+          "returned": {
+            "route": "QUEUE",
+            "queue": "SUPPORT",
+            "category": "other",
+            "urgency": "low"
+          }
+        },
+        "unsure": {
+          "returned": {
+            "route": "MANUAL",
+            "reason": "unsure",
+            "category": "bug"
+          }
+        },
+        "model-down": {
+          "returned": {
+            "route": "MANUAL",
+            "reason": "model-failed"
+          }
+        },
+        "blank": {
+          "raised": "TypeError",
+          "message": "a ticket needs a subject"
+        }
+      }
+    }
+  }
+}
