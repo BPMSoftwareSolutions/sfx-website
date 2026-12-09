@@ -34,6 +34,7 @@
     "partsSub": "Each thing the catalogue holds, what you can do to it, and the steps of the scene that do it.",
     "real": "What is sfx-api's, and what is the design's",
     "open": "Open the screens",
+    "sql": "Open SQL",
     "play": "Play",
     "steps": "{n} steps",
     "chapters": "{n} chapters",
@@ -90,39 +91,27 @@
     },
     {
       "scene": "sql",
-      "after": "area",
-      "title": "Estate SQL",
-      "note": "Every object of the estate by schema, the record along the top, red rings where it was changed outside the record."
-    },
-    {
-      "scene": "sql",
       "after": "open",
-      "title": "A procedure, whole",
-      "note": "analysis.finance_position_analysis_step: its source with line numbers, what it uses, what runs it."
+      "title": "A procedure, open in one click",
+      "note": "Object Explorer filtered to its name, the procedure’s whole source in a tab, and what it is in a line of guides."
     },
     {
       "scene": "sql",
-      "after": "preflight",
-      "title": "A change, preflighted",
-      "note": "One line out, one in; nothing refuses it; the preflight held and kept nothing; the lifecycle with each capability."
+      "after": "execute",
+      "title": "Executed with F5",
+      "note": "Installed, read back with its new digest and recorded: the Messages pane says so."
     },
     {
       "scene": "sql",
-      "after": "changes",
-      "title": "Changes, with their gates",
-      "note": "The procedure waits with its preflight, to be applied on its own."
+      "after": "history",
+      "title": "Its history",
+      "note": "The record’s changes of this procedure, newest first, each with the digests before and after, and one opened as it was."
     },
     {
       "scene": "sql",
-      "after": "grant",
-      "title": "A grant, refused",
-      "note": "A new procedure with a grant in it: SQL_CHANGE_TOKEN_REFUSED before anything runs."
-    },
-    {
-      "scene": "sql",
-      "after": "need",
-      "title": "What the backend must add",
-      "note": "Creating an object: the step that needs it says so, and what apply-estate-sql-change must take."
+      "after": "created",
+      "title": "A new procedure, and a grant",
+      "note": "Both batches run; what today’s apply-estate-sql-change refuses is drawn as what the backend must add."
     },
     {
       "scene": "sql",
@@ -268,23 +257,23 @@
       "glyph": "statement",
       "word": "A SQL object",
       "tone": "blue",
-      "does": "Change a procedure, function, view or trigger whole, with find and replace; preflight it, stage it, apply it, read it back; roll it back; add a column to a table; retire one nothing uses.",
+      "does": "Open any procedure, function, view, trigger or table from Object Explorer in one click and change it in place, as in SSMS; F5 installs it, reads it back and records it; put it back from its history; any statement runs, ALTER TABLE and DROP included.",
       "beats": [
         [
           "sql",
-          "edit"
+          "open"
         ],
         [
           "sql",
-          "preflight"
+          "execute"
         ],
         [
           "sql",
-          "apply"
+          "history"
         ],
         [
           "sql",
-          "rollback-apply"
+          "rollback-run"
         ]
       ]
     },
@@ -292,7 +281,7 @@
       "glyph": "plus",
       "word": "A new SQL object",
       "tone": "green",
-      "does": "Create a procedure, function, view or table from its kind’s shape, held to the same refusals before its preflight.",
+      "does": "Start a procedure, function, view or table from its kind’s shape with the plus on its folder, or write anything in a new query; F5 creates it, with grants and anything else SSMS runs.",
       "beats": [
         [
           "sql",
@@ -320,7 +309,7 @@
         ],
         [
           "sql",
-          "drift-apply"
+          "drift-record"
         ]
       ]
     },

@@ -1,6 +1,6 @@
 # API catalogue maintenance (design)
 
-**2026-12-07 · a design: it never ships.** These screens keep sfx-api's capability catalogue from sfx-platform. They show what the API serves, every generation of the catalogue and the pointer that names the active one, and each command down to its own scenario circuit. They also show the publisher's lifecycle, exactly as sfx-api declares it:
+**2026-12-07 · a design, live in Workbench › Designs as it was published.** These screens keep sfx-api's capability catalogue from sfx-platform. They show what the API serves, every generation of the catalogue and the pointer that names the active one, and each command down to its own scenario circuit. They also show the publisher's lifecycle, exactly as sfx-api declares it:
 
 - A change is staged, then published as a candidate that grants nothing.
 - A candidate is activated only once every command compiles and every fixture ends as it expects.
@@ -36,6 +36,7 @@ The pages:
   - Escape goes up a level.
   - Wheel or drag moves the camera.
   - `?open=<command>` opens on a command's circuit, and `?sel=<part>` opens with a part selected.
+  - `?view=sql` opens on SQL (`&db=identity` on the identity database). From anywhere, it's the **SQL** button in the top bar.
 - **A scene** (`prototype.html?scene=catalogue`, `?scene=retire`, `?scene=sql`, `?scene=engineering`) has the player at the bottom:
   - Space plays or pauses, ← and → step, R restarts and C turns captions off.
   - **Your turn** cues each part and waits for your click.
@@ -43,7 +44,7 @@ The pages:
 
 Every address is the design's fixture data, and serving calls no sfx-api operation and admits no run. Two reads use your own sign-ins on this machine, both read only:
 
-- Opening an estate object whose source the design doesn't keep reads it with one SELECT through the capability console's read-only window (`designs/capability-maintenance/scripts/estate.mjs`), as your Azure CLI sign-in, held in memory for the server's life. The scenes open only sources the design keeps.
+- Opening an object in SQL whose source the design doesn't keep reads it with one SELECT through the capability console's read-only window (`designs/capability-maintenance/scripts/estate.mjs`), as your Azure CLI sign-in, held in memory for the server's life. The scenes open only sources the design keeps.
 - The declarations area frames the circuit maintenance workbench, whose server starts beside this one and reads its kept run with the SideFX CLI session, as that design's README says. If it can't start, the server says why when it starts, and the frame answers not found.
 
 ## The screens, narrow and deep
@@ -86,18 +87,23 @@ The route and new-command editors show, as you type, the refusal the activation 
 
 Only then does the pointer move. Otherwise it is refused with the publisher's own code. **Roll back** activates an earlier generation by its digest.
 
+## SQL, the way SSMS works it
+
+The owner, 2026-12-08, on the first version of these screens, where a procedure's source was five clicks deep (the catalogue, Engineering, Estate SQL, the object's dot among 936, its lens, then Change its source): “When I go to SSMS, everything is simple. Why do I have to make a lot of clicks just to get to a fucking editor for SQL?” And: “Get all these fucking clicks out of the experience. I need full control for SQL, just like SSMS.” So SQL is not an area one level below the catalogue. It is its own view, one click from anywhere (the **SQL** button in the top bar, the SQL tab of the view bar, either SQL chip on the catalogue's Engineering row, or `?view=sql`), laid out as SSMS is:
+
+- **Object Explorer** on the left: each database (the estate's `sidefx` and `sfx-identity-database`), its folders by kind as SSMS names them (Tables, Views, Stored Procedures, Table-valued Functions, Scalar-valued Functions, Triggers) with their counts, and every object under them. A folder small enough to read at a glance opens on its own. Typing in the filter narrows the whole tree to the names that hold it; Enter opens the first. An object changed outside the record carries a warning, and one changed here a check. Hover any object for what it is in full. The **+** on a folder starts a new object of its kind from its shape (`kinds.json` `areas.newSql`).
+- **One click opens an object** in a tab, its whole source scripted to change (a plain `CREATE` becomes `CREATE OR ALTER`, as SSMS's Modify scripts it); a table opens as its top 1000 rows. Tabs stay open side by side; a dot marks one changed since it was opened or run. **New query** (Alt+N; a browser keeps Ctrl+N) opens a blank one on the database picked in the toolbar.
+- **The editor** is the source itself, with line numbers and T-SQL lit (keywords, strings, comments, numbers, variables, names in brackets, `kinds.json` `sql.keywords`). Tab indents. Find and Replace all sit in the toolbar.
+- **F5** (or Ctrl+E, Alt+X, or Execute) runs the tab, or only what is selected, batch by batch between `GO` lines, as SSMS does. Any statement runs: `CREATE`, `ALTER` or `CREATE OR ALTER` of a procedure, function, view or trigger; `CREATE TABLE`, `ALTER TABLE … ADD`, `DROP`; a grant; several statements in one batch; anything else. There is nothing to stage and no preflight to press. Each object a batch changes is installed, read back by its digest and kept in the record. SQL Server's own errors answer what it would refuse (an object that already exists, an object that doesn't).
+- **Under the editor**, as in SSMS: **Results** (a SELECT of `sys.objects`, `sys.procedures`, `sys.views`, `sys.tables`, `sys.triggers` or `INFORMATION_SCHEMA.ROUTINES` answers from what the design holds, with `TOP` and a name `LIKE`), **Messages** (what each batch did, with its digest and run) and **History** (the record's changes of the open object, newest first, each with its digests before and after; one made here opens as it was, and F5 puts it back).
+- **A line of guides** over the editor says what the object is: its kind and size, its digest, what it uses and what uses it, the capability steps that run it (a link to that circuit in the workbench), when the record last changed it, and, for one changed outside the record, its installed and recorded digests with **Record what's installed** beside them.
+
+What the backend can't run yet is drawn on its message as a need, never refused: `execute-estate-sql` runs it all. Today's `apply-estate-sql-change` takes one object's whole source and refuses a grant, a login or a user, a server change, a second batch, more than one statement; each of those runs here with that need on its message. The scene `?scene=sql` plays it: a procedure opened from the filter and changed with F5, put back from its history, a new procedure with a grant after `GO`, and a function changed outside the record recorded as installed.
+
 ## Engineering, below the catalogue
 
-The catalogue's canvas has a fifth row, **Engineering**: one chip for each area, with its counts and what is staged in it. Each area opens on its own canvas, its lens beneath, and every change made there goes through the same steps: written whole, held to the capability's refusals as you type, a preflight that keeps nothing (a plan, for infrastructure), staged in Changes with its gate, then applied and read back by its digest. Changes holds engineering changes beside the catalogue's, and each is applied on its own, never published with a catalogue.
+The catalogue's canvas has a fifth row, **Engineering**: one chip for each area, with its counts and what is staged in it. Its two SQL chips open SQL on their database. Every other area opens on its own canvas, its lens beneath, and every change made there goes through the same steps: written whole, a plan or check that keeps nothing, staged in Changes with its gate, then applied and read back by its digest. Changes holds engineering changes beside the catalogue's, and each is applied on its own, never published with a catalogue.
 
-- **Estate SQL**: the estate database's 936 objects, a dot each, by schema, under the record's 345 changes on a timeline. A red ring is an object changed outside the record: its installed digest isn't the one the record last made (16 today).
-  - **Change its source**: the whole source, with find and replace, a diff as you type, and `apply-estate-sql-change`'s refusals (`SQL_CHANGE_TOKEN_REFUSED` for a grant, a login or a server change; `SQL_CHANGE_TOO_LARGE` past 512 KB; a second batch; a statement that names another object).
-  - **Roll back** puts back the source an earlier change replaced, through the same checks.
-  - **New SQL object**: a procedure, function, view or table, in the schema picked, from its kind's shape.
-  - **Add a column** to a table, and **retire** an object nothing uses (the preflight names what still refers to it).
-  - **Record what's installed** for an object changed outside the record.
-  - An object's lens shows its source, what it uses and is used by, and the capability steps that run it, each a link to the step in the workbench.
-- **Identity SQL**: the identity database's 5 objects, as sfx-api declares them, changed the same way.
 - **Infrastructure**: the OpenTofu files in `infra/gcp-integration`, read where the repository keeps them, each with the blocks it declares. A file is edited whole, planned (every resource it would create, change or destroy, with the settings that change), then applied from that plan only.
 - **Credentials**: the 9 references the records and circuits name. A new value goes into a field that never shows it; storing answers the next version. No value is read, shown or kept anywhere.
 - **Declarations**: the circuit maintenance workbench, framed on this page, where every one of the 862 capabilities is maintained on its scenario circuit. The catalogue authors each declaration whole and the estate stores it as given.
@@ -105,7 +111,7 @@ The catalogue's canvas has a fifth row, **Engineering**: one chip for each area,
 
 Each step of a change names the capability it calls, with one of three marks: **served today**, **approved, not built**, or **the backend must add**. A step the backend can't take yet is drawn and played as if it could, with the need beside it. The design records these needs for the backend:
 
-- `apply-estate-sql-change` (approved 2026-12-06, not built) only revises an object that exists. It must also create one, retire one, change a table's columns, and take the database it changes so the identity database's objects change the same way.
+- `execute-estate-sql` (to be added): runs T-SQL as the operator the way SSMS runs it, each batch between `GO` lines in its own transaction, any statement; reads back every object a batch changes by its digest, answers rows and messages, and keeps every change in the record. Until it is built, `apply-estate-sql-change` (approved 2026-12-06, not built) only revises an object that exists: it must also create one, retire one, change a table's columns, and take the database it changes so the identity database's objects change the same way.
 - To be added to the catalogue: `read-estate-sql-inventory`, `read-estate-sql-object`, `read-engineering-change-record`, `read-retained-sql-source`, `record-estate-sql-object`, `plan-infrastructure`, `apply-infrastructure-plan`, `read-infrastructure-state`, `list-credential-references`, `author-capability`, `store-declaration`, `build-api-image` and `roll-out-api-revision`.
 - Served today: `store-credential` and `accept-hosted-execution-profile` (sfx-api's host), and `read-credential-non-disclosure` and `summarize-release-checks` (the estate).
 
@@ -145,7 +151,7 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
   - a view reads one run output;
   - publish, activate, roll back and read are one estate run each;
   - none of these grows with the number of commands beyond the catalogue's own documents.
-- **Engineering.** `data/engineering.json` is 236 KB: the 941 objects (schema, name, type, size, a 16-character digest and when changed), the 345 changes, the 9 references and the 4 commits, with no source. The sources kept are 44 KB (one estate procedure and the identity database's five). Any other source is read when it is opened, one SELECT of one object, about its own size, then held. The OpenTofu files are 5 files read from the repository. In the build an area is one read (its inventory), opening an object is one more, and a change is its preflight run and its apply run. None of this grows with the size of anything else.
+- **Engineering.** `data/engineering.json` is 236 KB: the 941 objects (schema, name, type, size, a 16-character digest and when changed), the 345 changes, the 9 references and the 4 commits, with no source. The sources kept are 44 KB (one estate procedure and the identity database's five). Any other source is read when it is opened, one SELECT of one object, about its own size, then held. The OpenTofu files are 5 files read from the repository. In the build an area is one read (its inventory), opening an object in SQL is one more (`read-estate-sql-object`), each F5 is one run of `execute-estate-sql` whatever it holds, and any other change is its preflight or plan run and its apply run. None of this grows with the size of anything else.
 - **Checks.** `check.mjs` takes about two seconds, with no browser.
 
 ## Files
@@ -164,7 +170,8 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
   - `canvas.js`: the catalogue canvas;
   - `lens.js`: tiles, editors and the change set;
   - `engineering.js`: the engineering areas' model (objects, sources, record, drift, files, plans, credentials, releases, and each change's checks, preflight and apply);
-  - `areas.js`: the areas' canvases, lenses, editors and their share of Changes;
+  - `sql.js`: SQL, the way SSMS works it: Object Explorer, the tabs, the editor and its highlighting, executing batch by batch, Results, Messages and History;
+  - `areas.js`: the other areas' canvases, lenses, editors and their share of Changes;
   - `app.js`: state and view;
   - `scene.js` and `player.js`: the scene grammar and player of the circuit maintenance design;
   - `prototype.js` and `review.js`: the pages;

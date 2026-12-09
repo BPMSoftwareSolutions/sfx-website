@@ -64,6 +64,8 @@
           "apply",
           "record",
           "drift",
+          "execute",
+          "history",
           "infrastructure",
           "credentials",
           "identity",

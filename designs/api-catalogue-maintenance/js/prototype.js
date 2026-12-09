@@ -34,7 +34,7 @@ const CAM = D.look.camera, RUN = D.look.run;
 const LIGHTS = Object.keys(D.engine.surface.lights);
 
 /** @type {any} */
-let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('sel') ? { sel: q.get('sel') } : {}), framed });
+let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('sel') ? { sel: q.get('sel') } : {}), ...(q.get('view') === 'sql' ? { sql: q.get('db') ?? true } : {}), framed });
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
 const cam = { drawing: '', key: '', /** @type {any} */ box: null, follow: true, glide: 0 };
 let runTok = 0;
@@ -68,18 +68,27 @@ function render(o = {}) {
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', document.body.classList.contains('is-expanded'));
   readSource();
+  syncCode();
 }
+
+/** The highlighted source under SQL's editor follows the editor's scroll. */
+function syncCode() {
+  const ta = /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta')), hl = /** @type {HTMLElement | null} */ (app.querySelector('.sx-hl'));
+  if (ta && hl) { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; }
+}
+app.addEventListener('scroll', (ev) => { if (/** @type {HTMLElement} */ (ev.target).matches?.('.sx-ta')) syncCode(); }, true);
 
 /** Sources read here, by key, for the page's life. @type {Map<string, any>} */
 const got = new Map();
 const reading = new Set();
 /** The object open in an area, read where the estate keeps it when the screens don't hold its source. */
 function readSource() {
-  const t = S.view === 'area' && typeof S.sel === 'string' && S.sel.startsWith('obj:') ? S.sel.slice(4) : null;
+  const open = S.view === 'sql' ? S.Q.tabs.find((/** @type {any} */ x) => x.id === S.Q.at) : null;
+  const t = open ? (open.key && open.text == null ? open.key : null) : S.view === 'area' && typeof S.sel === 'string' && S.sel.startsWith('obj:') ? S.sel.slice(4) : null;
   if (!t || S.X.src[t] || D.sources[t] || S.X.installed[t]?.source) return;
   const db = t.slice(0, t.indexOf(':')), name = t.slice(t.indexOf(':') + 1);
   if (D.engineering.databases.find((/** @type {any} */ d) => d.id === db)?.objects.some((/** @type {any[]} */ o) => o[2] === 'U' && `${o[0]}.${o[1]}` === name)) return;
-  const keep = (/** @type {any} */ v) => { got.set(t, v); S = { ...S, X: { ...S.X, src: { ...S.X.src, [t]: v } } }; render({ glide: false }); };
+  const keep = (/** @type {any} */ v) => { got.set(t, v); S = step(S, { loaded: { ...v, key: t } }, D); render({ glide: false }); };
   if (got.has(t)) { keep(got.get(t)); return; }
   if (reading.has(t)) return;
   reading.add(t);
@@ -168,7 +177,9 @@ function reveal(t) {
 function pop(t) {
   const el = document.querySelector(`.canvas [data-t="${CSS.escape(t)}"]`);
   if (!el) return;
-  popEl.innerHTML = popupOf(S, D, t);
+  const html = popupOf(S, D, t);
+  if (!html) { unpop(); return; }
+  popEl.innerHTML = html;
   popEl.hidden = false;
   const r = el.getBoundingClientRect(), p = popEl.getBoundingClientRect();
   let x = r.right + 12, y = r.top;
@@ -190,6 +201,7 @@ function dispatch(c, t) {
   if (c.theme) { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('cm-theme', root.dataset.theme); hooks.onDispatch?.(t ?? ''); return Promise.resolve(); }
   if (c.cam) { camCommand(c.cam); hooks.onDispatch?.(t ?? ''); return Promise.resolve(); }
   const was = S;
+  if (c.exec) { const ta = /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta')); if (ta && ta.selectionEnd > ta.selectionStart) c = { ...c, from: ta.selectionStart, to: ta.selectionEnd }; }
   S = step(S, c, D);
   unpop();
   runTok += 1;
@@ -335,6 +347,13 @@ document.addEventListener('keydown', (ev) => {
     if (hooks.guard && !hooks.guard(el)) return;
     dispatch(JSON.parse(el.dataset.cmd ?? '{}'), el.dataset.t);
     return;
+  }
+  // SQL's keys, as SSMS has them: F5, Ctrl+E or Alt+X executes; Alt+N a new query (a browser keeps Ctrl+N); Tab indents; Enter in the filter opens the first match.
+  if (S.view === 'sql' && !hooks.guard) {
+    if (ev.key === 'F5' || (ev.ctrlKey && ev.key.toLowerCase() === 'e') || (ev.altKey && ev.key.toLowerCase() === 'x')) { ev.preventDefault(); dispatch({ exec: true }, 'sql:exec'); return; }
+    if (ev.altKey && ev.key.toLowerCase() === 'n') { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('[data-t="sql:new"]'))?.click(); return; }
+    if (ev.key === 'Enter' && el.matches?.('[data-form="filter"]')) { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('.sx-tree [data-first]'))?.click(); return; }
+    if (ev.key === 'Tab' && !ev.shiftKey && el.matches?.('.sx-ta')) { ev.preventDefault(); const ta = /** @type {HTMLTextAreaElement} */ (el); const a = ta.selectionStart; ta.setRangeText('    ', a, ta.selectionEnd, 'end'); type('sql', ta.value); return; }
   }
   if (ev.key === 'Escape' && !hooks.guard) dispatch({ up: true });
 });

@@ -5,11 +5,12 @@
   "description": "data/look.json: the catalogue canvas and its rows, each kind of chip, the lens, the camera, the run's dot and the scene player, in pixels and milliseconds. Colours are the circuit maintenance design's stylesheet's.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "canvas", "circuit", "generation", "domain", "command", "host", "lens", "camera", "run", "player", "area"],
+  "required": ["$schema", "about", "canvas", "circuit", "generation", "domain", "command", "host", "lens", "camera", "run", "player", "area", "sql"],
   "$defs": {
     "sizes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 } }
   },
   "properties": {
+    "sql": {"allOf":[{"$ref":"#/$defs/sizes"},{"required":["explorerW","line","gutter","paneH","openUnder"]}],"description":"SQL’s sizes: Object Explorer’s width, a line of source and its gutter, the pane under the editor, and how few objects a folder holds to open on its own."},
     "$schema": { "const": "../contracts/look.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
     "canvas": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["pad", "title", "head", "width", "gutter", "rowGap"] }] },

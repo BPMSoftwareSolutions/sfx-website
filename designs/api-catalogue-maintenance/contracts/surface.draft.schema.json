@@ -5,7 +5,7 @@
   "description": "data/surface.json: every word, by section, so no word is a literal in the code. A word may carry {name} slots the code fills from data; a glyph is one of the app's sprite (scripts/check.mjs holds it).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "top", "viewbar", "catalogue", "states", "verbs", "fields", "lens", "editors", "changes", "run", "popup", "toasts", "player", "engineering"],
+  "required": ["$schema", "about", "top", "viewbar", "catalogue", "states", "verbs", "fields", "lens", "editors", "changes", "run", "popup", "toasts", "player", "engineering", "sql"],
   "$defs": {
     "words": {
       "type": "object", "minProperties": 1,
@@ -21,6 +21,7 @@
     "action": { "type": "object", "additionalProperties": false, "required": ["word", "glyph"], "properties": { "word": { "type": "string", "minLength": 1, "maxLength": 40 }, "glyph": { "type": "string" }, "editor": { "enum": ["fixture", "route", "retire", "new"] } } }
   },
   "properties": {
+    "sql": {"$ref":"#/$defs/words","description":"SQL’s words: Object Explorer, the tabs, the toolbar, the panes and every message a run answers."},
     "$schema": { "const": "../contracts/surface.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
     "top": { "$ref": "#/$defs/words" },

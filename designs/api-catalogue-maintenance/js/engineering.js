@@ -303,7 +303,8 @@ export function applyChange(S, D, id) {
   const X = { ...S.X, n: S.X.n + 1, staged: S.X.staged.filter((/** @type {any} */ x) => x.id !== id) };
   if (c.area === 'sql' || c.area === 'identity') {
     const o = objectOf(S, D, c.key);
-    if (c.verb !== 'record') {
+    // Executed from SQL, a change runs as written: what today's capability refuses is a need on its message, never a refusal here.
+    if (c.verb !== 'record' && !c.exec) {
       if (gateOf(S, D, c).findings.some((f) => f.code)) return refuse(Q.codes.token);
       if (!c.pre || c.pre.digest !== c.digest) return refuse(Q.codes.preflight);
       if (c.verb !== 'create' && (o?.digest ?? null) !== c.base) return refuse(Q.codes.base);
@@ -313,7 +314,7 @@ export function applyChange(S, D, id) {
       : c.verb === 'add-column' ? { cols: (o?.cols ?? 0) + 1, modified: at }
       : c.verb === 'record' ? {}
       : { digest: sha256(text), len: text.length, source: text, modified: at };
-    const made = c.verb === 'create' ? { key: c.key, db: c.db, sch: c.full.split('.')[0], name: c.full.split('.')[1], full: c.full, type: c.type, len: text.length, digest: sha256(text), modified: at, uses: (c.pre?.uses ?? []).filter((/** @type {any} */ u) => u.held).length, usedBy: 0, cols: c.type === 'U' ? 2 : null, file: null, source: text, created: true } : null;
+    const made = c.verb === 'create' ? { key: c.key, db: c.db, sch: c.full.split('.')[0], name: c.full.split('.')[1], full: c.full, type: c.type, len: text.length, digest: sha256(text), modified: at, uses: (c.pre?.uses ?? []).filter((/** @type {any} */ u) => u.held).length, usedBy: 0, cols: c.type === 'U' ? (c.cols ?? 2) : null, file: null, source: text, created: true } : null;
     X.installed = { ...X.installed, [c.key]: made ?? { ...(S.X.installed[c.key] ?? {}), ...now } };
     const after = c.verb === 'drop' ? null : c.verb === 'record' ? o?.digest ?? null : c.verb === 'add-column' ? o?.digest ?? null : sha256(text);
     const T = D.kinds.areas.objectTypes[c.type]?.create ?? c.type;

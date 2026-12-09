@@ -18,7 +18,7 @@
  *     finding here);
  *   - the scenes end where they say: the catalogue scene's candidate activates verified (every command compiles, every fixture ends as it
  *     expects) and its rollback puts the pointer back on the record's active generation; the retire scene's activated catalogue no longer names
- *     the retired command, and its last change set cannot be published while a refusing finding stands; the sql scene's change applies, its
+ *     the retired command, and its last change set cannot be published while a refusing finding stands; the sql scene's change runs with F5, its
  *     rollback puts the object's original digest back, its new object stands created, the object changed outside the record is recorded and
  *     its drift clears, and the record holds its four changes; the engineering scene's file is applied from its plan, its credential is stored
  *     as the next version, and after a release the revision before is served again;
@@ -35,7 +35,8 @@ const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/work
 const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
-const { objectOf, fileOf, credOf, revisionsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
+const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
+const { tabOf, scriptOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -185,15 +186,16 @@ const K = D.kinds;
       ]);
     }
     if (id === 'sql') {
-      const S0 = initial(D, scene.start), key = (/** @type {any} */ s) => String(s?.sel ?? '').replace(/^obj:/, '');
-      const opened = key(after.open), made = key(after.created), drifted = key(S);
-      const was = objectOf(S0, D, opened)?.digest;
-      report('scene sql: its change applies, its rollback puts the original digest back, its new object stands, and the drift it records clears', [
-        ...(objectOf(after.recorded, D, opened)?.digest !== was ? [] : [`applying left ${opened} at its original digest`]),
-        ...(objectOf(after['rollback-apply'], D, opened)?.digest === was ? [] : [`the rollback left ${opened} at ${objectOf(after['rollback-apply'], D, opened)?.digest}, not ${was}`]),
-        ...(objectOf(after.created, D, made)?.state === 'created' ? [] : [`${made} was not created`]),
+      const S0 = initial(D, scene.start), key = (/** @type {any} */ s) => String(tabOf(s)?.key ?? '');
+      const opened = key(after.open), drifted = key(S);
+      const made = Object.keys(after.created.X.installed).find((k) => after.created.X.installed[k].created) ?? '';
+      const was = objectOf(S0, D, opened)?.digest, first = scriptOf(D, sourceOf(S0, D, opened) ?? '');
+      report('scene sql: F5 installs its change, its history puts the source back, its new object stands, and the drift it records clears', [
+        ...(objectOf(after.execute, D, opened)?.digest !== was ? [] : [`executing left ${opened} at its original digest`]),
+        ...(sourceOf(after['rollback-run'], D, opened) === first ? [] : [`putting it back left ${opened} other than the source it was opened with`]),
+        ...(objectOf(after.created, D, made)?.state === 'created' ? [] : [`${made || 'no object'} was not created`]),
         ...(objectOf(S0, D, drifted)?.drift && !objectOf(S, D, drifted)?.drift ? [] : [`${drifted} did not go from changed outside the record to recorded`]),
-        ...(S.X.record.length === S0.X.record.length + 4 ? [] : [`the record holds ${S.X.record.length - S0.X.record.length} new changes, not 4`]),
+        ...(S.X.record.length === S0.X.record.length + 5 ? [] : [`the record holds ${S.X.record.length - S0.X.record.length} new changes, not 5 (the change, its rollback, the new procedure, the grant, the recording)`]),
       ]);
     }
     if (id === 'engineering') {
