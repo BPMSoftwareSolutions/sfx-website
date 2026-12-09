@@ -524,6 +524,9 @@ let revealAt = false;
 /** After SQL is drawn: a tab switched to gets back its caret and scroll, the grid's active cell shows, a right-click menu stays on the screen, and the layout is kept. */
 function afterSql() {
   const ta = taOf(), tab = tabOf(S);
+  // An empty text box has no text node, so the next drawing's would be moved into it, leaving the drawn box empty and its value with it:
+  // the text box keeps a text node of its own, which the drawing's is patched into.
+  if (ta && !ta.firstChild) ta.appendChild(document.createTextNode(''));
   if (ta && tab && tab.id !== lastTab) {
     const sel = tab.sel ?? [0, 0];
     try { ta.setSelectionRange(sel[0], sel[1]); } catch { /* not a text box now */ }

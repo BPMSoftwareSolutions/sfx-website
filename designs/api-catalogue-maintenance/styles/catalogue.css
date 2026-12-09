@@ -403,7 +403,7 @@ button.sx-g { cursor: pointer; }
 .sx-gh b { color: var(--ink); font-weight: 600; }
 .sx-gh .ic { width: 14px; height: 14px; color: var(--blue); }
 .sx-gbar { margin-left: auto; display: inline-flex; gap: 2px; }
-.sx-gs { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.sx-gs { flex: 1 1 auto; min-height: 0; overflow: auto; scroll-padding: calc(23px * var(--sx-gz)) 0 0 calc(var(--sx-rowh) * var(--sx-gz)); }
 .sx-grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; font: calc(12.5px * var(--sx-gz)) "JetBrains Mono", "Cascadia Code", Consolas, monospace; user-select: none; }
 .sx-grid th, .sx-grid td { height: calc(23px * var(--sx-gz)); padding: 0 8px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sx-grid thead th { position: sticky; top: 0; z-index: 2; background: var(--panel2); color: var(--ink2); font-weight: 600; cursor: s-resize; }
