@@ -393,9 +393,9 @@ const incident = {
 };
 
 const host = (() => {
-  const rev = /Deployment revision (\d+) uses image `(sha256:[0-9a-f]{64})`, built from `([0-9a-f]+)`/.exec(flat);
+  const rev = /Deployment revision (\d+)(?: \(Kubernetes revision \d+\))? uses image `(sha256:[0-9a-f]{64})`, built from `([0-9a-f]+)`/.exec(flat);
   const files = /Its deployed host files digest is `(sha256:[0-9a-f]{64})` and its bootstrap pin is `(sha256-base64:[A-Za-z0-9+/=]+)`/.exec(flat);
-  const attempt = /Attempt `([0-9a-f-]{36})` is `ACCEPTED`, with T1 through T9 `PASSED`\. The active catalog is/.exec(flat);
+  const attempt = /Attempt `([0-9a-f-]{36})` is `ACCEPTED`, with T1 through T9 `PASSED`/.exec(flat);
   const origin = /Its base URL is `(https:\/\/[^`]+)`/.exec(flat);
   const cluster = /cluster `([a-z0-9-]+)`, namespace `([a-z0-9-]+)`/.exec(flat);
   must(!!rev && !!files && !!origin, 'the record names no serving host');

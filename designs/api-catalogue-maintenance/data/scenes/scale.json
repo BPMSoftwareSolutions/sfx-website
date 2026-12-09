@@ -1,0 +1,454 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "scale",
+  "short": "Google Cloud to 10K",
+  "title": "The platform measured, made stateless, made elastic, and measured again",
+  "about": "Google Cloud as sfx-api runs on it today: one Pod in one zone running all nineteen kernels. The load test measures it first. Stage 4 follows its exit, a setting at a time: shared state, /home on Filestore with one writer, the Gateway API, then two Pods in two zones with rolling updates. Stage 5 makes the tiers elastic: GKE 1.37, workers and singletons in Pods of their own, the request tier scaling on kernels in flight. The load test then measures it again, at today’s cost and at stage 2’s.",
+  "covers": [
+    "gcp",
+    "tier",
+    "finding",
+    "plan",
+    "apply",
+    "stage",
+    "load"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "today",
+      "title": "The platform today",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Google Cloud has its own tab. This is the platform sfx-api runs on today: one Pod in one zone, running all nineteen kernels.",
+          "do": [
+            {
+              "click": "view:gcp"
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "say": "The request tier is that Pod. Its findings say what it can’t do at scale, and each one opens its repair.",
+          "do": [
+            {
+              "click": "tier:request"
+            }
+          ]
+        },
+        {
+          "id": "pod",
+          "say": "Each tick is a kernel. Thirteen of the nineteen are C#, and they share four CPUs and 8 GiB.",
+          "do": [
+            {
+              "click": "pod:request-1"
+            }
+          ]
+        },
+        {
+          "id": "availability",
+          "say": "Over four days staging was available 98.77% of the time, against 99.9%. Recreate takes the only Pod down at every rollout.",
+          "do": [
+            {
+              "click": "class:A"
+            }
+          ]
+        },
+        {
+          "id": "tier-icons",
+          "say": "Its tiers stand as their own icons: the Kubernetes logo is the request tier. Hover one for what it holds now; press it to open it.",
+          "do": [
+            {
+              "hover": "ico:k-tiers:request"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measure",
+      "title": "Measure first",
+      "beats": [
+        {
+          "id": "stage-0",
+          "say": "Stage 0 is measuring: the load test, run against the platform as it stands, and staging’s CPU explained.",
+          "do": [
+            {
+              "click": "stage:0"
+            },
+            {
+              "click": "act:gcp-load"
+            }
+          ]
+        },
+        {
+          "id": "measured",
+          "say": "At ten times today’s busiest hour the one Pod already refuses requests. At 10K users it refuses nearly all of them.",
+          "do": [
+            {
+              "click": "run"
+            }
+          ]
+        },
+        {
+          "id": "peak-c",
+          "say": "Capacity says why: four kernels, a request a second and a half each, and a queue that never empties.",
+          "do": [
+            {
+              "click": "class:C"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": "Stage 4: stateless replicas",
+      "beats": [
+        {
+          "id": "stage-4",
+          "say": "Stage 4’s exit is a list of settings. Each says what it is now and opens the tier where it’s changed.",
+          "do": [
+            {
+              "click": "stage:4"
+            }
+          ]
+        },
+        {
+          "id": "shared",
+          "say": "Runs live in the facade’s memory. Two replicas need them in Memorystore first.",
+          "do": [
+            {
+              "click": "tier:shared"
+            },
+            {
+              "click": "act:gcp-scale"
+            },
+            {
+              "click": "opt:kind:valkey"
+            }
+          ]
+        },
+        {
+          "id": "shared-plan",
+          "say": "Plan shows every object it would create. Nothing is kept until it’s applied.",
+          "do": [
+            {
+              "click": "plan"
+            }
+          ]
+        },
+        {
+          "id": "shared-apply",
+          "say": "Staged, then applied from its plan.",
+          "do": [
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "vault",
+          "say": "The vault’s /home is a disk only one node can mount. On Filestore every Pod mounts it, but two Pods starting together would race on the key record.",
+          "do": [
+            {
+              "click": "tier:vault"
+            },
+            {
+              "click": "act:gcp-scale"
+            },
+            {
+              "click": "opt:storage:filestore-zonal"
+            }
+          ]
+        },
+        {
+          "id": "vault-writer",
+          "say": "One writer role clears the race.",
+          "do": [
+            {
+              "click": "opt:writer:one"
+            },
+            {
+              "click": "plan"
+            },
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "gateway",
+          "say": "Nothing is compressed today. The repair turns compression on.",
+          "do": [
+            {
+              "click": "tier:gateway"
+            },
+            {
+              "click": "finding:uncompressed"
+            }
+          ]
+        },
+        {
+          "id": "gateway-more",
+          "say": "Stage 4 also asks for the Gateway API, and draining long enough for a rolling update to finish what it holds.",
+          "do": [
+            {
+              "click": "opt:kind:gateway"
+            },
+            {
+              "click": "opt:draining:200"
+            },
+            {
+              "click": "plan"
+            },
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "request-repair",
+          "say": "Now the request tier. Its repair asks for two Pods in two zones.",
+          "do": [
+            {
+              "click": "tier:request"
+            },
+            {
+              "click": "finding:one-pod"
+            }
+          ]
+        },
+        {
+          "id": "request-more",
+          "say": "A rolling update, one Pod always available, and memory bounded by what each Pod requests.",
+          "do": [
+            {
+              "click": "opt:rollout:RollingUpdate"
+            },
+            {
+              "click": "opt:pdb:1"
+            },
+            {
+              "click": "opt:limit:request"
+            }
+          ]
+        },
+        {
+          "id": "request-plan",
+          "say": "The plan changes the Deployment and creates the disruption budget. The tier costs twice what it did.",
+          "do": [
+            {
+              "click": "plan"
+            }
+          ]
+        },
+        {
+          "id": "request-apply",
+          "say": "Applied from its plan.",
+          "do": [
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "stage-4-holds",
+          "say": "Every line of the list holds, so stage 4’s exit holds.",
+          "do": [
+            {
+              "click": "stage:4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-5",
+      "title": "Stage 5: elastic tiers",
+      "beats": [
+        {
+          "id": "cluster",
+          "say": "Workers scale to zero only on GKE 1.37, so the cluster goes first.",
+          "do": [
+            {
+              "click": "tier:cluster"
+            },
+            {
+              "click": "act:gcp-scale"
+            },
+            {
+              "click": "opt:version:1.37.1"
+            },
+            {
+              "click": "plan"
+            },
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "workers",
+          "say": "Every role runs in the one Pod, so a Pod added for requests brings all nineteen kernels. The repair gives the workers Pods of their own, scaled on the run queue.",
+          "do": [
+            {
+              "click": "tier:workers"
+            },
+            {
+              "click": "finding:one-shape"
+            }
+          ]
+        },
+        {
+          "id": "workers-apply",
+          "say": "C# keeps one Pod. Node, Python and Java start from zero.",
+          "do": [
+            {
+              "click": "plan"
+            },
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "singletons",
+          "say": "The singleton roles get one Pod of their own.",
+          "do": [
+            {
+              "click": "tier:singletons"
+            },
+            {
+              "click": "act:gcp-scale"
+            },
+            {
+              "click": "opt:split:own"
+            },
+            {
+              "click": "opt:limit:request"
+            },
+            {
+              "click": "plan"
+            },
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        },
+        {
+          "id": "autoscaler",
+          "say": "Last, the request tier scales on request kernels in flight, from two Pods up to 800, adding one when two of four kernels are busy.",
+          "do": [
+            {
+              "click": "tier:request"
+            },
+            {
+              "click": "act:gcp-scale"
+            },
+            {
+              "click": "opt:scalesOn:inflight"
+            },
+            {
+              "click": "opt:most:800"
+            },
+            {
+              "click": "opt:target:0.5"
+            },
+            {
+              "click": "plan"
+            },
+            {
+              "click": "stage"
+            },
+            {
+              "click": "act:apply"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Measured again",
+      "beats": [
+        {
+          "id": "load-again",
+          "say": "The load test again, on the platform as it stands now.",
+          "do": [
+            {
+              "click": "crumb:area"
+            },
+            {
+              "click": "act:gcp-load"
+            }
+          ]
+        },
+        {
+          "id": "load-today",
+          "say": "At today’s cost, a second and a half a request, 10K users take all 800 Pods the tier may have, about $200 an hour, and the reads still miss their objectives.",
+          "do": [
+            {
+              "click": "run"
+            }
+          ]
+        },
+        {
+          "id": "load-target",
+          "say": "At stage 2’s proposed cost, 50 ms a request, 10K users take 25 Pods, about $10 an hour.",
+          "do": [
+            {
+              "click": "act:gcp-load"
+            },
+            {
+              "click": "opt:cost:target"
+            },
+            {
+              "click": "run"
+            }
+          ]
+        },
+        {
+          "id": "l1",
+          "say": "L1 still misses. 50 ms at the tail staging measured is 134 ms, over its 100 ms. That’s what the load test is for.",
+          "do": [
+            {
+              "click": "class:L1"
+            }
+          ]
+        },
+        {
+          "id": "busiest",
+          "say": "At today’s busiest hour, the floor of two Pods holds it all.",
+          "do": [
+            {
+              "click": "phase:busiest"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

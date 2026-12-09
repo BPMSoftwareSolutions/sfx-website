@@ -17,7 +17,8 @@
     {
       "glyph": "assembly",
       "text": "Below the catalogue, the engineering: open an area to change a stored procedure whole, plan infrastructure, store a credential, open a declaration or release sfx-api. Each change is checked here, preflighted, staged and applied on its own, and what the backend must add is drawn on the step that needs it."
-    }
+    },
+    { "glyph": "cloud", "text": "Google Cloud is its own tab: the platform sfx-api runs on, each tier a chip, a box for each Pod and a tick for each kernel, the service levels and the roadmap beneath. A finding is a button to its repair." }
   ],
   "sections": {
     "scenes": "Scenes",
@@ -39,7 +40,8 @@
     "retire",
     "sql",
     "ssms",
-    "engineering"
+    "engineering",
+    "scale"
   ],
   "screens": [
     {
@@ -152,6 +154,36 @@
       "after": "release-apply",
       "title": "Revision 13 served",
       "note": "sfx-api’s newest commit built, proven and served; revision 12 ready to serve again."
+    },
+    {
+      "scene": "scale",
+      "after": "open",
+      "title": "Google Cloud today",
+      "note": "One Pod in one zone running all nineteen kernels, each tier wired to what it calls, the service levels as staging measured them and the roadmap’s seven stages."
+    },
+    {
+      "scene": "scale",
+      "after": "measured",
+      "title": "The load test, today",
+      "note": "Three loads on the platform as it stands. At 10K users the one Pod refuses nearly every request."
+    },
+    {
+      "scene": "scale",
+      "after": "request-plan",
+      "title": "A tier’s change, planned",
+      "note": "Its settings beside what the change would do: the objects it creates and changes, the findings it stands on, its cost, and the capability each step calls."
+    },
+    {
+      "scene": "scale",
+      "after": "stage-4-holds",
+      "title": "Stage 4’s exit holds",
+      "note": "Every setting on its list as it stands now, each a link to its tier."
+    },
+    {
+      "scene": "scale",
+      "after": "load-target",
+      "title": "Elastic, at 10K users",
+      "note": "The request tier scaled out across zones, a dot for every Pod, and each class as the load test measured it."
     }
   ],
   "parts": [
@@ -337,6 +369,38 @@
         ["ssms", "menu"],
         ["ssms", "script"]
       ]
+    },
+    {
+      "glyph": "cloud",
+      "word": "Google Cloud",
+      "tone": "blue",
+      "does": "Open its tab: each tier with its settings, Pods, cost and findings; the classes of service; the roadmap; the capabilities that run it.",
+      "beats": [
+        ["scale", "open"],
+        ["scale", "request"]
+      ]
+    },
+    {
+      "glyph": "sliders",
+      "word": "A tier’s change",
+      "tone": "green",
+      "does": "Change a tier’s settings, or press a finding for its repair. Plan it, stage it, apply it from its plan.",
+      "beats": [
+        ["scale", "request-repair"],
+        ["scale", "request-plan"],
+        ["scale", "request-apply"]
+      ]
+    },
+    {
+      "glyph": "measure",
+      "word": "The load test",
+      "tone": "amber",
+      "does": "Run the declared load test on the platform as it stands, at today’s cost or a stage’s proposed one. Each load shows its Pods, cost and classes.",
+      "beats": [
+        ["scale", "measured"],
+        ["scale", "load-target"],
+        ["scale", "busiest"]
+      ]
     }
   ],
   "real": [
@@ -367,6 +431,10 @@
     {
       "glyph": "catalog",
       "text": "Each step names the capability it calls and whether the backend has it: served today, approved and not built (apply-estate-sql-change), or something the backend must add (kinds.json areas.capabilities and needs). The screens show everything a person should be able to do; what's missing is the backend's list."
+    },
+    {
+      "glyph": "cloud",
+      "text": "Google Cloud is sfx-api’s as its repository keeps it (scripts/platform-read.mjs reads it, read only): the cluster, the Deployment’s settings, the kernels, staging’s traffic and the databases, with sfx-api’s docs/scale strategy as data/scale.json. Plans, applies and the load test are the design’s simulation; every capability they call is drawn with whether the backend has it."
     }
   ]
 }

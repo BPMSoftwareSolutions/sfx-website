@@ -6,9 +6,11 @@
 - A candidate is activated only once every command compiles and every fixture ends as it expects.
 - An earlier catalogue is restored by rolling back to its digest.
 
-Below the catalogue sits every other engineering change the platform takes, so nothing has to be changed outside these screens: the estate's SQL and the identity database's, the OpenTofu for Google Cloud, the credentials, the declarations (in the circuit maintenance workbench, framed here) and sfx-api's releases. Each change has its lifecycle on the screen, and each step names the capability it calls and whether the backend has it.
+Below the catalogue sits every other engineering change the platform takes, so nothing has to be changed outside these screens: the estate's SQL and the identity database's, Google Cloud (where sfx-api runs, its scale and its OpenTofu), the credentials, the declarations (in the circuit maintenance workbench, framed here) and sfx-api's releases. Each change has its lifecycle on the screen, and each step names the capability it calls and whether the backend has it.
 
-Four scenes play the flow on the screens themselves, step by step.
+Six scenes play the flow on the screens themselves, step by step.
+
+The owner, 2026-12-09, on Google Cloud: “We will need a GCP tab so that we can manage our GCP cloud infrastructure … We will build up the capability catalogue with the capabilities that can build this out and help automate it directly from our platform. Hence, GCP integration will be narrow and deep architecture within the API catalogue maintenance.”
 
 The owner, 2026-12-08, on whether these screens change and create stored procedures: “We need to have all engineering change capability built into that maintenance screen, right? Because we don't want to have to go outside of the maintenance screen to make any type of changes.”
 
@@ -21,7 +23,8 @@ node designs/api-catalogue-maintenance/scripts/check.mjs [--api <sfx-api folder>
 node designs/api-catalogue-maintenance/scripts/serve.mjs                              http://127.0.0.1:4193/designs/api-catalogue-maintenance/   (Ctrl+C stops it)
 node designs/api-catalogue-maintenance/scripts/read.mjs [--api <sfx-api folder>] [--check]   read the catalogue and its circuits again from the sfx-api repository (read only)
 node designs/api-catalogue-maintenance/scripts/engineering-read.mjs [--api <sfx-api folder>] [--check]   read the engineering areas again: the databases' objects and the record (SELECT only, as your Azure CLI sign-in), the credential references and the releases
-node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,beats-<scene>,play-<scene>] [--theme dark|light|both]
+node designs/api-catalogue-maintenance/scripts/platform-read.mjs [--api <sfx-api folder>] [--check]   read the platform sfx-api runs on again, from sfx-api's own files (read only, nothing is called)
+node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,beats-<scene>,play-<scene>] [--theme dark|light|both]
 ```
 
 The pages:
@@ -37,7 +40,8 @@ The pages:
   - Wheel or drag moves the camera.
   - `?open=<command>` opens on a command's circuit, and `?sel=<part>` opens with a part selected.
   - `?view=sql` opens on SQL (`&db=identity` on the identity database). From anywhere, it's the **SQL** button in the top bar.
-- **A scene** (`prototype.html?scene=catalogue`, `?scene=retire`, `?scene=sql`, `?scene=engineering`) has the player at the bottom:
+  - `?view=gcp` opens on Google Cloud. From anywhere, it's **Google Cloud** in the top bar.
+- **A scene** (`prototype.html?scene=catalogue`, `?scene=retire`, `?scene=sql`, `?scene=ssms`, `?scene=engineering`, `?scene=scale`) has the player at the bottom:
   - Space plays or pauses, ← and → step, R restarts and C turns captions off.
   - **Your turn** cues each part and waits for your click.
   - `&at=<step>` opens a scene at that step, and `&play=0` opens it paused.
@@ -114,7 +118,7 @@ Two scenes play it. `?scene=sql`: a procedure opened from the filter and changed
 
 The catalogue's canvas has a fifth row, **Engineering**: one chip for each area, with its counts and what is staged in it. Its two SQL chips open SQL on their database. Every other area opens on its own canvas, its lens beneath, and every change made there goes through the same steps: written whole, a plan or check that keeps nothing, staged in Changes with its gate, then applied and read back by its digest. Changes holds engineering changes beside the catalogue's, and each is applied on its own, never published with a catalogue.
 
-- **Infrastructure**: the OpenTofu files in `infra/gcp-integration`, read where the repository keeps them, each with the blocks it declares. A file is edited whole, planned (every resource it would create, change or destroy, with the settings that change), then applied from that plan only.
+- **Google Cloud**: where sfx-api runs, and its scale, in the section below. **OpenTofu** opens one level under it: the files in `infra/gcp-integration`, read where the repository keeps them, each with the blocks it declares. A file is edited whole, planned (every resource it would create, change or destroy, with the settings that change), then applied from that plan only.
 - **Credentials**: the 9 references the records and circuits name. A new value goes into a field that never shows it; storing answers the next version. No value is read, shown or kept anywhere.
 - **Declarations**: the circuit maintenance workbench, framed on this page, where every one of the 862 capabilities is maintained on its scenario circuit. The catalogue authors each declaration whole and the estate stores it as given.
 - **Releases**: the revision the cluster serves and the commits since its image was built. Releasing a commit builds the image, proves its kernels and serves it as the next revision; the revision before can be served again.
@@ -122,10 +126,38 @@ The catalogue's canvas has a fifth row, **Engineering**: one chip for each area,
 Each step of a change names the capability it calls, with one of three marks: **served today**, **approved, not built**, or **the backend must add**. A step the backend can't take yet is drawn and played as if it could, with the need beside it. The design records these needs for the backend:
 
 - `execute-estate-sql` (to be added): runs T-SQL as the operator the way SSMS runs it, each batch between `GO` lines in its own transaction, any statement; reads back every object a batch changes by its digest, answers rows and messages, and keeps every change in the record. Until it is built, `apply-estate-sql-change` (approved 2026-12-06, not built) only revises an object that exists: it must also create one, retire one, change a table's columns, and take the database it changes so the identity database's objects change the same way.
-- To be added to the catalogue: `read-estate-sql-inventory`, `read-estate-sql-object`, `read-engineering-change-record`, `read-retained-sql-source`, `record-estate-sql-object`, `plan-infrastructure`, `apply-infrastructure-plan`, `read-infrastructure-state`, `list-credential-references`, `author-capability`, `store-declaration`, `build-api-image` and `roll-out-api-revision`.
+- To be added to the catalogue: `read-estate-sql-inventory`, `read-estate-sql-object`, `read-engineering-change-record`, `read-retained-sql-source`, `record-estate-sql-object`, `plan-infrastructure`, `apply-infrastructure-plan`, `read-infrastructure-state`, `list-credential-references`, `author-capability`, `store-declaration`, `build-api-image` and `roll-out-api-revision`; and for Google Cloud, `read-gcp-platform`, `plan-gke-workload`, `apply-gke-workload-plan`, `read-gcp-cost`, `run-declared-load-test` and `read-service-levels` (below).
 - Served today: `store-credential` and `accept-hosted-execution-profile` (sfx-api's host), and `read-credential-non-disclosure` and `summarize-release-checks` (the estate).
 
 What each capability does is in `data/kinds.json` (`areas.capabilities`), and a step's popup says it in full.
+
+## Google Cloud, narrow and deep
+
+**Google Cloud** is a tab of its own in the top bar, and a chip in Engineering. It opens on the platform sfx-api runs on, drawn from sfx-api's strategy for scale (`docs/scale/README.md` at the commit `data/platform.json` names), in four rows:
+
+1. **The platform.** Each tier in its column, wired to the tiers it calls: the clients, the gateway, the request tier, shared state, Cloud Storage, the vault, the workers, the singleton roles, Cloud SQL and the cluster. Every Pod stands, one for every Pod the tier runs: a box with a tick for each kernel while there are few, a dot each when there are many (up to 800 in the load test), each with its own popup. A tier's chip carries its Pods, what it costs a month and its findings.
+2. **The nine classes of service** (A, L1, L2, L3, R, S, P, C, E), each with its objective and what staging measures now, met or missed.
+3. **The seven stages** of the roadmap to 10K users, each with what it must come after, and its exit as a condition the screen tests: met, waiting on code delivered in another repository, next, or to do.
+4. **The capabilities** that look after it, each marked as the catalogue has it, and the **OpenTofu** files, which open one level deeper.
+
+Clicking a tier opens its lens: its settings as sfx-api's files hold them, its Pods, its cost and every finding on it. **Change it** opens the tier's editor: each setting a choice, the plan beside it (every Kubernetes object or resource it would create, change or destroy), the cost before and after, and the findings the change would stand on. A finding's chip repairs it in one click. A change is planned (a dry run kept by its digest), staged in Changes beside every other, and applied from that plan only: a plan of another change, or a change that would stand on a danger, is refused at apply, with why. **Run the load test** plays the strategy's three loads (today's busiest hour, ten times it, 10K users at peak) at today's cost of a request or stage 2's proposed one, with the autoscaler left to work: each load's Pods, utilization, wait, p95 and cost an hour, and every class measured against its objective.
+
+**Icons are the guides** ([AGENTS.md rule 6](../../AGENTS.md)). Each part is drawn with the picture its data names (`art`, an asset id of the infographic layer's retained artwork, the same files cloud storage keeps), else its glyph:
+
+- Google Cloud and the cluster have the Google Cloud logo. The request tier has Kubernetes, and Cloud Storage has its own logo.
+- The vault and Cloud SQL have the emblems of the estate's vault-file and SQL Server providers.
+- Each kernel language has its logo: .NET, Python and OpenJDK.
+- A capability the estate does today has the emblem of the provider that does it: OpenTofu's plan and apply with a vault-held Google credential, and SQL Server's batch. Every other capability has a glyph of its own.
+
+A logo stands on a plate that sets it off: light behind a dark mark, dark behind a light one, as the mark sets record its colour. A tile that lists parts (a class's tiers, a tier's classes, stages and capabilities, a Pod's kernels by language) is a row of their icons. Each icon links to its part, and its popup says what it indicates: a tier's Pods, cost and findings; a class's verdict and objective; a stage's state and exit; a capability's status, purpose and provider. The popup floats beside the icon, kept inside the window.
+
+The layer has no logo tile yet for Node.js, OpenTofu, Valkey, Microsoft SQL Server, Persistent Disk or Filestore, so those are drawn with glyphs. The CNCF landscape the logo library pins holds the logos of OpenTofu, Valkey, Microsoft SQL Server and Persistent Disk, and the layer's marks tool makes a tile of each.
+
+Everything about scale is data: `data/scale.json` holds the tiers, every setting with its choices and where its value is read, the twelve rules that raise findings (each with its repair), the classes, the stages with their exits, and the load model; `data/platform.json` holds what sfx-api's files say the platform is, read by `scripts/platform-read.mjs`. Nothing in the code names a tier, a setting, a rule, a class or a stage. A setting not yet in force on staging (stage 4's and 5's) is drawn and changed as the strategy declares it.
+
+`?scene=scale` plays it: today's platform and its one request Pod; the load test at today's cost, where that one Pod refuses nearly every request at 10K users and C (capacity) says why; stage 4 (Valkey for shared state, the vault on zonal Filestore with one writer, the Gateway that drains and compresses, the request tier on a rolling update with a disruption budget and its limit at its request) applied tier by tier, until its exit holds; stage 5's cluster, workers, singletons and autoscaler; then the load test again. At today's cost 10K users take all 800 Pods the tier may have, about $200 an hour, and the reads still miss; at stage 2's proposed cost they take 25 Pods, about $10 an hour. L1 stays missed there: stage 2's p50 of 50 ms, under the tail staging measures, comes to a p95 above L1's 100 ms.
+
+Each step names its capability, with its mark. Served today: `publish-host-capabilities`. The catalogue must add `read-gcp-platform` (the cluster's objects, Pods and settings as they run), `plan-gke-workload` and `apply-gke-workload-plan` (a workload's change as a server-side dry run kept by digest, and applied only from that plan), `plan-infrastructure`, `apply-infrastructure-plan` and `read-infrastructure-state` (the OpenTofu's, for which the estate holds infrastructure plans today), `read-gcp-cost` (from the billing export), `run-declared-load-test` and `read-service-levels` (each class as measured, landed in the ledger). What each does is in `data/kinds.json`, and a step's popup says it in full.
 
 ## What is sfx-api's, and what is the design's
 
@@ -135,7 +167,9 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
   - the governed lane and the publisher's refusals, from `features/publish-host-capabilities.feature`;
   - the host and its store;
   - from the staging record (`deploy/gke/README.md`): every generation, run, rollback and the incident;
-  - the identity database's objects (its `declarations/*.identity.sql`), and the commits since the image the cluster serves.
+  - the identity database's objects (its `declarations/*.identity.sql`), and the commits since the image the cluster serves;
+  - by `scripts/platform-read.mjs`: the cluster, its one Deployment's settings, the kernels each role runs, staging's traffic by class, the databases, the replayed cost of a request, a request's testimony and the store's publications (`data/platform.json`), from `deploy/gke`, `sfx-api.config.json` and `docs/scale/evidence`;
+  - the strategy for scale (`docs/scale/README.md`), as `data/scale.json` declares it, each tier, rule, class and stage naming where in the strategy it comes from.
 - **The estate's** (read only, by `scripts/engineering-read.mjs`, SELECT only): every object of the estate database with its type, size and digest, the record of SQL changes, and a summary of the declarations; and the few sources the scenes open (`data/sources`, each with its digest).
 - **The repository's**: the OpenTofu files (read where they are kept, each time the bundle is made) and the credential references the documents, scripts and circuits name (by name only).
 - **The design's:**
@@ -143,7 +177,8 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
   - the checks that find a refusal before anything is published (`data/checks.json`, one rule for each refusal the publisher declares, and one that refuses authoring through the estate's own writers);
   - the authoring shape of a new command, and its `store-declaration` contract, which neither sfx-api nor the estate has yet: the backend must add it, as the circuit maintenance design's list of needs says (`designs/circuit-maintenance/data/needs.json`, read by reference; a command that calls a capability on that list is found as a need, never refused);
   - a try, a publication, an activation and a rollback, each simulated by those rules, so nothing is published or served and no run ID is made up;
-  - every engineering change, its preflight or plan, its apply and read-back, a stored credential and a release, simulated the same way: a design run ID is the digest of what ran, and nothing is changed anywhere.
+  - every engineering change, its preflight or plan, its apply and read-back, a stored credential and a release, simulated the same way: a design run ID is the digest of what ran, and nothing is changed anywhere;
+  - Google Cloud's plans, applies and load test, simulated from `data/scale.json`'s load model (a request's cost, the kernels a Pod runs, the autoscaler's step and a node's start), never measured.
 - **The circuit maintenance design's, by reference:**
   - the drawing, layout, lights, camera, morph and run engine (`designs/circuit-maintenance/js`);
   - its stylesheet;
@@ -162,13 +197,15 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
   - publish, activate, roll back and read are one estate run each;
   - none of these grows with the number of commands beyond the catalogue's own documents.
 - **Engineering.** `data/engineering.json` is 236 KB: the 941 objects (schema, name, type, size, a 16-character digest and when changed), the 345 changes, the 9 references and the 4 commits, with no source. The sources kept are 44 KB (one estate procedure and the identity database's five). Any other source is read when it is opened, one SELECT of one object, about its own size, then held. The OpenTofu files are 5 files read from the repository. In the build an area is one read (its inventory), opening an object in SQL is one more (`read-estate-sql-object`), each F5 is one run of `execute-estate-sql` whatever it holds, and any other change is its preflight or plan run and its apply run. None of this grows with the size of anything else.
-- **Checks.** `check.mjs` takes about two seconds, with no browser.
+- **Google Cloud.** `data/platform.json` is 8 KB and `data/scale.json` 51 KB, neither growing with the number of Pods: a Pod is drawn from its tier's count. In the build the view is one read (`read-gcp-platform`), a tier's change its plan run and its apply run, and the load test one run, its cost one read.
+- **Checks.** `check.mjs` takes about five seconds, with no browser.
 
 ## Files
 
 - `data/`:
   - `catalogue.json` and `circuits/`, from sfx-api;
   - `engineering.json` and `sources/`, from the estate and sfx-api;
+  - `platform.json`, from sfx-api, and `scale.json`: Google Cloud's tiers, settings, rules, classes, stages and load model;
   - `kinds.json`: the command kind, domains, callers, generation states and the new-command template, and the engineering areas (their object types, new-object shapes, verbs, capabilities and needs);
   - `checks.json`;
   - `surface.json`: every word;
@@ -185,8 +222,10 @@ What each capability does is in `data/kinds.json` (`areas.capabilities`), and a 
   - `sql-grid.js`: a result's grid (its selection, its copies as tab-separated text, CSV or JSON, its saves, its column widths, Results to Text);
   - `sql-draw.js`: SQL drawn (the menu bar, the toolbar, Object Explorer, Properties, the splitters and docks, the tabs, the editor, the results, the status bar, the right-click menus and the dialogs);
   - `areas.js`: the other areas' canvases, lenses, editors and their share of Changes;
+  - `art.js`: a part's picture, wherever it is drawn (the logo, emblem or tile its data names, else its glyph);
+  - `gcp.js`: Google Cloud's model (settings, conditions and findings, Pods and cost, a change's plan and apply, the classes and the load test), and `gcp-draw.js`: its canvas, lenses, editors and popups;
   - `app.js`: state and view;
   - `scene.js` and `player.js`: the scene grammar and player of the circuit maintenance design;
   - `prototype.js` and `review.js`: the pages;
   - `sha256.js`.
-- `scripts/`: `read.mjs`, `engineering-read.mjs`, `bundle.mjs`, `serve.mjs`, `check.mjs`, `look.mjs`, `hands.mjs` (SQL worked by the browser's own keys, mouse and wheel: F5 and Alt+Break, splitters and column edges dragged, rows dragged over and Shift- and Ctrl-clicked, Ctrl+C, a right-click menu, Ctrl+wheel, F8, full screen and the layout kept over a reload) and `layout.mjs` (lays out `kinds.json` and `surface.json`).
+- `scripts/`: `read.mjs`, `engineering-read.mjs`, `platform-read.mjs`, `bundle.mjs`, `serve.mjs`, `check.mjs`, `look.mjs`, `hands.mjs` (SQL worked by the browser's own keys, mouse and wheel: F5 and Alt+Break, splitters and column edges dragged, rows dragged over and Shift- and Ctrl-clicked, Ctrl+C, a right-click menu, Ctrl+wheel, F8, full screen and the layout kept over a reload) and `layout.mjs` (lays out `kinds.json` and `surface.json`).

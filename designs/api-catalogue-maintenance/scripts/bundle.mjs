@@ -7,7 +7,9 @@
  * objects, the record, the declarations, the credential references and the releases, read by scripts/engineering-read.mjs), the few sources
  * the scenes open (data/sources, each with its digest), the infrastructure's OpenTofu files read where the repository keeps them
  * (kinds.json `areas.infrastructure.read`), the procedures a capability's step runs (from the circuit maintenance design's circuits), and the
- * number of capabilities its workbench maintains. Read as they are. The server answers bundle.json with it (a page carries no data of its own)
+ * number of capabilities its workbench maintains. The pictures the data names by asset id (an `art` anywhere in kinds.json or scale.json) are
+ * resolved where the infographic layer retains them (kinds.json `art.catalogs`): D.art holds, for each one named and no other, its kind
+ * (mark, emblem or artwork), its description and the URL of its file. Read as they are. The server answers bundle.json with it (a page carries no data of its own)
  * and scripts/check.mjs holds it.
  *
  *   import { bundle } from './bundle.mjs';   const D = bundle();
@@ -20,7 +22,7 @@ import { createHash } from 'node:crypto';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story'];
+export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story', 'platform', 'scale'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */
@@ -48,7 +50,32 @@ export function bundle() {
   // The capabilities the backend must add, as that design lists them (each need that is one capability, by its ID).
   D.needed = JSON.parse(fs.readFileSync(at('data/needs.json'), 'utf8')).needs.filter((/** @type {any} */ n) => n.capability).map((/** @type {any} */ n) => n.capability);
   engineering(D, at, circuits);
+  D.art = artOf(D);
   return D;
+}
+
+/** Every picture the data names, resolved where the infographic layer retains it: { id: { kind, description, url } }. @param {any} D */
+function artOf(D) {
+  const A = D.kinds.art;
+  /** @type {Set<string>} */
+  const named = new Set();
+  /** @param {any} v */
+  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'art' && typeof x === 'string') named.add(x); else walk(x); } };
+  walk(D.kinds.areas); walk(D.scale);
+  // Each logo's product name and colour, from the mark sets: a light mark stands on a dark plate.
+  /** @type {Record<string, { name: string, fill?: string }>} */
+  const marks = {};
+  const sets = path.join(ROOT, A.sets);
+  for (const f of fs.readdirSync(sets).filter((x) => x.endsWith('.json'))) for (const m of JSON.parse(fs.readFileSync(path.join(sets, f), 'utf8')).marks ?? []) marks[`mark-${m.id}`] ??= { name: m.title, fill: m.fill };
+  /** @param {string | undefined} hex */
+  const light = (hex) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? ''); if (!m) return false; const [r, g, b] = m.slice(1).map((x) => { const c = parseInt(x, 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45; };
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [kind, file] of Object.entries(A.catalogs)) {
+    const assets = JSON.parse(fs.readFileSync(path.join(ROOT, /** @type {string} */ (file)), 'utf8')).assets;
+    for (const id of named) if (assets[id] && !out[id]) out[id] = { kind, description: assets[id].description, sha256: assets[id].sha256, url: A.url.replace('{sha256}', assets[id].sha256), ...(kind === 'mark' ? { name: marks[id]?.name ?? id, plate: light(marks[id]?.fill) ? 'dark' : 'light' } : {}) };
+  }
+  return out;
 }
 
 /**

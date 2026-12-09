@@ -15,9 +15,9 @@ export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i
 /** The command a state is on: the circuit open, or the chip selected. @param {any} S */
 export const cmdKey = (S) => (S.view === 'circuit' ? S.cap : partOf(S.sel).kind === 'command' ? partOf(S.sel).key : null);
 
-/** A tile. @param {string} t @param {{ word: string, glyph: string, value: string, sub?: string, tone?: string, go?: any, pop?: string }} v */
+/** A tile (with its picture in place of its glyph when it has one). @param {string} t @param {{ word: string, glyph: string, pic?: string, value: string, sub?: string, tone?: string, go?: any, pop?: string }} v */
 export function tile(t, v) {
-  const inner = `${icon(v.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(v.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(v.word)}</b><span>${esc(v.pop ?? v.value)}</span></span>`;
+  const inner = `${v.pic ?? icon(v.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(v.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(v.word)}</b><span>${esc(v.pop ?? v.value)}</span></span>`;
   return v.go ? btn(`tile:${t}`, v.go, inner, `tile tone-${v.tone ?? 'plain'}`) : `<div class="tile tone-${v.tone ?? 'plain'}" tabindex="0" data-t="tile:${esc(t)}">${inner}</div>`;
 }
 

@@ -1,0 +1,746 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/platform.draft.json",
+  "title": "Google Cloud as sfx-api keeps it",
+  "description": "data/platform.json: what sfx-api’s repository holds about the platform it runs on, read by scripts/platform-read.mjs (read only): the cluster, the Deployment’s settings, the kernels each role runs, staging’s traffic by class, the databases, the replayed cost of a request, the request-path testimony and the catalogue’s publication. Each record names the file it was read from; nothing is entered by hand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "source",
+    "cluster",
+    "workload",
+    "roles",
+    "traffic",
+    "databases",
+    "replay",
+    "testimony",
+    "publication"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/platform.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit",
+        "governed"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        },
+        "governed": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project",
+        "region",
+        "cluster",
+        "namespace",
+        "origin",
+        "revision",
+        "mode"
+      ],
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cluster": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "enum": [
+            "Autopilot",
+            "Standard"
+          ]
+        }
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment",
+        "replicas",
+        "strategy",
+        "image",
+        "api",
+        "health",
+        "volume",
+        "ingress"
+      ],
+      "properties": {
+        "deployment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "strategy": {
+          "enum": [
+            "Recreate",
+            "RollingUpdate"
+          ]
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cpu",
+            "memory",
+            "limit"
+          ],
+          "properties": {
+            "cpu": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+            },
+            "memory": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+            },
+            "limit": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cpu",
+            "memory"
+          ],
+          "properties": {
+            "cpu": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+            },
+            "memory": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+            }
+          }
+        },
+        "volume": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "claim",
+            "class",
+            "access",
+            "size",
+            "mount"
+          ],
+          "properties": {
+            "claim": {
+              "type": "string",
+              "minLength": 1
+            },
+            "class": {
+              "type": "string",
+              "minLength": 1
+            },
+            "access": {
+              "enum": [
+                "ReadWriteOnce",
+                "ReadWriteMany",
+                "ReadOnlyMany",
+                "ReadWriteOncePod"
+              ]
+            },
+            "size": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?(m|Mi|Gi)?$"
+            },
+            "mount": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "ingress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "timeoutSec",
+            "domains"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "gce",
+                "gateway"
+              ]
+            },
+            "timeoutSec": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "domains": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "instances",
+          "answerTimeoutMs"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$"
+          },
+          "instances": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "propertyNames": {
+              "enum": [
+                "csharp",
+                "node",
+                "python",
+                "java"
+              ]
+            }
+          },
+          "answerTimeoutMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "traffic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "window",
+        "classes",
+        "availability",
+        "busiest",
+        "bytes"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+        },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "last",
+            "hours",
+            "entries"
+          ],
+          "properties": {
+            "first": {
+              "type": "string",
+              "minLength": 1
+            },
+            "last": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hours": {
+              "type": "number",
+              "minimum": 0
+            },
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "classes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "share",
+              "p50",
+              "p95",
+              "p99",
+              "alone",
+              "overlapped"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "p50": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p95": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p99": {
+                "type": "number",
+                "minimum": 0
+              },
+              "alone": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "p50",
+                      "p99"
+                    ],
+                    "properties": {
+                      "p50": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "p99": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overlapped": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "p50",
+                      "p99"
+                    ],
+                    "properties": {
+                      "p50": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "p99": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "availability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "good",
+            "bad",
+            "ratio",
+            "perDay"
+          ],
+          "properties": {
+            "good": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bad": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "perDay": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "propertyNames": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          }
+        },
+        "busiest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hour",
+            "requests"
+          ],
+          "properties": {
+            "hour": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requests": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "bytes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sent",
+            "received"
+          ],
+          "properties": {
+            "sent": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "received": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "databases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "server",
+        "estate",
+        "identity",
+        "saturated"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+        },
+        "server": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sku",
+            "tier",
+            "capacity",
+            "serverless",
+            "autoPause",
+            "usedBytes",
+            "maxBytes",
+            "advisor"
+          ],
+          "properties": {
+            "sku": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capacity": {
+              "type": "number",
+              "minimum": 0
+            },
+            "serverless": {
+              "type": "boolean"
+            },
+            "autoPause": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "usedBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "advisor": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sku",
+            "tier",
+            "capacity",
+            "serverless",
+            "autoPause",
+            "usedBytes",
+            "maxBytes",
+            "advisor"
+          ],
+          "properties": {
+            "sku": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capacity": {
+              "type": "number",
+              "minimum": 0
+            },
+            "serverless": {
+              "type": "boolean"
+            },
+            "autoPause": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "usedBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "advisor": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "saturated": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "seconds",
+        "cpuSeconds",
+        "n",
+        "probe"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cpuSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "probe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bytes",
+            "seconds",
+            "status"
+          ],
+          "properties": {
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "status": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "testimony": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "cells",
+        "answerBytes"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answerBytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "objects",
+        "bytes",
+        "generation",
+        "whole",
+        "delta"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^docs/[a-z0-9/._-]+\\.json$"
+        },
+        "objects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "whole": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delta": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

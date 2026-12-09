@@ -5,6 +5,16 @@
     "design": "designs/circuit-maintenance",
     "estate": { "circuits": "data/circuits", "tools": "data/mcp/catalogue.json" }
   },
+  "art": {
+    "about": "The pictures a part is drawn with in place of its glyph, named by asset id and read where the infographic layer retains them: a product's logo (its tile, made by PhotoCraft from the product's own vector), an estate provider's emblem, or a crafted tile. A logo stands on a plate that sets it off, light behind a dark mark and dark behind a light one (its colour as its mark set records it), and is named by its product; an emblem is its own medallion.",
+    "catalogs": {
+      "mark": "designs/infographic-layer/data/ecosystem.json",
+      "emblem": "designs/infographic-layer/data/emblems.json",
+      "artwork": "designs/infographic-layer/data/artwork.json"
+    },
+    "sets": "designs/infographic-layer/data/marks",
+    "url": "/designs/infographic-layer/data/artwork/{sha256}.png"
+  },
   "kinds": {
     "command": { "label": "Command", "glyph": "route", "tone": "blue", "where": "@commands", "many": true, "key": "id" }
   },
@@ -287,7 +297,7 @@
     }
   ],
   "areas": {
-    "order": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases"],
+    "order": ["sql", "identity", "gcp", "credentials", "declarations", "releases"],
     "sql": {
       "word": "Estate SQL",
       "glyph": "database",
@@ -317,9 +327,19 @@
       "about": "The identity database's objects as sfx-api declares them (its declarations/*.identity.sql): the run evidence and the agent conversations. Changed the same way as the estate's, on the identity database.",
       "capabilities": ["execute-estate-sql", "cancel-estate-sql", "apply-estate-sql-change", "read-estate-sql-inventory", "read-estate-sql-object"]
     },
-    "infrastructure": {
-      "word": "Infrastructure",
+    "gcp": {
+      "word": "Google Cloud",
       "glyph": "cloud",
+      "art": "mark-google-cloud",
+      "tone": "teal",
+      "kind": "gcp",
+      "about": "Where sfx-api runs: GKE Autopilot in us-east4. Each tier’s settings, Pods and cost, the findings they raise, the nine classes of service and the roadmap to 10K users.",
+      "capabilities": ["read-gcp-platform", "plan-gke-workload", "apply-gke-workload-plan", "plan-infrastructure", "apply-infrastructure-plan", "read-infrastructure-state", "read-gcp-cost", "run-declared-load-test", "read-service-levels", "publish-host-capabilities", "execute-estate-sql"]
+    },
+    "infrastructure": {
+      "word": "OpenTofu",
+      "glyph": "file",
+      "within": "gcp",
       "tone": "teal",
       "kind": "files",
       "read": "infra/gcp-integration",
@@ -381,7 +401,10 @@
       "plan": { "word": "Apply a plan", "glyph": "difference", "capability": "apply-infrastructure-plan", "needs": [] },
       "store": { "word": "Store a value", "glyph": "key", "capability": "store-credential", "needs": [] },
       "release": { "word": "Release", "glyph": "release", "capability": "roll-out-api-revision", "needs": [] },
-      "roll-back-revision": { "word": "Serve the revision before", "glyph": "undo", "capability": "roll-out-api-revision", "needs": [] }
+      "roll-back-revision": { "word": "Serve the revision before", "glyph": "undo", "capability": "roll-out-api-revision", "needs": [] },
+      "scale": { "word": "Apply a workload plan", "glyph": "workload", "capability": "apply-gke-workload-plan", "needs": [] },
+      "provision": { "word": "Apply an infrastructure plan", "glyph": "cloud", "capability": "apply-infrastructure-plan", "needs": [] },
+      "load": { "word": "Run the load test", "glyph": "measure", "capability": "run-declared-load-test", "needs": [] }
     },
     "capabilities": {
       "apply-estate-sql-change": {
@@ -418,18 +441,23 @@
         "does": "Records an object changed outside the record: its installed definition and digest become a change in the record, so the record holds what is installed."
       },
       "plan-infrastructure": {
+        "glyph": "proposal",
         "status": "need",
         "where": "catalogue",
         "does": "Plans a configuration revision with OpenTofu: every resource it would create, change or destroy, kept as a plan by its digest.",
-        "today": "plan-infrastructure, an estate capability."
+        "today": "plan-infrastructure and plan-gcp-infrastructure, estate capabilities.",
+        "art": "opentofu-cli-plan-vault-google"
       },
       "apply-infrastructure-plan": {
+        "glyph": "release",
         "status": "need",
         "where": "catalogue",
         "does": "Applies a plan by its digest, only the plan reviewed, and answers what the cloud holds after it.",
-        "today": "apply-infrastructure-plan, an estate capability."
+        "today": "apply-infrastructure-plan and apply-gcp-infrastructure-plan, estate capabilities.",
+        "art": "opentofu-cli-apply-vault-google"
       },
       "read-infrastructure-state": {
+        "glyph": "layers",
         "status": "need",
         "where": "catalogue",
         "does": "Answers the resources the cloud holds now for a configuration, to compare with its files."
@@ -485,9 +513,56 @@
         "does": "Cancels a running execute-estate-sql run, named by its identity and admitted as its own run: the batch in progress is rolled back, the batches that finished before it stay committed and recorded, and the canceled run answers how long it ran and what completed."
       },
       "execute-estate-sql": {
+        "glyph": "database",
         "status": "need",
         "where": "catalogue",
-        "does": "Runs T-SQL as the operator the way SSMS runs it: each batch between GO lines in its own transaction, any statement. It reads back every object a batch changes by its digest, answers the rows and messages, and keeps every change in the record."
+        "does": "Runs T-SQL as the operator the way SSMS runs it: each batch between GO lines in its own transaction, any statement. It reads back every object a batch changes by its digest, answers the rows and messages, and keeps every change in the record.",
+        "art": "sql-server-client-execute"
+      },
+      "read-gcp-platform": {
+        "glyph": "inspect",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Reads what Google Cloud runs for sfx-api: the cluster and its version, each Deployment’s replicas, rollout, requests and limits, the autoscalers, the disruption budgets, the Gateway, the volumes, and each Pod with its zone and the kernels it runs. What this canvas draws.",
+        "today": "This design reads sfx-api’s deploy/gke files and its records with scripts/platform-read.mjs."
+      },
+      "plan-gke-workload": {
+        "glyph": "proposal",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Plans a change to sfx-api’s workload on GKE as a server-side dry run that keeps nothing: every Kubernetes object it would create, change or destroy (Deployments, autoscalers, disruption budgets, the Gateway), each setting before and after, kept as a plan by its digest."
+      },
+      "apply-gke-workload-plan": {
+        "glyph": "release",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Applies a workload plan by its digest, only the plan reviewed, waits for its rollout, and answers what the cluster runs after it."
+      },
+      "read-gcp-cost": {
+        "glyph": "calc",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Answers what each tier costs from the billing export: Autopilot’s billed requests per Pod-second, the load balancer, Filestore and Cloud SQL, at rest and at the peak a load test measured."
+      },
+      "run-declared-load-test": {
+        "glyph": "measure",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Runs the declared load test against a platform: the declared mix at each declared load, each request’s server time, kernel wait and refusals, the Pods the autoscaler added and how long it took, and what it cost. Lands a ledger observation of every class.",
+        "today": "Owed by sfx-api’s @slo:pod-resources; never run."
+      },
+      "read-service-levels": {
+        "glyph": "gauge",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Answers each class of service over its window from the ledger: its good and bad events, its ratio or percentile, and the error budget left.",
+        "today": "sfx-api’s docs/sla/slo-catalogue.json declares them; staging’s numbers come from its load balancer’s logs."
+      },
+      "publish-host-capabilities": {
+        "glyph": "publish",
+        "status": "exists",
+        "where": "catalogue",
+        "does": "Publishes a catalogue generation: each command’s document stored by its digest and the catalogue naming every one. A command’s service declaration (its class, budgets, timeout and concurrency) is published with it."
       }
     },
     "needs": {

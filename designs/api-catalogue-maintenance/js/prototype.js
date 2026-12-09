@@ -44,7 +44,7 @@ const LIGHTS = Object.keys(D.engine.surface.lights);
 const UI = 'acm-sql-ui';
 const keptUi = (() => { if (q.get('scene')) return undefined; try { return JSON.parse(localStorage.getItem(UI) ?? 'null') ?? undefined; } catch { return undefined; } })();
 /** @type {any} */
-let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('sel') ? { sel: q.get('sel') } : {}), ...(q.get('view') === 'sql' ? { sql: q.get('db') ?? true } : {}), framed, ui: keptUi });
+let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('sel') ? { sel: q.get('sel') } : {}), ...(q.get('view') === 'sql' ? { sql: q.get('db') ?? true } : {}), ...(q.get('view') === 'gcp' ? { area: 'gcp' } : {}), framed, ui: keptUi });
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
 const cam = { drawing: '', key: '', /** @type {any} */ box: null, follow: true, glide: 0 };
 let runTok = 0;
@@ -104,7 +104,7 @@ function readSource() {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : 'catalogue';
+  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue';
   const key = `${drawing}|${S.sel ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
@@ -176,11 +176,11 @@ function reveal(t) {
 
 // ------------------------------------------------------------------ popups
 
-/** Show a part's popup beside it. @param {string} t */
+/** Show a part's popup beside it, kept inside the window: a canvas part's from its data, an icon's of a lens row from its own markup. @param {string} t */
 function pop(t) {
-  const el = document.querySelector(`.canvas [data-t="${CSS.escape(t)}"]`);
+  const el = document.querySelector(`.canvas [data-t="${CSS.escape(t)}"], .gp-ico[data-t="${CSS.escape(t)}"]`);
   if (!el) return;
-  const html = popupOf(S, D, t);
+  const html = el.classList.contains('gp-ico') ? el.querySelector('.pop')?.innerHTML ?? '' : popupOf(S, D, t);
   if (!html) { unpop(); return; }
   popEl.innerHTML = html;
   popEl.hidden = false;
@@ -373,13 +373,13 @@ app.addEventListener('input', (ev) => {
 const popFor = (el) => { const t = /** @type {HTMLElement | null} */ (el)?.dataset.t; if (t && (S.view !== 'sql' || t.startsWith('obj:'))) pop(t); };
 app.addEventListener('pointerover', (ev) => {
   if (drag?.moved) return;
-  popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]'));
+  popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]'));
 });
 app.addEventListener('pointerout', (ev) => {
-  const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]');
+  const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]');
   if (el && !el.contains(/** @type {Node | null} */ (ev.relatedTarget))) unpop();
 });
-app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]')));
+app.addEventListener('focusin', (ev) => popFor(/** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t], .gp-ico[data-t]')));
 app.addEventListener('focusout', () => unpop());
 addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
 

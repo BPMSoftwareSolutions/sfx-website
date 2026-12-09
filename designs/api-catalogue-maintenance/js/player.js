@@ -134,7 +134,7 @@ export function mount(cm, q) {
       if (a.hover) {
         await moveTo(el, t);
         el.classList.add('is-hover');
-        if (el.closest('.canvas')) cm.pop(target);
+        if (el.closest('.canvas') || el.classList.contains('gp-ico')) cm.pop(target);
         try { await sleep(P.hover / speed(), t); } finally { el.classList.remove('is-hover'); cm.unpop(); }
       } else if (a.menu) {
         await moveTo(el, t);

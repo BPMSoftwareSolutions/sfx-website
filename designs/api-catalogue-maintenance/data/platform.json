@@ -1,0 +1,347 @@
+{
+  "$schema": "../contracts/platform.draft.schema.json",
+  "about": "The platform sfx-api runs on, as sfx-api keeps it: read by scripts/platform-read.mjs, read only, from its deploy/gke record and manifest, its host configuration and the evidence of docs/scale. Not edited by hand.",
+  "source": {
+    "repository": "sfx-api",
+    "commit": "721e72b10b60db827d0675dd03825cd646be6d6e",
+    "governed": "https://sfx-api-test.azurewebsites.net"
+  },
+  "cluster": {
+    "project": "sidefx-514513",
+    "region": "us-east4",
+    "cluster": "sfx-api-staging",
+    "namespace": "sfx-api",
+    "origin": "https://api-staging.sidefx.io/sfx/v1",
+    "revision": 13,
+    "mode": "Autopilot"
+  },
+  "workload": {
+    "deployment": "sfx-api",
+    "replicas": 1,
+    "strategy": "Recreate",
+    "image": "sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c",
+    "api": {
+      "cpu": "4",
+      "memory": "8Gi",
+      "limit": null
+    },
+    "health": {
+      "cpu": "50m",
+      "memory": "64Mi"
+    },
+    "volume": {
+      "claim": "home",
+      "class": "standard-rwo-regional",
+      "access": "ReadWriteOnce",
+      "size": "20Gi",
+      "mount": "/home"
+    },
+    "ingress": {
+      "kind": "gce",
+      "timeoutSec": 3600,
+      "domains": [
+        "api-staging.sidefx.io"
+      ]
+    }
+  },
+  "roles": [
+    {
+      "role": "kernel",
+      "instances": {
+        "csharp": 4
+      },
+      "answerTimeoutMs": 198000
+    },
+    {
+      "role": "workers",
+      "instances": {
+        "csharp": 2,
+        "node": 1,
+        "python": 1,
+        "java": 1
+      },
+      "answerTimeoutMs": 3605000
+    },
+    {
+      "role": "bridges",
+      "instances": {
+        "csharp": 1,
+        "node": 1,
+        "python": 1,
+        "java": 1
+      },
+      "answerTimeoutMs": 3605000
+    },
+    {
+      "role": "governed",
+      "instances": {
+        "csharp": 1
+      },
+      "answerTimeoutMs": 3605000
+    },
+    {
+      "role": "publisher",
+      "instances": {
+        "csharp": 1
+      },
+      "answerTimeoutMs": 58000
+    },
+    {
+      "role": "drawings",
+      "instances": {
+        "csharp": 1
+      },
+      "answerTimeoutMs": 58000
+    },
+    {
+      "role": "bookkeeping",
+      "instances": {
+        "csharp": 2
+      },
+      "answerTimeoutMs": 58000
+    },
+    {
+      "role": "facts",
+      "instances": {
+        "csharp": 1
+      },
+      "answerTimeoutMs": 58000
+    }
+  ],
+  "traffic": {
+    "file": "docs/scale/evidence/staging-traffic-2026-12-05-to-09.json",
+    "window": {
+      "first": "2026-12-05T17:16:52.006727Z",
+      "last": "2026-12-09T17:22:47.277470Z",
+      "hours": 96.1,
+      "entries": 35210
+    },
+    "classes": {
+      "session-read": {
+        "count": 19541,
+        "share": 0.555,
+        "p50": 1.206,
+        "p95": 3.223,
+        "p99": 6.673,
+        "alone": {
+          "p50": 1.167,
+          "p99": 3.058
+        },
+        "overlapped": {
+          "p50": 1.691,
+          "p99": 12.046
+        }
+      },
+      "run-readback": {
+        "count": 8964,
+        "share": 0.2546,
+        "p50": 1.709,
+        "p95": 4.789,
+        "p99": 10.193,
+        "alone": {
+          "p50": 1.349,
+          "p99": 4.791
+        },
+        "overlapped": {
+          "p50": 1.831,
+          "p99": 12.646
+        }
+      },
+      "interactive-read": {
+        "count": 2741,
+        "share": 0.0778,
+        "p50": 3.758,
+        "p95": 18.24,
+        "p99": 30.017,
+        "alone": {
+          "p50": 1.751,
+          "p99": 8.458
+        },
+        "overlapped": {
+          "p50": 4.491,
+          "p99": 30.585
+        }
+      },
+      "unrouted-scanner": {
+        "count": 1911,
+        "share": 0.0543,
+        "p50": 1.2,
+        "p95": 2.751,
+        "p99": 10.943,
+        "alone": {
+          "p50": 1.163,
+          "p99": 2.227
+        },
+        "overlapped": {
+          "p50": 1.393,
+          "p99": 12.387
+        }
+      },
+      "run-admission": {
+        "count": 835,
+        "share": 0.0237,
+        "p50": 1.985,
+        "p95": 6.531,
+        "p99": 198.132,
+        "alone": {
+          "p50": 1.646,
+          "p99": 6.193
+        },
+        "overlapped": {
+          "p50": 2.464,
+          "p99": 198.287
+        }
+      },
+      "run-stream": {
+        "count": 646,
+        "share": 0.0183,
+        "p50": 5.913,
+        "p95": 91.297,
+        "p99": 200.792,
+        "alone": null,
+        "overlapped": null
+      },
+      "conversation-stream-unbuilt": {
+        "count": 302,
+        "share": 0.0086,
+        "p50": 1.856,
+        "p95": 5.755,
+        "p99": 14.916,
+        "alone": {
+          "p50": 1.274,
+          "p99": 3.69
+        },
+        "overlapped": {
+          "p50": 2.47,
+          "p99": 17.5
+        }
+      },
+      "estate-stream": {
+        "count": 191,
+        "share": 0.0054,
+        "p50": 120.395,
+        "p95": 120.395,
+        "p99": 120.395,
+        "alone": null,
+        "overlapped": null
+      },
+      "refusal-probe": {
+        "count": 42,
+        "share": 0.0012,
+        "p50": 1.834,
+        "p95": 3.762,
+        "p99": 3.924,
+        "alone": {
+          "p50": 1.834,
+          "p99": 3.19
+        },
+        "overlapped": {
+          "p50": 1.501,
+          "p99": 3.924
+        }
+      },
+      "sign-in": {
+        "count": 31,
+        "share": 0.0009,
+        "p50": 1.491,
+        "p95": 2.032,
+        "p99": 2.285,
+        "alone": {
+          "p50": 1.471,
+          "p99": 2.285
+        },
+        "overlapped": {
+          "p50": 1.656,
+          "p99": 2.032
+        }
+      },
+      "sign-out": {
+        "count": 6,
+        "share": 0.0002,
+        "p50": 1.368,
+        "p95": 1.471,
+        "p99": 1.471,
+        "alone": {
+          "p50": 1.368,
+          "p99": 1.471
+        },
+        "overlapped": null
+      }
+    },
+    "availability": {
+      "good": 32887,
+      "bad": 409,
+      "ratio": 0.98772,
+      "perDay": {
+        "2026-12-05": 0.988,
+        "2026-12-06": 0.9581,
+        "2026-12-07": 0.9982,
+        "2026-12-08": 1,
+        "2026-12-09": 0.995
+      }
+    },
+    "busiest": {
+      "hour": "2026-12-09T14",
+      "requests": 1913
+    },
+    "bytes": {
+      "sent": 1810446534,
+      "received": 44655304
+    }
+  },
+  "databases": {
+    "file": "docs/scale/evidence/azure-sql-2026-11-09-to-12-09.json",
+    "server": "bpmsoftwaresolutions (eastus), reached from GKE through Cloud NAT",
+    "estate": {
+      "sku": "Standard",
+      "tier": "Standard",
+      "capacity": 100,
+      "serverless": false,
+      "autoPause": null,
+      "usedBytes": 4034265088,
+      "maxBytes": 107374182400,
+      "advisor": [
+        "[model].[identity_namespace] ([namespace_id])",
+        "[model].[semantic_object] ([declared_id], [object_kind])",
+        "[model].[semantic_object_definition] ([object_kind])"
+      ]
+    },
+    "identity": {
+      "sku": "GP_S_Gen5",
+      "tier": "GeneralPurpose",
+      "capacity": 1,
+      "serverless": true,
+      "autoPause": 60,
+      "usedBytes": 16732061696,
+      "maxBytes": 34359738368,
+      "advisor": [
+        "[evidence].[run] ([principal_id])"
+      ]
+    },
+    "saturated": "92 of 738"
+  },
+  "replay": {
+    "file": "docs/scale/evidence/ingress-replay-2026-12-09.json",
+    "seconds": 1.48,
+    "cpuSeconds": 1.84,
+    "n": 63,
+    "probe": {
+      "bytes": 9843527,
+      "seconds": 188.525983,
+      "status": 401
+    }
+  },
+  "testimony": {
+    "file": "docs/scale/evidence/request-answer-testimony-2026-12-09.json",
+    "cells": 146,
+    "answerBytes": 455286
+  },
+  "publication": {
+    "file": "docs/scale/evidence/catalogue-publication-shapes-2026-12-09.json",
+    "objects": 95,
+    "bytes": 1342923,
+    "generation": 27,
+    "whole": 399094,
+    "delta": 41994
+  }
+}

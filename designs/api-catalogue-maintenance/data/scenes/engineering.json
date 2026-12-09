@@ -18,14 +18,17 @@
   "chapters": [
     {
       "id": "infrastructure",
-      "title": "Infrastructure",
+      "title": "OpenTofu",
       "beats": [
         {
           "id": "infra",
-          "say": "Infrastructure is the OpenTofu for Google Cloud: three revisions, each file with the blocks it declares.",
+          "say": "The OpenTofu sits under Google Cloud: three revisions, each file with the blocks it declares.",
           "do": [
             {
-              "click": "area:infrastructure"
+              "click": "area:gcp"
+            },
+            {
+              "click": "act:opentofu"
             }
           ]
         },

@@ -9,6 +9,8 @@
  *
  *   review              the review page, top and each section
  *   screens             the free screens: the catalogue, a circuit chip hovered, a generation, a command, its circuit opened and tried, a tile hovered
+ *   gcp                 Google Cloud: its overview, a class with its tiers' icons and one hovered, a Pod with a kernel language's logo hovered, the
+ *                       cluster with a capability's emblem hovered
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
  *   play-<scene>        the scene played by its player at speed, a shot every few seconds
  *
@@ -62,6 +64,14 @@ const LOOKS = [
     await hover(page, '[data-t="tile:calls"]'); await page.sleep(400); await shot('tile-hover');
     await click(page, '[data-t="act:open-circuit"]'); await page.sleep(1200); await shot('circuit');
     await click(page, '[data-t="act:try"]'); await page.sleep(2500); await shot('trying'); await page.sleep(6000); await shot('tried');
+  } },
+  { name: 'gcp', address: 'prototype.html?view=gcp', async take(page, shot) {
+    await page.sleep(2600); await shot('overview');
+    await click(page, '[data-t="class:A"]'); await page.sleep(900); await shot('class');
+    await hover(page, '[data-t="ico:k-tiers:request"]'); await page.sleep(500); await shot('icon-hover');
+    await click(page, '[data-t="ico:k-tiers:request"]'); await page.sleep(900); await shot('tier');
+    await click(page, '[data-t="pod:request-1"]'); await page.sleep(900); await hover(page, '[data-t="ico:p-workers:python"]'); await page.sleep(500); await shot('pod-hover');
+    await click(page, '[data-t="tier:cluster"]'); await page.sleep(900); await hover(page, '[data-t="ico:l-caps:plan-infrastructure"]'); await page.sleep(500); await shot('cap-hover');
   } },
   ...story.scenes.map((/** @type {string} */ id) => ({ name: `beats-${id}`, address: `prototype.html?scene=${id}&play=0&at=0`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {
     const n = beatsOf(id).length;

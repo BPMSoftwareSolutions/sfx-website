@@ -8,7 +8,8 @@
  * What it holds:
  *   - the draft contracts compile, each under its own $id (a circuit's is the circuit maintenance design's, by reference), and every data file
  *     holds the contract its $schema names; a new command's circuit, filled from the template, holds the circuit contract too;
- *   - every glyph the data or the code names is one of the app's sprite (src/views/workbench/icons.js);
+ *   - every glyph the data or the code names is one of the app's sprite (src/views/workbench/icons.js), and every picture it names by asset id
+ *     (an `art`) is in one of the infographic layer's catalogs (kinds.json art.catalogs), with its file;
  *   - every reference resolves: each command and each of the catalogue's own circuits has its circuit, each circuit's steps name its slots and
  *     providers, a rollback returns to a generation the record holds, a check's repair is an editor an action opens, the story's scenes,
  *     screens and parts name beats the scenes hold, and no scene has two beats of one id;
@@ -23,8 +24,11 @@
  *     its drift clears, and the record holds its four changes; the ssms scene's Execute is the square that cancels while its query runs, and
  *     cancelling stops it with its need, Shift selects five whole rows, Copy with Headers copies them under their header, the CSV is the whole
  *     grid, Results to Text prints as text, Reset Window Layout puts the layout back and Script as Execute opens its EXEC; the engineering scene's file is applied from its plan, its credential is stored
- *     as the next version, and after a release the revision before is served again;
- *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check).
+ *     as the next version, and after a release the revision before is served again; the scale scene applies every change it stages from its
+ *     own plan, ends with no finding standing and stage 4's exit holding, and its load test at the proposed cost needs fewer Pods at 10K users
+ *     than at today's;
+ *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check), and data/platform.json is what
+ *     scripts/platform-read.mjs reads (platform-read.mjs --check).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +43,7 @@ const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.j
 const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
+const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -100,12 +105,28 @@ const K = D.kinds;
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
   };
-  for (const n of ['kinds', 'checks', 'surface', 'story']) walk(D[n], n);
+  for (const n of ['kinds', 'checks', 'surface', 'story', 'scale']) walk(D[n], n);
   for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
     const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
     for (const m of s.matchAll(/\b(?:icon|glyph)\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`js/${f}: ${m[1]}`);
   }
   report('every glyph named is one of the app\'s sprite', found);
+}
+
+// ------------------------------------------------------------------ pictures
+{
+  const found = [];
+  /** @type {Set<string>} */
+  const named = new Set();
+  /** @param {any} v */
+  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'art' && typeof x === 'string') named.add(x); else walk(x); } };
+  walk(D.kinds.areas); walk(D.scale);
+  for (const id of named) {
+    const A = D.art[id];
+    if (!A) found.push(`${id}: in none of the infographic layer's catalogs`);
+    else if (!fs.existsSync(path.join(ROOT, A.url.replace(/^\//, '')))) found.push(`${id}: no file at ${A.url}`);
+  }
+  report(`every one of the ${named.size} pictures named is retained, with its file`, found);
 }
 
 // ------------------------------------------------------------------ references
@@ -223,6 +244,18 @@ const K = D.kinds;
         ...(S.X.active === S0.X.active ? [] : [`it ends serving revision ${S.X.active}, not ${S0.X.active}`]),
       ]);
     }
+    if (id === 'scale') {
+      const receipts = Object.entries(S.G.receipts), four = D.scale.stages.find((/** @type {any} */ st) => st.n === 4);
+      const today = after['load-today']?.G.load, target = S.G.load, peak = (/** @type {any} */ L) => L?.phases.at(-1)?.pods ?? Infinity;
+      report('scene scale: every change it stages is applied from its own plan, no finding stands, stage 4\'s exit holds, and the proposed cost needs fewer Pods than today\'s', [
+        ...(receipts.length ? [] : ['nothing was applied']),
+        ...receipts.filter(([, r]) => !/** @type {any} */ (r).ok || !/** @type {any} */ (r).plan?.length).map(([k]) => `${k} was not applied from its plan`),
+        ...(S.X.staged.some((/** @type {any} */ c) => c.area === 'gcp') ? ['a change is left staged'] : []),
+        ...findingsAll(S, D).map((/** @type {any} */ r) => `the finding ${r.id} still stands`),
+        ...(four && stageMet(after['stage-4-holds'], D, four) && stageMet(S, D, four) ? [] : ['stage 4\'s exit does not hold']),
+        ...(today?.cost !== target?.cost && peak(target) < peak(today) ? [] : [`at 10K users the proposed cost needs ${peak(target)} Pods, today's ${peak(today)}`]),
+      ]);
+    }
   }
 }
 
@@ -231,6 +264,8 @@ const K = D.kinds;
   const i = process.argv.indexOf('--api');
   const r = spawnSync(process.execPath, [path.join(DESIGN, 'scripts/read.mjs'), ...(i > 0 ? ['--api', process.argv[i + 1]] : []), '--check'], { encoding: 'utf8', cwd: ROOT });
   report('data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now', r.status === 0 ? [] : (r.stdout + r.stderr).trim().split('\n'));
+  const p = spawnSync(process.execPath, [path.join(DESIGN, 'scripts/platform-read.mjs'), ...(i > 0 ? ['--api', process.argv[i + 1]] : []), '--check'], { encoding: 'utf8', cwd: ROOT });
+  report('data/platform.json is what scripts/platform-read.mjs reads from sfx-api now', p.status === 0 ? [] : (p.stdout + p.stderr).trim().split('\n'));
 }
 
 console.log(failed ? `${failed} check(s) found something.` : 'Everything holds.');

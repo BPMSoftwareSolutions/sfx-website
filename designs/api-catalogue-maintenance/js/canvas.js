@@ -9,6 +9,7 @@
  * opening one level deeper on its own canvas (js/areas.js). Words are surface.json `catalogue`, sizes look.json.
  */
 import { esc, cut, glyph } from '../../circuit-maintenance/js/draw.js';
+import { picSvg } from './art.js';
 import { chipBox, miniOf } from '../../circuit-maintenance/js/ontology.js';
 import { fill, live } from '../../circuit-maintenance/js/model.js';
 import { activeOf, findingsOf, genOf, routeKey, short, stateOf, worstOf } from './model.js';
@@ -159,7 +160,7 @@ export function drawCatalogue(S, D) {
     for (const a of areasOf(D)) {
       const f = areaFactsOf(S, D, a.id), t = `area:${a.id}`;
       const badge = f.staged ? `<circle class="eg-badge" cx="${x + Hh.w - 14}" cy="${y + 14}" r="9"/><text class="eg-badge-n" x="${x + Hh.w - 14}" y="${y + 18}" text-anchor="middle">${f.staged}</text>` : '';
-      body.push(link(t, { area: a.id }, `chip ac eng tone-${a.tone}`, fill(W.engAria, { word: a.word, line: f.line }), `${chipBox(x, y, Hh.w, Hh.h)}${glyph(a.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(a.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 54}">${esc(cut(f.line, Hh.w - 28, 11.5))}</text>${badge}`));
+      body.push(link(t, { area: a.id }, `chip ac eng tone-${a.tone}`, fill(W.engAria, { word: a.word, line: f.line }), `${chipBox(x, y, Hh.w, Hh.h)}${picSvg(D, a.art, a.glyph, x + 12, y + 12, 20)}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(a.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 54}">${esc(cut(f.line, Hh.w - 28, 11.5))}</text>${badge}`));
       x += Hh.w + L.gutter;
     }
     rows.push({ id: 'engineering', top, h: Hh.h, n: fill(W.rows.engineering.n, { n: areasOf(D).length, staged: S.X.staged.length }) });

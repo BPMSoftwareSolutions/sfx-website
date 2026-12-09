@@ -9,6 +9,7 @@
     "$schema",
     "about",
     "engine",
+    "art",
     "kinds",
     "estate",
     "domains",
@@ -24,6 +25,7 @@
     "sql"
   ],
   "$defs": {
+    "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "An asset id of the infographic layer's retained artwork (kinds.json art.catalogs): a logo's tile, an emblem or a crafted tile." },
     "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "tone": { "enum": ["blue", "green", "amber", "red", "plain", "violet", "teal"] },
     "worded": {
@@ -427,6 +429,27 @@
     },
     "$schema": { "const": "../contracts/kinds.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
+    "art": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["about", "catalogs", "sets", "url"],
+      "description": "Where the pictures a part names by asset id are read (the infographic layer's retained artwork), and where each file is served by its SHA-256. scripts/check.mjs holds every asset id named to one of these catalogs and its file.",
+      "properties": {
+        "about": { "type": "string", "minLength": 1 },
+        "catalogs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mark", "emblem", "artwork"],
+          "properties": {
+            "mark": { "const": "designs/infographic-layer/data/ecosystem.json" },
+            "emblem": { "const": "designs/infographic-layer/data/emblems.json" },
+            "artwork": { "const": "designs/infographic-layer/data/artwork.json" }
+          }
+        },
+        "sets": { "const": "designs/infographic-layer/data/marks", "description": "The logo sets: each mark's product name and colour, read for a logo's name and the plate it stands on." },
+        "url": { "type": "string", "pattern": "\\{sha256\\}" }
+      }
+    },
     "engine": {
       "type": "object",
       "additionalProperties": false,
@@ -547,6 +570,7 @@
         "order",
         "sql",
         "identity",
+        "gcp",
         "infrastructure",
         "credentials",
         "declarations",
@@ -563,7 +587,7 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases"] }
+          "items": { "enum": ["sql", "identity", "gcp", "credentials", "declarations", "releases"] }
         },
         "sql": {
           "type": "object",
@@ -612,12 +636,33 @@
             "database": { "const": "identity" }
           }
         },
+        "gcp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities"],
+          "description": "Google Cloud: where sfx-api runs. Its tiers, settings, findings, classes of service, stages and load model are data/scale.json, its facts data/platform.json; the area names only the capabilities it is looked after with.",
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "kind": { "const": "gcp" },
+            "art": { "$ref": "#/$defs/art" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            }
+          }
+        },
         "infrastructure": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "read", "match"],
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "read", "match", "within"],
           "properties": {
             "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "within": { "const": "gcp", "description": "The area it opens from: OpenTofu is one level under Google Cloud, never a tab of its own." },
             "glyph": { "$ref": "#/$defs/glyph" },
             "tone": { "$ref": "#/$defs/tone" },
             "kind": { "const": "files" },
@@ -763,7 +808,9 @@
               "where": { "enum": ["catalogue", "host", "estate"] },
               "does": { "type": "string", "minLength": 1, "maxLength": 500 },
               "feature": { "type": "string", "pattern": "^features/.+\\.feature$" },
-              "today": { "type": "string", "minLength": 1 }
+              "today": { "type": "string", "minLength": 1 },
+              "art": { "$ref": "#/$defs/art", "description": "The emblem of the estate provider that does it today, drawn in place of its glyph." },
+              "glyph": { "$ref": "#/$defs/glyph", "description": "What it does, drawn wherever it stands as an icon (its status is its tone)." }
             }
           }
         },

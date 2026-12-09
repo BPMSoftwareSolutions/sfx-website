@@ -59,8 +59,7 @@
           "export",
           "copy",
           "script",
-          "keys"
-        ]
+          "keys", "gcp", "tier", "finding", "plan", "stage", "load", "service"]
       }
     },
     "start": {
@@ -69,7 +68,7 @@
       "required": [],
       "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), with a part selected (sel), or framed in another page's shell.",
       "properties": {
-        "area": { "enum": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases"] },
+        "area": { "enum": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases", "gcp"] },
         "cap": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
         "sel": { "type": "string", "minLength": 1, "maxLength": 160 },
         "framed": { "type": "boolean" }

@@ -7,6 +7,7 @@
  * refusal. Every word is surface.json `engineering`, every size look.json `area`; the controls are the circuit maintenance design's.
  */
 import { esc, cut, glyph } from '../../circuit-maintenance/js/draw.js';
+import { picHtml } from './art.js';
 import { chipBox } from '../../circuit-maintenance/js/ontology.js';
 import { fill as fillWords } from '../../circuit-maintenance/js/model.js';
 import { btn, choices, icon, input } from '../../circuit-maintenance/js/lens.js';
@@ -16,6 +17,7 @@ import {
   applyChange, blocksOf, changeOf, commitsOf, credOf, credsOf, diffOf, fileFindingsOf, fileOf, filesOf, gateOf, objectOf, objectsOf, preflightOf,
   revisionsOf, runByOf, schemasOf, stageChange, statementOf, storeCredential,
 } from './engineering.js';
+import { findingsAll, monthOf, podsOf, tiersOf } from './gcp.js';
 
 /** The surface's words filled, a counted word in its form for the count: `{n|change|changes}` says "change" when n is 1. @param {any} s @param {any} v */
 const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -47,6 +49,10 @@ export function areaFactsOf(S, D, id) {
   if (A.kind === 'files') { const fs = filesOf(S, D); return { n: fs.length, staged, line: fill(W.sub, { files: fs.length, blocks: fs.reduce((a, f) => a + blocksOf(D, f.text).filter((/** @type {any} */ b) => b.kind === 'resource').length, 0), revisions: new Set(fs.map((f) => f.path.split('/')[0])).size }) }; }
   if (A.kind === 'references') { const cs = credsOf(S, D); return { n: cs.length, staged, line: fill(W.sub, { n: cs.length }) }; }
   if (A.kind === 'workbench') return { n: D.declarations, staged, line: fill(W.sub, { n: num(D.declarations) }) };
+  if (A.kind === 'gcp') {
+    const pods = tiersOf(D).reduce((a, t) => a + podsOf(S, D, t.id).length, 0), month = tiersOf(D).reduce((a, t) => a + (monthOf(S, D, t.id) ?? 0), 0);
+    return { n: pods, staged, line: fill(W.sub, { pods, month: `${Math.round(month).toLocaleString('en-US')}`, found: findingsAll(S, D).length }) };
+  }
   const rs = revisionsOf(S, D), cs = commitsOf(S, D);
   return { n: rs.length, staged, line: fill(W.sub, { rev: S.X.active, ahead: cs.filter((/** @type {any} */ c) => !c.released).length }) };
 }
@@ -158,12 +164,12 @@ export function drawArea(S, D) {
 const act = (D, id, o = {}) => { const A = D.surface.engineering.actions[id]; return btn(`act:${id}`, o.c ?? (A.editor ? { edit: A.editor } : { act: id }), `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `act${o.primary ? ' primary' : ''}`, !!o.off); };
 
 /** The lens's head. @param {{ glyph: string, title: string, sub: string, tone: string, chips?: string[] }} h */
-const headOf = (h) => `<header class="lens-head tone-${h.tone}"><span class="medal">${icon(h.glyph)}</span><div class="lens-title"><h2>${esc(h.title)}</h2><p>${esc(h.sub)}</p></div><div class="chips">${(h.chips ?? []).join('')}</div></header>`;
+export const headOf = (h) => `<header class="lens-head tone-${h.tone}"><span class="medal">${h.pic ?? icon(h.glyph)}</span><div class="lens-title"><h2>${esc(h.title)}</h2><p>${esc(h.sub)}</p></div><div class="chips">${(h.chips ?? []).join('')}</div></header>`;
 /** A chip in the head. @param {string} t @param {string} g @param {string} word @param {string} cls @param {string} [pop] */
-const chipOf = (t, g, word, cls, pop) => `<span class="chip ${cls}" tabindex="0" data-t="${esc(t)}">${icon(g)}<span>${esc(word)}</span>${pop ? `<span class="pop" role="tooltip"><b>${esc(word)}</b><span>${esc(pop)}</span></span>` : ''}</span>`;
+export const chipOf = (t, g, word, cls, pop) => `<span class="chip ${cls}" tabindex="0" data-t="${esc(t)}">${icon(g)}<span>${esc(word)}</span>${pop ? `<span class="pop" role="tooltip"><b>${esc(word)}</b><span>${esc(pop)}</span></span>` : ''}</span>`;
 
 /** A capability as a tile: whether the backend has it, where, what it does. @param {any} D @param {string} id */
-function capTile(D, id) {
+export function capTile(D, id) {
   const C = D.kinds.areas.capabilities[id], W = D.surface.engineering.status[C.status];
   return tile(`cap:${id}`, { word: W.word, glyph: W.glyph, value: id, sub: D.surface.engineering.where[C.where], tone: W.tone, pop: `${C.does}${C.feature ? `\n\n${C.feature}` : ''}${C.today ? `\n\n${D.surface.engineering.today} ${C.today}` : ''}` });
 }
@@ -244,7 +250,7 @@ export function areaLensOf(S, D) {
   } else {
     // The area itself: what it holds, its staged changes, and every capability its changes call, with whether the backend has it.
     const f = areaFactsOf(S, D, A.id);
-    head = headOf({ glyph: A.glyph, title: A.word, sub: A.about, tone: A.tone === 'plain' ? 'blue' : A.tone });
+    head = headOf({ glyph: A.glyph, pic: picHtml(D, A.art, A.glyph, 'medal-img'), title: A.word, sub: A.about, tone: A.tone === 'plain' ? 'blue' : A.tone });
     if (A.kind === 'files') {
       tiles.push(tile('a-files', { word: W.tiles.files, glyph: 'file', value: String(filesOf(S, D).length), sub: f.line }));
     } else if (A.kind === 'references') {
@@ -319,7 +325,7 @@ function diffView(D, d) {
  * step calls for is drawn on it with what the backend must add.
  * @param {any} S @param {any} D @param {any} c @param {{ checked: boolean, pre: boolean }} at
  */
-function stepsOf(S, D, c, at) {
+export function stepsOf(S, D, c, at) {
   const W = D.surface.engineering, V = D.kinds.areas.verbs[c.verb], Cs = D.kinds.areas.capabilities;
   const steps = W.steps[c.area === 'identity' ? 'sql' : c.area]?.[c.verb] ?? W.steps[c.area === 'identity' ? 'sql' : c.area]?.default ?? [];
   const needs = [...(V?.needs ?? []), ...(c.area === 'identity' ? ['sql-data-source'] : [])].map((n) => ({ id: n, ...D.kinds.areas.needs[n] }));
@@ -456,13 +462,14 @@ export function engStep(S, c, D) {
 export function engChangesOf(S, D) {
   const W = D.surface.engineering, V = D.kinds.areas.verbs;
   if (!S.X.staged.length) return '';
-  const by = areasOf(D).filter((a) => S.X.staged.some((/** @type {any} */ c) => c.area === a.id));
+  const ids = D.kinds.areas.order.flatMap((/** @type {string} */ id) => [id, ...Object.keys(D.kinds.areas).filter((k) => D.kinds.areas[k]?.within === id)]);
+  const by = ids.map((/** @type {string} */ id) => areaOf(D, id)).filter((a) => S.X.staged.some((/** @type {any} */ c) => c.area === a.id));
   const groups = by.map((a) => {
     const rows = S.X.staged.filter((/** @type {any} */ c) => c.area === a.id).map((/** @type {any} */ c) => {
       const g = gateOf(S, D, c), code = g.findings.find((x) => x.code)?.code;
-      const sum = c.area === 'infrastructure' ? fill(W.changes.plan, { n: c.pre?.plan?.length ?? 0, list: (c.pre?.plan ?? []).map((/** @type {any} */ p) => `${W.plan[p.op].mark}${p.addr}`).join(', ') }) : c.area === 'releases' ? (c.verb === 'release' ? fill(W.changes.release, { hash: c.commit, rev: S.X.active }) : fill(W.changes.back, { rev: S.X.active, to: c.to })) : c.pre?.lines ? fill(W.changes.lines, { out: c.pre.lines.out.length, in: c.pre.lines.in.length }) : statementOf(D, c).split('\n')[0];
-      const gate = code ? `<em class="sev-danger">${icon('refused')}${esc(code)}</em>` : g.held ? `<em class="ok">${icon('check-circle')}${esc(c.area === 'infrastructure' ? W.changes.planned : c.area === 'releases' || c.verb === 'record' ? W.changes.ready : fill(W.changes.held, { run: c.pre.run.slice(0, 8) }))}</em>` : `<em class="sev-warn">${icon('stale')}${esc(W.changes.notHeld)}</em>`;
-      const sel = c.area === 'releases' ? (c.commit ? `commit:${c.commit}` : `rev:${S.X.active}`) : c.area === 'infrastructure' ? `file:${c.key}` : `obj:${c.key}`;
+      const sum = c.area === 'infrastructure' || c.area === 'gcp' ? fill(W.changes.plan, { n: c.pre?.plan?.length ?? 0, list: (c.pre?.plan ?? []).map((/** @type {any} */ p) => `${W.plan[p.op].mark}${p.addr}`).join(', ') }) : c.area === 'releases' ? (c.verb === 'release' ? fill(W.changes.release, { hash: c.commit, rev: S.X.active }) : fill(W.changes.back, { rev: S.X.active, to: c.to })) : c.pre?.lines ? fill(W.changes.lines, { out: c.pre.lines.out.length, in: c.pre.lines.in.length }) : statementOf(D, c).split('\n')[0];
+      const gate = code ? `<em class="sev-danger">${icon('refused')}${esc(code)}</em>` : g.held ? `<em class="ok">${icon('check-circle')}${esc(c.area === 'infrastructure' || c.area === 'gcp' ? W.changes.planned : c.area === 'releases' || c.verb === 'record' ? W.changes.ready : fill(W.changes.held, { run: c.pre.run.slice(0, 8) }))}</em>` : `<em class="sev-warn">${icon('stale')}${esc(W.changes.notHeld)}</em>`;
+      const sel = c.area === 'releases' ? (c.commit ? `commit:${c.commit}` : `rev:${S.X.active}`) : c.area === 'infrastructure' ? `file:${c.key}` : c.area === 'gcp' ? `tier:${c.key}` : `obj:${c.key}`;
       return `<li class="cs-row eg-row v-${esc(c.verb)}">${btn(`change:${c.id}`, { area: c.area === 'identity' ? 'identity' : c.area, sel }, `${icon(V[c.verb].glyph)}<b>${esc(V[c.verb].word)} · ${esc(c.full)}</b>`, 'cs-at')}<span class="cs-diff"><span>${esc(cut(sum, 300, 11))}</span>${gate}</span><span class="eg-row-acts">${btn(`unstage:${c.id}`, { unstage: c.id }, `${icon('x')}<span class="sr">${esc(W.changes.unstage)}</span>`, 'tb icon-only')}${btn(`apply:${c.id}`, { apply: c.id }, `${icon(W.actions.apply.glyph)}<span>${esc(W.actions.apply.word)}</span>`, 'act primary', !g.held || !!code)}</span></li>`;
     }).join('');
     return `<li class="cs-cap"><h4>${icon(a.glyph)}${esc(a.word)}</h4><ul>${rows}</ul></li>`;

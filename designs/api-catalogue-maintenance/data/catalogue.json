@@ -4,20 +4,20 @@
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
   "repo": "sfx-api",
-  "commit": "5880577e79c27a833d36bdedc868574c95410a53",
-  "at": "2026-12-08T22:54:45.000Z",
+  "commit": "721e72b10b60db827d0675dd03825cd646be6d6e",
+  "at": "2026-12-09T18:31:40.000Z",
   "record": "deploy/gke/README.md"
  },
  "host": {
   "origin": "https://api-staging.sidefx.io/sfx/v1",
   "cluster": "sfx-api-staging",
   "namespace": "sfx-api",
-  "revision": 12,
-  "image": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
-  "built": "c11fb82",
+  "revision": 13,
+  "image": "sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c",
+  "built": "5c6a122",
   "files": "sha256:d7f45331390701a7c1f144f7f02d129cdf79dace36cec5f684d5eed6b10a05ad",
   "pin": "sha256-base64:hXKL65Uc4JmIHAWh8+HHvxzqKYPhfscKruHvVslZQ5g=",
-  "acceptance": "d6683054-6e5b-48a1-a1b1-834fa891a3fa",
+  "acceptance": "fde9071d-2ad3-444f-bccc-c93b65fc5c2b",
   "kernels": [
    "csharp",
    "node",
