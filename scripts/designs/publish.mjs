@@ -17,6 +17,7 @@
  * The local proof's store is where `node scripts/proof/local.mjs` reads, so what is published there shows in the proof at once. A design
  * whose server doesn't start, or whose pages don't answer, is reported and left as it was published before.
  */
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -76,7 +77,7 @@ for (const design of /** @type {import('./host.mjs').Design[]} */ (designs)) {
       failed.push(`${design.name}: its server didn't start: ${why}${served.output?.length ? `\n      ${served.output.slice(-5).join('\n      ')}` : ''}`);
       continue;
     }
-    const got = await capture({ origin: served.origin, name: design.name, pages: design.pages, tracked, policy: P });
+    const got = await capture({ origin: served.origin, name: design.name, pages: design.pages, tracked, policy: P, readTracked: (file) => fs.readFileSync(path.join(ROOT_DIR, file)) });
     const pages = design.pages.filter((p) => Object.hasOwn(got.files, `${P.folder}/${design.name}/${p}`));
     const lost = design.pages.filter((p) => !pages.includes(p));
     const doc = { id: design.name, title: design.title.slice(0, 200), ...(design.about ? { about: design.about } : {}), kind: design.kind, pages };

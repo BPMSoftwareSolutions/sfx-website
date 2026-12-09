@@ -164,7 +164,7 @@ test('a content type is kept as its media type and its charset', () => {
 const SKIP = 'tools';
 const skipping = { ...P, publish: { ...P.publish, skip: [SKIP] } };
 
-test('a capture keeps every address the design reaches, and nothing a skipped folder holds', async (t) => {
+test('a capture keeps every address the design reaches and every file its folder tracks, and nothing a skipped folder holds', async (t) => {
   const site = /** @type {Record<string, [string, string]>} */ ({
     [`/${at('d', '')}`]: ['text/html; charset=UTF-8', `<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script><img src="../other/pic.png"><img src="gone.png"><a href="sub">sub</a><link rel="stylesheet" href="/${P.files.roots.find((r) => r !== P.folder)}/site.css"><link rel="stylesheet" href="/elsewhere/no.css">`],
     [`/${at('d', 'style.css')}`]: ['text/css', '@font-face{src:url("fonts/f.woff2")}'],
@@ -193,10 +193,12 @@ test('a capture keeps every address the design reaches, and nothing a skipped fo
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   t.after(() => server.close());
   const origin = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}`;
-  const got = await capture({ origin, name: 'd', pages: [''], tracked: [at('d', 'extra.txt'), at('d', `${SKIP}/serve.mjs`), at('other', 'not-this-design.txt')], policy: skipping });
-  const expected = Object.keys(site).map((p) => p.slice(1)).filter((a) => !a.includes(`/${SKIP}/`) && a !== 'elsewhere/no.css');
+  const got = await capture({ origin, name: 'd', pages: [''], tracked: [at('d', 'extra.txt'), at('d', 'unserved.json'), at('d', `${SKIP}/serve.mjs`), at('other', 'not-this-design.txt')], policy: skipping,
+    readTracked: (file) => (file === at('d', 'unserved.json') ? Buffer.from('{}') : assert.fail(`only a tracked file its server didn't answer is read: ${file}`)) });
+  const expected = [...Object.keys(site).map((p) => p.slice(1)).filter((a) => !a.includes(`/${SKIP}/`) && a !== 'elsewhere/no.css'), at('d', 'unserved.json')];
   assert.deepEqual(Object.keys(got.files).sort(), expected.sort());
   assert.equal(got.files[at('d', '')].type, 'text/html; charset=utf-8');
+  assert.deepEqual(got.files[at('d', 'unserved.json')], { sha256: sha(Buffer.from('{}')), type: typeOf(P.files.types['.json'], P.files.other), bytes: 2 }, 'a tracked file its server does not answer, as the files server answers it');
   assert.equal(got.files[at('d', 'art/one.png')].sha256, sha(Buffer.from('png')));
   assert.ok(got.bytesOf.has(sha(Buffer.from('<p>sub</p>'))));
   assert.deepEqual(got.missed, [`404 ${at('d', 'gone.png')}`], 'only what no reading of a reference answered');

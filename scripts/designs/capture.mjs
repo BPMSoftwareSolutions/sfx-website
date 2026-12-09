@@ -10,11 +10,15 @@
  * redirect is followed to where it points; what answers anything but 200 is not kept. Each distinct response is read for addresses once,
  * so a page that names itself under a deeper path cannot run on forever.
  *
- *   capture({ origin, name, pages, tracked, policy, fetchImpl })
+ * A file its folder tracks that the design's own server doesn't answer is kept as the files server answers it (its bytes, typed by its
+ * extension, policy/designs files.types): another design's server may serve it at that address, building it when a page asks (the
+ * infographic layer's artwork, by digest), and the app finds it under the design whose folder holds it.
+ *
+ *   capture({ origin, name, pages, tracked, policy, readTracked, fetchImpl })
  *     -> { files: {<address>: {sha256, type, bytes}}, bytesOf: Map<sha256, Buffer>, missed: string[] }
  *   origin: where the design is served (http://127.0.0.1:<port>); pages: its pages (cms/design pages); tracked: the paths its folder's
- *   files have under the repository's root; missed: each address named that didn't answer, with what it answered (a reference counts as
- *   missed only when it answered from none of the places it is read from)
+ *   files have under the repository's root; readTracked: a tracked file's bytes, by that path; missed: each address named that didn't
+ *   answer, with what it answered (a reference counts as missed only when it answered from none of the places it is read from)
  */
 import { createHash } from 'node:crypto';
 
@@ -58,10 +62,10 @@ export function referencesIn(text, extensions) {
 /**
  * @param {{
  *   origin: string, name: string, pages: string[], tracked: string[], policy: DesignsPolicy,
- *   fetchImpl?: typeof fetch,
+ *   readTracked: (path: string) => Buffer, fetchImpl?: typeof fetch,
  * }} opts
  */
-export async function capture({ origin, name, pages, tracked, policy: P, fetchImpl = fetch }) {
+export async function capture({ origin, name, pages, tracked, policy: P, readTracked, fetchImpl = fetch }) {
   const folder = P.folder;
   const own = `${folder}/${name}/`;
   const extensions = Object.keys(P.files.types);
@@ -133,10 +137,11 @@ export async function capture({ origin, name, pages, tracked, policy: P, fetchIm
   }
 
   for (const page of pages) { named.push([`${own}${page}`]); add(`${own}${page}`); }
-  for (const file of tracked) {
+  const sweep = tracked.filter((file) => {
     const rest = file.startsWith(own) ? file.slice(own.length) : null;
-    if (rest && !P.publish.skip.includes(rest.split('/')[0]) && !rest.split('/').some((s) => s.startsWith('.'))) add(file);
-  }
+    return rest && !P.publish.skip.includes(rest.split('/')[0]) && !rest.split('/').some((s) => s.startsWith('.'));
+  });
+  sweep.forEach(add);
 
   await new Promise((resolve, reject) => {
     let active = 0;
@@ -151,6 +156,14 @@ export async function capture({ origin, name, pages, tracked, policy: P, fetchIm
     pump();
   });
   const answered = (/** @type {string} */ a) => { const n = status.get(a) ?? 0; return n === 200 || (n >= 300 && n < 400); };
+  // What its folder tracks and its own server doesn't answer, as the files server answers it.
+  for (const file of sweep.filter((f) => !answered(f))) {
+    const bytes = readTracked(file);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    const ext = /\.[^./]+$/.exec(file)?.[0].toLowerCase() ?? '';
+    files[file] = { sha256, type: typeOf(P.files.types[ext] ?? null, P.files.other), bytes: bytes.length };
+    bytesOf.set(sha256, bytes);
+  }
   const missed = [...new Set(named.filter((as) => !as.some(answered)).map((as) => `${status.get(as[0])} ${as[0]}`))].sort();
   return { files, bytesOf, missed };
 }
