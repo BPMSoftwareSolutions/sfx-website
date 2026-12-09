@@ -4,7 +4,16 @@
   "short": "Change estate SQL",
   "title": "Change a stored procedure, roll it back, create one with a grant, and record one changed outside the record",
   "about": "SQL the way SSMS works it, one click from anywhere. A procedure that analyze-financial-position runs is found in Object Explorer, opened with a click, changed in place and executed with F5: installed, read back by its new digest and kept in the record. Then put back from its history the same way. Then a new procedure and a grant after GO, both run, the grant drawn with what the backend must add. Last, a function someone changed outside the record is recorded as it's installed.",
-  "covers": ["engineering", "sql", "execute", "record", "drift", "new", "rollback", "history"],
+  "covers": [
+    "engineering",
+    "sql",
+    "execute",
+    "record",
+    "drift",
+    "new",
+    "rollback",
+    "history"
+  ],
   "start": {},
   "chapters": [
     {
@@ -14,22 +23,30 @@
         {
           "id": "sql",
           "say": "SQL is one click from anywhere. Object Explorer is on the left: each database, its folders, every object.",
-          "do": [{ "click": "top:sql" }]
+          "do": [
+            { "click": "top:sql" }
+          ]
         },
         {
           "id": "find",
           "say": "Type part of a name and the tree narrows to it.",
-          "do": [{ "type": "input:filter", "text": "finance_position" }]
+          "do": [
+            { "type": "input:filter", "text": "finance_position" }
+          ]
         },
         {
           "id": "open",
           "say": "Click it, and its whole source is open in a tab, scripted to change.",
-          "do": [{ "click": "obj:estate:analysis.finance_position_analysis_step" }]
+          "do": [
+            { "click": "obj:estate:analysis.finance_position_analysis_step" }
+          ]
         },
         {
           "id": "run-by",
           "say": "Two steps of analyze-financial-position run it. Click there and the workbench opens on that circuit.",
-          "do": [{ "hover": "info:runby" }]
+          "do": [
+            { "hover": "info:runby" }
+          ]
         }
       ]
     },
@@ -40,17 +57,28 @@
         {
           "id": "edit",
           "say": "The default scenario count is 2000. Make it 4000.",
-          "do": [{ "type": "input:find", "text": "),2000)" }, { "type": "input:with", "text": "),4000)" }, { "click": "replace" }]
+          "do": [
+            { "click": "sql:find" },
+            { "click": "find:toggle" },
+            { "type": "input:find", "text": "),2000)" },
+            { "type": "input:with", "text": "),4000)" },
+            { "click": "replace" }
+          ]
         },
         {
           "id": "execute",
           "say": "F5. It's installed, read back with its new digest, and the record keeps the change.",
-          "do": [{ "click": "sql:exec" }]
+          "do": [
+            { "click": "sql:exec" }
+          ]
         },
         {
           "id": "history",
           "say": "Its history is right there. The newest change is this one, with the digests before and after.",
-          "do": [{ "click": "pane:history" }, { "hover": "hist:1" }]
+          "do": [
+            { "click": "pane:history" },
+            { "hover": "hist:1" }
+          ]
         }
       ]
     },
@@ -61,12 +89,16 @@
         {
           "id": "rollback",
           "say": "Open it as it was before that change.",
-          "do": [{ "click": "was:1" }]
+          "do": [
+            { "click": "was:1" }
+          ]
         },
         {
           "id": "rollback-run",
           "say": "F5 again, and the line goes back from 4000 to 2000.",
-          "do": [{ "click": "sql:exec" }]
+          "do": [
+            { "click": "sql:exec" }
+          ]
         }
       ]
     },
@@ -77,22 +109,33 @@
         {
           "id": "new",
           "say": "The plus on Stored Procedures starts a new one from its kind's shape.",
-          "do": [{ "click": "new:estate:procedures" }]
+          "do": [
+            { "click": "new:estate:procedures" }
+          ]
         },
         {
           "id": "grant",
           "say": "Write it, with a grant after GO.",
-          "do": [{ "type": "input:sql", "text": "CREATE OR ALTER PROCEDURE analysis.fpa_scenario_default\n @input nvarchar(max)\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT (SELECT COALESCE(TRY_CONVERT(int, JSON_VALUE(@input, '$.scenarioCount')), 4000) AS scenarioCount FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS [value];\nEND\nGO\nGRANT EXECUTE ON analysis.fpa_scenario_default TO public;\n" }]
+          "do": [
+            {
+              "type": "input:sql",
+              "text": "CREATE OR ALTER PROCEDURE analysis.fpa_scenario_default\n @input nvarchar(max)\nAS\nBEGIN\n SET NOCOUNT ON;\n SELECT (SELECT COALESCE(TRY_CONVERT(int, JSON_VALUE(@input, '$.scenarioCount')), 4000) AS scenarioCount FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS [value];\nEND\nGO\nGRANT EXECUTE ON analysis.fpa_scenario_default TO public;\n"
+            }
+          ]
         },
         {
           "id": "created",
           "say": "F5. The procedure is created and read back, the grant runs, and both land in the record. It joins Stored Procedures.",
-          "do": [{ "click": "sql:exec" }]
+          "do": [
+            { "click": "sql:exec" }
+          ]
         },
         {
           "id": "need",
           "say": "Today's apply-estate-sql-change only revises one object and refuses a grant. Running all of it is what the backend must add, and each message says so.",
-          "do": [{ "hover": "msg:3" }]
+          "do": [
+            { "hover": "msg:3" }
+          ]
         }
       ]
     },
@@ -103,17 +146,23 @@
         {
           "id": "drift-find",
           "say": "Sixteen objects were changed outside the record. Here's one.",
-          "do": [{ "type": "input:filter", "text": "fv_draft_capability_purification" }]
+          "do": [
+            { "type": "input:filter", "text": "fv_draft_capability_purification" }
+          ]
         },
         {
           "id": "drift-open",
           "say": "Installed is 7ecd26c5, and the record last made it 4538ec20.",
-          "do": [{ "click": "obj:estate:analysis.fv_draft_capability_purification" }]
+          "do": [
+            { "click": "obj:estate:analysis.fv_draft_capability_purification" }
+          ]
         },
         {
           "id": "drift-record",
           "say": "Record what's installed. The record holds it, and the warning goes.",
-          "do": [{ "click": "sql:record" }]
+          "do": [
+            { "click": "sql:record" }
+          ]
         }
       ]
     }

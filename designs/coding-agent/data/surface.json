@@ -283,6 +283,8 @@
     "blueprint": {
       "outcomes": "{n} outcomes",
       "feature": "Feature",
+      "featureLine": "Feature: {title}",
+      "scenarioLine": "Scenario: {title}",
       "providers": "Providers · {n}",
       "experience": "Experience",
       "whole": "The whole specification"
@@ -475,6 +477,8 @@
       "revision": "Revision",
       "state": "Now",
       "running": "Admitted",
+      "observing": "Running now: {id} · {n} of {of} steps done",
+      "returning": "Every step done, returning its outcome",
       "at": "At {step}",
       "step": "Step",
       "provider": "Answered by",

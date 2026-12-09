@@ -132,8 +132,11 @@ for (const id of Object.keys(D.scenes)) {
   LOOKS.push({ name: `screens-${id}`, address: '', async take(page, shot) {
     for (const x of screens) {
       await page.goto(`${page.base}${sceneAt(id, x.after)}`);
-      await page.until(ready, 20000);
-      await click(page, '[data-pl="close"]');
+      // The player comes after the app, and redraws as it settles: wait for its close, and click it again if a redraw took it first.
+      for (let tries = 3; tries > 0; tries -= 1) {
+        await page.until(`${ready} && !!document.querySelector('[data-pl="close"]')`, 20000);
+        try { await click(page, '[data-pl="close"]'); break; } catch (e) { if (tries === 1) throw e; await sleep(400); }
+      }
       // Where the review page scrolls it: the thread's anchor, or the end when the thread follows.
       const th = threadOf(replay(D, D.scenes[id], beatsOf(D.scenes[id]).findIndex((/** @type {any} */ b) => b.id === x.after) + 1));
       await page.evaluate(`(() => { const v = document.querySelector('.wb-view'), a = ${JSON.stringify(th.follow || !th.anchor ? null : `d:${th.anchor}`)}; const el = a && document.querySelector('[data-t="' + CSS.escape(a) + '"]'); if (v) v.scrollTop = el ? el.offsetTop - 120 : v.scrollHeight; })()`);

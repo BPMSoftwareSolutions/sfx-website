@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * Everything the coding agent's pages read, as one document: this design's words, look, keys, needs, story, conversations, subjects and
- * scenes, and the sources the conversations read by reference (data/sources.json), each where its design keeps it: the circuit maintenance
+ * scenes, the languages its code is drawn in (data/languages.json: the app's own profiles read where src/policy/learning-source.json keeps
+ * them, and the ones drafted here), and the sources the conversations read by reference (data/sources.json), each where its design keeps it: the circuit maintenance
  * dividend session and its description, the beats of that design's agent scene (by ID only), Run Analysis's claim rules and blocked
  * invocation, and the needs circuit maintenance already records that this design shares. Read as they are, never copied. The server answers
  * bundle.json with it and scripts/check.mjs holds it.
@@ -52,6 +53,9 @@ export function bundle() {
   // design's blueprint drawing reads to draw it.
   D.programs = programsOf(D.sources);
   D.cm = cmDrawing();
+  // The languages code is drawn in: the app's own profiles, read where the app keeps them, then the ones this design drafts.
+  const L = readJson('data/languages.json'), app = JSON.parse(fs.readFileSync(path.join(ROOT, L.app.path), 'utf8')).languages;
+  D.languages = { ...Object.fromEntries(L.app.uses.map((/** @type {string} */ id) => [id, app[id]])), ...L.languages };
   D.needs = { ...D.needs, shared: Object.fromEntries(D.needs.shared.map((/** @type {string} */ id) => [id, cmNeeds.find((/** @type {any} */ n) => n.id === id) ?? null])) };
   return D;
 }

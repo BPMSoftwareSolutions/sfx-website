@@ -13,6 +13,7 @@ import { sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { run, traceOf, diffOf, nodeAt, rulesOf } from './sej.js';
 import { icon as wbIcon } from '../../../src/views/workbench/icons.js';
 import { PROGRAM_KINDS, programFacts, programNode } from './program.js';
+import { codeOf, inlineOf, lineOf, listOf } from './syntax.js';
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -35,10 +36,11 @@ export function sourceAt(D, ref) {
   return pointer(src.doc, p ?? '');
 }
 
-const code = (/** @type {any} */ v) => `<pre class="ca-code">${esc(typeof v === 'string' ? v : JSON.stringify(v, null, 2))}</pre>`;
 const p = (/** @type {string} */ s, cls = '') => `<p class="ca-p${cls ? ` ${cls}` : ''}">${esc(s)}</p>`;
-/** @param {[string, string][]} rows */
-const kv = (rows) => `<dl class="ca-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+/** Words as they are; a value drawn in colour comes as its markup ({ html }). @param {[string, string | { html: string }][]} rows */
+const kv = (rows) => `<dl class="ca-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${typeof v === 'string' ? esc(v) : v.html}</dd>`).join('')}</dl>`;
+/** A sentence with a value in it drawn in colour, where its template names it. @param {any} D @param {string} s @param {Record<string, any>} v @param {string} key the value's name */
+const pWith = (D, s, v, key) => { const [a, b] = fill(s, { ...v, [key]: '\u0000' }).split('\u0000'); return `<p class="ca-p">${esc(a)}${inlineOf(D, v[key])}${esc(b ?? '')}</p>`; };
 /** @param {string[]} items */
 const ul = (items, cls = '') => `<ul class="ca-ul${cls ? ` ${cls}` : ''}">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 /** A link out to another destination, which the conversation keeps its place for. @param {string} t @param {any} away @param {string} word */
@@ -113,16 +115,16 @@ function laneOf(D, s, n, lit) {
 function beforeAfter(D, a, b) {
   const W = D.surface.inspect.selection, Wsej = D.surface.sej;
   const A = rulesOf(a.selection, Wsej), B = rulesOf(b.selection, Wsej);
-  const line = (/** @type {any} */ r, /** @type {string} */ cls) => `<span class="${cls}">${'  '.repeat(r.depth)}${esc(r.text)}</span>`;
   const same = (/** @type {any} */ r, /** @type {any[]} */ other) => other.some((o) => o.text === r.text && o.depth === r.depth);
-  return `<div class="ca-ba"><div><b>${esc(fill(W.before, { n: a.n }))}</b><pre class="ca-code">${A.map((r) => line(r, same(r, B) ? '' : 'ca-del')).join('\n')}</pre></div><div><b>${esc(fill(W.after, { n: b.n }))}</b><pre class="ca-code">${B.map((r) => line(r, same(r, A) ? '' : 'ca-add')).join('\n')}</pre></div></div>`;
+  const list = (/** @type {any[]} */ rows, /** @type {any[]} */ other, /** @type {string} */ cls) => listOf(D, 'sej-decisions', rows.map((r) => ({ text: `${'  '.repeat(r.depth)}${r.text}`, cls: same(r, other) ? '' : cls })));
+  return `<div class="ca-ba"><div><b>${esc(fill(W.before, { n: a.n }))}</b>${list(A, B, 'ca-del')}</div><div><b>${esc(fill(W.after, { n: b.n }))}</b>${list(B, A, 'ca-add')}</div></div>`;
 }
 
 /** An example's trace at a revision: each node, what it came to, branches not taken marked. @param {any} D @param {any} s @param {number} n @param {any} ex */
 function traceList(D, s, n, ex) {
   const W = D.surface.inspect.examples, Wsej = D.surface.sej;
   const rows = traceOf(revOf(s, n).selection, scopeOf(ex)).filter((t) => t.op !== 'literal' || !t.skipped);
-  return ul(rows.map((t) => `<code>${esc(t.ptr)}</code> <span class="ca-quiet">${esc(t.op)}</span> ${t.skipped ? `<span class="ca-quiet">${esc(W.skipped)}</span>` : t.refused ? `<span class="ca-del">${esc(t.refused)}</span>` : `<b>${esc(JSON.stringify(t.value))}</b>`}${t.op === 'greater-than' || t.op === 'subtract' ? ` <span class="ca-quiet">${esc(rulesOf(nodeAt(revOf(s, n).selection, t.ptr), Wsej)[0].text.replace(/^→ /, ''))}</span>` : ''}`), 'ca-trace');
+  return ul(rows.map((t) => `<code>${esc(t.ptr)}</code> <span class="ca-quiet">${esc(t.op)}</span> ${t.skipped ? `<span class="ca-quiet">${esc(W.skipped)}</span>` : t.refused ? `<span class="ca-del">${esc(t.refused)}</span>` : inlineOf(D, t.value)}${t.op === 'greater-than' || t.op === 'subtract' ? ` <code class="ca-json" data-language="sej-decisions">${lineOf(D, 'sej-decisions', rulesOf(nodeAt(revOf(s, n).selection, t.ptr), Wsej)[0].text.replace(/^→ /, ''))}</code>` : ''}`), 'ca-trace');
 }
 
 /** The examples' table at a revision. @param {any} D @param {any[]} rows */
@@ -234,7 +236,7 @@ export function nodeOf(o, ctx) {
           rel('source', W.answer.source, () => ({ body: ul(cites.map((/** @type {any} */ c) => `<code>${esc(D.sources[c.from.split('#')[0]].path)}</code> <code>${esc(c.from.split('#')[1])}</code>`)), more: [] })),
           ...(o.interpretation ? [rel('reading', W.answer.interpretation, () => ({ body: p(o.interpretation), more: [] }))] : []),
           ...(o.alternatives ? [rel('alternatives', W.answer.alternatives, () => ({ body: ul(o.alternatives.map(esc)), more: [] }))] : []),
-          ...(o.evidence ? [rel('evidence', W.answer.evidence, () => ({ body: o.evidence.map((/** @type {any} */ e) => `<p class="ca-p"><b>${esc(e.word)}</b></p>${code(sourceAt(D, e.from))}`).join(''), more: [] }))] : []),
+          ...(o.evidence ? [rel('evidence', W.answer.evidence, () => ({ body: o.evidence.map((/** @type {any} */ e) => `<p class="ca-p"><b>${esc(e.word)}</b></p>${codeOf(D, sourceAt(D, e.from))}`).join(''), more: [] }))] : []),
         ],
       };
     }
@@ -244,7 +246,7 @@ export function nodeOf(o, ctx) {
         return {
           body: `${p(fill(W.search.query, { words: o.words.join(', ') }))}${ul(c.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.search.match, { n: x.match }))}</span><br><span>${esc(x.gives)}</span>${x.capability === s.event.reuse ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`,
           more: [
-            rel('contract', fill(W.search.contract, { id: s.event.reuse }), () => ({ body: code(s.event.returns), more: [] })),
+            rel('contract', fill(W.search.contract, { id: s.event.reuse }), () => ({ body: codeOf(D, s.event.returns), more: [] })),
             rel('why', W.search.why, () => ({ body: p(s.event.matched), more: [] })),
             rel('gaps', W.search.gaps, () => ({ body: ul(c.filter((/** @type {any} */ x) => x.capability !== s.event.reuse).map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> ${esc(x.lacks)}`)), more: [] })),
           ],
@@ -262,10 +264,10 @@ export function nodeOf(o, ctx) {
         return {
           body: `${p(s.obligation)}${kv([[W.capability.input, s.given.map((/** @type {any} */ g) => `${g.name} (${g.type})`).join(', ')], [W.capability.event, fill(W.capability.reuses, { step: s.event.step, id: s.event.reuse })], [W.capability.selection, fill(W.capability.revision, { n: r.n })], [W.capability.outcomes, s.outcomes.map((/** @type {any} */ x) => x.id).join(', ')], [W.capability.digest, digestOf(s, n).slice(0, 19)]])}`,
           more: [
-            rel('feature', W.capability.feature, () => ({ body: code(s.feature), more: [] })),
+            rel('feature', W.capability.feature, () => ({ body: codeOf(D, s.feature, 'gherkin'), more: [] })),
             rel('scenarios', W.capability.scenarios, () => ({ body: ul(s.examples.map((/** @type {any} */ x) => `<b>${esc(x.label)}</b> ${esc(fill(W.capability.scenario, { ...x.given, ...x.inventory, expect: x.expect[r.requirement] }))}`)), more: [] })),
             rel('circuit', W.capability.circuit, () => ({ body: laneOf(D, s, n, null), more: [] })),
-            rel('whole', W.capability.whole, () => ({ body: code(declarationOf(s, n)), more: [] })),
+            rel('whole', W.capability.whole, () => ({ body: codeOf(D, declarationOf(s, n)), more: [] })),
           ],
         };
       }
@@ -281,8 +283,8 @@ export function nodeOf(o, ctx) {
         return {
           body: `${p(after.note)}${beforeAfter(D, before, after)}`,
           more: [
-            rel('pointer', fill(W.selection.pointer, { ptr: ptrs.join(', ') }), () => ({ body: ptrs.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${code(nodeAt(before.selection, x))}</div><div>${code(nodeAt(after.selection, x))}</div></div>`).join(''), more: [] })),
-            rel('tree', fill(W.selection.tree, { n: after.n }), () => ({ body: code(after.selection), more: [] })),
+            rel('pointer', fill(W.selection.pointer, { ptr: ptrs.join(', ') }), () => ({ body: ptrs.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(before.selection, x))}</div><div>${codeOf(D, nodeAt(after.selection, x))}</div></div>`).join(''), more: [] })),
+            rel('tree', fill(W.selection.tree, { n: after.n }), () => ({ body: codeOf(D, after.selection), more: [] })),
             rel('operands', fill(W.selection.operands, { example: failing.label }), () => ({ body: traceList(D, s, after.n, failing), more: [rel('was', fill(W.selection.was, { n: before.n }), () => ({ body: traceList(D, s, before.n, failing), more: [] }))] })),
             rel('affected', fill(W.selection.affected, { n: affected.length }), () => ({ body: affected.length ? ul(affected.map((/** @type {any} */ x) => `<b>${esc(x.label)}</b> ${esc(outcomeOf(s, before.n, x))} → ${esc(outcomeOf(s, after.n, x))}`)) : p(W.selection.none), more: [] })),
             rel('revisions', W.selection.revisions, () => ({
@@ -295,11 +297,11 @@ export function nodeOf(o, ctx) {
       const t = dividendTry(D, o.from);
       const d = t.prev ? diffOf(t.prev.expression, t.t.expression) : [];
       return {
-        body: `${t.t.finds ? p(t.t.finds, 'ca-warn') : ''}${p(fill(W.selection.worked, { step: t.step }))}${code(t.result.refused ? t.result.refused : t.result.value)}`,
+        body: `${t.t.finds ? p(t.t.finds, 'ca-warn') : ''}${p(fill(W.selection.worked, { step: t.step }))}${t.result.refused ? p(t.result.refused, 'ca-warn') : codeOf(D, t.result.value)}`,
         more: [
-          rel('sej', W.selection.sej, () => ({ body: code(t.t.expression), more: [] })),
-          ...(t.prev ? [rel('changed', fill(W.selection.changedFrom, { k: t.k }), () => ({ body: d.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${code(nodeAt(t.prev.expression, x))}</div><div>${code(nodeAt(t.t.expression, x))}</div></div>`).join(''), more: [] }))] : []),
-          rel('on', W.selection.on, () => ({ body: code(t.on), more: [] })),
+          rel('sej', W.selection.sej, () => ({ body: codeOf(D, t.t.expression), more: [] })),
+          ...(t.prev ? [rel('changed', fill(W.selection.changedFrom, { k: t.k }), () => ({ body: d.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(t.prev.expression, x))}</div><div>${codeOf(D, nodeAt(t.t.expression, x))}</div></div>`).join(''), more: [] }))] : []),
+          rel('on', W.selection.on, () => ({ body: codeOf(D, t.on), more: [] })),
           ...cm,
         ],
       };
@@ -313,10 +315,10 @@ export function nodeOf(o, ctx) {
         more: rows.map((r) => rel(r.ex.id, fill(r.ok ? W.examples.passed : W.examples.failing, { label: r.ex.label }), () => {
           const dv = r.ok ? null : divergenceOf(revOf(s, n).selection, scopeOf(r.ex), r.expected);
           return {
-            body: `${kv([[W.examples.given, JSON.stringify(r.ex.given)], [W.examples.inventory, JSON.stringify(r.ex.inventory)], [W.examples.expected, r.expected], [W.examples.observed, r.observed]])}`,
+            body: `${kv([[W.examples.given, { html: inlineOf(D, r.ex.given) }], [W.examples.inventory, { html: inlineOf(D, r.ex.inventory) }], [W.examples.expected, r.expected], [W.examples.observed, r.observed]])}`,
             more: [
               rel('trace', W.examples.trace, () => ({ body: traceList(D, s, n, r.ex), more: [] })),
-              ...(dv ? [rel('divergence', W.examples.divergence, () => ({ body: `${p(fill(W.examples.diverged, { ptr: dv.ptr, value: JSON.stringify(dv.value), taken: dv.taken }))}${code(dv.node)}`, more: [] }))] : []),
+              ...(dv ? [rel('divergence', W.examples.divergence, () => ({ body: `${pWith(D, W.examples.diverged, { ptr: dv.ptr, value: dv.value, taken: dv.taken }, 'value')}${codeOf(D, dv.node)}`, more: [] }))] : []),
               ...(!r.ok && next ? [rel('repair', fill(W.examples.repair, { n: next.n }), () => ({ body: `${beforeAfter(D, revOf(s, n), next)}${p(fill(W.examples.rerun, { label: r.ex.label, n: next.n, outcome: outcomeOf(s, next.n, r.ex) }))}`, more: [] }))] : []),
             ],
           };
@@ -327,13 +329,13 @@ export function nodeOf(o, ctx) {
       if (!s) break;
       const ex = s.examples.find((/** @type {any} */ x) => x.id === (o.example ?? s.experience.example)), outcome = outcomeOf(s, n, ex);
       const field = (/** @type {any} */ f) => rel(f.id, fill(W.experience.binding, { word: f.word, value: messageOf(s, n, ex)[f.id] }), () => (f.from === 'outcome'
-        ? { body: `${kv([[W.experience.from, W.experience.outcome], [W.experience.map, Object.entries(f.map).map(([k, v]) => `${k} → ${v}`).join(' · ')]])}`, more: [rel('source', fill(W.experience.recorded, { outcome }), () => ({ body: `${p(fill(W.experience.worked, { label: ex.label, n, outcome }))}${traceList(D, s, n, ex)}`, more: [rel('inputs', W.experience.inputs, () => ({ body: code({ given: ex.given, inventory: ex.inventory }), more: [] }))] }))] }
-        : { body: kv([[W.experience.template, f.template], ...f.from.map((/** @type {string} */ k) => /** @type {[string, string]} */ ([k, fill(W.experience.given, { k, v: ex.given[k] })]))]), more: [rel('source', W.experience.request, () => ({ body: code(ex.given), more: [] }))] }));
+        ? { body: `${kv([[W.experience.from, W.experience.outcome], [W.experience.map, Object.entries(f.map).map(([k, v]) => `${k} → ${v}`).join(' · ')]])}`, more: [rel('source', fill(W.experience.recorded, { outcome }), () => ({ body: `${p(fill(W.experience.worked, { label: ex.label, n, outcome }))}${traceList(D, s, n, ex)}`, more: [rel('inputs', W.experience.inputs, () => ({ body: codeOf(D, { given: ex.given, inventory: ex.inventory }), more: [] }))] }))] }
+        : { body: kv([[W.experience.template, f.template], ...f.from.map((/** @type {string} */ k) => /** @type {[string, string]} */ ([k, fill(W.experience.given, { k, v: ex.given[k] })]))]), more: [rel('source', W.experience.request, () => ({ body: codeOf(D, ex.given), more: [] }))] }));
       return {
         body: messageCard(D, s, n, ex, ctx.key),
         more: [
           ...s.experience.fields.map(field),
-          rel('whole', W.experience.whole, () => ({ body: `<div class="ca-variants">${s.outcomes.map((/** @type {any} */ x) => { const e2 = s.examples.find((/** @type {any} */ y) => outcomeOf(s, n, y) === x.id); return e2 ? `<div><small class="ca-quiet">${esc(x.id)}</small>${messageCardStatic(s, n, e2)}</div>` : ''; }).join('')}</div>${code(s.experience)}`, more: [] })),
+          rel('whole', W.experience.whole, () => ({ body: `<div class="ca-variants">${s.outcomes.map((/** @type {any} */ x) => { const e2 = s.examples.find((/** @type {any} */ y) => outcomeOf(s, n, y) === x.id); return e2 ? `<div><small class="ca-quiet">${esc(x.id)}</small>${messageCardStatic(s, n, e2)}</div>` : ''; }).join('')}</div>${codeOf(D, s.experience)}`, more: [] })),
         ],
       };
     }
@@ -345,8 +347,8 @@ export function nodeOf(o, ctx) {
         more: [
           rel('digest', W.kernels.digest, () => ({ body: `<code class="ca-digest">${esc(digestOf(s, n))}</code>`, more: [] })),
           rel('profile', W.kernels.profile, () => ({ body: kv([[W.kernels.targets, s.kernels.filter((/** @type {any} */ x) => !x.planned).map((/** @type {any} */ x) => x.word).join(', ')], [W.kernels.plannedWord, s.kernels.filter((/** @type {any} */ x) => x.planned).map((/** @type {any} */ x) => x.word).join(', ')], [W.kernels.evaluator, W.kernels.evaluatorIs]]), more: [] })),
-          rel('vectors', fill(W.kernels.vectors, { n: rows.length }), () => ({ body: code(rows.map((r) => ({ id: r.ex.id, input: scopeOf(r.ex), expect: r.expected }))), more: [] })),
-          rel('effects', W.kernels.effects, () => ({ body: `${kv([[W.kernels.effect, s.event.effect], [W.kernels.authority, s.event.authority]])}${code(s.event.receipt)}`, more: [] })),
+          rel('vectors', fill(W.kernels.vectors, { n: rows.length }), () => ({ body: codeOf(D, rows.map((r) => ({ id: r.ex.id, input: scopeOf(r.ex), expect: r.expected }))), more: [] })),
+          rel('effects', W.kernels.effects, () => ({ body: `${kv([[W.kernels.effect, s.event.effect], [W.kernels.authority, s.event.authority]])}${codeOf(D, s.event.receipt)}`, more: [] })),
         ],
       };
     }
@@ -355,10 +357,10 @@ export function nodeOf(o, ctx) {
         const ex = s.examples.find((/** @type {any} */ x) => x.id === (o.example ?? s.experience.example)), outcome = outcomeOf(s, n, ex);
         const id = `sim-${digestOf(s, n).slice(7, 15)}-${ex.id}`;
         return {
-          body: kv([[W.run.outcome, outcome], [W.run.identity, id], [W.run.revision, fill(W.capability.revision, { n })], [W.run.input, JSON.stringify(ex.given)]]),
+          body: kv([[W.run.outcome, outcome], [W.run.identity, id], [W.run.revision, fill(W.capability.revision, { n })], [W.run.input, { html: inlineOf(D, ex.given) }]]),
           more: [
             rel('circuit', W.run.circuit, () => ({ body: laneOf(D, s, n, outcome), more: [] })),
-            rel('events', W.run.events, () => ({ body: `${p(fill(W.run.read, { id: s.event.reuse, answer: JSON.stringify(ex.inventory) }))}${traceList(D, s, n, ex)}`, more: [] })),
+            rel('events', W.run.events, () => ({ body: `${pWith(D, W.run.read, { id: s.event.reuse, answer: ex.inventory }, 'answer')}${traceList(D, s, n, ex)}`, more: [] })),
             rel('analysis', W.run.analysis, () => ({ body: p(W.run.noRecord, 'ca-quiet'), more: [] })),
           ],
         };
@@ -367,9 +369,9 @@ export function nodeOf(o, ctx) {
       return {
         body: `${kv([[W.run.outcome, r.verdict], [W.run.company, `${r.company} (${r.ticker})`], [W.run.payout, r.payoutRatio], [W.run.cover, r.fcfCoverage]])}${p(r.explanation)}`,
         more: [
-          rel('worked', W.run.worked, () => ({ body: code(r.ratios), more: [] })),
-          rel('answers', W.run.answers, () => ({ body: code(sourceAt(D, o.from).answers), more: [] })),
-          rel('grounding', W.run.grounding, () => ({ body: code(r.grounded), more: [] })),
+          rel('worked', W.run.worked, () => ({ body: codeOf(D, r.ratios), more: [] })),
+          rel('answers', W.run.answers, () => ({ body: codeOf(D, sourceAt(D, o.from).answers), more: [] })),
+          rel('grounding', W.run.grounding, () => ({ body: codeOf(D, r.grounded), more: [] })),
           ...cm,
         ],
       };
@@ -380,15 +382,15 @@ export function nodeOf(o, ctx) {
       return {
         body: kv([[B.step, e.step], [B.provider, e.reuse], [B.binding, e.binding], [B.passes, Object.entries(e.passes).map(([k, v]) => fill(B.pass, { k, v })).join(', ')], [B.pin, `${fill(W.capability.revision, { n })} · ${digestOf(s, n).slice(0, 19)}`]]),
         more: [
-          rel('contract', fill(B.contract, { id: e.reuse }), () => ({ body: code(e.returns), more: [] })),
+          rel('contract', fill(B.contract, { id: e.reuse }), () => ({ body: codeOf(D, e.returns), more: [] })),
           rel('authority', B.authority, () => ({ body: `${kv([[B.effect, e.effect]])}${p(e.authority)}`, more: [] })),
-          rel('receipt', B.receipt, () => ({ body: `<div class="ca-ba"><div><b>${esc(B.request)}</b>${code(e.receipt.request)}</div><div><b>${esc(B.answer)}</b>${code(e.receipt.answer)}</div></div>`, more: [] })),
+          rel('receipt', B.receipt, () => ({ body: `<div class="ca-ba"><div><b>${esc(B.request)}</b>${codeOf(D, e.receipt.request)}</div><div><b>${esc(B.answer)}</b>${codeOf(D, e.receipt.answer)}</div></div>`, more: [] })),
         ],
       };
     }
     case 'lane': {
       if (!s) break;
-      return { body: laneOf(D, s, n, null), more: [rel('whole', W.capability.whole, () => ({ body: code(declarationOf(s, n)), more: [] }))] };
+      return { body: laneOf(D, s, n, null), more: [rel('whole', W.capability.whole, () => ({ body: codeOf(D, declarationOf(s, n)), more: [] }))] };
     }
     case 'binding': {
       const b = sourceAt(D, o.from);
@@ -407,10 +409,10 @@ export function nodeOf(o, ctx) {
       return {
         body: `${p(sp.capability.promise)}${ul(sp.scenarios.map((/** @type {any} */ sc) => `<b>${esc(sc.id)}</b> ${esc(sc.event.steps.map((/** @type {any} */ st) => st.name).join(' → '))} <span class="ca-quiet">${esc(fill(W.blueprint.outcomes, { n: sc.then.outcomes.length }))}</span>`))}`,
         more: [
-          rel('feature', W.blueprint.feature, () => ({ body: code([sp.feature.title, ...sp.feature.narrative, '', ...sp.feature.scenarios.flatMap((/** @type {any} */ x) => [x.title, ...x.steps.map((/** @type {string} */ y) => `  ${y}`), ''])].join('\n')), more: [] })),
+          rel('feature', W.blueprint.feature, () => ({ body: codeOf(D, [fill(W.blueprint.featureLine, sp.feature), ...sp.feature.narrative.map((/** @type {string} */ y) => `  ${y}`), '', ...sp.feature.scenarios.flatMap((/** @type {any} */ x) => [`  ${fill(W.blueprint.scenarioLine, x)}`, ...x.steps.map((/** @type {string} */ y) => `    ${y}`), ''])].join('\n').trimEnd(), 'gherkin'), more: [] })),
           rel('providers', fill(W.blueprint.providers, { n: sp.providers.length }), () => ({ body: ul(sp.providers.map((/** @type {any} */ x) => `<b>${esc(x.id)}</b> <span class="ca-quiet">${esc(x.use)}</span> ${esc(x.for)}`)), more: [] })),
-          rel('experience', W.blueprint.experience, () => ({ body: code(sp.experience), more: [] })),
-          rel('whole', W.blueprint.whole, () => ({ body: code(sp), more: [] })),
+          rel('experience', W.blueprint.experience, () => ({ body: codeOf(D, sp.experience), more: [] })),
+          rel('whole', W.blueprint.whole, () => ({ body: codeOf(D, sp), more: [] })),
           ...cm,
         ],
       };
@@ -419,12 +421,12 @@ export function nodeOf(o, ctx) {
       const r = sourceAt(D, o.from);
       return {
         body: `${p(r.component.about)}${kv([[W.component.places, r.places.join(', ')], [W.component.replaces, r.replaces], [W.component.made, r.component.made]])}`,
-        more: [rel('thoughts', fill(W.component.thoughts, { n: r.thoughts.length }), () => ({ body: ul(r.thoughts.map(esc)), more: [] })), rel('carries', W.component.carries, () => ({ body: code(r.carries), more: [] })), rel('whole', W.component.whole, () => ({ body: code(r.component), more: [] })), ...cm],
+        more: [rel('thoughts', fill(W.component.thoughts, { n: r.thoughts.length }), () => ({ body: ul(r.thoughts.map(esc)), more: [] })), rel('carries', W.component.carries, () => ({ body: codeOf(D, r.carries), more: [] })), rel('whole', W.component.whole, () => ({ body: codeOf(D, r.component), more: [] })), ...cm],
       };
     }
     case 'source': {
       const m = sourceAt(D, o.from);
-      return { body: `${m.finds ? p(m.finds, 'ca-warn') : ''}${p(fill(W.source.member, { member: m.member }))}`, more: [rel('value', W.source.value, () => ({ body: code(m.value), more: [] })), ...cm] };
+      return { body: `${m.finds ? p(m.finds, 'ca-warn') : ''}${p(fill(W.source.member, { member: m.member }))}`, more: [rel('value', W.source.value, () => ({ body: codeOf(D, m.value), more: [] })), ...cm] };
     }
     case 'offer': {
       const obj = sourceAt(D, o.from);
@@ -441,7 +443,7 @@ export function nodeOf(o, ctx) {
         body: `<blockquote class="ca-quote">${esc(c.text)}<cite>${esc(fill(W.claim.by, c))}</cite></blockquote>${ul((o.findings ?? []).map((/** @type {any} */ f) => `<span class="ca-finding ca-f-${esc(f.finding)}">${esc(D.surface.findings[f.finding])}</span> ${esc(f.proposition)} <span class="ca-quiet">${esc(fill(W.claim.run, { id: runOf(f.run)?.id ?? f.run }))}</span>`))}`,
         more: [
           ...(o.findings ?? []).map((/** @type {any} */ f, /** @type {number} */ i) => rel(`f${i}`, fill(W.claim.finding, { proposition: f.proposition, run: (runOf(f.run)?.id ?? f.run).slice(0, 8), finding: D.surface.findings[f.finding] }), () => ({
-            body: `${p(f.why)}${f.evidence?.length ? f.evidence.map((/** @type {string} */ e) => code(sourceAt(D, e))).join('') : ''}${f.missing ? p(f.missing, 'ca-warn') : ''}`,
+            body: `${p(f.why)}${f.evidence?.length ? f.evidence.map((/** @type {string} */ e) => codeOf(D, sourceAt(D, e))).join('') : ''}${f.missing ? p(f.missing, 'ca-warn') : ''}`,
             more: [],
           }))),
           rel('analysis', W.claim.analysis, () => ({ body: `${p(W.claim.analysisNote)}${out(`go:${ctx.key}`, { dest: 'run-analysis', title: D.surface.away.analysis, href: `${D.sources.blocker.href}?doc=${encodeURIComponent(JSON.stringify({ kind: 'claim', claim: c.id }))}` }, W.claim.open)}`, more: [] })),
@@ -450,21 +452,21 @@ export function nodeOf(o, ctx) {
     }
     case 'runs': {
       const r = sourceAt(D, o.from);
-      return { body: kv([[W.runs.id, r.id], [W.runs.by, r.by], [W.runs.at, r.at], [W.runs.input, JSON.stringify(r.input)], [W.runs.ended, r.outcome ?? (r.denied ? fill(W.runs.denied, r.denied) : r.issue ? r.issue.code : W.runs.unknown)]]), more: [] };
+      return { body: kv([[W.runs.id, r.id], [W.runs.by, r.by], [W.runs.at, r.at], [W.runs.input, { html: inlineOf(D, r.input) }], [W.runs.ended, r.outcome ?? (r.denied ? fill(W.runs.denied, r.denied) : r.issue ? r.issue.code : W.runs.unknown)]]), more: [] };
     }
     case 'blocking': {
       const b = sourceAt(D, o.from);
-      return { body: kv([[W.blocking.waiter, fill(W.blocking.waits, b.waiter)], [W.blocking.holder, fill(W.blocking.holds, b.holder)], [W.blocking.at, b.at]]), more: [rel('whole', W.blocking.whole, () => ({ body: code(b), more: [] }))] };
+      return { body: kv([[W.blocking.waiter, fill(W.blocking.waits, b.waiter)], [W.blocking.holder, fill(W.blocking.holds, b.holder)], [W.blocking.at, b.at]]), more: [rel('whole', W.blocking.whole, () => ({ body: codeOf(D, b), more: [] }))] };
     }
     case 'circuit': {
       const at = circuitAt(D, ctx.beat ?? o.beat);
       return { body: `${p(W.circuitNote)}${out(`go:${ctx.key}`, at, W.openCircuit)}`, more: [] };
     }
     case 'thought': return { body: p(sourceAt(D, o.from)), more: [] };
-    case 'field': { const f = sourceAt(D, o.from); return { body: kv(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), more: cm }; }
-    case 'step': { const st = sourceAt(D, o.from); return { body: `${p(st.does ?? '')}${kv([[W.binding.provider, st.provider ?? W.binding.expression], [W.step.kind, st.kind]])}`, more: [rel('whole', W.step.whole, () => ({ body: code(st), more: [] })), ...cm] }; }
+    case 'field': { const f = sourceAt(D, o.from); return { body: kv(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' ? v : { html: inlineOf(D, v) }])), more: cm }; }
+    case 'step': { const st = sourceAt(D, o.from); return { body: `${p(st.does ?? '')}${kv([[W.binding.provider, st.provider ?? W.binding.expression], [W.step.kind, st.kind]])}`, more: [rel('whole', W.step.whole, () => ({ body: codeOf(D, st), more: [] })), ...cm] }; }
     case 'outcome': { const x = sourceAt(D, o.from); return { body: kv([[W.outcome.id, x.id], [W.outcome.classification, x.classification], [W.outcome.when, x.when]]), more: cm }; }
-    case 'json': return { body: code(sourceAt(D, o.from)), more: cm };
+    case 'json': return { body: codeOf(D, sourceAt(D, o.from)), more: cm };
     default: break;
   }
   return { body: p(fill(W.unknown, o)), more: [] };

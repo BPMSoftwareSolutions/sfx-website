@@ -6,7 +6,10 @@
  *   node designs/coding-agent/scripts/check.mjs --write    pin the rendered observations again (data/observed.json), after the owner has seen the change
  *
  * What it holds:
- *   - the draft contracts compile, each under its own $id, and every data file holds the contract its $schema names;
+ *   - the draft contracts compile, each under its own $id (the languages' against the app's own profile contract,
+ *     contracts/policy/learning-source.schema.json), and every data file holds the contract its $schema names;
+ *   - every language code is drawn in compiles in the app's one editor renderer (src/lib/source-syntax.js): the app's own are the app's,
+ *     the drafted ones aren't yet, no two read the same extension, and each attached file is read in its own, its colours rejoining to its text;
  *   - every glyph the data or the code names is one of the app's sprite (src/views/workbench/icons.js);
  *   - every reference resolves: each line's source pointer names a value its source holds, a group's members are a list, a beat a dividend
  *     line names is a beat of circuit maintenance's agent scene, each reply's after, as, attach and approval name what its conversation holds,
@@ -28,6 +31,7 @@
  *     construct's words are on its lines, its part is a part of the drawn circuit and its pointer a node of the last SEJ, what the code
  *     returned was observed of the file as it is now (scripts/code-run.mjs), the example a difficulty names differs at its revision and every
  *     example is the same at the last, and the run the conversation plays is admitted, ends in success and is the same as the code;
+ *   - every block of code and every JSON value a line opens onto, three levels down, is drawn in colour in a language D.languages declares;
  *   - every screen's rendered observations are the ones pinned in data/observed.json.
  */
 import fs from 'node:fs';
@@ -42,6 +46,8 @@ const { beatsOf, act, opens, leftOut, replay } = await import(pathToFileURL(path
 const { initial, view, viewOf, observe, threadOf, transcriptOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { sourceAt, pointer: pointerAt, revOf, examplesOf, outcomeOf, nodeOf, keysOf } = await import(pathToFileURL(path.join(DESIGN, 'js/inspect.js')).href);
 const { entriesOf, conversationOf } = await import(pathToFileURL(path.join(DESIGN, 'js/stream.js')).href);
+const { languageOf } = await import(pathToFileURL(path.join(DESIGN, 'js/syntax.js')).href);
+const { compileGrammar } = await import(pathToFileURL(path.join(ROOT, 'src/lib/source-syntax.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -55,6 +61,8 @@ const tryTo = (f, found, at) => { try { f(); } catch (e) { found.push(`${at}: ${
 
 // ------------------------------------------------------------------ contracts
 const ajv = new Ajv2020({ allErrors: true, strict: false });
+// The app's own language profile contract, which the drafted profiles are held to (contracts/languages.draft.schema.json names it by $id).
+ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts/policy/learning-source.schema.json'), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();
@@ -355,9 +363,38 @@ const pins = [];
   report(`each of the ${Object.keys(D.programs).length} code files' programs holds what its conversation says of it`, found);
 }
 
-// ------------------------------------------------------------------ every relation draws
+// ------------------------------------------------------------------ the languages code is drawn in
 {
   const found = [];
+  const L = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/languages.json'), 'utf8'));
+  const app = JSON.parse(fs.readFileSync(path.join(ROOT, L.app.path), 'utf8')).languages;
+  for (const id of L.app.uses) if (!app[id]) found.push(`app.uses: ${id} isn't one of the app's profiles`);
+  for (const id of Object.keys(L.languages)) if (app[id]) found.push(`languages: ${id} is the app's already; name it in app.uses`);
+  /** @type {Map<string, string>} */
+  const reads = new Map();
+  for (const [id, x] of Object.entries(D.languages)) {
+    for (const e of x.extensions) { if (reads.has(e)) found.push(`${e} is read by both ${reads.get(e)} and ${id}`); reads.set(e, id); }
+    tryTo(() => compileGrammar(x.grammar ?? {}), found, id);
+  }
+  for (const [pid, P] of Object.entries(D.programs)) {
+    const id = languageOf(D, P.file);
+    if (!id) { found.push(`${pid}: no language reads ${P.file}`); continue; }
+    const lines = compileGrammar(D.languages[id].grammar ?? {})(P.code);
+    if (lines.map((l) => l.map((t) => t.text).join('')).join('\n') !== P.code) found.push(`${pid}: its tokens in ${id} aren't its text`);
+    if (!lines.some((l) => l.some((t) => t.role))) found.push(`${pid}: nothing of it is drawn in colour`);
+  }
+  report(`the ${Object.keys(D.languages).length} languages code is drawn in compile, and each of the ${Object.keys(D.programs).length} files is read in its own`, found);
+}
+
+// ------------------------------------------------------------------ every relation draws
+/** A node's body and those of its relations, depth levels down. @param {any} node @param {number} depth @returns {string[]} */
+const bodiesOf = (node, depth) => [node.body, ...(depth > 0 ? node.more.flatMap((/** @type {any} */ r) => bodiesOf(r.node(), depth - 1)) : [])];
+/** A block or inline value of code: its element, its language and what it holds. */
+const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^"]*)")?[^>]*>([\s\S]*?)<\/\1>/g;
+{
+  const found = [];
+  /** @type {string[]} */
+  const colourless = [];
   for (const [id, e] of Object.entries(ends)) {
     for (const th of e.open.threads) for (const t of th.turns) {
       const conv = conversationOf(t, D);
@@ -368,11 +405,19 @@ const pins = [];
           const node = nodeOf(x.object, ctx);
           if (/undefined|NaN|\[object /.test(node.body.replace(/<[^>]*>/g, ''))) throw new Error('draws undefined, NaN or [object');
           for (const k of keysOf(node, ctx.key, 3)) if (!k) throw new Error('a relation without an id');
+          for (const body of bodiesOf(node, 3)) {
+            for (const m of body.matchAll(/<pre(?![^>]*data-language)[^>]*>/g)) throw new Error(`a block of code in no language: ${m[0]}`);
+            for (const m of body.matchAll(CODE)) {
+              if (!m[2] || !D.languages[m[2]]) throw new Error(`a ${m[1]} in no language it declares: ${m[3].replace(/<[^>]*>/g, '').slice(0, 60)}`);
+              if (!m[3].includes('wb-ls-syn-')) colourless.push(`${id} ${ctx.key}: ${m[2]} ${m[3].replace(/<[^>]*>/g, '').slice(0, 60)}`);
+            }
+          }
         }, found, `${id} ${ctx.key}`);
       }
     }
   }
   report('every line of every scene opens onto its object, three levels down', found);
+  report('every block of code and every JSON value those objects draw is in colour, in a language its profile declares', [...new Set(colourless)]);
 }
 
 // ------------------------------------------------------------------ pinned observations

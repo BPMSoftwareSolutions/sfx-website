@@ -10,7 +10,7 @@
     "sizes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 } }
   },
   "properties": {
-    "sql": {"allOf":[{"$ref":"#/$defs/sizes"},{"required":["explorerW","line","gutter","paneH","openUnder"]}],"description":"SQL’s sizes: Object Explorer’s width, a line of source and its gutter, the pane under the editor, and how few objects a folder holds to open on its own."},
+    "sql": {"allOf":[{"$ref":"#/$defs/sizes"},{"required":["explorerW","explorerMin","explorerMax","propsW","propsMin","propsMax","paneH","paneMin","editorMin","split","splitStep","dock","menubar","toolbar","status","line","font","gutter","zoom","zoomMin","zoomMax","zoomStep","gridZoom","batchMs","tickMs","colMin","colMax","colChar","colPad","page","suggestRows","suggestW","openUnder","tabSize","rowHead"]}],"description":"SQL’s sizes: Object Explorer’s and Properties’ widths and how narrow or wide a drag may make them, the results pane’s height and how small the pane and the editor may get, a splitter, a hidden window’s dock, the menu bar, toolbar and status bar, a line of source, its font and gutter, the editor’s and the grid’s zoom with its bounds and step, how long a batch takes in the simulation and how often a running query is redrawn, a results column’s bounds and the width of a character in it and of the row numbers, how many rows Page Up and Page Down move, how many suggestions show before the list scrolls, and how few objects a folder holds to open on its own."},
     "$schema": { "const": "../contracts/look.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
     "canvas": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["pad", "title", "head", "width", "gutter", "rowGap"] }] },

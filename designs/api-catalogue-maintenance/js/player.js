@@ -2,7 +2,9 @@
 /**
  * The scene player (the circuit maintenance design's, replaying these screens' scenes through js/scene.js): plays a scene's beats on the screens
  * themselves. A cursor moves to each part, presses it (the part's own command, the one a
- * person's click sends), types into fields a character at a time, hovers to open what a part says; each beat's words are its caption. Step back
+ * person's click sends, held with Shift or Ctrl where the beat says), right-clicks it for its menu, types into fields a character at a time,
+ * hovers to open what a part says; a query a press starts runs on the page's own clock, and the press waits for it unless the beat says not
+ * to; each beat's words are its caption. Step back
  * and forward (each state is the scene replayed to there, js/scene.js replay), restart, change the speed, turn captions off, or take your turn:
  * the player cues each part and waits for your own click. Its words and timing are data (surface.json player, look.json player).
  *
@@ -127,13 +129,20 @@ export function mount(cm, q) {
     for (const a of b.do) {
       live(t);
       if (a.wait) { await sleep(a.wait / speed(), t); continue; }
-      const target = a.click ?? a.type ?? a.hover;
+      const target = a.click ?? a.type ?? a.hover ?? a.menu;
       const el = await find(target, t);
       if (a.hover) {
         await moveTo(el, t);
         el.classList.add('is-hover');
         if (el.closest('.canvas')) cm.pop(target);
         try { await sleep(P.hover / speed(), t); } finally { el.classList.remove('is-hover'); cm.unpop(); }
+      } else if (a.menu) {
+        await moveTo(el, t);
+        ripple();
+        const m = JSON.parse(el.dataset.menu ?? 'null');
+        if (m) cm.dispatch({ menu: { ...m.menu, at: cm.at(el) } }, target);
+        await sleep(P.click / speed(), t);
+        live(t);
       } else if (a.click) {
         if (guided) { await yourTurn(el, target, t); }
         else {
@@ -141,7 +150,10 @@ export function mount(cm, q) {
           ripple();
           el.classList.add('is-press');
           await sleep(P.click / speed(), t);
-          await cm.dispatch(JSON.parse(el.dataset.cmd ?? '{}'), target);
+          let c = JSON.parse(el.dataset.cmd ?? '{}');
+          if (c.pick && (a.shift || a.ctrl)) c = { ...c, pick: { ...c.pick, shift: !!a.shift, ctrl: !!a.ctrl } };
+          const done = cm.dispatch(c, target);
+          if (a.await !== false) await done;
         }
         live(t);
       } else if (a.type) {

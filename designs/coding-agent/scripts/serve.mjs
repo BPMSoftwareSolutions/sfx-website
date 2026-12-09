@@ -3,7 +3,7 @@
  * Serves the coding agent design on this machine only (127.0.0.1), GET only: its pages, scripts, styles, data and contracts; bundle.json,
  * everything the pages read, put together from data/ on every request (scripts/bundle.mjs); icons.svg, the app's own icon sprite; the
  * Workbench's own stylesheets and fonts (public/css, public/fonts) and the modules its conversation is drawn with (its icons and emblem,
- * src/views/workbench, with what they import); and circuit maintenance's engine, read where that design keeps it, for its SEJ evaluator.
+ * src/views/workbench, with what they import, and its one editor renderer's lexer, src/lib/source-syntax.js, which draws code in colour); and circuit maintenance's engine, read where that design keeps it, for its SEJ evaluator.
  * The destinations a line opens, Circuit Maintenance and Run Analysis, are those designs' own servers, started beside this one on free
  * ports and closed with it, and answered through this one at their own addresses (/designs/<design>/), with what their pages read from
  * elsewhere (asked of the destination whose page asked), so a page names each beside its own (../<design>/<page>) and it opens as it is,
@@ -29,8 +29,10 @@ const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'cont
 const SHARED = [
   { at: '/css/site.css', file: 'public/css/site.css' },
   { at: '/css/workbench.css', file: 'public/css/workbench.css' },
+  { at: '/css/workbench-learning.css', file: 'public/css/workbench-learning.css' },
   { at: '/fonts/', dir: 'public/fonts/' },
   { at: '/src/lib/html.js', file: 'src/lib/html.js' },
+  { at: '/src/lib/source-syntax.js', file: 'src/lib/source-syntax.js' },
   { at: '/src/generated/tokens.js', file: 'src/generated/tokens.js' },
   { at: '/src/views/workbench/icons.js', file: 'src/views/workbench/icons.js' },
   { at: '/src/views/workbench/art.js', file: 'src/views/workbench/art.js' },
