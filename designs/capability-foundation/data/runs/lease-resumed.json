@@ -1,0 +1,118 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "lease-resumed",
+  "use": "lease",
+  "digest": "sha256:ac577bb6e027d49664b815d2f8a0948644f783e51e72e6fd2921f724490ae42e",
+  "follows": {
+    "run": "lease-held",
+    "from": "fulfill"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 49,
+    "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "e1",
+      "capability": "resume-obligation",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    },
+    {
+      "key": "e2",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "light": "prior",
+      "observed": "Generation 49 is active: every command compiles and the pointer names it.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:40b7eba89f2a0c8452aaf5cc1d3433b28d7865e230d2881d99ef17f0c47a4604",
+        "run": "lease-held"
+      },
+      "expected": "The selected generation is 49."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "light": "prior",
+      "observed": "66 of 66 activation fixtures end as expected.",
+      "expected": "Every activation fixture ends at its declared outcome.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:6bb85ed1e3bed11333e6dae7ec324cc39c7c3ede1e5167a96d3d8c1f549d64bf",
+        "run": "lease-held"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "resume-obligation",
+        "establish-fulfillment"
+      ],
+      "light": "done",
+      "expected": "A cited answer read by the engineer in the conversation where they asked.",
+      "observed": "The engineer read the answer in the original conversation and opened its lease citation.",
+      "beat": "coding-agent/question#source",
+      "receipt": {
+        "id": "r-read",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:e33bad22038c031aecc743d5c603b95af549bc7d8586b77bfd61f9610d7cf75b"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "active",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "The catalogue that answers is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "All activation fixtures pass",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "A cited answer reaches the engineer in the same conversation",
+        "met": true,
+        "receipt": "r-read"
+      }
+    ]
+  }
+}

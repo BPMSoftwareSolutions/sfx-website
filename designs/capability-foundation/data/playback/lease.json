@@ -1,0 +1,112 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "lease",
+  "use": "lease",
+  "short": "Lease",
+  "title": "Finish a question that every fixture said was ready",
+  "about": "Generation 49 passed all 66 activation fixtures and the engineer's question about a lease was never answered. The lifecycle keeps Verified and Fulfilled apart, finds the first unmet obligation, and carries the same request on until the engineer reads a cited answer.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed"
+  ],
+  "start": {
+    "run": "lease-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "What passed?",
+      "beats": [
+        {
+          "id": "activate",
+          "say": "Generation 49 is active. Open the receipt to see which generation the catalogue selected.",
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ]
+        },
+        {
+          "id": "verified",
+          "say": "All 66 activation fixtures passed. That gives us a verification receipt for this generation.",
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ]
+        },
+        {
+          "id": "unfulfilled",
+          "say": "The engineer still has no answer. Look at the promise we kept when they asked their question.",
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ]
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We can repeat the checks or pick up the question where it stopped.",
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "title": "Finish the question",
+      "beats": [
+        {
+          "id": "resume",
+          "say": "We keep the same request and both receipts. Only the answer is missing, so we resume there.",
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            }
+          ]
+        },
+        {
+          "id": "answered",
+          "say": "The answer is back in the same conversation. Open the first paragraph to see what supports it.",
+          "do": [
+            {
+              "click": "frame:answered"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "Here’s the passage about the run that holds the lease and the refusal the second run receives. The engineer can check the answer against that source.",
+          "do": [
+            {
+              "click": "frame:source"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "say": "The engineer has read the cited answer. That gives us the missing receipt, and generation 49 stays in place.",
+          "do": [
+            {
+              "click": "act:finish"
+            },
+            {
+              "click": "state:fulfilled"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

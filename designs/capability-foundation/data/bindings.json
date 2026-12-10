@@ -1,0 +1,68 @@
+{
+  "stages": {
+    "discover": "list-capabilities",
+    "specify": "author-capability",
+    "declare": "store-declaration",
+    "validate": "trial",
+    "authorize": "scoped-grant",
+    "publish": "publish-host-capabilities",
+    "activate": "publish-host-capabilities",
+    "resolve": "resolve-as-caller",
+    "execute": "execute-declared-capability",
+    "observe": "read-run-evidence",
+    "verify": "run-host-catalog-fixture",
+    "fulfill": "establish-fulfillment",
+    "evolve": "re-pin"
+  },
+  "throughout": [
+    "scoped-grant",
+    "reconcile-effect"
+  ],
+  "resume": "resume-obligation",
+  "needs": {
+    "resolve-as-caller": [
+      "caller scope subject",
+      "resolve",
+      "RESOLVED"
+    ],
+    "scoped-grant": [
+      "actor effect scope expiry manifestDigest",
+      "check-scope",
+      "GRANTED"
+    ],
+    "reconcile-effect": [
+      "effectKey",
+      "read-effect",
+      "COMMITTED ABSENT"
+    ],
+    "resume-obligation": [
+      "request checkpoint receipts",
+      "resume-turn",
+      "RESUMED"
+    ],
+    "establish-fulfillment": [
+      "request audience obligations receipts",
+      "check-obligations",
+      "FULFILLED"
+    ]
+  },
+  "outside": {
+    "discover-agent-capabilities": "Search is limited to MCP-enabled identities in one namespace.",
+    "resolve-governed-scenario-route": "Route admission does not return a named caller’s selected input contract and bindings.",
+    "check-capability-feature-conformance": "Feature evidence is narrower than a whole declaration trial.",
+    "determine-shape-conformance": "Shape dispositions leave implementation admission undecided.",
+    "determine-behavioral-conformance": "Language fixture coverage does not establish all dependency bindings.",
+    "qualify-provider-candidate-completeness": "Provider candidate completeness precedes feasibility and whole-circuit validation.",
+    "admit-capability-authority": "Admitting proof-complete authority does not issue a scoped, expiring grant.",
+    "compile-declared-authority": "Compilation belongs in the catalogue under the authoring decision.",
+    "determine-authority-conformance": "Comparing authority relationships does not grant permission.",
+    "read-delegation-lineage": "Delegation lineage records earlier work and cannot grant the next effect.",
+    "publish-capability-change": "Estate mainline publication is outside catalogue authoring.",
+    "reproduce-target-execution-vector": "Projection planning does not prove observed outcomes.",
+    "verify-admitted-capability-lifecycle": "Portable lifecycle verification includes packaging and realization and does not establish audience delivery.",
+    "prove-workflow-resumption": "A workflow resumption proof does not resume arbitrary retained requests.",
+    "reconcile-capability-references": "This reconciles capability references rather than the result of an effect key.",
+    "fulfill-flight-objective": "Delegating a flight step to OV5 does not prove that the original audience received the result.",
+    "record-capability-outcome": "Recording a worker outcome does not prove audience delivery."
+  }
+}

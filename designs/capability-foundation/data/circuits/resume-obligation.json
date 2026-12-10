@@ -1,0 +1,91 @@
+{
+  "$schema": "../../contracts/circuit.draft.schema.json",
+  "source": {
+    "file": "designs/capability-foundation/data/bindings.json",
+    "read": "2026-12-10T23:36:48.317Z",
+    "model": 0,
+    "definition": "sha256:4a5c73279e7f1e0b2078fde784fb93c7b98509df7f0861a346a99ceafc323cfe",
+    "authority": {
+      "id": "resume-obligation.v1",
+      "version": 0,
+      "digest": "sha256:38dd09aef64096b6cfa881984d1b38b6ccc34b40d30a09af29a1b3d1a0675dc1"
+    }
+  },
+  "id": "resume-obligation",
+  "name": "resume-obligation",
+  "namespace": "design:catalogue",
+  "emblem": null,
+  "words": {
+    "actor": "caller",
+    "intent": "Continue the retained request at its first missing obligation in the original conversation.",
+    "outcome": "RESUMED / HELD",
+    "promise": null,
+    "columns": "filled"
+  },
+  "label": "current",
+  "identity": {
+    "family": "resume-obligation",
+    "siblings": [],
+    "callers": [
+      "capability-lifecycle"
+    ],
+    "product": false,
+    "domain": null,
+    "proposed": null,
+    "disposition": null
+  },
+  "experience": null,
+  "given": {
+    "contract": "resume-obligation-request.v1",
+    "fields": [
+      {
+        "name": "request",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "checkpoint",
+        "type": "object",
+        "required": true
+      },
+      {
+        "name": "receipts",
+        "type": "array",
+        "required": true
+      }
+    ]
+  },
+  "event": {
+    "id": "resume-obligation-requested",
+    "state": null
+  },
+  "providers": [],
+  "slots": [],
+  "operations": [
+    {
+      "name": "resume-turn",
+      "kind": "other",
+      "slot": null,
+      "provider": null,
+      "calls": null,
+      "dispatch": false,
+      "language": "plain",
+      "binding": "{\"need\":\"capability-foundation#resume-obligation\",\"accept\":\"Continue the retained request at its first missing obligation in the original conversation.\"}",
+      "digest": "sha256:fb1d099114ee36183dbf7121543d0522f2d64e2266260176c856ff3e2d77a2ad"
+    }
+  ],
+  "then": {
+    "contract": "resume-obligation-result.v1",
+    "variants": [
+      {
+        "id": "RESUMED",
+        "classification": "success"
+      },
+      {
+        "id": "HELD",
+        "classification": "failure"
+      }
+    ],
+    "named": []
+  }
+}

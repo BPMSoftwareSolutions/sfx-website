@@ -1,0 +1,53 @@
+{
+  "$schema": "../contracts/look.draft.schema.json",
+  "about": "Lifecycle review in API catalogue maintenance. The lease playback is a simulation.",
+  "engine": "designs/circuit-maintenance/data/look.json",
+  "canvas": {
+    "pad": 18,
+    "gap": 8,
+    "rowGap": 16,
+    "chip": {
+      "w": 132,
+      "h": 46
+    },
+    "blueprint": {
+      "w": 180,
+      "h": 76
+    },
+    "operation": {
+      "w": 96,
+      "h": 38
+    }
+  },
+  "lens": {
+    "tile": {
+      "w": 148,
+      "h": 76
+    },
+    "max": 12
+  },
+  "run": {
+    "hop": 220,
+    "call": 340,
+    "linger": 400
+  },
+  "estate": {
+    "chip": {
+      "w": 250,
+      "h": 130
+    },
+    "gap": 16,
+    "appear": 220
+  },
+  "player": {
+    "beat": 6300,
+    "speeds": [
+      0.5,
+      1,
+      1.5,
+      2,
+      4
+    ]
+  },
+  "phone": 390
+}

@@ -1,5 +1,25 @@
 # Capability foundation: the transformation
 
+## Review checkpoint, 2026-12-10
+
+Steps 1 and 2 are ready for the owner's walk. [Start the design](README.md#review-the-lifecycle-canvas-and-the-lease-question). The remaining eleven cases, needs register, review page and retirement of the first version follow the owner's review.
+
+The SELECT read found all 32 candidates in model 34. [The read](data/candidates.json) pins versions and installed definition digests. [Lifecycle](data/lifecycle.json) places 15 estate providers in the lanes for the parts they perform. [Bindings](data/bindings.json) records why the other 17 stay outside. The 19 estate writers remain excluded separately. Served here means the installed declaration supplies the named part. This read did not execute the providers.
+
+All six proposed additions remain. For example, catalogue search finds declarations, while resolution for Availability must show what the named caller can select. Publication delivery can check bytes, while the lease request needs the engineer's read in the original conversation. The circuit binds proposed work by its design digest. A requirement without a retained circuit shows its standing. The two host responsibilities use the installed image digest.
+
+The review server reads the catalogue shell and circuit engine where they live. The additional Lifecycle bundle measures about 272 KB before compression, including the blueprint projections. The host shell, shared assets and framed coding agent load separately. Playback uses local simulation data. The original lease and screen records keep their paths until retirement, so the replacement uses [playback/lease.json](data/playback/lease.json) and [lifecycle-screens.json](data/lifecycle-screens.json) during review.
+
+From the repository root run the following checks.
+
+```
+node designs/capability-foundation/scripts/contracts.mjs
+node designs/capability-foundation/scripts/check-lifecycle.mjs
+node designs/capability-foundation/scripts/look-lifecycle.mjs
+```
+
+The last command uses real pointer input at both widths in both themes. To refresh the source comparison, `scripts/read.mjs --check` compares the installed identities and digests and `scripts/blueprints.mjs --check` compares the 15 estate projections using circuit maintenance's own SELECT reader. Both need the local estate sign-in. `scripts/derive.mjs` materializes the design circuits and simulation digests from the bindings and runs. Its check runs inside the local contract check.
+
 The first version of this design (commit `ef775770`) is being replaced. The owner, 2026-12-10: “The UX/UI design seems rigid and very generic, and appears to have deviated from our more in-depth, engineering design approach.”
 
 This is the plan for what replaces it. It's built the way the [coding agent](../coding-agent/README.md), [API catalogue maintenance](../api-catalogue-maintenance/README.md) and [Run Analysis](../run-analysis/README.md) are built. The commission hasn't changed: [reusable-foundational-capabilities.md](reusable-foundational-capabilities.md). The contracts are drafted in [contracts/](contracts/), and they hold now:

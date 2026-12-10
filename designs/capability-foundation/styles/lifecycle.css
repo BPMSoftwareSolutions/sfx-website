@@ -1,0 +1,458 @@
+.lc-active #app > .stage,
+.lc-active .viewbar .hint,
+.lc-active .viewbar .cam {
+  visibility: hidden;
+}
+.lc-active .viewbar .seg-b.on:not(#lc-tab) {
+  color: var(--ink2);
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+body:has(#lc-tab) .viewbar {
+  overflow-x: auto;
+}
+#lc:not([hidden]) {
+  position: fixed;
+  inset: 100px 0 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  z-index: 4;
+}
+:is(#lc, #lc-dialog) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  border-radius: 8px;
+  padding: 7px 11px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  min-height: 34px;
+}
+:is(#lc, #lc-dialog) button:is(:hover, :focus-visible, .selected) {
+  background: var(--raise);
+  border-color: var(--cyan);
+}
+:is(#lc, #lc-dialog) button.primary,
+#lc button[data-lc='toggle'] {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+}
+#lc .scroll {
+  overflow: auto;
+  flex: 1;
+  padding: 0 20px 36px;
+  scrollbar-gutter: stable;
+}
+#lc .bar,
+#lc header,
+#lc .controls,
+#lc-dialog header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+}
+#lc .bar {
+  padding: 6px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+#lc .bar small,
+#lc header em,
+#lc aside strong,
+#lc-dialog header strong {
+  margin-right: auto;
+}
+#lc em {
+  font: 600 11px monospace;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+#lc small,
+#lc-dialog small {
+  display: block;
+  color: var(--ink2);
+  font-size: 12px;
+}
+:is(#lc, #lc-dialog) button.tool {
+  padding: 6px 8px;
+}
+#lc .drawing {
+  overflow: auto;
+  max-height: 36vh;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background:
+    radial-gradient(var(--line) 0.75px, transparent 1px) 0 0/16px 16px,
+    var(--bg2);
+}
+#lc .drawing.expanded {
+  max-height: 80vh;
+}
+#lc .bp {
+  display: block;
+  height: auto;
+  max-width: none;
+}
+#lc .drawing > .bp {
+  min-width: 760px;
+  margin: auto;
+}
+#lc h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin: 13px 0 6px;
+}
+#lc h3 .ic {
+  color: var(--blue);
+  width: 16px;
+}
+#lc .guides,
+#lc .tiles,
+#lc .shelf {
+  display: flex;
+  gap: 7px;
+  overflow: auto;
+  padding: 2px 0 5px;
+}
+#lc .guide {
+  flex: 1 0 auto;
+  justify-content: flex-start;
+  border-radius: 7px;
+}
+#lc .guide .ic,
+#lc .provider .ic {
+  color: var(--tone, var(--ink3));
+}
+#lc .off {
+  color: var(--ink2);
+}
+#lc .current {
+  --tone: var(--cyan);
+  border-color: var(--cyan);
+}
+#lc :is(.done, .prior) {
+  --tone: var(--green);
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, var(--panel));
+}
+#lc .held {
+  --tone: var(--amber);
+  border-color: var(--amber);
+}
+#lc [data-row='circuit'] .guide {
+  font-size: 12px;
+  padding: 5px 7px;
+}
+#lc [data-row='circuit'] h3 {
+  display: none;
+}
+#lc [data-row='circuit'] {
+  margin-top: 6px;
+}
+#lc aside {
+  margin-top: 10px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 4px 15px 9px;
+}
+#lc aside header > .ic {
+  color: var(--cyan);
+}
+#lc aside p {
+  margin: 0 0 5px;
+  color: var(--ink2);
+}
+#lc .tiles .guide {
+  flex: 1 0 145px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 10px;
+}
+#lc .tiles .ic {
+  width: 25px;
+  height: 25px;
+  color: var(--tone, var(--blue));
+}
+#lc .tiles span,
+#lc .tiles small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lc .provider,
+#lc .branch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  flex: 0 0 238px;
+  align-content: start;
+}
+#lc .provider > b {
+  overflow-wrap: anywhere;
+}
+#lc .provider :is(.bp, small, .need),
+#lc .branch > * {
+  grid-column: 1/-1;
+}
+#lc .provider .bp {
+  width: 100%;
+  height: 80px;
+}
+#lc .need {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 80px;
+  justify-content: center;
+  color: var(--ink2);
+}
+#lc .tree {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px;
+}
+#lc .tree > div {
+  width: min(290px, 100%);
+}
+#lc .branch {
+  width: 100%;
+}
+#lc .branch .bp {
+  height: 105px;
+  width: 100%;
+}
+#lc footer {
+  border-top: 1px solid var(--line2);
+  background: var(--panel);
+  padding: 9px 20px 3px;
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+#lc .caption b {
+  color: var(--cyan);
+  margin-right: 10px;
+}
+#lc input[type='range'] {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--blue);
+}
+#lc select,
+#lc-dialog input {
+  background: var(--panel2);
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  padding: 7px;
+  border-radius: 6px;
+}
+#lc .frame {
+  position: absolute;
+  inset: 0 0 104px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  align-items: flex-end;
+  z-index: 1;
+}
+#lc iframe {
+  width: 100%;
+  flex: 1;
+  border: 0;
+}
+#lc-dialog {
+  width: min(650px, 95vw);
+  max-height: 86vh;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+#lc-dialog::backdrop {
+  background: #020713ab;
+}
+#lc-dialog button {
+  margin: 4px;
+}
+#lc-dialog .fact {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#lc-dialog .fact .ic {
+  color: var(--cyan);
+}
+#lc-dialog:has(textarea) {
+  width: min(1050px, 95vw);
+}
+#lc-dialog .ca-edit {
+  display: grid;
+  overflow: auto;
+  max-height: 56vh;
+  background: var(--bg);
+  border: 1px solid var(--line2);
+}
+#lc-dialog :is(.ca-edit-paint, .ca-edit-ta) {
+  grid-area: 1/1;
+  font:
+    14px/1.55 Consolas,
+    monospace;
+  white-space: pre;
+  padding: 12px;
+  margin: 0;
+  border: none;
+  tab-size: 2;
+  min-width: 100%;
+  width: max-content;
+}
+#lc-dialog .ca-edit-paint code {
+  font: inherit;
+}
+#lc-dialog .ca-edit-ta {
+  width: 100%;
+  height: 100%;
+  color: transparent;
+  caret-color: var(--ink);
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  .lc-active .viewbar .seg-b span {
+    display: inline;
+  }
+  .lc-active .viewbar .seg-b {
+    flex: none;
+  }
+  #lc .scroll {
+    padding: 0 10px 25px;
+  }
+  #lc .bar,
+  #lc footer {
+    padding: 6px 9px;
+  }
+  #lc .bar strong,
+  #lc .controls [data-lc='your'] span {
+    display: none;
+  }
+  #lc .drawing {
+    max-height: 23vh;
+  }
+  #lc .drawing > .bp {
+    min-width: 690px;
+  }
+  #lc .controls {
+    gap: 4px;
+  }
+  #lc input[type='range'] {
+    order: 2;
+    flex-basis: 100%;
+  }
+  #lc .frame {
+    bottom: 172px;
+  }
+  #lc .caption {
+    font-size: 13px;
+  }
+  #lc .guides:not([data-row='circuit'] .guides) {
+    flex-wrap: wrap;
+  }
+  #lc .guide {
+    padding: 5px 8px;
+  }
+  #lc aside {
+    padding: 5px 9px;
+  }
+  #lc .tiles .guide {
+    flex-basis: 155px;
+  }
+}
+#lc .frame {
+  bottom: var(--footer);
+}
+#lc-tip {
+  position: fixed;
+  z-index: 35;
+  pointer-events: none;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: min(350px, 94vw);
+  padding: 11px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--raise);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+#lc [data-row='states'] .off.selected {
+  border-color: var(--line2);
+  outline: 1px dashed var(--ink3);
+  outline-offset: -4px;
+  color: var(--ink2);
+}
+@media (max-width: 700px) {
+  #lc .bar {
+    gap: 4px;
+  }
+  #lc .bar > svg {
+    display: none;
+  }
+  #lc .bar button {
+    padding: 5px;
+  }
+  #lc .scroll > header button span {
+    display: none;
+  }
+  #lc .scroll > header {
+    gap: 4px;
+  }
+  #lc .scroll > header b {
+    width: 100%;
+  }
+  #lc .scroll > header button {
+    padding: 6px;
+  }
+  #lc .scroll > header em {
+    font-size: 10px;
+  }
+  #lc .drawing.expanded > .bp {
+    min-width: 1700px;
+  }
+}
+.lc-crumb,
+.lc-active #app .crumbs > :not(.lc-crumb) {
+  display: none !important;
+}
+.lc-active #app .crumbs > .lc-crumb {
+  display: inline-flex !important;
+}
+#lc .drawing > .bp {
+  max-width: none;
+}
+#lc .drawing {
+  scrollbar-width: thin;
+}
+#lc .tree .branch {
+  border-color: var(--violet);
+}

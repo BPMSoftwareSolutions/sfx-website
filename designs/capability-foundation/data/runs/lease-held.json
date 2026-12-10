@@ -1,0 +1,112 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "lease-held",
+  "use": "lease",
+  "digest": "sha256:2b600ce17e5c1db662a63389eecfc0b6a72e409b6d5df1c28c3a551f30699dc0",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 49,
+    "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "e1",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "e2",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "e3",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "light": "done",
+      "observed": "Generation 49 is active: every command compiles and the pointer names it.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:40b7eba89f2a0c8452aaf5cc1d3433b28d7865e230d2881d99ef17f0c47a4604"
+      },
+      "expected": "The selected generation is 49."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "light": "done",
+      "observed": "66 of 66 activation fixtures end as expected.",
+      "expected": "Every activation fixture ends at its declared outcome.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:6bb85ed1e3bed11333e6dae7ec324cc39c7c3ede1e5167a96d3d8c1f549d64bf"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "light": "held",
+      "code": "OBLIGATION_UNMET",
+      "observed": "The conversation holds the question and no answer. The engineer has read nothing.",
+      "expected": "A cited answer read by the engineer in the conversation where they asked.",
+      "beat": "coding-agent/question#ask"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "active",
+      "verified"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "The catalogue that answers is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "All activation fixtures pass",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "A cited answer reaches the engineer in the same conversation",
+        "met": false
+      }
+    ]
+  }
+}

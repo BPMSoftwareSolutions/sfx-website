@@ -1,0 +1,258 @@
+{
+  "$schema": "../contracts/screens.draft.schema.json",
+  "about": "The lease held and completed in both themes and at both widths. The first design keeps its own screens until retirement.",
+  "screens": [
+    {
+      "id": "unfulfilled-1360-dark",
+      "scene": "lease",
+      "beat": "unfulfilled",
+      "width": 1360,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "done",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "active",
+          "verified"
+        ],
+        "estate": 4,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+      }
+    },
+    {
+      "id": "read-1360-dark",
+      "scene": "lease",
+      "beat": "read",
+      "width": 1360,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "prior",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "active",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 3,
+        "tiles": 4,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+      }
+    },
+    {
+      "id": "unfulfilled-390-light",
+      "scene": "lease",
+      "beat": "unfulfilled",
+      "width": 390,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "done",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "active",
+          "verified"
+        ],
+        "estate": 4,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+      }
+    },
+    {
+      "id": "read-390-light",
+      "scene": "lease",
+      "beat": "read",
+      "width": 390,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "prior",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "active",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 3,
+        "tiles": 4,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+      }
+    },
+    {
+      "id": "unfulfilled-390-dark",
+      "scene": "lease",
+      "beat": "unfulfilled",
+      "width": 390,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "done",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "active",
+          "verified"
+        ],
+        "estate": 4,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+      }
+    },
+    {
+      "id": "read-390-dark",
+      "scene": "lease",
+      "beat": "read",
+      "width": 390,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "prior",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "active",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 3,
+        "tiles": 4,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+      }
+    },
+    {
+      "id": "unfulfilled-1360-light",
+      "scene": "lease",
+      "beat": "unfulfilled",
+      "width": 1360,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "done",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "active",
+          "verified"
+        ],
+        "estate": 4,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+      }
+    },
+    {
+      "id": "read-1360-light",
+      "scene": "lease",
+      "beat": "read",
+      "width": 1360,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "activate": "prior",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "active",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 3,
+        "tiles": 4,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+      }
+    }
+  ]
+}

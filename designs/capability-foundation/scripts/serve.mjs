@@ -85,7 +85,11 @@ export function start(port = 0) {
       );
   });
 }
+import { preview } from './lifecycle.mjs';
+export function review(port = 0) {
+  return preview(serve, port);
+}
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--port');
-  console.log((await start(i < 0 ? 4197 : Number(process.argv[i + 1]))).url);
+  console.log((await review(i < 0 ? 4197 : Number(process.argv[i + 1]))).url);
 }

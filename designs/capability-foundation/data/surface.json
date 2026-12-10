@@ -1,0 +1,202 @@
+{
+  "$schema": "../contracts/surface.draft.schema.json",
+  "about": "Lifecycle review in API catalogue maintenance. The lease playback is a simulation.",
+  "top": {
+    "brand": "SideFX",
+    "trail": [
+      "API catalogue maintenance",
+      "Lifecycle"
+    ],
+    "simulation": "Simulation",
+    "find": "Find",
+    "address": "Copy address",
+    "theme": "Theme",
+    "phone": "Phone"
+  },
+  "viewbar": [
+    {
+      "id": "catalogue",
+      "word": "The catalogue",
+      "glyph": "catalog"
+    },
+    {
+      "id": "circuit",
+      "word": "Its circuit",
+      "glyph": "route"
+    },
+    {
+      "id": "consumer",
+      "word": "Consumers",
+      "glyph": "chat"
+    },
+    {
+      "id": "lifecycle",
+      "word": "Lifecycle",
+      "glyph": "stages",
+      "here": true
+    },
+    {
+      "id": "area",
+      "word": "Engineering",
+      "glyph": "network"
+    },
+    {
+      "id": "gcp",
+      "word": "Google Cloud",
+      "glyph": "cloud"
+    },
+    {
+      "id": "sql",
+      "word": "SQL",
+      "glyph": "database"
+    }
+  ],
+  "rows": {
+    "circuit": {
+      "word": "Lifecycle circuit",
+      "glyph": "route",
+      "sub": "Select a stage to see its bindings."
+    },
+    "states": {
+      "word": "Readiness",
+      "glyph": "verified",
+      "sub": "Each light needs its own receipt."
+    },
+    "foundations": {
+      "word": "Foundational capabilities",
+      "glyph": "layers",
+      "sub": "Select a lane to inspect its providers."
+    },
+    "uses": {
+      "word": "Use cases",
+      "glyph": "question",
+      "sub": "Select a request to follow its run."
+    },
+    "components": {
+      "word": "Components",
+      "glyph": "network",
+      "sub": "Select a component to see what it owns."
+    }
+  },
+  "lens": {
+    "input": "Input",
+    "result": "Result",
+    "effect": "Effect",
+    "accept": "Acceptance",
+    "failure": "On failure",
+    "callers": "Callers",
+    "owner": "Kept by",
+    "promise": "Request",
+    "criterion": "Acceptance",
+    "audience": "Audience",
+    "subject": "Subject",
+    "expected": "Expected",
+    "observed": "Observed",
+    "receipt": "Receipt",
+    "basis": "Basis",
+    "previous": "Previous receipt",
+    "obligation": "First unmet obligation",
+    "invariants": "Invariants",
+    "providers": "Providers",
+    "stage": "Stage",
+    "run": "Run",
+    "digest": "Digest",
+    "need": "Backend need",
+    "source": "Source",
+    "decision": "Decision",
+    "name": "Name",
+    "standing": "Standing",
+    "reason": "Why",
+    "outcome": "Outcome",
+    "revision": "Revision",
+    "generation": "Generation",
+    "answer": "Read the cited answer",
+    "retained": "Retained request",
+    "prior": "Retained from the earlier run",
+    "bindings": "Bindings"
+  },
+  "verbs": {
+    "circuit": "Open circuit",
+    "trial": "Try a revision",
+    "play": "Play use case",
+    "estate": "Invocations",
+    "back": "Lifecycle",
+    "save": "Save evidence",
+    "store": "Keep in this tab",
+    "decision": "Choose what happens next",
+    "resume": "Resume the request",
+    "open": "Open in coding agent",
+    "keys": "Keyboard shortcuts",
+    "close": "Close",
+    "fit": "Fit",
+    "expand": "Expand",
+    "reset": "Original",
+    "inspect": "Inspect declaration",
+    "retry": "Try again",
+    "trace": "Trace receipt",
+    "continue": "Continue",
+    "catalogue": "Open catalogue",
+    "your": "Your turn",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
+  "popup": {
+    "name": "Name"
+  },
+  "dialogs": {
+    "decision": {
+      "title": "Decision"
+    },
+    "trial": {
+      "title": "Trial"
+    },
+    "receipt": {
+      "title": "Receipt"
+    },
+    "find": {
+      "title": "Find"
+    },
+    "keys": {
+      "title": "Keys"
+    },
+    "address": {
+      "title": "Address"
+    },
+    "evidence": {
+      "title": "Evidence"
+    }
+  },
+  "toasts": {
+    "stored": "Revision kept in this tab. Earlier receipts apply only to the original.",
+    "copied": "Address copied",
+    "refused": "That leaves the question unanswered.",
+    "right": "Resume the same request.",
+    "invalid": "Check the declaration."
+  },
+  "empty": {
+    "receipt": "No receipt",
+    "previous": "First receipt",
+    "none": "None",
+    "pending": "Awaiting the engineer’s read",
+    "unbuilt": "The backend still needs this capability.",
+    "original": "Original simulation",
+    "draft": "Tab revision · unverified",
+    "noCircuit": "The source records a requirement or host responsibility without a separate circuit.",
+    "ready": "Follow the request through the circuit.",
+    "done": "The engineer read the cited answer. Both earlier receipts still belong to generation 49."
+  },
+  "player": {
+    "restart": "Restart",
+    "back": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "forward": "Next step",
+    "speed": "Speed",
+    "captionsOn": "Show captions",
+    "captionsOff": "Hide captions",
+    "yourTurn": "Your turn",
+    "close": "Close",
+    "step": "Step",
+    "chapter": "Chapter"
+  }
+}

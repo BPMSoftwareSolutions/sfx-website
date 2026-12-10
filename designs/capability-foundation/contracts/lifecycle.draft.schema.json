@@ -149,7 +149,7 @@
       "properties": { "path": { "$ref": "#/$defs/path" }, "at": { "type": "string", "format": "date-time" } }
     },
     "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-    "need": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$", "maxLength": 120, "description": "A need by the design that records it: <design>#<need id>. A need another design records is read there, never recorded again." },
+    "need": { "type": "string", "pattern": "^(?:[a-z][a-z0-9-]*#[a-z][a-z0-9-]*|run-analysis#N-[0-9]+)$", "maxLength": 120, "description": "A need by the design that records it: <design>#<need id>. A need another design records is read there, never recorded again." },
     "invariant": { "enum": ["identity", "purpose", "responsibility", "completeness", "construction", "composability", "authority", "revision", "observability", "recoverability", "retry", "fulfillment", "boundary"] },
     "stage": { "enum": ["discover", "specify", "declare", "validate", "authorize", "publish", "activate", "resolve", "execute", "observe", "verify", "fulfill", "evolve"] },
     "state": { "enum": ["declared", "complete", "published", "active", "available", "verified", "fulfilled"] },

@@ -1,0 +1,798 @@
+{
+  "at": "2026-12-10T23:36:48.317Z",
+  "model": 34,
+  "candidates": [
+    {
+      "id": "list-capabilities",
+      "versions": [
+        {
+          "version": 4242053,
+          "digest": "sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:ac03b4ecd8c41e297aca47d4f7a2a5646925104a5910637f934771f8fbed9b41"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:e23a8dcf120400b4d6dc55d46ab6803069d079258c654f9e43e68269cf589659"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:435788eee811d47e8639c969f045fc7e3ec31beaae1fe54e97b9cf03a284511d"
+        }
+      ]
+    },
+    {
+      "id": "resolve-capability-references",
+      "versions": [
+        {
+          "version": 4962691,
+          "digest": "sha256:b870bd5384aed1e55e4c4beb11512263603009e162f4e75032256a30dded637d"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:b870bd5384aed1e55e4c4beb11512263603009e162f4e75032256a30dded637d"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:0ba20de9b1bc473e42de5b87a4482dbe521785a677d894bf9f83b315b5b26c4e"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:a0d923fd223586af87b8a5060c113c8b425a0a38fb05cf2e36ca417003722b34"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:800525277ff4cd3091fef2d7528d2b70b15f6e56049a68737cc72a6f9fed94f2"
+        }
+      ]
+    },
+    {
+      "id": "discover-agent-capabilities",
+      "versions": [
+        {
+          "version": 3381658,
+          "digest": "sha256:d8968f23504758f9ba5fe5d980eb87a3c99475c8caddb3f41b2d332c878f4ce8"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:d8968f23504758f9ba5fe5d980eb87a3c99475c8caddb3f41b2d332c878f4ce8"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:cd1f5fcff65e50342b41f4b0d01c84ce74eb2df761468eae4e16f2728fd4dfa3"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:a7cc768a0093a9edc112bf37925f5b7b8dac42f5dad98a36be469b7271d1e84e"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:55ec9c774b0c17c4dcb043a65e8a368682be6592d8ea0bd5601615d1be2f6bfb"
+        }
+      ]
+    },
+    {
+      "id": "resolve-governed-scenario-route",
+      "versions": [
+        {
+          "version": 182,
+          "digest": "sha256:d611d3a07775e8626737e42cd3dac6544435e7ae5d9f080b21551040fc4a52d4"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:d611d3a07775e8626737e42cd3dac6544435e7ae5d9f080b21551040fc4a52d4"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:ca23229f736ca895a464d18b40fe82dad22bb64418911ae5c68680dddf1f0fb4"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:bdab60f2f8bcce995bcb47eba27fe598ed2f61b0959d5a890aa22ee99f8f71b8"
+        }
+      ]
+    },
+    {
+      "id": "check-capability-feature-conformance",
+      "versions": [
+        {
+          "version": 5002997,
+          "digest": "sha256:91cd069d6588014b1db7130dfb922146e5ff48a8f55f0aa117be10f99a7d9b2a"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:91cd069d6588014b1db7130dfb922146e5ff48a8f55f0aa117be10f99a7d9b2a"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:2ba2a3bbbf844873dcb6d0283ba4fa7153764bf2781169577f9ffec60716d082"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:fcdafcb194d63185fcc0a736356b49ccae4e5bd9fbcc34419a421003c985bf07"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:7609c316d766b8b3ce60fc7890d2ccc2c2a18d80c783d6aec567d566fc54a07c"
+        }
+      ]
+    },
+    {
+      "id": "determine-shape-conformance",
+      "versions": [
+        {
+          "version": 68,
+          "digest": "sha256:0cbd9857ead94a3f7ddcb3bfaa738fc4e9bdb5e3dc8debbb9f934b940806e07d"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:0cbd9857ead94a3f7ddcb3bfaa738fc4e9bdb5e3dc8debbb9f934b940806e07d"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:6f816c16ef25210e249d826302c05b64b16056d0ab409cb193b93c6e7bca63e6"
+        }
+      ]
+    },
+    {
+      "id": "determine-behavioral-conformance",
+      "versions": [
+        {
+          "version": 61,
+          "digest": "sha256:3ff12d529b5602e3a3d551d639dcbccd5ef83779db13163b7725b3c913c8694b"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:3ff12d529b5602e3a3d551d639dcbccd5ef83779db13163b7725b3c913c8694b"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:5a8553e09c79ca7b4641542ed93945d3f3139216ccd5f66c7b240b888a45e4fa"
+        }
+      ]
+    },
+    {
+      "id": "qualify-provider-candidate-completeness",
+      "versions": [
+        {
+          "version": 168,
+          "digest": "sha256:e288c4060ffd0e19662a1a607108a93f43426a96d135db2ca1b189b9767d026d"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:e288c4060ffd0e19662a1a607108a93f43426a96d135db2ca1b189b9767d026d"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:4d87ea90712a413408d43b2f5f6fe4d75e04f28d3d7762aab89e4b4f593a7adb"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:9ffa9d632937950cbfb56088413bb4fa3f2ec6f95647488eddd1c321743ea918"
+        }
+      ]
+    },
+    {
+      "id": "admit-capability-authority",
+      "versions": [
+        {
+          "version": 3,
+          "digest": "sha256:bc603cc0722d107b5845a06a27423d2fcf0f9d89b9ce95035c94f1bf18a79085"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:bc603cc0722d107b5845a06a27423d2fcf0f9d89b9ce95035c94f1bf18a79085"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:3c39d1ecc9171648f23c6a1572103de072c88509a875c1ece1ddd38f712ebffd"
+        }
+      ]
+    },
+    {
+      "id": "read-capability-authority",
+      "versions": [
+        {
+          "version": 150606,
+          "digest": "sha256:40a90e03ed3fdcb24192fd1ee92c40a48906aec52f75875de3384f07ab6af5b1"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:40a90e03ed3fdcb24192fd1ee92c40a48906aec52f75875de3384f07ab6af5b1"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:febdb05730e64430814cdcc2f8aa453cc43f6185682af2b6693e1d0edcf7e5e8"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:651cee6fba7cc3f96a9830cdedc827c3f217907039b3c82eef5dba61b55e4145"
+        }
+      ]
+    },
+    {
+      "id": "compile-declared-authority",
+      "versions": [
+        {
+          "version": 150696,
+          "digest": "sha256:aba3a108b406b047acb42e91324e8c0e666949cf47a9d0407922d850e49ddb24"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:aba3a108b406b047acb42e91324e8c0e666949cf47a9d0407922d850e49ddb24"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:70975cb348b8595796ac4ad1e28d6ed7795883d00dab883388d88dc67c9b5ce9"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:3fad03b0771c7f713e6e5246eeebb2cf22b77d58c8a743f1a8d3ee47351f2771"
+        }
+      ]
+    },
+    {
+      "id": "determine-authority-conformance",
+      "versions": [
+        {
+          "version": 60,
+          "digest": "sha256:a100303392376a8c8a46b0b5e28d4020091debe376017d53bcbf2cb2a97edc0e"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:a100303392376a8c8a46b0b5e28d4020091debe376017d53bcbf2cb2a97edc0e"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:0b25d077837b1f73f1a359a01050b15e76c5d6d414b76a5136702e5c33456fef"
+        }
+      ]
+    },
+    {
+      "id": "read-delegation-lineage",
+      "versions": [
+        {
+          "version": 4242032,
+          "digest": "sha256:e0b50b69a8b0e64665d085a043797943729c0bbdea6396a8d068f8e7a614f8bd"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:e0b50b69a8b0e64665d085a043797943729c0bbdea6396a8d068f8e7a614f8bd"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:46362c2c71ce5fd3e38b3e2a25549f5f021bf7b9b2c903297de983209f0d0b72"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:8a0c8a0f792a3e68a27a439dd5ac74ce8f8080c2fde20a387f8e5596c7482e67"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:907fcc64a8ead8c98450b7b466b67a60ce11a80e9d1455bf76c9164d40583116"
+        }
+      ]
+    },
+    {
+      "id": "publish-capability-change",
+      "versions": [
+        {
+          "version": 164,
+          "digest": "sha256:862a24c09345719234d459e3e8f45ea0121dbc125ef434eeb95badc93fee7b16"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:862a24c09345719234d459e3e8f45ea0121dbc125ef434eeb95badc93fee7b16"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:bc4d1b5ce47127e1951712b538d0ee3fa3d8c094653974270412163aa77d5ce5"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:30759397ed075bd51aae201d5e5f91b341a3e847184483a2a13bbd74a9d805d1"
+        }
+      ]
+    },
+    {
+      "id": "read-estate-execution-revision",
+      "versions": [
+        {
+          "version": 4852168,
+          "digest": "sha256:bf32c4d4f9466ef34be73d89cc4cd4568721f2d0903ef2a4ecfb28b86d2a7354"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:bf32c4d4f9466ef34be73d89cc4cd4568721f2d0903ef2a4ecfb28b86d2a7354"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:1f15acc0dfc8109d89e1bd1598bc1b219bf46e1d7ee5adbbacd7f82780071e97"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:756e5de60d23a33b3881e7628afdcf7f17ab1989a4c1373d2c2bce254b546e82"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:c052a7443cdff3fcb01f78b3c029071502dc07a07a88dc8db364c397b9d34c85"
+        }
+      ]
+    },
+    {
+      "id": "execute-declared-capability",
+      "versions": [
+        {
+          "version": 150632,
+          "digest": "sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:4e1cab3cc8db0cb00cd8fbb9358145560da4763b16631bb7da2d1fb0b3141ad3"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:03a6f3b67a28768f0166bb5def6ff485005a9c371c47be38ee2274a4e0b61d28"
+        }
+      ]
+    },
+    {
+      "id": "register-run-evidence",
+      "versions": [
+        {
+          "version": 4962872,
+          "digest": "sha256:4e246d4d03457f3ea4ff550630c3155145b65e952c4f26b8753f05183639b828"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:4e246d4d03457f3ea4ff550630c3155145b65e952c4f26b8753f05183639b828"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:10789948bc46285ea32efcbccdcde640980555be57c089bff211869b34225218"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:c1d58d23e106ed29c09ce5bcc3585050569c532497584785ddcf01d1e23ef22c"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:ed4f5eaabcfb10536737610abe03a62ab59e09199241a02229cf7361e66db1e4"
+        }
+      ]
+    },
+    {
+      "id": "read-run-evidence",
+      "versions": [
+        {
+          "version": 4962880,
+          "digest": "sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:703d4b687694eac4b19ff055fe560010e442bc631a92e564e38e78ad4ece2e3e"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:7673d5296fbcfb532747cbfb991abc1d3e540be59cd106e902b6faa230cdcb6f"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:e084c3b5b5492b4b4fe76a1d683245a6b2375fa2e7d2f383db2d12ee4afc93cb"
+        }
+      ]
+    },
+    {
+      "id": "append-run-trace-chunks",
+      "versions": [
+        {
+          "version": 4962874,
+          "digest": "sha256:47049bc852c0d7aba9a37622949630945d50cde2bbf778dd0b089a090799f061"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:47049bc852c0d7aba9a37622949630945d50cde2bbf778dd0b089a090799f061"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:4b696c68b6e572e7ba017ea15810c70be3592bb841762dbca8d11fce6065b58d"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:1b180b10050054e53b2ece692ab5e6cde515a0ae08f41f3a794d941d80fca294"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:e6a8ef8bb8dbb29d379fe043cee92397dadbec491b74e6eee20d6d5e0dc3e8b3"
+        }
+      ]
+    },
+    {
+      "id": "complete-run-evidence",
+      "versions": [
+        {
+          "version": 4962876,
+          "digest": "sha256:8d578e3c6917d8e52ec75e9d7f82ba2c9d78c4f89ca269fa232259df940c3077"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:8d578e3c6917d8e52ec75e9d7f82ba2c9d78c4f89ca269fa232259df940c3077"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:4346790dc2eb2cabbcc25418947e9536e4d64e3df659450d77f030fddb949c81"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:584e2c0f54b311ddcb959b23ec840d95c38398279097842f92e42fb8fd8f6265"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:41a48da664cbd3a1a0cf83102b51fa34995eb463b0bc7a936fe06e55cb49c0e2"
+        }
+      ]
+    },
+    {
+      "id": "read-invocation-evidence",
+      "versions": [
+        {
+          "version": 4242034,
+          "digest": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:357dcc8089865d40c923cfd16bc25c753a279759fe5e42b06454c7510274e968"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:6c8890c29994cb12d593d3b44f68691d5e9ea6ce96198de792f0de502a703f91"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:9f88183df46a2bd26ffc72b32688d1b78083ce61f74459dda5322272e4dc3238"
+        }
+      ]
+    },
+    {
+      "id": "verify-capability-scenario-outcomes",
+      "versions": [
+        {
+          "version": 210,
+          "digest": "sha256:a92c0e5ee620d7f392317d82b69a858706dbadb6a9321e3961652497889f4b81"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:a92c0e5ee620d7f392317d82b69a858706dbadb6a9321e3961652497889f4b81"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:319b1866cb5b0282141f7a8be5e679e2be30d1c9072f5293d10385deaf966960"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:ed682bb804cc5f5bfb63ebc4c25a609055f67e45ddb4fe092911d728787e25aa"
+        }
+      ]
+    },
+    {
+      "id": "assess-verification-evidence",
+      "versions": [
+        {
+          "version": 4081960,
+          "digest": "sha256:0cc167235f1016cea32e4ace1e586bf1031d77399c2879c2098a462dc7df3450"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:0cc167235f1016cea32e4ace1e586bf1031d77399c2879c2098a462dc7df3450"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:b2960809d985db4481319cc22856b58762f83618cdc06f20d42818148f88693f"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:2a4b30d66c368dcb4c15c9a02d8e7246b02557aa919346325c911dd02f2d1011"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:22a24858bb559927977507cb6f9fc1e778317288f3d70376575ddc4a3220a16a"
+        }
+      ]
+    },
+    {
+      "id": "reproduce-target-execution-vector",
+      "versions": [
+        {
+          "version": 174,
+          "digest": "sha256:a0abe73dd9fc57e1d8961bf016883da60c04927e5b11ef8fbc87e9ae1f2958c4"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:a0abe73dd9fc57e1d8961bf016883da60c04927e5b11ef8fbc87e9ae1f2958c4"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:013aaf795df9ae182025a76aed3c760841e27eac9b1a8200eb98ec489a761262"
+        }
+      ]
+    },
+    {
+      "id": "verify-admitted-capability-lifecycle",
+      "versions": [
+        {
+          "version": 208,
+          "digest": "sha256:4a973941b233fb06e4dba901ec599bdb19c509f10183328ffd52a650e6cd18ff"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:4a973941b233fb06e4dba901ec599bdb19c509f10183328ffd52a650e6cd18ff"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:2ec933f6c22272beb10c955f194d22e7015d846e3f5108ac2564e09da7f00b6a"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:2e7452108a62dd6473d2172c98859733fb1b2be645ee4cf38cc1f749f2d4edf7"
+        }
+      ]
+    },
+    {
+      "id": "prove-workflow-resumption",
+      "versions": [
+        {
+          "version": 4962701,
+          "digest": "sha256:a9a032a0de3ccf7e9896f120cc6b456f03a01d5553284820e4fa643fe5fb6bb4"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:a9a032a0de3ccf7e9896f120cc6b456f03a01d5553284820e4fa643fe5fb6bb4"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:76c280aa667d1a50678a894d57ec4463aed76da5ceff74409ba92955f0e59bf5"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:82d4f95c2d0b837fc4cd3f7fdc9f499d57ec1cc281549566904edbee075151ad"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:105025f68a45283affe5ebb781dff3b3728927e4c77d66ccf70c9f310206e851"
+        }
+      ]
+    },
+    {
+      "id": "reconcile-capability-references",
+      "versions": [
+        {
+          "version": 4962693,
+          "digest": "sha256:77d0f8bd5a7c33180d37391988e2a4fac50dee1b0afb223c63388ab2507dac50"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:77d0f8bd5a7c33180d37391988e2a4fac50dee1b0afb223c63388ab2507dac50"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:b9bce8ff3db134815285e38c32df1c222609b3426d5577c758f395919dff79fe"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:69bf78ce7ced7b40e8910068e8f7b84de689674f3d5dd902a9125beaaab961aa"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:02f1c1894c3ab2d7e0fba34d31aaa6c40959e2b7c35dc07ad3ee562eb67f66f9"
+        }
+      ]
+    },
+    {
+      "id": "verify-objective-fulfillment",
+      "versions": [
+        {
+          "version": 5273225,
+          "digest": "sha256:b919d176e841a55dadf3046c09c05fe0ba20d48b2637ff71ef69799a4d9c7087"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:b919d176e841a55dadf3046c09c05fe0ba20d48b2637ff71ef69799a4d9c7087"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:2fd499cb7b57b7e985e5911a3a526bd8e59c198bf136066758ce44f56df2af54"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:4f7a8e49233be2283ae9c9509178ac313720a8b07fe67f8b0eaded295f5e2f98"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:65068e3ffc917bfcf1ec23126e42744cbccb98ba8dd40b65d21be4a662652cc2"
+        }
+      ]
+    },
+    {
+      "id": "fulfill-flight-objective",
+      "versions": [
+        {
+          "version": 4942504,
+          "digest": "sha256:0257ca0d363631700d3cc0edfb31106d6fde7573fbc4427fc104f27b95cdd7cd"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:0257ca0d363631700d3cc0edfb31106d6fde7573fbc4427fc104f27b95cdd7cd"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:63822401e5824f0261eb653b3c0383862c554a0c9789c029047f06f9366d3ba0"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:147056382f3572a809571ebf6489464a79675d117dab5c50917220f134c40fff"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:d4b81194b7cd3be019c734284fb3f506019f4ed206dff0e8ef73ba77a8d69a48"
+        }
+      ]
+    },
+    {
+      "id": "record-capability-outcome",
+      "versions": [
+        {
+          "version": 4952663,
+          "digest": "sha256:41c4ec178da920cd47e08e2f601cef7411d492d2e19686d0cce9ffff40b98183"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:41c4ec178da920cd47e08e2f601cef7411d492d2e19686d0cce9ffff40b98183"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:d73d66dcd4d608a13125c9da29d817108e6253d7d3dbc0ff5768f618a8fac14f"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:09971875a7e02cf86815eb47909d26a7062bdc1317418bee0c997fa14ed564c2"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:660b730da208b704acb2e2cc1a41a02b19aa6faf23e139abf549c189a8de3abd"
+        }
+      ]
+    },
+    {
+      "id": "verify-publication-delivery",
+      "versions": [
+        {
+          "version": 5233152,
+          "digest": "sha256:146ae0f01c168bc14dfbc41daa222e689ae74cd0e68a08de6c53d90f91542751"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:146ae0f01c168bc14dfbc41daa222e689ae74cd0e68a08de6c53d90f91542751"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:0763e1931a64de0aa45cc88f28dd4e072ae3734cb3d8754ecc42234d002eb283"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:eaf7ff9ea8d99a80b6980d5ce67cc099367a71161066ba226f0bd405674566ab"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:346a7d8b721ddcf6562c140f93548a35f570468c22a9ccb5e5bc3a53dde5e26d"
+        }
+      ]
+    },
+    {
+      "id": "verify-retained-delivery-bytes",
+      "versions": [
+        {
+          "version": 5183118,
+          "digest": "sha256:8bd911c075ac661911d2e1f167707ef82697fac607281fbf3e6e7616ac413e4a"
+        }
+      ],
+      "parts": [
+        {
+          "kind": "CAPABILITY",
+          "digest": "sha256:8bd911c075ac661911d2e1f167707ef82697fac607281fbf3e6e7616ac413e4a"
+        },
+        {
+          "kind": "CAPABILITY_DOCUMENT",
+          "digest": "sha256:58cc04a881af23b2e4f3ca167853e73a1131d286372991985628818145ad5ccf"
+        },
+        {
+          "kind": "SCENARIO",
+          "digest": "sha256:508a83d3963ae889484eaf760c3f39bf855bc9ac86b301fe45a12f2fc870f90c"
+        },
+        {
+          "kind": "EXECUTION_AUTHORITY",
+          "digest": "sha256:16032ac1e86c956b76ccc2dd9476080cc2745ac7c9dde7d0959ae7384a848224"
+        }
+      ]
+    }
+  ]
+}
