@@ -4,8 +4,8 @@
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
   "repo": "sfx-api",
-  "commit": "721e72b10b60db827d0675dd03825cd646be6d6e",
-  "at": "2026-12-09T18:31:40.000Z",
+  "commit": "5d6e25c0f931741720a251759c51d0cbc00db0d6",
+  "at": "2026-12-10T00:06:01.000Z",
   "record": "deploy/gke/README.md"
  },
  "host": {

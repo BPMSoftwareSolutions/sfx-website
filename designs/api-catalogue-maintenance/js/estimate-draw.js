@@ -146,7 +146,7 @@ export function drawEstimate(S, D) {
         const d = (b?.on ? b.month : 0) - (a?.on ? a.month : 0);
         const bar = (/** @type {any} */ v, /** @type {string} */ cls, /** @type {number} */ by, /** @type {string} */ label) => `<text class="es-lab" x="${x + 12}" y="${by + 8}">${esc(label)}</text>${v?.on ? `<rect class="es-bar ${cls}" x="${x + bx}" y="${by}" width="${Math.max(2, (bw * v.month) / most)}" height="${L.barH}" rx="${L.barH / 2}"/><text class="es-amt" x="${x + w - 12}" y="${by + 8}" text-anchor="end">${esc(usd(v.month))}</text>` : `<text class="es-amt none" x="${x + w - 12}" y="${by + 8}" text-anchor="end">${esc(W.none)}</text>`}`;
         const delta = `<text class="es-delta d-${way(d)}" x="${x + w - 12}" y="${ly + 26}" text-anchor="end">${esc(Math.round(d) === 0 ? '' : signed(d))}</text>`;
-        const assumed = l.terms.some((/** @type {any} */ x) => x.price.assumed) ? glyph('info', x + w - 30, ly + 74, 13, 'chip-g es-assumed') : '';
+        const assumed = l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read) ? glyph('info', x + w - 30, ly + 74, 13, 'chip-g es-assumed') : '';
         return link(`line:${id}`, 'chip es-line', `${l.word}: ${a?.on ? usd(a.month) : W.none} → ${b?.on ? usd(b.month) : W.none}`, `${chipBox(x, ly, w, L.lineH)}${picSvg(D, l.art, l.glyph ?? 'receipt', x + 10, ly + 10, 20)}<text class="chip-name" x="${x + 38}" y="${ly + 25}">${esc(cut(l.word, w - 110, 13))}</text>${delta}${bar(a, 'now', ly + 40, W.today)}${bar(b, 'est', ly + 58, W.estimated)}<text class="chip-n" x="${x + 12}" y="${ly + 86}">${esc(cut(usageOf(D, b?.on ? b : a), w - 44, 11))}</text>${assumed}`);
       });
       ta += sa; tb += sb;
@@ -230,11 +230,22 @@ function foundChip(D, r) {
   return btn(`finding:${r.id}`, { est: { repair: r.id } }, inner, `chip sev-${r.severity}`);
 }
 
+/** Where a line's prices come from, on the screen: read from the Cloud Billing Catalog, cited from sfx-api's docs, or assumed. @param {any} D @param {any} l */
+function pricedTile(D, l) {
+  const W = D.surface.estimate.line, P = W.priced, xs = l.terms ?? [];
+  const read = xs.filter((/** @type {any} */ x) => x.price.read), assumed = xs.filter((/** @type {any} */ x) => x.price.assumed && !x.price.read);
+  if (xs.length && read.length === xs.length) return tile('l-priced', { word: P.word, glyph: 'download', value: P.read, sub: [...new Set(read.map((/** @type {any} */ x) => `${x.price.sku.service} · ${x.price.sku.word}`))].join('; '), tone: 'ok', pop: read.map((/** @type {any} */ x) => fill(W.read, { service: x.price.sku.service, sku: x.price.sku.word, capability: D.scale.bill.reads.capability })).join('\n') });
+  if (assumed.length) return tile('l-priced', { word: P.word, glyph: 'info', value: P.assumed, sub: fill(P.assumedSub, { capability: D.scale.bill.reads.capability }), tone: 'warn', pop: W.assumed });
+  const from = [...new Set(xs.map((/** @type {any} */ x) => x.price.from).filter(Boolean))];
+  return tile('l-priced', { word: P.word, glyph: 'receipt', value: P.from, sub: from.join(', '), pop: from.map((s) => fill(W.from, { from: s })).join('\n') });
+}
+
 /** A term as a tile: what it is paid for, at its price, and where the price comes from. @param {any} D @param {string} t @param {any} x */
 function termTile(D, t, x) {
   const W = D.surface.estimate.line;
-  const src = x.price.from ? fill(W.from, { from: x.price.from }) : W.assumed;
-  return tile(t, { word: x.word, glyph: x.price.assumed ? 'info' : 'receipt', value: x.amount >= 100 ? usd(x.amount) : usd2(x.amount), sub: fill(D.surface.estimate.term, { qty: qty(x.qty), price: price(x.price.value), unit: x.price.unit }), tone: x.price.assumed ? 'warn' : 'plain', pop: `${x.price.word}\n${price(x.price.value)} per ${x.price.unit}${x.by.map((/** @type {any} */ b) => `\n× ${b.share}: ${b.word}${b.from ? ` (${b.from})` : ''}`).join('')}\n\n${src}${x.off ? `\n\n${fill(W.off, { n: Math.round(x.off * 100) })}` : ''}` });
+  const src = x.price.read ? fill(W.read, { service: x.price.sku.service, sku: x.price.sku.word, capability: D.scale.bill.reads.capability }) : x.price.from ? fill(W.from, { from: x.price.from }) : W.assumed;
+  const assumed = x.price.assumed && !x.price.read;
+  return tile(t, { word: x.word, glyph: assumed ? 'info' : x.price.read ? 'download' : 'receipt', value: x.amount >= 100 ? usd(x.amount) : usd2(x.amount), sub: fill(D.surface.estimate.term, { qty: qty(x.qty), price: price(x.price.value), unit: x.price.unit }), tone: assumed ? 'warn' : 'plain', pop: `${x.price.word}\n${price(x.price.value)} per ${x.price.unit}${x.by.map((/** @type {any} */ b) => `\n× ${b.share}: ${b.word}${b.from ? ` (${b.from})` : ''}`).join('')}\n\n${src}${x.off ? `\n\n${fill(W.off, { n: Math.round(x.off * 100) })}` : ''}` });
 }
 
 /** The estimate's lens: its choices and what changes; or a line's terms; or a tier's lines; each with the tier's settings. @param {any} S @param {any} D */
@@ -262,6 +273,7 @@ export function estimateLensOf(S, D) {
     tiles.push(tile('l-now', { word: W.today, glyph: 'cloud', value: a?.on ? fill(W.month, { n: usd(a.month) }) : W.line.notNow, sub: usageOf(D, a), go: undefined }));
     tiles.push(tile('l-est', { word: W.estimated, glyph: 'receipt', value: b?.on ? fill(W.month, { n: usd(b.month) }) : W.line.notEst, sub: usageOf(D, b), tone: way((b?.on ? b.month : 0) - (a?.on ? a.month : 0)) === 'up' ? 'warn' : way((b?.on ? b.month : 0) - (a?.on ? a.month : 0)) === 'down' ? 'ok' : 'plain' }));
     (l.terms ?? []).forEach((/** @type {any} */ x, /** @type {number} */ j) => tiles.push(termTile(D, `l-term-${j}`, x)));
+    tiles.push(pricedTile(D, l));
     below = whatOf(S, D, X, l.tier);
     if (changedOf(l.tier)) acts.push(act(D, 'stage', { estStage: l.tier }, { primary: true }));
   } else if (kind === 'tier' && key) {
@@ -312,8 +324,8 @@ export function estimatePopupOf(S, D, t) {
     const { a, b } = lineOf(X, key), l = b?.on ? b : a;
     title = l.word; pic = picHtml(D, l.art, l.glyph ?? 'receipt');
     rows.push([W.today, `${a?.on ? fill(W.month, { n: usd(a.month) }) : W.none}\n${terms(a)}`], [W.estimated, `${b?.on ? fill(W.month, { n: usd(b.month) }) : W.none}\n${terms(b)}`]);
-    const assumed = l.terms.filter((/** @type {any} */ x) => x.price.assumed);
-    rows.push([Pw.priced, assumed.length ? W.line.assumed : fill(W.line.from, { from: [...new Set(l.terms.map((/** @type {any} */ x) => x.price.from))].join(', ') })]);
+    const assumed = l.terms.filter((/** @type {any} */ x) => x.price.assumed && !x.price.read), read = l.terms.filter((/** @type {any} */ x) => x.price.read);
+    rows.push([Pw.priced, read.length === l.terms.length ? fill(W.line.read, { service: [...new Set(read.map((/** @type {any} */ x) => x.price.sku.service))].join(', '), sku: read.map((/** @type {any} */ x) => x.price.sku.word).join('; '), capability: D.scale.bill.reads.capability }) : assumed.length ? W.line.assumed : fill(W.line.from, { from: [...new Set(l.terms.map((/** @type {any} */ x) => x.price.from).filter(Boolean))].join(', ') })]);
     if (l.art) rows.push([Pw.pictured, artWord(D, l.art)]);
   } else if (kind === 'tier' && key) {
     const tr = tierOf(D, key); title = tr.word; pic = picHtml(D, tr.art, tr.glyph);

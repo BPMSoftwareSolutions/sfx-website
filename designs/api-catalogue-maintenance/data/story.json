@@ -44,7 +44,8 @@
     "scale",
     "estimate",
     "scaled-up",
-    "scaled-down"
+    "scaled-down",
+    "real-prices"
   ],
   "screens": [
     {
@@ -223,6 +224,24 @@
       "after": "floor-1",
       "title": "Too far down",
       "note": "One request Pod at rest: cheaper an hour, and the finding that says why it can’t stand, with its repair."
+    },
+    {
+      "scene": "real-prices",
+      "after": "route",
+      "title": "A command that reads Google’s prices",
+      "note": "read-gcp-sku-prices answering from the estate’s http-exchange, on GET /gcp/prices, with nothing that would refuse it."
+    },
+    {
+      "scene": "real-prices",
+      "after": "activated",
+      "title": "Both commands served",
+      "note": "The generation that adds read-gcp-sku-prices and estimate-gcp-cost, activated: every command compiled, both fixtures held, the pointer moved."
+    },
+    {
+      "scene": "real-prices",
+      "after": "disk-read",
+      "title": "A price read from Google",
+      "note": "The vault’s disk priced as the Cloud Billing Catalog keeps it, with the service and SKU it was read as."
     }
   ],
   "parts": [
@@ -463,6 +482,18 @@
         ["scaled-up", "most-16"],
         ["scaled-down", "zero"],
         ["scaled-down", "floor-1"]
+      ]
+    },
+    {
+      "glyph": "download",
+      "word": "Real prices",
+      "tone": "green",
+      "does": "Develop the catalogue capabilities that read Google’s prices: a command that answers from the estate’s http-exchange, one that prices the bill with it, their fixtures, then publish and activate. The estimate then reads every Google price.",
+      "beats": [
+        ["real-prices", "new"],
+        ["real-prices", "fixture"],
+        ["real-prices", "activated"],
+        ["real-prices", "estimate"]
       ]
     }
   ],

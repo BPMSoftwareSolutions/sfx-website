@@ -12,43 +12,71 @@
         "word": "Autopilot vCPU",
         "value": 0.0501,
         "unit": "vCPU-hour",
-        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+        "sku": {
+          "service": "Kubernetes Engine",
+          "word": "Autopilot Pod vCPU requests, us-east4"
+        }
       },
       "gibHour": {
         "word": "Autopilot memory",
         "value": 0.0055442,
         "unit": "GiB-hour",
-        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+        "sku": {
+          "service": "Kubernetes Engine",
+          "word": "Autopilot Pod memory requests, us-east4"
+        }
       },
       "forwardingRuleMonth": {
         "word": "A forwarding rule",
         "value": 18,
         "unit": "month",
-        "from": "04-platform.md#are-we-using-the-platform-effectively"
+        "from": "04-platform.md#are-we-using-the-platform-effectively",
+        "sku": {
+          "service": "Networking",
+          "word": "A forwarding rule, for the hours of a month"
+        }
       },
       "natMonth": {
         "word": "Cloud NAT’s gateway: the floor’s 5 for the rule and NAT, less the rule",
         "value": 7,
         "unit": "month",
-        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+        "sku": {
+          "service": "Networking",
+          "word": "A Cloud NAT gateway, for the hours of a month"
+        }
       },
       "clusterMonth": {
         "word": "The cluster fee, under GKE’s free tier",
         "value": 0,
         "unit": "month",
-        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+        "sku": {
+          "service": "Kubernetes Engine",
+          "word": "The Autopilot cluster fee, less the free tier"
+        }
       },
       "filestoreZonalMonth": {
         "word": "Filestore zonal, 100 GiB at 2,000 IOPS",
         "value": 73,
         "unit": "month",
-        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+        "sku": {
+          "service": "Filestore",
+          "word": "Zonal capacity, 100 GiB, us-east4"
+        }
       },
       "filestoreRegionalMonth": {
         "word": "Filestore regional, 100 GiB",
         "value": 137,
         "unit": "month",
-        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle"
+        "from": "04-platform.md#autoscaling-to-10k-users-without-paying-for-idle",
+        "sku": {
+          "service": "Filestore",
+          "word": "Regional capacity, 100 GiB, us-east4"
+        }
       },
       "azureSqlMonth": {
         "word": "Azure SQL as billed: S3 at .84 a day and serverless at 499 vCore-hours",
@@ -60,74 +88,127 @@
         "word": "Cloud SQL vCPU",
         "value": 0.0442,
         "unit": "vCPU-hour",
-        "from": "06-database-engine-decision.md#why"
+        "from": "06-database-engine-decision.md#why",
+        "sku": {
+          "service": "Cloud SQL",
+          "word": "SQL Server vCPU, us-east4"
+        }
       },
       "sqlGibHour": {
         "word": "Cloud SQL memory",
         "value": 0.0075,
         "unit": "GiB-hour",
-        "from": "06-database-engine-decision.md#why"
+        "from": "06-database-engine-decision.md#why",
+        "sku": {
+          "service": "Cloud SQL",
+          "word": "SQL Server memory, us-east4"
+        }
       },
       "sqlLicenseStandard": {
         "word": "SQL Server Standard license",
         "value": 0.13,
         "unit": "vCPU-hour",
-        "from": "06-database-engine-decision.md#why"
+        "from": "06-database-engine-decision.md#why",
+        "sku": {
+          "service": "Cloud SQL",
+          "word": "SQL Server Standard license, a vCPU-hour"
+        }
       },
       "sqlLicenseEnterprise": {
         "word": "SQL Server Enterprise license",
         "value": 0.47,
         "unit": "vCPU-hour",
-        "from": "06-database-engine-decision.md#why"
+        "from": "06-database-engine-decision.md#why",
+        "sku": {
+          "service": "Cloud SQL",
+          "word": "SQL Server Enterprise license, a vCPU-hour"
+        }
       },
       "egressGib": {
         "word": "Internet egress",
         "value": 0.12,
         "unit": "GiB",
-        "from": "06-database-engine-decision.md#why"
+        "from": "06-database-engine-decision.md#why",
+        "sku": {
+          "service": "Networking",
+          "word": "Internet egress from North America"
+        }
       },
       "diskGibMonth": {
         "word": "Regional balanced disk",
         "value": 0.2,
         "unit": "GiB-month",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Compute Engine",
+          "word": "Regional balanced persistent disk, us-east4"
+        }
       },
       "valkeyMonth": {
         "word": "Memorystore for Valkey, the smallest instance with a replica",
         "value": 60,
         "unit": "month",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Memorystore for Valkey",
+          "word": "The smallest node and its replica, for the hours of a month"
+        }
       },
       "firestoreMillion": {
         "word": "Firestore operations",
         "value": 0.6,
         "unit": "million operations",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Firestore",
+          "word": "Document reads and writes, us-east4"
+        }
       },
       "cdnGib": {
         "word": "Cloud CDN cache egress",
         "value": 0.08,
         "unit": "GiB",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Networking",
+          "word": "Cloud CDN cache egress, North America"
+        }
       },
       "armorPolicyMonth": {
         "word": "A Cloud Armor policy",
         "value": 5,
         "unit": "month",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Networking",
+          "word": "A Cloud Armor policy, a month"
+        }
       },
       "armorRuleMonth": {
         "word": "A Cloud Armor rule",
         "value": 1,
         "unit": "month",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Networking",
+          "word": "A Cloud Armor rule, a month"
+        }
       },
       "armorMillion": {
         "word": "Requests Cloud Armor screens",
         "value": 0.75,
         "unit": "million requests",
-        "assumed": true
+        "assumed": true,
+        "sku": {
+          "service": "Networking",
+          "word": "Cloud Armor requests screened, a million"
+        }
       }
+    },
+    "reads": {
+      "capability": "estimate-gcp-cost",
+      "via": "read-gcp-sku-prices",
+      "word": "the Cloud Billing Catalog"
     },
     "lines": [
       {

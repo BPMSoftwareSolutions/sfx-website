@@ -1,0 +1,253 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "real-prices",
+  "short": "Real prices",
+  "title": "The catalogue capabilities that read Google’s prices, developed, proven and activated, and the estimate priced with them",
+  "about": "The estimate prices seven things at the design’s own assumptions, because nothing can read Google’s prices yet. Two commands are added to the API capability catalogue: read-gcp-sku-prices, which answers from the estate’s http-exchange with the vault-held Google credential, and estimate-gcp-cost, which answers from it and prices the bill. Each gets a route, its callers and a fixture. The change set is published and activated, every command compiling and both fixtures ending as they expect. Then the estimate reads every Google price from the Cloud Billing Catalog.",
+  "covers": [
+    "gcp",
+    "estimate",
+    "new",
+    "route",
+    "fixture",
+    "changes",
+    "publish",
+    "activate"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "assumed",
+      "title": "What the estimate assumes",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Seven of the estimate’s prices are the design’s own assumptions, and each line that uses one is marked. Today only the vault’s disk is on the bill with one.",
+          "do": [
+            {
+              "click": "view:gcp"
+            },
+            {
+              "click": "act:estimate"
+            }
+          ]
+        },
+        {
+          "id": "disk",
+          "say": "Its price is assumed because nothing can read Google’s prices yet. The estimate needs estimate-gcp-cost, and neither the catalogue nor the estate has it.",
+          "do": [
+            {
+              "click": "line:disk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "title": "A command that reads Google’s prices",
+      "beats": [
+        {
+          "id": "new",
+          "say": "A new command in the catalogue: read-gcp-sku-prices. It answers from the estate’s http-exchange, which sends one request with a credential released from the host vault: here the Google credential, held in the vault the way OpenTofu’s plans hold theirs.",
+          "do": [
+            {
+              "click": "top:new"
+            },
+            {
+              "type": "input:id",
+              "text": "read-gcp-sku-prices"
+            },
+            {
+              "type": "input:target",
+              "text": "http-exchange"
+            }
+          ]
+        },
+        {
+          "id": "route",
+          "say": "It’s a Google Cloud command, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it.",
+          "do": [
+            {
+              "click": "opt:domain:cloud"
+            },
+            {
+              "type": "input:path",
+              "text": "/gcp/prices"
+            },
+            {
+              "click": "opt:who:machine"
+            }
+          ]
+        },
+        {
+          "id": "added",
+          "say": "Added, with the circuit it starts from: the request prepared, http-exchange called, the prices answered.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "fixture",
+          "say": "Its fixture: us-east4 in dollars, for the seven services the bill draws on. Activation runs it under the candidate.",
+          "do": [
+            {
+              "click": "act:fixture"
+            },
+            {
+              "type": "input:input",
+              "text": "{\"region\": \"us-east4\", \"currency\": \"USD\", \"services\": [\"Kubernetes Engine\", \"Compute Engine\", \"Cloud SQL\", \"Filestore\", \"Memorystore for Valkey\", \"Firestore\", \"Networking\"]}"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "estimator",
+      "title": "The estimate’s own command",
+      "beats": [
+        {
+          "id": "new-estimate",
+          "say": "Then estimate-gcp-cost. It answers from the command just added: it reads the prices, and prices each line of the bill with them.",
+          "do": [
+            {
+              "click": "top:new"
+            },
+            {
+              "type": "input:id",
+              "text": "estimate-gcp-cost"
+            },
+            {
+              "type": "input:target",
+              "text": "read-gcp-sku-prices"
+            }
+          ]
+        },
+        {
+          "id": "route-estimate",
+          "say": "On POST /gcp/estimates: a configuration in, its bill out, line by line.",
+          "do": [
+            {
+              "click": "opt:domain:cloud"
+            },
+            {
+              "click": "opt:method:POST"
+            },
+            {
+              "type": "input:path",
+              "text": "/gcp/estimates"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "fixture-estimate",
+          "say": "Its fixture prices today’s configuration with 10K users for four hours a day.",
+          "do": [
+            {
+              "click": "act:fixture"
+            },
+            {
+              "type": "input:input",
+              "text": "{\"basis\": \"now\", \"load\": \"peak\", \"hours\": 4, \"commit\": \"none\"}"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds both commands and their fixtures. Nothing would refuse its activation.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published as the next generation, stored under its digest. The pointer doesn’t move, and nothing is served from it yet.",
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activate it. Every command compiles, both fixtures end as they expect, and the pointer moves: the host serves both commands.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "real",
+      "title": "Real prices",
+      "beats": [
+        {
+          "id": "served",
+          "say": "Back on Google Cloud, both capabilities are served today: the active catalogue names them.",
+          "do": [
+            {
+              "click": "view:gcp"
+            },
+            {
+              "hover": "gcap:estimate-gcp-cost"
+            }
+          ]
+        },
+        {
+          "id": "estimate",
+          "say": "The estimate now reads every Google price from the Cloud Billing Catalog, and no line is marked as assumed.",
+          "do": [
+            {
+              "click": "act:estimate"
+            }
+          ]
+        },
+        {
+          "id": "disk-read",
+          "say": "The vault’s disk is read as Compute Engine’s regional balanced persistent disk in us-east4. Azure SQL stays as Azure billed it, since it isn’t Google’s.",
+          "do": [
+            {
+              "click": "line:disk"
+            }
+          ]
+        },
+        {
+          "id": "valkey",
+          "say": "From stage 4, Memorystore for Valkey is on the bill, read the same way: its smallest node and its replica.",
+          "do": [
+            {
+              "click": "crumb:area"
+            },
+            {
+              "click": "est:basis:stage:4"
+            },
+            {
+              "click": "line:valkey"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

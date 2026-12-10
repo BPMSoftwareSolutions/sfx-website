@@ -40,7 +40,7 @@ import { DESIGN, ROOT, artNamed, bundle } from './bundle.mjs';
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { activeOf, findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
@@ -276,6 +276,19 @@ const K = D.kinds;
     if (scene.covers.includes('estimate')) report(`scene ${id}: every amount it says is on the screen its beat leaves`, saidOff);
     /** The Pods a side runs, in all. @param {any} s @param {'down' | 'up'} end */
     const podsAt = (s, end) => estimateOf(s, D).scaled.est[end].pods.reduce((a, /** @type {any} */ p) => a + p.n, 0);
+    if (id === 'real-prices') {
+      const R = D.scale.bill.reads, cmds = [R.via, R.capability];
+      /** A line on the bill with a price that is assumed and not read. @param {any} X */
+      const unread = (X) => [...X.now.lines, ...X.est.lines].filter((/** @type {any} */ l) => l.on && l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read));
+      const X0 = estimateOf(after.disk, D), X1 = estimateOf(S, D);
+      report('scene real-prices: the estimate assumes until both commands are activated with their fixtures, then reads every Google price', [
+        ...(!X0.read && unread(X0).length ? [] : ['before the commands, the estimate marks nothing as assumed']),
+        ...cmds.filter((c) => !activeOf(S)?.commands.includes(c)).map((c) => `${c} is not in the active catalogue`),
+        ...cmds.filter((c) => !S.E.commands.find((/** @type {any} */ x) => x.id === c)?.fixtures.length).map((c) => `${c} has no fixture`),
+        ...(X1.read ? [] : ['the estimate does not read prices once estimate-gcp-cost is served']),
+        ...unread(X1).map((/** @type {any} */ l) => `${l.id} still prices at an assumption`),
+      ]);
+    }
     if (id === 'scaled-up') {
       const X5 = estimateOf(after['stage-5'], D), cap = estimateOf(after['most-16'], D).scaled.est.up.pods.find((/** @type {any} */ p) => p.tier === 'request')?.n;
       report('scene scaled-up: today scales neither way, stage 5 scales up past its floor and costs more an hour up than down, and a cap holds the request tier to it', [

@@ -791,6 +791,14 @@
       "notEst": "Not in the estimate",
       "from": "Priced from sfx-api’s docs/scale/{from}",
       "assumed": "The design’s assumption: estimate-gcp-cost reads it from the Cloud Billing Catalog",
+      "read": "Read from the Cloud Billing Catalog by {capability}: {service}, {sku}",
+      "priced": {
+        "word": "Priced",
+        "read": "From the Cloud Billing Catalog",
+        "from": "From sfx-api\u2019s docs",
+        "assumed": "The design\u2019s assumption",
+        "assumedSub": "Until {capability} reads it from the Cloud Billing Catalog"
+      },
       "off": "{n}% off the Pods that run all month, for the commitment",
       "what": "Change the estimate",
       "whatNote": "A choice here moves the estimate only. Stage this change to plan it and apply it as any other."

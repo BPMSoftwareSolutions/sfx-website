@@ -39,7 +39,9 @@ export function initial(D, start = {}) {
 function openEditor(S, D, id) {
   const key = id === 'new' ? null : cmdKey(S);
   if (id !== 'new' && !key) return S;
-  return { ...S, editor: { id, key }, panel: null, form: formOf(S, D, id, key) };
+  // A new command is the catalogue's, from wherever the top bar's New command is pressed: its editor opens in the catalogue's lens.
+  const where = id === 'new' && S.view !== 'catalogue' && S.view !== 'circuit' ? { view: 'catalogue', area: null, sel: null } : {};
+  return { ...S, ...where, editor: { id, key }, panel: null, form: formOf(S, D, id, key) };
 }
 
 /**

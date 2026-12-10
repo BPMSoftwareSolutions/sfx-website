@@ -11,6 +11,7 @@
  *   monthOf(S, D, tier)     what a tier costs a month at rest as it runs now, or null when no line of the bill is the tier's
  *   estimateOf(S, D)        the estimate as it stands: now, estimated, what changes, each load under both
  */
+import { capOf } from './model.js';
 import { costOf, gcpFactsOf, gib, holds, inForce, loadTestOn, platformOf, podsIn, tiersOf, vcpu } from './gcp.js';
 
 /** A value at a dotted path. @param {any} o @param {string} p */
@@ -34,7 +35,7 @@ function trafficOf(D, phase, peakH) {
  * One configuration's bill. Each line is on when its condition holds; each of its terms priced for a month. A committed use discount takes
  * the Pods that run all month (the floor); the Pods a peak adds run its hours only, at the list price.
  * @param {any} D @param {Record<string, Record<string, any>>} P
- * @param {{ load?: string, hours?: number, cost?: string, commit?: string }} [o]
+ * @param {{ load?: string, hours?: number, cost?: string, commit?: string, read?: boolean }} [o]
  */
 export function billOf(D, P, o = {}) {
   const B = D.scale.bill, H = B.hoursMonth, Pr = B.prices, Hc = D.scale.health;
@@ -51,7 +52,7 @@ export function billOf(D, P, o = {}) {
     const sum = (ps, k) => ps.reduce((a, p) => a + p[k] + (l.health ? Hc[k] : 0), 0);
     const terms = !on ? [] : l.terms.filter((/** @type {any} */ x) => !x.when || holds(x.when, P, {})).map((/** @type {any} */ x) => {
       const pid = typeof x.price === 'string' ? x.price : x.price.prices[v[x.price.setting]];
-      const price = { id: pid, ...Pr[pid] };
+      const price = { id: pid, ...Pr[pid], read: !!o.read && !!Pr[pid].sku };
       let qty = 0, listed = 0;
       if (x.per === 'month') qty = 1;
       else if (x.per === 'requests') qty = traffic.requests / 1e6;
@@ -123,9 +124,9 @@ export function estimateOf(S, D) {
   for (const [t, v] of Object.entries(E.what)) over[t] = { ...(over[t] ?? {}), .../** @type {any} */ (v) };
   /** @type {Record<string, Record<string, any>>} */
   const est = Object.fromEntries(Object.entries(now).map(([t, v]) => [t, { ...v, ...(over[t] ?? {}) }]));
-  const today = D.scale.load.costs[0].id, cost = costFor(D, E);
-  const a = billOf(D, now, { load: E.load, hours: E.hours, cost: today, commit: D.scale.bill.commitments[0].id });
-  const b = billOf(D, est, { load: E.load, hours: E.hours, cost, commit: E.commit });
+  const today = D.scale.load.costs[0].id, cost = costFor(D, E), read = capOf(S, D, D.scale.bill.reads.capability)?.status === 'exists';
+  const a = billOf(D, now, { load: E.load, hours: E.hours, cost: today, commit: D.scale.bill.commitments[0].id, read });
+  const b = billOf(D, est, { load: E.load, hours: E.hours, cost, commit: E.commit, read });
   const changed = tiersOf(D).flatMap((/** @type {any} */ t) => t.settings.filter((/** @type {any} */ s) => (inForce(s, est[t.id]) || inForce(s, now[t.id])) && est[t.id][s.id] !== now[t.id][s.id]).map((/** @type {any} */ s) => ({ tier: t.id, setting: s, was: now[t.id][s.id], now: est[t.id][s.id] })));
   const la = loadTestOn(D, now, today), lb = loadTestOn(D, est, cost);
   const loads = la.phases.map((/** @type {any} */ p, /** @type {number} */ i) => ({ id: p.id, word: p.word, glyph: p.glyph, now: p, est: lb.phases[i] }));
@@ -145,5 +146,5 @@ export function estimateOf(S, D) {
   // The rules, held to the whole configuration estimated: what it would stand on, the most severe first.
   const order = ['danger', 'warn', 'info'], F = gcpFactsOf(S);
   const found = D.scale.rules.filter((/** @type {any} */ r) => holds(r.when, est, F)).sort((/** @type {any} */ x, /** @type {any} */ y) => order.indexOf(x.severity) - order.indexOf(y.severity));
-  return { E, P: now, Q: est, now: a, est: b, changed, found, cost: costOf(D, cost), loads, scaled };
+  return { E, P: now, Q: est, now: a, est: b, changed, found, cost: costOf(D, cost), loads, scaled, read };
 }
