@@ -205,7 +205,7 @@ function controlsOf(S, D, E, only = null) {
     ['cost', C.cost, choose('cost', costs, E.cost)],
     ['commit', C.commit, choose('commit', D.scale.bill.commitments.map((/** @type {any} */ c) => ({ value: c.id, word: c.off ? `${c.word} · ${fill(C.off, { n: Math.round(c.off * 100) })}` : c.word, glyph: c.off ? 'lock' : 'minus' })), E.commit)],
   ];
-  return `<div class="editor eg-editor gp-editor es-ctl" data-editor="estimate">${all.filter(([id]) => !only || only.includes(id)).map(([, word, inner]) => `<div class="fld"><span>${esc(word)}</span>${inner}</div>`).join('')}</div>`;
+  return `<div class="editor eg-editor gp-editor es-ctl" data-editor="estimate" data-inline>${all.filter(([id]) => !only || only.includes(id)).map(([, word, inner]) => `<div class="fld"><span>${esc(word)}</span>${inner}</div>`).join('')}</div>`;
 }
 
 /**
@@ -217,7 +217,7 @@ function whatOf(S, D, X, tier, only = null, titled = false) {
   const rows = t.settings.filter((/** @type {any} */ s) => inForce(s, v) && (!only || only.includes(s.id))).map((/** @type {any} */ s) => `<div class="fld gp-fld${v[s.id] !== X.P[tier][s.id] ? ' changed' : ''}"><span>${esc(s.word)}<small>${esc(`${s.object} · ${s.field}`)}</small></span><div class="opts" role="radiogroup">${s.choices.map((/** @type {any} */ c) => btn(`what:${tier}:${s.id}:${c.value}`, { est: { what: [tier, s.id, c.value] } }, `${c.art ? picHtml(D, c.art, 'sliders') : ''}<span>${esc(c.word)}</span>`, `opt${v[s.id] === c.value ? ' on' : ''}`)).join('')}</div></div>`);
   if (!rows.length) return '';
   if (titled) return `<h4 class="es-what-t">${picHtml(D, t.art, t.glyph)}<span>${esc(t.word)}</span></h4>${rows.join('')}`;
-  return `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-what"><h3>${icon('sliders')}${esc(W.what)}</h3><p class="ed-note">${icon('info')}${esc(W.whatNote)}</p>${rows.join('')}</div>`;
+  return `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-what" data-inline><h3>${icon('sliders')}${esc(W.what)}</h3><p class="ed-note">${icon('info')}${esc(W.whatNote)}</p>${rows.join('')}</div>`;
 }
 
 /** The lens's tone for a tier: the worst finding the estimate puts on it. @param {any} X @param {string} tier */
@@ -228,6 +228,13 @@ function foundChip(D, r) {
   const T = tierOf(D, r.repair.tier), set = Object.entries(r.repair.set).map(([k, v]) => { const s = T.settings.find((/** @type {any} */ x) => x.id === k); return `${s?.word ?? k}: ${s ? wordOf(s, v) : v}`; }).join(', ');
   const inner = `${icon(D.checks.severity[r.severity].glyph)}<span>${esc(r.short)}</span><span class="pop" role="tooltip"><b>${esc(r.title)}</b><span>${esc(r.about)}</span><em>${esc(fill(D.surface.estimate.repairWith, { tier: T.word, set }))}</em></span>`;
   return btn(`finding:${r.id}`, { est: { repair: r.id } }, inner, `chip sev-${r.severity}`);
+}
+
+/** Where a line's prices come from, in a few words: read from the Cloud Billing Catalog, cited from sfx-api's docs, or assumed. @param {any} D @param {any} l */
+function sourceOf(D, l) {
+  const P = D.surface.estimate.line.priced, xs = l?.terms ?? [];
+  if (xs.length && xs.every((/** @type {any} */ x) => x.price.read)) return P.read;
+  return xs.some((/** @type {any} */ x) => x.price.assumed && !x.price.read) ? P.assumed : P.from;
 }
 
 /** Where a line's prices come from, on the screen: read from the Cloud Billing Catalog, cited from sfx-api's docs, or assumed. @param {any} D @param {any} l */
@@ -265,7 +272,7 @@ export function estimateLensOf(S, D) {
     tiles.push(tile('s-month', { word: Sw.month, glyph: 'receipt', value: fill(W.month, { n: usd(X.est.month) }), sub: fill(Sw.blend, { h: X.E.hours }) }));
     tiles.push(rowTile('s-pods', { word: Sw.tiers, glyph: 'cube', sub: fill(Sw.pods, { n: total(e.pods) }), items: e.pods.map((/** @type {any} */ p) => { const tr = tierOf(D, p.tier), o = other.pods.find((/** @type {any} */ x) => x.tier === p.tier)?.n ?? 0; return { id: p.tier, pic: picHtml(D, tr.art, tr.glyph), n: p.n, word: tr.word, pop: fill(Sw.tierPop, { down: key === 'up' ? o : p.n, up: key === 'up' ? p.n : o }), go: { sel: `tier:${p.tier}` } }; }) }));
     const parts = D.scale.bill.scaling.map((/** @type {any} */ s) => whatOf(S, D, X, s.tier, s.settings, true)).filter(Boolean);
-    below = controlsOf(S, D, X.E, ['load', 'hours', 'cost', 'commit']) + (parts.length ? `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-scaling"><h3>${icon('sliders')}${esc(Sw.what)}</h3><p class="ed-note">${icon('info')}${esc(W.line.whatNote)}</p>${parts.join('')}</div>` : '');
+    below = controlsOf(S, D, X.E, ['load', 'hours', 'cost', 'commit']) + (parts.length ? `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-scaling" data-inline><h3>${icon('sliders')}${esc(Sw.what)}</h3><p class="ed-note">${icon('info')}${esc(W.line.whatNote)}</p>${parts.join('')}</div>` : '');
     for (const s of D.scale.bill.scaling) if (changedOf(s.tier)) acts.push(btn(`act:stage:${s.tier}`, { estStage: s.tier }, `${icon(W.actions.stage.glyph)}<span>${esc(fill(W.actions.stageTier.word, { tier: tierOf(D, s.tier).word }))}</span>`, 'act'));
   } else if (kind === 'line' && key) {
     const { a, b } = lineOf(X, key), l = b?.on ? b : a, t = tierOf(D, l.tier);
@@ -281,7 +288,9 @@ export function estimateLensOf(S, D) {
     const ls = D.scale.bill.lines.filter((/** @type {any} */ l) => l.tier === key).map((/** @type {any} */ l) => lineOf(X, l.id)).filter(({ a, b }) => a?.on || b?.on);
     const sa = ls.reduce((s, { a }) => s + (a?.on ? a.month : 0), 0), sb = ls.reduce((s, { b }) => s + (b?.on ? b.month : 0), 0);
     head = headOf({ glyph: t.glyph, pic: picHtml(D, t.art, t.glyph, 'medal-img'), title: t.word, sub: fill(W.line.sub, { tier: t.word, now: usd(sa), est: usd(sb) }), tone: foundTone(X, key), chips: X.found.filter((/** @type {any} */ r) => r.on.includes(key)).map((/** @type {any} */ r) => foundChip(D, r)) });
-    tiles.push(rowTile('t-lines', { word: T.lines.word, glyph: T.lines.glyph, sub: `${usd(sa)} → ${usd(sb)}`, items: ls.map(({ a, b }) => { const l = b?.on ? b : a, d = (b?.on ? b.month : 0) - (a?.on ? a.month : 0); return { id: l.id, pic: picHtml(D, l.art, l.glyph ?? 'receipt'), word: l.word, pop: `${W.today}: ${a?.on ? usd(a.month) : W.none}\n${W.estimated}: ${b?.on ? usd(b.month) : W.none}`, em: usageOf(D, l), tone: way(d) === 'up' ? 'warn' : way(d) === 'down' ? 'ok' : 'plain', go: { sel: `line:${l.id}` } }; }) }));
+    // Each line its own tile, today's cost beside the estimate's, saying where its prices come from; then the tier's difference.
+    for (const { a, b } of ls) { const l = b?.on ? b : a, d = (b?.on ? b.month : 0) - (a?.on ? a.month : 0); tiles.push(tile(`t-line-${l.id}`, { word: l.word, glyph: l.glyph ?? 'receipt', pic: picHtml(D, l.art, l.glyph ?? 'receipt'), value: a?.on && b?.on ? fill(W.line.side.both, { now: usd(a.month), est: usd(b.month) }) : a?.on ? fill(W.line.side.now, { n: usd(a.month) }) : fill(W.line.side.est, { n: usd(b.month) }), sub: `${sourceOf(D, l)} · ${usageOf(D, l)}`, tone: way(d) === 'up' ? 'warn' : way(d) === 'down' ? 'ok' : 'plain', go: { sel: `line:${l.id}` } })); }
+    tiles.push(tile('t-diff', { word: T.diff.word, glyph: T.diff.glyph, value: signed(sb - sa), sub: Math.round(sb - sa) === 0 ? W.tot.diff.same : fill(W.tot.diff[way(sb - sa)], { pct: Math.abs(sa ? Math.round(((sb - sa) / sa) * 100) : 100) }), tone: way(sb - sa) === 'up' ? 'warn' : way(sb - sa) === 'down' ? 'ok' : 'plain' }));
     for (const c of X.changed.filter((/** @type {any} */ x) => x.tier === key)) tiles.push(tile(`t-ch-${c.setting.id}`, { word: c.setting.word, glyph: 'sliders', pic: picHtml(D, c.setting.choices.find((/** @type {any} */ o) => o.value === c.now)?.art ?? c.setting.art, 'sliders'), value: wordOf(c.setting, c.now), sub: fill(W.was, { was: wordOf(c.setting, c.was) }), tone: 'warn' }));
     below = whatOf(S, D, X, key);
     if (changedOf(key)) acts.push(act(D, 'stage', { estStage: key }, { primary: true }));

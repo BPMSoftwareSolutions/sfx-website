@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "real-prices",
   "short": "Real prices",
-  "title": "The catalogue capabilities that read Google’s prices, developed, proven and activated, and the estimate priced with them",
-  "about": "The estimate prices seven things at the design’s own assumptions, because nothing can read Google’s prices yet. Two commands are added to the API capability catalogue: read-gcp-sku-prices, which answers from the estate’s http-exchange with the vault-held Google credential, and estimate-gcp-cost, which answers from it and prices the bill. Each gets a route, its callers and a fixture. The change set is published and activated, every command compiling and both fixtures ending as they expect. Then the estimate reads every Google price from the Cloud Billing Catalog.",
+  "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow",
+  "about": "The estimate prices seven things at the design’s own assumptions, because nothing can read Google’s prices yet. Two commands are added to the API capability catalogue: read-gcp-sku-prices, which answers from the estate’s http-exchange with the vault-held Google credential, and estimate-gcp-cost, which answers from it and prices the bill. Each gets a route, its callers and a fixture, and the change set is published and activated. Then the estimate reads every Google price, and puts today’s SQL Server on Azure, as Azure billed it, beside tomorrow’s on Cloud SQL for SQL Server, priced from Google’s catalogue: at the strategy’s size, smaller, and with a standby.",
   "covers": [
     "gcp",
     "estimate",
@@ -231,19 +231,64 @@
               "click": "line:disk"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "databases",
+      "title": "Azure SQL today, Cloud SQL tomorrow",
+      "beats": [
         {
-          "id": "valkey",
-          "say": "From stage 4, Memorystore for Valkey is on the bill, read the same way: its smallest node and its replica.",
+          "id": "stage-6",
+          "say": "Start from stage 6, where both databases move from Azure SQL to Cloud SQL for SQL Server, at 4 vCPU and 16 GiB, as the strategy sizes it.",
           "do": [
             {
               "click": "crumb:area"
             },
             {
-              "click": "est:basis:stage:4"
+              "click": "est:basis:stage:6"
+            }
+          ]
+        },
+        {
+          "id": "databases",
+          "say": "Side by side: today’s SQL Server on Azure costs $410 a month, as Azure billed it. Tomorrow’s on Cloud SQL costs $596, every price read from Google’s catalogue. That’s $186 a month more.",
+          "do": [
+            {
+              "click": "tier:data"
+            }
+          ]
+        },
+        {
+          "id": "sql-terms",
+          "say": "Most of the $596 is the SQL Server license: $380, billed for at least four vCPU. The vCPU are $129 and the memory $87.60, each read as Cloud SQL’s own price in us-east4.",
+          "do": [
+            {
+              "click": "line:cloud-sql"
+            }
+          ]
+        },
+        {
+          "id": "smaller",
+          "say": "At 2 vCPU and 8 GiB, Cloud SQL comes to $488 a month, $78 more than Azure. The license is billed for four vCPU either way, so that’s as low as it goes.",
+          "do": [
+            {
+              "click": "tier:data"
             },
             {
-              "click": "line:valkey"
+              "click": "what:data:vcpu:2"
+            },
+            {
+              "click": "what:data:memory:8Gi"
+            }
+          ]
+        },
+        {
+          "id": "standby",
+          "say": "A standby in a second zone doubles the vCPU and the memory, not the license: $596 a month, $186 more than Azure today.",
+          "do": [
+            {
+              "click": "what:data:ha:regional"
             }
           ]
         }

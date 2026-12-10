@@ -3,7 +3,7 @@
   "about": "The platform sfx-api runs on, as sfx-api keeps it: read by scripts/platform-read.mjs, read only, from its deploy/gke record and manifest, its host configuration and the evidence of docs/scale. Not edited by hand.",
   "source": {
     "repository": "sfx-api",
-    "commit": "721e72b10b60db827d0675dd03825cd646be6d6e",
+    "commit": "f0e807f8f572a744b3b95fc042f23b6dbe3573aa",
     "governed": "https://sfx-api-test.azurewebsites.net"
   },
   "cluster": {
@@ -12,14 +12,14 @@
     "cluster": "sfx-api-staging",
     "namespace": "sfx-api",
     "origin": "https://api-staging.sidefx.io/sfx/v1",
-    "revision": 14,
+    "revision": 15,
     "mode": "Autopilot"
   },
   "workload": {
     "deployment": "sfx-api",
     "replicas": 1,
     "strategy": "Recreate",
-    "image": "sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d",
+    "image": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
     "api": {
       "cpu": "4",
       "memory": "8Gi",

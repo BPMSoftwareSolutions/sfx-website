@@ -5,7 +5,7 @@
  "namespace": "sidefx:capabilities",
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
-  "read": "2026-12-10T00:06:01.000Z",
+  "read": "2026-12-10T00:40:14.000Z",
   "model": 0,
   "definition": "sha256:7bf9b8b3224dd43014c6675c22d1147fdaeee29accd0761165d82b9c5ef5f33d",
   "authority": {

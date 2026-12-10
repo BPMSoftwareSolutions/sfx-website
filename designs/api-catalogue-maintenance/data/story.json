@@ -239,9 +239,9 @@
     },
     {
       "scene": "real-prices",
-      "after": "disk-read",
-      "title": "A price read from Google",
-      "note": "The vault’s disk priced as the Cloud Billing Catalog keeps it, with the service and SKU it was read as."
+      "after": "databases",
+      "title": "SQL Server: Azure today, Cloud SQL tomorrow",
+      "note": "Azure SQL at $410 a month as Azure billed it, beside Cloud SQL for SQL Server at $596 priced from Google’s catalogue, and the difference."
     }
   ],
   "parts": [
@@ -488,12 +488,13 @@
       "glyph": "download",
       "word": "Real prices",
       "tone": "green",
-      "does": "Develop the catalogue capabilities that read Google’s prices: a command that answers from the estate’s http-exchange, one that prices the bill with it, their fixtures, then publish and activate. The estimate then reads every Google price.",
+      "does": "Develop the catalogue capabilities that read Google’s prices: a command that answers from the estate’s http-exchange, one that prices the bill with it, their fixtures, then publish and activate. The estimate then reads every Google price, and puts SQL Server on Azure today beside Cloud SQL tomorrow.",
       "beats": [
         ["real-prices", "new"],
         ["real-prices", "fixture"],
         ["real-prices", "activated"],
-        ["real-prices", "estimate"]
+        ["real-prices", "estimate"],
+        ["real-prices", "databases"]
       ]
     }
   ],

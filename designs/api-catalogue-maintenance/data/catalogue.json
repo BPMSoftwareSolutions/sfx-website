@@ -4,20 +4,20 @@
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
   "repo": "sfx-api",
-  "commit": "5d6e25c0f931741720a251759c51d0cbc00db0d6",
-  "at": "2026-12-10T00:06:01.000Z",
+  "commit": "f0e807f8f572a744b3b95fc042f23b6dbe3573aa",
+  "at": "2026-12-10T00:40:14.000Z",
   "record": "deploy/gke/README.md"
  },
  "host": {
   "origin": "https://api-staging.sidefx.io/sfx/v1",
   "cluster": "sfx-api-staging",
   "namespace": "sfx-api",
-  "revision": 14,
-  "image": "sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d",
-  "built": "721e72b",
+  "revision": 15,
+  "image": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+  "built": "137fc3a",
   "files": "sha256:d7f45331390701a7c1f144f7f02d129cdf79dace36cec5f684d5eed6b10a05ad",
   "pin": "sha256-base64:hXKL65Uc4JmIHAWh8+HHvxzqKYPhfscKruHvVslZQ5g=",
-  "acceptance": "e32ae784-cad0-4b1f-803c-2914a3933b03",
+  "acceptance": "7d4ae633-98b7-480e-a84b-7616ca5be8b6",
   "kernels": [
    "csharp",
    "node",
@@ -2059,7 +2059,7 @@
    "routes": [],
    "callers": [],
    "meaning": "each observed item is shaped into the run's next event and its run stream frame, or dropped",
-   "digest": "sha256:176beeeea9da5bbb44dedaf17f4f65c35f57efb135686287f84ce85f4768a871"
+   "digest": "sha256:2d31454e55994d2fcd6fa77dc8c548487aa9d653b2ff4fb12ea29d1f151ec319"
   },
   {
    "id": "publish-estate-live-observation",

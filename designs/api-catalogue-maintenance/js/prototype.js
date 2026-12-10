@@ -64,7 +64,8 @@ function render(o = {}) {
   const belowWas = app.querySelector('.below');
   const scrollKey = `${S.view}|${S.cap}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}`;
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
-  const editorWas = !!app.querySelector('.editor');
+  // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
+  const editorWas = !!app.querySelector('.editor:not([data-inline])');
   morph(app, view(S, D));
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); if (scroll != null) below.scrollTop = scroll; else below.scrollTop = 0; }
@@ -72,7 +73,7 @@ function render(o = {}) {
     const el = /** @type {HTMLInputElement | null} */ (app.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
     if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* a field without a caret */ } }
   }
-  const ed = app.querySelector('.editor');
+  const ed = app.querySelector('.editor:not([data-inline])');
   if (ed && !editorWas) ed.scrollIntoView({ block: 'nearest' });
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);

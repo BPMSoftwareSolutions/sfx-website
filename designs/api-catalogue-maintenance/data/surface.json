@@ -773,10 +773,6 @@
         "word": "Its capabilities",
         "glyph": "catalog"
       },
-      "lines": {
-        "word": "On the bill",
-        "glyph": "receipt"
-      },
       "found": {
         "word": "Findings in the estimate",
         "glyph": "finding",
@@ -792,6 +788,11 @@
       "from": "Priced from sfx-api’s docs/scale/{from}",
       "assumed": "The design’s assumption: estimate-gcp-cost reads it from the Cloud Billing Catalog",
       "read": "Read from the Cloud Billing Catalog by {capability}: {service}, {sku}",
+      "side": {
+        "both": "{now} → {est} a month",
+        "now": "{n} a month today",
+        "est": "{n} a month estimated"
+      },
       "priced": {
         "word": "Priced",
         "read": "From the Cloud Billing Catalog",

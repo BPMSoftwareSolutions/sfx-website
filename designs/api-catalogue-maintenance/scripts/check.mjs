@@ -272,7 +272,7 @@ const K = D.kinds;
       ]);
     }
     // A scene of the estimate says only amounts its screens show: each, cents and all, on the screen its beat leaves.
-    const saidOff = !scene.covers.includes('estimate') ? [] : beats.flatMap((/** @type {any} */ b) => [...String(b.say).matchAll(/\$[\d,]+(?:\.\d+)?/g)].map((m) => [b.id, m[0]]).filter(([bid, amt]) => !view(after[bid], D).includes(amt)).map(([bid, amt]) => `beat ${bid} says ${amt}, which its screen does not show`));
+    const saidOff = !scene.covers.includes('estimate') ? [] : beats.flatMap((/** @type {any} */ b) => [...String(b.say).matchAll(/\$\d+(?:,\d{3})*(?:\.\d+)?/g)].map((m) => [b.id, m[0]]).filter(([bid, amt]) => !view(after[bid], D).includes(amt)).map(([bid, amt]) => `beat ${bid} says ${amt}, which its screen does not show`));
     if (scene.covers.includes('estimate')) report(`scene ${id}: every amount it says is on the screen its beat leaves`, saidOff);
     /** The Pods a side runs, in all. @param {any} s @param {'down' | 'up'} end */
     const podsAt = (s, end) => estimateOf(s, D).scaled.est[end].pods.reduce((a, /** @type {any} */ p) => a + p.n, 0);
@@ -281,12 +281,14 @@ const K = D.kinds;
       /** A line on the bill with a price that is assumed and not read. @param {any} X */
       const unread = (X) => [...X.now.lines, ...X.est.lines].filter((/** @type {any} */ l) => l.on && l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read));
       const X0 = estimateOf(after.disk, D), X1 = estimateOf(S, D);
-      report('scene real-prices: the estimate assumes until both commands are activated with their fixtures, then reads every Google price', [
+      report('scene real-prices: the estimate assumes until both commands are activated with their fixtures, then reads every Google price, and puts Azure SQL as billed beside Cloud SQL read from Google', [
         ...(!X0.read && unread(X0).length ? [] : ['before the commands, the estimate marks nothing as assumed']),
         ...cmds.filter((c) => !activeOf(S)?.commands.includes(c)).map((c) => `${c} is not in the active catalogue`),
         ...cmds.filter((c) => !S.E.commands.find((/** @type {any} */ x) => x.id === c)?.fixtures.length).map((c) => `${c} has no fixture`),
         ...(X1.read ? [] : ['the estimate does not read prices once estimate-gcp-cost is served']),
         ...unread(X1).map((/** @type {any} */ l) => `${l.id} still prices at an assumption`),
+        // Today's SQL Server on Azure beside tomorrow's on Cloud SQL: one on each side, Azure's as billed, Cloud SQL's read from Google.
+        ...(() => { const X = estimateOf(after.databases, D), az = X.now.lines.find((/** @type {any} */ l) => l.tier === 'data' && l.on), cs = X.est.lines.find((/** @type {any} */ l) => l.tier === 'data' && l.on); return az && cs && az.id !== cs.id && az.terms.every((/** @type {any} */ x) => !x.price.read) && cs.terms.every((/** @type {any} */ x) => x.price.read) ? [] : ['the databases are not Azure as billed today beside Cloud SQL read from Google tomorrow']; })(),
       ]);
     }
     if (id === 'scaled-up') {
