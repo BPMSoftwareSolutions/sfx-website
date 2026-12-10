@@ -7,7 +7,8 @@
  *
  *   node designs/run-analysis/scripts/look.mjs <out-dir> [--only explorer,run,…] [--theme dark|light|both] [--width 1600] [--height 1000]
  *     [--do 'click grain:requests;type input:search:t1=d58e2b30;key F5']   after the look loads, these as a person does them, a shot after each;
- *                                                                             scroll <css selector> brings that part to the top
+ *                                                                             scroll <css selector> brings that part to the top;
+ *                                                                             key presses a key with the browser's own keyboard, where the focus is
  *
  *   review      the review page
  *   explorer    All history, as the workspace opens
@@ -109,6 +110,7 @@ try {
           if (s.verb === 'click') await click(page, s.t);
           else if (s.verb === 'type') await type(page, s.t);
           else if (s.verb === 'wait') await page.sleep(Number(s.t));
+          else if (s.verb === 'key') { await page.key('keyDown', s.t); await page.key('keyUp', s.t); await page.sleep(300); }
           else if (s.verb === 'scroll') { await page.evaluate(`document.querySelector(${JSON.stringify(s.t)})?.scrollIntoView({ block: 'start' })`); await page.sleep(300); }
           await shot(`do${++n}`);
         }

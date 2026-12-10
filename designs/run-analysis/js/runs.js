@@ -84,7 +84,7 @@ export function rowsOf(W, grain, now) {
 }
 
 /** The time a row is placed at for a time field. @param {any} W @param {any} row @param {string} field */
-function timeOf(W, row, field) {
+export function timeOf(W, row, field) {
   const r = W.byId.get(row.run);
   if (!r || row.key !== row.run || field === 'admitted') return row.at;
   if (field === 'requested') return r.request.requested;
@@ -104,6 +104,7 @@ function holds(row, f) {
     case 'null': return v == null;
     case 'present': return v != null;
     case 'has': return String(v ?? '').toLowerCase().includes(String(f.value).toLowerCase());
+    case 'starts': return String(v ?? '').toLowerCase().startsWith(String(f.value).toLowerCase());
     case 'like': return new RegExp(`^${String(f.value).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.')}$`, 'i').test(String(v ?? ''));
     case 'gte': return v != null && v >= f.value;
     case 'lt': return v != null && v < f.value;
@@ -195,6 +196,8 @@ export function answer(W, D, q, now) {
 /** The keys a page continues after: its sort fields and its unique key. @param {any} r @param {any[]} sort */
 const sortKeys = (r, sort) => Object.fromEntries([...sort.map((k) => [k.field, r[k.field]]), ['key', r.key]]);
 
+/** Text matched literally inside a LIKE pattern: its wildcards each in brackets. @param {any} v */
+const likeText = (v) => String(v ?? '').replace(/[%_[]/g, '[$&]');
 /** A literal in T-SQL. @param {any} v */
 const lit = (v) => (v == null ? 'NULL' : typeof v === 'number' ? String(v) : `N'${String(v).replace(/'/g, "''")}'`);
 
@@ -237,7 +240,8 @@ export function sqlOf(D, q, now) {
     const c = col(f.field);
     if (f.op === 'null') return `${c} IS NULL`;
     if (f.op === 'present') return `${c} IS NOT NULL`;
-    if (f.op === 'has') return `${c} LIKE ${lit(`%${f.value}%`)}`;
+    if (f.op === 'has') return `${c} LIKE ${lit(`%${likeText(f.value)}%`)}`;
+    if (f.op === 'starts') return `${c} LIKE ${lit(`${likeText(f.value)}%`)}`;
     if (f.op === 'like') return `${c} LIKE ${lit(f.value)}`;
     if (f.op === 'gte') return `${c} >= ${lit(f.value)}`;
     if (f.op === 'lt') return `${c} < ${lit(f.value)}`;
@@ -274,3 +278,51 @@ export function sqlOf(D, q, now) {
 
 /** Quick ranges as rolling milliseconds. */
 export const ROLLING = { hour: PER_H / PER_MS, day: PER_DAY / PER_MS, week: (7 * PER_DAY) / PER_MS };
+
+/**
+ * The matched population counted by day on a zone's clock, at the time field the explorer filters on, with the time filter itself left out:
+ * what the date picker's calendar marks on each day. In the build it is the grain read grouped by day over the month shown.
+ * @param {any} W @param {any} D @param {any} q @param {number} now @param {any} zone
+ * @returns {Map<string, number>}
+ */
+export function daysOf(W, D, q, now, zone) {
+  const A = answer(W, D, { ...q, time: null, group: null, page: { size: 1, pages: 1 } }, now);
+  const field = q.time?.field && q.time.field !== 'overlap' ? q.time.field : 'admitted';
+  /** @type {Map<string, number>} */
+  const m = new Map();
+  for (const r of A.all) { const t = timeOf(W, r, field); if (t == null) continue; const k = wall(t, zone).date; m.set(k, (m.get(k) ?? 0) + 1); }
+  return m;
+}
+
+/**
+ * What a search box suggests for the text typed so far: searching ids and words for it, and, where the grain keeps a capability, filtering by
+ * the capabilities whose id starts with it or contains it, each counted in the population the rest of the query matches, then the
+ * capabilities themselves, those that start with it first, the busiest first. In the build it is the grain read's distinct values.
+ * @param {any} W @param {any} D @param {any} q @param {string} text @param {number} now
+ * @returns {{ text: string, items: { op: string, value: string, n?: number, at?: number }[], more: number, none: boolean }}
+ */
+export function suggestOf(W, D, q, text, now) {
+  const s = String(text ?? '').trim();
+  if (!s) return { text: s, items: [], more: 0, none: false };
+  /** @type {{ op: string, value: string, n?: number, at?: number }[]} */
+  const items = [{ op: 'search', value: s }];
+  const G = D.grains.grains[q.grain];
+  const parsed = searchOf(s);
+  if (!G.columns.some((/** @type {any} */ c) => c.id === 'capability') || /\s/.test(s) || parsed.ids.length || parsed.digests.length) return { text: s, items, more: 0, none: false };
+  const A = answer(W, D, { ...q, search: '', group: null, page: { size: 1, pages: 1 } }, now);
+  /** @type {Map<string, number>} */
+  const caps = new Map();
+  for (const r of A.all) if (r.capability) caps.set(r.capability, (caps.get(r.capability) ?? 0) + 1);
+  const low = s.toLowerCase();
+  const order = (/** @type {[string, number]} */ a, /** @type {[string, number]} */ b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);
+  const starts = [...caps].filter(([k]) => k.toLowerCase().startsWith(low)).sort(order);
+  const within = [...caps].filter(([k]) => !k.toLowerCase().startsWith(low) && k.toLowerCase().includes(low)).sort(order);
+  if (!starts.length && !within.length) return { text: s, items, more: 0, none: true };
+  const sum = (/** @type {[string, number][]} */ xs) => xs.reduce((n, x) => n + x[1], 0);
+  if (starts.length) items.push({ op: 'starts', value: s, n: sum(starts) });
+  items.push({ op: 'has', value: s, n: sum(starts) + sum(within) });
+  const max = D.look.explorer.suggest.max;
+  const each = [...starts, ...within];
+  for (const [k, n] of each.slice(0, max)) items.push({ op: 'is', value: k, n, at: k.toLowerCase().indexOf(low) });
+  return { text: s, items, more: Math.max(0, each.length - max), none: false };
+}

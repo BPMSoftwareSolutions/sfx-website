@@ -41,6 +41,8 @@ function render() {
     const el = /** @type {HTMLInputElement | null} */ (app.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
     if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* no caret */ } }
   }
+  // The calendar's day under the keyboard keeps the focus as the arrow keys move it.
+  if (dayKeys) { dayKeys = false; /** @type {HTMLElement | null} */ (app.querySelector('.dtp-d.focus'))?.focus({ preventScroll: true }); }
   const svg = /** @type {SVGSVGElement | null} */ (app.querySelector('.cx-canvas svg'));
   const t = activeOf(S);
   const key = t?.kind === 'run' ? `${t.run}|${t.exec}` : '';
@@ -168,7 +170,15 @@ function endSplit(ev) {
 
 document.addEventListener('click', (ev) => {
   if (swallow) { ev.preventDefault(); return; }
-  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
+  const at = /** @type {HTMLElement} */ (ev.target);
+  const el = /** @type {HTMLElement | null} */ (at.closest('[data-cmd]'));
+  if (!hooks.guard) {
+    // The suggestions and the date picker close when the person clicks outside them; a click in a From or To field opens the picker there.
+    if (app.querySelector('.sug') && !at.closest('.sug-host')) dispatch({ sugOff: true }, 'sug:outside');
+    const side = /** @type {HTMLInputElement} */ (at).dataset?.form?.match(/^(from|to):/)?.[1];
+    if (side && activeOf(S)?.pick?.side !== side) { dispatch({ pick: { side } }, `pick:${side}`); return; }
+    if (!el && activeOf(S)?.pick && !at.closest('.dtp, .when')) { dispatch({ pick: null }, 'pick:outside'); return; }
+  }
   if (!el || /** @type {any} */ (el).disabled || !app.contains(el)) return;
   if (hooks.guard && !hooks.guard(el)) { ev.preventDefault(); ev.stopPropagation(); return; }
   dispatch(JSON.parse(el.dataset.cmd ?? '{}'), el.dataset.t);
@@ -202,9 +212,34 @@ app.addEventListener('keyup', (ev) => { if (ev.shiftKey || ev.key.startsWith('Ar
 
 /** A key as the commands name it: Ctrl+Shift+E, F5, Alt+Break. @param {KeyboardEvent} ev */
 const keyName = (ev) => [ev.ctrlKey || ev.metaKey ? 'Ctrl' : '', ev.altKey ? 'Alt' : '', ev.shiftKey ? 'Shift' : '', ev.key === ' ' ? 'Space' : ev.key === 'Pause' || ev.key === 'Cancel' ? 'Break' : ev.key.length === 1 ? ev.key.toUpperCase() : ev.key].filter(Boolean).join('+');
+/** The calendar's keys: a day, a week, a month, the week's ends. */
+const DAY_KEYS = /** @type {Record<string, any>} */ ({ ArrowLeft: { pickFocus: -1 }, ArrowRight: { pickFocus: 1 }, ArrowUp: { pickFocus: -7 }, ArrowDown: { pickFocus: 7 }, PageUp: { pickShift: -1 }, PageDown: { pickShift: 1 } });
+let dayKeys = false;
+/** The keys of the explorer's own controls: the suggestions, the From and To fields, the time's parts and the calendar. @param {KeyboardEvent} ev @param {string} k */
+function controlKey(ev, k) {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  const form = el.dataset?.form ?? '';
+  const pick = activeOf(S)?.pick;
+  if (k === 'Escape' && pick) { dispatch({ pick: null }, 'pick:close'); return true; }
+  if (k === 'Escape' && form.startsWith('search:') && app.querySelector('.sug')) { dispatch({ sugOff: true }, 'sug:close'); return true; }
+  if (form.startsWith('search:') && (k === 'ArrowDown' || k === 'ArrowUp')) { dispatch({ sugMove: k === 'ArrowDown' ? 1 : -1 }, 'sug:move'); return true; }
+  if (form.startsWith('search:') && k === 'Enter') { dispatch({ searchEnter: true }, 'search'); return true; }
+  const side = form.match(/^(from|to)(?:-([hmsf]))?:/);
+  if (side && k === 'Enter') { dispatch({ time: { typed: true } }, 'apply-time'); return true; }
+  if (side && !side[2] && (k === 'ArrowDown' || k === 'Alt+ArrowDown') && !pick) { dispatch({ pick: { side: side[1] } }, `pick:${side[1]}`); return true; }
+  if (side && side[2] && side[2] !== 'f' && (k === 'ArrowDown' || k === 'ArrowUp')) { dispatch({ pickTime: { side: side[1], part: side[2], by: k === 'ArrowUp' ? 1 : -1 } }, 'pick:step'); return true; }
+  if (pick && el.closest?.('.dtp-days') && k === 'Enter') { dayKeys = true; dispatch({ pickDay: pick.focus }, `pick:day:${pick.focus}`); return true; }
+  if (pick && el.closest?.('.dtp-days')) {
+    const dow = (new Date(`${pick.focus}T00:00:00Z`).getUTCDay() - D.look.explorer.pick.weekStart + 7) % 7;
+    const d = DAY_KEYS[k] ?? (k === 'Home' ? { pickFocus: -dow } : k === 'End' ? { pickFocus: 6 - dow } : null);
+    if (d) { dayKeys = true; if (d.pickFocus === 0) render(); else dispatch(d, 'pick:key'); return true; }
+  }
+  return false;
+}
 document.addEventListener('keydown', (ev) => {
   if (hooks.guard) return;
   const k = keyName(ev);
+  if (activeOf(S)?.kind === 'explorer' && controlKey(ev, ev.altKey && ev.key === 'ArrowDown' ? 'Alt+ArrowDown' : ev.key)) { ev.preventDefault(); return; }
   if (k === 'Ctrl+K') { ev.preventDefault(); dispatch({ palette: !S.palette }); return; }
   if (k === 'Escape' && (S.palette || S.menu)) { dispatch(S.palette ? { palette: false } : { menu: null }); return; }
   const kind = activeOf(S)?.kind ?? '';

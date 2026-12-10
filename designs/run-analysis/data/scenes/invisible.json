@@ -5,7 +5,7 @@
   "title": "Find the invisible run",
   "question": "Ben ran a database read in March. Where is it, and is the count I export the count the database holds?",
   "about": "Ben Okafor read the sales database from the command line in March, and nobody here ever had a conversation with that run. You find it in the whole history, pin it to the instant he gave, page through a tie while new runs arrive, count it twice and open it. Simulated from the design's fixture, with no model called and no run admitted.",
-  "covers": ["explorer", "search", "scope", "zone", "time", "ties", "continuation", "live", "export", "sql", "inspector", "run"],
+  "covers": ["explorer", "search", "scope", "zone", "time", "date-picker", "ties", "continuation", "live", "export", "sql", "inspector", "run"],
   "start": { "tabs": [{ "kind": "explorer", "scope": "mine" }] },
   "ends": { "kind": "run", "run": "7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48" },
   "chapters": [
@@ -40,9 +40,19 @@
           "do": [{ "click": "search:clear" }, { "click": "zone:local" }]
         },
         {
+          "id": "calendar",
+          "say": "You filter on when each run was admitted and open the calendar on From. You jump straight to March and pick the fourteenth. Every day carries a mark for how many runs were admitted on it, so the busy days stand out.",
+          "do": [{ "click": "tfield:admitted" }, { "click": "pick:from" }, { "click": "pick:title" }, { "click": "pick:month:2026-03" }, { "click": "pick:day:2026-03-14" }]
+        },
+        {
+          "id": "times",
+          "say": "Then you set the start to the tenth of a second, at seven point four seconds past two twenty-two in the afternoon. Same as From copies it to the end, and you make that seven point five. The picker says the window is a hundred milliseconds wide.",
+          "do": [{ "type": "input:from-h:t1", "text": "14" }, { "type": "input:from-m:t1", "text": "22" }, { "type": "input:from-s:t1", "text": "07" }, { "type": "input:from-f:t1", "text": "4" }, { "click": "pick:to:same" }, { "type": "input:to-f:t1", "text": "5" }]
+        },
+        {
           "id": "window",
-          "say": "You filter on when each run was admitted and type a window a tenth of a second wide. The explorer reads what you typed in New York time and keeps the same instant in universal time underneath.",
-          "do": [{ "click": "tfield:admitted" }, { "type": "input:from:t1", "text": "2026-03-14 14:22:07.4" }, { "type": "input:to:t1", "text": "2026-03-14 14:22:07.5" }, { "click": "apply-time" }]
+          "say": "When you apply it, the explorer reads the window in New York time and keeps the same instant in universal time underneath.",
+          "do": [{ "click": "pick:apply" }]
         },
         {
           "id": "tie",

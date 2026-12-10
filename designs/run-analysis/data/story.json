@@ -48,6 +48,7 @@
   "scenes": ["invisible", "blocker", "agent", "ssms", "recover", "regression", "portable"],
   "screens": [
     { "scene": "invisible", "after": "elsewhere", "title": "Not in my runs", "note": "The run isn't among yours, and the page says where it is." },
+    { "scene": "invisible", "after": "times", "title": "A window picked to the tick", "note": "A calendar marked by how many runs each day holds, and each end's time to the tick in the zone shown." },
     { "scene": "invisible", "after": "tie", "title": "A subsecond window", "note": "Five runs admitted in the same instant, ordered by key." },
     { "scene": "invisible", "after": "execute", "title": "Counted by the database", "note": "The export's rows against the database's own count." },
     { "scene": "blocker", "after": "reached", "title": "A claim held to its rows", "note": "The model said it never reached its provider; the trace says three times." },
@@ -64,6 +65,7 @@
     { "scene": "recover", "after": "recover", "title": "Found by correlation", "note": "The request was admitted, and its run is already running." },
     { "scene": "recover", "after": "resume", "title": "Resumed without duplicates", "note": "The resent chunk's records are dropped and counted." },
     { "scene": "recover", "after": "refused", "title": "A real refusal", "note": "Refused at admission with its code; no run exists." },
+    { "scene": "regression", "after": "suggest", "title": "Suggested as you type", "note": "Search ids and words, or filter by the capabilities that start with or contain the text, each counted." },
     { "scene": "regression", "after": "account", "title": "Where the time went", "note": "Brushed from the new revision: operation 3 carries the rise." },
     { "scene": "regression", "after": "testimony", "title": "The same operation, two revisions", "note": "Each run's provider testimony beside the grid." },
     { "scene": "regression", "after": "unexplained", "title": "What remains unexplained", "note": "The fork brings operation 3 back; operation 2's seconds stay unexplained." },
@@ -72,7 +74,7 @@
     { "scene": "portable", "after": "rerun", "title": "Two observations", "note": "The packed query run again, both answers kept." }
   ],
   "parts": [
-    { "glyph": "history", "word": "Explorer", "does": "Every grain of the history, filtered, grouped, paged by key, exported and opened as SQL", "beats": [["invisible", "ask"], ["invisible", "window"], ["invisible", "page"], ["invisible", "as-sql"]] },
+    { "glyph": "history", "word": "Explorer", "does": "Every grain of the history, filtered, grouped, paged by key, exported and opened as SQL", "beats": [["invisible", "ask"], ["regression", "suggest"], ["invisible", "times"], ["invisible", "window"], ["invisible", "page"], ["invisible", "as-sql"]] },
     { "glyph": "route", "word": "Run", "does": "The run on its circuit, its waterfall, events and cursor, its request and live follow", "beats": [["agent", "its-run"], ["agent", "stopped"], ["recover", "attach"], ["recover", "resume"]] },
     { "glyph": "explanation", "word": "Check a claim", "does": "Propositions held to their rows, coverage, conflicting sources, findings and citations", "beats": [["blocker", "reached"], ["blocker", "reattribute"], ["blocker", "conflicting"], ["blocker", "package"]] },
     { "glyph": "database", "word": "SQL Studio", "does": "Objects, joins, batches, results, plans, sessions and transactions on the identity database", "beats": [["ssms", "object"], ["ssms", "again"], ["ssms", "custom"], ["ssms", "temp"], ["ssms", "rollback"], ["invisible", "execute"], ["portable", "query"]] },

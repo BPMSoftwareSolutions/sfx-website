@@ -6,8 +6,9 @@
  * through every move. Pure but for the engine's sessions, which the state owns and a replay makes afresh.
  */
 import { world, runOf, tablesAt, ROW_TIME } from './fixture.js';
-import { answer, sqlOf, ROLLING } from './runs.js';
-import { iso7, ticksOf, PER_S, fromWall } from './time.js';
+import { answer, sqlOf, suggestOf, ROLLING } from './runs.js';
+import { iso7, ticksOf, PER_S, fromWall, wall } from './time.js';
+import { partsOf, textOf, midnight, addDays, addMonths, typedPart, steppedPart } from './when.js';
 import { createDatabase } from './sql/engine.js';
 import { joinsOf } from './views/sql.js';
 import { shell } from './shell.js';
@@ -143,7 +144,7 @@ export function step(S, c, D) {
     // A statement edited loses the selection made in it: Execute runs what's there now, never text that has gone.
     const edited = new Set(Object.keys(c.form).filter((k) => k.startsWith('sql:') && c.form[k] !== S.form[k]).map((k) => k.slice(4)));
     const tabs = edited.size ? S.tabs.map((/** @type {any} */ x) => (edited.has(x.id) && x.sel ? { ...x, sel: null } : x)) : S.tabs;
-    return { ...S, tabs, form: guidedOf(S, { ...S.form, ...c.form }, c.form, D) };
+    return { ...S, tabs, form: guidedOf(S, partsTyped(S, { ...S.form, ...c.form }, c.form, D), c.form, D) };
   }
   if (c.tab) return { ...S, active: c.tab, palette: null };
   if (c.close) return closeTab(S, c.close, D);
@@ -178,6 +179,39 @@ export function step(S, c, D) {
  * The guided fields and the JSON are one document: a value typed into a field (nrf:<tab>:<name>) is written into the request's JSON, typed as
  * the input contract declares it. @param {any} S @param {any} form @param {any} c @param {any} D
  */
+/**
+ * A part of the date picker's time typed (from-h:<tab>, to-f:<tab>, …): written into its From or To field's text, which stays the one
+ * truth, and kept nowhere else. An empty To takes its date from From, an empty From today's, on the zone's clock.
+ * @param {any} S @param {Record<string, string>} form @param {Record<string, string>} c @param {any} D
+ */
+function partsTyped(S, form, c, D) {
+  let out = form;
+  for (const k of Object.keys(c)) {
+    const m = /^(from|to)-([hmsf]):(.+)$/.exec(k);
+    if (!m) continue;
+    const [, side, part, tab] = m;
+    out = { ...out, [`${side}:${tab}`]: typedPart(editedOf(S, out, side, tab), /** @type {any} */ (part), c[k], dateFor(S, out, side, tab, D)) };
+    delete out[k];
+  }
+  return out;
+}
+/**
+ * The text a part of an end's time is set on. A To picked as a whole day reads as the start of the next day; its time is set on the day
+ * picked, so typing 17 after picking the 11th means the 11th at 17:00.
+ * @param {any} S @param {any} form @param {string} side @param {string} tab
+ */
+function editedOf(S, form, side, tab) {
+  const text = form[`${side}:${tab}`] ?? '';
+  const day = side === 'to' ? S.tabs.find((/** @type {any} */ x) => x.id === tab)?.pick?.wholeDay : null;
+  const p = partsOf(text);
+  return day && p && p.date === addDays(day, 1) && !p.h && !p.m && !p.s && !p.f ? textOf({ ...p, date: day }) : text;
+}
+/** The date a side's time is set on while its field holds none. @param {any} S @param {any} form @param {string} side @param {string} tab @param {any} D */
+function dateFor(S, form, side, tab, D) {
+  const today = wall(S.now, D.look.zones[S.zone]).date;
+  return side === 'to' ? partsOf(form[`from:${tab}`])?.date ?? today : today;
+}
+
 function guidedOf(S, form, c, D) {
   for (const k of Object.keys(c)) {
     const m = /^nrf:([^:]+):(.+)$/.exec(k);
@@ -310,13 +344,18 @@ export function sqlFor(S, D, t) {
 /* ------------------------------------------------------------------ explorer */
 /** @param {any} S @param {any} t @param {any} c @param {any} D */
 function explorerStep(S, t, c, D) {
+  // The date picker stays open only while it is what the person works in.
+  if (t.pick && !Object.keys(c).some((k) => k.startsWith('pick'))) { S = withTab(S, t.id, (x) => ({ ...x, pick: null })); t = activeOf(S); }
   const set = (/** @type {any} */ q) => withTab(S, t.id, (x) => ({ ...x, q: { ...x.q, ...q, page: q.page ?? { ...x.q.page, pages: 1, after: null } } }));
+  if (Object.keys(c).some((k) => k.startsWith('pick'))) return pickStep(S, t, c, D);
+  if (c.sugMove || c.sugOff || c.sugPick || c.searchEnter) return suggestStep(S, t, c, D, set);
   if (c.grain) return set({ grain: c.grain, sort: [], where: [] });
   if (c.scope) return set({ scope: c.scope });
-  if (c.search !== undefined) return set({ search: c.search === true ? S.form[`search:${t.id}`] ?? '' : c.search });
+  // The box holds what is searched for, so a search cleared or set elsewhere leaves nothing typed for the suggestions to answer.
+  if (c.search !== undefined) { const text = c.search === true ? S.form[`search:${t.id}`] ?? '' : c.search; const N = set({ search: text }); return { ...N, form: { ...N.form, [`search:${t.id}`]: text } }; }
   if (c.time !== undefined) return set({ time: timeOf(S, t, c.time, D) });
   if (c.where) return set({ where: c.where.add ? [...t.q.where, c.where.add] : c.where.remove != null ? t.q.where.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== c.where.remove) : c.where.clear ? [] : t.q.where });
-  if (c.clearScope) return set({ scope: 'all', where: [], time: null, search: '' });
+  if (c.clearScope) { const N = set({ scope: 'all', where: [], time: null, search: '' }); return { ...N, form: { ...N.form, [`search:${t.id}`]: '' } }; }
   if (c.sort) {
     const was = t.q.sort.find((/** @type {any} */ k) => k.field === c.sort);
     const k = { field: c.sort, dir: was?.dir === 'desc' ? 'asc' : 'desc' };
@@ -347,6 +386,74 @@ function explorerStep(S, t, c, D) {
   if (c.export) return { ...S, toast: { kind: 'export', ...exportOf(S, t, D) } };
   if (c.saveCohort) return { ...S, inv: { ...S.inv, cohorts: [...S.inv.cohorts, { name: S.form[`cohort:${t.id}`] || `${D.surface.inv.cohort} ${S.inv.cohorts.length + 1}`, q: t.q, at: S.now, keys: t.checked.length ? t.checked : answer(worldOf(S, D), D, t.q, S.now).all.map((/** @type {any} */ r) => r.key) }] } };
   return S;
+}
+
+/**
+ * The date picker: open on a side at the month its date is in, a side chosen, a month or a year moved, a month chosen, a day picked (From at
+ * its time or midnight, then To is next; To at its time, or, with none yet, up to the start of the next day, so the day picked is whole),
+ * the day under the keyboard moved, a part of the time stepped, a preset (the start of the day, now, To the same as From), or both cleared.
+ * Applying is the explorer's own { time: { typed } }, which closes it.
+ * @param {any} S @param {any} t @param {any} c @param {any} D
+ */
+function pickStep(S, t, c, D) {
+  const z = D.look.zones[S.zone];
+  const today = wall(S.now, z).date;
+  const key = (/** @type {string} */ side) => `${side}:${t.id}`;
+  const withPick = (/** @type {(p: any) => any} */ f) => withTab(S, t.id, (x) => ({ ...x, pick: x.pick ? f(x.pick) : null }));
+  const write = (/** @type {Record<string, string>} */ f, /** @type {(p: any) => any} */ g = (p) => p) => ({ ...withPick(g), form: { ...S.form, ...f } });
+  if (c.pick !== undefined) {
+    if (!c.pick) return withTab(S, t.id, (x) => ({ ...x, pick: null }));
+    const side = c.pick.side ?? 'from';
+    const date = partsOf(S.form[key(side)])?.date ?? partsOf(S.form[key(side === 'from' ? 'to' : 'from')])?.date ?? today;
+    return withTab(S, t.id, (x) => ({ ...x, pick: { side, view: 'days', month: date.slice(0, 7), year: Number(date.slice(0, 4)), focus: date } }));
+  }
+  if (!t.pick) return S;
+  if (c.pickSide) return withPick((p) => ({ ...p, side: c.pickSide }));
+  if (c.pickShift) return withPick((p) => { const month = addMonths(p.month, c.pickShift); return { ...p, month, focus: `${month}-01` }; });
+  if (c.pickView) return withPick((p) => ({ ...p, view: c.pickView, year: Number(p.month.slice(0, 4)) }));
+  if (c.pickYear) return withPick((p) => ({ ...p, year: p.year + c.pickYear }));
+  if (c.pickMonth) return withPick((p) => ({ ...p, view: 'days', month: c.pickMonth, year: Number(c.pickMonth.slice(0, 4)), focus: `${c.pickMonth}-01` }));
+  if (c.pickFocus) return withPick((p) => { const focus = addDays(p.focus, c.pickFocus); return { ...p, focus, month: focus.slice(0, 7) }; });
+  if (c.pickToday) return withPick((p) => ({ ...p, view: 'days', month: today.slice(0, 7), focus: today }));
+  if (c.pickDay) {
+    const side = t.pick.side;
+    const was = partsOf(S.form[key(side)]);
+    const text = side === 'from' ? textOf({ ...(was ?? midnight(c.pickDay)), date: c.pickDay }) : was ? textOf({ ...was, date: c.pickDay }) : textOf(midnight(addDays(c.pickDay, 1)));
+    return write({ [key(side)]: text }, (p) => ({ ...p, side: side === 'from' ? 'to' : 'from', focus: c.pickDay, wholeDay: side === 'to' && !was ? c.pickDay : side === 'to' ? null : p.wholeDay ?? null }));
+  }
+  if (c.pickTime) return write({ [key(c.pickTime.side)]: steppedPart(editedOf(S, S.form, c.pickTime.side, t.id), c.pickTime.part, c.pickTime.by, dateFor(S, S.form, c.pickTime.side, t.id, D)) });
+  if (c.pickPreset) {
+    const { side, preset } = c.pickPreset;
+    if (preset === 'same') return write({ [key('to')]: S.form[key('from')] ?? '' });
+    const was = partsOf(editedOf(S, S.form, side, t.id)) ?? midnight(dateFor(S, S.form, side, t.id, D));
+    if (preset === 'start') return write({ [key(side)]: textOf({ ...midnight(was.date), suffix: was.suffix }) });
+    const w = wall(S.now, z);
+    const [h, m, sf] = w.time.split(':');
+    const [sec, f] = sf.split('.');
+    return write({ [key(side)]: textOf({ date: w.date, h: Number(h), m: Number(m), s: Number(sec), f, suffix: '' }) });
+  }
+  if (c.pickClear) return write({ [key('from')]: '', [key('to')]: '' }, (p) => ({ ...p, side: 'from' }));
+  return S;
+}
+
+/**
+ * The search box's suggestions: move through them, close them for the text typed, or choose one (Enter chooses the one lit, or searches).
+ * Choosing a capability adds its filter as a chip and empties the box; choosing the search searches.
+ * @param {any} S @param {any} t @param {any} c @param {any} D @param {(q: any) => any} set
+ */
+function suggestStep(S, t, c, D, set) {
+  const typed = S.form[`search:${t.id}`] ?? '';
+  const L = suggestOf(worldOf(S, D), D, { ...t.q, zone: S.zone }, typed, S.now);
+  const lit = t.sug?.for === typed ? t.sug.at : -1;
+  const choose = (/** @type {any} */ it) => {
+    if (!it || it.op === 'search') return set({ search: typed });
+    const N = set({ where: [...t.q.where, { field: 'capability', op: it.op, value: it.value }] });
+    return { ...N, form: { ...N.form, [`search:${t.id}`]: '' } };
+  };
+  if (c.sugMove) return withTab(S, t.id, (x) => ({ ...x, sug: { for: typed, at: Math.max(-1, Math.min(L.items.length - 1, lit + c.sugMove)), off: false } }));
+  if (c.sugOff) return withTab(S, t.id, (x) => ({ ...x, sug: { for: typed, at: -1, off: true } }));
+  if (c.sugPick) return choose(c.sugPick);
+  return choose(L.items[lit] ?? null);
 }
 
 /** A time filter from a command: a quick range, an exact interval typed in the zone shown, a field, or none. @param {any} S @param {any} t @param {any} c @param {any} D */

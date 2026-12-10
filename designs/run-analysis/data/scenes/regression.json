@@ -6,6 +6,8 @@
   "question": "The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain?",
   "about": "Every run of the executive financial report, both revisions, measured by its 95th percentile. You brush from the day the new revision appeared, see the contributors by revision and by operation, align the same operation across the two revisions, read its provider testimony, fork the slow run with one binding changed, execute it and compare all three. Operation 3 comes back with its binding; operation 2's extra seconds had no configuration difference and stay unexplained. Simulated: the history is the design's fixture and the fork is laid out by it, so no model is called and no run is admitted.",
   "covers": [
+    "search",
+    "suggest",
     "analyze",
     "p95",
     "brush",
@@ -22,19 +24,8 @@
   "start": {
     "tabs": [
       {
-        "kind": "analyze",
-        "q": {
-          "grain": "runs",
-          "scope": "all",
-          "search": "",
-          "time": null,
-          "where": [{ "field": "capability", "op": "like", "value": "generate-executive-financial-report-v%" }],
-          "sort": [],
-          "page": { "size": 50, "pages": 1 },
-          "membership": "live",
-          "frozenAt": null,
-          "group": null
-        }
+        "kind": "explorer",
+        "scope": "all"
       }
     ]
   },
@@ -46,6 +37,28 @@
       "id": "where",
       "title": "Where the time went",
       "beats": [
+        {
+          "id": "suggest",
+          "say": "Start typing the report's name into the search, and it offers what you might mean before you finish. Two capabilities start with those letters, the report's two revisions, each with how many runs it has.",
+          "do": [
+            {
+              "type": "input:search:t1",
+              "text": "generate-exec"
+            }
+          ]
+        },
+        {
+          "id": "every",
+          "say": "Take every capability that starts with them, so both revisions stay together. The filter lands as a chip, and you open the result in Analyze.",
+          "do": [
+            {
+              "click": "sug:starts"
+            },
+            {
+              "click": "analyze"
+            }
+          ]
+        },
         {
           "id": "chart",
           "say": "This is every run of the financial report, both revisions together, measured by the 95th percentile of its elapsed time. Each bar is a day, and the dashed line marks the day the new revision ran first.",
@@ -176,7 +189,7 @@
           "say": "With its binding back, operation 3 lands within a second of the old revision. That part of the slowdown is explained by the binding.",
           "do": [
             {
-              "hover": "acct:43c4d8f6"
+              "hover": "acct:e890ae1f"
             }
           ]
         },

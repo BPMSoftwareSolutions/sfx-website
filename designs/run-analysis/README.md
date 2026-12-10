@@ -34,12 +34,12 @@ Each scene starts with the engineer's question, works only through controls the 
 
 | Scene | The question | Where it ends | Steps | Needs it accepts |
 |---|---|---|---|---|
-| Find the invisible run | Ben ran a database read in March. Where is it, and is the count I export the count the database holds? | Ben's run, found by its whole id and played from request to completion, after the database counts the same 45 the explorer and the export do | 15 | None |
+| Find the invisible run | Ben ran a database read in March. Where is it, and is the count I export the count the database holds? | Ben's run, found by its whole id and played from request to completion, after the database counts the same 45 the explorer and the export do | 17 | None |
 | Challenge the blocker | A model said a statements read never reached its provider because it was locked. Is that what the rows show? | The claim with a finding on each proposition: one contradicted, one moved to the run it belongs to, one unresolved where capture missed it; then packaged with the rows it cites | 14 | N-03, N-04, N-05, N-06, N-07 |
 | Follow the authoring agent | The authoring agent says it built a dividend check in five model runs. What did each round see and find, where did authoring end, and did anything execute? | The approved capability's run: admitted, never executed | 13 | N-11 |
 | Work like SSMS | Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX? | The join the database refused, repaired by the agent in two rounds; a query composed by the agent from the person's words, turned back twice before it holds; its plan, a transaction rolled back, and a returned run followed onto its circuit | 19 | N-08, N-12 |
 | Recover an uncertain submission | I submitted a run and the answer never came back. Did it run, and can I attach to it without running it twice? | The request found by its correlation, the stream resumed by cursor with repeated records dropped and counted, and a request refused at admission with no run | 8 | N-01 |
-| Explain a regression | The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain? | Three runs aligned by revision: the fork with operation.3 bound back to deepseek-flash recovers its share, and operation.2's slowdown at the same provider stays unexplained | 13 | N-09 |
+| Explain a regression | The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain? | Three runs aligned by revision: the fork with operation.3 bound back to deepseek-flash recovers its share, and operation.2's slowdown at the same provider stays unexplained | 15 | N-09 |
 | Prove portability | If someone else opens this investigation tomorrow, can they reproduce every row I cite, and see what has changed since? | A fresh workspace: the package's digest verified, 27 of 28 cited rows as packed and one changed, the query rerun with both observations kept | 9 | N-02, N-10 |
 
 The scenes are data ([data/scenes](data/scenes), contract [scene](contracts/scene.draft.schema.json)): a start, chapters, and steps of `click`, `type`, `select`, `choose`, `key`, `hover`, `clock` and `wait`, each with its line. `js/scene.js` replays them, purely, so a step's state is the same in the player, the review page's screens and the checks.
@@ -54,7 +54,7 @@ One workspace at 1600 × 1000: a connection strip, document tabs, a command bar,
 
 | Document | What it shows |
 |---|---|
-| Explorer | Every run, request, attempt, event or sample at its grain, filtered, ordered with ties broken by identity, continued by key, live as rows arrive, exported with the count the database holds, and opened as SQL |
+| Explorer | Every run, request, attempt, event or sample at its grain, searched with suggestions as you type, timed on a calendar to the tick, filtered, ordered with ties broken by identity, continued by key, live as rows arrive, exported with the count the database holds, and opened as SQL |
 | Run | A run on its scenario circuit, its operations and calls, its attempts, its evidence whole or with gaps, and its documents |
 | Check a claim | A claim split into propositions, each held to lines of evidence (lease, database, provider, capture), with findings kept beside it |
 | SQL Studio | T-SQL against the identity database: execute a statement or a selection, results, messages, an actual plan, sessions, temp tables, transactions and isolation. Beside the editor, the agent composes a query from the person's words or repairs one the database refused, and the harness checks every draft before it is offered (below) |
@@ -63,6 +63,23 @@ One workspace at 1600 × 1000: a connection strip, document tabs, a command bar,
 | Analyze | Runs over time as a distribution, brushed, split by a dimension, with each revision marked and the time accounted |
 | Compare | Runs aligned by identity or by revision, step by step, with each step's provider testimony and the configuration that differs |
 | Evidence package | A frozen investigation reopened: its digest, its cited rows reproduced against the database, and its queries rerun beside what they returned |
+
+## Search and time in the explorer
+
+**The search box suggests as you type.** While the text typed isn't yet searched for, a list opens under the box:
+
+- **Search** the ids and words for the text, as Enter does.
+- **Filter by capability:** the capabilities whose id starts with the text, and those whose id contains it, each counted in the rest of the query.
+- **The capabilities themselves**, those that start with the text first and the busiest first, the text marked in each id, up to `look.json` `explorer.suggest.max`, then how many more match.
+
+A capability chosen lands as a chip (`capability starts with …`, `contains …` or `is …`) and empties the box. Up and Down move through the list, Enter chooses, and Esc closes it. Open as SQL writes a chosen filter as `LIKE`, with the text's own wildcards bracketed.
+
+**From and To open a date and time picker.** A click in either field, its calendar button, or Down in the field opens the picker on that end. The field's text stays the one truth: typing in it still works, and the picker reads and writes it.
+
+- **Which end:** the next day picked sets the end that is lit. Picking From's day moves on to To. A To with no time yet is up to the start of the next day, so the day picked is whole, and a time then typed or stepped is set on the day picked.
+- **The calendar:** six weeks from `look.json` `explorer.pick.weekStart`. Each day carries a mark for how many rows it holds at the time field filtered on (the rest of the query applied). The range is shaded and today is ringed. The month title opens a grid of months and years. Arrows move the day, Page Up and Down the month, Home and End the week, and Enter picks.
+- **Each end's time to the tick:** hours, minutes and seconds that type and step (Up and Down, or their arrows), and a fraction to seven digits. Presets set the start of the day, now, or To the same as From. Under them is the offset the zone's clock reads on that day and the same instant in universal time. A repeated hour offers both instants, and a skipped one says there's no such time.
+- **Before Apply:** the window's length, or why nothing can match. Apply (or Enter in a field) applies the range and closes the picker. Esc or a click outside closes it.
 
 ## SQL Studio's agent
 
@@ -132,7 +149,7 @@ Each need is named by the screen that triggers it, the request it makes, the res
 
 ## The build handoff
 
-- **Screen states.** The review page draws 21 screens, each a scene's state at a named step, replayed rather than captured ([data/story.json](data/story.json), `screens`), so a screen can't drift from the scene that reaches it.
+- **Screen states.** The review page draws 23 screens, each a scene's state at a named step, replayed rather than captured ([data/story.json](data/story.json), `screens`), so a screen can't drift from the scene that reaches it.
 - **Interaction checks.** `scripts/check.mjs` holds the following. A finding exits 1.
   - Every data file meets its contract, and each contract compiles under its own `$id`.
   - Every reply in the SQL agent's recording holds its contract, and the page's harness reads that contract the same way ajv does.

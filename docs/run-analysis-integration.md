@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-10. **For:** sfx-platform's coding agent.
 
-**The design:** [`designs/run-analysis/`](../designs/run-analysis/README.md) in sfx-website, at `dad04987` (last changed in `a401f31c`). Its commission is [`sfx-run-analysis.md`](../designs/run-analysis/sfx-run-analysis.md).
+**The design:** [`designs/run-analysis/`](../designs/run-analysis/README.md) in sfx-website, at the commit of 2026-12-10 that added the explorer's search suggestions and its date and time picker, the same commit that revised this plan. Its commission is [`sfx-run-analysis.md`](../designs/run-analysis/sfx-run-analysis.md).
 
 **Read against:** sfx-platform at `f310649` (2026-12-09), with a clean working tree. Above all:
 
@@ -22,7 +22,7 @@ Read this plan whole before you change anything. It makes every choice the work 
 - no tool pointed at sfx-website;
 - no path or URL to it in any file.
 
-Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, changed only where a decision below says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names `dad04987`. No file does.
+Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, changed only where a decision below says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names the design commit it was read at. No file does.
 
 ## What the owner asked for
 
@@ -60,7 +60,7 @@ Its documents:
 
 | Document | What it shows |
 |---|---|
-| Explorer | Every run, request, attempt, call, event, session or claim at its grain: filtered, ordered with ties broken by identity, continued by key, live as rows arrive, exported with the count the database holds, and opened as SQL |
+| Explorer | Every run, request, attempt, call, event, session or claim at its grain: searched with suggestions as the person types, timed on a calendar to the tick, filtered, ordered with ties broken by identity, continued by key, live as rows arrive, exported with the count the database holds, and opened as SQL |
 | Run | A run on its scenario circuit: its operations and calls, its attempts, its evidence whole or with gaps, its documents and its raw rows |
 | Check a claim | A claim split into propositions, each held to lines of evidence (lease, database, provider, capture), with findings kept beside it |
 | SQL Studio | T-SQL against the identity database, with sessions, transactions and plans, and an agent beside the editor that composes and repairs queries under a harness's checks |
@@ -74,12 +74,12 @@ Seven scenes are its acceptance:
 
 | Scene | The question | Steps |
 |---|---|---|
-| Find the invisible run | Where is another person's old run, and is the exported count the database's? | 15 |
+| Find the invisible run | Where is another person's old run, and is the exported count the database's? | 17 |
 | Challenge the blocker | A model said a run was locked. Do the rows say so? | 14 |
 | Follow the authoring agent | What did each round see and find, where did authoring end, and did anything execute? | 13 |
 | Work like SSMS | Can I get an answer the run model lacks from the database without leaving SideFX? | 19 |
 | Recover an uncertain submission | Did it run, and can I attach without running it twice? | 8 |
-| Explain a regression | What changed, and how much of the slowdown does that change explain? | 13 |
+| Explain a regression | What changed, and how much of the slowdown does that change explain? | 15 |
 | Prove portability | Can someone else reproduce every row I cite tomorrow? | 9 |
 
 The design's README says what each part draws. This plan says how it goes into sfx-platform.
@@ -257,7 +257,7 @@ Every read goes through `clients/api/workspace.mjs` to its route on the API host
 
 **`read-run-grain`** answers the design's `runs.js` `answer`, and the statement it ran:
 
-- **The query is data:** grain, scope, search, time, filters, sort, continuation and membership, as the design's explorer state holds it. It is parsed by the command and never pasted into SQL.
+- **The query is data:** grain, scope, search, time, filters, sort, continuation and membership, as the design's explorer state holds it. A filter's operator is one of `is`, `not`, `null`, `present`, `has` (contains), `starts`, `like`, `gte`, `lt` and `between`. The query is parsed by the command and never pasted into SQL. A `has` or `starts` value is bound as a parameter with its own wildcards bracketed, so it matches as typed.
 - **The statement is the grain's SQL** from `grains.json`, with every predicate bound as a parameter.
 - **It answers:**
   - the rows of the page;
@@ -267,6 +267,14 @@ Every read goes through `clients/api/workspace.mjs` to its route on the API host
   - `statement`, the text and parameters it ran.
 - **Open as SQL** opens `statement` in SQL Studio as it is.
 - **Export** pages through every continuation, and writes the count the answer gives.
+- **Suggestions.** The query with `suggest: { "field": "capability", "text": … }` answers what the search box lists (the design's `runs.js` `suggestOf`):
+  - the values of that column, in the rest of the query, that start with the text or contain it, each with its count;
+  - those that start with it first, the busiest first, up to `look.json` `explorer.suggest.max`;
+  - the totals for *starts with* and *contains*;
+  - how many more match.
+
+  The page sends it `explorer.suggest.wait` milliseconds after the person's last key, abandons one still pending when the next goes, and sends none for text that names ids or a digest, or for a grain with no capability column.
+- **The calendar's days.** The query with `group: "day"`, its time member set to the month shown on the zone's clock, and the rest of the query as it stands, answers each day's count: the marks on the date picker's days (the design's `runs.js` `daysOf`). One read per month shown.
 
 `grains.json` is the command's data in the catalogue, and the page's for words and columns.
 
@@ -426,7 +434,7 @@ live-circuit/circuit/
       app.js                        the state and the one step (the design's app.js, control.js, time.js)
       page.js                       the controller: mounts, reads, admits, keys, addresses
       views/                        explorer, run, claim, session, newrun, analyze, compare, package, tree, inspector
-      runs.js  claims.js            the grain model and the claim rules, over the reads' answers
+      runs.js  claims.js  when.js   the grain model, the claim rules and the picker's arithmetic, over the reads' answers
     scenes.test.mjs  contracts.test.mjs  guard.test.mjs
   sql/                              moved from api-catalogue/js: sql.js, sql-draw.js, sql-text.js, sql-grid.js,
                                     and the new sql-agent.js with contracts/sql-draft.schema.json (decisions 3 and 7)
@@ -460,6 +468,22 @@ Build every item. Each is in the design's data and views, and its README describ
 - UTC beside local time; a display zone; copyable full values; adjustable row density.
 
 **Every document** in the table under [What you are building](#what-you-are-building), each with every state the design draws for it. That includes not found, held, declared, not evidenced, frozen, live, a gap, a stand-in, not held and no declaration.
+
+**The explorer's search and time,** as the design's README describes under *Search and time in the explorer*:
+
+- **Suggestions as the person types.**
+  - Search the ids and words for the text.
+  - Filter by the capabilities whose id starts with the text, or contains it, each counted.
+  - The capabilities themselves, the text marked in each id, and how many more match.
+  - A choice lands as a chip and empties the box. Up, Down, Enter and Esc work the list, and the box is a combobox to assistive technology.
+- **A date and time picker on From and To.** It opens from a click in either field, its calendar button, or Down in the field, and the field's text stays the one truth.
+  - Which end the next day picked sets. A To with no time is up to the start of the next day, so the day picked is whole, and a time then typed or stepped is set on the day picked.
+  - A month of days, each marked by its count, the range shaded, today ringed, and a grid of months and years. Arrows, Page Up and Down, Home, End and Enter work the days.
+  - Each end's time to the tick: hours, minutes and seconds that type and step, a fraction to seven digits, and the presets *Start of day*, *Now* and *Same as From*.
+  - The offset the zone's clock reads on that day, and the same instant in universal time.
+  - Both instants of a repeated hour, and *no such time* for a skipped one.
+  - The window's length, or why nothing can match, before Apply. Esc or a click outside closes it.
+  - The week starts on `explorer.pick.weekStart`, and every word is in `surface.json` `explorer.pick`.
 
 **The keys:** every key in `data/commands.json` (F5 and Ctrl+E execute, Alt+Break cancels, Ctrl+R toggles results, Ctrl+I asks the agent, and the rest), with Ctrl+K the shell's palette (decision 1). Every command is reachable by keyboard, with its focus visible.
 
@@ -525,7 +549,7 @@ The design says each scene's steps become the build's acceptance against the rea
 
 1. **Find the invisible run.**
    - The owner finds another person's run from an earlier month by its whole id.
-   - They narrow to a subsecond window, switch zones, and page across tied timestamps while new runs arrive.
+   - They pick a subsecond window on the calendar, to the tick in New York time, switch zones, and page across tied timestamps while new runs arrive.
    - They export. The file's count is the count *Open as SQL* gives on the database.
 2. **Work like SSMS.**
    - Open a table the run model has no answer for.
@@ -540,6 +564,7 @@ The design says each scene's steps become the build's acceptance against the rea
    - Records repeated across the drop are dropped and counted.
    - A refused request is found with no run.
 4. **Explain a regression.**
+   - Type part of the report's name, choose the capabilities that start with it from the suggestions, and open the result in Analyze.
    - Brush a slow interval in Analyze, and align runs across two revisions in Compare.
    - Fork one with a single operation's binding changed, run it, and compare.
    - What that change explains and what it doesn't are said apart.
@@ -567,6 +592,8 @@ Every item below holds:
 |---|---|---|
 | Opening the place | One `read-run-grain` page of runs and one inventory read of the identity database | Nothing beyond one page |
 | Paging, filtering, re-sorting | One `read-run-grain` read each. The count may arrive after the rows | The page size, never the history |
+| Typing in the search box | One suggestion read per pause in typing, the one before abandoned | The capabilities in scope, never the history |
+| The date picker | One day-count read per month shown. Typing a time or picking a day reads nothing | The days of one month |
 | Export | One read per page until the continuation ends | The population the person chose |
 | Analyze, Compare | `read-run-grain` over the cohort's runs and calls grains, every page until whole | The cohort the person brushed or pinned |
 | A Run document | The console's reads (run, events, output, graph), each once, through its cache; the attempts grain once | The run's records |
