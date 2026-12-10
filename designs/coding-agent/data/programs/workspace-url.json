@@ -1,0 +1,758 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "workspace-url",
+  "simulated": true,
+  "about": "The live circuit's address of a workspace read, which circuit-runtime.js, observe-panel.js, page-runtime.js and site.js call beside its own module for every circuit they read. It takes a route with named places and a query, puts each named value in its place as one path segment and forwards the rest as the query, and refuses a route whose ID is missing, so it becomes one capability every client binds, and every client addresses the workspace the same way.",
+  "title": "A workspace read's address, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/workspace-url.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/workspace-url",
+    "member": "workspaceUrl",
+    "params": [
+      "template",
+      "input"
+    ],
+    "hands": {
+      "input": "query"
+    }
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        2,
+        2
+      ],
+      "text": "export function workspaceUrl(template, input) {",
+      "kind": "signature",
+      "says": "circuit-runtime.js, observe-panel.js, page-runtime.js and site.js call it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameters are the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "template",
+      "lines": [
+        2,
+        2
+      ],
+      "text": "export function workspaceUrl(template, input)",
+      "kind": "parameter",
+      "says": "template becomes a field, required: the route, each ID's place named in braces.",
+      "becomes": {
+        "part": "field:template"
+      }
+    },
+    {
+      "id": "input",
+      "lines": [
+        2,
+        2
+      ],
+      "text": "export function workspaceUrl(template, input)",
+      "kind": "parameter",
+      "says": "input becomes a field, not required: the query, as a record of its names and values.",
+      "becomes": {
+        "part": "field:input"
+      }
+    },
+    {
+      "id": "query",
+      "lines": [
+        3,
+        3
+      ],
+      "text": "new URLSearchParams(input)",
+      "kind": "text",
+      "says": "Its callers hold the query as a URLSearchParams, which JSON doesn't carry: the call hands it as the record of its names and values, which is what new URLSearchParams reads here.",
+      "becomes": {
+        "part": "operation:url",
+        "step": "url",
+        "ptr": "/value/else/bindings/query"
+      }
+    },
+    {
+      "id": "places",
+      "lines": [
+        4,
+        4
+      ],
+      "text": "template.replace(/\\{(\\w+)\\}/g, (_, name) => {",
+      "kind": "text",
+      "says": "Each place the route names becomes matches-all with the same pattern, and the replacing a fold over them, in the route's order.",
+      "becomes": {
+        "part": "operation:url",
+        "step": "url",
+        "ptr": "/bindings/names"
+      }
+    },
+    {
+      "id": "get",
+      "lines": [
+        5,
+        5
+      ],
+      "text": "const value = params.get(name);",
+      "kind": "lookup",
+      "says": "Each ID is the query's value of the same name; once used, it is gone, so a place named twice finds none the second time.",
+      "becomes": {
+        "part": "operation:url",
+        "step": "url",
+        "ptr": "/bindings/filled/value/else/bindings/value"
+      }
+    },
+    {
+      "id": "required",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "if (!value) throw new Error('WORKSPACE_RESOURCE_ID_REQUIRED: ' + name);",
+      "kind": "raise",
+      "says": "A missing or empty ID becomes the outcome MISSING_ID, its message the code's; the replaced call raises it again, as the code did.",
+      "becomes": {
+        "part": "variant:MISSING_ID"
+      }
+    },
+    {
+      "id": "encode",
+      "lines": [
+        8,
+        8
+      ],
+      "text": "return encodeURIComponent(value);",
+      "kind": "text",
+      "says": "encodeURIComponent becomes encode-uri-component: the ID is one path segment, whatever it holds.",
+      "becomes": {
+        "part": "operation:url",
+        "step": "url",
+        "ptr": "/bindings/filled/value/else/value/then/else/fields/path/with"
+      }
+    },
+    {
+      "id": "rest",
+      "lines": [
+        10,
+        10
+      ],
+      "text": "'?' + params",
+      "kind": "text",
+      "says": "What the route doesn't place is forwarded, after a ?: form-encode, without the names it placed, as params.delete leaves the query.",
+      "becomes": {
+        "part": "operation:url",
+        "step": "url",
+        "ptr": "/value/else/value/fields/url"
+      }
+    },
+    {
+      "id": "query",
+      "lines": [
+        10,
+        10
+      ],
+      "text": "return path + (params.size ? '?' + params : '');",
+      "kind": "return",
+      "says": "The path, and a query only where one is left: what the circuit carries as url.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "workspace-url",
+      "promise": "Address a workspace read: each ID in its place, the rest as the query.",
+      "intent": "Take a route whose IDs are named in braces and a query, put each ID in its place as one path segment, forward what is left as the query, and refuse a route whose ID is missing or empty.",
+      "outcome": "BUILT with the address; MISSING_ID, naming the ID, where one is missing or empty.",
+      "domain": "operations",
+      "inquiries": [
+        "What is the address of this circuit's scenario read?",
+        "Which ID is missing from this route?",
+        "How is an ID with a slash in it addressed?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "A workspace read's address",
+      "narrative": [
+        "As a client that reads circuits from the workspace",
+        "I want every route addressed the same way",
+        "So that an ID is always one path segment, and a missing one is refused before anything is read"
+      ],
+      "scenarios": [
+        {
+          "title": "A route with its ID",
+          "outcome": "BUILT",
+          "steps": [
+            "Given the route /workspace/circuits/{capabilityId}/scenario and a query naming the capability and its namespace",
+            "When it is addressed",
+            "Then the capability is in its place and the namespace is the query"
+          ]
+        },
+        {
+          "title": "A route whose ID is missing",
+          "outcome": "MISSING_ID",
+          "steps": [
+            "Given the same route and a query with no capabilityId",
+            "When it is addressed",
+            "Then it is refused, naming capabilityId"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "workspace-url",
+        "given": {
+          "fields": [
+            {
+              "name": "template",
+              "type": "string",
+              "required": true,
+              "description": "The route, each ID's place named in braces.",
+              "example": "/workspace/circuits/{capabilityId}/scenario"
+            },
+            {
+              "name": "input",
+              "type": "object",
+              "required": false,
+              "description": "The query, as a record of its names and values: each ID the route names, and what is forwarded.",
+              "example": "{\"capabilityId\":\"ask-model\",\"namespaceId\":\"sidefx:capabilities\"}"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "url",
+              "kind": "transform",
+              "does": "Put each ID in its place, forward the rest as the query, and refuse a missing ID.",
+              "uses": [
+                "template",
+                "input"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "BUILT",
+              "classification": "success",
+              "when": "Every ID the route names is in its place.",
+              "step": "url",
+              "path": "decision",
+              "test": "equals",
+              "is": "BUILT"
+            },
+            {
+              "id": "MISSING_ID",
+              "classification": "failure",
+              "when": "An ID the route names is missing or empty.",
+              "step": "url",
+              "path": "decision",
+              "test": "equals",
+              "is": "MISSING_ID"
+            }
+          ],
+          "carries": [
+            {
+              "name": "url",
+              "from": "url",
+              "path": "url"
+            },
+            {
+              "name": "message",
+              "from": "url",
+              "path": "message"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Addressing the read",
+      "steps": [
+        {
+          "step": "url",
+          "doing": "Putting each ID in its place",
+          "done": "Put each ID in its place"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "BUILT",
+          "say": "The read's address",
+          "shows": []
+        },
+        {
+          "outcome": "MISSING_ID",
+          "say": "An ID the route needs is missing",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The address made as the code makes it: each ID encoded in its place in the route's order, used once, and the rest forwarded in the query's own order.",
+      "sej": {
+        "url": {
+          "op": "let",
+          "bindings": {
+            "names": {
+              "op": "map",
+              "from": {
+                "op": "matches-all",
+                "value": {
+                  "op": "path",
+                  "path": "template"
+                },
+                "pattern": "\\{(\\w+)\\}"
+              },
+              "as": "m",
+              "value": {
+                "op": "object",
+                "fields": {
+                  "name": {
+                    "op": "path",
+                    "from": "m",
+                    "path": "groups.0"
+                  },
+                  "match": {
+                    "op": "path",
+                    "from": "m",
+                    "path": "match"
+                  }
+                }
+              }
+            },
+            "filled": {
+              "op": "fold",
+              "from": {
+                "op": "path",
+                "from": "names",
+                "path": ""
+              },
+              "as": "n",
+              "into": "acc",
+              "initial": {
+                "op": "object",
+                "fields": {
+                  "path": {
+                    "op": "path",
+                    "path": "template"
+                  },
+                  "missing": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              },
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "from": "acc",
+                  "path": "missing"
+                },
+                "then": {
+                  "op": "path",
+                  "from": "acc",
+                  "path": ""
+                },
+                "else": {
+                  "op": "let",
+                  "bindings": {
+                    "value": {
+                      "op": "lookup",
+                      "value": {
+                        "op": "path",
+                        "path": "input"
+                      },
+                      "path": {
+                        "op": "path",
+                        "from": "n",
+                        "path": "name"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "value",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "some",
+                        "from": {
+                          "op": "slice",
+                          "value": {
+                            "op": "path",
+                            "from": "names",
+                            "path": ""
+                          },
+                          "from": {
+                            "op": "literal",
+                            "value": 0
+                          },
+                          "to": {
+                            "op": "path",
+                            "from": "nIndex",
+                            "path": ""
+                          }
+                        },
+                        "as": "x",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "x",
+                            "path": "name"
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "n",
+                            "path": "name"
+                          }
+                        }
+                      },
+                      "then": {
+                        "op": "object",
+                        "fields": {
+                          "path": {
+                            "op": "path",
+                            "from": "acc",
+                            "path": "path"
+                          },
+                          "missing": {
+                            "op": "path",
+                            "from": "n",
+                            "path": "name"
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "object",
+                        "fields": {
+                          "path": {
+                            "op": "replace",
+                            "value": {
+                              "op": "path",
+                              "from": "acc",
+                              "path": "path"
+                            },
+                            "find": {
+                              "op": "path",
+                              "from": "n",
+                              "path": "match"
+                            },
+                            "with": {
+                              "op": "encode-uri-component",
+                              "value": {
+                                "op": "path",
+                                "from": "value",
+                                "path": ""
+                              }
+                            }
+                          },
+                          "missing": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "object",
+                      "fields": {
+                        "path": {
+                          "op": "path",
+                          "from": "acc",
+                          "path": "path"
+                        },
+                        "missing": {
+                          "op": "path",
+                          "from": "n",
+                          "path": "name"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "value": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "filled",
+              "path": "missing"
+            },
+            "then": {
+              "op": "object",
+              "fields": {
+                "decision": {
+                  "op": "literal",
+                  "value": "MISSING_ID"
+                },
+                "url": {
+                  "op": "literal",
+                  "value": null
+                },
+                "message": {
+                  "op": "format",
+                  "template": "WORKSPACE_RESOURCE_ID_REQUIRED: {name}",
+                  "values": {
+                    "name": {
+                      "op": "path",
+                      "from": "filled",
+                      "path": "missing"
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "let",
+              "bindings": {
+                "query": {
+                  "op": "form-encode",
+                  "value": {
+                    "op": "path",
+                    "path": "input"
+                  },
+                  "without": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "names",
+                      "path": ""
+                    },
+                    "as": "x",
+                    "value": {
+                      "op": "path",
+                      "from": "x",
+                      "path": "name"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "decision": {
+                    "op": "literal",
+                    "value": "BUILT"
+                  },
+                  "url": {
+                    "op": "join",
+                    "separator": "",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "filled",
+                          "path": "path"
+                        },
+                        {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "query",
+                            "path": ""
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "?"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": ""
+                          }
+                        },
+                        {
+                          "op": "path",
+                          "from": "query",
+                          "path": ""
+                        }
+                      ]
+                    }
+                  },
+                  "message": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "url"
+      }
+    ],
+    "raises": {
+      "Error": "MISSING_ID"
+    }
+  },
+  "examples": [
+    {
+      "id": "scenario",
+      "label": "A circuit's detail read, as circuit-runtime.js addresses it",
+      "args": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "capabilityId": "request-capability-from-objective-v3",
+          "namespaceId": "sidefx:capabilities",
+          "scenarioId": "s-1",
+          "detailId": "node 4",
+          "detailPointer": "/given/fields",
+          "expectedSnapshotDigest": "sha256:ab12"
+        }
+      },
+      "given": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "capabilityId": "request-capability-from-objective-v3",
+          "namespaceId": "sidefx:capabilities",
+          "scenarioId": "s-1",
+          "detailId": "node 4",
+          "detailPointer": "/given/fields",
+          "expectedSnapshotDigest": "sha256:ab12"
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "segment",
+      "label": "An ID with a slash and a space, kept one segment",
+      "args": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "capabilityId": "team/ask model"
+        }
+      },
+      "given": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "capabilityId": "team/ask model"
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "missing",
+      "label": "A query with no capabilityId",
+      "args": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "namespaceId": "sidefx:capabilities"
+        }
+      },
+      "given": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "namespaceId": "sidefx:capabilities"
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "empty",
+      "label": "An empty capabilityId",
+      "args": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "capabilityId": "",
+          "namespaceId": "sidefx:capabilities"
+        }
+      },
+      "given": {
+        "template": "/workspace/circuits/{capabilityId}/scenario",
+        "input": {
+          "capabilityId": "",
+          "namespaceId": "sidefx:capabilities"
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "twice",
+      "label": "A route that names one ID twice",
+      "args": {
+        "template": "/workspace/{id}/compare/{id}",
+        "input": {
+          "id": "r-1"
+        }
+      },
+      "given": {
+        "template": "/workspace/{id}/compare/{id}",
+        "input": {
+          "id": "r-1"
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "no-route-id",
+      "label": "A route with no ID, its query forwarded",
+      "args": {
+        "template": "/workspace/runs",
+        "input": {
+          "before": "r-9",
+          "limit": "20"
+        }
+      },
+      "given": {
+        "template": "/workspace/runs",
+        "input": {
+          "before": "r-9",
+          "limit": "20"
+        }
+      },
+      "answers": {}
+    }
+  ],
+  "run": "scenario",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

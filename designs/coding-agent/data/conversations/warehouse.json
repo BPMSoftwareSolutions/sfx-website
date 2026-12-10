@@ -48,7 +48,7 @@
           "at": 30,
           "kind": "decision",
           "text": "The four circuits now return what the service returns on all 25 examples, its own tests among them. A refused order ends at its outcome where the service answers 409, 404 or 422, and a lowercase SKU is refused at admission where Spring answers 400. Want me to run place-order live on Café Ritual's 50 bags? The shared pricing runs nested inside it.",
-          "consequence": "It runs place-order at r2, which binds price-order-line r2 by reference. The reads go to sql-database-reader. The order's INSERT and the stock's UPDATE go to sql-database-writer, which the catalogue is asked to add.",
+          "consequence": "It runs place-order at r2, which binds price-order-line r2 by reference. The reads go to sql-database-reader. The order's INSERT and the stock's UPDATE go to sql-database-writer. Then reorder-nightly is scheduled at 2:00 every night, Chicago time, where the service's @Scheduled enters it.",
           "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run place-order live.", "reply": "run" } }
         }
       ]
@@ -68,15 +68,16 @@
         { "id": "recorded", "at": 6.5, "kind": "did", "line": "{step} · the order row written, {answer.rows} row", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "record-order" } },
         { "id": "reserved", "at": 7.6, "kind": "did", "line": "{step} · {given.quantity} bags reserved", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "reserve-stock" } },
         { "id": "ended", "at": 8.3, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual" } },
+        { "id": "s3", "at": 8.6, "kind": "status", "text": "Scheduling reorder-nightly" },
+        { "id": "scheduled", "at": 9.4, "kind": "did", "line": "Scheduled reorder-nightly at 2:00 every night, Chicago time, where the service's @Scheduled enters it", "object": { "kind": "entries", "revision": 1 } },
         {
           "id": "finished",
-          "at": 8.9,
+          "at": 10,
           "kind": "done",
           "text": "{outcome} for Café Ritual: order {result.orderRef} for {result.totalCents} cents, priced by the shared circuit and written as the service writes it.",
           "of": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual" },
-          "changed": ["warehouse-service as a circuit group at r2: place-order, quote-order and reorder-nightly, with price-order-line shared by reference, and the Java profile's half-even rule"],
-          "checked": ["25 examples against the service, run in Spring Boot, all the same, its own tests among them", "the live run on Café Ritual's 50 bags, the pricing nested in it"],
-          "open": ["The catalogue has nothing that writes rows or runs on a schedule yet: both are recorded as needs"]
+          "changed": ["warehouse-service as a circuit group at r2: place-order, quote-order and reorder-nightly, with price-order-line shared by reference, and the Java profile's half-even rule", "reorder-nightly scheduled at 2:00 every night, Chicago time, as the service schedules it"],
+          "checked": ["25 examples against the service, run in Spring Boot, all the same, its own tests among them", "the live run on Café Ritual's 50 bags, the pricing nested in it"]
         }
       ]
     }

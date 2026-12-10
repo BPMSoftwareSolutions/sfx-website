@@ -18,7 +18,7 @@ import { pinsOf } from './group.js';
 import { replacedOf } from './replace.js';
 
 /** The kinds this module answers for. */
-export const REUSE_KINDS = new Set(['graph', 'members', 'replace', 'tests']);
+export const REUSE_KINDS = new Set(['graph', 'members', 'replace', 'tests', 'proposal']);
 
 /** @param {string} id @param {string} word @param {() => any} node */
 const rel = (id, word, node) => ({ id, word, node });
@@ -103,6 +103,11 @@ export function reuseFacts(o, ctx) {
       const W = D.surface.reuse.tests, ok = (/** @type {any[]} */ xs) => xs.filter((x) => x.ok).length;
       return { n: t.code.length, code: fill(W.of, { ok: ok(t.code), n: t.code.length }), replaced: fill(W.of, { ok: ok(t.replaced), n: t.replaced.length }), file: t.tests.map((/** @type {string} */ f) => f.split('/').pop()).join(', '), runtime: t.runtime };
     }
+    case 'proposal': {
+      const x = replacementOf(D, R), changed = [...new Set(x.changes.map((c) => c.file))], added = Object.keys(x.added);
+      const ok = (/** @type {any[]} */ xs) => xs.filter((y) => y.ok).length;
+      return { repository: R.from.repository, path: R.from.path, commit: R.from.commit, branch: R.replace.proposal.branch, title: R.replace.proposal.title, files: changed.length + added.length, changed: changed.map((f) => inside(R, f).split('/').pop()).join(', '), added: added.map((f) => inside(R, f).split('/').pop()).join(', '), replaced: R.tests ? fill(D.surface.reuse.tests.of, { ok: ok(R.tests.replaced), n: R.tests.replaced.length }) : '' };
+    }
     default: return {};
   }
 }
@@ -158,13 +163,15 @@ export function reuseNode(o, ctx) {
       const V = verdictsOf(D, r);
       const tiles = V.map((v) => `<div class="ca-verdict v-${esc(v.id)}" tabindex="0">${icon(v.glyph, 'wb-i')}<b>${v.members.length}</b><span>${esc(v.word)}</span><span class="ca-guide-pop" role="tooltip"><b>${esc(v.word)}</b>${esc(v.says)}</span></div>`).join('');
       const counted = Object.entries(T.effects).map(([id, E]) => ({ id, E: /** @type {any} */ (E), n: r.members.filter((/** @type {any} */ m) => m.effects.some((/** @type {any} */ e) => e.effect === id)).length })).filter((x) => x.n);
-      const effects = counted.map((x) => guide(x.E.glyph, fill(W.members.effect, { word: x.E.word, n: x.n }), `${x.E.says} ${x.E.stays === 'waits' ? fill(W.members.waitsOn, { needs: (x.E.needs ?? []).join(', ') }) : W.members.staysCode}${x.E.carries ? ` ${W.members.carries}` : ''}`, `<small>${x.n}</small>`)).join('');
+      const effects = counted.map((x) => guide(x.E.glyph, fill(W.members.effect, { word: x.E.word, n: x.n }), `${x.E.says} ${x.E.stays === 'sej' ? fill(W.members.sejSays, { operators: x.E.operators.join(', ') }) : W.members.staysCode}${x.E.carries ? ` ${W.members.carries}` : ''}`, `<small>${x.n}</small>`)).join('');
       const caps = V.find((v) => v.id === 'capability')?.members ?? [];
       const rows = caps.map((/** @type {any} */ m) => `<tr><td>${icon(T.verdicts.capability.glyph, 'wb-i-xs')} <code>${esc(short(m.member))}</code></td><td><span class="ca-quiet">${esc(`${inside(R, m.file)}:${m.line}`)}</span></td><td>${m.calledBy.map((/** @type {string} */ u) => `<code>${esc(u.split('/').pop())}</code>`).join(', ')}</td><td>${m.params.map((/** @type {string} */ x) => `<code>${esc(x)}</code>`).join(', ')}</td><td>${made.has(m.member) ? `<b>${esc(D.programs[made.get(m.member)].built.cap)}</b>` : ''}</td></tr>`).join('');
       const byEffect = (/** @type {any[]} */ ms, /** @type {string} */ stays) => Object.entries(T.effects).filter(([, E]) => /** @type {any} */ (E).stays === stays).map(([id, E]) => ({ id, E: /** @type {any} */ (E), ms: ms.filter((m) => m.effects.find((/** @type {any} */ e) => T.effects[e.effect].stays === stays)?.effect === id) })).filter((x) => x.ms.length);
-      const grouped = (/** @type {any[]} */ groups) => groups.map((x) => `<div class="ca-eff-group"><p class="ca-eff-h">${guide(x.E.glyph, x.E.word, x.E.says)}<b>${esc(fill(W.members.effect, { word: x.E.word, n: x.ms.length }))}</b>${x.E.needs ? ` <span class="ca-quiet">${esc(fill(W.members.waitsOn, { needs: x.E.needs.join(', ') }))}</span>` : ''}</p>${namesOf(R, x.ms)}</div>`).join('');
+      const grouped = (/** @type {any[]} */ groups) => groups.map((x) => `<div class="ca-eff-group"><p class="ca-eff-h">${guide(x.E.glyph, x.E.word, x.E.says)}<b>${esc(fill(W.members.effect, { word: x.E.word, n: x.ms.length }))}</b>${x.E.stays === 'sej' ? ` <span class="ca-quiet">${esc(fill(W.members.sejSays, { operators: x.E.operators.join(', ') }))}</span>` : ''}</p>${namesOf(R, x.ms)}</div>`).join('');
       const own = (/** @type {string[]} */ ids) => r.members.filter((/** @type {any} */ m) => m.effects.some((/** @type {any} */ e) => ids.includes(e.effect) && !e.via));
       const V2 = Object.fromEntries(V.map((v) => [v.id, v]));
+      // What SEJ says with the declared operators: every function that works out text, times, orderings, folds or fractions, whatever it becomes.
+      const sej = r.members.filter((/** @type {any} */ m) => m.effects.some((/** @type {any} */ e) => T.effects[e.effect].stays === 'sej'));
       return {
         body: `<div class="ca-verdicts">${tiles}</div>${p(W.members.effects)}<span class="ca-guides ca-guides-row">${effects}</span>${p(fill(W.members.capabilities, { n: caps.length }))}<table class="ca-table"><thead><tr><th>${esc(W.members.member)}</th><th>${esc(W.members.where)}</th><th>${esc(W.members.calledByH)}</th><th>${esc(W.members.takes)}</th><th>${esc(W.members.becomes)}</th></tr></thead><tbody>${rows}</tbody></table>`,
         more: [
@@ -173,7 +180,7 @@ export function reuseNode(o, ctx) {
             more: [],
           }))),
           rel('clock', W.members.clock, () => ({ body: `${p(T.effects.clock.says)}${p(T.effects.timer.says)}${namesOf(R, own(['clock', 'timer']))}`, more: [] })),
-          rel('waits', fill(W.members.waits, { n: V2.waits.members.length }), () => ({ body: `${p(T.verdicts.waits.says)}${grouped(byEffect(V2.waits.members, 'waits'))}`, more: [] })),
+          rel('sej', fill(W.members.sej, { n: sej.length }), () => ({ body: `${p(fill(W.members.sejBody, { need: T.operators.needs.join(', ') }))}${grouped(byEffect(sej, 'sej'))}`, more: [] })),
           rel('could', fill(W.members.could, { n: V2.could.members.length }), () => ({ body: `${p(T.verdicts.could.says)}${namesOf(R, V2.could.members)}`, more: [] })),
           rel('code', fill(W.members.code, { n: V2.code.members.length }), () => ({ body: `${p(T.verdicts.code.says)}${grouped(byEffect(V2.code.members, 'code'))}`, more: [] })),
           rel('extract', W.members.extract, () => ({ body: `<ol class="ca-ul">${T.extract.map((/** @type {string} */ x) => `<li>${esc(x)}</li>`).join('')}</ol>`, more: [] })),
@@ -207,6 +214,18 @@ export function reuseNode(o, ctx) {
         more: [
           ...t.tests.map((/** @type {string} */ y) => rel(`t-${y.split('/').pop()?.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`, fill(W.tests.open, { file: y.split('/').pop() }), () => ({ body: file(`${R.root}/${y}`, R.files[`${R.root}/${y}`]), more: [] }))),
           rel('pins', W.tests.pins, () => ({ body: `${p(W.tests.pinsSay)}<table class="ca-table"><thead><tr><th>${esc(W.tests.capability)}</th><th>${esc(W.tests.revision)}</th><th>${esc(W.tests.digest)}</th></tr></thead><tbody>${Object.entries(pins).map(([pid, v]) => `<tr class="${t.pins[pid]?.digest === v.digest ? '' : 'is-bad'}"><td>${icon(T.verdicts.capability.glyph, 'wb-i-xs')} <b>${esc(D.programs[pid].built.cap)}</b></td><td>r${v.revision}</td><td><code>${esc(v.digest.slice(0, 19))}</code></td></tr>`).join('')}</tbody></table>`, more: [] })),
+        ],
+      };
+    }
+    case 'proposal': {
+      // The pull request on the repository the files came from: the change, the pins, the module that runs them and the tests, each drawn from what made it.
+      const x = replacementOf(D, R), pins = pinsAt(D, R), P = W.proposal;
+      const members = x.changes.map((c) => `${icon(T.verdicts.capability.glyph, 'wb-i-xs')} ${esc(fill(P.member, { member: nameOf(c.member), file: inside(R, c.file).split('/').pop(), cap: D.programs[c.program].built.cap, revision: pins[c.program].revision }))}`);
+      return {
+        body: `<p class="ca-p"><b>${esc(f.title)}</b></p>${kv([[P.repository, fill(P.repositoryValue, f)], [P.against, f.commit], [P.branch, f.branch], [P.files, fill(P.filesValue, f)], [P.tests, fill(P.testsValue, f)]])}${p(P.body)}${ul(members)}`,
+        more: [
+          rel('change', P.change, () => reuseNode({ ...o, kind: 'replace' }, ctx) ?? { body: '', more: [] }),
+          ...(R.tests ? [rel('tests', P.tests_, () => reuseNode({ ...o, kind: 'tests' }, ctx) ?? { body: '', more: [] })] : []),
         ],
       };
     }

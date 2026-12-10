@@ -134,6 +134,42 @@
       ],
       "says": "Rounding becomes the SEJ of its mode (rounding), over whole numbers."
     },
+    "fraction": {
+      "becomes": [
+        "operation"
+      ],
+      "says": "Arithmetic with a fraction, the larger of two numbers, or a number written to so many places becomes SEJ's fraction operators (fraction-add, fraction-divide, max, fixed), each answering as a double does."
+    },
+    "text": {
+      "becomes": [
+        "operation"
+      ],
+      "says": "Text worked out of text (a pattern replaced, a part taken, a value written as text, a number read from text, a text encoded for an address or a query written) becomes SEJ's text operators."
+    },
+    "time": {
+      "becomes": [
+        "operation"
+      ],
+      "says": "A time read from its text becomes instant, its fraction kept as the code keeps it."
+    },
+    "order": {
+      "becomes": [
+        "operation"
+      ],
+      "says": "A sort becomes sort, by the key the code compares, largest first where the code puts it first."
+    },
+    "fold": {
+      "becomes": [
+        "operation"
+      ],
+      "says": "A loop that carries a value from one item to the next becomes fold; one that runs until a condition becomes iterate."
+    },
+    "reuse": {
+      "becomes": [
+        "operation"
+      ],
+      "says": "A call of a member a capability stands in for, made inside a loop, becomes the capability operator: that capability's answer at the revision pinned, by reference, never its work written again."
+    },
     "return": {
       "becomes": [
         "then",
@@ -442,11 +478,18 @@
       "says": "A function can't be sent to a capability, only data."
     },
     "collection": {
-      "word": "Takes or gives a map or a set",
+      "word": "Takes a map or a set",
       "glyph": "cluster",
       "stays": "code",
-      "carries": false,
-      "says": "A map or a set isn't data a capability can take or give; one built and dropped inside the member is."
+      "carries": "handed",
+      "says": "What it is handed holds a map or a set, which isn't data a capability can take; one built and dropped inside the member is. A member that hands its own parameter on to one is handed it too."
+    },
+    "answers-map": {
+      "word": "Answers a map or a set",
+      "glyph": "nest",
+      "stays": "code",
+      "carries": "answer",
+      "says": "What it answers holds a map or a set, which isn't data a capability can give. A member that keeps the whole of its answer, bound to a name or spread into its own, answers one too; one that reads a part of it doesn't."
     },
     "promise": {
       "word": "Answers later",
@@ -458,74 +501,96 @@
     "text": {
       "word": "Text from text",
       "glyph": "pilcrow",
-      "stays": "waits",
+      "stays": "sej",
       "carries": true,
       "needs": [
         "sej-text-time-order"
       ],
-      "says": "Replacing a pattern, taking part of a text, splitting it, encoding it for an address or reading a number from it: SEJ can't say these yet."
+      "operators": [
+        "replace",
+        "slice",
+        "to-text",
+        "to-number",
+        "encode-uri-component",
+        "form-encode",
+        "matches-all"
+      ],
+      "says": "Replacing a pattern, taking part of a text, encoding it for an address or reading a number from it. SEJ says it with its text operators."
     },
     "time": {
       "word": "Reads a time from text",
       "glyph": "calendar",
-      "stays": "waits",
+      "stays": "sej",
       "carries": true,
       "needs": [
         "sej-text-time-order"
       ],
-      "says": "SEJ can't read an instant from text yet."
+      "operators": [
+        "instant"
+      ],
+      "says": "An instant read from its text. SEJ says it with instant."
     },
     "order": {
       "word": "Sorts",
       "glyph": "arrange",
-      "stays": "waits",
+      "stays": "sej",
       "carries": true,
       "needs": [
         "sej-text-time-order"
       ],
-      "says": "SEJ can't sort by a key yet."
+      "operators": [
+        "sort"
+      ],
+      "says": "A list sorted by a key. SEJ says it with sort."
     },
     "fold": {
       "word": "Folds or loops until",
       "glyph": "loop",
-      "stays": "waits",
+      "stays": "sej",
       "carries": true,
       "needs": [
         "sej-text-time-order"
       ],
-      "says": "SEJ maps and filters; it can't fold a list into one value or loop until a condition yet."
+      "operators": [
+        "fold",
+        "iterate"
+      ],
+      "says": "A list folded into one value, or a value worked on until a condition holds. SEJ says it with fold and iterate."
     },
     "fraction": {
       "word": "Works with fractions",
       "glyph": "calc",
-      "stays": "waits",
+      "stays": "sej",
       "carries": true,
       "needs": [
         "sej-text-time-order"
       ],
-      "says": "SEJ's arithmetic is on whole numbers."
+      "operators": [
+        "fraction-add",
+        "fraction-subtract",
+        "fraction-multiply",
+        "fraction-divide",
+        "fixed",
+        "max"
+      ],
+      "says": "Arithmetic with a fraction, and a number written to so many places. SEJ says it with its fraction operators."
     }
   },
   "verdicts": {
     "capability": {
       "word": "Becomes a capability",
       "glyph": "hexagons",
-      "says": "Nothing it does keeps it code or waits on SEJ, it takes and gives data, and another module calls it: one capability every caller binds."
+      "says": "Nothing it does keeps it code, it takes and gives data, and another module calls it: one capability every caller binds."
     },
     "could": {
       "word": "Could be one",
       "glyph": "cube",
       "says": "It could become a capability, but only its own module calls it. It stays code until something else needs it."
     },
-    "waits": {
-      "word": "Waits on SEJ",
-      "glyph": "gap",
-      "says": "It could become a capability once SEJ can say what it does. Until then it stays code."
-    },
     "code": {
       "word": "Stays code",
       "glyph": "braces",
-      "says": "It draws, calls out, keeps state or reads the clock, or what it takes isn't data. It stays code, and calls the capabilities."
+      "says": "It draws, calls out, keeps state or reads the clock, or what it takes or answers isn't data. It stays code, and calls the capabilities."
     }
   },
   "extract": [
@@ -537,5 +602,286 @@
     "Each capability is checked against the member it stands in for, on the codebase's own tests and examples, before anything is replaced.",
     "The member's body becomes a call of the capability, its revision pinned as data beside the code; its signature stays, so nothing that calls it changes.",
     "The codebase's own tests run again on the replaced code, and the change goes to the repository it came from, never anywhere else."
-  ]
+  ],
+  "operators": {
+    "about": "The SEJ operators this design declares beyond the kernels' own, which the circuits made from code use where the code works out text, times, orderings, folds or fractions. Each answers as JavaScript answers the same work, so a circuit and the function it stands in for agree. The design's evaluator answers them through circuit maintenance's (js/operators.js, registered by its declare); the kernels meet them as the need sej-text-time-order says.",
+    "needs": [
+      "sej-text-time-order"
+    ],
+    "list": [
+      {
+        "op": "replace",
+        "effect": "text",
+        "word": "Replace",
+        "says": "The text with what find or pattern names replaced by with: the first, or every one where all is true.",
+        "operands": {
+          "value": "the text",
+          "find": "plain text to find (an expression)",
+          "pattern": "a regular expression to find (a string)",
+          "with": "what replaces it (an expression)",
+          "all": "every one, not only the first (true or false)"
+        },
+        "required": [
+          "value",
+          "with"
+        ],
+        "oneOf": [
+          [
+            "find"
+          ],
+          [
+            "pattern"
+          ]
+        ]
+      },
+      {
+        "op": "slice",
+        "effect": "text",
+        "word": "Part of",
+        "says": "Part of a text or a list, from one place up to another, as slice takes it.",
+        "operands": {
+          "value": "the text or the list",
+          "from": "where it starts",
+          "to": "where it stops, left out for the end"
+        },
+        "required": [
+          "value",
+          "from"
+        ]
+      },
+      {
+        "op": "to-text",
+        "effect": "text",
+        "word": "As text",
+        "says": "A value written as text, as String writes it.",
+        "operands": {
+          "value": "a value that is not a list or an object"
+        },
+        "required": [
+          "value"
+        ]
+      },
+      {
+        "op": "to-number",
+        "effect": "text",
+        "word": "As a number",
+        "says": "A value read as a number, as Number reads it; nothing where it is not one.",
+        "operands": {
+          "value": "a value that is not a list or an object"
+        },
+        "required": [
+          "value"
+        ]
+      },
+      {
+        "op": "encode-uri-component",
+        "effect": "text",
+        "word": "Encoded for an address",
+        "says": "A text encoded as one part of an address, as encodeURIComponent does.",
+        "operands": {
+          "value": "the text"
+        },
+        "required": [
+          "value"
+        ]
+      },
+      {
+        "op": "form-encode",
+        "effect": "text",
+        "word": "Form-encoded",
+        "says": "An object's members, in the order it gives them, written as an address's query, as URLSearchParams writes it; without leaves out the names listed.",
+        "operands": {
+          "value": "the object",
+          "without": "the names left out (an expression)"
+        },
+        "required": [
+          "value"
+        ]
+      },
+      {
+        "op": "matches-all",
+        "effect": "text",
+        "word": "Every match",
+        "says": "Every match of a pattern in a text, each with what its groups took.",
+        "operands": {
+          "value": "the text",
+          "pattern": "a regular expression (a string)"
+        },
+        "required": [
+          "value",
+          "pattern"
+        ]
+      },
+      {
+        "op": "instant",
+        "effect": "time",
+        "word": "An instant",
+        "says": "An ISO 8601 time read from its text as milliseconds since 1970: with a zone, its fraction kept to every digit; or, with digits, its fraction kept to that many and a time with no zone read as UTC. Nothing where it is not a time.",
+        "operands": {
+          "value": "the text",
+          "digits": "how many digits of the fraction it keeps (a number)"
+        },
+        "required": [
+          "value"
+        ]
+      },
+      {
+        "op": "sort",
+        "effect": "order",
+        "word": "Sorted",
+        "says": "A list sorted by a key worked out of each item, keeping the order of items whose keys are the same; nothing sorts below every value.",
+        "operands": {
+          "from": "the list",
+          "as": "the name each item is bound to",
+          "by": "the key (an expression)",
+          "descending": "largest first (true or false)"
+        },
+        "required": [
+          "from",
+          "as",
+          "by"
+        ]
+      },
+      {
+        "op": "fold",
+        "effect": "fold",
+        "word": "Folded",
+        "says": "A list folded into one value: initial, then value worked out for each item in turn with what came before bound to into.",
+        "operands": {
+          "from": "the list",
+          "as": "the name each item is bound to",
+          "into": "the name what came before is bound to",
+          "initial": "where it starts (an expression)",
+          "value": "the next value (an expression)"
+        },
+        "required": [
+          "from",
+          "as",
+          "into",
+          "initial",
+          "value"
+        ]
+      },
+      {
+        "op": "iterate",
+        "effect": "fold",
+        "word": "Until",
+        "says": "A value worked on again while a condition holds: initial, then value with the last bound to as, until while is false.",
+        "operands": {
+          "initial": "where it starts (an expression)",
+          "as": "the name the last value is bound to",
+          "while": "the condition (an expression)",
+          "value": "the next value (an expression)"
+        },
+        "required": [
+          "initial",
+          "as",
+          "while",
+          "value"
+        ]
+      },
+      {
+        "op": "fraction-add",
+        "effect": "fraction",
+        "word": "Plus",
+        "says": "Two numbers added, fractions kept, as a double adds them.",
+        "operands": {
+          "left": "a number",
+          "right": "a number"
+        },
+        "required": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "op": "fraction-subtract",
+        "effect": "fraction",
+        "word": "Minus",
+        "says": "One number less another, fractions kept, as a double subtracts.",
+        "operands": {
+          "left": "a number",
+          "right": "a number"
+        },
+        "required": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "op": "fraction-multiply",
+        "effect": "fraction",
+        "word": "Times",
+        "says": "Two numbers multiplied, fractions kept, as a double multiplies.",
+        "operands": {
+          "left": "a number",
+          "right": "a number"
+        },
+        "required": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "op": "fraction-divide",
+        "effect": "fraction",
+        "word": "Divided by",
+        "says": "One number divided by another, fractions kept, as a double divides; refused for zero.",
+        "operands": {
+          "left": "a number",
+          "right": "a number, never zero"
+        },
+        "required": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "op": "fixed",
+        "effect": "fraction",
+        "word": "To so many places",
+        "says": "A number written with so many digits after the point, as toFixed writes it.",
+        "operands": {
+          "value": "the number",
+          "digits": "how many digits (a number)"
+        },
+        "required": [
+          "value",
+          "digits"
+        ]
+      },
+      {
+        "op": "max",
+        "effect": "fraction",
+        "word": "The larger",
+        "says": "The larger of two numbers.",
+        "operands": {
+          "left": "a number",
+          "right": "a number"
+        },
+        "required": [
+          "left",
+          "right"
+        ]
+      },
+      {
+        "op": "capability",
+        "effect": "fold",
+        "word": "A capability",
+        "says": "Another capability's answer on a value, at the revision pinned: one with no provider, called from inside an expression by reference (a call the code makes for each item of a list), never its work written again.",
+        "operands": {
+          "id": "the capability (a string)",
+          "revision": "its revision (a number)",
+          "value": "its input (an expression)",
+          "carry": "what of its answer is taken (a string)"
+        },
+        "required": [
+          "id",
+          "revision",
+          "value",
+          "carry"
+        ]
+      }
+    ]
+  }
 }

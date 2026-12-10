@@ -35,9 +35,9 @@
         { "id": "parity2", "at": 19.4, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 2 } },
         {
           "id": "ready", "at": 20.0, "kind": "decision",
-          "text": "The circuit now returns what the code returns on all 8 examples, and a blank subject is refused at admission where the code throws. Want me to run it live on the enterprise ticket?",
-          "consequence": "It runs on the circuit at revision 2. classify-ticket goes to openai, as the code's call does, and the routing runs as SEJ.",
-          "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run it live.", "reply": "run" } }
+          "text": "The circuit now returns what the code returns on all 8 examples, and a blank subject is refused at admission where the code throws. Want me to run it live on the enterprise ticket, then author it through the catalogue?",
+          "consequence": "It runs on the circuit at revision 2. classify-ticket goes to openai, as the code's call does, and the routing runs as SEJ. Once the run returns what the code returns, the circuit is authored through the catalogue at revision 2, and models and other circuits can call it.",
+          "approve": { "word": "Run it, then author it", "revision": "r2", "send": { "text": "Run it live, then author it.", "reply": "run" } }
         }
       ]
     },
@@ -54,13 +54,14 @@
         { "id": "s2", "at": 3.9, "kind": "status", "text": "Routing the ticket" },
         { "id": "routed", "at": 4.6, "kind": "did", "line": "{step} · {value.route}", "object": { "kind": "live", "revision": 2, "example": "enterprise", "step": "route-ticket" } },
         { "id": "ended", "at": 5.2, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "revision": 2, "example": "enterprise" } },
+        { "id": "s3", "at": 5.7, "kind": "status", "text": "Authoring it through the catalogue" },
+        { "id": "authored", "at": 6.3, "kind": "did", "line": "Authored {cap} at revision {revision} through the catalogue", "of": { "kind": "live", "revision": 2, "example": "enterprise" }, "object": { "kind": "authored", "needs": ["author-capability", "store-declaration"] } },
         {
-          "id": "finished", "at": 5.8, "kind": "done",
+          "id": "finished", "at": 6.9, "kind": "done",
           "text": "It paged on-call: a {result.urgency}-urgency {result.category} from a customer on the {given.tier} tier, as the code does.",
           "of": { "kind": "live", "revision": 2, "example": "enterprise" },
-          "changed": ["{cap} at revision {revision}: its input, the model call bound to ask-model, the routing as SEJ and its three outcomes"],
-          "checked": ["8 examples against the code, run in Node, all the same", "the live run on the enterprise ticket"],
-          "open": ["It isn't in the catalogue yet: say so and I'll author it"]
+          "changed": ["{cap} at revision {revision}: its input, the model call bound to ask-model, the routing as SEJ and its three outcomes", "authored through the catalogue at revision {revision}, so models and other circuits call it by its revision and digest"],
+          "checked": ["8 examples against the code, run in Node, all the same", "the live run on the enterprise ticket"]
         }
       ]
     }

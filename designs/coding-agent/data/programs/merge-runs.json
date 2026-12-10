@@ -1,0 +1,990 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "merge-runs",
+  "simulated": true,
+  "about": "The live circuit's list of runs across the estate, which run-surfaces.js calls beside its own module: the runs the channel carries live and the ones the identity database retains, one row per run, the live row's state over the retained one, newest first. It takes the two lists and answers the merged one, so it becomes one capability every client binds, and every list of runs agrees on which runs there are and in what order.",
+  "title": "The runs, live and retained, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/estate-runs",
+    "member": "mergeRuns",
+    "params": [
+      "live",
+      "retained"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        54,
+        54
+      ],
+      "text": "export function mergeRuns(live = [], retained = []) {",
+      "kind": "signature",
+      "says": "run-surfaces.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameters are the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "live",
+      "lines": [
+        54,
+        54
+      ],
+      "text": "export function mergeRuns(live = [], retained = [])",
+      "kind": "parameter",
+      "says": "live becomes a field, not required: none is no live runs, as its default says.",
+      "becomes": {
+        "part": "field:live"
+      }
+    },
+    {
+      "id": "retained",
+      "lines": [
+        54,
+        54
+      ],
+      "text": "export function mergeRuns(live = [], retained = [])",
+      "kind": "parameter",
+      "says": "retained becomes a field, not required: none is no retained runs, as its default says.",
+      "becomes": {
+        "part": "field:retained"
+      }
+    },
+    {
+      "id": "each",
+      "lines": [
+        55,
+        56
+      ],
+      "text": "for (const row of [...retained, ...live]) {",
+      "kind": "fold",
+      "says": "The Map the loop fills becomes a fold over the retained rows and then the live ones, into a list kept in the order each run first appears, as the Map keeps it.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/bindings/rows"
+      }
+    },
+    {
+      "id": "no-id",
+      "lines": [
+        57,
+        57
+      ],
+      "text": "if (!row?.runId) continue;",
+      "kind": "guard",
+      "says": "A row with no run ID is left out.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/bindings/rows/value/when"
+      }
+    },
+    {
+      "id": "prior",
+      "lines": [
+        58,
+        58
+      ],
+      "text": "const prior = rows.get(row.runId);",
+      "kind": "lookup",
+      "says": "Whether the run is listed already: some, by its ID.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/bindings/rows/value/then/when"
+      }
+    },
+    {
+      "id": "merged",
+      "lines": [
+        59,
+        60
+      ],
+      "text": "{ ...prior, ...row, capabilities: [...new Set([...(prior.capabilities ?? []), ...(row.capabilities ?? [])])],",
+      "kind": "default",
+      "says": "The two rows of one run become merge, the later row's members over the earlier's: the live row's state wins, the capabilities of both kept once each.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/bindings/rows/value/then/then/value/then"
+      }
+    },
+    {
+      "id": "started",
+      "lines": [
+        60,
+        60
+      ],
+      "text": "startedAt: row.startedAt ?? prior.startedAt",
+      "kind": "default",
+      "says": "Where the live row has no start, the retained one keeps it.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/bindings/rows/value/then/then/value/then/values/2/fields/startedAt"
+      }
+    },
+    {
+      "id": "at",
+      "lines": [
+        62,
+        62
+      ],
+      "text": "row.startedAt ?? row.seenAt",
+      "kind": "default",
+      "says": "Each row is ordered by its start, else by when it was seen.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/value/fields/rows/by/value"
+      }
+    },
+    {
+      "id": "utc",
+      "lines": [
+        15,
+        15
+      ],
+      "text": "Date.parse(`${head}.${(fraction + '000').slice(0, 3)}${zone ?? 'Z'}`)",
+      "kind": "time",
+      "says": "utc, which it reads the time with, becomes instant to three digits: a host time's seven fractional digits kept to three, and a time with no zone read as UTC.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/value/fields/rows/by"
+      }
+    },
+    {
+      "id": "newest",
+      "lines": [
+        63,
+        63
+      ],
+      "text": "return [...rows.values()].sort((a, b) => (Number.isFinite(at(b)) ? at(b) : -Infinity) - (Number.isFinite(at(a)) ? at(a) : -Infinity));",
+      "kind": "order",
+      "says": "The sort becomes sort, descending: newest first, a run with no time last, and runs of one time in the order they came.",
+      "becomes": {
+        "part": "operation:merge",
+        "step": "merge",
+        "ptr": "/value/fields/rows"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        63,
+        63
+      ],
+      "text": "return",
+      "kind": "return",
+      "says": "What it answers is what the circuit carries: rows, one per run.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "merge-runs",
+      "promise": "List the runs live and retained as one, a row per run, newest first.",
+      "intent": "Take the runs the channel carries live and the runs the identity database retains, make one row per run with the live row's state over the retained one and the capabilities of both, and list them newest first.",
+      "outcome": "MERGED with the rows.",
+      "domain": "operations",
+      "inquiries": [
+        "Which runs are there, live and retained?",
+        "Which state does a run listed twice show?",
+        "Why is this run at the bottom of the list?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "The runs, live and retained",
+      "narrative": [
+        "As a page that lists every run across the estate",
+        "I want the live runs and the retained ones as one list",
+        "So that each run is one row, with its newest state, and the newest runs first"
+      ],
+      "scenarios": [
+        {
+          "title": "A run that is live and retained",
+          "outcome": "MERGED",
+          "steps": [
+            "Given run a retained as running and live as ended",
+            "When the runs are listed",
+            "Then a is one row, ended, with the retained start and both rows' capabilities"
+          ]
+        },
+        {
+          "title": "Runs with no time",
+          "outcome": "MERGED",
+          "steps": [
+            "Given a run with no start and none seen",
+            "When the runs are listed",
+            "Then it is last"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "merge-runs",
+        "given": {
+          "fields": [
+            {
+              "name": "live",
+              "type": "array",
+              "required": false,
+              "description": "The rows of the runs the channel carries live.",
+              "example": "[]"
+            },
+            {
+              "name": "retained",
+              "type": "array",
+              "required": false,
+              "description": "The rows of the runs the identity database retains.",
+              "example": "[]"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "merge",
+              "kind": "transform",
+              "does": "Make one row per run, the live state over the retained, and list them newest first.",
+              "uses": [
+                "live",
+                "retained"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "MERGED",
+              "classification": "success",
+              "when": "The runs are listed.",
+              "step": "merge",
+              "path": "decision",
+              "test": "equals",
+              "is": "MERGED"
+            }
+          ],
+          "carries": [
+            {
+              "name": "rows",
+              "from": "merge",
+              "path": "rows"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Listing the runs",
+      "steps": [
+        {
+          "step": "merge",
+          "doing": "Merging the live and retained runs",
+          "done": "Merged the live and retained runs"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "MERGED",
+          "say": "The runs, newest first",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The rows merged as the code merges them: each run where it first appears, the later row over the earlier, newest first.",
+      "sej": {
+        "merge": {
+          "op": "let",
+          "bindings": {
+            "rows": {
+              "op": "fold",
+              "from": {
+                "op": "flat-map",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "path": "retained"
+                    },
+                    {
+                      "op": "path",
+                      "path": "live"
+                    }
+                  ]
+                },
+                "as": "part",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "from": "part",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "null"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": []
+                  },
+                  "else": {
+                    "op": "path",
+                    "from": "part",
+                    "path": ""
+                  }
+                }
+              },
+              "as": "row",
+              "into": "acc",
+              "initial": {
+                "op": "literal",
+                "value": []
+              },
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "from": "row",
+                  "path": "runId"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "some",
+                    "from": {
+                      "op": "path",
+                      "from": "acc",
+                      "path": ""
+                    },
+                    "as": "x",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "from": "x",
+                        "path": "runId"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "row",
+                        "path": "runId"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "from": "acc",
+                      "path": ""
+                    },
+                    "as": "prior",
+                    "value": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "prior",
+                          "path": "runId"
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "row",
+                          "path": "runId"
+                        }
+                      },
+                      "then": {
+                        "op": "merge",
+                        "values": [
+                          {
+                            "op": "path",
+                            "from": "prior",
+                            "path": ""
+                          },
+                          {
+                            "op": "path",
+                            "from": "row",
+                            "path": ""
+                          },
+                          {
+                            "op": "object",
+                            "fields": {
+                              "capabilities": {
+                                "op": "unique",
+                                "value": {
+                                  "op": "flat-map",
+                                  "from": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "path",
+                                        "from": "prior",
+                                        "path": "capabilities"
+                                      },
+                                      {
+                                        "op": "path",
+                                        "from": "row",
+                                        "path": "capabilities"
+                                      }
+                                    ]
+                                  },
+                                  "as": "caps",
+                                  "value": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "equals",
+                                      "left": {
+                                        "op": "type",
+                                        "value": {
+                                          "op": "path",
+                                          "from": "caps",
+                                          "path": ""
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": "null"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": []
+                                    },
+                                    "else": {
+                                      "op": "path",
+                                      "from": "caps",
+                                      "path": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "startedAt": {
+                                "op": "if",
+                                "when": {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "row",
+                                      "path": "startedAt"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "null"
+                                  }
+                                },
+                                "then": {
+                                  "op": "path",
+                                  "from": "prior",
+                                  "path": "startedAt"
+                                },
+                                "else": {
+                                  "op": "path",
+                                  "from": "row",
+                                  "path": "startedAt"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "else": {
+                        "op": "path",
+                        "from": "prior",
+                        "path": ""
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "flat-map",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "acc",
+                          "path": ""
+                        },
+                        {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "path",
+                              "from": "row",
+                              "path": ""
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "as": "part",
+                    "value": {
+                      "op": "path",
+                      "from": "part",
+                      "path": ""
+                    }
+                  }
+                },
+                "else": {
+                  "op": "path",
+                  "from": "acc",
+                  "path": ""
+                }
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "decision": {
+                "op": "literal",
+                "value": "MERGED"
+              },
+              "rows": {
+                "op": "sort",
+                "from": {
+                  "op": "path",
+                  "from": "rows",
+                  "path": ""
+                },
+                "as": "r",
+                "descending": true,
+                "by": {
+                  "op": "instant",
+                  "digits": 3,
+                  "value": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "startedAt"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "null"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "seenAt"
+                    },
+                    "else": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "startedAt"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "rows"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "live-first",
+      "label": "A run live and retained, one only live, one only retained",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#live and retained rows merge by run, live state first, newest first",
+      "args": {
+        "live": [
+          {
+            "runId": "a",
+            "capabilityId": "x",
+            "startedAt": null,
+            "state": "ended",
+            "capabilities": [],
+            "source": "live",
+            "held": true
+          },
+          {
+            "runId": "c",
+            "capabilityId": "z",
+            "startedAt": null,
+            "seenAt": "2026-12-03T00:00:00Z",
+            "state": "running",
+            "source": "live",
+            "joined": true
+          }
+        ],
+        "retained": [
+          {
+            "runId": "a",
+            "capabilityId": "x",
+            "startedAt": "2026-11-26T01:44:19.1890000Z",
+            "state": "running",
+            "capabilities": [
+              "x",
+              "y"
+            ],
+            "source": "retained"
+          },
+          {
+            "runId": "b",
+            "capabilityId": "x",
+            "startedAt": "2026-11-25T01:00:00Z",
+            "state": "returned",
+            "capabilities": [
+              "x"
+            ],
+            "source": "retained"
+          }
+        ]
+      },
+      "given": {
+        "live": [
+          {
+            "runId": "a",
+            "capabilityId": "x",
+            "startedAt": null,
+            "state": "ended",
+            "capabilities": [],
+            "source": "live",
+            "held": true
+          },
+          {
+            "runId": "c",
+            "capabilityId": "z",
+            "startedAt": null,
+            "seenAt": "2026-12-03T00:00:00Z",
+            "state": "running",
+            "source": "live",
+            "joined": true
+          }
+        ],
+        "retained": [
+          {
+            "runId": "a",
+            "capabilityId": "x",
+            "startedAt": "2026-11-26T01:44:19.1890000Z",
+            "state": "running",
+            "capabilities": [
+              "x",
+              "y"
+            ],
+            "source": "retained"
+          },
+          {
+            "runId": "b",
+            "capabilityId": "x",
+            "startedAt": "2026-11-25T01:00:00Z",
+            "state": "returned",
+            "capabilities": [
+              "x"
+            ],
+            "source": "retained"
+          }
+        ]
+      },
+      "answers": {}
+    },
+    {
+      "id": "lost",
+      "label": "A retained run with no completion, live again",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion",
+      "args": {
+        "live": [
+          {
+            "runId": "lost-1",
+            "capabilityId": "request-capability-from-objective-v3",
+            "startedAt": null,
+            "state": "running",
+            "source": "live",
+            "held": true
+          }
+        ],
+        "retained": [
+          {
+            "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": "2026-12-03T15:21:20.4644658Z",
+            "endedAt": "2026-12-03T15:21:40.6015194Z",
+            "state": "completed",
+            "exitCode": 0,
+            "captureStatus": "complete",
+            "capabilities": [
+              "request-capability-from-objective-v3"
+            ],
+            "source": "retained",
+            "held": false
+          },
+          {
+            "runId": "lost-1",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": "2026-12-03T15:21:20.4644658Z",
+            "endedAt": null,
+            "state": "not completed",
+            "exitCode": null,
+            "captureStatus": "capturing",
+            "capabilities": [
+              "request-capability-from-objective-v3"
+            ],
+            "source": "retained",
+            "held": false
+          },
+          {
+            "runId": "done-no-state",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": "2026-12-03T15:21:20.4644658Z",
+            "endedAt": "2026-12-03T15:21:40.6015194Z",
+            "state": "ended",
+            "exitCode": 0,
+            "captureStatus": "complete",
+            "capabilities": [
+              "request-capability-from-objective-v3"
+            ],
+            "source": "retained",
+            "held": false
+          }
+        ]
+      },
+      "given": {
+        "live": [
+          {
+            "runId": "lost-1",
+            "capabilityId": "request-capability-from-objective-v3",
+            "startedAt": null,
+            "state": "running",
+            "source": "live",
+            "held": true
+          }
+        ],
+        "retained": [
+          {
+            "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": "2026-12-03T15:21:20.4644658Z",
+            "endedAt": "2026-12-03T15:21:40.6015194Z",
+            "state": "completed",
+            "exitCode": 0,
+            "captureStatus": "complete",
+            "capabilities": [
+              "request-capability-from-objective-v3"
+            ],
+            "source": "retained",
+            "held": false
+          },
+          {
+            "runId": "lost-1",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": "2026-12-03T15:21:20.4644658Z",
+            "endedAt": null,
+            "state": "not completed",
+            "exitCode": null,
+            "captureStatus": "capturing",
+            "capabilities": [
+              "request-capability-from-objective-v3"
+            ],
+            "source": "retained",
+            "held": false
+          },
+          {
+            "runId": "done-no-state",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": "2026-12-03T15:21:20.4644658Z",
+            "endedAt": "2026-12-03T15:21:40.6015194Z",
+            "state": "ended",
+            "exitCode": 0,
+            "captureStatus": "complete",
+            "capabilities": [
+              "request-capability-from-objective-v3"
+            ],
+            "source": "retained",
+            "held": false
+          }
+        ]
+      },
+      "answers": {}
+    },
+    {
+      "id": "strays",
+      "label": "Rows with no run ID, and times that read differently",
+      "args": {
+        "live": [
+          {
+            "runId": "",
+            "capabilityId": "x",
+            "startedAt": "2026-12-01T00:00:00Z"
+          },
+          {
+            "capabilityId": "y"
+          },
+          {
+            "runId": "d",
+            "capabilityId": "w",
+            "startedAt": "not a time"
+          },
+          {
+            "runId": "e",
+            "capabilityId": "w",
+            "startedAt": "2026-12-02T08:00:00.1239999+01:00"
+          }
+        ],
+        "retained": []
+      },
+      "given": {
+        "live": [
+          {
+            "runId": "",
+            "capabilityId": "x",
+            "startedAt": "2026-12-01T00:00:00Z"
+          },
+          {
+            "capabilityId": "y"
+          },
+          {
+            "runId": "d",
+            "capabilityId": "w",
+            "startedAt": "not a time"
+          },
+          {
+            "runId": "e",
+            "capabilityId": "w",
+            "startedAt": "2026-12-02T08:00:00.1239999+01:00"
+          }
+        ],
+        "retained": []
+      },
+      "answers": {}
+    },
+    {
+      "id": "retained-only",
+      "label": "Only retained runs",
+      "args": {
+        "retained": [
+          {
+            "runId": "a",
+            "capabilityId": "x",
+            "startedAt": "2026-11-26T01:44:19.1890000Z",
+            "state": "running",
+            "capabilities": [
+              "x",
+              "y"
+            ],
+            "source": "retained"
+          },
+          {
+            "runId": "b",
+            "capabilityId": "x",
+            "startedAt": "2026-11-25T01:00:00Z",
+            "state": "returned",
+            "capabilities": [
+              "x"
+            ],
+            "source": "retained"
+          }
+        ]
+      },
+      "given": {
+        "retained": [
+          {
+            "runId": "a",
+            "capabilityId": "x",
+            "startedAt": "2026-11-26T01:44:19.1890000Z",
+            "state": "running",
+            "capabilities": [
+              "x",
+              "y"
+            ],
+            "source": "retained"
+          },
+          {
+            "runId": "b",
+            "capabilityId": "x",
+            "startedAt": "2026-11-25T01:00:00Z",
+            "state": "returned",
+            "capabilities": [
+              "x"
+            ],
+            "source": "retained"
+          }
+        ]
+      },
+      "answers": {}
+    },
+    {
+      "id": "none",
+      "label": "No runs at all",
+      "args": {},
+      "given": {},
+      "answers": {}
+    }
+  ],
+  "run": "live-first",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

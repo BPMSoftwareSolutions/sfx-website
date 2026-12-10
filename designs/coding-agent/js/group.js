@@ -31,11 +31,18 @@ export function triggerWords(W, P, callers) {
   return e.name ?? '';
 }
 
+/** The capabilities an expression runs by reference where it runs (the capability operator, js/operators.js). @param {any} x @returns {string[]} */
+const reachedIn = (x) => (!x || typeof x !== 'object' ? [] : Array.isArray(x) ? x.flatMap(reachedIn) : [...(x.op === 'capability' ? [x.id] : []), ...Object.values(x).flatMap(reachedIn)]);
+
 /**
- * The calls between a group's circuits: each step of a circuit bound to another circuit of the repository.
+ * The calls between a group's circuits: each step of a circuit bound to another circuit of the repository, and each step whose expression
+ * runs another by reference, at its last revision.
  * @param {any} D @param {any} R @returns {{ from: string, by: string, to: string }[]}
  */
-export const bindingsOf = (D, R) => R.programs.flatMap((/** @type {string} */ id) => D.programs[id].calls.filter((/** @type {any} */ c) => c.binds === 'group').map((/** @type {any} */ c) => ({ from: id, by: c.step, to: c.capability })));
+export const bindingsOf = (D, R) => R.programs.flatMap((/** @type {string} */ id) => [
+  ...D.programs[id].calls.filter((/** @type {any} */ c) => c.binds === 'group').map((/** @type {any} */ c) => ({ from: id, by: c.step, to: c.capability })),
+  ...Object.entries(D.programs[id].revisions.at(-1).sej).flatMap(([by, x]) => [...new Set(reachedIn(x))].map((to) => ({ from: id, by, to }))),
+]);
 
 /**
  * The group, drawn.

@@ -1,0 +1,111 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "agent-authoring",
+  "short": "Agent: authoring",
+  "title": "Make what the coding agent authors with: the estate's one store, author-capability, search, and a writer",
+  "about": "Picks up where the conversations end. Building a capability is the catalogue's own work, and the estate only stores it. So the estate gets its one persistence contract, run whole in SQL. Then author-capability, which composes a declaration whole and has the estate store it as given, and search-catalogue, which weighs what the estate declares. Both are published and activated. sql-database-writer is then authored through them. The pickup, correction and dividend use cases can run.",
+  "covers": ["consumer", "sql", "execute", "new", "fixture", "changes", "publish", "activate", "authored"],
+  "start": { "after": "agent-conversations" },
+  "chapters": [
+    {
+      "id": "store",
+      "title": "The estate only stores",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Building a capability is the catalogue's work. The estate keeps one persistence contract, which stores a finished declaration as given, against the digest the catalogue expects.",
+          "do": [{ "click": "need:store-declaration" }]
+        },
+        {
+          "id": "script",
+          "say": "Make it opens SQL on the estate with the table and the procedure. It answers STORED, UNCHANGED or STALE_DIGEST, and nothing else.",
+          "do": [{ "click": "act:make" }]
+        },
+        {
+          "id": "run",
+          "say": "F5. The table and the procedure are created and read back by their digests, and the grant is recorded with what the backend must add.",
+          "do": [{ "click": "sql:exec" }]
+        },
+        {
+          "id": "served",
+          "say": "Back on the coding agent's needs, the store stands, so it's served.",
+          "do": [{ "click": "view:consumer" }, { "click": "need:store-declaration" }]
+        }
+      ]
+    },
+    {
+      "id": "authoring",
+      "title": "Authoring and search",
+      "beats": [
+        {
+          "id": "author",
+          "say": "author-capability is how OV3 declares what it builds. The editor fills in the authoring shape: compile, compose, mint the digests, check it's complete, then store-declaration. Nothing in it calls an estate writer.",
+          "do": [{ "click": "need:author-capability" }, { "click": "act:make" }]
+        },
+        {
+          "id": "author-added",
+          "say": "Its two fixtures author the dividend check and the run-executed capability, and each ends AUTHORED. Add it.",
+          "do": [{ "click": "ok" }]
+        },
+        {
+          "id": "search",
+          "say": "search-catalogue weighs what the estate declares for a call. The pickup check finds its inventory reader with it, and the dividend check its history.",
+          "do": [{ "click": "need:search-catalogue" }, { "click": "act:make" }, { "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "Two commands, each with its fixtures.",
+          "do": [{ "click": "top:changes" }]
+        },
+        {
+          "id": "published",
+          "say": "Published as generation 22.",
+          "do": [{ "click": "changes:publish" }]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. author-capability's fixtures each end AUTHORED under it.",
+          "do": [{ "click": "act:activate" }]
+        }
+      ]
+    },
+    {
+      "id": "writer",
+      "title": "A writer, authored",
+      "beats": [
+        {
+          "id": "writer",
+          "say": "The warehouse service writes an order's row and reserves its stock, and the catalogue has nothing that writes rows. Now that author-capability is served and the estate stores declarations, Author it is ready.",
+          "do": [{ "click": "view:consumer" }, { "click": "need:sql-database-writer" }]
+        },
+        {
+          "id": "authoring",
+          "say": "The declaration, whole: what it's given, what it answers and the port it runs through.",
+          "do": [{ "click": "act:author" }]
+        },
+        {
+          "id": "authored",
+          "say": "Author it. author-capability runs and ends AUTHORED, and the estate stores the declaration as given, under its digest.",
+          "do": [{ "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "title": "Ready to run",
+      "beats": [
+        {
+          "id": "ready",
+          "say": "Pickup, correction and dividend can run now. That makes six of the thirteen.",
+          "do": [{ "click": "case:dividend" }]
+        }
+      ]
+    }
+  ]
+}

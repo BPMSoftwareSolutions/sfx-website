@@ -160,7 +160,7 @@
         },
         {
           "id": "finished",
-          "say": "It resolves the check in Java, Node, Python and C#, then finishes: what changed, what was checked, and what's still open. Every line is still closed.",
+          "say": "It resolves the check in Java, Node, Python and C#, then finishes: what changed and what was checked. Every line is still closed.",
           "do": [
             {
               "clock": 4.6

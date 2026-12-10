@@ -76,8 +76,7 @@
     "approveOr": "or reply in your own words",
     "done": {
       "changed": "Changed",
-      "checked": "Checked",
-      "open": "Still open"
+      "checked": "Checked"
     },
     "steerTaken": "Taken in at {s}s",
     "steerWaiting": "Taken in when the current step finishes",
@@ -650,10 +649,10 @@
       "verdict": "Becomes",
       "does": "What it does besides answering",
       "none": "Nothing: it takes and gives data",
-      "effects": "What keeps a function code, or makes it wait on SEJ. Hover an icon for what it means and how many functions do it.",
+      "effects": "What each function does besides answering: what keeps it code, and what SEJ says. Hover an icon for what it means and how many functions do it.",
       "effect": "{word} · {n}",
       "staysCode": "A function that does this stays code.",
-      "waitsOn": "It waits on SEJ: {needs}.",
+      "sejSays": "SEJ says it with {operators}, operators this design declares, so it keeps no function code.",
       "carries": "A function that calls one that does it does it too.",
       "byRule": "Found by {rule}.",
       "via": "Carried from {via}, which it calls ({rule}).",
@@ -666,7 +665,8 @@
       "called": "Called by {by}, so every caller binds the one capability.",
       "pure": "It reads only what it is handed, and changes nothing: no page, no network, no clock, nothing kept between calls.",
       "clock": "Why the clock and timers are never capabilities",
-      "waits": "What waits on SEJ ({n})",
+      "sej": "What SEJ says with the operators this design declares ({n})",
+      "sejBody": "Where code works out text, times, orderings, folds or fractions, SEJ says it with operators this design declares, each answering as JavaScript answers the same work, so a circuit and the function it stands in for agree. Every kernel's evaluator takes them on as the need {need} asks.",
       "could": "What could become one, if another module called it ({n})",
       "code": "What stays code ({n})",
       "extract": "How code becomes reusable capabilities"
@@ -683,7 +683,7 @@
       "file": "Open {file}",
       "fileSays": "The file as the replacement leaves it: every other line as it was, the import below its opening comment.",
       "pinsSay": "Each capability the code calls, at the revision its tests ran against, by its circuit's digest. Mending one is a new revision, and the code moves to it only when its tests pass again.",
-      "runnerSays": "The one module the replaced code imports. It reads each declaration once, by its digest, and runs it where the code runs. The platform publishes it: until it does, this is a need.",
+      "runnerSays": "The one module the replaced code imports. It reads each declaration once, by its digest, and runs it where the code runs, so the code calls a capability as it called its function.",
       "dropped": "What went with them ({n})",
       "droppedSays": "A constant only the replaced functions read. The capability holds it now, so the code doesn't.",
       "how": "How a function is written once a capability stands in"
@@ -703,6 +703,20 @@
       "capability": "Capability",
       "revision": "Revision",
       "digest": "Digest"
+    },
+    "proposal": {
+      "repository": "Repository",
+      "repositoryValue": "{repository} › {path}",
+      "against": "Against",
+      "branch": "Branch",
+      "files": "Files",
+      "filesValue": "{changed} changed · {added} added",
+      "tests": "Tests",
+      "testsValue": "{replaced} with the capabilities standing in",
+      "body": "Each of these functions now calls the capability made from it, pinned by revision and digest, and its head stays, so nothing that calls it changes. The module that runs them comes with it.",
+      "member": "{member} in {file} calls {cap} r{revision}",
+      "change": "The change, function by function",
+      "tests_": "The tests on the replaced code"
     }
   }
 }

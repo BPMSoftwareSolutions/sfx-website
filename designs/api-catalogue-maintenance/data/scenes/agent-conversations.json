@@ -1,0 +1,188 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "agent-conversations",
+  "short": "Agent: conversations",
+  "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify",
+  "about": "The coding agent relies on the catalogue for 38 needs across its 13 use cases, and none of them can run yet. This scene makes what every conversation needs. The identity database's conversation store, run whole in SQL. The nine conversation commands, each added from the data with its fixtures from the coding agent's own examples. Three additions to OV3's turn: checkpoints, pinned lines and a run told as it lands. Then read-declaration and verify. All of it is published and activated, and the question, blocked and resilience use cases can run.",
+  "covers": ["consumer", "sql", "execute", "new", "fixture", "foundation", "changes", "publish", "activate"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "needs",
+      "title": "What the coding agent needs",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Consumers shows the coding agent. Its 13 use cases are on top, one for each of its scenes. Its 38 needs sit beneath, in a lane for each way the catalogue makes one. Not one use case can run yet.",
+          "do": [{ "click": "view:consumer" }]
+        },
+        {
+          "id": "case",
+          "say": "Open resilience: stop a turn, reconnect, queue a message, work in the background. It relies on nine needs, and each one lights: the conversation commands, the store that keeps conversations, and OV3's checkpoints.",
+          "do": [{ "click": "case:resilience" }]
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "title": "Conversations kept",
+      "beats": [
+        {
+          "id": "store",
+          "say": "Every use case starts with a conversation kept with the person. The identity database needs a store for them, where each line references the run evidence it came from and never copies it.",
+          "do": [{ "click": "need:conversation-store" }]
+        },
+        {
+          "id": "script",
+          "say": "Make it opens SQL on the identity database with the whole script: a schema, four tables and two procedures, each in its own batch.",
+          "do": [{ "click": "act:make" }]
+        },
+        {
+          "id": "run",
+          "say": "F5 runs each batch in turn. Every table and procedure is created and read back by its digest. The schema and the grant run as written, each with what the backend must add beside it.",
+          "do": [{ "click": "sql:exec" }]
+        },
+        {
+          "id": "served",
+          "say": "Back on the coding agent's needs, the store stands created, so it's served.",
+          "do": [{ "click": "view:consumer" }, { "click": "need:conversation-store" }]
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "title": "Nine conversation commands",
+      "beats": [
+        {
+          "id": "list",
+          "say": "list-agent-conversations draws the sidebar. Make it fills in the New command editor from the data: GET /conversations for people signed in, answering from manage-conversation. Its fixture comes from the coding agent's own example.",
+          "do": [{ "click": "need:list-conversations" }, { "click": "act:make" }]
+        },
+        {
+          "id": "list-added",
+          "say": "Add the command, and it's staged with its fixture.",
+          "do": [{ "click": "ok" }]
+        },
+        {
+          "id": "read",
+          "say": "read-agent-conversation opens one conversation: every turn, every line with what it pins, and what waits on the turn.",
+          "do": [{ "click": "need:read-conversation" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "follow",
+          "say": "follow-agent-conversations is the live stream, picked up again from the last event seen after the connection drops. Its two fixtures come from resilience and pickup.",
+          "do": [{ "click": "need:follow-conversations" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "send",
+          "say": "send-agent-message is the composer. It has three fixtures: a question sent, a steer taken mid-turn, and a message queued.",
+          "do": [{ "click": "need:send-message" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "withdraw",
+          "say": "withdraw-agent-message takes a queued message back.",
+          "do": [{ "click": "need:withdraw-message" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "stop",
+          "say": "stop-agent-turn stops the working turn at its next checkpoint.",
+          "do": [{ "click": "need:stop-turn" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "resume",
+          "say": "resume-agent-turn carries it on from that checkpoint, as the same turn.",
+          "do": [{ "click": "need:resume-turn" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "arrange",
+          "say": "arrange-agent-conversation renames, pins, archives and moves a conversation into a project, so every device shows the same.",
+          "do": [{ "click": "need:arrange-conversation" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "keep",
+          "say": "keep-agent-attachment keeps an attached file once, named by its SHA-256.",
+          "do": [{ "click": "need:keep-attachment" }, { "click": "act:make" }, { "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "OV3's turn",
+      "beats": [
+        {
+          "id": "checkpoints",
+          "say": "OV3 has to take a steer or a stop at its next checkpoint, and say so. That's an addition to OV3's turn. The foundation editor shows the addition in colour, what activation proves, and the fixture from the correction scene.",
+          "do": [{ "click": "need:agent-turns" }, { "click": "act:make" }]
+        },
+        {
+          "id": "checkpoints-staged",
+          "say": "Stage it. It's published with the commands, in the same generation.",
+          "do": [{ "click": "ok" }]
+        },
+        {
+          "id": "pins",
+          "say": "Each line pins what it's about by identity, revision and digest, so it still opens onto what it showed after later edits.",
+          "do": [{ "click": "need:pinned-lines" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "told",
+          "say": "And a run is told as it lands, from the run's own events.",
+          "do": [{ "click": "need:live-run" }, { "click": "act:make" }, { "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "reads",
+      "title": "Read and verify",
+      "beats": [
+        {
+          "id": "read-declaration",
+          "say": "read-declaration opens a declaration by its digest. That's what a pinned line opens onto. Circuit maintenance needs it too.",
+          "do": [{ "click": "need:read-declaration" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "verify",
+          "say": "verify runs a capability's vectors on every kernel and answers each kernel's own result. It also meets the coding agent's need to show what Java, Node, Python and C# each returned.",
+          "do": [{ "click": "need:verify" }, { "click": "act:make" }, { "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set: eleven commands, each with its fixtures, and three additions to OV3's turn. Nothing would refuse its activation.",
+          "do": [{ "click": "top:changes" }]
+        },
+        {
+          "id": "published",
+          "say": "Publish stores it as generation 21, under its digest. Nothing is served from it yet.",
+          "do": [{ "click": "changes:publish" }]
+        },
+        {
+          "id": "activated",
+          "say": "Activate it. Every command compiles, every fixture ends as it expects, and the three additions hold on their fixtures. The pointer moves to 21.",
+          "do": [{ "click": "act:activate" }]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "title": "Ready to run",
+      "beats": [
+        {
+          "id": "ready",
+          "say": "Back on the coding agent, three use cases can run: question, blocked and resilience. Every need they rely on is served.",
+          "do": [{ "click": "view:consumer" }]
+        },
+        {
+          "id": "resilience",
+          "say": "Resilience is ready, with all nine of its needs served. Open in the coding agent plays it.",
+          "do": [{ "click": "case:resilience" }, { "hover": "act:visit" }]
+        }
+      ]
+    }
+  ]
+}

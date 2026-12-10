@@ -11,6 +11,7 @@
  *   diffOf(a, b)           -> the pointers of the smallest nodes where b differs from a
  */
 import { evaluate } from '../../circuit-maintenance/js/sej.js';
+import './operators.js';
 
 /** @param {any} x @param {any} scope @returns {{ value?: any, refused?: string }} */
 export function run(x, scope) {

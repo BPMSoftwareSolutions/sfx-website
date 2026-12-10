@@ -1,0 +1,426 @@
+{
+  "$schema": "../../contracts/consumer.draft.schema.json",
+  "id": "coding-agent",
+  "word": "The coding agent",
+  "glyph": "chat",
+  "about": "The Workbench's coding agent: a conversation with OV3 that answers questions, builds capabilities, turns attached code and whole repositories into circuits, and replaces code with the capabilities it declares. Its 13 use cases are its own scenes, and everything it needs from the catalogue is its own needs.json, both read where that design keeps them. Each need is made here: a command with its fixtures, an addition to a contract every kernel holds, a store in SQL, or a capability the catalogue authors.",
+  "design": {
+    "path": "designs/coding-agent",
+    "needs": "data/needs.json",
+    "story": "data/story.json",
+    "scenes": "data/scenes",
+    "prototype": "../coding-agent/prototype.html",
+    "shared": "designs/circuit-maintenance/data/needs.json"
+  },
+  "every": {
+    "about": "Every use case is a conversation: it is listed, read, followed and sent to, kept with the person in the identity database, and worked by OV3 turn by turn.",
+    "needs": ["list-conversations", "read-conversation", "follow-conversations", "send-message", "conversation-store", "agent-turns"]
+  },
+  "lanes": [
+    { "id": "command", "word": "Commands", "glyph": "route", "about": "A command of the catalogue: its route, or POST /runs, and its circuit answering from an estate capability, with fixtures taken from the coding agent's own examples. Served once a catalogue that names it is active." },
+    { "id": "foundation", "word": "Foundations", "glyph": "basis", "about": "An addition to a contract the catalogue publishes: the circuit specification, SEJ, the reading profiles, the runtime or OV3's turn. Published in a generation with its fixtures, which every kernel answers alike, and served once that generation is active." },
+    { "id": "sql", "word": "Stores", "glyph": "database", "about": "Tables and procedures run in SQL against the estate or the identity database, whole, with F5. Served once every object stands created." },
+    { "id": "authored", "word": "Authored", "glyph": "compose", "about": "A capability the catalogue authors through its own authoring command, and the estate only stores." },
+    { "id": "own", "word": "Its own screens", "glyph": "desktop", "about": "A change the coding agent draws on its own screens, in the app: nothing the catalogue makes." }
+  ],
+  "domains": ["agent", "authoring", "code"],
+  "contracts": {
+    "circuit": { "word": "The scenario circuit specification", "glyph": "contract", "about": "What every circuit is held to, a command's and a capability's: its given, its steps and how each runs, its slots and providers, its then.", "kernels": true },
+    "sej": { "word": "SEJ, the expressions the kernels evaluate", "glyph": "braces", "about": "The expression language a step's request, a selection and a transformation are written in, evaluated alike by the C#, Java, Node and Python kernels.", "kernels": true },
+    "profiles": { "word": "Reading profiles, and what code becomes", "glyph": "ledger", "about": "The rules a reading of code follows for each language and framework, and what each construct becomes in a circuit, kept by revision.", "kernels": false },
+    "runtime": { "word": "The in-process runtime", "glyph": "nest", "about": "The module each language's code calls a capability through, reading each declaration once by its digest and running it in the code's own process.", "kernels": true },
+    "turn": { "word": "OV3's turn", "glyph": "loop", "about": "How OV3 works a turn of a conversation: its checkpoints, what it says as it goes, and what each line pins.", "kernels": false }
+  },
+  "shared": {
+    "author-capability": { "seen": ["pickup#created", "pickup#edited", "correction#branch", "dividend#built", "node#authored", "python#authored", "csharp#authored", "java#authored", "reuse#declared"] },
+    "store-declaration": { "seen": ["pickup#created", "pickup#edited", "correction#branch", "dividend#built", "node#authored", "python#authored", "csharp#authored", "java#authored", "reuse#declared"] },
+    "search-catalogue": { "seen": ["pickup#found", "dividend#searched", "node#bound", "python#bound", "csharp#bound", "java#bound"] },
+    "read-declaration": { "seen": ["pickup#edit-open", "pickup#later", "correction#edit", "correction#revisions", "correction#compare"] },
+    "verify": { "seen": ["pickup#finished"] },
+    "decimal-arithmetic": { "seen": ["python#msft", "python#where"] }
+  },
+  "capabilities": [
+    { "id": "run-in-sandbox", "word": "Run code, or an application, sandboxed", "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it." }
+  ],
+  "makes": [
+    {
+      "id": "list-agent-conversations", "kind": "command", "meets": ["list-conversations"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "GET", "path": "/conversations", "callers": ["user"],
+      "about": "The sidebar: every one of the person's conversations with its title, project, pin and archive, and whether its work is going on, read from the identity database's store.",
+      "fixtures": [{ "from": "resilience#elsewhere", "input": { "archived": false }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "read-agent-conversation", "kind": "command", "meets": ["read-conversation"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "GET", "path": "/conversations/{conversationId}", "callers": ["user"],
+      "about": "One conversation as the screen draws it: every turn and line with the object it pins, each finish, and the messages waiting on the turn.",
+      "fixtures": [{ "from": "resilience#returned", "input": { "conversationId": "resilience" }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "follow-agent-conversations", "kind": "command", "meets": ["follow-conversations"], "template": "answer-from-capability", "target": "open-api-run-stream", "domain": "agent", "method": "GET", "path": "/conversations/events", "callers": ["user"],
+      "about": "One live stream for the screen: every occurrence of the open conversation as it happens, and every other conversation's change, picked up again from the last one seen after the connection drops.",
+      "fixtures": [
+        { "from": "resilience#recovered", "input": { "conversationId": "resilience", "after": 41 }, "outcome": "RETURNED" },
+        { "from": "pickup#later", "input": { "conversationId": "pickup", "after": 0 }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "send-agent-message", "kind": "command", "meets": ["send-message"], "template": "answer-from-capability", "target": "run-conversation-turn", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "about": "The composer, Send or Queue: a message starts a turn, steers the working one at its next checkpoint, or waits in the queue for the turn to end.",
+      "fixtures": [
+        { "from": "question#ask", "input": { "conversationId": "question", "text": "What's the difference between an application lease and a database lock?", "as": "send" }, "outcome": "RETURNED" },
+        { "from": "correction#steer", "input": { "conversationId": "correction", "text": "Keep one unit on the shelf.", "as": "steer" }, "outcome": "RETURNED" },
+        { "from": "resilience#queue", "input": { "conversationId": "resilience", "text": "Run it", "as": "queue" }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "withdraw-agent-message", "kind": "command", "meets": ["withdraw-message"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "about": "Takes a queued message back before it starts.",
+      "fixtures": [{ "from": "resilience#queue", "input": { "conversationId": "resilience", "position": 1 }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "stop-agent-turn", "kind": "command", "meets": ["stop-turn"], "template": "answer-from-capability", "target": "run-conversation-turn", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "about": "Stops the working turn at its next checkpoint; the queue holds until the turn is resumed.",
+      "fixtures": [{ "from": "resilience#stop", "input": { "conversationId": "resilience", "turn": 2 }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "resume-agent-turn", "kind": "command", "meets": ["resume-turn"], "template": "answer-from-capability", "target": "run-conversation-turn", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "about": "Carries the stopped turn on from the checkpoint it stopped at, as the same turn.",
+      "fixtures": [{ "from": "resilience#resume", "input": { "conversationId": "resilience", "turn": 2 }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "arrange-agent-conversation", "kind": "command", "meets": ["arrange-conversation"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "about": "Renames a conversation, pins it, archives or restores it, makes a project and moves a conversation into it; every device shows the same.",
+      "fixtures": [
+        { "from": "repository#new", "input": { "conversationId": "warehouse", "title": "Warehouse service, into circuits" }, "outcome": "RETURNED" },
+        { "from": "project#moved", "input": { "conversationId": "warehouse", "project": "Warehouse service" }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "keep-agent-attachment", "kind": "command", "meets": ["keep-attachment"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "about": "Keeps a file the person attaches once, as theirs, named by its SHA-256; the message names it by that digest.",
+      "fixtures": [{ "from": "dividend#ask", "input": { "name": "assess-dividend-safety.md", "mediaType": "text/markdown" }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "author-capability", "kind": "command", "meets": ["author-capability"], "template": "author-declaration", "domain": "authoring", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Authors a capability whole in the catalogue: compiled, composed, its digests minted and its completeness checked by the catalogue, then stored by the estate as given against its expected digest.",
+      "fixtures": [
+        { "from": "dividend#built", "input": { "declaration": { "id": "assess-dividend-safety" }, "expectedDigest": null }, "outcome": "AUTHORED" },
+        { "from": "reuse#declared", "input": { "declaration": { "id": "run-executed" }, "expectedDigest": null }, "outcome": "AUTHORED" }
+      ]
+    },
+    {
+      "id": "read-declaration", "kind": "command", "meets": ["read-declaration"], "template": "answer-from-capability", "target": "read-declared-capability-document", "domain": "authoring", "method": "GET", "path": "/declarations/{digest}", "callers": ["user", "machine"],
+      "about": "Opens a declaration by its digest, so a line that pinned one still opens onto what it showed after later edits.",
+      "fixtures": [{ "from": "pickup#edit-open", "input": { "capabilityId": "assess-pickup-availability", "revision": 1 }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "search-catalogue", "kind": "command", "meets": ["search-catalogue"], "template": "answer-from-capability", "target": "search-provider-registry", "domain": "authoring", "method": "GET", "path": "/catalogue/search", "callers": ["user", "machine"],
+      "about": "Weighs the capabilities and providers the estate declares for a call: what each takes and answers, and how close it comes.",
+      "fixtures": [
+        { "from": "dividend#searched", "input": { "text": "dividend history and payout", "kinds": ["capability", "provider"] }, "outcome": "RETURNED" },
+        { "from": "node#bound", "input": { "text": "classify a support ticket", "kinds": ["capability"] }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "verify", "kind": "command", "meets": ["verify", "kernel-evidence"], "template": "answer-from-capability", "target": "verify-provider-scenario", "domain": "authoring", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Runs a capability's vectors on every kernel and answers each kernel's own observation, so Resolved in Java, Node, Python and C# shows what each kernel returned.",
+      "fixtures": [{ "from": "pickup#finished", "input": { "capabilityId": "assess-pickup-availability", "kernels": ["csharp", "java", "node", "python"] }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "read-code-into-circuit", "kind": "command", "meets": ["read-code"], "template": "answer-from-capability", "target": "ask-model", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Reads an attached file in Node, Python, C# or Java into its circuit: each construct with its lines and the part it becomes, each call outside the code with the capabilities weighed for it.",
+      "fixtures": [
+        { "from": "node#read", "input": { "file": "triage-ticket.mjs", "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55", "language": "node" }, "outcome": "RETURNED" },
+        { "from": "python#read", "input": { "file": "earnings_quality.py", "sha256": "6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703", "language": "python" }, "outcome": "RETURNED" },
+        { "from": "csharp#read", "input": { "file": "InvoiceLateFee.cs", "sha256": "67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70", "language": "csharp" }, "outcome": "RETURNED" },
+        { "from": "java#read", "input": { "file": "StockReorder.java", "sha256": "649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d", "language": "java" }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "run-code-on-examples", "kind": "command", "meets": ["run-code"], "template": "answer-from-capability", "target": "run-in-sandbox", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Runs the attached code in its own language, sandboxed, on each example, and keeps what it returned or raised, so the circuit is checked against the code itself.",
+      "fixtures": [
+        { "from": "node#differs", "input": { "file": "triage-ticket.mjs", "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55", "language": "node", "examples": 8 }, "outcome": "RETURNED" },
+        { "from": "python#differs", "input": { "file": "earnings_quality.py", "sha256": "6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703", "language": "python", "examples": 9 }, "outcome": "RETURNED" },
+        { "from": "csharp#differs", "input": { "file": "InvoiceLateFee.cs", "sha256": "67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70", "language": "csharp", "examples": 10 }, "outcome": "RETURNED" },
+        { "from": "java#differs", "input": { "file": "StockReorder.java", "sha256": "649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d", "language": "java", "examples": 9 }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "read-repository-into-circuits", "kind": "command", "meets": ["read-repository"], "template": "answer-from-capability", "target": "ask-model", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Reads a whole repository with the reading profiles its build names: every file, every way the code is entered, and the circuit group it becomes.",
+      "fixtures": [
+        { "from": "repository#read", "input": { "zip": "warehouse-service.zip", "profiles": ["java", "spring"] }, "outcome": "RETURNED" },
+        { "from": "reuse#read", "input": { "repository": "sfx-platform", "path": "live-circuit", "commit": "dca3fb7", "profiles": ["javascript"] }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "run-application-on-examples", "kind": "command", "meets": ["run-application"], "template": "answer-from-capability", "target": "run-in-sandbox", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Runs the repository as its own application, sandboxed, on each example of each circuit: its database stood up and seeded, every remote answered by a stub.",
+      "fixtures": [
+        { "from": "repository#differs", "input": { "zip": "warehouse-service.zip", "circuit": "place-order", "examples": 8 }, "outcome": "RETURNED" },
+        { "from": "reuse#ran", "input": { "repository": "sfx-platform", "path": "live-circuit", "commit": "dca3fb7", "circuit": "run-executed", "examples": 4 }, "outcome": "RETURNED" }
+      ]
+    },
+    {
+      "id": "propose-repository-change", "kind": "command", "meets": ["source-change"], "template": "answer-from-capability", "target": "http-exchange", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "about": "Proposes the replacement as a pull request on the repository the code came from, with the codebase's own tests on the code as it was and as replaced, through a credential the vault holds.",
+      "fixtures": [{ "from": "reuse#proposed", "input": { "repository": "sfx-platform", "path": "live-circuit", "base": "dca3fb7", "credential": "vault:repository-pull-requests" }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "when-step", "kind": "foundation", "meets": ["conditional-step"], "contract": "circuit", "word": "A step that runs only when it is asked",
+      "about": "A step's when: false, or a request that isn't composed, and the step answers SKIPPED and calls nothing, so a refused order ends at its outcome having written nothing.",
+      "addition": { "operation": { "properties": { "when": { "$ref": "sej.v1#/$defs/expression", "description": "Evaluated before the step. False, or a request that is not composed: the step answers SKIPPED and calls nothing." } } }, "step": { "results": ["ok", "fail", "skipped"] } },
+      "fixtures": [{ "from": "repository#same", "input": { "circuit": "place-order", "example": "over", "step": "record-order" }, "outcome": "SKIPPED" }]
+    },
+    {
+      "id": "step-unit", "kind": "foundation", "meets": ["steps-as-one-unit"], "contract": "circuit", "word": "Steps as one unit",
+      "about": "Steps marked as one unit commit together or roll back together, as the code's @Transactional makes the order's row and its reservation one.",
+      "addition": { "units": { "type": "array", "items": { "required": ["id", "steps"], "properties": { "id": { "type": "string" }, "steps": { "type": "array", "minItems": 2 }, "commit": { "const": "together" } } } } },
+      "fixtures": [{ "from": "repository#ended", "input": { "circuit": "place-order", "example": "down", "unit": ["record-order", "reserve-stock"] }, "outcome": "ROLLED_BACK" }]
+    },
+    {
+      "id": "schedule", "kind": "foundation", "meets": ["schedule-trigger"], "contract": "circuit", "word": "A run on a schedule",
+      "about": "A circuit declares a cron and a zone, and the catalogue admits its run on that schedule, as Spring's @Scheduled does.",
+      "addition": { "trigger": { "properties": { "schedule": { "required": ["cron", "zone"], "properties": { "cron": { "type": "string", "pattern": "^\\S+( \\S+){5}$" }, "zone": { "type": "string", "format": "iana-time-zone" } } } } } },
+      "fixtures": [{ "from": "repository#scheduled", "input": { "circuit": "reorder-nightly", "cron": "0 0 2 * * *", "zone": "America/Chicago", "at": "2026-12-10T08:00:00Z" }, "outcome": "ADMITTED" }]
+    },
+    {
+      "id": "no-provider", "kind": "foundation", "meets": ["pure-capability"], "contract": "circuit", "word": "A capability with no provider",
+      "about": "A capability whose every step is a transformation binds no provider, and the catalogue runs it alone.",
+      "addition": { "providers": { "minItems": 0 }, "if": { "properties": { "operations": { "items": { "properties": { "kind": { "const": "transformation" } } } } } }, "then": { "properties": { "slots": { "maxItems": 0 } } } },
+      "fixtures": [{ "from": "reuse#written", "input": { "circuit": "run-executed", "example": "own", "providers": 0 }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "pinned-group", "kind": "foundation", "meets": ["nested-circuit"], "contract": "circuit", "word": "A circuit bound by reference, pinned",
+      "about": "A step binds another circuit of its group as its provider at a pinned revision, and the run invokes it nested: its own run, its own evidence, its answer the step's.",
+      "addition": { "operation": { "properties": { "binds": { "required": ["circuit", "revision", "digest"], "properties": { "circuit": { "type": "string" }, "revision": { "type": "integer", "minimum": 1 }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } } } } },
+      "fixtures": [{ "from": "repository#nested", "input": { "circuit": "place-order", "example": "ritual", "step": "price-lines", "binds": "price-order-line" }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "decimals", "kind": "foundation", "meets": ["decimal-arithmetic", "code-decimals"], "contract": "sej", "word": "Arithmetic on decimal figures",
+      "about": "SEJ takes decimal figures as well as whole numbers, and rounds them to a scale the way the code does, so a circuit keeps the code's own figure.",
+      "addition": { "number": { "oneOf": [{ "type": "integer" }, { "type": "string", "pattern": "^-?\\d+(\\.\\d+)?$", "description": "a decimal figure, exact" }] }, "round": { "required": ["value", "places"], "properties": { "places": { "type": "integer", "minimum": 0 }, "mode": { "enum": ["half-even", "half-up"], "default": "half-even" } } } },
+      "fixtures": [
+        { "from": "python#where", "input": { "op": "round", "value": "0.125", "places": 2, "mode": "half-even" }, "outcome": "0.12" },
+        { "from": "python#msft", "input": { "op": "divide", "left": "1", "right": "8" }, "outcome": "0.125" }
+      ]
+    },
+    {
+      "id": "text-time-order", "kind": "foundation", "meets": ["sej-text-time-order"], "contract": "sej", "word": "SEJ for text, times and ordering",
+      "about": "Replacing a pattern, taking part of a text, splitting it, encoding it for an address, reading a number from it; reading, comparing and writing an instant; sorting a list and folding it.",
+      "addition": { "functions": ["replace", "substring", "split", "encode-uri-component", "parse-number", "instant", "instant-compare", "instant-format", "sort", "fold"] },
+      "fixtures": [
+        { "from": "reuse#weighed", "input": { "op": "replace", "text": "run-321bffd5", "pattern": "^run-", "with": "" }, "outcome": "321bffd5" },
+        { "from": "reuse#members", "input": { "op": "sort", "list": [3, 1, 2] }, "outcome": "[1,2,3]" }
+      ]
+    },
+    {
+      "id": "profiles", "kind": "foundation", "meets": ["reading-profiles"], "contract": "profiles", "word": "Reading profiles that learn",
+      "about": "The catalogue keeps the reading profiles and what code becomes by revision; a construct the model read becomes a rule once the circuit and the code agree on every example, with the example that taught it.",
+      "addition": { "profile": { "required": ["id", "revision", "rules"], "properties": { "revision": { "type": "integer", "minimum": 1 }, "rules": { "items": { "required": ["id", "taught"], "properties": { "taught": { "required": ["example", "circuit"] } } } } } } },
+      "fixtures": [{ "from": "repository#learned", "input": { "profile": "spring", "construct": "@Scheduled", "example": "tonight" }, "outcome": "LEARNED" }]
+    },
+    {
+      "id": "in-process", "kind": "foundation", "meets": ["in-process-capability"], "contract": "runtime", "word": "A capability run where the code runs",
+      "about": "One module for each language, reading each declaration once by its digest and running it in the code's own process with the kernels' own evaluator, pinned by capabilities.json.",
+      "addition": { "module": { "languages": ["csharp", "java", "node", "python"], "pins": "capabilities.json", "reads": "a declaration once, by its digest", "runs": "in the caller's process" } },
+      "fixtures": [{ "from": "reuse#pins", "input": { "language": "node", "capability": "run-executed", "pins": "capabilities.json" }, "outcome": "RETURNED" }]
+    },
+    {
+      "id": "checkpoints", "kind": "foundation", "meets": ["agent-turns"], "contract": "turn", "word": "OV3 works the way the turn shows",
+      "about": "A steer or a stop is taken at the next checkpoint and acknowledged there; a stopped turn resumes from its checkpoint; the finish says what changed and what was checked.",
+      "addition": { "checkpoint": { "takes": ["steer", "stop"], "acknowledges": true, "resumes": "from the checkpoint stopped at" }, "finish": { "required": ["changed", "checked"] } },
+      "fixtures": [{ "from": "correction#taken", "input": { "steer": "Keep one unit on the shelf.", "at": "next-checkpoint" }, "outcome": "TAKEN" }]
+    },
+    {
+      "id": "pins", "kind": "foundation", "meets": ["pinned-lines"], "contract": "turn", "word": "Each line pins its object",
+      "about": "Each line names the object it is about by identity, revision and digest, so it still opens onto what it showed after later edits.",
+      "addition": { "line": { "properties": { "pins": { "required": ["id", "revision", "digest"] } } } },
+      "fixtures": [{ "from": "pickup#later", "input": { "line": "c1.1", "pins": { "id": "assess-pickup-availability", "revision": 1 } }, "outcome": "OPENED" }]
+    },
+    {
+      "id": "told-as-it-lands", "kind": "foundation", "meets": ["live-run"], "contract": "turn", "word": "A run told as it goes",
+      "about": "OV3 runs the circuit it built through the catalogue's admission and says each step as it lands, from the run's own events.",
+      "addition": { "run": { "admitted": "POST /runs", "tells": "each step as it lands, from the run's events", "is": "the run Run Analysis reads" } },
+      "fixtures": [{ "from": "node#admitted", "input": { "circuit": "triage-ticket", "example": "outage" }, "outcome": "TOLD" }]
+    },
+    {
+      "id": "store-declaration", "kind": "sql", "meets": ["store-declaration"], "db": "estate", "title": "store-declaration.sql",
+      "about": "The estate's one persistence contract: a finished declaration stored as given, against the digest the catalogue expects. The catalogue composes; the estate only stores.",
+      "objects": ["model.declaration_document", "model.store_declaration"],
+      "lines": [
+        "-- The estate's one persistence contract: a finished declaration, stored as given against the digest the catalogue expects.",
+        "-- The catalogue compiles, composes, digests and checks it whole. The estate only stores it, and answers what it stored.",
+        "CREATE TABLE model.declaration_document (",
+        "  capability_id nvarchar(200) NOT NULL,",
+        "  digest char(71) NOT NULL,",
+        "  follows char(71) NULL,",
+        "  document nvarchar(max) NOT NULL,",
+        "  stored_at datetime2(3) NOT NULL CONSTRAINT df_declaration_document_stored_at DEFAULT (sysutcdatetime()),",
+        "  CONSTRAINT pk_declaration_document PRIMARY KEY (digest)",
+        ");",
+        "GO",
+        "CREATE PROCEDURE model.store_declaration",
+        "  @capability_id nvarchar(200),",
+        "  @digest char(71),",
+        "  @expected char(71) = NULL,",
+        "  @document nvarchar(max)",
+        "AS",
+        "BEGIN",
+        "  SET NOCOUNT ON;",
+        "  DECLARE @current char(71) = (SELECT TOP (1) digest FROM model.declaration_document",
+        "    WHERE capability_id = @capability_id ORDER BY stored_at DESC);",
+        "  IF @current = @digest",
+        "  BEGIN",
+        "    SELECT N'UNCHANGED' AS outcome, @digest AS digest;",
+        "    RETURN;",
+        "  END;",
+        "  IF ISNULL(@current, N'') <> ISNULL(@expected, N'')",
+        "  BEGIN",
+        "    SELECT N'STALE_DIGEST' AS outcome, @current AS digest;",
+        "    RETURN;",
+        "  END;",
+        "  INSERT INTO model.declaration_document (capability_id, digest, follows, document)",
+        "  VALUES (@capability_id, @digest, @current, @document);",
+        "  SELECT N'STORED' AS outcome, @digest AS digest;",
+        "END;",
+        "GO",
+        "GRANT EXECUTE ON OBJECT::model.store_declaration TO [sfx-api-catalogue];"
+      ]
+    },
+    {
+      "id": "conversation-store", "kind": "sql", "meets": ["conversation-store"], "db": "identity", "title": "conversation-store.sql",
+      "about": "Each person's conversations kept in the identity database: their arrangement, every turn's lines as references to the run evidence they came from, the messages waiting on a turn, and the attachments by digest.",
+      "objects": ["agent.conversation", "agent.turn_line", "agent.waiting_message", "agent.attachment", "agent.list_conversations", "agent.read_conversation"],
+      "lines": [
+        "-- Conversations kept with the person: how each is arranged, what waits on its turn, and its attachments by digest.",
+        "-- Each line of a turn names the run evidence it came from (evidence.run) by its run and event, never a copy of it.",
+        "CREATE SCHEMA agent AUTHORIZATION dbo;",
+        "GO",
+        "CREATE TABLE agent.conversation (",
+        "  conversation_id uniqueidentifier NOT NULL,",
+        "  principal_id nvarchar(200) NOT NULL,",
+        "  title nvarchar(200) NOT NULL,",
+        "  project_id uniqueidentifier NULL,",
+        "  pinned bit NOT NULL CONSTRAINT df_agent_conversation_pinned DEFAULT (0),",
+        "  archived bit NOT NULL CONSTRAINT df_agent_conversation_archived DEFAULT (0),",
+        "  updated_at datetime2(3) NOT NULL,",
+        "  CONSTRAINT pk_agent_conversation PRIMARY KEY (conversation_id)",
+        ");",
+        "GO",
+        "CREATE TABLE agent.turn_line (",
+        "  conversation_id uniqueidentifier NOT NULL,",
+        "  turn int NOT NULL,",
+        "  line int NOT NULL,",
+        "  run_id uniqueidentifier NOT NULL,",
+        "  event_seq bigint NOT NULL,",
+        "  pins_id nvarchar(200) NULL,",
+        "  pins_revision int NULL,",
+        "  pins_digest char(71) NULL,",
+        "  CONSTRAINT pk_agent_turn_line PRIMARY KEY (conversation_id, turn, line)",
+        ");",
+        "GO",
+        "CREATE TABLE agent.waiting_message (",
+        "  conversation_id uniqueidentifier NOT NULL,",
+        "  position int NOT NULL,",
+        "  kind nvarchar(10) NOT NULL CONSTRAINT ck_agent_waiting_message_kind CHECK (kind IN (N'steer', N'stop', N'queue')),",
+        "  body nvarchar(max) NULL,",
+        "  attachments nvarchar(max) NULL,",
+        "  sent_at datetime2(3) NOT NULL,",
+        "  CONSTRAINT pk_agent_waiting_message PRIMARY KEY (conversation_id, position)",
+        ");",
+        "GO",
+        "CREATE TABLE agent.attachment (",
+        "  sha256 char(64) NOT NULL,",
+        "  principal_id nvarchar(200) NOT NULL,",
+        "  name nvarchar(260) NOT NULL,",
+        "  media_type nvarchar(100) NOT NULL,",
+        "  bytes bigint NOT NULL,",
+        "  kept_at datetime2(3) NOT NULL,",
+        "  CONSTRAINT pk_agent_attachment PRIMARY KEY (sha256, principal_id)",
+        ");",
+        "GO",
+        "CREATE PROCEDURE agent.list_conversations",
+        "  @principal_id nvarchar(200)",
+        "AS",
+        "BEGIN",
+        "  SET NOCOUNT ON;",
+        "  SELECT c.conversation_id, c.title, c.project_id, c.pinned, c.archived, c.updated_at,",
+        "    CASE WHEN EXISTS (SELECT 1 FROM agent.turn_line l JOIN evidence.run r ON r.run_id = l.run_id",
+        "      WHERE l.conversation_id = c.conversation_id",
+        "        AND NOT EXISTS (SELECT 1 FROM evidence.run_completion x WHERE x.run_id = r.run_id)) THEN 1 ELSE 0 END AS working",
+        "  FROM agent.conversation c",
+        "  WHERE c.principal_id = @principal_id",
+        "  ORDER BY c.pinned DESC, c.updated_at DESC;",
+        "END;",
+        "GO",
+        "CREATE PROCEDURE agent.read_conversation",
+        "  @principal_id nvarchar(200),",
+        "  @conversation_id uniqueidentifier",
+        "AS",
+        "BEGIN",
+        "  SET NOCOUNT ON;",
+        "  SELECT c.conversation_id, c.title, c.project_id, c.pinned, c.archived FROM agent.conversation c",
+        "  WHERE c.conversation_id = @conversation_id AND c.principal_id = @principal_id;",
+        "  SELECT l.turn, l.line, l.run_id, l.event_seq, l.pins_id, l.pins_revision, l.pins_digest FROM agent.turn_line l",
+        "  WHERE l.conversation_id = @conversation_id ORDER BY l.turn, l.line;",
+        "  SELECT w.position, w.kind, w.body, w.attachments, w.sent_at FROM agent.waiting_message w",
+        "  WHERE w.conversation_id = @conversation_id ORDER BY w.position;",
+        "END;",
+        "GO",
+        "GRANT EXECUTE ON SCHEMA::agent TO [sfx-api];"
+      ]
+    },
+    {
+      "id": "project-store", "kind": "sql", "meets": ["project-store"], "db": "identity", "title": "project-store.sql",
+      "about": "Each person's projects kept in the identity database: their name and colour, the conversations in each, and what each holds by reference, a source by its digest and a circuit group by its revision.",
+      "objects": ["agent.project", "agent.project_holding", "agent.read_project"],
+      "lines": [
+        "-- Projects kept with the person: their name and colour, the conversations in each, and what each holds by reference.",
+        "-- A source is held by its digest and a circuit group by its revision, never a copy, so a conversation in it reads them again.",
+        "CREATE TABLE agent.project (",
+        "  project_id uniqueidentifier NOT NULL,",
+        "  principal_id nvarchar(200) NOT NULL,",
+        "  name nvarchar(200) NOT NULL,",
+        "  colour char(7) NOT NULL,",
+        "  created_at datetime2(3) NOT NULL,",
+        "  CONSTRAINT pk_agent_project PRIMARY KEY (project_id)",
+        ");",
+        "GO",
+        "CREATE TABLE agent.project_holding (",
+        "  project_id uniqueidentifier NOT NULL,",
+        "  kind nvarchar(20) NOT NULL CONSTRAINT ck_agent_project_holding_kind CHECK (kind IN (N'source', N'circuit-group')),",
+        "  ref nvarchar(200) NOT NULL,",
+        "  digest char(71) NULL,",
+        "  revision int NULL,",
+        "  CONSTRAINT pk_agent_project_holding PRIMARY KEY (project_id, kind, ref)",
+        ");",
+        "GO",
+        "CREATE PROCEDURE agent.read_project",
+        "  @principal_id nvarchar(200),",
+        "  @project_id uniqueidentifier",
+        "AS",
+        "BEGIN",
+        "  SET NOCOUNT ON;",
+        "  SELECT p.project_id, p.name, p.colour FROM agent.project p",
+        "  WHERE p.project_id = @project_id AND p.principal_id = @principal_id;",
+        "  SELECT c.conversation_id, c.title, c.updated_at FROM agent.conversation c",
+        "  WHERE c.project_id = @project_id ORDER BY c.updated_at DESC;",
+        "  SELECT h.kind, h.ref, h.digest, h.revision FROM agent.project_holding h WHERE h.project_id = @project_id;",
+        "END;"
+      ]
+    },
+    {
+      "id": "sql-database-writer", "kind": "authored", "meets": ["sql-database-writer"], "by": "author-capability", "after": ["author-capability", "store-declaration"],
+      "about": "A capability that runs a parameterised INSERT, UPDATE or DELETE against a database and answers the rows it changed, as sql-database-reader runs a query: authored whole by author-capability, and stored by the estate as given.",
+      "declaration": {
+        "id": "sql-database-writer",
+        "intent": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed.",
+        "given": { "fields": [{ "name": "database", "type": "string", "required": true }, { "name": "statement", "type": "string", "required": true }, { "name": "parameters", "type": "object", "required": false }, { "name": "unit", "type": "string", "required": false }] },
+        "then": { "variants": ["WRITTEN", "ROLLED_BACK", "REFUSED"] },
+        "port": "sfx-sqlserver-write-provider-port.v1"
+      }
+    },
+    { "id": "destination-at", "kind": "own", "meets": ["destination-at"], "about": "Circuit Maintenance opens at a beat of an authoring and Run Analysis at a claim, and both hand the person back to the conversation where they left it: a change to the app's routing, drawn on the coding agent's own screens." },
+    { "id": "code-colour", "kind": "own", "meets": ["code-colour"], "about": "The app's one editor renderer gains the profiles the coding agent drafts (JavaScript, Python, C#, JSON, SEJ's decisions), so code in every language it shows is in colour: drawn on its own screens." }
+  ]
+}

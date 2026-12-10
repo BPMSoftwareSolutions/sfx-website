@@ -414,6 +414,12 @@ export function sqlStep(S, c, D) {
     const o = objectOf(T, D, k);
     return { ...T, Q: { ...T.Q, tabs: T.Q.tabs.map((/** @type {any} */ t) => { if (t.key !== k || t.text != null || !o) return t; const text = c.loaded.error ? '' : t.script ? scriptFor(T, D, o, t.script) ?? '' : openTextOf(T, D, o); return { ...t, text, was: t.script ? '' : text }; }) } };
   }
+  // A script handed over whole from elsewhere (a consumer's store to make): opened in a new tab on its database, ready for F5.
+  if (c.draft) {
+    const db = c.draft.db;
+    const T = { ...S, view: 'sql', sel: null, editor: null, panel: null, Q: { ...S.Q, open: [...new Set([...S.Q.open, `db:${db}`])], shut: S.Q.shut.filter((/** @type {string} */ n) => n !== `db:${db}`) } };
+    return withTab(T, { key: null, db, title: c.draft.title.replace(/\.sql$/i, ''), text: c.draft.text, was: '', file: c.draft.title });
+  }
   if (S.view !== 'sql') return null;
   const tab = tabOf(S);
   if (c.caret) {

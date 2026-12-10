@@ -633,9 +633,6 @@
           "checked": [
             "The description's example: {ticker} → {verdict}",
             "Every figure in the explanation against the ratios"
-          ],
-          "open": [
-            "propertyNames waits on the kernels, on the list of what the backend must add"
           ]
         }
       ]

@@ -6,10 +6,12 @@
  * replay, js/app.js view), drawn at a scale, never a picture.
  */
 import { view, threadOf } from './app.js';
+import { reach } from './operators.js';
 import { beatsOf, replay } from './scene.js';
 import { esc, icon, fill } from './inspect.js';
 
 const D = await fetch('bundle.json').then((r) => r.json());
+reach(D.programs);
 /** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('icons.svg').then((r) => r.text());
 const T = D.story, W = T.sections;
 /** The address of a scene at a beat. @param {string} id @param {number} k @param {string} [more] */

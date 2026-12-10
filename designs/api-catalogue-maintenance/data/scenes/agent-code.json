@@ -1,0 +1,85 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "agent-code",
+  "short": "Agent: code",
+  "title": "Make what turning code into a circuit needs: decimal arithmetic, reading the code, running it on its examples",
+  "about": "Picks up where authoring ends. An attached file in Node, Python, C# or Java becomes its circuit. That needs SEJ to keep decimal figures the way the code does, an addition every kernel answers alike. It needs a command that reads the code into its circuit, and a command that runs the code on its examples in a sandbox, a capability the backend must add. All of it is published and activated, and the four language use cases can run.",
+  "covers": ["consumer", "foundation", "new", "fixture", "changes", "publish", "activate"],
+  "start": { "after": "agent-authoring" },
+  "chapters": [
+    {
+      "id": "decimals",
+      "title": "Decimal figures",
+      "beats": [
+        {
+          "id": "decimals",
+          "say": "The Python module divides to a decimal and rounds it to two places, and SEJ only takes whole numbers. Python's scene shows the need, and circuit maintenance has it too.",
+          "do": [{ "click": "view:consumer" }, { "click": "need:decimal-arithmetic" }]
+        },
+        {
+          "id": "addition",
+          "say": "The addition to SEJ: a figure can be an exact decimal, and round takes its places and its mode. C#, Java, Node and Python each have to answer its fixtures alike.",
+          "do": [{ "click": "act:make" }]
+        },
+        {
+          "id": "staged",
+          "say": "Stage it. It meets the coding agent's own need too: the circuit keeps the code's own figure.",
+          "do": [{ "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "title": "Code into its circuit",
+      "beats": [
+        {
+          "id": "read",
+          "say": "read-code-into-circuit reads an attached file into its circuit. It has one fixture for each language, each naming its file by its SHA-256.",
+          "do": [{ "click": "need:read-code" }, { "click": "act:make" }, { "click": "ok" }]
+        },
+        {
+          "id": "run",
+          "say": "run-code-on-examples runs the code itself on each example, sandboxed, so the circuit is checked against it. It calls run-in-sandbox, a capability the backend must add.",
+          "do": [{ "click": "need:run-code" }]
+        },
+        {
+          "id": "run-added",
+          "say": "Make it, and add it with its four fixtures.",
+          "do": [{ "click": "act:make" }, { "click": "ok" }]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "Two commands and one addition to SEJ.",
+          "do": [{ "click": "top:changes" }]
+        },
+        {
+          "id": "published",
+          "say": "Published as generation 23.",
+          "do": [{ "click": "changes:publish" }]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. Every fixture holds, and the addition holds on each kernel.",
+          "do": [{ "click": "act:activate" }]
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "title": "Ready to run",
+      "beats": [
+        {
+          "id": "ready",
+          "say": "Node, Python, C# and Java can run now. That makes ten of the thirteen.",
+          "do": [{ "click": "view:consumer" }, { "click": "case:python" }]
+        }
+      ]
+    }
+  ]
+}

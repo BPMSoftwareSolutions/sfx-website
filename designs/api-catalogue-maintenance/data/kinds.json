@@ -5,6 +5,7 @@
     "design": "designs/circuit-maintenance",
     "estate": { "circuits": "data/circuits", "tools": "data/mcp/catalogue.json" }
   },
+  "languages": { "path": "designs/coding-agent/data/languages.json", "uses": ["json"] },
   "art": {
     "about": "The pictures a part is drawn with in place of its glyph, named by asset id and read where the infographic layer retains them: a product's logo (its tile, made by PhotoCraft from the product's own vector), an estate provider's emblem, or a crafted tile. A logo stands on a plate that sets it off, light behind a dark mark and dark behind a light one (its colour as its mark set records it), and is named by its product; an emblem is its own medallion.",
     "catalogs": {
@@ -25,7 +26,10 @@
     "content": { "word": "Content", "glyph": "page" },
     "estate": { "word": "Estate", "glyph": "network" },
     "ontology": { "word": "Ontology", "glyph": "domain" },
-    "cloud": { "word": "Google Cloud", "glyph": "cloud" }
+    "cloud": { "word": "Google Cloud", "glyph": "cloud" },
+    "agent": { "word": "Agent conversations", "glyph": "chat" },
+    "authoring": { "word": "Authoring", "glyph": "compose" },
+    "code": { "word": "Code into circuits", "glyph": "braces" }
   },
   "callers": {
     "user": { "word": "People signed in", "glyph": "user" },

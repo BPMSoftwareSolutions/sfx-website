@@ -27,20 +27,29 @@
  *     as the next version, and after a release the revision before is served again; the scale scene applies every change it stages from its
  *     own plan, ends with no finding standing and stage 4's exit holding, and its load test at the proposed cost needs fewer Pods at 10K users
  *     than at today's;
+ *   - every consumer (data/consumers) holds its contract and resolves: each of its needs (its own and those it shares with circuit maintenance) has
+ *     exactly one make, each beat a need is seen at is one of the consumer's scenes, each command's target is an estate capability or one the
+ *     catalogue needs, each fixture's outcome is one of its template's, each file a fixture reads matches its sha256, each foundation names a
+ *     contract, each SQL make creates the objects it says, and an authored make comes after makes that exist;
+ *   - a scene that makes a consumer's needs ends with them served: its commands active with their fixtures, its foundations in the active
+ *     generation, its stores installed, its authored capability stored, nothing left staged, more use cases ready than it started with, and the
+ *     last scene of a chain (a scene starts where another ends, start.after) has every use case ready;
  *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check), and data/platform.json is what
  *     scripts/platform-read.mjs reads (platform-read.mjs --check).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, artNamed, bundle } from './bundle.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
-const { beatsOf, act, targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { beatsOf, act, targetIn, startOf } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { consumerOf, caseFacts, statusOf } = await import(pathToFileURL(path.join(DESIGN, 'js/consumer.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { activeOf, findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { activeOf, commandOf, findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
@@ -74,7 +83,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = ['data', 'data/circuits', 'data/scenes', 'data/sources/estate', 'data/sources/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = ['data', 'data/circuits', 'data/scenes', 'data/consumers', 'data/sources/estate', 'data/sources/identity'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -106,7 +115,7 @@ const K = D.kinds;
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
   };
-  for (const n of ['kinds', 'checks', 'surface', 'story', 'scale']) walk(D[n], n);
+  for (const n of ['kinds', 'checks', 'surface', 'story', 'scale', 'consumers']) walk(D[n], n);
   for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
     const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
     for (const m of s.matchAll(/\b(?:icon|glyph)\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`js/${f}: ${m[1]}`);
@@ -187,6 +196,42 @@ const K = D.kinds;
   report('every command, circuit, generation, check and story reference resolves', found);
 }
 
+// ------------------------------------------------------------------ consumers
+{
+  // Every need a consumer has is met by exactly one make, and every beat, file, capability, domain, contract and object a make names resolves.
+  const found = [];
+  for (const C of /** @type {any[]} */ (Object.values(D.consumers))) {
+    const at = (/** @type {string} */ b) => { const [s, x] = b.split('#'); return !!C.cases.find((/** @type {any} */ c) => c.id === s)?.beats.includes(x); };
+    const ids = new Set(C.needs.map((/** @type {any} */ n) => n.id));
+    for (const n of C.needs) {
+      const by = C.makes.filter((/** @type {any} */ m) => m.meets.includes(n.id));
+      if (by.length !== 1) found.push(`${C.id}: need ${n.id} is met by ${by.length} makes, not one`);
+      for (const b of n.seen) if (!at(b)) found.push(`${C.id}: need ${n.id} is seen at ${b}, which its scenes do not hold`);
+    }
+    for (const id of C.every.needs) if (!ids.has(id)) found.push(`${C.id}: every use case relies on ${id}, which it does not need`);
+    for (const id of Object.keys(C.shared)) if (!C.needs.some((/** @type {any} */ n) => n.id === id && n.shared)) found.push(`${C.id}: shares ${id}, which its needs.json does not`);
+    for (const l of C.lanes) if (!C.makes.some((/** @type {any} */ m) => m.kind === l.id)) found.push(`${C.id}: nothing is made in its lane ${l.id}`);
+    for (const m of C.makes) {
+      for (const id of m.meets) if (!ids.has(id)) found.push(`${C.id}: ${m.id} meets ${id}, which it does not need`);
+      for (const f of m.fixtures ?? []) {
+        if (!at(f.from)) found.push(`${C.id}: ${m.id}'s fixture comes from ${f.from}, which its scenes do not hold`);
+        if (f.input.file && f.input.sha256) { const file = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file) || createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== f.input.sha256) found.push(`${C.id}: ${m.id}'s fixture names ${f.input.file} by a digest it does not have`); }
+      }
+      if (m.kind === 'command') {
+        const T = K.templates.find((/** @type {any} */ x) => x.id === m.template), target = m.target ?? T.calls;
+        if (!D.estate.includes(target) && !D.needed.includes(target)) found.push(`${C.id}: ${m.id} answers from ${target}, which neither the estate nor a need declares`);
+        if (!K.domains[m.domain] || !C.domains.includes(m.domain)) found.push(`${C.id}: ${m.id}'s domain ${m.domain} is not one of its domains in kinds.json`);
+        const variants = T.circuit.then.variants.map((/** @type {any} */ v) => v.id);
+        for (const f of m.fixtures) if (!variants.includes(f.outcome)) found.push(`${C.id}: ${m.id}'s fixture ends at ${f.outcome}, which its template's circuit cannot`);
+      }
+      if (m.kind === 'foundation' && !C.contracts[m.contract]) found.push(`${C.id}: ${m.id} adds to no contract ${m.contract}`);
+      if (m.kind === 'sql') { const text = m.lines.join('\n'); for (const o of m.objects) if (!new RegExp(`CREATE\\s+(TABLE|PROCEDURE|FUNCTION|VIEW)\\s+${o.replace('.', '\\.')}\\b`, 'i').test(text)) found.push(`${C.id}: ${m.id} names ${o}, which its script does not create`); }
+      if (m.kind === 'authored') for (const id of m.after) if (!C.makes.some((/** @type {any} */ x) => x.id === id)) found.push(`${C.id}: ${m.id} is authored after ${id}, which nothing makes`);
+    }
+  }
+  report(`every consumer's need is met by exactly one make, and every beat, file digest, capability, domain, contract and object its makes name resolves`, found);
+}
+
 // ------------------------------------------------------------------ the scenes, played
 {
   const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
@@ -194,7 +239,7 @@ const K = D.kinds;
   for (const id of D.story.scenes) {
     const scene = D.scenes[id];
     const found = [];
-    let S = initial(D, scene.start);
+    let S = startOf(D, scene);
     const beats = beatsOf(scene);
     /** @type {Record<string, any>} */
     const after = {};
@@ -213,6 +258,22 @@ const K = D.kinds;
     if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
     report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
     if (found.length) continue;
+    // A consumer's scene ends complete: everything it makes is served (commands with their fixtures), nothing is left staged, more of the
+    // consumer's use cases can run than when it started, and the last scene of a chain ends with every one ready.
+    if (scene.covers.includes('consumer')) {
+      const S0 = startOf(D, scene), C = consumerOf(S, D);
+      const ready = (/** @type {any} */ s) => C.cases.filter((/** @type {any} */ x) => caseFacts(s, D, C, x.id).ready).length;
+      const made = C.makes.filter((/** @type {any} */ m) => statusOf(S0, D, m) === 'open' && statusOf(S, D, m) !== 'open');
+      const last = !Object.values(D.scenes).some((/** @type {any} */ s) => s.start.after === id);
+      report(`scene ${id}: everything it makes is served, nothing is left staged, and ${ready(S) - ready(S0)} more of ${C.word}'s use cases can run (${ready(S)} of ${C.cases.length})`, [
+        ...(made.length ? [] : ['it makes nothing']),
+        ...made.filter((/** @type {any} */ m) => statusOf(S, D, m) !== 'served').map((/** @type {any} */ m) => `${m.id} ends ${statusOf(S, D, m)}, not served`),
+        ...made.filter((/** @type {any} */ m) => m.kind === 'command' && (commandOf(S.E, m.id)?.fixtures.length ?? 0) !== m.fixtures.length).map((/** @type {any} */ m) => `${m.id} is served without its ${m.fixtures.length} fixtures`),
+        ...(S.changes.length + S.found.length ? [`it ends with ${S.changes.length + S.found.length} left staged`] : []),
+        ...(ready(S) > ready(S0) ? [] : [`it ends with ${ready(S)} use cases ready, as it started`]),
+        ...(last && ready(S) !== C.cases.length ? [`the last scene of its chain ends with ${ready(S)} of ${C.cases.length} use cases ready`] : []),
+      ]);
+    }
     if (id === 'catalogue') {
       const pub = after.published, done = after.activated;
       const cand = pub?.gens.at(-1);

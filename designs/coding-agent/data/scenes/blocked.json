@@ -63,7 +63,7 @@
         {
           "id": "back",
           "detail": true,
-          "say": "Back to the conversation: the same place, the claim and its findings still open, and the unsent draft still in the composer.",
+          "say": "Back to the conversation in the same place: the claim and its findings as they were left, and the unsent draft still in the composer.",
           "do": [{ "click": "act:back" }]
         }
       ]

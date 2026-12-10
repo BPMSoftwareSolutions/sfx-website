@@ -12,9 +12,11 @@
 import { initial, step, view, threadOf, keyCmd, transcriptOf } from './app.js';
 import { busyOf } from './stream.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
+import { reach } from './operators.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
+reach(D.programs);
 /** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('icons.svg').then((r) => r.text());
 const app = /** @type {HTMLElement} */ (document.getElementById('app'));
 const KEPT = 'ca-conversation';

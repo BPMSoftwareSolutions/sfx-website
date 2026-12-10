@@ -30,7 +30,7 @@
         { "id": "message", "at": 19.6, "kind": "did", "line": "Created pickup message · “{headline}”", "object": { "kind": "experience", "revision": 2 } },
         { "id": "s8", "at": 19.9, "kind": "status", "text": "Resolving it in each language" },
         { "id": "kernels", "at": 23.2, "kind": "did", "line": "Resolved in {targets}", "object": { "kind": "kernels", "revision": 2 } },
-        { "id": "finished", "at": 24.0, "kind": "done", "text": "The pickup check is ready. An exact fit is available, and a missing stock record says so on its own. You can ask me to run it or change the rule.", "of": { "kind": "examples", "revision": 2 }, "changed": ["{id} at revision {revision}: its input, the inventory read, its outcome selection and the pickup message"], "checked": ["{n} examples, {result}", "Java, Node, Python and C#"], "open": ["Rust isn't a target yet"] }
+        { "id": "finished", "at": 24.0, "kind": "done", "text": "The pickup check is ready. An exact fit is available, and a missing stock record says so on its own. You can ask me to run it or change the rule.", "of": { "kind": "examples", "revision": 2 }, "changed": ["{id} at revision {revision}: its input, the inventory read, its outcome selection and the pickup message"], "checked": ["{n} examples, {result}", "Java, Node, Python and C#"] }
       ],
       "steer": [
         {
@@ -46,7 +46,7 @@
             { "id": "message", "at": 7.8, "kind": "did", "line": "Edited pickup message · “{headline}”", "object": { "kind": "experience", "revision": 3 } },
             { "id": "s4", "at": 8.1, "kind": "status", "text": "Resolving it in each language" },
             { "id": "kernels", "at": 11.0, "kind": "did", "line": "Resolved in {targets}", "object": { "kind": "kernels", "revision": 3 } },
-            { "id": "finished", "at": 11.8, "kind": "done", "text": "The last unit now stays in the store. Only the exact-fit example changed: it's short now, as you asked. Revision 2's fix stays in the history.", "of": { "kind": "examples", "revision": 3 }, "changed": ["{id} at revision {revision}: one unit is kept back before the request is compared"], "checked": ["{n} examples against the shelf rule, {result}", "Java, Node, Python and C#"], "open": ["Rust isn't a target yet"] }
+            { "id": "finished", "at": 11.8, "kind": "done", "text": "The last unit now stays in the store. Only the exact-fit example changed: it's short now, as you asked. Revision 2's fix stays in the history.", "of": { "kind": "examples", "revision": 3 }, "changed": ["{id} at revision {revision}: one unit is kept back before the request is compared"], "checked": ["{n} examples against the shelf rule, {result}", "Java, Node, Python and C#"] }
           ]
         }
       ]

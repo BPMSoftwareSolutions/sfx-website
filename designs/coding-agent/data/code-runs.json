@@ -2,6 +2,112 @@
   "$schema": "../contracts/code-runs.draft.schema.json",
   "about": "What each attached code file returned or raised on each of its program's examples, run in its own language by scripts/code-run.mjs, under the digest of the file it ran and the runtime that ran it; and what each Node repository's own tests did on its code as it is and with its capabilities standing in. Written by that tool, never by hand.",
   "programs": {
+    "bare-run-id": {
+      "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+      "digest": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "sfx": {
+          "returned": "abc-1"
+        },
+        "sda": {
+          "returned": "abc-1"
+        },
+        "bare": {
+          "returned": "r-9"
+        },
+        "inside": {
+          "returned": "run:sfx-api:7"
+        },
+        "empty": {
+          "returned": null
+        },
+        "none": {
+          "returned": null
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
+    "captured-timestamp": {
+      "file": "data/code/live-circuit/circuit/deck-trace.js",
+      "digest": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "fraction": {
+          "returned": 1796320301431.6
+        },
+        "seven": {
+          "returned": 1795657464752
+        },
+        "offset": {
+          "returned": 1796284301000
+        },
+        "no-zone": {
+          "returned": null
+        },
+        "not-a-time": {
+          "returned": null
+        },
+        "none": {
+          "returned": null
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
     "earnings-quality": {
       "file": "data/code/earnings_quality.py",
       "digest": "sha256:6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703",
@@ -64,6 +170,539 @@
           "raised": "ValueError",
           "message": "not a ticker: 'mcd'"
         }
+      }
+    },
+    "execution-cursors": {
+      "file": "data/code/live-circuit/circuit/execution-cursor.js",
+      "digest": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "live": {
+          "returned": [
+            {
+              "key": "sfx-observer:i:2",
+              "sequence": 2,
+              "at": 1050,
+              "fact": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "edgeId": "e1",
+                "destinationCellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "admissionDisposition": "ADMITTED",
+                "sourceCellExecutionId": "x-given"
+              },
+              "cell": {
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "altitude": "operation",
+                "parentCellId": "place-order",
+                "authorityId": "operation:invoke-scenario",
+                "ports": {
+                  "input": {
+                    "portId": "place-order/price.in"
+                  },
+                  "outcome": {
+                    "portId": "place-order/price.outcome"
+                  }
+                }
+              },
+              "edge": {
+                "edgeId": "e1",
+                "kind": "flow",
+                "from": {
+                  "cellId": "place-order/given",
+                  "portId": "place-order/given.out"
+                },
+                "to": {
+                  "cellId": "place-order/price",
+                  "portId": "place-order/price.in"
+                }
+              },
+              "operationId": "operation:price",
+              "eventId": "event:place-order",
+              "nodeId": "operation:price",
+              "providerId": null,
+              "stage": "admission",
+              "label": "Price the order",
+              "milliseconds": 0
+            },
+            {
+              "key": "sfx-observer:i:4",
+              "sequence": 4,
+              "at": 1100,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "price-order-line/read-price",
+                "semanticAddress": "price-order-line/read-price",
+                "cellAltitude": "operation",
+                "cellExecutionId": "x-read",
+                "providerProfileId": "price-list",
+                "durationMilliseconds": 12.5
+              },
+              "cell": {
+                "cellId": "price-order-line/read-price",
+                "semanticAddress": "price-order-line/read-price",
+                "altitude": "operation",
+                "parentCellId": "price-order-line"
+              },
+              "edge": null,
+              "operationId": "operation:read-price",
+              "nodeId": "operation:read-price",
+              "providerId": "provider:price-list",
+              "stage": "completion",
+              "label": "Read the line's price",
+              "milliseconds": 12.5
+            },
+            {
+              "key": "sfx-observer:i:6",
+              "sequence": 6,
+              "at": 1150,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "cellAltitude": "operation",
+                "cellExecutionId": "x-price",
+                "durationMilliseconds": "40"
+              },
+              "cell": {
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "altitude": "operation",
+                "parentCellId": "place-order",
+                "authorityId": "operation:invoke-scenario",
+                "ports": {
+                  "input": {
+                    "portId": "place-order/price.in"
+                  },
+                  "outcome": {
+                    "portId": "place-order/price.outcome"
+                  }
+                }
+              },
+              "edge": null,
+              "operationId": "operation:price",
+              "eventId": "event:place-order",
+              "nodeId": "operation:price",
+              "providerId": null,
+              "stage": "completion",
+              "label": "Price the order",
+              "milliseconds": 40
+            },
+            {
+              "key": "sfx-observer:i:9",
+              "sequence": 9,
+              "at": 1225,
+              "fact": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "edgeId": "e4",
+                "destinationCellId": "place-order/then",
+                "semanticAddress": "place-order/then",
+                "admissionDisposition": "ADMITTED",
+                "sourceCellExecutionId": "x-price"
+              },
+              "cell": {
+                "cellId": "place-order",
+                "semanticAddress": "place-order",
+                "altitude": "scenario",
+                "ports": {
+                  "outcome": {
+                    "portId": "place-order.outcome",
+                    "contractId": "place-order.outcome.v1",
+                    "variants": [
+                      "PLACED",
+                      "OUT_OF_STOCK"
+                    ]
+                  }
+                }
+              },
+              "edge": {
+                "edgeId": "e4",
+                "kind": "flow",
+                "from": {
+                  "cellId": "place-order/price",
+                  "portId": "place-order/price.outcome"
+                },
+                "to": {
+                  "cellId": "place-order/then",
+                  "portId": "place-order/then.in"
+                }
+              },
+              "eventId": "event:place-order",
+              "nodeId": "event:place-order",
+              "providerId": null,
+              "stage": "activity",
+              "label": "place-order",
+              "milliseconds": 0
+            },
+            {
+              "key": "sfx-observer:i:11",
+              "sequence": 11,
+              "at": 1275,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "place-order",
+                "semanticAddress": "place-order",
+                "cellAltitude": "scenario",
+                "cellExecutionId": "x-order",
+                "outcomeContractId": "place-order.outcome.v1",
+                "outcomeVariant": "PLACED",
+                "durationMilliseconds": 96
+              },
+              "cell": {
+                "cellId": "place-order",
+                "semanticAddress": "place-order",
+                "altitude": "scenario",
+                "ports": {
+                  "outcome": {
+                    "portId": "place-order.outcome",
+                    "contractId": "place-order.outcome.v1",
+                    "variants": [
+                      "PLACED",
+                      "OUT_OF_STOCK"
+                    ]
+                  }
+                }
+              },
+              "edge": null,
+              "eventId": "event:place-order",
+              "nodeId": "outcome:PLACED",
+              "providerId": null,
+              "stage": "outcome",
+              "label": "Outcome: PLACED",
+              "milliseconds": 96
+            }
+          ]
+        },
+        "ended": {
+          "returned": [
+            {
+              "key": "sfx-observer:i:2",
+              "sequence": 2,
+              "at": 1050,
+              "fact": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "edgeId": "e1",
+                "destinationCellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "admissionDisposition": "ADMITTED",
+                "sourceCellExecutionId": "x-given"
+              },
+              "cell": {
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "altitude": "operation",
+                "parentCellId": "place-order",
+                "authorityId": "operation:invoke-scenario",
+                "ports": {
+                  "input": {
+                    "portId": "place-order/price.in"
+                  },
+                  "outcome": {
+                    "portId": "place-order/price.outcome"
+                  }
+                }
+              },
+              "edge": {
+                "edgeId": "e1",
+                "kind": "flow",
+                "from": {
+                  "cellId": "place-order/given",
+                  "portId": "place-order/given.out"
+                },
+                "to": {
+                  "cellId": "place-order/price",
+                  "portId": "place-order/price.in"
+                }
+              },
+              "operationId": "operation:price",
+              "eventId": "event:place-order",
+              "nodeId": "operation:price",
+              "providerId": null,
+              "stage": "admission",
+              "label": "Price the order",
+              "milliseconds": 0
+            },
+            {
+              "key": "sfx-observer:i:4",
+              "sequence": 4,
+              "at": 1100,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "price-order-line/read-price",
+                "semanticAddress": "price-order-line/read-price",
+                "cellAltitude": "operation",
+                "cellExecutionId": "x-read",
+                "providerProfileId": "price-list",
+                "durationMilliseconds": 12.5
+              },
+              "cell": {
+                "cellId": "price-order-line/read-price",
+                "semanticAddress": "price-order-line/read-price",
+                "altitude": "operation",
+                "parentCellId": "price-order-line"
+              },
+              "edge": null,
+              "operationId": "operation:read-price",
+              "nodeId": "operation:read-price",
+              "providerId": "provider:price-list",
+              "stage": "completion",
+              "label": "Read the line's price",
+              "milliseconds": 0
+            },
+            {
+              "key": "sfx-observer:i:6",
+              "sequence": 6,
+              "at": 1150,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "cellAltitude": "operation",
+                "cellExecutionId": "x-price",
+                "durationMilliseconds": "40"
+              },
+              "cell": {
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "altitude": "operation",
+                "parentCellId": "place-order",
+                "authorityId": "operation:invoke-scenario",
+                "ports": {
+                  "input": {
+                    "portId": "place-order/price.in"
+                  },
+                  "outcome": {
+                    "portId": "place-order/price.outcome"
+                  }
+                }
+              },
+              "edge": null,
+              "operationId": "operation:price",
+              "eventId": "event:place-order",
+              "nodeId": "operation:price",
+              "providerId": null,
+              "stage": "completion",
+              "label": "Price the order",
+              "milliseconds": 0
+            },
+            {
+              "key": "sfx-observer:i:9",
+              "sequence": 9,
+              "at": 1225,
+              "fact": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "edgeId": "e4",
+                "destinationCellId": "place-order/then",
+                "semanticAddress": "place-order/then",
+                "admissionDisposition": "ADMITTED",
+                "sourceCellExecutionId": "x-price"
+              },
+              "cell": {
+                "cellId": "place-order",
+                "semanticAddress": "place-order",
+                "altitude": "scenario",
+                "ports": {
+                  "outcome": {
+                    "portId": "place-order.outcome",
+                    "contractId": "place-order.outcome.v1",
+                    "variants": [
+                      "PLACED",
+                      "OUT_OF_STOCK"
+                    ]
+                  }
+                }
+              },
+              "edge": {
+                "edgeId": "e4",
+                "kind": "flow",
+                "from": {
+                  "cellId": "place-order/price",
+                  "portId": "place-order/price.outcome"
+                },
+                "to": {
+                  "cellId": "place-order/then",
+                  "portId": "place-order/then.in"
+                }
+              },
+              "eventId": "event:place-order",
+              "nodeId": "event:place-order",
+              "providerId": null,
+              "stage": "activity",
+              "label": "place-order",
+              "milliseconds": 0
+            },
+            {
+              "key": "sfx-observer:i:11",
+              "sequence": 11,
+              "at": 1275,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "place-order",
+                "semanticAddress": "place-order",
+                "cellAltitude": "scenario",
+                "cellExecutionId": "x-order",
+                "outcomeContractId": "place-order.outcome.v1",
+                "outcomeVariant": "PLACED",
+                "durationMilliseconds": 96
+              },
+              "cell": {
+                "cellId": "place-order",
+                "semanticAddress": "place-order",
+                "altitude": "scenario",
+                "ports": {
+                  "outcome": {
+                    "portId": "place-order.outcome",
+                    "contractId": "place-order.outcome.v1",
+                    "variants": [
+                      "PLACED",
+                      "OUT_OF_STOCK"
+                    ]
+                  }
+                }
+              },
+              "edge": null,
+              "eventId": "event:place-order",
+              "nodeId": "outcome:PLACED",
+              "providerId": null,
+              "stage": "outcome",
+              "label": "Outcome: PLACED",
+              "milliseconds": 0
+            }
+          ]
+        },
+        "started": {
+          "returned": [
+            {
+              "key": "sfx-observer:i:2",
+              "sequence": 2,
+              "at": 1050,
+              "fact": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "edgeId": "e1",
+                "destinationCellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "admissionDisposition": "ADMITTED",
+                "sourceCellExecutionId": "x-given"
+              },
+              "cell": {
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "altitude": "operation",
+                "parentCellId": "place-order",
+                "authorityId": "operation:invoke-scenario",
+                "ports": {
+                  "input": {
+                    "portId": "place-order/price.in"
+                  },
+                  "outcome": {
+                    "portId": "place-order/price.outcome"
+                  }
+                }
+              },
+              "edge": {
+                "edgeId": "e1",
+                "kind": "flow",
+                "from": {
+                  "cellId": "place-order/given",
+                  "portId": "place-order/given.out"
+                },
+                "to": {
+                  "cellId": "place-order/price",
+                  "portId": "place-order/price.in"
+                }
+              },
+              "operationId": "operation:price",
+              "eventId": "event:place-order",
+              "nodeId": "operation:price",
+              "providerId": null,
+              "stage": "admission",
+              "label": "Price the order",
+              "milliseconds": 0
+            }
+          ]
+        },
+        "nested": {
+          "returned": [
+            {
+              "key": "sfx-observer:i:5",
+              "sequence": 5,
+              "at": 1125,
+              "fact": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "cellId": "price-order-line",
+                "semanticAddress": "price-order-line",
+                "cellAltitude": "scenario",
+                "cellExecutionId": "x-line",
+                "outcomeContractId": "price.outcome.v1",
+                "outcomeVariant": "PRICED"
+              },
+              "cell": {
+                "cellId": "place-order/price",
+                "semanticAddress": "place-order/price",
+                "altitude": "operation",
+                "parentCellId": "place-order",
+                "authorityId": "operation:invoke-scenario",
+                "ports": {
+                  "input": {
+                    "portId": "place-order/price.in"
+                  },
+                  "outcome": {
+                    "portId": "place-order/price.outcome"
+                  }
+                }
+              },
+              "edge": null,
+              "operationId": "operation:price",
+              "eventId": "event:place-order",
+              "nodeId": "operation:price",
+              "providerId": null,
+              "stage": "activity",
+              "label": "Price the order",
+              "milliseconds": 0
+            }
+          ]
+        },
+        "ambiguous": {
+          "returned": []
+        },
+        "other-circuit": {
+          "returned": []
+        },
+        "stale": {
+          "returned": []
+        },
+        "none": {
+          "returned": []
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
       }
     },
     "invoice-late-fee": {
@@ -135,6 +774,330 @@
           "raised": "ArgumentException",
           "message": "not an invoice id: INV-20931 (Parameter 'invoiceId')"
         }
+      }
+    },
+    "joined-row": {
+      "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+      "digest": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "observation": {
+          "returned": {
+            "runId": "r-9",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": null,
+            "seenAt": "2026-12-03T17:51:45.000Z",
+            "state": "running",
+            "exitCode": null,
+            "capabilities": [],
+            "source": "live",
+            "held": false,
+            "joined": true
+          }
+        },
+        "run-end": {
+          "returned": {
+            "runId": "r-9",
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "startedAt": null,
+            "seenAt": "2026-12-03T17:51:46.000Z",
+            "state": "ended",
+            "exitCode": null,
+            "capabilities": [],
+            "source": "live",
+            "held": false,
+            "joined": true
+          }
+        },
+        "channel-id": {
+          "returned": {
+            "runId": "r-3",
+            "capabilityId": null,
+            "namespaceId": null,
+            "startedAt": null,
+            "seenAt": "2026-12-03T17:52:01.000Z",
+            "state": "running",
+            "exitCode": null,
+            "capabilities": [],
+            "source": "live",
+            "held": false,
+            "joined": true
+          }
+        },
+        "unnamed": {
+          "returned": {
+            "runId": null,
+            "capabilityId": null,
+            "namespaceId": null,
+            "startedAt": null,
+            "seenAt": null,
+            "state": "ended",
+            "exitCode": null,
+            "capabilities": [],
+            "source": "live",
+            "held": false,
+            "joined": true
+          }
+        },
+        "none": {
+          "returned": {
+            "runId": null,
+            "capabilityId": null,
+            "namespaceId": null,
+            "startedAt": null,
+            "seenAt": null,
+            "state": "running",
+            "exitCode": null,
+            "capabilities": [],
+            "source": "live",
+            "held": false,
+            "joined": true
+          }
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
+    "merge-runs": {
+      "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+      "digest": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "live-first": {
+          "returned": [
+            {
+              "runId": "c",
+              "capabilityId": "z",
+              "startedAt": null,
+              "seenAt": "2026-12-03T00:00:00Z",
+              "state": "running",
+              "source": "live",
+              "joined": true
+            },
+            {
+              "runId": "a",
+              "capabilityId": "x",
+              "startedAt": "2026-11-26T01:44:19.1890000Z",
+              "state": "ended",
+              "capabilities": [
+                "x",
+                "y"
+              ],
+              "source": "live",
+              "held": true
+            },
+            {
+              "runId": "b",
+              "capabilityId": "x",
+              "startedAt": "2026-11-25T01:00:00Z",
+              "state": "returned",
+              "capabilities": [
+                "x"
+              ],
+              "source": "retained"
+            }
+          ]
+        },
+        "lost": {
+          "returned": [
+            {
+              "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "startedAt": "2026-12-03T15:21:20.4644658Z",
+              "endedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": "completed",
+              "exitCode": 0,
+              "captureStatus": "complete",
+              "capabilities": [
+                "request-capability-from-objective-v3"
+              ],
+              "source": "retained",
+              "held": false
+            },
+            {
+              "runId": "lost-1",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "startedAt": "2026-12-03T15:21:20.4644658Z",
+              "endedAt": null,
+              "state": "running",
+              "exitCode": null,
+              "captureStatus": "capturing",
+              "capabilities": [
+                "request-capability-from-objective-v3"
+              ],
+              "source": "live",
+              "held": true
+            },
+            {
+              "runId": "done-no-state",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "startedAt": "2026-12-03T15:21:20.4644658Z",
+              "endedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": "ended",
+              "exitCode": 0,
+              "captureStatus": "complete",
+              "capabilities": [
+                "request-capability-from-objective-v3"
+              ],
+              "source": "retained",
+              "held": false
+            }
+          ]
+        },
+        "strays": {
+          "returned": [
+            {
+              "runId": "e",
+              "capabilityId": "w",
+              "startedAt": "2026-12-02T08:00:00.1239999+01:00"
+            },
+            {
+              "runId": "d",
+              "capabilityId": "w",
+              "startedAt": "not a time"
+            }
+          ]
+        },
+        "retained-only": {
+          "returned": [
+            {
+              "runId": "a",
+              "capabilityId": "x",
+              "startedAt": "2026-11-26T01:44:19.1890000Z",
+              "state": "running",
+              "capabilities": [
+                "x",
+                "y"
+              ],
+              "source": "retained"
+            },
+            {
+              "runId": "b",
+              "capabilityId": "x",
+              "startedAt": "2026-11-25T01:00:00Z",
+              "state": "returned",
+              "capabilities": [
+                "x"
+              ],
+              "source": "retained"
+            }
+          ]
+        },
+        "none": {
+          "returned": []
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
+    "milliseconds": {
+      "file": "data/code/live-circuit/circuit/run-evidence.mjs",
+      "digest": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "ms": {
+          "returned": "12.3 ms"
+        },
+        "rounds-up": {
+          "returned": "1000.0 ms"
+        },
+        "second": {
+          "returned": "1.00 s"
+        },
+        "seconds": {
+          "returned": "1.50 s"
+        },
+        "zero": {
+          "returned": "0.0 ms"
+        },
+        "none": {
+          "returned": "Not captured"
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
       }
     },
     "place-order": {
@@ -794,6 +1757,50 @@
         }
       }
     },
+    "trace-csv": {
+      "file": "data/code/live-circuit/circuit/run-evidence.mjs",
+      "digest": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "two": {
+          "returned": "\"receipt\",\"type\",\"cell\",\"from_ms\",\"to_ms\",\"disposition\",\"candidate_operations\"\r\n\"sfx-observer:i:12\",\"cell-execution-testimony.v1\",\"scenario/read-stock\",\"12.5\",\"40\",\"ADMITTED\",\"read-stock\"\r\n\"sfx-observer:i:13\",\"edge-execution-testimony.v1\",\"c-7\",\"41\",\"58.25\",\"said \"\"no\"\"\",\"price;record-order\""
+        },
+        "formula": {
+          "returned": "\"receipt\",\"type\",\"cell\",\"from_ms\",\"to_ms\",\"disposition\",\"candidate_operations\"\r\n\"sfx-observer:i:20\",\"'@SUM(A1:A9)\",\"'=HYPERLINK(\"\"http://example.test\"\")\",\"'-3\",\"0\",\"'  +1\",\"\""
+        },
+        "empty": {
+          "returned": "\"receipt\",\"type\",\"cell\",\"from_ms\",\"to_ms\",\"disposition\",\"candidate_operations\""
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
     "triage-ticket": {
       "file": "data/code/triage-ticket.mjs",
       "digest": "sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
@@ -854,6 +1861,62 @@
           "raised": "TypeError",
           "message": "a ticket needs a subject"
         }
+      }
+    },
+    "workspace-url": {
+      "file": "data/code/live-circuit/circuit/workspace-url.mjs",
+      "digest": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "scenario": {
+          "returned": "/workspace/circuits/request-capability-from-objective-v3/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=s-1&detailId=node+4&detailPointer=%2Fgiven%2Ffields&expectedSnapshotDigest=sha256%3Aab12"
+        },
+        "segment": {
+          "returned": "/workspace/circuits/team%2Fask%20model/scenario"
+        },
+        "missing": {
+          "raised": "Error",
+          "message": "WORKSPACE_RESOURCE_ID_REQUIRED: capabilityId"
+        },
+        "empty": {
+          "raised": "Error",
+          "message": "WORKSPACE_RESOURCE_ID_REQUIRED: capabilityId"
+        },
+        "twice": {
+          "raised": "Error",
+          "message": "WORKSPACE_RESOURCE_ID_REQUIRED: id"
+        },
+        "no-route-id": {
+          "returned": "/workspace/runs?before=r-9&limit=20"
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
       }
     }
   },
@@ -959,6 +2022,38 @@
         "run-executed": {
           "revision": 2,
           "digest": "sha256:1e2d5c433c9bbeeb193caadeea91637777e5dda268e7b5acec2a46f637dc7a2b"
+        },
+        "merge-runs": {
+          "revision": 1,
+          "digest": "sha256:e91a10b7a60c3883d367d4a45818806e119be4e4d506af4ef3b78e577984b2bf"
+        },
+        "joined-row": {
+          "revision": 1,
+          "digest": "sha256:ac57de0ad26e85c7cbe6150c14719d79df5994c68b3ab0b6cb64ee7835a6531f"
+        },
+        "bare-run-id": {
+          "revision": 1,
+          "digest": "sha256:001ac5044987b5e2a920ac7e0600edc189b3eabfa19d52bdb9ce72d80d28d576"
+        },
+        "execution-cursors": {
+          "revision": 1,
+          "digest": "sha256:439946c751b4d1ab309515ebc1d5f4e8a341b1640ff06bcb1d874664f29ebd9c"
+        },
+        "captured-timestamp": {
+          "revision": 1,
+          "digest": "sha256:b3e153f8da3935626146543a29f42b2dac6690d4f49f60da59b11dafd1f6ed07"
+        },
+        "milliseconds": {
+          "revision": 1,
+          "digest": "sha256:c60264465602d178fca9dbbcc953e7269924fa9852513b72573ebf19d002420e"
+        },
+        "trace-csv": {
+          "revision": 1,
+          "digest": "sha256:8f2ad69226f3442dab26b3650dd1bc0a73a3984457ed094643eedf221d6cee92"
+        },
+        "workspace-url": {
+          "revision": 1,
+          "digest": "sha256:192b05a7d6b5c81bdec7a4efafcc5b4adc9c5a5e3d7c50e9fbc9e8a343dad8d3"
         }
       }
     }

@@ -25,10 +25,9 @@
           "id": "finished",
           "at": 8.8,
           "kind": "done",
-          "text": "{outcome}: purchase order {result.purchaseOrder}, for {result.lines.0.units} bags of {result.lines.0.sku} and {result.lines.1.units} of {result.lines.1.sku}.",
+          "text": "{outcome}: purchase order {result.purchaseOrder}, for {result.lines.0.units} bags of {result.lines.0.sku} and {result.lines.1.units} of {result.lines.1.sku}. Its schedule runs it on its own at 2:00 every night, Chicago time.",
           "of": { "kind": "live", "program": "reorder-nightly", "revision": 1, "example": "tonight" },
-          "checked": ["the run is the same as what the service returned on tonight's stock, and it sent Roastline the same order"],
-          "open": ["Running it at 2:00 every night, Chicago time, needs the catalogue to admit a run on a schedule"]
+          "checked": ["the run is the same as what the service returned on tonight's stock, and it sent Roastline the same order"]
         }
       ]
     }

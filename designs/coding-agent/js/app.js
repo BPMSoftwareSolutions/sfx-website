@@ -190,8 +190,8 @@ function wordsOfEntry(e, ctx) {
   return fill(e.line ?? e.text ?? '', factsOfEntry(e, ctx));
 }
 
-/** What a finish says, in order, each with its glyph. @type {[string, string][]} */
-const DONE = [['changed', 'check-circle'], ['checked', 'checklist'], ['open', 'question']];
+/** What a finish says, in order, each with its glyph: what changed and what was checked. A scene ends complete, so nothing is left open in it; what the backend has yet to add is a need (data/needs.json), never a finish's line. @type {[string, string][]} */
+const DONE = [['changed', 'check-circle'], ['checked', 'checklist']];
 
 /** The turn's shown occurrences, each with its words and whether the person has it open. @param {any} S @param {any} D @param {any} th @param {any} t */
 function entriesView(S, D, th, t) {

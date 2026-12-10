@@ -49,9 +49,44 @@ export function bundle() {
   D.estate = [...new Set([...circuits, ...tools])].sort();
   // The capabilities the backend must add, as that design lists them (each need that is one capability, by its ID).
   D.needed = JSON.parse(fs.readFileSync(at('data/needs.json'), 'utf8')).needs.filter((/** @type {any} */ n) => n.capability).map((/** @type {any} */ n) => n.capability);
+  // The catalogue's consumers, each with its use cases and needs read where its own design keeps them; the capabilities their commands call
+  // that no design lists yet join what the backend must add.
+  D.consumers = consumersOf();
+  D.needed = [...new Set([...D.needed, ...Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.capabilities.map((/** @type {any} */ x) => x.id))])];
+  // The profiles code is drawn in, read where the design that drafts them keeps them (kinds.json `languages`): JSON, as the app's editor draws it.
+  const langs = JSON.parse(fs.readFileSync(path.join(ROOT, D.kinds.languages.path), 'utf8')).languages;
+  D.languages = Object.fromEntries(D.kinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
   engineering(D, at, circuits);
   D.art = artOf(D);
   return D;
+}
+
+/**
+ * The catalogue's consumers (data/consumers), each as its file holds it with what its own design keeps, read by reference: its use cases (its
+ * scenes in its story's order, each with its chapters and beats) and its needs (its needs.json, then each need it shares, read where the
+ * shared needs are kept, with the beats the consumer's file says rely on it).
+ * @returns {Record<string, any>}
+ */
+function consumersOf() {
+  const dir = path.join(DESIGN, 'data/consumers');
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort() : []) {
+    const c = readJson(`data/consumers/${f}`);
+    /** @param {string} p */
+    const at = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, c.design.path, p), 'utf8'));
+    const own = at(c.design.needs), shared = JSON.parse(fs.readFileSync(path.join(ROOT, c.design.shared), 'utf8')).needs;
+    const cases = at(c.design.story).scenes.map((/** @type {string} */ id) => {
+      const s = at(`${c.design.scenes}/${id}.json`);
+      return { id, short: s.short, title: s.title, chapters: s.chapters.map((/** @type {any} */ ch) => ch.title), beats: s.chapters.flatMap((/** @type {any} */ ch) => ch.beats.map((/** @type {any} */ b) => b.id)) };
+    });
+    const needs = [
+      ...own.needs.map((/** @type {any} */ n) => ({ id: n.id, word: n.word, what: n.what, where: n.where, via: n.via ?? null, shares: n.shares ?? null, seen: n.seen ?? [], shared: false })),
+      ...own.shared.map((/** @type {string} */ id) => { const n = shared.find((/** @type {any} */ x) => x.id === id) ?? { word: id, what: '', kind: 'catalogue' }; return { id, word: n.word, what: n.what, where: n.kind, via: null, shares: null, seen: c.shared[id]?.seen ?? [], shared: true }; }),
+    ];
+    out[c.id] = { ...c, cases, needs };
+  }
+  return out;
 }
 
 /** Every picture the data names (an `art` anywhere in kinds.json, scale.json or surface.json). @param {any} D @returns {Set<string>} */

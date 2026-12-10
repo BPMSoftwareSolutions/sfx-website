@@ -37,7 +37,7 @@
         { "id": "known", "say": "SideFX already has the group: reorder-nightly is the circuit the service's schedule enters, and nothing is read again.", "do": [{ "clock": 2.2 }] },
         { "id": "running", "say": "Tonight's run is admitted. reorder-nightly lights in the group, and reads four SKUs.", "do": [{ "clock": 2.4 }] },
         { "id": "sent", "say": "Two lines to order, the decaf discontinued and the filters stocked. The purchase order goes to Roastline Supply, which takes it.", "do": [{ "clock": 3 }] },
-        { "id": "ordered", "say": "ORDERED on RSL-PO-58213, as the service does. Running it every night is still open: the catalogue doesn't admit a run on a schedule yet.", "do": [{ "clock": 1.4 }] }
+        { "id": "ordered", "say": "ORDERED on RSL-PO-58213, as the service does. Its schedule runs it on its own at 2:00 every night, Chicago time.", "do": [{ "clock": 1.4 }] }
       ]
     },
     {

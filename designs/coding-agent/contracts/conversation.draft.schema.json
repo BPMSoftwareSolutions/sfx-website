@@ -110,8 +110,7 @@
           }
         },
         "changed": { "$ref": "#/$defs/words" },
-        "checked": { "$ref": "#/$defs/words" },
-        "open": { "$ref": "#/$defs/words" }
+        "checked": { "$ref": "#/$defs/words" }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "status" } } }, "then": { "required": ["text"] } },
@@ -120,12 +119,12 @@
         { "if": { "properties": { "kind": { "const": "group" } } }, "then": { "required": ["line", "members"] } },
         { "if": { "properties": { "kind": { "const": "pending" } } }, "then": { "required": ["text", "last"] } },
         { "if": { "properties": { "kind": { "const": "decision" } } }, "then": { "required": ["consequence", "approve"] } },
-        { "if": { "properties": { "kind": { "const": "done" } } }, "then": { "anyOf": [{ "required": ["changed"] }, { "required": ["checked"] }, { "required": ["open"] }] } },
+        { "if": { "properties": { "kind": { "const": "done" } } }, "then": { "anyOf": [{ "required": ["changed"] }, { "required": ["checked"] }] } },
         { "if": { "properties": { "kind": { "const": "show" } } }, "then": { "required": ["object"] } }
       ]
     },
     "kind": {
-      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live", "repo", "entries", "coverage", "group", "rule", "checks", "graph", "members", "replace", "tests"],
+      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live", "repo", "entries", "coverage", "group", "rule", "checks", "graph", "members", "replace", "tests", "proposal"],
       "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js; an attached code file's kinds, js/program.js; a repository's, js/repo.js; a codebase whose members become capabilities, js/reuse.js)."
     },
     "object": {

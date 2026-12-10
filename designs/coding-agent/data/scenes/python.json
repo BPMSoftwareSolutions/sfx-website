@@ -134,7 +134,7 @@
       "beats": [
         {
           "id": "approve",
-          "say": "The engineer says run it.",
+          "say": "The engineer says run it, then author it.",
           "do": [{ "click": "approve:c1.1/ready" }]
         },
         {
@@ -153,8 +153,13 @@
           "do": [{ "clock": 2 }]
         },
         {
+          "id": "authored",
+          "say": "It returned what the code returns, so the circuit is authored through the catalogue at revision 2. Models and other circuits can call it now.",
+          "do": [{ "clock": 1.1 }]
+        },
+        {
           "id": "finished",
-          "say": "It finishes: what changed, what was checked, and what's still open.",
+          "say": "It finishes: what changed and what was checked.",
           "do": [{ "clock": 0.6 }]
         }
       ]

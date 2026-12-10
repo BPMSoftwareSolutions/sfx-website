@@ -199,6 +199,13 @@ const C = D.conversations;
   report('the pickup subject holds what the conversations say of it', found);
 }
 
+/**
+ * Whether a screen draws a value that leaked into its words: undefined, NaN or an object as text. Code drawn as code (a ca-code block) is the
+ * code's own text, which may name NaN or undefined, and JSON never carries either, so only what is drawn outside the code is read.
+ * @param {string} html
+ */
+const leaks = (html) => /undefined|NaN|\[object /.test(html.replace(/<pre class="ca-code[^"]*"[^>]*>[\s\S]*?<\/pre>/g, '').replace(/<[^>]*>/g, ''));
+
 // ------------------------------------------------------------------ the scenes
 const viewOk = validators.get('view');
 /** @type {Record<string, { open: any, closed: any }>} */
@@ -227,7 +234,7 @@ const pins = [];
           }
         }
         const html = view(S, D), V = viewOf(S, D);
-        if (/undefined|NaN|\[object /.test(html.replace(/<[^>]*>/g, ''))) found.push(`${id}#${b.id}: the screen draws undefined, NaN or [object`);
+        if (leaks(html)) found.push(`${id}#${b.id}: the screen draws undefined, NaN or [object`);
         if (!viewOk(V)) for (const e of viewOk.errors ?? []) found.push(`${id}#${b.id}: view${e.instancePath} ${e.message}`);
         const drawn = [...html.matchAll(/ data-entry="([^"]+)"/g)].map((m) => m[1]);
         for (const d of drawn.filter((x, i) => drawn.indexOf(x) !== i)) found.push(`${id}#${b.id}: ${d} drawn twice`);
@@ -408,6 +415,26 @@ const pins = [];
   }
   for (const [k, x] of Object.entries(T.triggers)) for (const n of /** @type {any} */ (x).needs ?? []) if (!D.needs.needs.some((/** @type {any} */ y) => y.id === n)) found.push(`transform/triggers/${k}: needs ${n}, which no need records`);
   for (const [k, x] of Object.entries(T.effects)) for (const n of /** @type {any} */ (x).needs ?? []) if (!D.needs.needs.some((/** @type {any} */ y) => y.id === n)) found.push(`transform/effects/${k}: needs ${n}, which no need records`);
+  // The SEJ operators the design declares are the ones its evaluator answers; each a program uses carries the operands it requires, and a
+  // capability it runs by reference is a program at a revision its own revision pins.
+  const { OPERATORS } = await import(pathToFileURL(path.join(DESIGN, 'js/operators.js')).href);
+  const ops = new Map(T.operators.list.map((/** @type {any} */ o) => [o.op, o]));
+  for (const op of Object.keys(OPERATORS)) if (!ops.has(op)) found.push(`js/operators.js: answers ${op}, which transform.json doesn't declare`);
+  for (const op of ops.keys()) if (!(op in OPERATORS)) found.push(`transform/operators/${op}: declared, and js/operators.js doesn't answer it`);
+  for (const [k, x] of Object.entries(T.effects)) for (const op of /** @type {any} */ (x).operators ?? []) if (ops.get(op)?.effect !== k) found.push(`transform/effects/${k}: names ${op}, which isn't one of its operators`);
+  for (const [id, P] of Object.entries(D.programs)) for (const rev of P.revisions) {
+    /** @param {any} x @param {string} at */
+    const walk = (x, at) => {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) { x.forEach((y, i) => walk(y, `${at}/${i}`)); return; }
+      const o = ops.get(x.op);
+      if (o) for (const k of o.required ?? []) if (!(k in x)) found.push(`${at}: ${x.op} requires ${k}`);
+      if (x.op === 'capability' && !D.programs[x.id]?.revisions.some((/** @type {any} */ r) => r.n === x.revision)) found.push(`${at}: runs ${x.id} r${x.revision}, which isn't one`);
+      if (x.op === 'capability' && rev.pins?.[x.id] !== x.revision) found.push(`${at}: runs ${x.id} r${x.revision}, which its revision doesn't pin`);
+      for (const [k, y] of Object.entries(x)) walk(y, `${at}/${k}`);
+    };
+    for (const [step, x] of Object.entries(rev.sej)) walk(x, `programs/${id}/revisions/${rev.n}/sej/${step}`);
+  }
   // Every profile's rules compile as the reader compiles them; a rounding rule names a shape; a learned rule names the example parity confirmed it on.
   for (const [pid, F] of Object.entries(D.profiles)) {
     const last = F.revisions.at(-1).n, ids = new Set();
@@ -489,7 +516,7 @@ const pins = [];
   const repos = Object.entries(D.repos).filter(([, x]) => x.replace);
   for (const [id, R] of repos) {
     const at = `repos/${id}`, last = R.readings[R.revisions.at(-1).n], pins = pinsAt(D, R);
-    // Each program stands in for a function the reading says becomes a capability: never one that stays code or waits on SEJ.
+    // Each program stands in for a function the reading says becomes a capability: never one that stays code, or that only its own module calls.
     for (const pid of R.programs) {
       const e = D.programs[pid].entry, m = last.members.find((/** @type {any} */ x) => x.member === `${e.class}.${e.member}`);
       if (m?.verdict !== 'capability') found.push(`${at}: ${pid} stands in for ${e.class}.${e.member}, which the reading says ${m ? `is ${m.verdict}` : 'is no function'}`);
@@ -554,7 +581,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
         const ctx = { D, subject: conv?.subject ?? null, turn: t, key: `${t.id}/${x.key}`, beat: x.beat ?? null };
         tryTo(() => {
           const node = nodeOf(x.object, ctx);
-          if (/undefined|NaN|\[object /.test(node.body.replace(/<[^>]*>/g, ''))) throw new Error('draws undefined, NaN or [object');
+          if (leaks(node.body)) throw new Error('draws undefined, NaN or [object');
           for (const k of keysOf(node, ctx.key, 3)) if (!k) throw new Error('a relation without an id');
           for (const body of bodiesOf(node, 3)) {
             for (const m of body.matchAll(/<pre(?![^>]*data-language)[^>]*>/g)) throw new Error(`a block of code in no language: ${m[0]}`);

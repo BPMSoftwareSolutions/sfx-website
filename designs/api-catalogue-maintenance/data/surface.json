@@ -20,12 +20,14 @@
       "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
       "area": "Everything else the platform runs on: its SQL, its credentials, its declarations and its releases. Open anything to change it here.",
       "gcp": "Google Cloud, where sfx-api runs: each tier wired to what it calls, a box for every Pod and a tick for every kernel, what it costs, how each class of service stands and the roadmap to 10K users. Click anything to change it.",
-      "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected."
+      "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected.",
+      "consumer": "Each consumer of the catalogue: its use cases on top, every need beneath by how it is made here. Click a use case to light what it relies on, or a need to make it."
     },
     "cam": { "zoom-out": "Zoom out", "zoom-in": "Zoom in", "fit": "Fit and follow", "expand": "Expand" },
     "engineering": "Engineering",
     "gcp": "Google Cloud",
-    "sql": "SQL"
+    "sql": "SQL",
+    "consumer": "Consumers"
   },
   "catalogue": {
     "title": "The API capability catalogue",
@@ -36,6 +38,7 @@
       "generations": { "word": "Generations", "glyph": "timeline", "n": "{n} published · the pointer at {id}" },
       "commands": { "word": "Commands", "glyph": "route", "n": "{n} commands · {f} with a fixture" },
       "host": { "word": "The host", "glyph": "cloud", "n": "Revision {revision} · built {built}" },
+      "consumers": { "word": "Its consumers", "glyph": "chat", "n": "{n} {n|consumer|consumers} · {ready} of {cases} use cases ready" },
       "engineering": { "word": "Engineering", "glyph": "assembly", "n": "{n} areas · {staged} staged" }
     },
     "circuits": { "publish": "Publishes and activates", "verify": "Proves an evolution", "fixture": "Runs a fixture" },
@@ -1375,5 +1378,108 @@
     },
     "scriptTitle": "{full} · {how}",
     "keptOpen": "Kept {n} {n|query|queries} open: {n|it has|they have} unsaved changes or {n|is|are} still running."
+  },
+  "consumer": {
+    "seg": "Consumers",
+    "title": "{word}: its use cases, and every need the catalogue meets",
+    "sub": "{ready} of {cases} use cases ready · {served} of {needs} needs served · the active catalogue {active}",
+    "aria": "{word}: its use cases and the needs each relies on",
+    "cases": { "word": "Use cases", "glyph": "walkthrough", "n": "{ready} of {n} ready" },
+    "lane": "{served} of {n} served",
+    "caseAria": "{title}: {served} of {n} needs served",
+    "needAria": "{word}: {status}",
+    "steps": "{n} {n|step|steps}",
+    "met": "{served} of {n} needs",
+    "status": {
+      "served": { "word": "Served", "glyph": "check-circle", "tone": "ok", "about": "The active catalogue serves it, or the store it names stands created." },
+      "published": { "word": "Published", "glyph": "publish", "tone": "plain", "about": "Published in a generation the pointer doesn't name yet: activate it to serve it." },
+      "staged": { "word": "Staged", "glyph": "proposal", "tone": "plain", "about": "Made and staged: publish the changes and activate them to serve it." },
+      "open": { "word": "To make", "glyph": "gap", "tone": "warn", "about": "Nothing here makes it yet. Make it to stage it." },
+      "own": { "word": "Its own screens", "glyph": "desktop", "tone": "plain", "about": "The coding agent draws it on its own screens: nothing the catalogue makes." }
+    },
+    "ready": { "word": "Ready", "glyph": "verified" },
+    "waiting": { "word": "{n} to make", "glyph": "gap" },
+    "overview": { "sub": "{ready} of {cases} use cases ready · {served} of {needs} needs served" },
+    "tiles": {
+      "cases": { "word": "Use cases ready", "glyph": "walkthrough", "value": "{ready} of {n}", "sub": "each one of its scenes, ready when every need it relies on is served" },
+      "lane": { "value": "{served} of {n}", "sub": "{staged} staged · {open} to make" },
+      "design": { "word": "Its design", "glyph": "desktop", "value": "{path}", "sub": "its use cases and needs, read where it keeps them" },
+      "active": { "word": "The active catalogue", "glyph": "timeline" },
+      "steps": { "word": "Its steps", "glyph": "walkthrough", "value": "{n} {n|step|steps}", "sub": "{chapters} {chapters|chapter|chapters}" },
+      "needs": { "word": "Needs served", "glyph": "check-circle", "value": "{served} of {n}", "sub": "{open} still to make" },
+      "readiness": { "word": "Can it run", "glyph": "verified", "yes": "Ready", "yesSub": "every need it relies on is served", "no": "Not yet", "noSub": "{n} {n|need|needs} still to make" },
+      "relies": { "word": "What it relies on", "glyph": "check-circle" },
+      "what": { "word": "What it needs", "glyph": "info" },
+      "where": { "word": "Where it lands", "glyph": "route" },
+      "used": { "word": "Use cases that rely on it", "glyph": "walkthrough", "sub": "{n} {n|use case|use cases}" },
+      "how": { "word": "How it is made here", "glyph": "wand" },
+      "fixtures": { "word": "Its fixtures", "glyph": "fixture", "value": "{n} {n|fixture|fixtures}", "sub": "from the coding agent's own examples" },
+      "status": { "word": "Where it stands", "glyph": "check-circle" },
+      "objects": { "word": "What it creates", "glyph": "database", "value": "{n} {n|object|objects}", "sub": "{made} of {n} created" },
+      "contract": { "word": "The contract it adds to", "glyph": "contract" },
+      "kernels": { "word": "Every kernel", "glyph": "check-circle", "value": "{n} {n|kernel|kernels}", "sub": "each answers every fixture alike", "none": "OV3 holds it", "noneSub": "no kernel evaluates this contract" },
+      "capability": { "word": "What the backend must add", "glyph": "catalog", "sub": "an estate capability its command calls" },
+      "declaration": { "word": "Its declaration", "glyph": "compose", "none": "Not authored yet", "noneSub": "authored once {after} {n|is|are} served" },
+      "stored": { "word": "Stored by the estate", "glyph": "database", "sub": "{outcome} · run {run}" },
+      "seen": { "word": "Where it shows", "glyph": "walkthrough", "value": "{n} {n|beat|beats}", "sub": "of the coding agent's scenes" }
+    },
+    "where": { "catalogue": "The catalogue", "identity": "The identity database", "estate": "The estate", "agent": "OV3", "app": "The app", "kernel": "Every kernel", "host": "The host" },
+    "how": {
+      "command": "A command, {id}: {route}, answering from {target}",
+      "foundation": "An addition to {contract}",
+      "sql": "{title}, run whole in {db}",
+      "authored": "Authored through {by}, stored by the estate",
+      "own": "Drawn on the coding agent's own screens"
+    },
+    "runs": "POST /runs",
+    "actions": {
+      "make": { "word": "Make it", "glyph": "wand" },
+      "author": { "word": "Author it", "glyph": "compose" },
+      "open": { "word": "Open it", "glyph": "arrow-right" },
+      "visit": { "word": "Open in the coding agent", "glyph": "external" },
+      "back": { "word": "Back to the coding agent's needs", "glyph": "chat" },
+      "gen": { "word": "Open its generation", "glyph": "timeline" }
+    },
+    "editor": {
+      "fixtures": "Its fixtures, from the coding agent's own examples",
+      "from": "from {at}",
+      "made": "Adding it stages the command with its {n} {n|fixture|fixtures}. Publishing the changes and activating them serves it.",
+      "foundation": {
+        "title": "{word}: an addition to {contract}",
+        "note": "Staged as an addition to the contract the catalogue publishes. Publishing puts it in the next generation with its fixtures; activating that generation runs every fixture under it, and every command it holds still has to compile.",
+        "addition": "The addition",
+        "proves": "What activation proves",
+        "compiles": "Every command still compiles: {n} of {n}",
+        "kernels": "Each kernel answers every fixture alike",
+        "turn": "OV3's turn holds it on every fixture",
+        "simulated": "Simulated here: the design shows the fixtures and the answer each must give. The build reads each kernel's own observation.",
+        "ok": "Stage the addition"
+      },
+      "author": {
+        "title": "Author {id} through {by}",
+        "note": "The catalogue composes the declaration whole, mints its digests and checks it is complete, then the estate stores it as given against the digest it expects: nothing in it writes through the estate's own writers.",
+        "declaration": "The declaration",
+        "ok": "Author it"
+      }
+    },
+    "popup": {
+      "case": "Its steps",
+      "needs": "Needs served",
+      "ready": "Can it run",
+      "status": "Where it stands",
+      "how": "How it is made here",
+      "used": "Relied on by",
+      "open": "Click to open it, and light what it touches"
+    },
+    "chipCases": "{ready} of {cases} use cases ready",
+    "chipNeeds": "{served} of {needs} needs served",
+    "chipAria": "{word}: {ready} of {cases} use cases ready",
+    "generation": { "word": "Foundations it publishes", "glyph": "basis", "value": "{n} {n|addition|additions}" },
+    "changes": { "word": "Foundations", "glyph": "basis", "row": "An addition to {contract}" },
+    "toasts": {
+      "made": "{id} added with its {n} {n|fixture|fixtures}. Waiting to be published: {staged}",
+      "founded": "{word} staged. Waiting to be published: {staged}",
+      "authored": "{id} authored by {by}, {outcome}: the estate stored it as {digest}"
+    }
   }
 }

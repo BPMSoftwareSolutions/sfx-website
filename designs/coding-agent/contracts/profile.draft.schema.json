@@ -177,6 +177,23 @@
           "minLength": 1,
           "description": "What stands between two parameters handed on."
         },
+        "none": {
+          "type": "string",
+          "pattern": "\\{call\\}[\\s\\S]*\\{none\\}",
+          "description": "The call read with what the code answers in place of nothing ({none}, the parity's), where the program's parity names one."
+        },
+        "hands": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\{param\\}"
+          },
+          "description": "For each form a program's entry says a parameter is handed in (entry.hands), how the call hands it on ({param}, its name), in place of the name alone."
+        },
         "drops": {
           "type": "string",
           "minLength": 1,

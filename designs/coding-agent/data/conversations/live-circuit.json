@@ -2,7 +2,7 @@
   "$schema": "../../contracts/conversation.draft.schema.json",
   "id": "live-circuit",
   "title": "Live circuit, its code made capabilities",
-  "about": "In a project made for it, the engineer attaches the live circuit's viewer as a zip (circuit-runtime.js and every file it imports, a copy of sfx-platform's live-circuit) and asks for reusable capabilities made of its code, and the code replaced by them. The agent reads the whole import graph from circuit-runtime.js with the JavaScript profile (data/profiles, read by js/reading.js): 23 modules, 265 functions, each weighed by what it does besides answering, carried through what it calls. What draws the page, calls the API host, keeps the run or reads the clock or a timer stays code; what only works out text, times or orderings waits on SEJ; four functions take and give data and other modules call them, and only those become capabilities. Run beside the code on 17 examples, 10 of them its own tests, one differs: the model read a call on a list that may be missing as though the list were always there. It mends that circuit, learns the rule, and on the engineer's word declares the four and replaces each function's body with a call of its capability, pinned by revision and digest. The codebase's own tests pass 6 of 6 on the code as it was and on the replaced code. Every result is worked out by scripts/programs.mjs and js/replace.js, and observed of the code by scripts/code-run.mjs.",
+  "about": "In a project made for it, the engineer attaches the live circuit's viewer as a zip (circuit-runtime.js and every file it imports, a copy of sfx-platform's live-circuit) and asks for reusable capabilities made of its code, and the code replaced by them. The agent reads the whole import graph from circuit-runtime.js with the JavaScript profile (data/profiles, read by js/reading.js): 23 modules, 265 functions, each weighed by what it does besides answering, carried through what it calls. What draws the page, calls the API host, keeps the run or reads the clock or a timer stays code; what works out text, times, orderings or fractions is said in SEJ by the operators the design declares (js/operators.js). Twelve functions take and give data and other modules call them, and only those become capabilities: joined-row binds bare-run-id by reference, and execution-cursors runs scenario-caller's circuit by reference where it walks up from a nested scenario. Run beside the code on 62 examples, 16 of them its own tests, one differs: the model read a call on a list that may be missing as though the list were always there. It mends that circuit, learns the rule, and on the engineer's word declares the twelve and replaces each function's body with a call of its capability, pinned by revision and digest. The codebase's own tests pass 6 of 6 on the code as it was and on the replaced code. Every result is worked out by scripts/programs.mjs and js/replace.js, and observed of the code by scripts/code-run.mjs.",
   "simulated": true,
   "repo": "live-circuit",
   "files": [
@@ -21,20 +21,20 @@
         { "id": "s2", "at": 2.9, "kind": "status", "text": "Following the imports from circuit-runtime.js" },
         { "id": "graph", "at": 4.0, "kind": "did", "line": "Followed {start}'s imports · {direct} files it imports, {modules} modules in all", "object": { "kind": "graph", "revision": 1 } },
         { "id": "s3", "at": 4.3, "kind": "status", "text": "Reading what each function does" },
-        { "id": "members", "at": 6.2, "kind": "did", "line": "Weighed {members} functions · {capability} become capabilities, {could} could, {waits} wait on SEJ, {code} stay code", "object": { "kind": "members", "revision": 1 } },
-        { "id": "weighed", "at": 6.6, "kind": "say", "text": "Most of it stays code: it draws the page, calls the API host, keeps the run it's watching, or reads the clock. The clock and the timers are never made capabilities, since a capability is handed the time. 58 functions only work out text, times or orderings, which SEJ can't say yet, so they wait. Four take and give data, and other modules call them: whether a run has ended, whether it executed a capability, the rows of a list of retained runs, and a scenario's caller. Those four become capabilities." },
-        { "id": "s4", "at": 7.0, "kind": "status", "text": "Reading the four with the JavaScript profile" },
+        { "id": "members", "at": 6.2, "kind": "did", "line": "Weighed {members} functions · {capability} become capabilities, {could} could, {code} stay code", "object": { "kind": "members", "revision": 1 } },
+        { "id": "weighed", "at": 6.6, "kind": "say", "text": "Most of it stays code: it draws the page, calls the API host, keeps the run it's watching, or reads the clock. The clock and the timers are never made capabilities, since a capability is handed the time. Where a function works out text, times, orderings or fractions, SEJ says it with operators this design declares, so none of that keeps a function code. Twelve take and give data, and other modules call them: a run's own ID, its row when the page joined part-way, the rows of a retained list and both lists merged, whether a run has ended or executed a capability, where a run stands in its circuit and the scenario that called it, a captured time, a duration in words, a trace as CSV, and a workspace address. Those twelve become capabilities. componentEvidence would be a thirteenth, but it calls joinTestimony, which works on the run's map of cells, so it stays code with it." },
+        { "id": "s4", "at": 7.0, "kind": "status", "text": "Reading the twelve with the JavaScript profile" },
         { "id": "coverage1", "at": 8.4, "kind": "did", "line": "Read {total} constructs · {byRule} by rule, {byModel} by the model", "object": { "kind": "coverage", "revision": 1 } },
         { "id": "s5", "at": 8.7, "kind": "status", "text": "Writing each as a circuit" },
         { "id": "sej1", "at": 9.6, "kind": "did", "line": "Wrote {step} as SEJ · {nodes} nodes", "object": { "kind": "sej", "program": "run-executed", "step": "executed", "revision": 1 } },
-        { "id": "group1", "at": 10.8, "kind": "did", "line": "Laid out {n} circuits · each works data out alone, with no provider to bind", "object": { "kind": "group", "repo": "live-circuit", "revision": 1 } },
+        { "id": "group1", "at": 10.8, "kind": "did", "line": "Laid out {n} circuits · joined-row binds bare-run-id, and execution-cursors runs scenario-caller where it walks up", "object": { "kind": "group", "repo": "live-circuit", "revision": 1 } },
         { "id": "s6", "at": 11.1, "kind": "status", "text": "Running your code and the circuits on every example" },
         { "id": "checks1", "at": 14.2, "kind": "did", "line": "Ran the code and the circuits on {n} examples · {result}", "object": { "kind": "checks", "revision": 1 } },
         { "id": "difficulty", "at": 14.8, "kind": "difficulty", "text": "One example differs: a row that carries no list of capabilities at all. Your code guards for it with row?.capabilities?.includes(capabilityId), which answers nothing there, and Boolean makes that false. No JavaScript rule reads a call on what may be missing yet, so the model read it as a plain includes, and the circuit stops where there's no list. run-surfaces filters every row through it, so I'm mending it before anything calls it.", "object": { "kind": "parity", "program": "run-executed", "revision": 1, "example": "joined" } },
         { "id": "s7", "at": 15.1, "kind": "status", "text": "Looking in the list only when there is one" },
         { "id": "sej2", "at": 16.6, "kind": "did", "line": "Edited {step} · it looks in the list only when there is one, else false", "object": { "kind": "sej", "program": "run-executed", "step": "executed", "revision": 2, "base": 1 } },
         { "id": "rule", "at": 17.4, "kind": "did", "line": "Learned a {profile} rule, {id}, so the model never reads a call on what may be missing again · r{revision}", "object": { "kind": "rule", "rule": "javascript/optional-call" } },
-        { "id": "s8", "at": 17.7, "kind": "status", "text": "Reading the four again with JavaScript r2" },
+        { "id": "s8", "at": 17.7, "kind": "status", "text": "Reading the twelve again with JavaScript r2" },
         { "id": "coverage2", "at": 18.9, "kind": "did", "line": "Read them again · {byRule} of {total} constructs by rule", "object": { "kind": "coverage", "revision": 2 } },
         { "id": "s9", "at": 19.2, "kind": "status", "text": "Running both again" },
         { "id": "checks2", "at": 22.0, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "checks", "revision": 2 } },
@@ -42,8 +42,8 @@
           "id": "ready",
           "at": 22.6,
           "kind": "decision",
-          "text": "The four circuits now answer what your code answers on all 17 examples, 10 of them from your own tests. Want me to declare them and replace the four functions with calls of them? Your tests run again on the replaced code before anything goes back to live-circuit.",
-          "consequence": "It declares run-ended r1, run-executed r2, retained-run-rows r1 and scenario-caller r1 through the catalogue's authoring, each by its revision and digest. Then estate-runs.mjs and execution-cursor.js call them, pinned in capabilities.json, and nothing else in the code changes.",
+          "text": "The twelve circuits now answer what your code answers on all 62 examples, 16 of them from your own tests. Want me to declare them and replace the twelve functions with calls of them? Your tests run again on the replaced code, and then it goes back to live-circuit as a pull request.",
+          "consequence": "It declares the twelve through the catalogue's authoring, each by its revision and digest: run-executed at r2, the rest at r1. Then deck-trace.js, estate-runs.mjs, execution-cursor.js, run-evidence.mjs and workspace-url.mjs call them, pinned in capabilities.json, with capabilities.js beside them to run them, and nothing else in the code changes. Once your tests pass on it, the change goes to sfx-platform's live-circuit as a pull request against dca3fb7.",
           "approve": { "word": "Declare and replace", "revision": "r2", "send": { "text": "Declare them and replace the code.", "reply": "replace" } }
         }
       ]
@@ -54,21 +54,22 @@
       "when": ["^\\s*(yes|declare|replace|go)\\b"],
       "after": ["build"],
       "entries": [
-        { "id": "s1", "at": 0.3, "kind": "status", "text": "Declaring the four capabilities" },
+        { "id": "s1", "at": 0.3, "kind": "status", "text": "Declaring the twelve capabilities" },
         { "id": "declared", "at": 1.5, "kind": "did", "line": "Declared {n} capabilities through the catalogue's authoring, each by its revision and digest", "object": { "kind": "group", "repo": "live-circuit", "revision": 2 } },
         { "id": "s2", "at": 1.8, "kind": "status", "text": "Replacing each function's body with a call of its capability" },
         { "id": "replaced", "at": 3.4, "kind": "did", "line": "Replaced {n} functions in {files} files · the pins kept in {pins}", "object": { "kind": "replace" } },
         { "id": "s3", "at": 3.7, "kind": "status", "text": "Running your own tests on the replaced code" },
         { "id": "tests", "at": 6.8, "kind": "did", "line": "Ran your own tests · {code} on the code, {replaced} with the capabilities standing in", "object": { "kind": "tests" } },
+        { "id": "s4", "at": 7.1, "kind": "status", "text": "Opening the pull request on live-circuit" },
+        { "id": "proposed", "at": 8.3, "kind": "did", "line": "Opened a pull request on {repository}'s {path} · {files} files against {commit}, your tests passing", "object": { "kind": "proposal" } },
         {
           "id": "finished",
-          "at": 7.4,
+          "at": 8.9,
           "kind": "done",
-          "text": "Four functions of the live circuit are capabilities now, and your code calls them: run-ended, run-executed, retained-run-rows and scenario-caller. Your tests pass {replaced} on the replaced code, as they do on the code as it was. Everything that draws the page, calls the API host, keeps the run or reads the clock stays code, and calls them.",
+          "text": "Twelve functions of the live circuit are capabilities now, and your code calls them. Your tests pass {replaced} on the replaced code, as they do on the code as it was. Everything that draws the page, calls the API host, keeps the run or reads the clock stays code, and calls them.",
           "of": { "kind": "tests" },
-          "changed": ["run-ended r1, run-executed r2, retained-run-rows r1 and scenario-caller r1, declared, each made from a function other modules call", "estate-runs.mjs and execution-cursor.js: four bodies now call them, pinned in capabilities.json, and the JavaScript profile's optional-call rule"],
-          "checked": ["Your code and the circuits on 17 examples, all the same, 10 of them from your own tests", "Your own tests: 6 of 6 on the code as it was, and 6 of 6 with the capabilities standing in"],
-          "open": ["The change goes to sfx-platform's live-circuit, where the code lives, as a pull request: nothing is written anywhere else", "capabilities.js runs them where the code runs, and the platform publishes it: recorded as a need", "58 functions wait on SEJ for text, times and ordering: recorded as a need"]
+          "changed": ["Twelve capabilities declared, run-executed at r2 and the rest at r1, each made from a function other modules call: joined-row binds bare-run-id, and execution-cursors runs scenario-caller where it walks up", "deck-trace.js, estate-runs.mjs, execution-cursor.js, run-evidence.mjs and workspace-url.mjs: twelve bodies now call them, pinned in capabilities.json, with capabilities.js beside them to run them where the code runs", "The JavaScript profile's optional-call rule", "A pull request on sfx-platform's live-circuit against dca3fb7, carrying the change and your tests' result"],
+          "checked": ["Your code and the circuits on 62 examples, all the same, 16 of them from your own tests", "Your own tests: 6 of 6 on the code as it was, and 6 of 6 with the capabilities standing in"]
         }
       ]
     }

@@ -20,6 +20,24 @@ export const rulesAt = (profile, n) => profile.rules.filter((/** @type {any} */ 
 const extOf = (file) => { const m = /\.[A-Za-z0-9]+$/.exec(file); return m ? m[0].toLowerCase() : ''; };
 /** @param {string} source */
 const re = (source, flags = 'm') => new RegExp(source, flags);
+/**
+ * A call's arguments, from just past its opening parenthesis to the one that closes it (strings and nested brackets skipped), each trimmed,
+ * and the text that follows it.
+ * @param {string} body @param {number} at
+ */
+function argumentsAt(body, at) {
+  const args = [];
+  let depth = 0, start = at, i = at;
+  for (; i < body.length; i++) {
+    const c = body[i];
+    if (c === "'" || c === '"' || c === '`') { const q = c; for (i++; i < body.length && body[i] !== q; i++) if (body[i] === '\\') i++; continue; }
+    if (c === '(' || c === '[' || c === '{') depth++;
+    else if (c === ')' || c === ']' || c === '}') { if (!depth) break; depth--; }
+    else if (c === ',' && !depth) { args.push(body.slice(start, i).trim()); start = i + 1; }
+  }
+  args.push(body.slice(start, i).trim());
+  return { args: args.filter(Boolean), after: body.slice(i + 1, i + 40) };
+}
 /** The line a position of a text is on, counted from 1. @param {string} text @param {number} at */
 const lineAt = (text, at) => text.slice(0, at).split('\n').length;
 
@@ -161,17 +179,29 @@ export function readRepo(R, files, profiles, programs, n, T = { effects: {} }) {
   // name alone, of a member the file imports or one its own unit declares.
   /** @type {Record<string, Set<string>>} */
   const calls = {};
+  // How each call is made, for an effect that is carried only so: whether the caller keeps the whole of what it answers (bound to a name or
+  // spread into its own, never one part of it read), and whether it hands one of its own parameters on to it whole.
+  /** @type {Record<string, Record<string, { whole: boolean, handed: boolean }>>} */
+  const how = {};
   for (const m of members) {
     const held = new Map(found(m.file, 'holds').map((h) => [h.name, types.get(String(h.type).split('.').pop() ?? '') ?? null]));
     const body = files[m.file].slice(m.at, m.to);
     /** @param {any} g */
     const callee = (g) => (g?.member ? (held.get(g.name ?? '') ? `${held.get(g.name ?? '')}.${g.member}` : null) : imported[m.file].get(g?.name ?? '') ?? `${m.unit}.${g?.name}`);
-    calls[m.key] = new Set(structure(m.file, 'calls').flatMap((r) => [...body.matchAll(re(r.match, 'gm'))]).map((x) => callee(x.groups)).filter((k) => k && k !== m.key && memberKeys.has(k)).map(String));
+    const sites = structure(m.file, 'calls').flatMap((r) => [...body.matchAll(re(r.match, 'gm'))]).map((x) => ({ k: callee(x.groups), at: (x.index ?? 0) + x[0].length })).filter((x) => x.k && x.k !== m.key && memberKeys.has(x.k));
+    calls[m.key] = new Set(sites.map((x) => String(x.k)));
+    how[m.key] = {};
+    for (const x of sites) {
+      const { args, after } = argumentsAt(body, x.at), h = (how[m.key][String(x.k)] ??= { whole: false, handed: false });
+      h.whole ||= !/^\s*(?:\?\.|\.|\[)/.test(after);
+      h.handed ||= args.some((a) => m.params.includes(a));
+    }
   }
 
   // What each member does besides answering: each effect a rule finds in it (data/transform.json effects), {params} in a rule's pattern its
   // own parameters and {role} each name that structure role finds in its file; then what each member it calls carries to it, until nothing
-  // more is carried. A member none of whose effects keeps it code, and none waits on SEJ, is one a capability can stand in for.
+  // more is carried (data/transform.json effects carries: always, or only where the call keeps its whole answer, or hands it a parameter).
+  // A member none of whose effects keeps it code is one a capability can stand in for: what SEJ says with its declared operators keeps nothing.
   /** @type {Record<string, { effect: string, rule: string, via?: string }[]>} */
   const effects = {};
   for (const m of members) {
@@ -189,7 +219,8 @@ export function readRepo(R, files, profiles, programs, n, T = { effects: {} }) {
   for (let more = true; more;) {
     more = false;
     for (const m of members) for (const k of calls[m.key]) for (const e of effects[k]) {
-      if (!T.effects[e.effect]?.carries || effects[m.key].some((x) => x.effect === e.effect)) continue;
+      const c = T.effects[e.effect]?.carries;
+      if (!c || (c === 'answer' && !how[m.key][k]?.whole) || (c === 'handed' && !how[m.key][k]?.handed) || effects[m.key].some((x) => x.effect === e.effect)) continue;
       effects[m.key].push({ effect: e.effect, rule: e.rule, via: e.via ?? k });
       more = true;
     }
@@ -201,7 +232,7 @@ export function readRepo(R, files, profiles, programs, n, T = { effects: {} }) {
   const verdicts = members.filter((m) => rulesFor(m.file).some((r) => r.kind === 'effect')).map((m) => {
     const es = effects[m.key], stays = (/** @type {string} */ s) => es.some((e) => T.effects[e.effect]?.stays === s);
     const units = [...new Set((callers[m.key] ?? []).map((c) => c.slice(0, c.lastIndexOf('.'))).filter((u) => u !== m.unit))].sort();
-    const verdict = stays('code') ? 'code' : stays('waits') ? 'waits' : units.length ? 'capability' : 'could';
+    const verdict = stays('code') ? 'code' : units.length ? 'capability' : 'could';
     return { member: m.key, file: m.file, line: m.line, end: m.end, params: m.params, head: m.head, rule: m.rule, effects: es, calledBy: units, verdict };
   });
 

@@ -123,9 +123,6 @@
           "kind": "done",
           "checked": [
             "The claim's propositions against the 4 runs, the lease rows and the capture"
-          ],
-          "open": [
-            "The first read's 9.4-second silence, while capture was down"
           ]
         }
       ]

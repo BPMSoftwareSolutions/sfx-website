@@ -15,7 +15,8 @@
     "model",
     "effects",
     "verdicts",
-    "extract"
+    "extract",
+    "operators"
   ],
   "properties": {
     "$schema": {
@@ -160,7 +161,7 @@
     "effects": {
       "type": "object",
       "minProperties": 1,
-      "description": "Every effect a member of a codebase can have besides answering, which profiles recognize by rule (kind effect): what it keeps the member as (code: no capability stands in for it; waits: SEJ cannot say it yet, until the need named is met) and whether a member that calls one has it too.",
+      "description": "Every effect a member of a codebase can have besides answering, which profiles recognize by rule (kind effect): what it keeps the member as (code: no capability stands in for it; sej: SEJ says it with the operators named, which the design declares, so it keeps nothing code) and how a member that calls one has it too (true: always; answer: where it keeps the whole of what the other answers; handed: where it hands its own parameter on to it; false: never).",
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]*$"
       },
@@ -186,11 +187,21 @@
           "stays": {
             "enum": [
               "code",
-              "waits"
+              "sej"
             ]
           },
           "carries": {
-            "type": "boolean"
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "enum": [
+                  "answer",
+                  "handed"
+                ]
+              }
+            ]
           },
           "says": {
             "type": "string",
@@ -203,19 +214,29 @@
               "type": "string",
               "pattern": "^[a-z][a-z0-9-]*$"
             },
-            "description": "waits: what the platform still needs (needs.json) before a capability can stand in."
+            "description": "sej: what the platform needs (needs.json) to say it as the design declares."
+          },
+          "operators": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "description": "sej: the declared operators (operators) that say it."
           }
         },
         "if": {
           "properties": {
             "stays": {
-              "const": "waits"
+              "const": "sej"
             }
           }
         },
         "then": {
           "required": [
-            "needs"
+            "needs",
+            "operators"
           ]
         }
       }
@@ -226,10 +247,9 @@
       "required": [
         "capability",
         "could",
-        "waits",
         "code"
       ],
-      "description": "What a reading says of each member of a codebase (js/reading.js): it becomes a capability (no effect keeps it code or waits, and another module calls it), it could (only its own module calls it), it waits on SEJ, or it stays code.",
+      "description": "What a reading says of each member of a codebase (js/reading.js): it becomes a capability (no effect keeps it code, and another module calls it), it could (only its own module calls it), or it stays code.",
       "properties": {
         "capability": {
           "type": "object",
@@ -255,29 +275,6 @@
           }
         },
         "could": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "word",
-            "glyph",
-            "says"
-          ],
-          "properties": {
-            "word": {
-              "type": "string",
-              "minLength": 1
-            },
-            "glyph": {
-              "type": "string",
-              "pattern": "^[a-z0-9-]+$"
-            },
-            "says": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "waits": {
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -332,6 +329,92 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "operators": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "needs",
+        "list"
+      ],
+      "description": "The SEJ operators the design declares beyond the kernels' own: each with the effect it says, its words, its operands (each with what it is) and the ones it requires, and, where one of a set must be given, the sets. js/operators.js answers each; the check holds every node a circuit writes with one to its operands.",
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "needs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "effect",
+              "word",
+              "says",
+              "operands",
+              "required"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "effect": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operands": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^[a-z][a-zA-Z]*$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "oneOf": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

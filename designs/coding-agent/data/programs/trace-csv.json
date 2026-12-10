@@ -1,0 +1,691 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "trace-csv",
+  "simulated": true,
+  "about": "The live circuit's trace of a component's receipts as CSV, which run-context.js calls beside its own module when a person downloads it. It takes the receipts and answers the CSV: one row per receipt under a header, every cell quoted, and a cell that begins like a formula made inert, so it becomes one capability every client binds, and every download of a trace is the same file.",
+  "title": "A trace's receipts as CSV, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/run-evidence.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/run-evidence",
+    "member": "traceCsv",
+    "params": [
+      "receipts"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        114,
+        114
+      ],
+      "text": "export function traceCsv(receipts) {",
+      "kind": "signature",
+      "says": "run-context.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "receipts",
+      "lines": [
+        114,
+        114
+      ],
+      "text": "export function traceCsv(receipts)",
+      "kind": "parameter",
+      "says": "receipts becomes a field, required: the receipts the trace lists, each with its record, its times and its candidate operations.",
+      "becomes": {
+        "part": "field:receipts"
+      }
+    },
+    {
+      "id": "header",
+      "lines": [
+        118,
+        118
+      ],
+      "text": "['receipt', 'type', 'cell', 'from_ms', 'to_ms', 'disposition', 'candidate_operations']",
+      "kind": "constant",
+      "says": "The header row is the first row, as a list in the SEJ.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/bindings/rows/from/items/0"
+      }
+    },
+    {
+      "id": "each",
+      "lines": [
+        118,
+        120
+      ],
+      "text": "...receipts.map(r => [",
+      "kind": "loop",
+      "says": "One row per receipt: map, each receipt a list of its seven cells.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/bindings/rows/from/items/1"
+      }
+    },
+    {
+      "id": "address",
+      "lines": [
+        119,
+        119
+      ],
+      "text": "r.record.payload.semanticAddress ?? r.record.payload.cellId",
+      "kind": "default",
+      "says": "The cell is named by its semantic address, else by its ID.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/bindings/rows/from/items/1/value/items/2"
+      }
+    },
+    {
+      "id": "candidates",
+      "lines": [
+        120,
+        120
+      ],
+      "text": "r.candidates.join(';')",
+      "kind": "text",
+      "says": "The candidate operations joined with semicolons.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/bindings/rows/from/items/1/value/items/6"
+      }
+    },
+    {
+      "id": "to-text",
+      "lines": [
+        117,
+        117
+      ],
+      "text": "String(v ?? '')",
+      "kind": "text",
+      "says": "String becomes to-text, and nothing an empty text.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/value/fields/csv/value/value/value/value/bindings/s"
+      }
+    },
+    {
+      "id": "inert",
+      "lines": [
+        117,
+        117
+      ],
+      "text": "/^\\s*[=+\\-@]/.test(s) ? \"'\" : ''",
+      "kind": "text",
+      "says": "A cell that begins with =, +, - or @, after any spaces, is made inert: matches, and an apostrophe before it.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/value/fields/csv/value/value/value/value/value/value/items/1"
+      }
+    },
+    {
+      "id": "quote",
+      "lines": [
+        117,
+        117
+      ],
+      "text": "s.replaceAll('\"', '\"\"')",
+      "kind": "text",
+      "says": "replaceAll becomes replace, all: every quote doubled, inside quotes.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/value/fields/csv/value/value/value/value/value/value/items/2"
+      }
+    },
+    {
+      "id": "lines",
+      "lines": [
+        120,
+        120
+      ],
+      "text": ".map(row => row.map(cell).join(',')).join('\\r\\n')",
+      "kind": "text",
+      "says": "Each row's cells joined with commas, and the rows with CRLF.",
+      "becomes": {
+        "part": "operation:csv",
+        "step": "csv",
+        "ptr": "/value/fields/csv"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        118,
+        118
+      ],
+      "text": "return",
+      "kind": "return",
+      "says": "What it answers is what the circuit carries: csv, the trace.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "trace-csv",
+      "promise": "Write a component's receipts as a CSV trace, every formula made inert.",
+      "intent": "Take the receipts of a component's trace and write them as CSV: a header, one row per receipt, every cell quoted, and any cell that begins like a formula made inert.",
+      "outcome": "WRITTEN with the CSV.",
+      "domain": "operations",
+      "inquiries": [
+        "Can I download this component's trace?",
+        "Which operations could a receipt belong to?",
+        "Is a provider's text safe to open in a spreadsheet?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "A trace's receipts as CSV",
+      "narrative": [
+        "As a person reading a component's evidence",
+        "I want its receipts as a CSV I can open in a spreadsheet",
+        "So that I can sort and filter them, and no provider's text runs as a formula"
+      ],
+      "scenarios": [
+        {
+          "title": "Receipts in a trace",
+          "outcome": "WRITTEN",
+          "steps": [
+            "Given two receipts",
+            "When the trace is written",
+            "Then it is a header and a row for each, every cell quoted"
+          ]
+        },
+        {
+          "title": "A provider's text that looks like a formula",
+          "outcome": "WRITTEN",
+          "steps": [
+            "Given a receipt whose address begins with =",
+            "When the trace is written",
+            "Then that cell begins with an apostrophe"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "trace-csv",
+        "given": {
+          "fields": [
+            {
+              "name": "receipts",
+              "type": "array",
+              "required": true,
+              "description": "The receipts of a component's trace: each with its record, its times from the run's start and its candidate operations.",
+              "example": "[]"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "csv",
+              "kind": "transform",
+              "does": "Write a header and a row for each receipt, every cell quoted and a formula made inert.",
+              "uses": [
+                "receipts"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "WRITTEN",
+              "classification": "success",
+              "when": "The trace is written.",
+              "step": "csv",
+              "path": "decision",
+              "test": "equals",
+              "is": "WRITTEN"
+            }
+          ],
+          "carries": [
+            {
+              "name": "csv",
+              "from": "csv",
+              "path": "csv"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Writing the trace",
+      "steps": [
+        {
+          "step": "csv",
+          "doing": "Writing the receipts as CSV",
+          "done": "Wrote the receipts as CSV"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "WRITTEN",
+          "say": "The trace, as CSV",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The CSV written as the code writes it: every cell quoted, quotes doubled, a formula made inert.",
+      "sej": {
+        "csv": {
+          "op": "let",
+          "bindings": {
+            "rows": {
+              "op": "flat-map",
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "literal",
+                    "value": [
+                      [
+                        "receipt",
+                        "type",
+                        "cell",
+                        "from_ms",
+                        "to_ms",
+                        "disposition",
+                        "candidate_operations"
+                      ]
+                    ]
+                  },
+                  {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "receipts"
+                    },
+                    "as": "r",
+                    "value": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": "record.observationKey"
+                        },
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": "record.payload.testimonyType"
+                        },
+                        {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "record.payload.semanticAddress"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "null"
+                            }
+                          },
+                          "then": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "record.payload.cellId"
+                          },
+                          "else": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "record.payload.semanticAddress"
+                          }
+                        },
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": "from"
+                        },
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": "to"
+                        },
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": "record.payload.disposition"
+                        },
+                        {
+                          "op": "join",
+                          "value": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "candidates"
+                          },
+                          "separator": ";"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "as": "part",
+              "value": {
+                "op": "path",
+                "from": "part",
+                "path": ""
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "decision": {
+                "op": "literal",
+                "value": "WRITTEN"
+              },
+              "csv": {
+                "op": "join",
+                "separator": "\r\n",
+                "value": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "row",
+                  "value": {
+                    "op": "join",
+                    "separator": ",",
+                    "value": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "from": "row",
+                        "path": ""
+                      },
+                      "as": "v",
+                      "value": {
+                        "op": "let",
+                        "bindings": {
+                          "s": {
+                            "op": "if",
+                            "when": {
+                              "op": "equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "from": "v",
+                                  "path": ""
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "null"
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": ""
+                            },
+                            "else": {
+                              "op": "to-text",
+                              "value": {
+                                "op": "path",
+                                "from": "v",
+                                "path": ""
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "join",
+                          "separator": "",
+                          "value": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "literal",
+                                "value": "\""
+                              },
+                              {
+                                "op": "if",
+                                "when": {
+                                  "op": "matches",
+                                  "value": {
+                                    "op": "path",
+                                    "from": "s",
+                                    "path": ""
+                                  },
+                                  "pattern": "\\s*[=+\\-@][\\s\\S]*"
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": "'"
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": ""
+                                }
+                              },
+                              {
+                                "op": "replace",
+                                "value": {
+                                  "op": "path",
+                                  "from": "s",
+                                  "path": ""
+                                },
+                                "find": {
+                                  "op": "literal",
+                                  "value": "\""
+                                },
+                                "with": {
+                                  "op": "literal",
+                                  "value": "\"\""
+                                },
+                                "all": true
+                              },
+                              {
+                                "op": "literal",
+                                "value": "\""
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "csv"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "two",
+      "label": "Two receipts, one owned by two candidates",
+      "args": {
+        "receipts": [
+          {
+            "record": {
+              "observationKey": "sfx-observer:i:12",
+              "payload": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "semanticAddress": "scenario/read-stock",
+                "cellId": "c-4",
+                "disposition": "ADMITTED"
+              }
+            },
+            "from": 12.5,
+            "to": 40,
+            "candidates": [
+              "read-stock"
+            ]
+          },
+          {
+            "record": {
+              "observationKey": "sfx-observer:i:13",
+              "payload": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "cellId": "c-7",
+                "disposition": "said \"no\""
+              }
+            },
+            "from": 41,
+            "to": 58.25,
+            "candidates": [
+              "price",
+              "record-order"
+            ]
+          }
+        ]
+      },
+      "given": {
+        "receipts": [
+          {
+            "record": {
+              "observationKey": "sfx-observer:i:12",
+              "payload": {
+                "testimonyType": "cell-execution-testimony.v1",
+                "semanticAddress": "scenario/read-stock",
+                "cellId": "c-4",
+                "disposition": "ADMITTED"
+              }
+            },
+            "from": 12.5,
+            "to": 40,
+            "candidates": [
+              "read-stock"
+            ]
+          },
+          {
+            "record": {
+              "observationKey": "sfx-observer:i:13",
+              "payload": {
+                "testimonyType": "edge-execution-testimony.v1",
+                "cellId": "c-7",
+                "disposition": "said \"no\""
+              }
+            },
+            "from": 41,
+            "to": 58.25,
+            "candidates": [
+              "price",
+              "record-order"
+            ]
+          }
+        ]
+      },
+      "answers": {}
+    },
+    {
+      "id": "formula",
+      "label": "A provider's texts that begin like formulas",
+      "args": {
+        "receipts": [
+          {
+            "record": {
+              "observationKey": "sfx-observer:i:20",
+              "payload": {
+                "testimonyType": "@SUM(A1:A9)",
+                "semanticAddress": "=HYPERLINK(\"http://example.test\")",
+                "disposition": "  +1"
+              }
+            },
+            "from": -3,
+            "to": 0,
+            "candidates": []
+          }
+        ]
+      },
+      "given": {
+        "receipts": [
+          {
+            "record": {
+              "observationKey": "sfx-observer:i:20",
+              "payload": {
+                "testimonyType": "@SUM(A1:A9)",
+                "semanticAddress": "=HYPERLINK(\"http://example.test\")",
+                "disposition": "  +1"
+              }
+            },
+            "from": -3,
+            "to": 0,
+            "candidates": []
+          }
+        ]
+      },
+      "answers": {}
+    },
+    {
+      "id": "empty",
+      "label": "A component with no receipts",
+      "args": {
+        "receipts": []
+      },
+      "given": {
+        "receipts": []
+      },
+      "answers": {}
+    }
+  ],
+  "run": "two",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

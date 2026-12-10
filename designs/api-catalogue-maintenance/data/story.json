@@ -45,7 +45,11 @@
     "estimate",
     "scaled-up",
     "scaled-down",
-    "real-prices"
+    "real-prices",
+    "agent-conversations",
+    "agent-authoring",
+    "agent-code",
+    "agent-repository"
   ],
   "screens": [
     {
@@ -242,6 +246,54 @@
       "after": "databases",
       "title": "SQL Server: Azure today, Cloud SQL tomorrow",
       "note": "Azure SQL at $410 a month as Azure billed it, beside Cloud SQL for SQL Server at $596 priced from Google’s catalogue, and the difference."
+    },
+    {
+      "scene": "agent-conversations",
+      "after": "case",
+      "title": "What the coding agent needs",
+      "note": "Its 13 use cases, each one of its scenes, and its 38 needs in a lane for each way the catalogue makes one; resilience opened, the nine needs it relies on lit."
+    },
+    {
+      "scene": "agent-conversations",
+      "after": "run",
+      "title": "A store, run whole",
+      "note": "The conversation store on the identity database: a schema, four tables and two procedures, each batch run and read back by its digest."
+    },
+    {
+      "scene": "agent-conversations",
+      "after": "list",
+      "title": "A command made from a need",
+      "note": "The New command editor filled from the data, with the fixture from the coding agent’s own example in colour and the beat it comes from."
+    },
+    {
+      "scene": "agent-conversations",
+      "after": "checkpoints",
+      "title": "An addition to OV3’s turn",
+      "note": "The foundation editor: the addition in colour, what activation proves, and its fixture from the correction scene."
+    },
+    {
+      "scene": "agent-authoring",
+      "after": "authoring",
+      "title": "A capability authored",
+      "note": "sql-database-writer’s declaration, whole, authored through author-capability once the estate’s one store is served."
+    },
+    {
+      "scene": "agent-code",
+      "after": "addition",
+      "title": "An addition every kernel answers",
+      "note": "Decimal figures for SEJ: the addition, its fixtures, and C#, Java, Node and Python each answering them alike."
+    },
+    {
+      "scene": "agent-repository",
+      "after": "foundations",
+      "title": "The foundations a generation publishes",
+      "note": "Generation 24, active, with every addition the catalogue now publishes for the coding agent."
+    },
+    {
+      "scene": "agent-repository",
+      "after": "ready",
+      "title": "All thirteen ready",
+      "note": "Every use case of the coding agent can run: all 38 of its needs met."
     }
   ],
   "parts": [
@@ -496,6 +548,52 @@
         ["real-prices", "estimate"],
         ["real-prices", "databases"]
       ]
+    },
+    {
+      "glyph": "chat",
+      "word": "A consumer’s needs",
+      "tone": "blue",
+      "does": "Open a consumer of the catalogue: its use cases, each lit with the needs it relies on, and each need with how it is made here and where it stands.",
+      "beats": [
+        ["agent-conversations", "open"],
+        ["agent-conversations", "case"],
+        ["agent-repository", "ready"]
+      ]
+    },
+    {
+      "glyph": "wand",
+      "word": "A need, made",
+      "tone": "green",
+      "does": "Make it: a command added with its fixtures, a foundation staged, a store opened in SQL whole. Published and activated with the rest.",
+      "beats": [
+        ["agent-conversations", "list"],
+        ["agent-conversations", "script"],
+        ["agent-code", "addition"],
+        ["agent-repository", "projects"]
+      ]
+    },
+    {
+      "glyph": "basis",
+      "word": "A foundation",
+      "tone": "green",
+      "does": "An addition to a contract the catalogue publishes, with its fixtures. Activation runs them on every kernel, and every command still has to compile.",
+      "beats": [
+        ["agent-conversations", "checkpoints"],
+        ["agent-code", "addition"],
+        ["agent-repository", "when"],
+        ["agent-repository", "foundations"]
+      ]
+    },
+    {
+      "glyph": "compose",
+      "word": "A capability authored",
+      "tone": "blue",
+      "does": "Author a declaration through the catalogue’s own authoring command; the estate stores it as given, under its digest.",
+      "beats": [
+        ["agent-authoring", "writer"],
+        ["agent-authoring", "authoring"],
+        ["agent-authoring", "authored"]
+      ]
     }
   ],
   "real": [
@@ -530,6 +628,10 @@
     {
       "glyph": "cloud",
       "text": "Google Cloud is sfx-api’s as its repository keeps it (scripts/platform-read.mjs reads it, read only): the cluster, the Deployment’s settings, the kernels, staging’s traffic and the databases, with sfx-api’s docs/scale strategy as data/scale.json. Plans, applies and the load test are the design’s simulation; every capability they call is drawn with whether the backend has it."
+    },
+    {
+      "glyph": "chat",
+      "text": "A consumer’s use cases and needs are its own design’s, read where it keeps them (designs/coding-agent: its scenes, its story and its needs.json), with the needs it shares read from circuit maintenance. How each need is made here is data/consumers. The commands, stores, foundations and authoring it makes are the design’s simulation: what the backend builds is up to the backend team, and sfx-api’s own catalog folder is its reference."
     }
   ]
 }

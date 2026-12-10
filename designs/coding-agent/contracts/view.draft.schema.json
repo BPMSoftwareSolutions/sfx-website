@@ -39,7 +39,7 @@
                 "revision": { "type": ["integer", "null"], "minimum": 1 },
                 "before": { "type": "boolean" },
                 "inspectable": { "type": "boolean" },
-                "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["k", "text"], "properties": { "k": { "enum": ["changed", "checked", "open"] }, "text": { "$ref": "#/$defs/words" } } } }
+                "rows": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["k", "text"], "properties": { "k": { "enum": ["changed", "checked"] }, "text": { "$ref": "#/$defs/words" } } } }
               }
             }
           },

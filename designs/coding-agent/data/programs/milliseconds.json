@@ -1,0 +1,473 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "milliseconds",
+  "simulated": true,
+  "about": "The live circuit's way of saying a duration, which run-context.js calls beside its own module for every interval, call and receipt it lists. It takes a number of milliseconds and answers it in words, in milliseconds below a second and in seconds from one, or Not captured where there is no number, so it becomes one capability every client binds, and every page says a duration the same way.",
+  "title": "A duration in words, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/run-evidence.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/run-evidence",
+    "member": "milliseconds",
+    "params": [
+      "value"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "export const milliseconds = value =>",
+      "kind": "signature",
+      "says": "run-context.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "value",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "export const milliseconds = value",
+      "kind": "parameter",
+      "says": "value becomes a field, not required: an interval may have no duration.",
+      "becomes": {
+        "part": "field:value"
+      }
+    },
+    {
+      "id": "finite",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "!Number.isFinite(value) ? 'Not captured' :",
+      "kind": "condition",
+      "says": "Number.isFinite becomes type, equal to number: anything else, nothing included, is Not captured.",
+      "becomes": {
+        "part": "operation:say",
+        "step": "say",
+        "ptr": "/value/when"
+      }
+    },
+    {
+      "id": "below",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "value < 1000",
+      "kind": "condition",
+      "says": "value < 1000 becomes greater-than, 1000 on the left: below a second, it says milliseconds.",
+      "becomes": {
+        "part": "operation:say",
+        "step": "say",
+        "ptr": "/value/then/when"
+      }
+    },
+    {
+      "id": "ms",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "`${value.toFixed(1)} ms`",
+      "kind": "fraction",
+      "says": "toFixed(1) becomes fixed with one digit, and the template a format: 12.3 ms.",
+      "becomes": {
+        "part": "operation:say",
+        "step": "say",
+        "ptr": "/value/then/then/fields/text"
+      }
+    },
+    {
+      "id": "seconds",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "`${(value / 1000).toFixed(2)} s`",
+      "kind": "fraction",
+      "says": "value / 1000 becomes fraction-divide, and toFixed(2) fixed with two digits: 1.50 s.",
+      "becomes": {
+        "part": "operation:say",
+        "step": "say",
+        "ptr": "/value/then/else/fields/text"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "=>",
+      "kind": "return",
+      "says": "What it answers is what the circuit carries: text, the duration in words.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "milliseconds",
+      "promise": "Say a duration in words, in milliseconds or seconds.",
+      "intent": "Take a duration in milliseconds and say it: to a tenth of a millisecond below a second, to a hundredth of a second from one, and Not captured where there is no number.",
+      "outcome": "SAID with the duration in words; NOT_CAPTURED where there is no number.",
+      "domain": "operations",
+      "inquiries": [
+        "How long did this call take?",
+        "How is 1500 milliseconds said?",
+        "Was this interval's time captured?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "A duration in words",
+      "narrative": [
+        "As a page that lists a run's intervals, calls and receipts",
+        "I want each duration said the same way",
+        "So that a person reads milliseconds and seconds at a glance"
+      ],
+      "scenarios": [
+        {
+          "title": "Under a second",
+          "outcome": "SAID",
+          "steps": [
+            "Given 12.34 milliseconds",
+            "When the duration is said",
+            "Then it is 12.3 ms"
+          ]
+        },
+        {
+          "title": "A second or more",
+          "outcome": "SAID",
+          "steps": [
+            "Given 1500 milliseconds",
+            "When the duration is said",
+            "Then it is 1.50 s"
+          ]
+        },
+        {
+          "title": "No time captured",
+          "outcome": "NOT_CAPTURED",
+          "steps": [
+            "Given an interval with no duration",
+            "When the duration is said",
+            "Then it is Not captured"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "milliseconds",
+        "given": {
+          "fields": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": false,
+              "description": "The duration, in milliseconds.",
+              "example": "1500"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "say",
+              "kind": "transform",
+              "does": "Say the duration in milliseconds below a second and in seconds from one.",
+              "uses": [
+                "value"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "SAID",
+              "classification": "success",
+              "when": "There is a duration to say.",
+              "step": "say",
+              "path": "decision",
+              "test": "equals",
+              "is": "SAID"
+            },
+            {
+              "id": "NOT_CAPTURED",
+              "classification": "success",
+              "when": "There is no number.",
+              "step": "say",
+              "path": "decision",
+              "test": "equals",
+              "is": "NOT_CAPTURED"
+            }
+          ],
+          "carries": [
+            {
+              "name": "text",
+              "from": "say",
+              "path": "text"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Saying the duration",
+      "steps": [
+        {
+          "step": "say",
+          "doing": "Saying the duration",
+          "done": "Said the duration"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "SAID",
+          "say": "The duration in words",
+          "shows": []
+        },
+        {
+          "outcome": "NOT_CAPTURED",
+          "say": "Not captured",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The duration said as the code says it: a tenth of a millisecond below a second, a hundredth of a second from one.",
+      "sej": {
+        "say": {
+          "op": "let",
+          "bindings": {
+            "n": {
+              "op": "path",
+              "path": "value"
+            }
+          },
+          "value": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "from": "n",
+                  "path": ""
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "number"
+              }
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "literal",
+                  "value": 1000
+                },
+                "right": {
+                  "op": "path",
+                  "from": "n",
+                  "path": ""
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "decision": {
+                    "op": "literal",
+                    "value": "SAID"
+                  },
+                  "text": {
+                    "op": "format",
+                    "template": "{v} ms",
+                    "values": {
+                      "v": {
+                        "op": "fixed",
+                        "value": {
+                          "op": "path",
+                          "from": "n",
+                          "path": ""
+                        },
+                        "digits": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "decision": {
+                    "op": "literal",
+                    "value": "SAID"
+                  },
+                  "text": {
+                    "op": "format",
+                    "template": "{v} s",
+                    "values": {
+                      "v": {
+                        "op": "fixed",
+                        "value": {
+                          "op": "fraction-divide",
+                          "left": {
+                            "op": "path",
+                            "from": "n",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 1000
+                          }
+                        },
+                        "digits": {
+                          "op": "literal",
+                          "value": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "object",
+              "fields": {
+                "decision": {
+                  "op": "literal",
+                  "value": "NOT_CAPTURED"
+                },
+                "text": {
+                  "op": "literal",
+                  "value": "Not captured"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "text"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "ms",
+      "label": "Under a second",
+      "args": {
+        "value": 12.34
+      },
+      "given": {
+        "value": 12.34
+      },
+      "answers": {}
+    },
+    {
+      "id": "rounds-up",
+      "label": "Just under a second, said to a tenth",
+      "args": {
+        "value": 999.96
+      },
+      "given": {
+        "value": 999.96
+      },
+      "answers": {}
+    },
+    {
+      "id": "second",
+      "label": "A second",
+      "args": {
+        "value": 1000
+      },
+      "given": {
+        "value": 1000
+      },
+      "answers": {}
+    },
+    {
+      "id": "seconds",
+      "label": "A second and a half",
+      "args": {
+        "value": 1500
+      },
+      "given": {
+        "value": 1500
+      },
+      "answers": {}
+    },
+    {
+      "id": "zero",
+      "label": "No time at all",
+      "args": {
+        "value": 0
+      },
+      "given": {
+        "value": 0
+      },
+      "answers": {}
+    },
+    {
+      "id": "none",
+      "label": "An interval with no duration",
+      "args": {},
+      "given": {},
+      "answers": {}
+    }
+  ],
+  "run": "seconds",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

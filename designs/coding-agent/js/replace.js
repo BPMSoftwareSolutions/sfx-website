@@ -47,7 +47,16 @@ export function replacedOf(R, reading, files, profiles, programs, pins) {
     if (!L?.members?.[rid]) throw new Error(`${id}: ${pid} writes no ${rid} member`);
     const whole = P.parity.returns.find((/** @type {any} */ r) => r.code === '');
     if (!whole) throw new Error(`${id}: the parity names no whole answer to read the call's from`);
-    const call = fill(L.call, { capability: P.specification.capability.id, params: P.entry.params.join(L.separator), carry: whole.circuit });
+    // A parameter its callers hold in a form JSON doesn't carry is handed on in the form its program names; an answer JSON carries as
+    // nothing (NaN) is read where the circuit carries nothing, so the member's callers see what the code answered.
+    const handed = P.entry.params.map((/** @type {string} */ p) => {
+      const form = P.entry.hands?.[p];
+      if (form && !L.hands?.[form]) throw new Error(`${id}: ${pid} hands no parameter as ${form}`);
+      return form ? fill(L.hands[form], { param: p }) : p;
+    });
+    if (whole.none && !L.none) throw new Error(`${id}: ${pid} reads no answer in place of nothing`);
+    const read = fill(L.call, { capability: P.specification.capability.id, params: handed.join(L.separator), carry: whole.circuit });
+    const call = whole.none ? fill(L.none, { call: read, none: whole.none }) : read;
     return { id, P, m, L, after: fill(L.members[rid], { head: m.head, call }) };
   });
   for (const file of [...new Set(targets.map((/** @type {any} */ t) => t.m.file))]) {
@@ -71,10 +80,18 @@ export function replacedOf(R, reading, files, profiles, programs, pins) {
     out[file] = lines.join('\n');
   }
   changes.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  // A pin names the outcomes its code raised as errors, by the error's name, so the runner raises them again with the message the circuit
+  // carries; an error the code raised as admission's refusal is raised by the runner already.
+  const pinOf = (/** @type {string} */ id) => {
+    const P = programs[id], raises = Object.fromEntries(Object.entries(P.parity.raises ?? {}).filter(([, to]) => to !== 'admission').map(([k, to]) => [to, k.split(':')[0]]));
+    if (!Object.keys(raises).length) return pins[id];
+    if (!P.specification.scenarios[0].then.carries.some((/** @type {any} */ c) => c.name === 'message')) throw new Error(`${id}: its code raises, and its circuit carries no message to raise it with`);
+    return { ...pins[id], raises };
+  };
   const L = targets[0].L;
   /** @type {Record<string, string>} */
   const added = {
-    [pinsAt]: `${JSON.stringify(Object.fromEntries(R.programs.map((/** @type {string} */ id) => [programs[id].specification.capability.id, pins[id]])), null, 2)}\n`,
+    [pinsAt]: `${JSON.stringify(Object.fromEntries(R.programs.map((/** @type {string} */ id) => [programs[id].specification.capability.id, pinOf(id)])), null, 2)}\n`,
     [runner]: fill(L.runner, { pins: relativeOf(runner, pinsAt) }),
   };
   return { files: { ...out, ...added }, changes, dropped, added };

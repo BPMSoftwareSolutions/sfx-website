@@ -584,3 +584,36 @@ button.sx-g { cursor: pointer; }
 .es .es-load.chosen { --tone: var(--cyan); } .es .es-load.chosen .chip-box { stroke-width: 3; }
 .es-ctl .fld { margin-bottom: 10px; }
 .es-what .gp-fld.changed > span { color: var(--amber); }
+
+/* ------------------------------------------------------------------ a consumer's needs (js/consumer.js) */
+.cn .cn-bar { fill: color-mix(in srgb, var(--ink2) 16%, transparent); }
+.cn .cn-bar-fill { fill: var(--amber); }
+.cn .cn-bar-fill.ok { fill: var(--green); }
+.cn .cn-word { font-weight: 600; }
+.cn .cn-word.tone-ok { fill: var(--green); } .cn .cn-word.tone-warn { fill: var(--amber); } .cn .cn-word.tone-plain { fill: var(--ink2); }
+.cn .chip-g.tone-ok { color: var(--green); } .cn .chip-g.tone-warn { color: var(--amber); } .cn .chip-g.tone-plain { color: var(--ink2); }
+.cn .cn-case { --tone: var(--amber); } .cn .cn-case.is-ready, .ac-cat .cn-chip.is-ready { --tone: var(--green); }
+.cn .cn-need.st-served { --tone: var(--green); } .cn .cn-need.st-open { --tone: var(--amber); }
+.cn .cn-need.st-open .chip-box { stroke-dasharray: 5 4; }
+.cn-extra { display: grid; gap: 10px; }
+.cn-fixtures { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cn-fixtures li { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); }
+.cn-from { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--accent-light); text-decoration: none; white-space: nowrap; }
+.cn-from:hover, .cn-from:focus-visible { text-decoration: underline; }
+.cn-out { display: inline-flex; gap: 6px; align-items: center; font: 600 12px var(--mono); color: var(--green); white-space: nowrap; }
+.cn-proves { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cn-proves li { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.cn-proves .ic.tone-ok { color: var(--green); }
+.cn-k { display: inline-flex; width: 20px; height: 20px; }
+.cn-k img, .cn-k svg { width: 20px; height: 20px; }
+a.act { text-decoration: none; }
+/* Code and JSON in colour: the app's editor renderer's markup (designs/coding-agent/js/syntax.js), on the shared palette.
+ * The roles' colours (public/css/workbench-learning.css) read the app's palette, which this design's theme does not carry:
+ * its values are the app's own, dark from public/css/site.css :root and light from public/css/workbench-workspace.css. */
+.ca-code, .ca-json { --text: var(--ink); --muted: #8a8f98; --muted-2: #6c7078; --line-2: rgba(255,255,255,0.14); --accent-2: #8b93f0; --accent-3: #9aa0ff; --accent-light: #b9bfff; --accent-dark: #2a2f6b; --gold: #e2b53e; --green: #4ec9a0; --orchid: #d08bf0; --danger: #ff8f8f; }
+[data-theme="light"] .ca-code, [data-theme="light"] .ca-json { --muted: #566176; --muted-2: #6f7889; --line-2: rgba(15,23,42,.2); --accent-2: #4b53c4; --accent-3: #5a62d6; --accent-light: #3a42b0; --accent-dark: #e6e7fa; --gold: #8a6100; --green: #0f7a58; --orchid: #8a3fa8; --danger: #b4312a; }
+.ca-code { font: 12.5px/1.7 var(--mono); color: var(--text); overflow: auto; padding: 8px 12px; margin: 6px 0 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; max-height: 340px; scrollbar-width: thin; }
+.ca-code > code { font: inherit; color: inherit; }
+.ca-code .ca-cl, .ca-code .ca-cl > .wb-ls-text { display: block; }
+.ca-code .ca-cl { white-space: pre-wrap; }
+.ca-json { font: 12px/1.6 var(--mono); color: var(--text); overflow-wrap: anywhere; }

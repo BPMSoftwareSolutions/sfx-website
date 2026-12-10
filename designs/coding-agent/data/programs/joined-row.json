@@ -1,0 +1,679 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "joined-row",
+  "simulated": true,
+  "about": "The live circuit's row for a run the page joined part-way, which circuit-runtime.js calls beside its own module for every record of a run it didn't see start. It takes the channel's record and answers the run's row, named by its own ID and never as held; where the record names the run only by the channel's ID, it calls bareRunId, which is the capability bare-run-id now, so the step binds it by reference.",
+  "title": "A run joined part-way, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/estate-runs",
+    "member": "joinedRow",
+    "params": [
+      "record"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        35,
+        35
+      ],
+      "text": "export function joinedRow(record) {",
+      "kind": "signature",
+      "says": "circuit-runtime.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "record",
+      "lines": [
+        35,
+        35
+      ],
+      "text": "export function joinedRow(record)",
+      "kind": "parameter",
+      "says": "record becomes a field, not required: the channel's record of the run.",
+      "becomes": {
+        "part": "field:record"
+      }
+    },
+    {
+      "id": "subject",
+      "lines": [
+        36,
+        36
+      ],
+      "text": "const subject = record?.api?.subject ?? {};",
+      "kind": "lookup",
+      "says": "The record's subject is read where each of its members is: nothing where the record names none.",
+      "becomes": {
+        "part": "operation:row",
+        "step": "row",
+        "ptr": "/value/fields/row/fields/capabilityId"
+      }
+    },
+    {
+      "id": "own-id",
+      "lines": [
+        37,
+        37
+      ],
+      "text": "record?.api?.runId ?? bareRunId(record?.runId)",
+      "kind": "default",
+      "says": "The run's own ID where the host names it; only where it doesn't is the channel's ID handed on to be made bare: run-id composes it, and nothing where the host names the run.",
+      "becomes": {
+        "part": "operation:run-id",
+        "step": "run-id",
+        "ptr": "/fields/id"
+      }
+    },
+    {
+      "id": "bare",
+      "lines": [
+        37,
+        37
+      ],
+      "text": "bareRunId(record?.runId)",
+      "kind": "reuse",
+      "says": "bareRunId is the capability bare-run-id now: the step bare binds it by reference, made only where run-id composes an ID.",
+      "becomes": {
+        "part": "operation:bare"
+      }
+    },
+    {
+      "id": "run-id",
+      "lines": [
+        37,
+        37
+      ],
+      "text": "runId: record?.api?.runId ?? bareRunId(record?.runId)",
+      "kind": "default",
+      "says": "The row's runId is the host's, else what bare-run-id answered.",
+      "becomes": {
+        "part": "operation:row",
+        "step": "row",
+        "ptr": "/value/fields/row/fields/runId"
+      }
+    },
+    {
+      "id": "seen",
+      "lines": [
+        38,
+        38
+      ],
+      "text": "seenAt: record?.receivedAt ?? null",
+      "kind": "lookup",
+      "says": "When the page saw it is when the channel received the record.",
+      "becomes": {
+        "part": "operation:row",
+        "step": "row",
+        "ptr": "/value/fields/row/fields/seenAt"
+      }
+    },
+    {
+      "id": "state",
+      "lines": [
+        39,
+        39
+      ],
+      "text": "state: record?.kind === 'run-end' ? 'ended' : 'running'",
+      "kind": "condition",
+      "says": "A run-end record says the run has ended; any other, that it is running.",
+      "becomes": {
+        "part": "operation:row",
+        "step": "row",
+        "ptr": "/value/fields/row/fields/state"
+      }
+    },
+    {
+      "id": "never-held",
+      "lines": [
+        39,
+        39
+      ],
+      "text": "source: 'live', held: false, joined: true",
+      "kind": "constant",
+      "says": "It came from the channel, it is never held, and it was joined.",
+      "becomes": {
+        "part": "operation:row",
+        "step": "row",
+        "ptr": "/value/fields/row/fields/held"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        37,
+        37
+      ],
+      "text": "return {",
+      "kind": "return",
+      "says": "What it answers is what the circuit carries: row, the run's row.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "step": "bare",
+      "code": "bareRunId(record?.runId)",
+      "capability": "bare-run-id",
+      "binds": "group",
+      "words": [
+        "run ID",
+        "prefix",
+        "channel",
+        "host"
+      ],
+      "candidates": [
+        {
+          "capability": "bare-run-id",
+          "match": 100,
+          "gives": "This codebase's own reading of a run's ID, made one capability of the group.",
+          "lacks": ""
+        }
+      ],
+      "when": "/id"
+    }
+  ],
+  "specification": {
+    "capability": {
+      "id": "joined-row",
+      "promise": "Make the row of a run the page joined part-way.",
+      "intent": "Take the channel's record of a run whose start came before the page subscribed and answer its row: named by its own ID, with the capability and namespace it names, when it was seen, and whether it has ended, never held.",
+      "outcome": "RUNNING or ENDED, with the run's row.",
+      "domain": "operations",
+      "inquiries": [
+        "Which run is this record of?",
+        "Has the run this record joined ended?",
+        "Why isn't a joined run replayed?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "A run joined part-way",
+      "narrative": [
+        "As a page that lists every run the channel carries",
+        "I want a row for a run whose start I didn't see",
+        "So that it is listed by its own identity, and never replayed as if held"
+      ],
+      "scenarios": [
+        {
+          "title": "A record part-way through a run",
+          "outcome": "RUNNING",
+          "steps": [
+            "Given an observation record of run r-9",
+            "When its row is made",
+            "Then it is r-9, running, joined and not held"
+          ]
+        },
+        {
+          "title": "The run's end",
+          "outcome": "ENDED",
+          "steps": [
+            "Given the run-end record of run r-9",
+            "When its row is made",
+            "Then it is r-9, ended"
+          ]
+        }
+      ]
+    },
+    "providers": [
+      {
+        "id": "bare-run-id",
+        "use": "new",
+        "for": "Reads the run's own ID from the channel's: the group's own reading."
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "joined-row",
+        "given": {
+          "fields": [
+            {
+              "name": "record",
+              "type": "object",
+              "required": false,
+              "description": "The channel's record of a run the page joined part-way.",
+              "example": "{\"kind\":\"observation\",\"runId\":\"sfx-api:r-9\",\"receivedAt\":\"2026-12-03T17:51:45.000Z\"}"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "run-id",
+              "kind": "transform",
+              "does": "Hand on the channel's ID, where the host doesn't name the run.",
+              "uses": [
+                "record"
+              ]
+            },
+            {
+              "name": "bare",
+              "kind": "invocation",
+              "does": "Read the run's own ID from the channel's.",
+              "provider": "bare-run-id",
+              "passes": [
+                {
+                  "to": "id",
+                  "from": "run-id.id"
+                }
+              ]
+            },
+            {
+              "name": "row",
+              "kind": "transform",
+              "does": "Make the run's row: its own ID, what it names, when it was seen, and whether it has ended.",
+              "uses": [
+                "record",
+                "bare"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "RUNNING",
+              "classification": "success",
+              "when": "The record isn't the run's end.",
+              "step": "row",
+              "path": "decision",
+              "test": "equals",
+              "is": "RUNNING"
+            },
+            {
+              "id": "ENDED",
+              "classification": "success",
+              "when": "The record is the run's end.",
+              "step": "row",
+              "path": "decision",
+              "test": "equals",
+              "is": "ENDED"
+            }
+          ],
+          "carries": [
+            {
+              "name": "row",
+              "from": "row",
+              "path": "row"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Making the joined run's row",
+      "steps": [
+        {
+          "step": "run-id",
+          "doing": "Reading which run it is",
+          "done": "Read which run it is"
+        },
+        {
+          "step": "bare",
+          "doing": "Reading the run's own ID",
+          "done": "Read the run's own ID"
+        },
+        {
+          "step": "row",
+          "doing": "Making the run's row",
+          "done": "Made the run's row"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "RUNNING",
+          "say": "A run joined part-way, still running",
+          "shows": []
+        },
+        {
+          "outcome": "ENDED",
+          "say": "A run joined part-way, ended",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The row made as the code makes it, the channel's ID made bare by bare-run-id at the revision pinned.",
+      "pins": {
+        "bare-run-id": 1
+      },
+      "sej": {
+        "run-id": {
+          "op": "object",
+          "fields": {
+            "id": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "record.api.runId"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "null"
+                }
+              },
+              "then": {
+                "op": "path",
+                "path": "record.runId"
+              },
+              "else": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          }
+        },
+        "row": {
+          "op": "let",
+          "bindings": {
+            "ended": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "record.kind"
+              },
+              "right": {
+                "op": "literal",
+                "value": "run-end"
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "decision": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "from": "ended",
+                  "path": ""
+                },
+                "then": {
+                  "op": "literal",
+                  "value": "ENDED"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "RUNNING"
+                }
+              },
+              "row": {
+                "op": "object",
+                "fields": {
+                  "runId": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "record.api.runId"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "null"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "bare.runId"
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "record.api.runId"
+                    }
+                  },
+                  "capabilityId": {
+                    "op": "path",
+                    "path": "record.api.subject.capabilityId"
+                  },
+                  "namespaceId": {
+                    "op": "path",
+                    "path": "record.api.subject.namespaceId"
+                  },
+                  "startedAt": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "seenAt": {
+                    "op": "path",
+                    "path": "record.receivedAt"
+                  },
+                  "state": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "from": "ended",
+                      "path": ""
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "ended"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "running"
+                    }
+                  },
+                  "exitCode": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "capabilities": {
+                    "op": "literal",
+                    "value": []
+                  },
+                  "source": {
+                    "op": "literal",
+                    "value": "live"
+                  },
+                  "held": {
+                    "op": "literal",
+                    "value": false
+                  },
+                  "joined": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "row"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "observation",
+      "label": "A record part-way through run r-9",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#a run joined part-way is listed by its own identity and never as held",
+      "args": {
+        "record": {
+          "seq": 5,
+          "observationKey": "sfx-observer:i:5",
+          "receivedAt": "2026-12-03T17:51:45.000Z",
+          "kind": "observation",
+          "runId": "sfx-api:r-9",
+          "api": {
+            "eventId": "urn:sfx-api:run-event:r-9:5",
+            "cursor": 5,
+            "runId": "r-9",
+            "subject": {
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities"
+            }
+          },
+          "payload": {}
+        }
+      },
+      "given": {
+        "record": {
+          "seq": 5,
+          "observationKey": "sfx-observer:i:5",
+          "receivedAt": "2026-12-03T17:51:45.000Z",
+          "kind": "observation",
+          "runId": "sfx-api:r-9",
+          "api": {
+            "eventId": "urn:sfx-api:run-event:r-9:5",
+            "cursor": 5,
+            "runId": "r-9",
+            "subject": {
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities"
+            }
+          },
+          "payload": {}
+        }
+      },
+      "answers": {
+        "bare": {}
+      }
+    },
+    {
+      "id": "run-end",
+      "label": "The run-end record of run r-9",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#a run joined part-way is listed by its own identity and never as held",
+      "args": {
+        "record": {
+          "seq": 6,
+          "observationKey": "sfx-observer:i:6",
+          "receivedAt": "2026-12-03T17:51:46.000Z",
+          "kind": "run-end",
+          "runId": "sfx-api:r-9",
+          "api": {
+            "eventId": "urn:sfx-api:run-event:r-9:6",
+            "cursor": 6,
+            "runId": "r-9",
+            "subject": {
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities"
+            }
+          },
+          "payload": {}
+        }
+      },
+      "given": {
+        "record": {
+          "seq": 6,
+          "observationKey": "sfx-observer:i:6",
+          "receivedAt": "2026-12-03T17:51:46.000Z",
+          "kind": "run-end",
+          "runId": "sfx-api:r-9",
+          "api": {
+            "eventId": "urn:sfx-api:run-event:r-9:6",
+            "cursor": 6,
+            "runId": "r-9",
+            "subject": {
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities"
+            }
+          },
+          "payload": {}
+        }
+      },
+      "answers": {
+        "bare": {}
+      }
+    },
+    {
+      "id": "channel-id",
+      "label": "A record the host doesn't name, only the channel",
+      "args": {
+        "record": {
+          "kind": "observation",
+          "runId": "sfx-api:r-3",
+          "receivedAt": "2026-12-03T17:52:01.000Z"
+        }
+      },
+      "given": {
+        "record": {
+          "kind": "observation",
+          "runId": "sfx-api:r-3",
+          "receivedAt": "2026-12-03T17:52:01.000Z"
+        }
+      },
+      "answers": {
+        "bare": {}
+      }
+    },
+    {
+      "id": "unnamed",
+      "label": "A record that names no run",
+      "args": {
+        "record": {
+          "kind": "run-end"
+        }
+      },
+      "given": {
+        "record": {
+          "kind": "run-end"
+        }
+      },
+      "answers": {
+        "bare": {}
+      }
+    },
+    {
+      "id": "none",
+      "label": "No record at all",
+      "args": {},
+      "given": {},
+      "answers": {
+        "bare": {}
+      }
+    }
+  ],
+  "run": "observation",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

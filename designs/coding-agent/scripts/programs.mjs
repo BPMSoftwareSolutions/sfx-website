@@ -27,6 +27,7 @@ import { layoutOf, buildEditsOf, runBuilt } from '../../circuit-maintenance/js/a
 import { apply } from '../../circuit-maintenance/js/model.js';
 import { sourceOf } from '../../circuit-maintenance/js/source.js';
 import { parityOf } from '../js/program.js';
+import { reach } from '../js/operators.js';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
@@ -48,6 +49,8 @@ function buildAll(sources) {
   if (!files.length) return null;
   const D = cmBundle();
   const S0 = initial(D);
+  // The capability operator runs a pinned capability's own circuit where an expression calls it: every program, by id.
+  reach(Object.fromEntries(files.map((f) => { const P = readJson(`data/programs/${f}`); return [P.id, P]; })));
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const runs = fs.existsSync(path.join(DESIGN, 'data/code-runs.json')) ? readJson('data/code-runs.json').programs : {};
   /** An answer, read from its source by reference where the example names one. @param {any} a */

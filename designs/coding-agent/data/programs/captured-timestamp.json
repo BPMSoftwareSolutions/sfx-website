@@ -1,0 +1,391 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "captured-timestamp",
+  "simulated": true,
+  "about": "The live circuit's reading of a time its receipts were captured at, which traversal.js, run-evidence.mjs and nested-execution.js call beside its own module. It takes a text and answers the instant it names in milliseconds, every fractional digit kept, or nothing where it names none, so it becomes one capability every client binds, and every clock the replay draws reads time the same way.",
+  "title": "The instant a receipt was captured at, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/deck-trace.js",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/deck-trace",
+    "member": "capturedTimestamp",
+    "params": [
+      "value"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        216,
+        216
+      ],
+      "text": "export function capturedTimestamp(value) {",
+      "kind": "signature",
+      "says": "traversal.js, run-evidence.mjs and nested-execution.js call it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "value",
+      "lines": [
+        216,
+        216
+      ],
+      "text": "export function capturedTimestamp(value)",
+      "kind": "parameter",
+      "says": "value becomes a field, not required: a receipt may carry no time.",
+      "becomes": {
+        "part": "field:value"
+      }
+    },
+    {
+      "id": "is-text",
+      "lines": [
+        217,
+        217
+      ],
+      "text": "if (typeof value !== 'string') return NaN;",
+      "kind": "guard",
+      "says": "A value that isn't a text names no instant: instant answers nothing for it.",
+      "becomes": {
+        "part": "operation:instant",
+        "step": "instant",
+        "ptr": "/value/when"
+      }
+    },
+    {
+      "id": "match",
+      "lines": [
+        218,
+        219
+      ],
+      "text": "value.match(/^(.*?)(?:\\.(\\d+))?(Z|[+-]\\d\\d:\\d\\d)$/)",
+      "kind": "text",
+      "says": "The match, the parse and the fraction become instant: the text before the fraction read with its zone, the fraction kept to every digit it has, nothing where it has no zone.",
+      "becomes": {
+        "part": "operation:instant",
+        "step": "instant",
+        "ptr": "/bindings/at"
+      }
+    },
+    {
+      "id": "parse",
+      "lines": [
+        220,
+        220
+      ],
+      "text": "Date.parse(match[1] + match[3]) + Number('0.' + (match[2] ?? '0')) * 1000",
+      "kind": "time",
+      "says": "Date.parse and the fraction added in milliseconds are what instant answers: the instant, to the fraction of a millisecond.",
+      "becomes": {
+        "part": "operation:instant",
+        "step": "instant",
+        "ptr": "/bindings/at"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        220,
+        220
+      ],
+      "text": "return",
+      "kind": "return",
+      "says": "What it answers is what the circuit carries: at, the instant, or nothing where the code answers NaN; the replaced call reads NaN in its place.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "captured-timestamp",
+      "promise": "Say the instant a captured time names, to the fraction of a millisecond.",
+      "intent": "Take a time a receipt was captured at, read its zone and every fractional digit it carries, and answer the instant in milliseconds, or nothing where the text names no instant.",
+      "outcome": "READ with the instant; NOT_A_TIME where the value isn't a text with a zone.",
+      "domain": "operations",
+      "inquiries": [
+        "When was this receipt captured?",
+        "How many milliseconds is 2026-12-03T17:51:41.4316Z?",
+        "Does this text name a time at all?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "The instant a receipt was captured at",
+      "narrative": [
+        "As a replay that puts every receipt on one clock",
+        "I want the instant each captured time names, fraction and zone kept",
+        "So that every operation's interval reads the same time wherever it is drawn"
+      ],
+      "scenarios": [
+        {
+          "title": "A time with a fraction and a zone",
+          "outcome": "READ",
+          "steps": [
+            "Given the time 2026-12-03T17:51:41.4316Z",
+            "When its instant is read",
+            "Then it is that instant in milliseconds, its fraction kept"
+          ]
+        },
+        {
+          "title": "No time",
+          "outcome": "NOT_A_TIME",
+          "steps": [
+            "Given a receipt that carries no time",
+            "When its instant is read",
+            "Then there is none"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "captured-timestamp",
+        "given": {
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "description": "The time a receipt was captured at, with its zone.",
+              "example": "2026-12-03T17:51:41.4316Z"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "instant",
+              "kind": "transform",
+              "does": "Read the instant the time names, its fraction kept to every digit.",
+              "uses": [
+                "value"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "READ",
+              "classification": "success",
+              "when": "The value names an instant.",
+              "step": "instant",
+              "path": "decision",
+              "test": "equals",
+              "is": "READ"
+            },
+            {
+              "id": "NOT_A_TIME",
+              "classification": "success",
+              "when": "The value isn't a text with a zone, or names no instant.",
+              "step": "instant",
+              "path": "decision",
+              "test": "equals",
+              "is": "NOT_A_TIME"
+            }
+          ],
+          "carries": [
+            {
+              "name": "at",
+              "from": "instant",
+              "path": "at"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Reading the instant",
+      "steps": [
+        {
+          "step": "instant",
+          "doing": "Reading the time's instant",
+          "done": "Read the time's instant"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "READ",
+          "say": "The instant it was captured at",
+          "shows": []
+        },
+        {
+          "outcome": "NOT_A_TIME",
+          "say": "There's no time to read",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The instant read as the code reads it: the zone required, every fractional digit kept.",
+      "sej": {
+        "instant": {
+          "op": "let",
+          "bindings": {
+            "at": {
+              "op": "instant",
+              "value": {
+                "op": "path",
+                "path": "value"
+              }
+            }
+          },
+          "value": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "from": "at",
+                  "path": ""
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "number"
+              }
+            },
+            "then": {
+              "op": "object",
+              "fields": {
+                "decision": {
+                  "op": "literal",
+                  "value": "READ"
+                },
+                "at": {
+                  "op": "path",
+                  "from": "at",
+                  "path": ""
+                }
+              }
+            },
+            "else": {
+              "op": "object",
+              "fields": {
+                "decision": {
+                  "op": "literal",
+                  "value": "NOT_A_TIME"
+                },
+                "at": {
+                  "op": "literal",
+                  "value": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "at",
+        "none": "NaN"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "fraction",
+      "label": "A time with four fractional digits",
+      "args": {
+        "value": "2026-12-03T17:51:41.4316Z"
+      },
+      "given": {
+        "value": "2026-12-03T17:51:41.4316Z"
+      },
+      "answers": {}
+    },
+    {
+      "id": "seven",
+      "label": "A host time with seven fractional digits",
+      "args": {
+        "value": "2026-11-26T01:44:24.7520000Z"
+      },
+      "given": {
+        "value": "2026-11-26T01:44:24.7520000Z"
+      },
+      "answers": {}
+    },
+    {
+      "id": "offset",
+      "label": "A time with an offset and no fraction",
+      "args": {
+        "value": "2026-12-03T12:51:41+05:00"
+      },
+      "given": {
+        "value": "2026-12-03T12:51:41+05:00"
+      },
+      "answers": {}
+    },
+    {
+      "id": "no-zone",
+      "label": "A time with no zone",
+      "args": {
+        "value": "2026-12-02T18:09:39.0240000"
+      },
+      "given": {
+        "value": "2026-12-02T18:09:39.0240000"
+      },
+      "answers": {}
+    },
+    {
+      "id": "not-a-time",
+      "label": "A text that names no instant",
+      "args": {
+        "value": "soonZ"
+      },
+      "given": {
+        "value": "soonZ"
+      },
+      "answers": {}
+    },
+    {
+      "id": "none",
+      "label": "A receipt that carries no time",
+      "args": {},
+      "given": {},
+      "answers": {}
+    }
+  ],
+  "run": "fraction",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

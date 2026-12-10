@@ -1,0 +1,89 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "bare-run-id",
+  "simulated": true,
+  "about": "The live circuit's reading of a run's own ID from the one the API host's channel names, which circuit-runtime.js calls beside its own module and joinedRow calls within it. It takes an ID and answers it without the host's prefix, or nothing where it isn't a text, so it becomes one capability every client binds, and joined-row binds it by reference.",
+  "title": "A run's own ID, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+  "entry": { "trigger": "reused", "class": "circuit/estate-runs", "member": "bareRunId", "params": ["id"] },
+  "constructs": [
+    { "id": "reused", "lines": [17, 17], "text": "export const bareRunId = id =>", "kind": "signature", "says": "circuit-runtime.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.", "becomes": { "part": "given" } },
+    { "id": "id", "lines": [17, 17], "text": "export const bareRunId = id", "kind": "parameter", "says": "id becomes a field, not required: a record may name no run.", "becomes": { "part": "field:id" } },
+    { "id": "is-text", "lines": [17, 17], "text": "typeof id === 'string'", "kind": "condition", "says": "typeof becomes type, equal to string: only a text is an ID.", "becomes": { "part": "operation:bare", "step": "bare", "ptr": "/when" } },
+    { "id": "not-empty", "lines": [17, 17], "text": "typeof id === 'string' && id", "kind": "condition", "says": "&& id becomes a test of the text itself: an empty one is no ID.", "becomes": { "part": "operation:bare", "step": "bare", "ptr": "/then/when" } },
+    { "id": "strip", "lines": [17, 17], "text": "id.replace(/^s(?:fx|da)-api:/, '')", "kind": "text", "says": "replace becomes replace with the same pattern: the host's prefix, sfx-api: or sda-api:, taken off the front.", "becomes": { "part": "operation:bare", "step": "bare", "ptr": "/then/then/fields/runId" } },
+    { "id": "answer", "lines": [17, 17], "text": "=>", "kind": "return", "says": "What it answers is what the circuit carries: runId, the bare ID or nothing.", "becomes": { "part": "then" } }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "bare-run-id",
+      "promise": "Say a run's own ID, without the API host's prefix.",
+      "intent": "Take the ID the API host's channel names a run by and answer it without the host's prefix, or nothing where there is no ID.",
+      "outcome": "BARE with the run's own ID; NO_ID where it isn't a text, or is empty.",
+      "domain": "operations",
+      "inquiries": ["What is the run's own ID in sfx-api:abc-1?", "Which run does this channel record name?", "Is this a run ID at all?"],
+      "offered": true
+    },
+    "feature": {
+      "title": "A run's own ID",
+      "narrative": ["As a page that lists runs from the channel and the host", "I want a run's own ID without the host's prefix", "So that the same run is one row wherever it came from"],
+      "scenarios": [
+        { "title": "An ID the host prefixed", "outcome": "BARE", "steps": ["Given the ID sfx-api:abc-1", "When it is asked for the run's own ID", "Then it is abc-1"] },
+        { "title": "No ID", "outcome": "NO_ID", "steps": ["Given a record that names no run", "When it is asked for the run's own ID", "Then there is none"] }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "bare-run-id",
+        "given": { "fields": [{ "name": "id", "type": "string", "required": false, "description": "The ID the API host's channel names the run by.", "example": "sfx-api:abc-1" }] },
+        "event": { "steps": [{ "name": "bare", "kind": "transform", "does": "Take the host's prefix off the ID, where it is a text that isn't empty.", "uses": ["id"] }] },
+        "then": {
+          "outcomes": [
+            { "id": "BARE", "classification": "success", "when": "The ID is a text: its prefix taken off.", "step": "bare", "path": "decision", "test": "equals", "is": "BARE" },
+            { "id": "NO_ID", "classification": "success", "when": "There is no ID, or it is empty.", "step": "bare", "path": "decision", "test": "equals", "is": "NO_ID" }
+          ],
+          "carries": [{ "name": "runId", "from": "bare", "path": "runId" }]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Reading the run's own ID",
+      "steps": [{ "step": "bare", "doing": "Taking the host's prefix off", "done": "Took the host's prefix off" }],
+      "outcomes": [{ "outcome": "BARE", "say": "The run's own ID", "shows": [] }, { "outcome": "NO_ID", "say": "There's no run ID", "shows": [] }]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The prefix taken off a text that isn't empty, as the code takes it.",
+      "sej": {
+        "bare": {
+          "op": "if",
+          "when": { "op": "equals", "left": { "op": "type", "value": { "op": "path", "path": "id" } }, "right": { "op": "literal", "value": "string" } },
+          "then": {
+            "op": "if",
+            "when": { "op": "path", "path": "id" },
+            "then": { "op": "object", "fields": { "decision": { "op": "literal", "value": "BARE" }, "runId": { "op": "replace", "value": { "op": "path", "path": "id" }, "pattern": "^s(?:fx|da)-api:", "with": { "op": "literal", "value": "" } } } },
+            "else": { "op": "object", "fields": { "decision": { "op": "literal", "value": "NO_ID" }, "runId": { "op": "literal", "value": null } } }
+          },
+          "else": { "op": "object", "fields": { "decision": { "op": "literal", "value": "NO_ID" }, "runId": { "op": "literal", "value": null } } }
+        }
+      }
+    }
+  ],
+  "parity": { "returns": [{ "code": "", "circuit": "runId" }], "raises": {} },
+  "examples": [
+    { "id": "sfx", "label": "An ID sfx-api prefixed", "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#host times keep their UTC instant with seven fractional digits or no zone", "args": { "id": "sfx-api:abc-1" }, "given": { "id": "sfx-api:abc-1" }, "answers": {} },
+    { "id": "sda", "label": "An ID sda-api prefixed", "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#host times keep their UTC instant with seven fractional digits or no zone", "args": { "id": "sda-api:abc-1" }, "given": { "id": "sda-api:abc-1" }, "answers": {} },
+    { "id": "bare", "label": "An ID already bare", "args": { "id": "r-9" }, "given": { "id": "r-9" }, "answers": {} },
+    { "id": "inside", "label": "A prefix that isn't at the front", "args": { "id": "run:sfx-api:7" }, "given": { "id": "run:sfx-api:7" }, "answers": {} },
+    { "id": "empty", "label": "An empty ID", "args": { "id": "" }, "given": { "id": "" }, "answers": {} },
+    { "id": "none", "label": "A record that names no run", "args": {}, "given": {}, "answers": {} }
+  ],
+  "run": "sfx",
+  "kernels": [{ "id": "node", "word": "Node" }, { "id": "java", "word": "Java" }, { "id": "python", "word": "Python" }, { "id": "csharp", "word": "C#" }, { "id": "rust", "word": "Rust", "planned": true }]
+}

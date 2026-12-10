@@ -8,7 +8,7 @@
 
 Below the catalogue sits every other engineering change the platform takes, so nothing has to be changed outside these screens: the estate's SQL and the identity database's, Google Cloud (where sfx-api runs, its scale and its OpenTofu), the credentials, the declarations (in the circuit maintenance workbench, framed here) and sfx-api's releases. Each change has its lifecycle on the screen, and each step names the capability it calls and whether the backend has it.
 
-Ten scenes play the flow on the screens themselves, step by step.
+Fourteen scenes play the flow on the screens themselves, step by step. Four of them make everything the coding agent needs, so all thirteen of its use cases can run ([A consumer's needs](#a-consumers-needs-the-coding-agents-thirteen-use-cases)).
 
 The owner, 2026-12-09, on Google Cloud: “We will need a GCP tab so that we can manage our GCP cloud infrastructure … We will build up the capability catalogue with the capabilities that can build this out and help automate it directly from our platform. Hence, GCP integration will be narrow and deep architecture within the API catalogue maintenance.”
 
@@ -41,7 +41,7 @@ The pages:
   - `?open=<command>` opens on a command's circuit, and `?sel=<part>` opens with a part selected.
   - `?view=sql` opens on SQL (`&db=identity` on the identity database). From anywhere, it's the **SQL** button in the top bar.
   - `?view=gcp` opens on Google Cloud. From anywhere, it's **Google Cloud** in the top bar.
-- **A scene** (`prototype.html?scene=catalogue`, `?scene=retire`, `?scene=sql`, `?scene=ssms`, `?scene=engineering`, `?scene=scale`) has the player at the bottom:
+- **A scene** (`prototype.html?scene=catalogue`, `?scene=retire`, `?scene=sql`, `?scene=ssms`, `?scene=engineering`, `?scene=scale`, `?scene=agent-conversations` and the others the review lists) has the player at the bottom:
   - Space plays or pauses, ← and → step, R restarts and C turns captions off.
   - **Your turn** cues each part and waits for your click.
   - `&at=<step>` opens a scene at that step, and `&play=0` opens it paused.
@@ -176,6 +176,42 @@ Four scenes play it:
 
 `check.mjs` replays each one and holds every amount a beat says to the screen it leaves, cents and all. It also holds what each must show: the estimate starts as today and stages the estimate's own values; today scales neither way and stage 5 scales up past its floor; each step down costs less an hour, the workers reach zero, and too far down raises a finding its repair clears; and the estimate assumes until both price commands are activated with their fixtures, then reads every Google price.
 
+## A consumer's needs: the coding agent's thirteen use cases
+
+The owner, 2026-12-10: “create the design scene and screens that show how all the foundational invariants and deterministic authoring capabilities and be created directly in the sfx-platform so that the coding-agent (designs\coding-agent\README.md) can achieve all 13 use cases (design scenes and screens) successfully.” And: “there is no limitation on what we can do so don't limit the scenes.”
+
+**Consumers** sits in the view bar beside Its circuit, and as a row on the catalogue's canvas. A consumer is a product that runs on the catalogue. Its canvas shows its use cases on top, then everything they need underneath. The needs are grouped into a lane for each way a need gets made.
+
+The consumer is data: `data/consumers/coding-agent.json`, under `contracts/consumer.draft.schema.json`. Its use cases and needs come from its own design, read by reference:
+
+- each use case is one of the coding agent's scenes (`designs/coding-agent/data/story.json`);
+- its needs are the coding agent's own, plus the ones it shares with circuit maintenance (`designs/circuit-maintenance/data/needs.json`).
+
+There are five ways a need gets made, one lane each:
+
+- **A command** answering from an estate capability, with fixtures taken from the coding agent's own examples (a file a fixture reads is held by its sha256). **Make** opens the catalogue's own New command, already filled in.
+- **A foundation**: an addition to a contract the catalogue publishes. The contracts are the scenario circuit, SEJ, the profiles, the runtime and OV3's turn. The addition is shown in colour, with its fixtures. A generation now carries its foundations in its manifest, each by digest, and activating it runs every foundation's fixtures on every kernel.
+- **SQL**: a store in the estate or identity database. **Make** opens it in SQL as a script, run with F5 batch by batch.
+- **An authored capability**: author-capability writes the declaration whole, and the estate stores it as given, against its digest.
+- **The consumer's own screens**: what the coding agent draws itself.
+
+A use case can run once every need it relies on is served: the needs its own steps show, plus the conversation needs that every use case has. Select a use case and the needs it relies on light up. Select a need and the use cases that use it light up. A need's lens says:
+
+- what the need is, where the coding agent needs it, and how it's made;
+- where it stands: open, staged, published or served;
+- its fixtures, contract and kernels, and the objects it creates.
+
+**Open in the coding agent** opens the coding agent's own scene at the step that needs it.
+
+Four scenes play it, chained: each one starts where the one before ends (`start.after`), and each one ends with everything it made served.
+
+- `?scene=agent-conversations` (27 steps): the identity database's conversation store, run in SQL (the `agent` schema, four tables, two procedures and a grant). Then the nine conversation commands, OV3's turn (checkpoints, pins, each step told as it lands), read-declaration and verify. Published as generation 21 and activated: 3 of the 13 use cases can run.
+- `?scene=agent-authoring` (14 steps): the estate's one store (`store-declaration`, answering STORED, UNCHANGED or STALE_DIGEST), author-capability and search-catalogue, as generation 22. Then `sql-database-writer` is authored by author-capability and stored by the estate: 6 of 13.
+- `?scene=agent-code` (10 steps): decimal arithmetic in SEJ, reading code into a circuit, and running code on its examples, as generation 23: 10 of 13.
+- `?scene=agent-repository` (20 steps): five additions to the circuit contract (a when step, a step unit, a schedule, a step with no provider, a pinned group), SEJ for text, time and order, the profiles, the in-process runtime, three repository commands and the project store, as generation 24. All 13 use cases can run and all 38 needs are met. It ends on the use case that relies on the most: reuse.
+
+`check.mjs` holds each consumer to what it names: every need is made exactly one way, every step it cites exists, every file it reads matches its digest, and every SQL script creates the objects it says. It holds each scene to its end too: what the scene makes is served, nothing is left staged, more use cases can run than before, and the last scene of the chain has every use case ready.
+
 ## Icons are the guides
 
 The owner, 2026-12-09: “Now, we got all those icons in the app, cloud storage, and workspace. Are we using all the SVG assets in our UI components to achieve that optimal UX?” They weren't: the design drew only the app's generic glyphs. And: “yes, make the tiles and roll it out”.
@@ -233,6 +269,7 @@ The fifteen logos this needed were made with the infographic layer's marks tool,
 - **The estimate.** The bill is 16 lines and 20 prices in `data/scale.json`, about 13 KB. An estimate is computed in the page from the bill and the load model: two configurations priced, each load played on both, no read and no run per choice. In the build it is one run of `estimate-gcp-cost` per change of its choices (the prices are read from the Cloud Billing Catalog and kept by digest), and `read-gcp-cost` for what the billing export says today cost.
 - **Google Cloud.** `data/platform.json` is 8 KB and `data/scale.json` 71 KB, neither growing with the number of Pods: a Pod is drawn from its tier's count. In the build the view is one read (`read-gcp-platform`), a tier's change its plan run and its apply run, and the load test one run, its cost one read.
 - **Pictures.** 24 named, 395 KB in all, each a file the infographic layer keeps by its digest, loaded once by the browser and cached. Only the pictures a screen draws are loaded, and their number grows with the products and providers named, never with the number of Pods, commands or objects.
+- **A consumer.** `data/consumers/coding-agent.json` is 37 KB: its needs, how each is made and its fixtures. The use cases and shared needs are read from the designs that keep them. The canvas has a chip for each use case and each need (51 for the coding agent), and the lens reads what the state already holds: no read and no run per view. In the build each need is made by the runs any change takes. A command or foundation is published and activated with its generation. A SQL batch is one run of `execute-estate-sql`. An authoring is one run of author-capability, and the estate's store is one more. None of this grows with anything but the consumer's own needs.
 - **Checks.** `check.mjs` takes about five seconds, with no browser.
 
 ## Files
@@ -245,7 +282,8 @@ The fifteen logos this needed were made with the infographic layer's marks tool,
   - `checks.json`;
   - `surface.json`: every word;
   - `look.json`: every size;
-  - `story.json` and `scenes/`.
+  - `story.json` and `scenes/`;
+  - `consumers/`: each consumer of the catalogue, its needs and how each is made.
 - `contracts/`: a draft contract for each data file. A circuit's contract is the circuit maintenance design's, by `$ref`.
 - `js/`:
   - `model.js`: the catalogue, its checks and the publisher's lifecycle;
@@ -256,6 +294,7 @@ The fifteen logos this needed were made with the infographic layer's marks tool,
   - `sql-text.js`: the editor's text (lines, batches, how long a batch takes, parsing, edits, matches, the name at the caret);
   - `sql-grid.js`: a result's grid (its selection, its copies as tab-separated text, CSV or JSON, its saves, its column widths, Results to Text);
   - `sql-draw.js`: SQL drawn (the menu bar, the toolbar, Object Explorer, Properties, the splitters and docks, the tabs, the editor, the results, the status bar, the right-click menus and the dialogs);
+  - `consumer.js`: a consumer's use cases and needs, whether each can run, its canvas, lens, popups and editors (a foundation, an authoring);
   - `areas.js`: the other areas' canvases, lenses, editors and their share of Changes;
   - `art.js`: a part's picture, wherever it is drawn (the logo, emblem or tile its data names, else its glyph), a row of icons, and choices with their pictures;
   - `gcp.js`: Google Cloud's model (settings, conditions and findings, Pods, a change's plan and apply, the classes and the load test), and `gcp-draw.js`: its canvas, lenses, editors and popups;

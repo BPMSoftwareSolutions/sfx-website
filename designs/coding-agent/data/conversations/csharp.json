@@ -36,9 +36,9 @@
         { "id": "parity2", "at": 19.8, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 2 } },
         {
           "id": "ready", "at": 20.4, "kind": "decision",
-          "text": "The circuit now returns what the code returns on all 10 examples. A 503 from the billing API ends BILLING_UNAVAILABLE where the code throws HttpRequestException, and an id that isn't the billing system's is refused at admission where it throws ArgumentException. Want me to run it live on Contoso's invoice?",
-          "consequence": "It runs on the circuit at revision 2. read-invoice goes to http-exchange with the billing key named in the vault, and the fee is worked out as SEJ.",
-          "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run it live.", "reply": "run" } }
+          "text": "The circuit now returns what the code returns on all 10 examples. A 503 from the billing API ends BILLING_UNAVAILABLE where the code throws HttpRequestException, and an id that isn't the billing system's is refused at admission where it throws ArgumentException. Want me to run it live on Contoso's invoice, then author it through the catalogue?",
+          "consequence": "It runs on the circuit at revision 2. read-invoice goes to http-exchange with the billing key named in the vault, and the fee is worked out as SEJ. Once the run returns what the code returns, the circuit is authored through the catalogue at revision 2, and models and other circuits can call it.",
+          "approve": { "word": "Run it, then author it", "revision": "r2", "send": { "text": "Run it live, then author it.", "reply": "run" } }
         }
       ]
     },
@@ -56,13 +56,14 @@
         { "id": "s2", "at": 3.7, "kind": "status", "text": "Working out the fee" },
         { "id": "worked", "at": 4.3, "kind": "did", "line": "{step} · fee {value.feeCents} cents, owed {value.owedCents} cents", "object": { "kind": "live", "revision": 2, "example": "contoso", "step": "work-fee" } },
         { "id": "ended", "at": 4.9, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "revision": 2, "example": "contoso" } },
+        { "id": "s3", "at": 5.4, "kind": "status", "text": "Authoring it through the catalogue" },
+        { "id": "authored", "at": 6, "kind": "did", "line": "Authored {cap} at revision {revision} through the catalogue", "of": { "kind": "live", "revision": 2, "example": "contoso" }, "object": { "kind": "authored", "needs": ["author-capability", "store-declaration"] } },
         {
-          "id": "finished", "at": 5.5, "kind": "done",
+          "id": "finished", "at": 6.6, "kind": "done",
           "text": "{outcome} on Contoso's invoice: a late fee of {result.feeCents} cents, with {result.owedCents} cents owed in all, as the code says.",
           "of": { "kind": "live", "revision": 2, "example": "contoso" },
-          "changed": ["{cap} at revision {revision}: its input, the request composed with the billing key named in the vault, the call bound to http-exchange, the fee as SEJ and its six outcomes"],
-          "checked": ["10 examples against the code, run in .NET, all the same", "the live run on Contoso's invoice"],
-          "open": ["It isn't in the catalogue yet: say so and I'll author it"]
+          "changed": ["{cap} at revision {revision}: its input, the request composed with the billing key named in the vault, the call bound to http-exchange, the fee as SEJ and its six outcomes", "authored through the catalogue at revision {revision}, so models and other circuits call it by its revision and digest"],
+          "checked": ["10 examples against the code, run in .NET, all the same", "the live run on Contoso's invoice"]
         }
       ]
     }

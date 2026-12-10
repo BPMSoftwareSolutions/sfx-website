@@ -68,6 +68,13 @@ export function changesOf(a, b, at = '') {
 }
 
 /**
+ * A value as JSON carries it across the boundary, to compare: an object's members in any order, and a member that is null the same as one
+ * that is absent, since the code's undefined and the circuit's null both arrive as nothing (the kernels read an absent member as null).
+ * @param {any} v @returns {any}
+ */
+const boundary = (v) => (Array.isArray(v) ? v.map(boundary) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] != null).map((k) => [k, boundary(v[k])])) : v);
+
+/**
  * The code's answer on an example read as the circuit's, by the program's own reading (parity): each member the code returns beside the
  * member of the circuit's result it is, scaled where the circuit keeps whole numbers and named as the circuit names it where the language
  * names it otherwise (parity.returns values); an error the code raises, by its name and message or its name alone, beside the admission
@@ -91,7 +98,7 @@ export function parityOf(P, observed, run) {
     const raw = (m.code === '' ? observed.returned : got[m.code]) ?? null;
     const codeValue = raw != null && m.scale && typeof raw === 'number' ? Math.round(raw * m.scale) : typeof raw === 'string' && m.values ? m.values[raw] ?? raw : raw;
     const circuitValue = !run.admitted ? null : m.circuit === 'status' ? run.result?.status ?? null : run.result?.[m.circuit] ?? null;
-    return { code: m.code, circuit: m.circuit, codeValue, circuitValue, same: run.admitted && JSON.stringify(codeValue) === JSON.stringify(circuitValue) };
+    return { code: m.code, circuit: m.circuit, codeValue, circuitValue, same: run.admitted && JSON.stringify(boundary(codeValue)) === JSON.stringify(boundary(circuitValue)) };
   });
   return { same: [...rows, ...effects].every((/** @type {any} */ r) => r.same), rows: [...rows, ...effects] };
 }

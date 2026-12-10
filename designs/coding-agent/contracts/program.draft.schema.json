@@ -138,6 +138,18 @@
                 "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
               },
               "description": "reused: its parameters in order, each a field of the same name: what it is called with on an example, each read from the example's args by name."
+            },
+            "hands": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[a-z][a-z-]*$"
+              },
+              "description": "reused: a parameter its callers hold in a form JSON does not carry, and the form the call hands the capability it in, as the profile's replace.hands writes it (query: a URLSearchParams or a record, handed as the record of its names and values)."
             }
           },
           "allOf": [
@@ -245,7 +257,13 @@
               "constant",
               "loop",
               "shared",
-              "transaction"
+              "transaction",
+              "fraction",
+              "text",
+              "time",
+              "order",
+              "fold",
+              "reuse"
             ],
             "description": "What kind of construct it is: every kind the invariants name (data/transform.json kinds), each with the part of a circuit it becomes."
           },
@@ -533,6 +551,11 @@
                   "minLength": 1
                 },
                 "description": "What each value the code returns is as the circuit names it, where the language names it otherwise: a C# enum member by its outcome."
+              },
+              "none": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the code answers a value JSON carries as nothing (NaN, undefined), that value in the code's language: the replaced call reads it where the circuit carries nothing, so its callers see what the code answered."
               }
             }
           }
@@ -543,7 +566,7 @@
             "type": "string",
             "pattern": "^(admission|[A-Z][A-Z0-9_]*)$"
           },
-          "description": "Each error the code raises, keyed by its name and message (\"HTTP 409: OUT_OF_STOCK\") or its name alone, and the admission refusal or the outcome it is."
+          "description": "Each error the code raises, keyed by its name and message (\"HTTP 409: OUT_OF_STOCK\") or its name alone, and the admission refusal or the outcome it is. Where code is replaced by calls of its capability, each outcome named here is raised again by the call, as the error named, with the message its circuit carries (a carry named message): its pin names them (js/replace.js)."
         },
         "effects": {
           "type": "array",

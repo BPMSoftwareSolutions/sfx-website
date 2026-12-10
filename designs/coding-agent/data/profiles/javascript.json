@@ -35,8 +35,12 @@
     },
     "call": "capability('{capability}')({ {params} }).{carry}",
     "separator": ", ",
+    "none": "{call} ?? {none}",
+    "hands": {
+      "query": "{param}: Object.fromEntries(new URLSearchParams({param}))"
+    },
     "drops": "^const\\s+(?<name>[A-Za-z_$][\\w$]*)\\s*=[^\\n]*;\\s*$",
-    "runner": "// The capabilities this codebase calls, each at the revision capabilities.json pins: its declaration read once, by its digest,\n// and run here, where the code runs, by the kernels' own evaluator. The platform's module: a need (in-process-capability).\nimport pins from '{pins}' with { type: 'json' };\nimport { pinned } from '@sidefx/capabilities';\n\nexport const capability = (id) => pinned(id, pins[id]);\n",
+    "runner": "// The capabilities this codebase calls, each at the revision capabilities.json pins: its declaration read once, by its digest,\n// and run here, where the code runs, by the kernels' own evaluator in @sidefx/capabilities. An outcome the code raised as an error, as\n// its pin names it, is raised again, with the message its circuit carries.\nimport pins from '{pins}' with { type: 'json' };\nimport { pinned } from '@sidefx/capabilities';\n\nexport const capability = (id) => pinned(id, pins[id]);\n",
     "comment": "^\\s*//"
   },
   "rules": [
@@ -211,9 +215,9 @@
     {
       "id": "returns-map",
       "kind": "effect",
-      "effect": "collection",
-      "match": "(?:\\breturn\\b|=>)[^;]*?\\bnew\\s+(?:Map|Set|WeakMap|WeakSet)\\b",
-      "says": "What it answers holds a map or a set.",
+      "effect": "answers-map",
+      "match": "(?:\\breturn\\b|=>)[^;]*?\\bnew\\s+(?:Map|Set|WeakMap|WeakSet)\\b|\\b(?:const|let|var)\\s+(?<held>[\\w$]+)\\s*=\\s*new\\s+(?:Map|Set|WeakMap|WeakSet)\\b[\\s\\S]*?\\breturn\\s*\\{[^;]*?(?<![\\w$.])\\k<held>(?![\\w$.(\\[])|\\b(?:const|let|var)\\s+(?<built>[\\w$]+)\\s*=\\s*\\{[^;]*?\\bnew\\s+(?:Map|Set|WeakMap|WeakSet)\\b[\\s\\S]*?\\breturn\\s+\\k<built>\\s*;",
+      "says": "What it answers holds a map or a set: one it makes as it answers, or one it holds by a name and returns.",
       "since": 1
     },
     {
@@ -349,6 +353,13 @@
       "since": 1
     },
     {
+      "id": "compare",
+      "kind": "condition",
+      "match": "[\\w$)\\]]\\s*(?:<=?|>=?)\\s*[\\w$(]",
+      "says": "A comparison: less or greater than.",
+      "since": 1
+    },
+    {
       "id": "optional-call",
       "kind": "condition",
       "match": "\\?\\.(?:has|includes)\\(",
@@ -368,10 +379,87 @@
       "since": 1
     },
     {
+      "id": "text-call",
+      "kind": "text",
+      "match": "\\.(?:replace|replaceAll|slice|substring|padStart|padEnd|match|matchAll|test|join|split|toString)\\(|\\b(?:encodeURIComponent|String|Number)\\(|\\bnew\\s+URLSearchParams\\(",
+      "says": "Text worked out of text: replace, slice, match, test, join, String, Number, encodeURIComponent or a query.",
+      "since": 1
+    },
+    {
+      "id": "template",
+      "kind": "text",
+      "match": "`[^`]*\\$\\{",
+      "says": "A template literal: the text written from its parts.",
+      "since": 1
+    },
+    {
+      "id": "concatenation",
+      "kind": "text",
+      "match": "'[^']*'\\s*\\+|\\+\\s*'[^']*'",
+      "says": "Text joined to text with +.",
+      "since": 1
+    },
+    {
+      "id": "date-parse",
+      "kind": "time",
+      "match": "\\bDate\\.parse\\(",
+      "says": "A time read from its text.",
+      "since": 1
+    },
+    {
+      "id": "sort-by",
+      "kind": "order",
+      "match": "\\.(?:sort|toSorted)\\(",
+      "says": "A sort by what the comparison reads.",
+      "since": 1
+    },
+    {
+      "id": "for-of",
+      "kind": "fold",
+      "match": "\\bfor\\s*\\(\\s*(?:const|let)\\s+[^;]*?\\bof\\b|\\.reduce\\(",
+      "says": "A loop that carries what it built from one item to the next.",
+      "since": 1
+    },
+    {
+      "id": "while",
+      "kind": "fold",
+      "match": "\\bwhile\\s*\\(",
+      "says": "A loop that runs until a condition.",
+      "since": 1
+    },
+    {
+      "id": "fixed",
+      "kind": "fraction",
+      "match": "\\.toFixed\\(|\\bMath\\.(?:max|min)\\(|[\\w$)\\]]\\s+[-/*]\\s+[\\w$(]",
+      "says": "Arithmetic with a fraction, the larger of two, or a number written to so many places.",
+      "since": 1
+    },
+    {
+      "id": "reused-call",
+      "kind": "reuse",
+      "match": "(?<![\\w$.])[a-z][\\w$]*\\(\\s*[\\w$.?]+\\s*(?:,\\s*[\\w$.?]+\\s*)*\\)",
+      "says": "A call of a member a capability stands in for: bound as a step, or run by reference where it is made inside a loop.",
+      "since": 1
+    },
+    {
       "id": "guard-return",
       "kind": "guard",
       "match": "^\\s*if\\s*\\(.*\\)\\s*return\\s+null\\s*;",
       "says": "A test that answers nothing before the work becomes the outcome that answers nothing.",
+      "since": 1
+    },
+    {
+      "id": "guard-early",
+      "kind": "guard",
+      "match": "^\\s*if\\s*\\([\\s\\S]*\\)\\s*(?:return\\b[^;]*|continue|break)\\s*;",
+      "says": "A test that answers early, or skips or ends a loop, becomes a condition the work goes round.",
+      "since": 1
+    },
+    {
+      "id": "throw",
+      "kind": "raise",
+      "match": "\\bthrow\\s+new\\s+[A-Z][\\w$]*\\(",
+      "says": "An error raised becomes the outcome it is, carrying its message.",
       "since": 1
     },
     {

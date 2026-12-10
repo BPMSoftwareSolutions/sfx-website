@@ -66,7 +66,8 @@
         { "id": "admitted", "say": "Café Ritual's order is admitted on place-order r2. The group is drawn as it runs: place-order lit, the pricing waiting.", "do": [{ "clock": 1 }] },
         { "id": "nested", "say": "The stock is read and the order checks out. The price step invokes the shared circuit, and it lights, nested in the run: PRICED, 950.74.", "do": [{ "clock": 4.3 }] },
         { "id": "ended", "say": "The order row is written and the bags reserved. PLACED, as the service does.", "do": [{ "clock": 3.1 }] },
-        { "id": "finished", "say": "It finishes: what changed, what was checked, and what's still open.", "do": [{ "clock": 0.6 }] }
+        { "id": "scheduled", "say": "Then it schedules reorder-nightly at 2:00 every night, Chicago time, where the service's @Scheduled enters it.", "do": [{ "clock": 1.1 }] },
+        { "id": "finished", "say": "It finishes: what changed and what was checked.", "do": [{ "clock": 0.6 }] }
       ]
     },
     {

@@ -160,6 +160,15 @@ function closure(value) {
 }
 
 /**
+ * Operators a design declares beyond the kernels' own, each recorded by that design as a need the kernels meet: none unless a design
+ * registers them (declare), so until one does this evaluator answers exactly as the kernels' does, and kernel-read.mjs --check holds it so.
+ * @type {Map<string, (x: any, ev: (v: any, next?: any) => any, scope: Record<string, any>) => any>}
+ */
+const declared = new Map();
+/** Register the operators a design declares beyond the kernels' own, by name; one the kernels have is never replaced. @param {Record<string, (x: any, ev: (v: any, next?: any) => any, scope: Record<string, any>) => any>} ops */
+export function declare(ops) { for (const [op, f] of Object.entries(ops)) if (!declared.has(op)) declared.set(op, f); }
+
+/**
  * Evaluate an expression in a scope (`input` and whatever the expression binds), with the named transformations a `call` reaches.
  * @param {any} x @param {Record<string, any>} scope @param {Record<string, any>} [named] by id, each with its expression
  * @returns {any}
@@ -234,7 +243,7 @@ function evaluateNode(x, scope, named) {
     case 'parse-json': { const v = ev(x.value); if (v === null || typeof v !== 'string') refused('OPERAND_NOT_PRIMITIVE'); try { return JSON.parse(v); } catch { return refused('VALUE_NOT_PARSABLE'); } }
     case 'try-parse-json': { let v = ev(x.value); if (v === null || v === undefined) return { disposition: 'NOT_PARSED', value: null }; if (x.stripBom === true && typeof v === 'string') v = v.replace(/^﻿/, ''); try { return { disposition: 'PARSED', value: JSON.parse(v) }; } catch { return { disposition: 'NOT_PARSED', value: null }; } }
     case 'let': { let next = { ...scope }; for (const [n, v] of Object.entries(x.bindings)) next = { ...next, [n]: ev(v, next) }; return ev(x.value, next); }
-    default: return refused(`MISSING_SDA_PLATFORM_CAPABILITY: transformation operation '${x.op}'`);
+    default: { const d = declared.get(x.op); return d ? d(x, ev, scope) : refused(`MISSING_SDA_PLATFORM_CAPABILITY: transformation operation '${x.op}'`); }
   }
 }
 

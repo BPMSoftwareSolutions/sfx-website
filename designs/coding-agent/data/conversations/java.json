@@ -36,9 +36,9 @@
         { "id": "parity2", "at": 19.8, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "parity", "revision": 2 } },
         {
           "id": "ready", "at": 20.4, "kind": "decision",
-          "text": "The circuit now returns what the code returns on all 9 examples. A failed read ends WAREHOUSE_UNAVAILABLE where the code throws SQLException, and a lowercase SKU is refused at admission where it throws IllegalArgumentException. Want me to run it live on the espresso beans?",
-          "consequence": "It runs on the circuit at revision 2. read-stock goes to sql-database-reader on the warehouse's data source, and the stock rules run as SEJ.",
-          "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run it live.", "reply": "run" } }
+          "text": "The circuit now returns what the code returns on all 9 examples. A failed read ends WAREHOUSE_UNAVAILABLE where the code throws SQLException, and a lowercase SKU is refused at admission where it throws IllegalArgumentException. Want me to run it live on the espresso beans, then author it through the catalogue?",
+          "consequence": "It runs on the circuit at revision 2. read-stock goes to sql-database-reader on the warehouse's data source, and the stock rules run as SEJ. Once the run returns what the code returns, the circuit is authored through the catalogue at revision 2, and models and other circuits can call it.",
+          "approve": { "word": "Run it, then author it", "revision": "r2", "send": { "text": "Run it live, then author it.", "reply": "run" } }
         }
       ]
     },
@@ -56,13 +56,14 @@
         { "id": "s2", "at": 3.7, "kind": "status", "text": "Working out the reorder" },
         { "id": "worked", "at": 4.3, "kind": "did", "line": "{step} · {value.decision}, {value.orderUnits} units with {value.available} available", "object": { "kind": "live", "revision": 2, "example": "espresso", "step": "work-reorder" } },
         { "id": "ended", "at": 4.9, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "revision": 2, "example": "espresso" } },
+        { "id": "s3", "at": 5.4, "kind": "status", "text": "Authoring it through the catalogue" },
+        { "id": "authored", "at": 6, "kind": "did", "line": "Authored {cap} at revision {revision} through the catalogue", "of": { "kind": "live", "revision": 2, "example": "espresso" }, "object": { "kind": "authored", "needs": ["author-capability", "store-declaration"] } },
         {
-          "id": "finished", "at": 5.5, "kind": "done",
+          "id": "finished", "at": 6.6, "kind": "done",
           "text": "{outcome} for the espresso beans: order {result.orderUnits} units, with {result.available} available, as the code says.",
           "of": { "kind": "live", "revision": 2, "example": "espresso" },
-          "changed": ["{cap} at revision {revision}: its input, the query composed for the warehouse's data source, the read bound to sql-database-reader, the stock rules as SEJ and its five outcomes"],
-          "checked": ["9 examples against the code, run in Java, all the same", "the live run on the espresso beans"],
-          "open": ["It isn't in the catalogue yet: say so and I'll author it"]
+          "changed": ["{cap} at revision {revision}: its input, the query composed for the warehouse's data source, the read bound to sql-database-reader, the stock rules as SEJ and its five outcomes", "authored through the catalogue at revision {revision}, so models and other circuits call it by its revision and digest"],
+          "checked": ["9 examples against the code, run in Java, all the same", "the live run on the espresso beans"]
         }
       ]
     }
