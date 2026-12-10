@@ -155,6 +155,8 @@ Each need is named by the screen that triggers it, the request it makes, the res
 
 ## Next, once these are confirmed
 
+sfx-platform builds it by [its integration plan](../../docs/run-analysis-integration.md), which takes the platform from what it has today to everything here.
+
 - **One workspace in Workbench.** The approved design is built as one Run Analysis workspace, and every existing Runs link opens the matching view there, with one inspector.
 - **The needs, where they belong.** The database session commands become an API catalogue capability. The evidence and diagnostics tables go in the identity database. The kernel records bindings and attempts.
 - **Each scene as its acceptance.** Each scene's steps become the build's acceptance against the real database: the same question, the same controls and the same evidence at the end.

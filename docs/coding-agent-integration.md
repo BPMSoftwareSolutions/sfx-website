@@ -391,7 +391,7 @@ A line that names a destination opens that place at what the line names, and the
 
 **Run Analysis, at a claim:**
 
-- Run Analysis is not a place of sfx-platform. Bringing its design (`designs/run-analysis`) in is its own integration, not this plan's.
+- Run Analysis is not a place of sfx-platform yet. [Its own integration plan](run-analysis-integration.md) brings it in, at `/circuit/run-analysis`.
 - Until that place is served, a claim line opens onto its object in the conversation, three levels down, as the page draws it today.
 - Its destination link is drawn as not available yet, in the page's words, the way an unpublished command is.
 - Once the place is served, the link opens it at `run` and `claim`, with `back`, as above.
