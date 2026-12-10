@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/circuit.draft.json",
+  "title": "A scenario circuit this design keeps",
+  "description": "data/circuits/<id>.json: the lifecycle's own circuit (capability-lifecycle: given the request, one operation for each of the thirteen stages, each an invocation of the foundational capability the stage names, then FULFILLED or HELD), and the circuit of each foundational capability the backend must add, drawn as the design declares it. A capability whose circuit another design already keeps is drawn from there, never copied here. It is the circuit maintenance design's circuit contract, by reference: one drawing, one engine and one contract for every circuit (scripts/check.mjs loads that contract under its own $id).",
+  "$ref": "https://www.sidefx.io/designs/circuit-maintenance/circuit.draft.json"
+}

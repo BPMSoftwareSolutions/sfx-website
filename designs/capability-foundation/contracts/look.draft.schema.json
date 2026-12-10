@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/look.draft.json",
+  "title": "Every size and pace the Lifecycle view draws with",
+  "description": "data/look.json: the canvas's rows and chips, the lens, the run's pace along the circuit's wires, the estate view's chips and the scene player's timing, in screen pixels or milliseconds. The circuit's own drawing, lights and camera are circuit maintenance's (its data/look.json, by reference); the colours are the stylesheet's custom properties, in dark and light. Nothing here is a literal in code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "engine", "canvas", "lens", "run", "estate", "player", "phone"],
+  "properties": {
+    "$schema": { "const": "../contracts/look.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "engine": { "const": "designs/circuit-maintenance/data/look.json" },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pad", "gap", "rowGap", "chip", "blueprint", "operation"],
+      "properties": {
+        "pad": { "$ref": "#/$defs/px" },
+        "gap": { "$ref": "#/$defs/px" },
+        "rowGap": { "$ref": "#/$defs/px" },
+        "chip": { "$ref": "#/$defs/box" },
+        "blueprint": { "$ref": "#/$defs/box" },
+        "operation": { "$ref": "#/$defs/box" }
+      }
+    },
+    "lens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tile", "max"],
+      "properties": { "tile": { "$ref": "#/$defs/box" }, "max": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Tiles on a level; the rest are in popups." } }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hop", "call", "linger"],
+      "properties": { "hop": { "$ref": "#/$defs/ms" }, "call": { "$ref": "#/$defs/ms" }, "linger": { "$ref": "#/$defs/ms" } }
+    },
+    "estate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chip", "gap", "appear"],
+      "properties": { "chip": { "$ref": "#/$defs/box" }, "gap": { "$ref": "#/$defs/px" }, "appear": { "$ref": "#/$defs/ms" } }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beat", "speeds"],
+      "properties": {
+        "beat": { "$ref": "#/$defs/ms" },
+        "speeds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 } }
+      }
+    },
+    "phone": { "type": "integer", "minimum": 320, "maximum": 480, "description": "The width the phone layout is drawn and checked at." }
+  },
+  "$defs": {
+    "px": { "type": "integer", "minimum": 0, "maximum": 4000 },
+    "ms": { "type": "integer", "minimum": 0, "maximum": 60000 },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w", "h"],
+      "properties": { "w": { "$ref": "#/$defs/px" }, "h": { "$ref": "#/$defs/px" } }
+    }
+  }
+}

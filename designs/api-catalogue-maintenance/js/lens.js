@@ -239,7 +239,7 @@ export function editorOf(S, D) {
   if (ed.id === 'fixture') {
     const circ = S.E.circuits[ed.key];
     body.push(h(fill(W.fixture.title, { id: ed.key }), 'fixture'), `<p class="ed-note">${esc(fill(W.fixture.note, { fields: (circ?.given?.fields ?? []).map((/** @type {any} */ x) => `${x.name}${x.required ? '*' : ''}`).join(', ') || circ?.given?.contract || '—' }))}</p>`);
-    body.push(input(S, 'input', W.fixture.input, { mono: true, area: true, hint: W.fixture.inputHint }));
+    body.push(input(S, 'input', W.fixture.input, { area: true, lang: 'json', D, hint: W.fixture.inputHint }));
     body.push(`<div class="fld"><span>${esc(W.fixture.outcome)}</span>${choices(S, 'outcome', (circ?.then?.variants ?? []).map((/** @type {any} */ v) => ({ value: v.id, word: v.id, glyph: D.engine.kinds.outcomes[v.classification] })))}</div>`);
     const need = (circ?.given?.fields ?? []).filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name);
     const o = objectIn(f.input);

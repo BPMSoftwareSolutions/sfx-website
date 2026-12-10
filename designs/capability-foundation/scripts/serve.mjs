@@ -10,7 +10,7 @@ const root = new URL('../', import.meta.url),
   base = '/designs/capability-foundation/';
 const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
 const json = (p) => JSON.parse(read(p));
-const schema = (k) => json('contracts/' + k + '.draft.schema.json');
+const schema = (k) => json('contracts/first-' + k + '.draft.schema.json');
 const compiler = () => new Ajv({ allErrors: true, code: { source: true, esm: true }, unicodeRegExp: true });
 function checked(check, value, key) {
   if (!check(value)) throw Error(key + ' ' + JSON.stringify(check.errors));

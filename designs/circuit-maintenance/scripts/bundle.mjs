@@ -42,6 +42,10 @@ export function bundle(opts = {}) {
   // The kept UI/UX contracts whose panels a step, an end or a region can reuse, read where their design keeps them (data/experience.json preview reuse).
   D.reuse = (D.experience.preview?.reuse ?? []).map((/** @type {any} */ r) => ({ at: r.at, experience: JSON.parse(fs.readFileSync(path.join(ROOT, r.experience), 'utf8')) }));
   // The kept run the preview reads its figures from, as the server read it (never written to a file).
+  // The profiles code is drawn in, read where the design that drafts them keeps them (kinds.json `languages`): JSON, in colour as the app's
+  // editor draws it, in every block that shows it and every field that takes it.
+  const langs = JSON.parse(fs.readFileSync(path.join(ROOT, D.kinds.languages.path), 'utf8')).languages;
+  D.languages = Object.fromEntries(D.kinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
   D.evidence = opts.evidence ?? { read: null, because: 'Read without a kept run: the server reads it when it starts (scripts/evidence.mjs).', values: {}, calls: [], kept: [] };
   // The ontology review (data/review), as much of it as the workbench draws: the review, its checks' words and domains, the history its trend
   // draws, the status vocabulary, the domains' sizes, and the two version families and two providers it read whole.

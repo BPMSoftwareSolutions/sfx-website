@@ -31,12 +31,12 @@ export function newrunView(S, D, t) {
     <div class="nr-find">${icon('search')}${field(S, `nr:find:${t.id}`, { hint: word(D, 'newrun.findHint', { n: caps.length }) })}</div>
     ${found.length ? `<div class="nr-found">${found.map((/** @type {any} */ c) => btn(`nr:cap:${c.id}`, { cap: c.id }, `${icon('cube')}<span>${esc(c.id)}</span><em>v${esc(c.version ?? '?')}</em>${c.drawn ? '' : `<i class="tag">${esc(N.notDrawn)}</i>`}`, 'tb sm')).join('')}</div>` : ''}
     <div class="nr-import">${btn('nr:import', { set: { importing: !t.importing } }, `${icon('download')}<span>${esc(N.importRequest)}</span>`, 'link')}${btn('nr:rows', { set: { binding: !t.binding } }, `${icon('rows')}<span>${esc(N.bindRows)}</span>`, 'link')}</div>
-    ${t.importing ? `<div class="nr-imp">${field(S, `nr:${t.id}`, { area: 4, mono: true, hint: N.importHint })}</div>` : ''}
+    ${t.importing ? `<div class="nr-imp">${field(S, `nr:${t.id}`, { area: 4, lang: 'json', D, hint: N.importHint })}</div>` : ''}
     ${t.binding ? `<p class="note tone-cyan">${icon('rows')}${esc(N.bindNote)}</p>` : ''}</div>`);
   // Guided fields and the JSON: one document.
   const given = sub.c?.given?.fields ?? [];
   out.push(`<div class="nr-input"><h4>${icon('input-mark')}${esc(N.input)} <em>${esc(sub.c?.given?.contract ?? '')}</em></h4><div class="nr-guided">${given.map((/** @type {any} */ f) => `<label class="fld"><span>${esc(f.name)}${f.required ? ' *' : ''}</span><code>${esc(f.type)}</code><input data-t="field:${esc(f.name)}" data-form="nrf:${esc(t.id)}:${esc(f.name)}" value="${esc(typeof sub.input?.[f.name] === 'object' && sub.input?.[f.name] != null ? JSON.stringify(sub.input[f.name]) : sub.input?.[f.name] ?? '')}" class="mono" autocomplete="off" spellcheck="false"></label>`).join('') || `<p class="muted">${esc(N.noFields)}</p>`}</div>
-    ${field(S, `nr:${t.id}`, { area: 5, mono: true, hint: '{ }' })}${sub.parseError ? `<p class="note tone-red">${icon('alert')}${esc(sub.parseError)}</p>` : ''}${sub.missing.length ? `<p class="note tone-amber">${icon('alert')}${esc(word(D, 'newrun.missing', { fields: sub.missing.map((/** @type {any} */ f) => f.name).join(', ') }))}</p>` : ''}</div>`);
+    ${field(S, `nr:${t.id}`, { area: 5, lang: 'json', D, hint: '{ }' })}${sub.parseError ? `<p class="note tone-red">${icon('alert')}${esc(sub.parseError)}</p>` : ''}${sub.missing.length ? `<p class="note tone-amber">${icon('alert')}${esc(word(D, 'newrun.missing', { fields: sub.missing.map((/** @type {any} */ f) => f.name).join(', ') }))}</p>` : ''}</div>`);
   // Settings: inherited or overridden, against the source.
   out.push(`<div class="nr-set"><h4>${icon('sliders')}${esc(N.settings)}</h4><div class="nr-grid">
     <label class="fld"><span>${esc(N.environment)}</span><input value="${esc(D.fixture.environment)}" disabled></label>
@@ -49,7 +49,7 @@ export function newrunView(S, D, t) {
     ${sub.diff.length ? `<table class="grid mini"><thead><tr><th>${esc(N.setting)}</th><th>${esc(N.source)}</th><th>${esc(N.thisRun)}</th><th></th></tr></thead><tbody>${sub.diff.map((/** @type {any} */ d) => `<tr class="${d.changed ? 'chg' : ''}"><td><code>${esc(d.k)}</code></td><td>${d.unknown && d.from == null ? `<span class="muted">${esc(N.unknownHistorical)}</span>` : `<code>${esc(JSON.stringify(d.from))}</code>`}</td><td><code>${esc(JSON.stringify(d.to))}</code></td><td>${d.changed ? pill(N.overridden, 'amber') : pill(N.inheritedW, 'plain')}</td></tr>`).join('')}</tbody></table>` : ''}</div>`);
   out.push(`</div><div class="nr-side">`);
   // Preview: the request exactly, the circuit, the obligations, the evidence to capture.
-  out.push(`<h4>${icon('envelope')}${esc(N.request)} <code title="${esc(sub.digest)}">${esc(sub.digest.slice(0, 19))}</code></h4><pre class="jv mono">${jsonHtml(JSON.stringify({ method: 'POST', path: '/runs', body: sub.body }, null, 2))}</pre>`);
+  out.push(`<h4>${icon('envelope')}${esc(N.request)} <code title="${esc(sub.digest)}">${esc(sub.digest.slice(0, 19))}</code></h4><pre class="jv mono">${jsonHtml(D, JSON.stringify({ method: 'POST', path: '/runs', body: sub.body }, null, 2))}</pre>`);
   if (sub.c) {
     const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false });
     out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);

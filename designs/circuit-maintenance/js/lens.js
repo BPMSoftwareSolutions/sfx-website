@@ -14,6 +14,7 @@ import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, r
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
+import { editOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review.vocabulary.sets) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -241,8 +242,13 @@ export function lensOf(S, D) {
 
 // -------------------------------------------------------------------- editors
 
-/** A text input the page and the scenes type into. @param {any} S @param {string} name @param {string} word @param {{ area?: boolean, mono?: boolean, hint?: string }} [o] */
-export const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
+/**
+ * A text input the page and the scenes type into. One that takes code (o.lang: JSON, as a rule, drawn with the profiles of the bundle in o.D)
+ * shows it in colour as it's typed, as the app's one editor renderer draws it (designs/coding-agent/js/syntax.js editOf): o.rows lines, 5 for
+ * an area and 1 for a value, growing with its text.
+ * @param {any} S @param {string} name @param {string} word @param {{ area?: boolean, mono?: boolean, hint?: string, lang?: string, D?: any, rows?: number }} [o]
+ */
+export const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(word)}</span>${o.lang ? editOf(o.D, o.lang, S.form[name] ?? '', `data-t="input:${esc(name)}" data-form="${esc(name)}" rows="${o.rows ?? (o.area ? 5 : 1)}" placeholder="${esc(o.hint ?? '')}"`) : o.area ? `<textarea data-t="input:${esc(name)}" data-form="${esc(name)}" rows="5" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}">${esc(S.form[name] ?? '')}</textarea>` : `<input data-t="input:${esc(name)}" data-form="${esc(name)}" value="${esc(S.form[name] ?? '')}" class="${o.mono ? 'mono' : ''}" placeholder="${esc(o.hint ?? '')}" autocomplete="off" spellcheck="false">`}</label>`;
 /** A row of choices. @param {any} S @param {string} name @param {{ value: string, word: string, glyph?: string, off?: string }[]} opts */
 export const choices = (S, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.glyph ? icon(o.glyph) : ''}<span>${esc(o.word)}</span>${o.off ? `<small>${esc(o.off)}</small>` : ''}`, `opt${S.form[name] === o.value ? ' on' : ''}`, !!o.off)).join('')}</div>`;
 /** The editor's foot. @param {any} D @param {string} word @param {boolean} [off] @param {boolean} [danger] */
@@ -377,7 +383,7 @@ export function editorOf(S, D) {
     }
     case 'configure': {
       body.push(head(fill(W.configure.title, { op: ed.key }), 'braces'), `<p class="ed-note">${esc(W.configure.note)}</p>`);
-      body.push(input(S, 'config', W.configure.text, { area: true, mono: true }));
+      body.push(input(S, 'config', W.configure.text, { area: true, lang: 'json', D }));
       const ok = (() => { try { const v = JSON.parse(S.form.config ?? ''); return !!v && typeof v === 'object' && !Array.isArray(v); } catch { return false; } })();
       if (!ok) body.push(`<p class="ed-note warn">${icon('alert')}${esc(W.configure.bad)}</p>`);
       body.push(foot(D, W.configure.ok, !ok));
@@ -500,7 +506,7 @@ function whenFields(S, D) {
     `<div class="fld"><span>${esc(W.step)}</span>${choices(S, 'wstep', steps.map((/** @type {any} */ o) => ({ value: o.name, word: o.name, glyph: D.kinds.opKinds[o.kind]?.glyph ?? 'stages' })))}</div>`,
     input(S, 'wpath', W.path, { mono: true, hint: S.form.wstep ? answerPathOf(S, D, S.form.wstep) : W.pathHint }),
     `<div class="fld"><span>${esc(W.op)}</span>${choices(S, 'wop', Object.entries(W.ops).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: 'target' })))}</div>`,
-    S.form.wop === 'expression' ? input(S, 'wexpr', W.expression, { area: true, mono: true, hint: W.expressionHint }) : input(S, 'wis', W.is, { mono: true, hint: W.isHint }),
+    S.form.wop === 'expression' ? input(S, 'wexpr', W.expression, { area: true, lang: 'json', D, hint: W.expressionHint }) : input(S, 'wis', W.is, { mono: true, hint: W.isHint }),
   ];
 }
 
@@ -676,7 +682,7 @@ export function declarationPanelOf(S, D) {
   if (c._state === 'added') {
     const rq = requestOf(S.E, D, cap, S.changes);
     const text = JSON.stringify(rq.declaration, null, 2);
-    return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('file')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(fill(W.whole, { document: A.document, digest: rq.digest, bytes: new TextEncoder().encode(text).length }))}</p></div></header><div class="cs"><pre class="decl" tabindex="0" data-t="declaration:${esc(cap)}">${esc(text)}</pre><ul class="cs-checks">${prof}<li class="note">${icon('info')}<span>${esc(W.note)}</span></li></ul></div></section>`;
+    return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('file')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(fill(W.whole, { document: A.document, digest: rq.digest, bytes: new TextEncoder().encode(text).length }))}</p></div></header><div class="cs"><pre class="decl" tabindex="0" data-t="declaration:${esc(cap)}">${paintOf(D, 'json', text)}</pre><ul class="cs-checks">${prof}<li class="note">${icon('info')}<span>${esc(W.note)}</span></li></ul></div></section>`;
   }
   const r = retainedOf(D, cap), form = A.retained[r?.form ?? 'rows'];
   const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap);

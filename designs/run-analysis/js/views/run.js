@@ -282,10 +282,10 @@ const section = (h, body, tone, extra = '') => `<section class="ls tone-${tone}"
 /** A value as the lens shows it: tree (JSON), text, bytes or diff. @param {string} mode @param {any} v @param {any} D */
 function lensValue(mode, v, D) {
   const text = JSON.stringify(v, null, 2);
-  if (mode === 'text') return `<pre class="jv mono">${esc(JSON.stringify(v))}</pre>`;
+  if (mode === 'text') return `<pre class="jv mono">${jsonHtml(D, JSON.stringify(v))}</pre>`;
   if (mode === 'bytes') { const b = new TextEncoder().encode(JSON.stringify(v)); return `<pre class="jv mono bytes">${esc(Array.from(b.slice(0, 512), (x, i) => `${x.toString(16).padStart(2, '0')}${(i + 1) % 16 ? ' ' : '\n'}`).join(''))}${b.length > 512 ? `\n… ${b.length - 512} ${D.surface.run.lens.moreBytes}` : ''}</pre>`; }
   if (mode === 'diff') return `<pre class="jv mono">${esc(D.surface.run.lens.diffHint)}</pre>`;
-  return `<pre class="jv mono">${jsonHtml(text)}</pre>`;
+  return `<pre class="jv mono">${jsonHtml(D, text)}</pre>`;
 }
 /** A chunk's provenance: table and key, cursors, received, stored and recomputed digests, verification. @param {any} D @param {any} I @param {any} k */
 export function chunkLine(D, I, k) {
@@ -378,7 +378,7 @@ function documentsOf(S, D, t, I) {
   const out = [];
   out.push(`<h4>${icon('envelope')}${esc(R.request)} <i class="tag tone-violet">N-01</i></h4>${q ? `<div class="doc">${btn('doc:request', { select: { kind: 'row', table: 'evidence.run_request', run: I.id, key: q.request_id } }, `<code>${esc(q.request_id)}</code><span>${esc(q.response)}</span><code title="${esc(q.request_digest)}">${esc(String(q.request_digest).slice(0, 18))}</code>`, 'doc-b')}</div>` : `<p class="muted">${esc(R.noRequest)}</p>`}`);
   out.push(`<h4>${icon('rows')}${esc(word(D, 'run.docs.chunks', { n: I.chunks.length }))}</h4><div class="grid-wrap"><table class="grid"><thead><tr><th>${esc(R.cursors)}</th><th>${esc(R.records)}</th><th>${esc(R.received)}</th><th>${esc(R.stored)}</th><th>${esc(R.recomputed)}</th><th>${esc(R.verification)}</th></tr></thead><tbody>${I.chunks.map((/** @type {any} */ k) => `<tr class="${S.sel?.kind === 'chunk' && S.sel.first === k.first && S.sel.run === I.id ? 'on' : ''}"><td>${btn(`chunk:${k.first}`, { select: { kind: 'chunk', run: I.id, first: k.first } }, `<code>${k.first}–${k.last}</code>`, 'link')}</td><td class="c-number"><span class="num">${k.count}</span></td><td>${when(D, S, k.received, { short: true })}</td><td><code title="${esc(k.stored ?? '')}">${esc(k.stored ? k.stored.slice(0, 12) : '—')}</code></td><td><code title="${esc(k.recomputed ?? '')}">${esc(k.recomputed ? k.recomputed.slice(0, 12) : '—')}</code></td><td>${pill(D.surface.words[k.state] ?? k.state, toneOf(k.state))}</td></tr>`).join('')}</tbody></table></div>`);
-  out.push(`<h4>${icon('receipt')}${esc(R.completion)}</h4>${comp ? `<pre class="jv mono">${jsonHtml(JSON.stringify(JSON.parse(comp.run_json), null, 2))}</pre>` : `<p class="muted">${esc(R.noCompletion)}</p>`}`);
+  out.push(`<h4>${icon('receipt')}${esc(R.completion)}</h4>${comp ? `<pre class="jv mono">${jsonHtml(D, JSON.stringify(JSON.parse(comp.run_json), null, 2))}</pre>` : `<p class="muted">${esc(R.noCompletion)}</p>`}`);
   return out.join('');
 }
 /** Every row the database keeps about the run, by table, as the table holds it. @param {any} S @param {any} D @param {any} t @param {any} I */

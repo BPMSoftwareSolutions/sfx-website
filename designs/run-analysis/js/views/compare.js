@@ -5,7 +5,7 @@
  * delta with its denominator, raw values kept. The first configuration difference, the first observed divergence and the first different
  * outcome are told apart; nothing is called a cause because it came first. A difference opens both source records.
  */
-import { esc, icon, btn, word, dur, pill, toneOf, idOf, when } from '../ui.js';
+import { esc, icon, btn, word, dur, pill, toneOf, idOf, when, jsonHtml } from '../ui.js';
 import { worldOf } from '../app.js';
 import { inspected } from './run.js';
 
@@ -88,7 +88,7 @@ export function compareView(S, D, t) {
   // The step's testimony: in the inspector beside the grid, or here when the inspector is closed.
   if (sel && !(S.layout.rightOpen && S.layout.max == null)) {
     const row = rows.find((x) => x.k === sel);
-    html.push(`<div class="cmp-src"><h4>${icon('difference')}<code>${esc(sel)}</code></h4><div class="cmp-cols">${row?.cells.map((c, i) => `<div>${idOf(D, runs[i].id)} ${c?.op.event ? `<pre class="jv mono">${esc(JSON.stringify(c.op.event.payload, null, 2))}</pre>${btn(`src:${i}`, { open: { kind: 'run', run: runs[i].id, exec: c.exec.key, cursor: c.op.event.cursor } }, `${icon('route')}<span>${esc(C.openSource)}</span>`, 'link')}` : `<p class="muted">${esc(C.noSource)}</p>`}</div>`).join('')}</div></div>`);
+    html.push(`<div class="cmp-src"><h4>${icon('difference')}<code>${esc(sel)}</code></h4><div class="cmp-cols">${row?.cells.map((c, i) => `<div>${idOf(D, runs[i].id)} ${c?.op.event ? `<pre class="jv mono">${jsonHtml(D, c.op.event.payload)}</pre>${btn(`src:${i}`, { open: { kind: 'run', run: runs[i].id, exec: c.exec.key, cursor: c.op.event.cursor } }, `${icon('route')}<span>${esc(C.openSource)}</span>`, 'link')}` : `<p class="muted">${esc(C.noSource)}</p>`}</div>`).join('')}</div></div>`);
   }
   html.push('</section>');
   return { html: html.join(''), rows: word(D, 'compare.statusRows', { n: rows.length, runs: runs.length }), complete: true };

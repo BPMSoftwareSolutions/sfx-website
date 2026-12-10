@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/run.draft.json",
+  "title": "A run of the capability lifecycle",
+  "description": "data/runs/<id>.json: one simulated run of the lifecycle circuit for a use case, as the identity database would retain it. Its digest is the SHA-256 of what ran (no run ID is made up). Each stage it reached says which foundational capabilities it called, how it ended (done, held, refused, or prior: proved by an earlier run's receipt, which it names), what was observed against what was expected, the receipt it kept (and the readiness state that receipt proves), the effect it made under its key, and the beat of a sibling scene that shows it. executions is the nested calls, in circuit maintenance's run shape by reference, so the estate view stands a chip for each capability as it is invoked. A run that resumes another names it (follows) and starts at the first obligation left unmet. end says the outcome, the readiness states proved, and every obligation of the original request with whether it is met. A scene ends on a run whose obligations are all met (scripts/check.mjs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "use", "digest", "follows", "subject", "executions", "stages", "end"],
+  "properties": {
+    "$schema": { "const": "../../contracts/run.draft.schema.json" },
+    "id": { "$ref": "#/$defs/id" },
+    "use": { "$ref": "#/$defs/id" },
+    "digest": { "$ref": "#/$defs/sha256" },
+    "follows": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run", "from"],
+          "description": "The run this one carries on: it starts at that run's first unmet obligation, and nothing done there runs again.",
+          "properties": { "run": { "$ref": "#/$defs/id" }, "from": { "$ref": "#/$defs/stage" } }
+        }
+      ]
+    },
+    "subject": { "$ref": "https://www.sidefx.io/designs/capability-foundation/uses.draft.json#/$defs/use/properties/subject" },
+    "executions": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/run.draft.json#/properties/executions" },
+    "stages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "states", "obligations"],
+      "properties": {
+        "outcome": { "enum": ["FULFILLED", "HELD", "REFUSED"], "description": "The lifecycle circuit's then variant it ended at." },
+        "states": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/state" }, "description": "The readiness states proved, each by its own receipt in stages." },
+        "obligations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "word", "met"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "word": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "met": { "type": "boolean" },
+              "receipt": { "$ref": "#/$defs/id", "description": "The receipt that meets it." }
+            },
+            "if": { "properties": { "met": { "const": true } } },
+            "then": { "required": ["receipt"] }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "stage": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/stage" },
+    "state": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/state" },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "calls", "light", "observed"],
+      "properties": {
+        "stage": { "$ref": "#/$defs/stage" },
+        "calls": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 }, "description": "The capabilities the stage invoked, each a provider the lifecycle data names." },
+        "light": { "enum": ["done", "held", "refused", "prior"], "description": "How the stage stays lit on the circuit: done, held (kept, carried on later), refused (with its code), prior (proved by an earlier run's receipt)." },
+        "observed": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "expected": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "maxLength": 60, "description": "The refusal's or the hold's own code." },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "digest"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$", "maxLength": 80, "description": "The receipt's contract; a readiness state's receipt kind is the one lifecycle.json names for it." },
+            "proves": { "$ref": "#/$defs/state" },
+            "run": { "$ref": "#/$defs/id", "description": "The earlier run that kept it, for a prior stage." },
+            "digest": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "outcome", "attempts"],
+          "description": "An effect the stage made, under its key: committed once however many attempts, or proved absent before any retry.",
+          "properties": {
+            "key": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "outcome": { "enum": ["committed", "absent"] },
+            "attempts": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "beat": { "$ref": "https://www.sidefx.io/designs/capability-foundation/uses.draft.json#/$defs/beat", "description": "A sibling scene's beat that shows this stage, opened framed from it." }
+      },
+      "allOf": [
+        { "if": { "properties": { "light": { "const": "prior" } } }, "then": { "required": ["receipt"], "properties": { "receipt": { "required": ["run"] } } } },
+        { "if": { "properties": { "light": { "enum": ["held", "refused"] } } }, "then": { "required": ["code"] } }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "$schema": "../../contracts/run.draft.schema.json",
+      "id": "lease-held",
+      "use": "lease",
+      "digest": "sha256:a35d7c556c289b1dd18a0e9d21a2d6653b6e2a8d1ecf473553ed34fa2c4e60cf",
+      "follows": null,
+      "subject": { "kind": "generation", "id": "coding-agent", "revision": 49, "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures" },
+      "executions": [
+        { "key": "e0", "capability": "capability-lifecycle", "parent": null, "by": null, "depth": 0 },
+        { "key": "e1", "capability": "publish-host-capabilities", "parent": "e0", "by": "activate", "depth": 1 },
+        { "key": "e2", "capability": "run-host-catalog-fixture", "parent": "e1", "by": "verify", "depth": 2 },
+        { "key": "e3", "capability": "establish-fulfillment", "parent": "e0", "by": "fulfill", "depth": 1 }
+      ],
+      "stages": [
+        {
+          "stage": "activate",
+          "calls": ["publish-host-capabilities"],
+          "light": "done",
+          "observed": "Generation 49 is active: every command compiles and the pointer names it.",
+          "receipt": { "id": "r-activate", "kind": "activation-receipt.v1", "proves": "active", "digest": "sha256:1f370b2bb1d03c044efa8449641c93bc06da2728876fc637cb6e49d3d39fddd2" }
+        },
+        {
+          "stage": "verify",
+          "calls": ["run-host-catalog-fixture"],
+          "light": "done",
+          "observed": "66 of 66 activation fixtures end as expected.",
+          "expected": "Every activation fixture ends at its declared outcome.",
+          "receipt": { "id": "r-verify", "kind": "verification-receipt.v1", "proves": "verified", "digest": "sha256:3925df5b9cbf21eb87a294b8e1d3b7b4dbe16ef94cc451c0a7ddb54ec59b6b98" }
+        },
+        {
+          "stage": "fulfill",
+          "calls": ["establish-fulfillment"],
+          "light": "held",
+          "code": "OBLIGATION_UNMET",
+          "observed": "The conversation holds the question and no answer. The engineer has read nothing.",
+          "expected": "A cited answer read by the engineer in the conversation where they asked.",
+          "beat": "coding-agent/question#ask"
+        }
+      ],
+      "end": {
+        "outcome": "HELD",
+        "states": ["active", "verified"],
+        "obligations": [
+          { "id": "activate", "word": "The catalogue that answers is active", "met": true, "receipt": "r-activate" },
+          { "id": "answer", "word": "A cited answer reaches the engineer in the same conversation", "met": false }
+        ]
+      }
+    }
+  ]
+}

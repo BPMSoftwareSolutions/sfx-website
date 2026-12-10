@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/story.draft.json",
+  "title": "The review page's words and what it shows",
+  "description": "data/story.json: the scenes in order, the screens each passes through (drawn from the scene's own replay, never pictures), the parts a person maintains with the beats that work on them, and what is read where it is kept and what is the design's. It is the API catalogue maintenance design's story contract, by reference: this design is a view of that surface, and its review page is built the same way.",
+  "$ref": "https://www.sidefx.io/designs/api-catalogue-maintenance/story.draft.json"
+}

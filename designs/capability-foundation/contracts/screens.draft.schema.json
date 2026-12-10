@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/screens.draft.json",
+  "title": "The facts measured on the rendered screens",
+  "description": "data/screens.json: for each pinned screen (a scene at a beat, at a width, in a theme), what the rendered page must show, measured by scripts/look.mjs with real pointer input: the chips on each canvas row, the parts lit on the open circuit and how, the readiness states lit, the chips the estate view stands, the lens's tiles, that every icon drawn as a guide opens a popup on hover and on keyboard focus, that no guide is a run of text, that the page fits its width, and that the view's markup matches view.json's digest for that state. A pin is refreshed only after its screen change is looked at (scripts/check.mjs --record).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "screens"],
+  "properties": {
+    "$schema": { "const": "../contracts/screens.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scene", "beat", "width", "theme", "facts"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "scene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "beat": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "The beat after which the screen is measured." },
+          "width": { "enum": [1360, 390] },
+          "theme": { "enum": ["dark", "light"] },
+          "facts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rows", "lit", "states", "estate", "tiles", "popups", "prose", "fits", "view"],
+            "properties": {
+              "rows": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "propertyNames": { "enum": ["circuit", "states", "foundations", "uses", "components"] }, "description": "Chips drawn on each row." },
+              "lit": { "type": "object", "additionalProperties": { "$ref": "https://www.sidefx.io/designs/capability-foundation/view.draft.json#/$defs/light" }, "description": "Each lit part of the open circuit and its light." },
+              "states": { "type": "array", "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/state" }, "description": "The readiness states lit as proved." },
+              "estate": { "type": "integer", "minimum": 0, "description": "Chips the estate view stands." },
+              "tiles": { "type": "integer", "minimum": 0, "maximum": 12 },
+              "popups": { "const": "every", "description": "Every icon drawn as a guide opens its popup on hover and on focus." },
+              "prose": { "type": "integer", "const": 0, "description": "Guides drawn as a run of text instead of icons." },
+              "fits": { "const": true },
+              "view": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The digest of the view data the page drew (view.draft.schema.json)." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

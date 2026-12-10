@@ -300,13 +300,16 @@ While `author-capability` is not served, the action is *Not available yet*, with
 The catalogue draws every fixture's input, every foundation's addition and every declaration in colour. It uses the coding agent's own module, `live-circuit/circuit/agent/js/syntax.js`:
 
 - **`inlineOf`** for a value in a line;
-- **`codeOf`** for a block.
+- **`codeOf`** for a block;
+- **`editOf`** for the field that takes a fixture's input: the JSON in colour as it's typed, its colours drawn under the field in the field's own font, tab stop and wrapping, and the field's own text clear.
+
+The agent's module takes `editOf` and `paintOf` from the design's `designs/coding-agent/js/syntax.js` as they are, beside the functions it already has.
 
 Both take the JSON profile of `agent/data/languages.json`. `kinds.json` `languages` becomes `{ "path": "agent/data/languages.json", "uses": ["json"] }`, relative to `live-circuit/circuit/`, and the kinds contract's pattern says so.
 
-`api-catalogue.css` takes the agent page's `.ca-code` and `.ca-json` rules and the role colours they use (`wb-ls-syn-<role>`), in both themes, scoped to the page's surface. The catalogue page imports them where both clients already serve them for the coding agent (`web-assets.mjs` `agentModules`).
+`api-catalogue.css` takes the agent page's `.ca-code` and `.ca-json` rules, the field's `.ca-edit` rules (circuit maintenance's `styles/circuit.css`, where the design keeps them) and the role colours they use (`wb-ls-syn-<role>`), in both themes, scoped to the page's surface. The catalogue page imports them where both clients already serve them for the coding agent (`web-assets.mjs` `agentModules`).
 
-**Reason:** all code shown is in colour, JSON included, drawn by one renderer with its language's profile. The platform already has that renderer, in the coding agent.
+**Reason:** all code shown is in colour, JSON included, drawn by one renderer with its language's profile. The platform already has that renderer, in the coding agent. The owner, 2026-12-10: “All components that accept JSON needs to ensure the JSON is displayed with the right CSS colors.”
 
 ### 9. The departures this plan adds
 

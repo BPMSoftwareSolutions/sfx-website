@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/uses.draft.json",
+  "title": "The use cases the lifecycle is proved on",
+  "description": "data/uses.json: every use case, the first version's twelve carried forward, each a request that one consumer makes and the lifecycle runs it through. A use case that a sibling design already plays in depth is played there, read by reference (plays.design, plays.scene) and never played again here: what this design adds is its lifecycle run, each stage pointing at the beat that shows it. A use case no sibling plays has a scene of its own here (plays.scene alone), which opens a sibling's screen framed only at a beat that sibling already holds. Every use case keeps the first version's decision (the admissible choice, the refused one and why), says what closes the request, and names the readiness states its runs prove. scripts/check.mjs holds every beat it cites to the scene that holds it, and every run it names to data/runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "groups", "uses"],
+  "properties": {
+    "$schema": { "const": "../contracts/uses.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "word", "glyph"],
+        "properties": {
+          "id": { "$ref": "#/$defs/group" },
+          "word": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "glyph": { "$ref": "#/$defs/glyph" }
+        }
+      }
+    },
+    "uses": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/use" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 },
+    "group": { "enum": ["build", "reuse", "protect", "recover", "evolve", "deliver"] },
+    "design": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "A design folder under designs/." },
+    "beat": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$", "maxLength": 160, "description": "A beat a design's scene holds: <design>/<scene>#<beat>." },
+    "state": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/state" },
+    "stage": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/stage" },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "word", "glyph", "group", "consumer", "request", "subject", "plays", "runs", "decision", "closes", "shows"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "word": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "glyph": { "$ref": "#/$defs/glyph" },
+        "group": { "$ref": "#/$defs/group" },
+        "consumer": { "$ref": "#/$defs/design", "description": "The product that makes the request (the coding agent, Run Analysis, the API catalogue, circuit maintenance)." },
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["promise", "audience", "criterion"],
+          "description": "The original request, retained whole: what was promised, to whom, and the criterion that closes it.",
+          "properties": {
+            "promise": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "audience": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "criterion": { "type": "string", "minLength": 1, "maxLength": 300 }
+          }
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id", "revision"],
+          "description": "What the lifecycle runs for, by identity: a capability at a revision, or a catalogue at a generation.",
+          "properties": {
+            "kind": { "enum": ["capability", "generation"] },
+            "id": { "$ref": "#/$defs/id" },
+            "revision": { "type": "integer", "minimum": 1 },
+            "digest": { "$ref": "#/$defs/sha256" },
+            "source": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Where its figures come from when no kept read holds them (the commission, a sibling's data file)." }
+          }
+        },
+        "plays": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["design", "scene"],
+              "description": "Played by a sibling design, in depth, read by reference.",
+              "properties": { "design": { "$ref": "#/$defs/design" }, "scene": { "$ref": "#/$defs/id" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["scene"],
+              "description": "Played by this design's own scene (data/scenes/<scene>.json); opens names the sibling beats it shows framed.",
+              "properties": {
+                "scene": { "$ref": "#/$defs/id" },
+                "opens": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/beat" } }
+              }
+            }
+          ]
+        },
+        "runs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "Its lifecycle runs (data/runs/<id>.json), in order: a held run, then the run that resumes it." },
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage", "question", "right", "wrong", "reason"],
+          "description": "The decision where the outcome changes, kept from the first version: the admissible choice, a refused one and why it is refused.",
+          "properties": {
+            "stage": { "$ref": "#/$defs/stage" },
+            "question": { "type": "string", "minLength": 1, "maxLength": 160 },
+            "right": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "wrong": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "reason": { "type": "string", "minLength": 1, "maxLength": 300 }
+          }
+        },
+        "closes": { "type": "string", "minLength": 1, "maxLength": 200, "description": "What closes the request: recipient evidence, never a check's pass alone." },
+        "shows": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/state" }, "description": "The readiness states its runs prove." },
+        "distinction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["proved", "unproved", "why"],
+          "description": "Where a use case shows one readiness state proved while another is not, the two kept apart.",
+          "properties": {
+            "proved": { "$ref": "#/$defs/state" },
+            "unproved": { "$ref": "#/$defs/state" },
+            "why": { "type": "string", "minLength": 1, "maxLength": 300 }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "$schema": "../contracts/uses.draft.schema.json",
+      "about": "The lease case, the first page built.",
+      "groups": [{ "id": "recover", "word": "Recover", "glyph": "recovery" }],
+      "uses": [
+        {
+          "id": "lease",
+          "word": "Finish an unanswered question",
+          "glyph": "question",
+          "group": "recover",
+          "consumer": "coding-agent",
+          "request": {
+            "promise": "Answer the engineer's question about an application lease and a database lock.",
+            "audience": "The engineer who asked",
+            "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+          },
+          "subject": { "kind": "generation", "id": "coding-agent", "revision": 49, "source": "reusable-foundational-capabilities.md: generation 49 passed all 66 activation fixtures" },
+          "plays": { "scene": "lease", "opens": ["coding-agent/question#answered", "coding-agent/question#source"] },
+          "runs": ["lease-held", "lease-resumed"],
+          "decision": {
+            "stage": "fulfill",
+            "question": "Every fixture holds and the question is still unanswered. What carries it on?",
+            "right": "Resume from the first unfinished obligation",
+            "wrong": "Publish generation 50 and run every fixture again",
+            "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
+          },
+          "closes": "The engineer reads a cited answer in the conversation where they asked.",
+          "shows": ["active", "verified", "fulfilled"],
+          "distinction": { "proved": "verified", "unproved": "fulfilled", "why": "Activation fixtures prove the catalogue. Only the answer reaching the engineer, cited, fulfills the request." }
+        }
+      ]
+    }
+  ]
+}

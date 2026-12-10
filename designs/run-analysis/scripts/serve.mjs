@@ -2,8 +2,10 @@
 /**
  * Serves the run analysis design on this machine only (127.0.0.1), GET only: its pages, scripts, styles, data and contracts; bundle.json, what
  * the pages read, put together on every request (scripts/bundle.mjs); icons.svg, the app's own icon sprite (src/views/workbench/icons.js);
- * and, by reference, what it draws with from elsewhere in the repository: circuit maintenance's blueprint drawing and its styles, and the app's
- * own reading of a run's calls (src/lib/run-calls.js). Nothing is written. Ctrl+C stops it.
+ * and, by reference, what it draws with from elsewhere in the repository: circuit maintenance's blueprint drawing and its styles, the app's
+ * own reading of a run's calls (src/lib/run-calls.js), and code and JSON in colour as the app's one editor renderer draws them (the coding
+ * agent design's js/syntax.js, the app's lexer src/lib/source-syntax.js and its palette public/css/workbench-learning.css). Nothing is
+ * written. Ctrl+C stops it.
  *
  *   node designs/run-analysis/scripts/serve.mjs [--port <port>]    default 4194
  *
@@ -24,7 +26,9 @@ const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'cont
 /** What it reads from elsewhere, by reference: a path under the repository's root, and the folders or files under it it may serve. */
 const BORROWED = [
   { base: '/designs/circuit-maintenance/', dir: CM, served: ['js/', 'styles/'] },
-  { base: '/src/lib/', dir: path.join(ROOT, 'src/lib'), served: ['run-calls.js'] },
+  { base: '/src/lib/', dir: path.join(ROOT, 'src/lib'), served: ['run-calls.js', 'source-syntax.js'] },
+  { base: '/designs/coding-agent/', dir: path.join(ROOT, 'designs/coding-agent'), served: ['js/syntax.js'] },
+  { base: '/css/', dir: path.join(ROOT, 'public/css'), served: ['workbench-learning.css'] },
 ];
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 

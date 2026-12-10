@@ -16,6 +16,7 @@ import { estateFindingsOf, fill, get, itemOf, itemsOf, live } from './model.js';
 import { btn, choices, foot, icon, input, partOf } from './lens.js';
 import { chipBox } from './ontology.js';
 import { providerRequestOf } from './declaration.js';
+import { editOf } from '../../coding-agent/js/syntax.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -390,7 +391,7 @@ export function pvEditorOf(S, D) {
     const V = W['pv-scenario'], need = p.given.filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name), a = argsIn(f.args);
     body.push(head(fill(V.title, { word: p.word }), 'flask'), note(fill(V.note, { fields: fieldsWord(p.given) || '—' })));
     body.push(input(S, 'title', V.name, { hint: V.nameHint }));
-    body.push(input(S, 'args', V.args, { mono: true, hint: fill(V.argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
+    body.push(input(S, 'args', V.args, { lang: 'json', D, hint: fill(V.argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
     body.push(input(S, 'then', V.then, { hint: V.thenHint }));
     body.push(foot(D, V.ok, !String(f.title ?? '').trim() || !a || need.some((/** @type {string} */ n) => a[n] === undefined || a[n] === '') || !String(f.then ?? '').trim()));
   } else if (ed.id === 'pv-verify') {
@@ -407,7 +408,7 @@ export function pvEditorOf(S, D) {
     let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
     const errs = v === undefined ? [{ at: '', message: W['pv-entry'].unreadable }] : importErrorsOf(v, S, D);
     body.push(head(V.title, 'download'), note(V.note));
-    body.push(`<label class="fld"><span>${esc(V.json)}</span><textarea data-t="input:json" data-form="json" rows="12" class="mono" spellcheck="false">${esc(f.json ?? '')}</textarea></label>`);
+    body.push(`<label class="fld"><span>${esc(V.json)}</span>${editOf(D, 'json', f.json ?? '', 'data-t="input:json" data-form="json" rows="12"')}</label>`);
     body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon('alert')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(V.holds)}</p>`);
     body.push(foot(D, V.ok, errs.length > 0));
   } else if ((ed.id === 'pv-host' || ed.id === 'pv-port-raw') && d) {
@@ -415,7 +416,7 @@ export function pvEditorOf(S, D) {
     let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
     const errs = v === undefined ? [{ at: '', message: W['pv-entry'].unreadable }] : ed.id === 'pv-host' ? hostErrorsOf(v, D) : portErrorsOf(v, S, D);
     body.push(head(fill(V.title, { name: d.name }), ed.id === 'pv-host' ? 'catalog' : 'plug'), note(V.note));
-    body.push(`<label class="fld"><span>${esc(V.json)}</span><textarea data-t="input:json" data-form="json" rows="12" class="mono" spellcheck="false">${esc(f.json ?? '')}</textarea></label>`);
+    body.push(`<label class="fld"><span>${esc(V.json)}</span>${editOf(D, 'json', f.json ?? '', 'data-t="input:json" data-form="json" rows="12"')}</label>`);
     body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon('alert')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(V.holds)}</p>`);
     body.push(foot(D, V.ok, errs.length > 0));
   } else if (ed.id === 'pv-entry' && p) {
@@ -426,7 +427,7 @@ export function pvEditorOf(S, D) {
     body.push(head(fill(V.title, { word: p.word }), 'braces'), note(V.note));
     body.push(`<div class="fld"><span>${esc(V.language)}</span>${choices(S, 'language', k.languages.map((/** @type {string} */ l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: 'braces', off: '' })))}</div>`);
     body.push(note(staged.includes(f.language) ? fill(V.staged, { lang: D.surface.providers.languages[f.language] ?? f.language }) : fill(V.blank, { lang: D.surface.providers.languages[f.language] ?? f.language })));
-    body.push(`<label class="fld"><span>${esc(V.json)}</span><textarea data-t="input:json" data-form="json" rows="14" class="mono" spellcheck="false">${esc(text)}</textarea></label>`);
+    body.push(`<label class="fld"><span>${esc(V.json)}</span>${editOf(D, 'json', text, 'data-t="input:json" data-form="json" rows="14"')}</label>`);
     body.push(found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity}">${icon(x.severity === 'danger' ? 'alert' : x.severity === 'need' ? 'catalog' : 'finding')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(fill(V.holds, { lang: D.surface.providers.languages[f.language] ?? f.language }))}</p>`);
     body.push(foot(D, V.ok, found.some((x) => x.severity === 'danger')));
   } else if (ed.id === 'pv-scaffold' && p) {

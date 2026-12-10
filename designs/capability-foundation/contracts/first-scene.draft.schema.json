@@ -1,0 +1,353 @@
+{
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "intent": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scenario": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "when": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "input": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "event": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "output": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "effect": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parent": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "Node",
+              "Python",
+              "C#"
+            ]
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "member": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*@[1-9][0-9]*$"
+              },
+              "input": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "output": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "member",
+              "input",
+              "output"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "vectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "given": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "expect": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "given",
+              "expect"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "intent",
+        "scenario",
+        "when",
+        "input",
+        "event",
+        "output",
+        "effect",
+        "revision",
+        "parent",
+        "profiles",
+        "steps",
+        "edges",
+        "vectors"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "icon": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "group": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "request": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "promise": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "audience": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "declaration": {
+      "$ref": "#/$defs/declaration"
+    },
+    "prior": {
+      "type": "boolean"
+    },
+    "focus": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "action": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "detail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stage": {
+            "enum": [
+              "Discover",
+              "Specify",
+              "Declare",
+              "Validate",
+              "Authorize",
+              "Publish",
+              "Activate",
+              "Resolve",
+              "Execute",
+              "Observe",
+              "Verify",
+              "Fulfill",
+              "Evolve"
+            ]
+          },
+          "facts": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "warn"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "establish": {
+            "enum": [
+              "Discover",
+              "Specify",
+              "Declare",
+              "Validate",
+              "Authorize",
+              "Publish",
+              "Activate",
+              "Resolve",
+              "Execute",
+              "Observe",
+              "Verify",
+              "Fulfill",
+              "Evolve"
+            ]
+          },
+          "observedParent": {
+            "type": "integer"
+          },
+          "decision": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "right": {
+                "type": "string",
+                "minLength": 1
+              },
+              "wrong": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "question",
+              "right",
+              "wrong",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "title",
+          "detail",
+          "stage",
+          "facts",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "selection": {
+      "type": "integer"
+    },
+    "restoreFrom": {
+      "type": "integer"
+    },
+    "bases": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/declaration"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "given": {
+            "type": "string",
+            "minLength": 1
+          },
+          "actual": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "language",
+          "given",
+          "actual",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "icon",
+    "group",
+    "request",
+    "promise",
+    "audience",
+    "declaration",
+    "prior",
+    "focus",
+    "steps",
+    "selection",
+    "observations"
+  ],
+  "additionalProperties": false
+}

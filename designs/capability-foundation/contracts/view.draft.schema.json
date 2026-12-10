@@ -1,62 +1,398 @@
 {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/view.draft.json",
+  "title": "What the Lifecycle view draws, as data",
+  "description": "js/view.js viewOf(state): the trail, the view bar, what is open, the canvas's rows and every chip on them (its kind, words, glyph or artwork, light, standing, the circuit blueprint it holds, where it links and its popup's facts), the open circuit with the parts the run has lit and the route it took along the drawing's own wires, the estate view's chips as the run invokes them, the lens (a few big tiles and its actions), the open dialog and the scene player. Every word in it comes from surface.json or the data, every glyph from kinds.json. scripts/check.mjs holds it at every beat of every scene, and the view's data-driven test draws it from this contract's example. The build draws the same view from the same data. Draft: the design's, never shipped.",
   "type": "object",
+  "additionalProperties": false,
+  "required": ["trail", "viewbar", "open", "canvas", "circuit", "estate", "lens", "dialog", "player"],
   "properties": {
-    "scene": {
-      "type": "string",
-      "minLength": 1
-    },
-    "at": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "heading": {
-      "type": "string",
-      "minLength": 1
-    },
-    "action": {
-      "type": "string",
-      "minLength": 1
-    },
-    "selected": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "revision": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "claims": {
+    "trail": {
       "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "uniqueItems": true
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "target"],
+        "properties": { "word": { "$ref": "#/$defs/text" }, "glyph": { "$ref": "#/$defs/glyph" }, "target": { "anyOf": [{ "$ref": "#/$defs/target" }, { "type": "null" }] } }
+      }
     },
-    "receipt": {
-      "type": [
-        "string",
-        "null"
+    "viewbar": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "word", "glyph", "chosen"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "word": { "$ref": "#/$defs/text" }, "glyph": { "$ref": "#/$defs/glyph" }, "chosen": { "type": "boolean" } }
+      }
+    },
+    "open": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": { "kind": { "$ref": "#/$defs/kind" }, "id": { "type": "string", "minLength": 1, "maxLength": 160 } }
+        }
       ]
     },
-    "warning": {
-      "type": "boolean"
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows"],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "word", "glyph", "chips"],
+            "properties": {
+              "id": { "enum": ["circuit", "states", "foundations", "uses", "components"] },
+              "word": { "$ref": "#/$defs/text" },
+              "glyph": { "$ref": "#/$defs/glyph" },
+              "dim": { "type": "boolean", "description": "Dimmed while a part on another row is open (narrow and deep); never while a run plays." },
+              "chips": { "type": "array", "items": { "$ref": "#/$defs/chip" } }
+            }
+          }
+        }
+      }
     },
-    "done": {
-      "type": "boolean"
+    "circuit": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "blueprint", "at", "lit", "route"],
+          "description": "The circuit open beneath the canvas (the lifecycle's own, or a foundational capability's), drawn by circuit maintenance's engine from where it is kept.",
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 },
+            "blueprint": { "$ref": "#/$defs/blueprint" },
+            "at": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 160 }, { "type": "null" }], "description": "The part under the dot." },
+            "lit": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["part", "light"],
+                "properties": { "part": { "type": "string", "minLength": 1, "maxLength": 160 }, "light": { "$ref": "#/$defs/light" } }
+              }
+            },
+            "route": {
+              "type": "array",
+              "description": "The hops the run took, each along a wire the drawing draws (out through a port to the provider and back).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["from", "to"],
+                "properties": { "from": { "type": "string", "minLength": 1, "maxLength": 160 }, "to": { "type": "string", "minLength": 1, "maxLength": 160 } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "estate": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run", "chips"],
+          "description": "The run across the estate: a chip for each capability the run has invoked so far, holding its own blueprint, an arrow for each invocation; the canvas fits the chips shown.",
+          "properties": {
+            "run": { "$ref": "#/$defs/id" },
+            "chips": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["key", "capability", "parent", "depth", "light"],
+                "properties": {
+                  "key": { "type": "string", "minLength": 1, "maxLength": 80 },
+                  "capability": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 },
+                  "parent": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 80 }, { "type": "null" }] },
+                  "depth": { "type": "integer", "minimum": 0 },
+                  "blueprint": { "$ref": "#/$defs/blueprint" },
+                  "light": { "$ref": "#/$defs/light" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lens": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id", "word", "glyph", "about", "tiles", "actions"],
+          "properties": {
+            "kind": { "$ref": "#/$defs/kind" },
+            "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+            "word": { "$ref": "#/$defs/text" },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "art": { "$ref": "#/$defs/art" },
+            "about": { "$ref": "#/$defs/text" },
+            "tiles": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "word", "glyph", "value", "popup"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "word": { "$ref": "#/$defs/text" },
+                  "glyph": { "$ref": "#/$defs/glyph" },
+                  "value": { "$ref": "#/$defs/text" },
+                  "tone": { "$ref": "#/$defs/tone" },
+                  "popup": { "$ref": "#/$defs/popup" },
+                  "target": { "$ref": "#/$defs/target" }
+                }
+              }
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "word", "glyph", "target"],
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "word": { "$ref": "#/$defs/text" },
+                  "glyph": { "$ref": "#/$defs/glyph" },
+                  "target": { "$ref": "#/$defs/target" },
+                  "primary": { "type": "boolean" },
+                  "disabled": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dialog": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "question", "right", "wrong", "reason"],
+          "description": "A decision: the admissible choice, a refused one, and the reason once the refused one is tried (null before).",
+          "properties": {
+            "is": { "const": "decision" },
+            "question": { "$ref": "#/$defs/text" },
+            "right": { "$ref": "#/$defs/text" },
+            "wrong": { "$ref": "#/$defs/text" },
+            "reason": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "document", "errors", "digest", "stored"],
+          "description": "A trial revision: the whole declaration in the app's one editor renderer, in colour, checked against the circuit contract before anything is stored, stored only in this tab, and never qualified by the run it came from.",
+          "properties": {
+            "is": { "const": "trial" },
+            "document": { "type": "object", "minProperties": 1 },
+            "errors": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["path", "message"], "properties": { "path": { "type": "string", "maxLength": 200 }, "message": { "$ref": "#/$defs/text" } } } },
+            "digest": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+            "stored": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "id", "receipt", "run", "stage", "proves", "basis", "digest", "previous"],
+          "description": "A receipt, traced: its run, stage, the state it proves, the basis it was made against, and the receipt before it.",
+          "properties": {
+            "is": { "const": "receipt" },
+            "id": { "$ref": "#/$defs/id" },
+            "receipt": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$" },
+            "run": { "$ref": "#/$defs/id" },
+            "stage": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/stage" },
+            "proves": { "anyOf": [{ "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/state" }, { "type": "null" }] },
+            "basis": { "$ref": "https://www.sidefx.io/designs/capability-foundation/uses.draft.json#/$defs/use/properties/subject" },
+            "digest": { "$ref": "#/$defs/sha256" },
+            "previous": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "query", "results"],
+          "properties": {
+            "is": { "const": "find" },
+            "query": { "type": "string", "maxLength": 200 },
+            "results": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["word", "glyph", "target"], "properties": { "word": { "$ref": "#/$defs/text" }, "glyph": { "$ref": "#/$defs/glyph" }, "target": { "$ref": "#/$defs/target" } } } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "keys"],
+          "properties": {
+            "is": { "const": "keys" },
+            "keys": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["keys", "does"], "properties": { "keys": { "$ref": "#/$defs/text" }, "does": { "$ref": "#/$defs/text" } } } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "url"],
+          "properties": { "is": { "const": "address" }, "url": { "type": "string", "minLength": 1, "maxLength": 600 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "file", "run", "digest", "simulation"],
+          "description": "Saved evidence: the run's receipts and observations as kept, marked as a simulation.",
+          "properties": { "is": { "const": "evidence" }, "file": { "type": "string", "pattern": "^[a-z0-9-]+\\.json$" }, "run": { "$ref": "#/$defs/id" }, "digest": { "$ref": "#/$defs/sha256" }, "simulation": { "const": true } }
+        }
+      ]
+    },
+    "player": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scene", "chapters", "chapter", "beat", "at", "of", "playing", "speed", "captions", "yourTurn", "say"],
+          "description": "The scene player: its chapters, where it is, play or pause, the speed, captions on or off (kept in the browser), Your turn (the person takes each beat), and the line said at this beat.",
+          "properties": {
+            "scene": { "$ref": "#/$defs/id" },
+            "chapters": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "title", "beats"], "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "beats": { "type": "integer", "minimum": 1 } } } },
+            "chapter": { "$ref": "#/$defs/id" },
+            "beat": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+            "at": { "type": "integer", "minimum": 0 },
+            "of": { "type": "integer", "minimum": 1 },
+            "playing": { "type": "boolean" },
+            "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 },
+            "captions": { "type": "boolean" },
+            "yourTurn": { "type": "boolean" },
+            "say": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 400 }, { "type": "null" }] }
+          }
+        }
+      ]
     }
   },
-  "required": [
-    "scene",
-    "at",
-    "heading",
-    "action",
-    "selected",
-    "revision",
-    "claims",
-    "receipt",
-    "warning",
-    "done"
-  ],
-  "additionalProperties": false
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 },
+    "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "target": { "type": "string", "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$", "maxLength": 160, "description": "What a click does, as the scene grammar names it (its data-t)." },
+    "tone": { "enum": ["blue", "cyan", "green", "amber", "red", "violet", "plain"] },
+    "light": { "enum": ["off", "current", "busy", "done", "held", "refused", "prior"] },
+    "kind": { "enum": ["stage", "state", "invariant", "component", "foundation", "capability", "use", "group", "consumer", "need", "run", "execution", "receipt", "effect", "obligation", "revision", "decision"] },
+    "blueprint": { "type": "string", "pattern": "^designs/[a-z0-9-]+/data/(circuits|estate)/[a-z0-9.-]+\\.json$", "maxLength": 200, "description": "The circuit it draws, where that circuit is kept." },
+    "popup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "facts"],
+      "description": "What an icon indicates, at full fidelity from the data: a value with its unit, a reason, a formula.",
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["glyph", "word", "value"],
+            "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "word": { "$ref": "#/$defs/text" }, "value": { "$ref": "#/$defs/text" }, "unit": { "type": "string", "minLength": 1, "maxLength": 20 } }
+          }
+        }
+      }
+    },
+    "chip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "word", "glyph", "light", "target", "popup"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kind": { "$ref": "#/$defs/kind" },
+        "word": { "$ref": "#/$defs/text" },
+        "glyph": { "$ref": "#/$defs/glyph" },
+        "art": { "$ref": "#/$defs/art" },
+        "light": { "$ref": "#/$defs/light" },
+        "standing": { "enum": ["served", "approved", "add"] },
+        "blueprint": { "$ref": "#/$defs/blueprint" },
+        "count": { "type": "integer", "minimum": 0, "description": "What it holds, where a chip stands for many (a lane's providers, a use case's runs)." },
+        "target": { "$ref": "#/$defs/target" },
+        "popup": { "$ref": "#/$defs/popup" }
+      }
+    }
+  },
+  "examples": [
+    {
+      "trail": [
+        { "word": "SideFX", "glyph": "brand", "target": null },
+        { "word": "API catalogue maintenance", "target": "view:catalogue" },
+        { "word": "Lifecycle", "target": "view:lifecycle" },
+        { "word": "Finish an unanswered question", "target": null }
+      ],
+      "viewbar": [
+        { "id": "catalogue", "word": "The catalogue", "glyph": "catalog", "chosen": false },
+        { "id": "consumers", "word": "Consumers", "glyph": "product-mark", "chosen": false },
+        { "id": "lifecycle", "word": "Lifecycle", "glyph": "stages", "chosen": true }
+      ],
+      "open": { "kind": "state", "id": "fulfilled" },
+      "canvas": {
+        "rows": [
+          {
+            "id": "states",
+            "word": "Readiness",
+            "glyph": "checklist",
+            "chips": [
+              { "id": "active", "kind": "state", "word": "Active", "glyph": "release", "light": "done", "target": "state:active", "popup": { "title": "Active", "facts": [{ "glyph": "receipt", "word": "Receipt", "value": "activation-receipt.v1, run lease-held" }] } },
+              { "id": "verified", "kind": "state", "word": "Verified", "glyph": "verified", "light": "done", "target": "state:verified", "popup": { "title": "Verified", "facts": [{ "glyph": "fixture", "word": "Fixtures", "value": "66 of 66 end as expected" }] } },
+              { "id": "fulfilled", "kind": "state", "word": "Fulfilled", "glyph": "receipt", "light": "held", "target": "state:fulfilled", "popup": { "title": "Fulfilled", "facts": [{ "glyph": "alert", "word": "First unmet obligation", "value": "A cited answer reaches the engineer in the same conversation" }] } }
+            ]
+          }
+        ]
+      },
+      "circuit": {
+        "id": "capability-lifecycle",
+        "blueprint": "designs/capability-foundation/data/circuits/capability-lifecycle.json",
+        "at": "fulfill",
+        "lit": [{ "part": "activate", "light": "done" }, { "part": "verify", "light": "done" }, { "part": "fulfill", "light": "held" }],
+        "route": [{ "from": "verify", "to": "fulfill" }]
+      },
+      "estate": null,
+      "lens": {
+        "kind": "state",
+        "id": "fulfilled",
+        "word": "Fulfilled",
+        "glyph": "receipt",
+        "about": "The original objective has been satisfied.",
+        "tiles": [
+          { "id": "obligation", "word": "First unmet obligation", "glyph": "alert", "value": "The answer", "tone": "amber", "popup": { "title": "The answer", "facts": [{ "glyph": "chat", "word": "Conversation", "value": "The question, and no answer" }] }, "target": "obligation:answer" }
+        ],
+        "actions": [{ "id": "resume", "word": "Resume the request", "glyph": "resume", "target": "act:resume", "primary": true }]
+      },
+      "dialog": null,
+      "player": {
+        "scene": "lease",
+        "chapters": [{ "id": "held", "title": "Ready, and not done", "beats": 2 }],
+        "chapter": "held",
+        "beat": "unfulfilled",
+        "at": 2,
+        "of": 2,
+        "playing": false,
+        "speed": 1,
+        "captions": true,
+        "yourTurn": false,
+        "say": "Fulfilled stays dark. The engineer asked about a lease, and the conversation still has no answer."
+      }
+    }
+  ]
 }

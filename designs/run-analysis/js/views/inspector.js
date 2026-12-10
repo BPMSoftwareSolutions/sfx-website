@@ -49,13 +49,13 @@ function bodyOf(S, D, t, s) {
       const op = kind === 'operation' ? ex.ops.find((/** @type {any} */ o) => o.name === name) : null;
       return `<h4>${icon(N.partGlyphs[kind] ?? 'cube')}${esc(N.parts[kind] ?? kind)} <code>${esc(name ?? '')}</code></h4><dl class="kv col">${kv(D, N.capability, `<code>${esc(ex.cap)}</code>`, ex.cap)}${kv(D, N.execution, `<code>${esc(ex.key)}</code>`)}
         ${op ? `${kv(D, N.state, pill(D.surface.words[op.state] ?? op.state, toneOf(op.state)))}${kv(D, N.started, when(D, S, op.start))}${kv(D, N.ended, when(D, S, op.end))}${kv(D, N.took, esc(dur(op.start != null && op.end != null ? op.end - op.start : null)))}${op.provider ? kv(D, N.provider, `<code class="tone-violet">${esc(op.provider)}</code>`) : ''}${op.cursor ? kv(D, N.cursor, btn(`insp:cursor:${op.cursor}`, { cursor: op.cursor }, `<code>${op.cursor}</code>`, 'link')) : ''}${op.refusal ? kv(D, N.refusal, `<code>${esc(JSON.stringify(op.refusal))}</code>`) : ''}` : ''}</dl>
-        ${op?.event ? `<h5>${esc(N.event)}</h5><pre class="jv mono">${jsonHtml(op.event.payload)}</pre>` : op && op.state === 'unknown' ? `<p class="note tone-amber">${icon('gap')}${esc(N.unknownOp)}</p>` : ''}`;
+        ${op?.event ? `<h5>${esc(N.event)}</h5><pre class="jv mono">${jsonHtml(D, op.event.payload)}</pre>` : op && op.state === 'unknown' ? `<p class="note tone-amber">${icon('gap')}${esc(N.unknownOp)}</p>` : ''}`;
     }
     case 'event': {
       const I = inspected(S, D, s.run, S.now);
       const e = I?.events.find((/** @type {any} */ x) => x.cursor === s.cursor);
       if (!e) return `<p class="note tone-amber">${icon('gap')}${esc(word(D, 'inspector.unread', { cursor: s.cursor }))}</p>`;
-      return `<h4>${icon('signal')}${esc(e.kind)}</h4><dl class="kv col">${kv(D, N.cursor, `<code>${e.cursor}</code>`)}${kv(D, N.run, idOf(D, s.run))}${kv(D, N.at, when(D, S, e.t ?? null))}</dl><pre class="jv mono">${jsonHtml(e.payload ?? e)}</pre>`;
+      return `<h4>${icon('signal')}${esc(e.kind)}</h4><dl class="kv col">${kv(D, N.cursor, `<code>${e.cursor}</code>`)}${kv(D, N.run, idOf(D, s.run))}${kv(D, N.at, when(D, S, e.t ?? null))}</dl><pre class="jv mono">${jsonHtml(D, e.payload ?? e)}</pre>`;
     }
     case 'chunk': {
       const I = inspected(S, D, s.run, S.now);
@@ -77,7 +77,7 @@ function bodyOf(S, D, t, s) {
       const v = res.rows[s.row]?.[s.col];
       const text = v == null ? null : typeof v === 'object' ? JSON.stringify(v) : String(v);
       const json = text && /^[[{]/.test(text.trim()) ? (() => { try { return JSON.parse(text); } catch { return null; } })() : null;
-      return `<h4>${icon('rows')}<code>${esc(col?.name ?? '')}</code> <em>${esc(col?.type ?? '')}</em></h4><dl class="kv col">${kv(D, N.row, `<span class="num">${s.row + 1}</span>`)}${kv(D, N.length, `<span class="num">${text?.length ?? 0}</span>`)}</dl>${text == null ? `<p class="muted">NULL</p>` : json ? `<pre class="jv mono">${jsonHtml(json)}</pre>` : `<pre class="jv mono wrap">${esc(text)}</pre>`}${btn('insp:copycell', { copy: text ?? '' }, `${icon('copy')}<span>${esc(N.copyValue)}</span>`, 'tb sm')}`;
+      return `<h4>${icon('rows')}<code>${esc(col?.name ?? '')}</code> <em>${esc(col?.type ?? '')}</em></h4><dl class="kv col">${kv(D, N.row, `<span class="num">${s.row + 1}</span>`)}${kv(D, N.length, `<span class="num">${text?.length ?? 0}</span>`)}</dl>${text == null ? `<p class="muted">NULL</p>` : json ? `<pre class="jv mono">${jsonHtml(D, json)}</pre>` : `<pre class="jv mono wrap">${esc(text)}</pre>`}${btn('insp:copycell', { copy: text ?? '' }, `${icon('copy')}<span>${esc(N.copyValue)}</span>`, 'tb sm')}`;
     }
     case 'object': {
       const o = objectsOf(D).find((x) => `${x.schema}.${x.name}` === s.object);
@@ -119,7 +119,7 @@ function runCard(S, D, r) {
 function stepCard(S, D, t) {
   const N = D.surface.inspector;
   const cells = stepOf(S, D, t, t.diff);
-  return `<h4>${icon('difference')}<code class="wrap">${esc(t.diff)}</code></h4><p class="muted">${esc(N.stepAbout)}</p>${cells.map(({ run, c }, i) => `<div class="insp-step"><div class="ist-h">${idOf(D, run.id)}${run.id === t.baseline ? pill(D.surface.compare.baseline, 'cyan') : ''}${c?.ms != null ? `<span class="num">${esc(dur(c.ms))}</span>` : ''}</div>${c?.op.event ? `<pre class="jv mono">${jsonHtml(JSON.stringify(c.op.event.payload, null, 2))}</pre>${btn(`insp:src:${i}`, { open: { kind: 'run', run: run.id, exec: c.exec.key, cursor: c.op.event.cursor } }, `${icon('route')}<span>${esc(D.surface.compare.openSource)}</span>`, 'link')}` : `<p class="muted">${esc(D.surface.compare.noSource)}</p>`}</div>`).join('')}`;
+  return `<h4>${icon('difference')}<code class="wrap">${esc(t.diff)}</code></h4><p class="muted">${esc(N.stepAbout)}</p>${cells.map(({ run, c }, i) => `<div class="insp-step"><div class="ist-h">${idOf(D, run.id)}${run.id === t.baseline ? pill(D.surface.compare.baseline, 'cyan') : ''}${c?.ms != null ? `<span class="num">${esc(dur(c.ms))}</span>` : ''}</div>${c?.op.event ? `<pre class="jv mono">${jsonHtml(D, JSON.stringify(c.op.event.payload, null, 2))}</pre>${btn(`insp:src:${i}`, { open: { kind: 'run', run: run.id, exec: c.exec.key, cursor: c.op.event.cursor } }, `${icon('route')}<span>${esc(D.surface.compare.openSource)}</span>`, 'link')}` : `<p class="muted">${esc(D.surface.compare.noSource)}</p>`}</div>`).join('')}`;
 }
 
 /** A cited row as the package holds it; a column the database has changed since shows its value now beneath. @param {any} S @param {any} D @param {any} t */

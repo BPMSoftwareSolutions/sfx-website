@@ -46,6 +46,10 @@ export function bundle() {
   D.catalogue = Object.values(D.circuits).map((/** @type {any} */ c) => ({ id: c.id, version: c.source?.authority?.version ?? null, name: c.name ?? c.id, drawn: true }));
   // What circuit maintenance's blueprint drawing reads (js/layout.js, js/draw.js), by reference.
   const cmLook = cmJson('data/look.json'), cmSurface = cmJson('data/surface.json');
-  D.cm = { kinds: cmJson('data/kinds.json'), surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json') };
+  // The profiles code is drawn in, as circuit maintenance reads them (its kinds.json `languages`): JSON in colour, in every block that shows
+  // it and every field that takes it.
+  const cmKinds = cmJson('data/kinds.json'), langs = JSON.parse(fs.readFileSync(path.join(ROOT, cmKinds.languages.path), 'utf8')).languages;
+  D.languages = Object.fromEntries(cmKinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
+  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json') };
   return D;
 }

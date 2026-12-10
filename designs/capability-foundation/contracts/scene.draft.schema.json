@@ -1,353 +1,88 @@
 {
-  "$defs": {
-    "declaration": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "intent": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "scenario": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "when": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "input": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "event": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "output": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "effect": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "revision": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "parent": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "profiles": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "enum": [
-              "Node",
-              "Python",
-              "C#"
-            ]
-          }
-        },
-        "steps": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "properties": {
-              "member": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9-]*@[1-9][0-9]*$"
-              },
-              "input": {
-                "type": "string",
-                "pattern": "\\S"
-              },
-              "output": {
-                "type": "string",
-                "pattern": "\\S"
-              }
-            },
-            "required": [
-              "member",
-              "input",
-              "output"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "edges": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "pattern": "\\S"
-          }
-        },
-        "vectors": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "properties": {
-              "given": {
-                "type": "string",
-                "pattern": "\\S"
-              },
-              "expect": {
-                "type": "string",
-                "pattern": "\\S"
-              }
-            },
-            "required": [
-              "given",
-              "expect"
-            ],
-            "additionalProperties": false
-          }
-        }
-      },
-      "required": [
-        "id",
-        "intent",
-        "scenario",
-        "when",
-        "input",
-        "event",
-        "output",
-        "effect",
-        "revision",
-        "parent",
-        "profiles",
-        "steps",
-        "edges",
-        "vectors"
-      ],
-      "additionalProperties": false
-    }
-  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/scene.draft.json",
+  "title": "A lifecycle scene",
+  "description": "data/scenes/<id>.json: one use case played on the Lifecycle view, in the circuit maintenance design's scene grammar: chapters of beats, each what is said and what the person does (click, hover, type or wait, its action by reference). A beat acts only through what the screen draws, so a scene does nothing a person could not, and scripts/check.mjs replays every beat against the screen the state before it draws. A sibling's screen is opened by clicking the link the screen draws to a beat that sibling holds, and comes back to the same place. Every say is written to be heard (the policy's speech rules, measured by scripts/speech.mjs) and says what happens at that beat, never a stage's description. A scene ends complete: its last run's obligations are all met, and its finish says what changed and what was checked.",
   "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "use", "short", "title", "about", "covers", "start", "chapters"],
   "properties": {
-    "id": {
-      "type": "string",
-      "pattern": "\\S"
+    "$schema": { "const": "../../contracts/scene.draft.schema.json" },
+    "id": { "$ref": "#/$defs/id" },
+    "use": { "$ref": "#/$defs/id", "description": "The use case it plays (data/uses.json)." },
+    "short": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
+    "covers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["lifecycle", "stage", "state", "invariant", "component", "foundation", "capability", "circuit", "trace", "estate", "receipt", "effect", "obligation", "resume", "decision", "trial", "evidence", "revision", "need", "use", "framed", "find", "address", "keys", "phone"]
+      }
     },
-    "title": {
-      "type": "string",
-      "pattern": "\\S"
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "description": "Where the scene starts: on the Lifecycle canvas (empty), with a part open (open), with a run loaded (run), or where another scene ends (after).",
+      "properties": {
+        "open": { "type": "string", "pattern": "^[a-z][a-z-]*:[a-z0-9][a-z0-9.#/-]*$", "maxLength": 160, "description": "A part the canvas draws, by its target (foundation:verify, capability:publish-host-capabilities, use:lease)." },
+        "run": { "$ref": "#/$defs/id" },
+        "after": { "$ref": "#/$defs/id" }
+      }
     },
-    "icon": {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    "group": {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    "request": {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    "promise": {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    "audience": {
-      "type": "string",
-      "pattern": "\\S"
-    },
-    "declaration": {
-      "$ref": "#/$defs/declaration"
-    },
-    "prior": {
-      "type": "boolean"
-    },
-    "focus": {
-      "type": "integer",
-      "minimum": 1
-    },
-    "steps": {
+    "chapters": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "beats"],
         "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "action": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "title": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "detail": {
-            "type": "string",
-            "pattern": "\\S"
-          },
-          "stage": {
-            "enum": [
-              "Discover",
-              "Specify",
-              "Declare",
-              "Validate",
-              "Authorize",
-              "Publish",
-              "Activate",
-              "Resolve",
-              "Execute",
-              "Observe",
-              "Verify",
-              "Fulfill",
-              "Evolve"
-            ]
-          },
-          "facts": {
-            "type": "object",
-            "minProperties": 1,
-            "additionalProperties": {
-              "type": "string",
-              "pattern": "\\S"
-            }
-          },
-          "state": {
-            "enum": [
-              "ok",
-              "warn"
-            ]
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "establish": {
-            "enum": [
-              "Discover",
-              "Specify",
-              "Declare",
-              "Validate",
-              "Authorize",
-              "Publish",
-              "Activate",
-              "Resolve",
-              "Execute",
-              "Observe",
-              "Verify",
-              "Fulfill",
-              "Evolve"
-            ]
-          },
-          "observedParent": {
-            "type": "integer"
-          },
-          "decision": {
-            "type": "object",
-            "properties": {
-              "question": {
-                "type": "string",
-                "minLength": 1
-              },
-              "right": {
-                "type": "string",
-                "minLength": 1
-              },
-              "wrong": {
-                "type": "string",
-                "minLength": 1
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "beats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "say", "do"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "say": { "type": "string", "minLength": 1, "maxLength": 400 },
+                "do": { "type": "array", "minItems": 1, "items": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/scene.draft.json#/$defs/action" } }
               }
-            },
-            "required": [
-              "question",
-              "right",
-              "wrong",
-              "reason"
-            ],
-            "additionalProperties": false
+            }
           }
-        },
-        "required": [
-          "id",
-          "action",
-          "title",
-          "detail",
-          "stage",
-          "facts",
-          "state"
-        ],
-        "additionalProperties": false
+        }
       }
-    },
-    "selection": {
-      "type": "integer"
-    },
-    "restoreFrom": {
-      "type": "integer"
-    },
-    "bases": {
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/$defs/declaration"
-      }
-    },
-    "observations": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "language": {
-            "type": "string",
-            "minLength": 1
-          },
-          "given": {
-            "type": "string",
-            "minLength": 1
-          },
-          "actual": {
-            "type": "string",
-            "minLength": 1
-          },
-          "source": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "language",
-          "given",
-          "actual",
-          "source"
-        ],
-        "additionalProperties": false
-      },
-      "minItems": 1
     }
   },
-  "required": [
-    "id",
-    "title",
-    "icon",
-    "group",
-    "request",
-    "promise",
-    "audience",
-    "declaration",
-    "prior",
-    "focus",
-    "steps",
-    "selection",
-    "observations"
-  ],
-  "additionalProperties": false
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 }
+  },
+  "examples": [
+    {
+      "$schema": "../../contracts/scene.draft.schema.json",
+      "id": "lease",
+      "use": "lease",
+      "short": "Lease",
+      "title": "Finish a question that every fixture said was ready",
+      "about": "Generation 49 passed all 66 activation fixtures and the engineer's question about a lease was never answered. The lifecycle keeps Verified and Fulfilled apart, finds the first unmet obligation, and carries the same request on until the engineer reads a cited answer.",
+      "covers": ["lifecycle", "state", "receipt", "obligation", "resume", "decision", "framed"],
+      "start": { "run": "lease-held" },
+      "chapters": [
+        {
+          "id": "held",
+          "title": "Ready, and not done",
+          "beats": [
+            { "id": "verified", "say": "Generation 49 is active, and all 66 of its fixtures pass. Verified lights up with its own receipt.", "do": [{ "click": "state:verified" }] },
+            { "id": "unfulfilled", "say": "Fulfilled stays dark. The engineer asked about a lease, and the conversation still has no answer.", "do": [{ "click": "state:fulfilled" }] }
+          ]
+        }
+      ]
+    }
+  ]
 }

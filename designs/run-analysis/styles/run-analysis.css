@@ -178,7 +178,6 @@ body.is-splitting { cursor: col-resize; user-select: none; }
 .ra .cp:hover { color: var(--blue); }
 .ra .jv { margin: 0; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 340px; font-size: 12px; line-height: 1.5; white-space: pre; }
 .ra .jv.wrap { white-space: pre-wrap; }
-.ra .j-k { color: var(--cyan); } .ra .j-s { color: var(--green); } .ra .j-n { color: var(--gold); } .ra .j-b { color: var(--magenta); }
 
 /* ---------------------------------------------------------------- explorer */
 .ra .ex { display: flex; flex-direction: column; min-height: 100%; }

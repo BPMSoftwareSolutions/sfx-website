@@ -24,6 +24,9 @@ const BASE = '/designs/circuit-maintenance/';
 const ART = '/designs/infographic-layer/data/artwork/';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'contracts/', 'voice/'];
+/** Code and JSON in colour, as the app's one editor renderer draws them, answered where the repository keeps them: the coding agent design's
+ * js/syntax.js, the app's lexer it imports, and the app's palette. */
+const COLOUR = { '/designs/coding-agent/js/syntax.js': 'designs/coding-agent/js/syntax.js', '/src/lib/source-syntax.js': 'src/lib/source-syntax.js', '/css/workbench-learning.css': 'public/css/workbench-learning.css' };
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 
 /** The kept run the preview reads, read once when the server starts and held in memory only. @type {any} */
@@ -48,6 +51,7 @@ function answer(req, res) {
   // The capability experience's own chart and document engines, by reference (data/experience.json engine): the preview draws with them.
   const engine = Object.values(readJson('data/experience.json').engine).filter((v) => typeof v === 'string');
   if (engine.includes(p.slice(1))) return send(res, 200, TYPES['.js'], fs.readFileSync(path.join(ROOT, p.slice(1))));
+  if (Object.hasOwn(COLOUR, p)) return send(res, 200, TYPES[/** @type {keyof TYPES} */ (path.extname(p))], fs.readFileSync(path.join(ROOT, COLOUR[/** @type {keyof COLOUR} */ (p)])));
   if (!p.startsWith(BASE)) return send(res, 404, 'text/plain', 'not found');
   const rel = p.slice(BASE.length) || 'index.html';
   if (rel === 'bundle.json') return send(res, 200, TYPES['.json'], JSON.stringify(bundle({ evidence })));

@@ -1,6 +1,6 @@
 The foundational invariant is that **every capability follows the same declared lifecycle, regardless of what it does**. Its purpose, contracts, dependencies, composition and acceptance criteria vary. The mechanisms for constructing, authorizing, executing, verifying and evolving it remain consistent.
 
-This is already established in our [Capability Authoring SLA](C:/lab/repos/sfx-platform/docs/sla/authoring-sla.md) and [Product Contract](C:/lab/repos/sfx-platform/docs/sla/product-contract.md).
+This is already established in our Capability Authoring SLA and Product Contract (sfx-platform's `docs/sla/authoring-sla.md` and `docs/sla/product-contract.md`, named here and not linked: nothing in this repository links sfx-platform, [AGENTS.md](../../AGENTS.md) rule 8).
 
 ## 1. Foundational invariants
 

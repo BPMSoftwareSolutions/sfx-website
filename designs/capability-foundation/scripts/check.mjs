@@ -7,7 +7,7 @@ import { compare, digest, problems, replay, screenAt } from '../js/model.js';
 const read = (p) => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url)));
 const D = bundle(),
   svg = sprite(),
-  view = new Ajv().compile(read('contracts/view.draft.schema.json'));
+  view = new Ajv().compile(read('contracts/first-view.draft.schema.json'));
 const validate = (await import('data:text/javascript;base64,' + Buffer.from(validator()).toString('base64'))).default;
 const unique = (xs) => assert.equal(new Set(xs).size, xs.length, xs.join(', '));
 unique(D.order);

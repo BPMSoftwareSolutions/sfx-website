@@ -12,6 +12,7 @@ import { fill, itemOf, live } from './model.js';
 import { btn, foot, icon } from './lens.js';
 import { configurationOf } from './declaration.js';
 import { preview } from './sej.js';
+import { editOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 // ------------------------------------------------------------------ the tree
 
@@ -247,8 +248,8 @@ export function sejEditorOf(S, D) {
   const head = `<h3>${icon('derive')}${esc(fill(W.titles[kind] ?? W.titles.tx, { key: String(ed.key).split(':').slice(1).join(':') }))}</h3><p class="ed-note">${esc(W.note)}</p>`;
   const txId = kind === 'tx' || kind === 'tx-new' ? `<label class="fld"><span>${esc(W.txId)}</span><input data-t="input:txId" data-form="txId" class="mono" value="${esc(S.form.txId ?? '')}" placeholder="${esc(W.txHint)}" autocomplete="off" spellcheck="false"></label>` : '';
   const tree_ = bad ? `<p class="ed-note warn">${icon('alert')}${esc(fill(W.found.unreadable, { why: bad }))}</p>` : `<ul class="sej-tree">${treeOf(D, tree, '', S.form.sejAt ?? '', W.root)}</ul>`;
-  const out = result ? (result.refused !== undefined ? `<p class="sej-out refused">${icon('alert')}<span>${esc(fill(W.refused, { code: result.refused }))}</span></p>` : `<pre class="sej-out" data-t="sej-result">${esc(JSON.stringify(result.value, null, 2))}</pre>`) : `<p class="ed-note">${esc(W.noPreview)}</p>`;
+  const out = result ? (result.refused !== undefined ? `<p class="sej-out refused">${icon('alert')}<span>${esc(fill(W.refused, { code: result.refused }))}</span></p>` : `<pre class="sej-out" data-t="sej-result">${paintOf(D, 'json', JSON.stringify(result.value, null, 2))}</pre>`) : `<p class="ed-note">${esc(W.noPreview)}</p>`;
   const finds = found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity === 'danger' ? 'danger' : 'need'}">${icon(x.severity === 'danger' ? 'alert' : 'info')}<code>${esc(x.at)}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.holds)}</p>`;
   const calls = reached.length ? `<p class="ed-note">${icon('connect')}${esc(fill(W.calls, { list: reached.join(', ') }))}</p>` : '';
-  return `<div class="editor sej" data-editor="sej">${head}${txId}<div class="sej-cols"><div>${tree_}${bad ? '' : nodePanelOf(S, D, tree)}</div><div><label class="fld"><span>${esc(W.input)}</span><textarea data-t="input:sejInput" data-form="sejInput" rows="5" class="mono" spellcheck="false">${esc(S.form.sejInput ?? '')}</textarea></label><div class="fld"><span>${esc(W.result)}</span>${out}</div>${finds}${calls}<label class="fld"><span>${esc(W.json)}</span><textarea data-t="input:sej" data-form="sej" rows="8" class="mono" spellcheck="false">${esc(S.form.sej ?? '')}</textarea></label></div></div>${foot(D, W.ok, found.some((x) => x.severity === 'danger'))}</div>`;
+  return `<div class="editor sej" data-editor="sej">${head}${txId}<div class="sej-cols"><div>${tree_}${bad ? '' : nodePanelOf(S, D, tree)}</div><div><label class="fld"><span>${esc(W.input)}</span>${editOf(D, 'json', S.form.sejInput ?? '', 'data-t="input:sejInput" data-form="sejInput" rows="5"')}</label><div class="fld"><span>${esc(W.result)}</span>${out}</div>${finds}${calls}<label class="fld"><span>${esc(W.json)}</span>${editOf(D, 'json', S.form.sej ?? '', 'data-t="input:sej" data-form="sej" rows="8"')}</label></div></div>${foot(D, W.ok, found.some((x) => x.severity === 'danger'))}</div>`;
 }

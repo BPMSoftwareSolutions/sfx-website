@@ -1,5 +1,7 @@
 # Capability foundation
 
+> **Being replaced.** The owner, 2026-12-10: “The UX/UI design seems rigid and very generic, and appears to have deviated from our more in-depth, engineering design approach.” [The transformation](transformation.md) is the plan for what replaces these screens: the Lifecycle view of API catalogue maintenance, built on the lifecycle's own scenario circuit from the estate's own data. Its contracts are drafted and hold (`node scripts/contracts.mjs`). Until the new screens land, the first version below still runs, on its contracts renamed `contracts/first-*`.
+
 Follow a request from discovery to delivery. Inspect the declarations behind nine shared responsibilities, repair a failed decision, and see exactly what proves each readiness claim.
 
 [Review the scenes and screens](index.html) · [Open the workspace](prototype.html) · [Original brief](reusable-foundational-capabilities.md)
@@ -51,10 +53,10 @@ The declaration contract here describes the complete input to this design's two-
 
 | Change | Source |
 | --- | --- |
-| Responsibilities, owners, lifecycle, claims, icons, use case order and screen links | [Foundation data](data/foundation.json) and [contract](contracts/foundation.draft.schema.json) |
-| A request, declaration, variants, decisions, evidence and observations | [Scene documents](data/scenes/) and [contract](contracts/scene.draft.schema.json) |
+| Responsibilities, owners, lifecycle, claims, icons, use case order and screen links | [Foundation data](data/foundation.json) and [contract](contracts/first-foundation.draft.schema.json) |
+| A request, declaration, variants, decisions, evidence and observations | [Scene documents](data/scenes/) and [contract](contracts/first-scene.draft.schema.json) |
 | Transition prerequisites, comparison and digest lineage | [Shared model](js/model.js) |
-| Pinned screen facts | [Observations](data/screens.json) and [view contract](contracts/view.draft.schema.json) |
+| Pinned screen facts | [Observations](data/screens.json) and [view contract](contracts/first-view.draft.schema.json) |
 | Review, workspace, playback and responsive layout | [Renderer](js/page.js) and [styles](styles/foundation.css) |
 
 Add a case as data. Give every decision an admissible choice, a rejected choice and the reason. Keep earlier failures visible. End with recipient evidence. A new case using the same mechanisms needs no renderer branch.

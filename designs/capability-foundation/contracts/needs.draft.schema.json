@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/capability-foundation/needs.draft.json",
+  "title": "What the backend must add for the foundational capabilities",
+  "description": "data/needs.json: every capability a foundational capability relies on that the backend does not serve today. A need another design already records (circuit maintenance's authoring needs, the coding agent's, Run Analysis's) is named under shared by its design and ID and read there, never recorded again; what this design adds is which foundational capabilities rely on it and the beats that show it. A need no design records yet is recorded under needs, in the same shape circuit maintenance's needs have, with the backend that owns it. How each need is made (a command, a contract addition, SQL, an authored capability) is API catalogue maintenance's to draw, on its Consumers view. scripts/check.mjs holds that every provider of standing approved or add in lifecycle.json names a need here, that every shared need exists where it says, and that every beat it cites exists.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "kinds", "shared", "needs"],
+  "properties": {
+    "$schema": { "const": "../contracts/needs.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogue", "kernel", "host", "estate", "identity"],
+      "description": "The backend that owns a need: the API capability catalogue, the kernels, the API host, the estate database, the identity database.",
+      "patternProperties": {
+        "": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph"],
+          "properties": { "word": { "type": "string", "minLength": 1, "maxLength": 40 }, "glyph": { "$ref": "#/$defs/glyph" } }
+        }
+      }
+    },
+    "shared": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["need", "foundations", "seen"],
+        "properties": {
+          "need": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/need" },
+          "foundations": { "$ref": "#/$defs/foundations" },
+          "seen": { "$ref": "#/$defs/beats" }
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "capability", "word", "what", "foundations", "seen"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["catalogue", "kernel", "host", "estate", "identity"] },
+          "capability": { "$ref": "#/$defs/id", "description": "The capability the need is." },
+          "word": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "what": { "type": "string", "minLength": 1, "maxLength": 600, "description": "What it takes, what it answers, what it keeps, and the refusal it gives." },
+          "answers": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$", "maxLength": 40 }, "description": "The outcomes it ends at." },
+          "foundations": { "$ref": "#/$defs/foundations" },
+          "seen": { "$ref": "#/$defs/beats" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 },
+    "foundations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/foundation" } },
+    "beats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/uses.draft.json#/$defs/beat" } }
+  },
+  "examples": [
+    {
+      "$schema": "../contracts/needs.draft.schema.json",
+      "about": "The lease case's needs.",
+      "kinds": {
+        "catalogue": { "word": "API catalogue", "glyph": "catalog" },
+        "kernel": { "word": "Kernels", "glyph": "cube" },
+        "host": { "word": "API host", "glyph": "cloud" },
+        "estate": { "word": "Estate database", "glyph": "database" },
+        "identity": { "word": "Identity database", "glyph": "user" }
+      },
+      "shared": [
+        { "need": "coding-agent#resume-turn", "foundations": ["reconcile"], "seen": ["capability-foundation/lease#resume"] }
+      ],
+      "needs": [
+        {
+          "id": "establish-fulfillment",
+          "kind": "catalogue",
+          "capability": "establish-fulfillment",
+          "word": "Establish fulfillment",
+          "what": "Takes a retained request and its runs, and checks every obligation against its own receipt for the intended audience. Answers FULFILLED with the receipt that closes it, or HELD with the first obligation left unmet. Keeps its verdict with the request.",
+          "answers": ["FULFILLED", "HELD"],
+          "foundations": ["fulfill"],
+          "seen": ["capability-foundation/lease#unfulfilled"]
+        }
+      ]
+    }
+  ]
+}

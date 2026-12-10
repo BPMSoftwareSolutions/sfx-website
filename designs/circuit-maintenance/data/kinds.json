@@ -32,6 +32,7 @@
     "dependency": { "label": "Provider", "glyph": "cluster", "tone": "violet", "where": "@providers.list", "view": "providers", "author": "author-provider", "many": true, "key": "id", "actions": ["pv-source", "pv-port", "pv-port-raw", "pv-credential", "pv-settings", "pv-host", "pv-check", "pv-verify", "pv-open"] },
     "port": { "label": "Port", "glyph": "plug", "tone": "blue", "where": "@providers.ports", "view": "providers", "author": "author-provider", "many": true, "key": "id", "refs": [{ "field": "dependency", "kind": "dependency", "how": "implemented-by" }], "actions": ["pv-entry", "pv-scenario", "pv-verify", "pv-scaffold", "pv-open", "pv-refusal", "pv-api"] }
   },
+  "languages": { "path": "designs/coding-agent/data/languages.json", "uses": ["json"] },
   "estate": { "roles": "models.roles", "mcp.servers": "mcp.servers", "mcp.tools": "mcp.tools", "mcp.tooling": "mcp.tooling", "providers.list": "providers.list", "providers.ports": "providers.ports" },
   "opKinds": {
     "statement": { "word": "statement", "glyph": "database" },
