@@ -1,0 +1,167 @@
+{
+  "id": "delivery",
+  "title": "Prove the recipient can open the result",
+  "icon": "receipt",
+  "group": "Deliver",
+  "request": "Q408",
+  "promise": "Deliver a cited dividend coverage assessment to the analyst.",
+  "audience": "Income analyst",
+  "declaration": {
+    "id": "assess-dividend",
+    "revision": 7,
+    "parent": 6,
+    "intent": "Show the ratio, period and source to the named analyst",
+    "scenario": "assess-dividend.decision",
+    "when": "Input conforms to Statement and the caller holds the scoped grant",
+    "input": "Statement",
+    "event": "Coverage requested",
+    "output": "Report",
+    "profiles": [
+      "Python"
+    ],
+    "effect": "Deliver report D8 to the income analyst",
+    "steps": [
+      {
+        "member": "read-filing@8",
+        "input": "Statement",
+        "output": "StatementFacts"
+      },
+      {
+        "member": "divide-coverage@3",
+        "input": "StatementFacts",
+        "output": "Report"
+      }
+    ],
+    "edges": [
+      "request → 1.input",
+      "1.output → 2.input",
+      "2.output → outcome"
+    ],
+    "vectors": [
+      {
+        "given": "FY25 · cash $12m · dividends $8m",
+        "expect": "1.50× · FY25 · filing p. 42"
+      }
+    ]
+  },
+  "prior": true,
+  "focus": 5,
+  "steps": [
+    {
+      "stage": "Resolve",
+      "action": "Resolve as caller",
+      "title": "The intended caller can select the route",
+      "detail": "Read the route through the caller’s grants and check the selected revision, input contract and bindings.",
+      "facts": {
+        "Caller": "Income analyst",
+        "Route": "assess-dividend",
+        "Input": "Statement",
+        "Bindings": "read-filing@8 → divide-coverage@3"
+      },
+      "state": "ok",
+      "establish": "Resolve",
+      "id": "resolve-as-caller-1"
+    },
+    {
+      "stage": "Execute",
+      "action": "Run the scenario",
+      "title": "The run returned a result",
+      "detail": "Check the pinned revision and effect scope at admission. Keep both member observations with the flight.",
+      "facts": {
+        "Input": "FY25 · cash $12m · dividends $8m",
+        "Result": "1.50× · FY25 · filing p. 42",
+        "Effect key": "Q408/1",
+        "Retained runs": "1"
+      },
+      "state": "ok",
+      "establish": "Execute",
+      "id": "run-the-scenario-2"
+    },
+    {
+      "stage": "Observe",
+      "action": "Read the observations",
+      "title": "The result traces to both members",
+      "detail": "The independent read opens the original input, selected bindings and returned value. The caller can follow each observation to this run.",
+      "facts": {
+        "Input": "FY25 · cash $12m · dividends $8m",
+        "First member": "read-filing@8",
+        "Second member": "divide-coverage@3",
+        "Observed": "1.50× · FY25 · filing p. 42"
+      },
+      "state": "ok",
+      "establish": "Observe",
+      "id": "read-the-observations-3"
+    },
+    {
+      "stage": "Verify",
+      "action": "Compare every criterion",
+      "title": "The observations meet the expectation",
+      "detail": "Check each declared example for each selected language. A negative verdict can be the correct result when the expectation requires rejection.",
+      "facts": {
+        "Criterion": "Show the ratio, period and source to the named analyst",
+        "Expected": "1.50× · FY25 · filing p. 42",
+        "Observed": "1.50× · FY25 · filing p. 42",
+        "Passed": "1 of 1"
+      },
+      "state": "ok",
+      "establish": "Verify",
+      "id": "compare-every-criterion-4"
+    },
+    {
+      "stage": "Fulfill",
+      "action": "Open as the analyst",
+      "title": "The report exists but access fails",
+      "detail": "The producer opened D8. The requested recipient received an access refusal. Keep the verified calculation and repair delivery alone.",
+      "facts": {
+        "Producer": "Readable",
+        "Income analyst": "Access denied",
+        "Remaining": "Recipient access"
+      },
+      "state": "warn",
+      "id": "open-as-the-analyst-5"
+    },
+    {
+      "stage": "Fulfill",
+      "action": "Apply the named grant",
+      "title": "Only the intended analyst gains access",
+      "detail": "The delivery delegation permits this recipient and report. Reopen the same digest as the analyst.",
+      "facts": {
+        "Resource": "D8 · original digest",
+        "Audience": "Income analyst",
+        "Recalculations": "0"
+      },
+      "state": "ok",
+      "id": "apply-the-named-grant-6",
+      "decision": {
+        "question": "What remains after verification?",
+        "right": "Repair access to D8",
+        "wrong": "Recalculate coverage",
+        "reason": "The ratio is already verified. A new calculation leaves the recipient without access."
+      }
+    },
+    {
+      "stage": "Fulfill",
+      "action": "Confirm delivery",
+      "title": "The original request is fulfilled",
+      "detail": "The intended recipient opened the result. The retained request, criterion, run and delivery receipt agree. All required obligations are closed.",
+      "facts": {
+        "Original request": "Q408",
+        "Opened by": "Income analyst",
+        "Delivered": "1.50× · FY25 · filing p. 42",
+        "Outstanding": "0"
+      },
+      "state": "ok",
+      "establish": "Fulfill",
+      "id": "confirm-delivery-7"
+    }
+  ],
+  "selection": 7,
+  "observations": [
+    {
+      "language": "Python",
+      "given": "FY25 · cash $12m · dividends $8m",
+      "actual": "1.50× · FY25 · filing p. 42",
+      "source": "Q408/Python/observation-1"
+    }
+  ]
+}

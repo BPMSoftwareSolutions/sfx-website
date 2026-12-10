@@ -1,0 +1,196 @@
+{
+  "id": "rollback",
+  "title": "Restore service and retire a revision",
+  "icon": "restoration",
+  "group": "Evolve",
+  "request": "Q409",
+  "promise": "Restore billing routing and move every affected consumer safely.",
+  "audience": "Support",
+  "declaration": {
+    "id": "route-ticket",
+    "revision": 7,
+    "parent": 6,
+    "intent": "A duplicate charge reaches Billing",
+    "scenario": "route-ticket.decision",
+    "when": "Input conforms to Ticket and the caller holds the scoped grant",
+    "input": "Ticket",
+    "event": "Ticket received",
+    "output": "Queue",
+    "profiles": [
+      "Node"
+    ],
+    "effect": "Route the ticket to Billing",
+    "steps": [
+      {
+        "member": "read-ticket@2",
+        "input": "Ticket",
+        "output": "TicketFacts"
+      },
+      {
+        "member": "choose-queue@4",
+        "input": "TicketFacts",
+        "output": "Queue"
+      }
+    ],
+    "edges": [
+      "request → 1.input",
+      "1.output → 2.input",
+      "2.output → outcome"
+    ],
+    "vectors": [
+      {
+        "given": "Duplicate charge",
+        "expect": "Billing"
+      }
+    ]
+  },
+  "prior": true,
+  "focus": 1,
+  "steps": [
+    {
+      "stage": "Evolve",
+      "action": "Trace the regression",
+      "title": "Revision 8 routes billing to General",
+      "detail": "Trace the failing example to the changed rule. Locate both callers and the last qualified target before changing the pointer.",
+      "facts": {
+        "Active": "r8 · General",
+        "Last good": "r7 · Billing",
+        "Consumers": "Inbox · bulk import"
+      },
+      "state": "warn",
+      "id": "trace-the-regression-1"
+    },
+    {
+      "stage": "Evolve",
+      "action": "Inspect dependent pins",
+      "title": "One caller follows the pointer and one pins r8",
+      "detail": "Restore the known good digest under a new selection receipt. Move the explicit pin separately. Preserve the run that failed.",
+      "facts": {
+        "Inbox": "Follows active",
+        "Bulk import": "Pinned to r8",
+        "Restore target": "r7"
+      },
+      "state": "ok",
+      "id": "inspect-dependent-pins-2"
+    },
+    {
+      "stage": "Activate",
+      "action": "Restore and move the pin",
+      "title": "Both callers resolve the qualified digest",
+      "detail": "The conditional restoration and the explicit pin move have separate receipts. No current caller requires the bad revision.",
+      "facts": {
+        "Pointer": "r8 → r7",
+        "Bulk import": "r8 → r7",
+        "Historical runs": "Retain r8",
+        "Authority": "Restoration and bulk pin move approved for r7"
+      },
+      "state": "ok",
+      "establish": "Activate",
+      "id": "restore-and-move-the-pin-3",
+      "decision": {
+        "question": "Which callers must move?",
+        "right": "Restore and move the explicit pin",
+        "wrong": "Move the pointer alone",
+        "reason": "Bulk import pins r8 independently. Retirement would strand that caller."
+      }
+    },
+    {
+      "stage": "Resolve",
+      "action": "Resolve as caller",
+      "title": "The intended caller can select the route",
+      "detail": "Read the route through the caller’s grants and check the selected revision, input contract and bindings.",
+      "facts": {
+        "Caller": "Support",
+        "Route": "route-ticket",
+        "Input": "Ticket",
+        "Bindings": "read-ticket@2 → choose-queue@4"
+      },
+      "state": "ok",
+      "establish": "Resolve",
+      "id": "resolve-as-caller-4"
+    },
+    {
+      "stage": "Execute",
+      "action": "Run the scenario",
+      "title": "The run returned a result",
+      "detail": "Check the pinned revision and effect scope at admission. Keep both member observations with the flight.",
+      "facts": {
+        "Input": "Duplicate charge",
+        "Result": "Billing",
+        "Effect key": "Q409/1",
+        "Retained runs": "1"
+      },
+      "state": "ok",
+      "establish": "Execute",
+      "id": "run-the-scenario-5"
+    },
+    {
+      "stage": "Observe",
+      "action": "Read the observations",
+      "title": "The result traces to both members",
+      "detail": "The independent read opens the original input, selected bindings and returned value. The caller can follow each observation to this run.",
+      "facts": {
+        "Input": "Duplicate charge",
+        "First member": "read-ticket@2",
+        "Second member": "choose-queue@4",
+        "Observed": "Billing"
+      },
+      "state": "ok",
+      "establish": "Observe",
+      "id": "read-the-observations-6"
+    },
+    {
+      "stage": "Verify",
+      "action": "Retire revision 8",
+      "title": "The old run still opens at its original digest",
+      "detail": "Retirement excludes r8 from new resolution. The historical receipt and failed example remain readable.",
+      "facts": {
+        "Current dependants": "0 on r8",
+        "Historical read": "r8 · General",
+        "New selections": "r7 · Billing"
+      },
+      "state": "ok",
+      "id": "retire-revision-8-7"
+    },
+    {
+      "stage": "Verify",
+      "action": "Compare every criterion",
+      "title": "The observations meet the expectation",
+      "detail": "Check each declared example for each selected language. A negative verdict can be the correct result when the expectation requires rejection.",
+      "facts": {
+        "Criterion": "A duplicate charge reaches Billing",
+        "Expected": "Billing",
+        "Observed": "Billing",
+        "Passed": "1 of 1"
+      },
+      "state": "ok",
+      "establish": "Verify",
+      "id": "compare-every-criterion-8"
+    },
+    {
+      "stage": "Fulfill",
+      "action": "Confirm delivery",
+      "title": "The original request is fulfilled",
+      "detail": "The intended recipient opened the result. The retained request, criterion, run and delivery receipt agree. All required obligations are closed.",
+      "facts": {
+        "Original request": "Q409",
+        "Opened by": "Support",
+        "Delivered": "Billing",
+        "Outstanding": "0"
+      },
+      "state": "ok",
+      "establish": "Fulfill",
+      "id": "confirm-delivery-9"
+    }
+  ],
+  "selection": 8,
+  "restoreFrom": 8,
+  "observations": [
+    {
+      "language": "Node",
+      "given": "Duplicate charge",
+      "actual": "Billing",
+      "source": "Q409/Node/observation-1"
+    }
+  ]
+}

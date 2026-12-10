@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "scene": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "heading": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "receipt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "warning": {
+      "type": "boolean"
+    },
+    "done": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "scene",
+    "at",
+    "heading",
+    "action",
+    "selected",
+    "revision",
+    "claims",
+    "receipt",
+    "warning",
+    "done"
+  ],
+  "additionalProperties": false
+}

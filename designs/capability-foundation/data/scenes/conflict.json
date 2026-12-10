@@ -1,0 +1,410 @@
+{
+  "id": "conflict",
+  "title": "Rebase a competing publication",
+  "icon": "difference",
+  "group": "Evolve",
+  "request": "Q406",
+  "promise": "Keep the new zone rule and add free delivery at $50.",
+  "audience": "Checkout",
+  "declaration": {
+    "id": "quote-delivery",
+    "revision": 9,
+    "parent": 8,
+    "intent": "Zone B is eligible at the inclusive threshold",
+    "scenario": "quote-delivery.decision",
+    "when": "Input conforms to Basket and the caller holds the scoped grant",
+    "input": "Basket",
+    "event": "Delivery quoted",
+    "output": "Fee",
+    "profiles": [
+      "Python"
+    ],
+    "effect": "Read delivery rules",
+    "steps": [
+      {
+        "member": "resolve-zone@6",
+        "input": "Basket",
+        "output": "BasketFacts"
+      },
+      {
+        "member": "quote-fee@3",
+        "input": "BasketFacts",
+        "output": "Fee"
+      }
+    ],
+    "edges": [
+      "request → 1.input",
+      "1.output → 2.input",
+      "2.output → outcome"
+    ],
+    "vectors": [
+      {
+        "given": "Zone B · $50.00",
+        "expect": "$0.00 delivery"
+      },
+      {
+        "given": "Zone B · $49.99",
+        "expect": "Standard fee"
+      }
+    ]
+  },
+  "prior": false,
+  "focus": 8,
+  "steps": [
+    {
+      "stage": "Evolve",
+      "action": "Review the change",
+      "title": "The prior basis is retained",
+      "detail": "Compare the selected parent, affected callers and original expectation. Keep the earlier receipts accessible when the selection changes.",
+      "facts": {
+        "Affected route": "quote-delivery",
+        "Caller": "Checkout",
+        "History": "Retained by revision"
+      },
+      "state": "ok",
+      "revision": 8,
+      "id": "review-the-change-1"
+    },
+    {
+      "stage": "Discover",
+      "action": "Resolve the request",
+      "title": "One obligation needs composition",
+      "detail": "The catalogue compared existing routes with the retained request. Reuse both named members and supply the missing relationship.",
+      "facts": {
+        "Reusable": "resolve-zone@5 · quote-fee@3",
+        "Missing": "Zone B is eligible at the inclusive threshold",
+        "Request": "Q406"
+      },
+      "state": "ok",
+      "revision": 8,
+      "id": "resolve-the-request-2"
+    },
+    {
+      "stage": "Specify",
+      "action": "Keep the promise",
+      "title": "The original criteria are fixed",
+      "detail": "Retain the feature, scenario and equivalent executable description together. A later repair must still meet the same expectation.",
+      "facts": {
+        "Given": "Zone B · $50.00",
+        "When": "Delivery quoted",
+        "Then": "$0.00 delivery",
+        "Recipient": "Checkout"
+      },
+      "state": "ok",
+      "revision": 8,
+      "id": "keep-the-promise-3"
+    },
+    {
+      "stage": "Declare",
+      "action": "Store the declaration",
+      "title": "The complete document has an identity",
+      "detail": "The catalogue composes and hashes the whole document. The estate stores it as supplied against the expected parent. Inspect both typed members below.",
+      "facts": {
+        "First": "resolve-zone@5",
+        "Then": "quote-fee@3",
+        "Effect": "Read delivery rules"
+      },
+      "state": "ok",
+      "revision": 8,
+      "establish": "Declare",
+      "id": "store-the-declaration-4"
+    },
+    {
+      "stage": "Validate",
+      "action": "Check completeness",
+      "title": "The selected profile passes",
+      "detail": "Both bindings resolve. Rebuilding the same inputs gives the same digest. The readback matches the stored revision.",
+      "facts": {
+        "Profile": "Foundation v1 · structural checks",
+        "Languages": "Python",
+        "Vectors": "2 required per profile",
+        "MCP inquiry checks": "Not applicable · internal route"
+      },
+      "state": "ok",
+      "revision": 8,
+      "establish": "Validate",
+      "id": "check-completeness-5"
+    },
+    {
+      "stage": "Authorize",
+      "action": "Check authority",
+      "title": "The reviewed effects are in scope",
+      "detail": "The decision covers the pinned manifest, the named caller and this effect. Admission checks that the delegation still applies.",
+      "facts": {
+        "Principal": "Checkout",
+        "Effect": "Read delivery rules",
+        "Decision": "Granted · this flight only"
+      },
+      "state": "ok",
+      "revision": 8,
+      "establish": "Authorize",
+      "id": "check-authority-6"
+    },
+    {
+      "stage": "Publish",
+      "action": "Publish candidate",
+      "title": "The candidate is immutable",
+      "detail": "The publication receipt names the exact candidate and expected parent. Serving continues on the current selection until activation.",
+      "facts": {
+        "Candidate": "quote-delivery",
+        "Parent check": "Required at activation",
+        "Selection": "Unchanged"
+      },
+      "state": "ok",
+      "revision": 8,
+      "establish": "Publish",
+      "id": "publish-candidate-7"
+    },
+    {
+      "stage": "Activate",
+      "action": "Check the active parent",
+      "title": "Another operator selected revision 8",
+      "detail": "The conditional write refuses the stale parent. Compare the intervening change with the proposed threshold.",
+      "facts": {
+        "Expected": "r7",
+        "Actual": "r8 · adds zone B",
+        "Pointer": "Unchanged",
+        "Parent identity": "r8 · independent zone change · distinct from our r8 candidate"
+      },
+      "state": "warn",
+      "revision": 8,
+      "id": "check-the-active-parent-8",
+      "observedParent": 8
+    },
+    {
+      "stage": "Activate",
+      "action": "Compare both changes",
+      "title": "The rules touch different decisions",
+      "detail": "Carry zone B forward. Rebuild against r8, rerun both sets of vectors and bind a fresh decision to the new digest.",
+      "facts": {
+        "Their change": "Include zone B",
+        "Our change": "Free delivery from $50",
+        "Merge": "Both obligations retained"
+      },
+      "state": "ok",
+      "revision": 9,
+      "id": "compare-both-changes-9",
+      "decision": {
+        "question": "The selected parent changed. How should the candidate proceed?",
+        "right": "Rebase and requalify",
+        "wrong": "Overwrite the active pointer",
+        "reason": "The expected parent is stale. Overwriting would discard the zone change."
+      }
+    },
+    {
+      "stage": "Declare",
+      "action": "Store the declaration",
+      "title": "The complete document has an identity",
+      "detail": "The catalogue composes and hashes the whole document. The estate stores it as supplied against the expected parent. Inspect both typed members below.",
+      "facts": {
+        "First": "resolve-zone@6",
+        "Then": "quote-fee@3",
+        "Effect": "Read delivery rules"
+      },
+      "state": "ok",
+      "revision": 9,
+      "id": "store-the-declaration-10",
+      "establish": "Declare"
+    },
+    {
+      "stage": "Validate",
+      "action": "Check completeness",
+      "title": "The selected profile passes",
+      "detail": "Both bindings resolve. Rebuilding the same inputs gives the same digest. The readback matches the stored revision.",
+      "facts": {
+        "Profile": "Foundation v1 · structural checks",
+        "Languages": "Python",
+        "Vectors": "2 required per profile",
+        "MCP inquiry checks": "Not applicable · internal route"
+      },
+      "state": "ok",
+      "revision": 9,
+      "id": "check-completeness-11",
+      "establish": "Validate"
+    },
+    {
+      "stage": "Authorize",
+      "action": "Check authority",
+      "title": "The reviewed effects are in scope",
+      "detail": "The decision covers the pinned manifest, the named caller and this effect. Admission checks that the delegation still applies.",
+      "facts": {
+        "Principal": "Checkout",
+        "Effect": "Read delivery rules",
+        "Decision": "Granted · this flight only"
+      },
+      "state": "ok",
+      "revision": 9,
+      "id": "check-authority-12",
+      "establish": "Authorize"
+    },
+    {
+      "stage": "Publish",
+      "action": "Publish candidate",
+      "title": "The candidate is immutable",
+      "detail": "The publication receipt names the exact candidate and expected parent. Serving continues on the current selection until activation.",
+      "facts": {
+        "Candidate": "quote-delivery",
+        "Parent check": "Required at activation",
+        "Selection": "Unchanged"
+      },
+      "state": "ok",
+      "revision": 9,
+      "id": "publish-candidate-13",
+      "establish": "Publish"
+    },
+    {
+      "stage": "Activate",
+      "action": "Activate candidate",
+      "title": "The conditional selection succeeded",
+      "detail": "All required fixtures agreed. Read the selected digest independently and preserve the previous pointer in history.",
+      "facts": {
+        "Fixture failures": "0",
+        "Parent": "Matched at write",
+        "Readback": "Selected digest matches"
+      },
+      "state": "ok",
+      "revision": 9,
+      "establish": "Activate",
+      "id": "activate-candidate-14"
+    },
+    {
+      "stage": "Resolve",
+      "action": "Resolve as caller",
+      "title": "The intended caller can select the route",
+      "detail": "Read the route through the caller’s grants and check the selected revision, input contract and bindings.",
+      "facts": {
+        "Caller": "Checkout",
+        "Route": "quote-delivery",
+        "Input": "Basket",
+        "Bindings": "resolve-zone@6 → quote-fee@3"
+      },
+      "state": "ok",
+      "revision": 9,
+      "establish": "Resolve",
+      "id": "resolve-as-caller-15"
+    },
+    {
+      "stage": "Execute",
+      "action": "Run the scenario",
+      "title": "The run returned a result",
+      "detail": "Check the pinned revision and effect scope at admission. Keep both member observations with the flight.",
+      "facts": {
+        "Input": "Zone B · $50.00",
+        "Result": "$0.00 delivery",
+        "Effect key": "Q406/1",
+        "Retained runs": "1"
+      },
+      "state": "ok",
+      "revision": 9,
+      "establish": "Execute",
+      "id": "run-the-scenario-16"
+    },
+    {
+      "stage": "Observe",
+      "action": "Read the observations",
+      "title": "The result traces to both members",
+      "detail": "The independent read opens the original input, selected bindings and returned value. The caller can follow each observation to this run.",
+      "facts": {
+        "Input": "Zone B · $50.00",
+        "First member": "resolve-zone@6",
+        "Second member": "quote-fee@3",
+        "Observed": "$0.00 delivery"
+      },
+      "state": "ok",
+      "revision": 9,
+      "establish": "Observe",
+      "id": "read-the-observations-17"
+    },
+    {
+      "stage": "Verify",
+      "action": "Compare every criterion",
+      "title": "The observations meet the expectation",
+      "detail": "Check each declared example for each selected language. A negative verdict can be the correct result when the expectation requires rejection.",
+      "facts": {
+        "Criterion": "Zone B is eligible at the inclusive threshold",
+        "Expected": "$0.00 delivery",
+        "Observed": "$0.00 delivery",
+        "Passed": "2 of 2"
+      },
+      "state": "ok",
+      "revision": 9,
+      "establish": "Verify",
+      "id": "compare-every-criterion-18"
+    },
+    {
+      "stage": "Fulfill",
+      "action": "Confirm delivery",
+      "title": "The original request is fulfilled",
+      "detail": "The intended recipient opened the result. The retained request, criterion, run and delivery receipt agree. All required obligations are closed.",
+      "facts": {
+        "Original request": "Q406",
+        "Opened by": "Checkout",
+        "Delivered": "$0.00 delivery",
+        "Outstanding": "0"
+      },
+      "state": "ok",
+      "revision": 9,
+      "establish": "Fulfill",
+      "id": "confirm-delivery-19"
+    }
+  ],
+  "selection": 7,
+  "bases": {
+    "8": {
+      "id": "quote-delivery",
+      "revision": 8,
+      "parent": 7,
+      "intent": "Zone B is eligible at the inclusive threshold",
+      "scenario": "quote-delivery.decision",
+      "when": "Input conforms to Basket and the caller holds the scoped grant",
+      "input": "Basket",
+      "event": "Delivery quoted",
+      "output": "Fee",
+      "profiles": [
+        "Python"
+      ],
+      "effect": "Read delivery rules",
+      "steps": [
+        {
+          "member": "resolve-zone@5",
+          "input": "Basket",
+          "output": "BasketFacts"
+        },
+        {
+          "member": "quote-fee@3",
+          "input": "BasketFacts",
+          "output": "Fee"
+        }
+      ],
+      "edges": [
+        "request → 1.input",
+        "1.output → 2.input",
+        "2.output → outcome"
+      ],
+      "vectors": [
+        {
+          "given": "Zone A · $50.00",
+          "expect": "$0.00 delivery"
+        },
+        {
+          "given": "Zone A · $49.99",
+          "expect": "Standard fee"
+        }
+      ]
+    }
+  },
+  "observations": [
+    {
+      "language": "Python",
+      "given": "Zone B · $50.00",
+      "actual": "$0.00 delivery",
+      "source": "Q406/Python/observation-1"
+    },
+    {
+      "language": "Python",
+      "given": "Zone B · $49.99",
+      "actual": "Standard fee",
+      "source": "Q406/Python/observation-2"
+    }
+  ]
+}

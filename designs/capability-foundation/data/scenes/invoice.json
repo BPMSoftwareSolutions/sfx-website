@@ -1,0 +1,336 @@
+{
+  "id": "invoice",
+  "title": "Repair a dependency across languages",
+  "icon": "binding",
+  "group": "Build",
+  "request": "Q403",
+  "promise": "Round the invoice once, at the invoice boundary.",
+  "audience": "Accounts",
+  "declaration": {
+    "id": "price-invoice",
+    "revision": 7,
+    "parent": 6,
+    "intent": "Round half to even at two decimals",
+    "scenario": "price-invoice.decision",
+    "when": "Input conforms to Amount and the caller holds the scoped grant",
+    "input": "Amount",
+    "event": "Invoice priced",
+    "output": "Money",
+    "profiles": [
+      "Node",
+      "Python",
+      "C#"
+    ],
+    "effect": "Read invoice I-92",
+    "steps": [
+      {
+        "member": "read-amount@3",
+        "input": "Amount",
+        "output": "AmountFacts"
+      },
+      {
+        "member": "round-even@5",
+        "input": "AmountFacts",
+        "output": "Money"
+      }
+    ],
+    "edges": [
+      "request → 1.input",
+      "1.output → 2.input",
+      "2.output → outcome"
+    ],
+    "vectors": [
+      {
+        "given": "USD 10.125",
+        "expect": "USD 10.12"
+      },
+      {
+        "given": "USD 10.115",
+        "expect": "USD 10.12"
+      },
+      {
+        "given": "USD 10.135",
+        "expect": "USD 10.14"
+      }
+    ]
+  },
+  "prior": false,
+  "focus": 4,
+  "steps": [
+    {
+      "stage": "Discover",
+      "action": "Resolve the request",
+      "title": "One obligation needs composition",
+      "detail": "The catalogue compared existing routes with the retained request. Reuse both named members and supply the missing relationship.",
+      "facts": {
+        "Reusable": "read-amount@3 · round-even@5",
+        "Missing": "Round half to even at two decimals",
+        "Request": "Q403"
+      },
+      "state": "ok",
+      "id": "resolve-the-request-1"
+    },
+    {
+      "stage": "Specify",
+      "action": "Keep the promise",
+      "title": "The original criteria are fixed",
+      "detail": "Retain the feature, scenario and equivalent executable description together. A later repair must still meet the same expectation.",
+      "facts": {
+        "Given": "USD 10.125",
+        "When": "Invoice priced",
+        "Then": "USD 10.12",
+        "Recipient": "Accounts"
+      },
+      "state": "ok",
+      "id": "keep-the-promise-2"
+    },
+    {
+      "stage": "Declare",
+      "action": "Inspect the dependency",
+      "title": "The decimal policy needs a grammar and a library",
+      "detail": "Pin the decimal realization, its transitive dependencies and each supported language profile. Materialize the admitted bytes in memory.",
+      "facts": {
+        "Dependency": "decimal-even r5",
+        "Closure": "decimal-core r2 · rounding rules r3",
+        "Profiles": "Node · Python · C#"
+      },
+      "state": "ok",
+      "id": "inspect-the-dependency-3"
+    },
+    {
+      "stage": "Validate",
+      "action": "Compare three trials",
+      "title": "C# rounds the tie upward",
+      "detail": "Inspect the exact midpoint and binding. The original expectation stays fixed across all three profiles.",
+      "facts": {
+        "Node": "10.12 · pass",
+        "Python": "10.12 · pass",
+        "C#": "10.13 · fail"
+      },
+      "state": "warn",
+      "id": "compare-three-trials-4"
+    },
+    {
+      "stage": "Validate",
+      "action": "Bind the even rounding policy",
+      "title": "All three profiles now agree",
+      "detail": "The repaired mapping passes the midpoint and adjacent values. The catalogue retains the failed trial separately.",
+      "facts": {
+        "Realization": "In memory from the pinned declaration",
+        "10.115 / 10.125 / 10.135": "10.12 / 10.12 / 10.14",
+        "Profiles": "3 of 3 agree · 9 observations"
+      },
+      "state": "ok",
+      "id": "bind-the-even-rounding-policy-5",
+      "decision": {
+        "question": "How should the midpoint be repaired?",
+        "right": "Bind half to even",
+        "wrong": "Accept 10.13",
+        "reason": "The retained midpoint expectation is 10.12. Changing it would narrow the promise."
+      }
+    },
+    {
+      "stage": "Declare",
+      "action": "Store the declaration",
+      "title": "The complete document has an identity",
+      "detail": "The catalogue composes and hashes the whole document. The estate stores it as supplied against the expected parent. Inspect both typed members below.",
+      "facts": {
+        "First": "read-amount@3",
+        "Then": "round-even@5",
+        "Effect": "Read invoice I-92"
+      },
+      "state": "ok",
+      "establish": "Declare",
+      "id": "store-the-declaration-6"
+    },
+    {
+      "stage": "Validate",
+      "action": "Check completeness",
+      "title": "The selected profile passes",
+      "detail": "Both bindings resolve. Rebuilding the same inputs gives the same digest. The readback matches the stored revision.",
+      "facts": {
+        "Profile": "Foundation v1 · structural checks",
+        "Languages": "Node · Python · C#",
+        "Vectors": "3 required per profile",
+        "MCP inquiry checks": "Not applicable · internal route"
+      },
+      "state": "ok",
+      "establish": "Validate",
+      "id": "check-completeness-7"
+    },
+    {
+      "stage": "Authorize",
+      "action": "Check authority",
+      "title": "The reviewed effects are in scope",
+      "detail": "The decision covers the pinned manifest, the named caller and this effect. Admission checks that the delegation still applies.",
+      "facts": {
+        "Principal": "Accounts",
+        "Effect": "Read invoice I-92",
+        "Decision": "Granted · this flight only"
+      },
+      "state": "ok",
+      "establish": "Authorize",
+      "id": "check-authority-8"
+    },
+    {
+      "stage": "Publish",
+      "action": "Publish candidate",
+      "title": "The candidate is immutable",
+      "detail": "The publication receipt names the exact candidate and expected parent. Serving continues on the current selection until activation.",
+      "facts": {
+        "Candidate": "price-invoice",
+        "Parent check": "Required at activation",
+        "Selection": "Unchanged"
+      },
+      "state": "ok",
+      "establish": "Publish",
+      "id": "publish-candidate-9"
+    },
+    {
+      "stage": "Activate",
+      "action": "Activate candidate",
+      "title": "The conditional selection succeeded",
+      "detail": "All required fixtures agreed. Read the selected digest independently and preserve the previous pointer in history.",
+      "facts": {
+        "Fixture failures": "0",
+        "Parent": "Matched at write",
+        "Readback": "Selected digest matches"
+      },
+      "state": "ok",
+      "establish": "Activate",
+      "id": "activate-candidate-10"
+    },
+    {
+      "stage": "Resolve",
+      "action": "Resolve as caller",
+      "title": "The intended caller can select the route",
+      "detail": "Read the route through the caller’s grants and check the selected revision, input contract and bindings.",
+      "facts": {
+        "Caller": "Accounts",
+        "Route": "price-invoice",
+        "Input": "Amount",
+        "Bindings": "read-amount@3 → round-even@5"
+      },
+      "state": "ok",
+      "establish": "Resolve",
+      "id": "resolve-as-caller-11"
+    },
+    {
+      "stage": "Execute",
+      "action": "Run the scenario",
+      "title": "The run returned a result",
+      "detail": "Check the pinned revision and effect scope at admission. Keep both member observations with the flight.",
+      "facts": {
+        "Input": "USD 10.125",
+        "Result": "USD 10.12",
+        "Effect key": "Q403/1",
+        "Retained runs": "1"
+      },
+      "state": "ok",
+      "establish": "Execute",
+      "id": "run-the-scenario-12"
+    },
+    {
+      "stage": "Observe",
+      "action": "Read the observations",
+      "title": "The result traces to both members",
+      "detail": "The independent read opens the original input, selected bindings and returned value. The caller can follow each observation to this run.",
+      "facts": {
+        "Input": "USD 10.125",
+        "First member": "read-amount@3",
+        "Second member": "round-even@5",
+        "Observed": "USD 10.12"
+      },
+      "state": "ok",
+      "establish": "Observe",
+      "id": "read-the-observations-13"
+    },
+    {
+      "stage": "Verify",
+      "action": "Compare every criterion",
+      "title": "The observations meet the expectation",
+      "detail": "Check each declared example for each selected language. A negative verdict can be the correct result when the expectation requires rejection.",
+      "facts": {
+        "Criterion": "Round half to even at two decimals",
+        "Expected": "USD 10.12",
+        "Observed": "USD 10.12",
+        "Passed": "9 of 9"
+      },
+      "state": "ok",
+      "establish": "Verify",
+      "id": "compare-every-criterion-14"
+    },
+    {
+      "stage": "Fulfill",
+      "action": "Confirm delivery",
+      "title": "The original request is fulfilled",
+      "detail": "The intended recipient opened the result. The retained request, criterion, run and delivery receipt agree. All required obligations are closed.",
+      "facts": {
+        "Original request": "Q403",
+        "Opened by": "Accounts",
+        "Delivered": "USD 10.12",
+        "Outstanding": "0"
+      },
+      "state": "ok",
+      "establish": "Fulfill",
+      "id": "confirm-delivery-15"
+    }
+  ],
+  "selection": 6,
+  "observations": [
+    {
+      "language": "Node",
+      "given": "USD 10.125",
+      "actual": "USD 10.12",
+      "source": "Q403/Node/observation-1"
+    },
+    {
+      "language": "Node",
+      "given": "USD 10.115",
+      "actual": "USD 10.12",
+      "source": "Q403/Node/observation-2"
+    },
+    {
+      "language": "Node",
+      "given": "USD 10.135",
+      "actual": "USD 10.14",
+      "source": "Q403/Node/observation-3"
+    },
+    {
+      "language": "Python",
+      "given": "USD 10.125",
+      "actual": "USD 10.12",
+      "source": "Q403/Python/observation-1"
+    },
+    {
+      "language": "Python",
+      "given": "USD 10.115",
+      "actual": "USD 10.12",
+      "source": "Q403/Python/observation-2"
+    },
+    {
+      "language": "Python",
+      "given": "USD 10.135",
+      "actual": "USD 10.14",
+      "source": "Q403/Python/observation-3"
+    },
+    {
+      "language": "C#",
+      "given": "USD 10.125",
+      "actual": "USD 10.12",
+      "source": "Q403/C#/observation-1"
+    },
+    {
+      "language": "C#",
+      "given": "USD 10.115",
+      "actual": "USD 10.12",
+      "source": "Q403/C#/observation-2"
+    },
+    {
+      "language": "C#",
+      "given": "USD 10.135",
+      "actual": "USD 10.14",
+      "source": "Q403/C#/observation-3"
+    }
+  ]
+}
