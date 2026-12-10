@@ -74,7 +74,7 @@ export function repoFacts(o, ctx) {
     case 'checks': {
       const c = checksOf(D, R, n), all = c.reduce((a, x) => a + x.rows.length, 0), same = c.reduce((a, x) => a + x.same, 0), differs = all - same;
       const inPrograms = c.filter((x) => x.same < x.rows.length).length;
-      return { revision: n, n: all, same, differs, circuits: c.length, tests: c.reduce((a, x) => a + x.tests.length, 0), result: differs ? fill(W.checks.differ, { n: differs, of: inPrograms }) : W.checks.allSame, runtime: D.programs[R.programs[0]].observed?.runtime ?? '' };
+      return { revision: n, n: all, same, differs, circuits: c.length, tests: c.reduce((a, x) => a + x.tests.length, 0), result: differs === 1 ? W.checks.differsOne : differs ? fill(W.checks.differ, { n: differs, of: inPrograms }) : W.checks.allSame, runtime: D.programs[R.programs[0]].observed?.runtime ?? '' };
     }
     default: return {};
   }

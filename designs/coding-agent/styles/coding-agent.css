@@ -210,6 +210,46 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
 .ca-guide-pop b { display: block; color: var(--text); font-weight: 600; }
 .ca-guide:hover .ca-guide-pop, .ca-guide:focus-visible .ca-guide-pop { opacity: 1; visibility: visible; }
 
+/* Code whose functions become capabilities (js/reuse.js): the import graph, each function a tick by what it becomes; the verdicts and effects
+ * as guides that say what they stand for; each function as it was and as it is now. */
+.ca-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
+.ca-legend-i { display: inline-flex; align-items: center; gap: 6px; }
+.ca-graph { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 6px; }
+.ca-graph-col { flex: 1 1 170px; display: grid; align-content: start; gap: 6px; min-width: 0; }
+.ca-graph-col h4 { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ca-mod { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px 6px; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); font-size: 12.5px; outline: none; cursor: pointer; }
+.ca-mod > b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-mod > svg { color: var(--muted); }
+.ca-mod.v-capability { border-color: rgba(var(--green-rgb), .55); }
+.ca-mod.v-capability > svg { color: var(--green); }
+.ca-mod .ca-ticks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px; }
+.ca-mod:hover, .ca-mod:focus-visible { border-color: var(--accent-2); }
+.ca-mod:focus-visible, .ca-verdict:focus-visible { box-shadow: 0 0 0 2px var(--accent-2); }
+.ca-mod:hover .ca-guide-pop, .ca-mod:focus-visible .ca-guide-pop, .ca-verdict:hover .ca-guide-pop, .ca-verdict:focus-visible .ca-guide-pop { opacity: 1; visibility: visible; }
+.ca-tick { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--line-2); }
+.ca-tick.v-capability { background: var(--green); }
+.ca-tick.v-could { background: var(--accent-3); }
+.ca-tick.v-waits { background: var(--gold); }
+.ca-tick.v-code { background: var(--muted-2); }
+.ca-verdicts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.ca-verdict { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); outline: none; }
+.ca-verdict > svg { width: 20px; height: 20px; color: var(--muted); }
+.ca-verdict > b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.ca-verdict > span:not(.ca-guide-pop) { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.ca-verdict.v-capability { border-color: rgba(var(--green-rgb), .55); }
+.ca-verdict.v-capability > svg { color: var(--green); }
+.ca-verdict.v-could > svg { color: var(--accent-3); }
+.ca-verdict.v-waits > svg { color: var(--gold); }
+.ca-guides-row { display: flex; flex-wrap: wrap; margin: 4px 0 8px; }
+td > .ca-guides-row { margin: 0; }
+.ca-guide-wide { width: auto; padding: 0 8px; gap: 5px; grid-auto-flow: column; }
+.ca-guide-wide small { font-size: 12px; color: var(--text); }
+.ca-names { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 10px; }
+.ca-names code { font-size: 12px; color: var(--accent-3); }
+.ca-eff-h { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; font-size: 13px; }
+.ca-change { margin: 10px 0 14px; }
+.ca-change-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; font-size: 13px; }
+
 /* Phones: the same conversation, narrower. */
 @media (max-width: 560px) {
   .ca-app .wb-page-title, .ca-app .wb-crumb-sep { display: none; }
@@ -220,6 +260,7 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
   .ca-ba { grid-template-columns: minmax(0, 1fr); }
   .ca-kv { grid-template-columns: minmax(0, 1fr); }
   .ca-kv dd { margin-bottom: 4px; }
+  .ca-verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ca-away { inset: 0; }
 }
 

@@ -60,7 +60,10 @@ for (const [i, el] of screens.entries()) {
   requestAnimationFrame(() => {
     if (!v) return;
     const a = th.anchor ? /** @type {HTMLElement | null} */ (el.querySelector(`[data-t="${CSS.escape(`d:${th.anchor}`)}"]`)) : null;
-    v.scrollTop = th.follow || !a ? v.scrollHeight : a.offsetTop - 120;
+    // Where the anchor stands in the conversation's own scroll, wherever it is laid out (offsetTop counts from its nearest positioned
+    // ancestor, which a later turn is), on the screen's own scale.
+    const k = v.getBoundingClientRect().height / v.offsetHeight || 1;
+    v.scrollTop = th.follow || !a ? v.scrollHeight : v.scrollTop + (a.getBoundingClientRect().top - v.getBoundingClientRect().top) / k - 120;
   });
 }
 scale();

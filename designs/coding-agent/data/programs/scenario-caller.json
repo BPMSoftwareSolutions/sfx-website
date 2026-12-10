@@ -1,0 +1,1548 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "scenario-caller",
+  "simulated": true,
+  "about": "The live circuit's reading of which cell of a run's graph calls a scenario, which traversal.js calls beside its own module to place a nested scenario under the step that invoked it. A scenario's caller is the invoking cell its one return edge goes back to; a shared or malformed return names no caller. It takes and gives data and does nothing else, so it becomes one capability every client that draws a run's graph binds. The graphs are the design's own: place-order calling the warehouse's pricing.",
+  "title": "The cell that calls a scenario, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/execution-cursor.js",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/execution-cursor",
+    "member": "scenarioCaller",
+    "params": [
+      "graph",
+      "scenario"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "export function scenarioCaller(",
+      "kind": "signature",
+      "says": "traversal.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameters are the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "graph",
+      "lines": [
+        6,
+        6
+      ],
+      "text": "export function scenarioCaller(graph",
+      "kind": "parameter",
+      "says": "graph becomes a required field: the run's graph, its cells and its edges.",
+      "becomes": {
+        "part": "field:graph"
+      }
+    },
+    {
+      "id": "not-a-scenario",
+      "lines": [
+        7,
+        7
+      ],
+      "text": "if (scenario?.altitude !== 'scenario') return null;",
+      "kind": "guard",
+      "says": "A cell that isn't a scenario has no caller: NO_CALLER.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller"
+      }
+    },
+    {
+      "id": "altitude",
+      "lines": [
+        7,
+        7
+      ],
+      "text": "scenario?.altitude !== 'scenario'",
+      "kind": "condition",
+      "says": "The cell's altitude is scenario.",
+      "becomes": {
+        "part": "operation:returns",
+        "step": "returns",
+        "ptr": "/fields/scenario"
+      }
+    },
+    {
+      "id": "returns",
+      "lines": [
+        8,
+        8
+      ],
+      "text": "graph.edges.filter(",
+      "kind": "branch",
+      "says": "The edges that aren't its returns are dropped: a filter.",
+      "becomes": {
+        "part": "operation:returns",
+        "step": "returns",
+        "ptr": "/fields/edges/then"
+      }
+    },
+    {
+      "id": "return-kind",
+      "lines": [
+        8,
+        8
+      ],
+      "text": "edge.kind === 'return'",
+      "kind": "condition",
+      "says": "An edge that returns.",
+      "becomes": {
+        "part": "operation:returns",
+        "step": "returns",
+        "ptr": "/fields/edges/then/where/when"
+      }
+    },
+    {
+      "id": "from-it",
+      "lines": [
+        8,
+        8
+      ],
+      "text": "edge.from.cellId === scenario.cellId",
+      "kind": "condition",
+      "says": "That leaves the scenario.",
+      "becomes": {
+        "part": "operation:returns",
+        "step": "returns",
+        "ptr": "/fields/edges/then/where/then"
+      }
+    },
+    {
+      "id": "one",
+      "lines": [
+        9,
+        9
+      ],
+      "text": "returns.length !== 1",
+      "kind": "condition",
+      "says": "Exactly one return: a shared one names no caller.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/when"
+      }
+    },
+    {
+      "id": "its-port",
+      "lines": [
+        9,
+        9
+      ],
+      "text": "returns[0].from.portId !== scenario.ports?.outcome?.portId",
+      "kind": "condition",
+      "says": "It leaves from the scenario's own outcome port.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/then/when"
+      }
+    },
+    {
+      "id": "outcome-port",
+      "lines": [
+        9,
+        9
+      ],
+      "text": "scenario.ports?.outcome?.portId",
+      "kind": "lookup",
+      "says": "The scenario's outcome port, nothing where it has none.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/then/when/right"
+      }
+    },
+    {
+      "id": "malformed",
+      "lines": [
+        9,
+        9
+      ],
+      "text": "if (returns.length !== 1 || returns[0].from.portId !== scenario.ports?.outcome?.portId) return null;",
+      "kind": "guard",
+      "says": "A shared or malformed return names no caller: NO_CALLER.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller"
+      }
+    },
+    {
+      "id": "find",
+      "lines": [
+        11,
+        11
+      ],
+      "text": "graph.cells.find(",
+      "kind": "branch",
+      "says": "The first cell that holds the test: find, nothing where none does.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/then/then"
+      }
+    },
+    {
+      "id": "invokes",
+      "lines": [
+        11,
+        11
+      ],
+      "text": "cell.authorityId === 'operation:invoke-scenario'",
+      "kind": "condition",
+      "says": "The cell invokes a scenario.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/then/then/where/then/when"
+      }
+    },
+    {
+      "id": "invoke-name",
+      "lines": [
+        11,
+        11
+      ],
+      "text": "'operation:invoke-scenario'",
+      "kind": "constant",
+      "says": "The authority that invokes a scenario becomes a literal.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/then/then/where/then/when/right"
+      }
+    },
+    {
+      "id": "back-to-it",
+      "lines": [
+        12,
+        12
+      ],
+      "text": "edge.to.portId === cell.ports?.outcome?.portId",
+      "kind": "condition",
+      "says": "The return comes back to the cell's own outcome port.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/bindings/cell/then/then/then/where/then/then"
+      }
+    },
+    {
+      "id": "or-nothing",
+      "lines": [
+        12,
+        12
+      ],
+      "text": "?? null",
+      "kind": "default",
+      "says": "Nothing where no cell holds the test: NO_CALLER.",
+      "becomes": {
+        "part": "operation:caller",
+        "step": "caller",
+        "ptr": "/value/fields/decision"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        11,
+        11
+      ],
+      "text": "return graph.cells",
+      "kind": "return",
+      "says": "The calling cell is what the circuit carries.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "scenario-caller",
+      "promise": "Find the cell of a run's graph that calls a scenario.",
+      "intent": "Take the scenario's one return edge and find the cell that invokes a scenario at the port it returns to; a shared or malformed return names no caller.",
+      "outcome": "CALLED with the calling cell; NO_CALLER when the cell isn't a scenario or its return doesn't name one caller.",
+      "domain": "operations",
+      "inquiries": [
+        "Which step called the pricing scenario?",
+        "Where does this nested scenario sit in the run?",
+        "Who invoked price-order-line?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "The cell that calls a scenario",
+      "narrative": [
+        "As a page that draws a run's graph",
+        "I want each nested scenario placed under the step that called it",
+        "So that every client nests a run's scenarios the same way"
+      ],
+      "scenarios": [
+        {
+          "title": "A scenario with one return",
+          "outcome": "CALLED",
+          "steps": [
+            "Given place-order's graph, whose price step invokes price-order-line",
+            "When the caller of price-order-line is asked for",
+            "Then it is the price step"
+          ]
+        },
+        {
+          "title": "A return two callers share",
+          "outcome": "NO_CALLER",
+          "steps": [
+            "Given a graph where price-order-line returns to two steps",
+            "When its caller is asked for",
+            "Then none is named"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "scenario-caller",
+        "given": {
+          "fields": [
+            {
+              "name": "graph",
+              "type": "object",
+              "required": true,
+              "description": "The run's graph: its cells and its edges.",
+              "example": "{\"cells\":[],\"edges\":[]}"
+            },
+            {
+              "name": "scenario",
+              "type": "object",
+              "required": false,
+              "description": "The cell whose caller is asked for.",
+              "example": "{\"cellId\":\"price-order-line\",\"altitude\":\"scenario\"}"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "returns",
+              "kind": "transform",
+              "does": "Keep the edges that return from the scenario, where the cell is one.",
+              "uses": [
+                "graph",
+                "scenario"
+              ]
+            },
+            {
+              "name": "caller",
+              "kind": "transform",
+              "does": "Find the cell that invokes a scenario at the port its one return comes back to.",
+              "uses": [
+                "returns",
+                "graph",
+                "scenario"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "NO_CALLER",
+              "classification": "failure",
+              "when": "The cell isn't a scenario, or its return names no one caller.",
+              "step": "caller",
+              "path": "decision",
+              "test": "equals",
+              "is": "NO_CALLER"
+            },
+            {
+              "id": "CALLED",
+              "classification": "success",
+              "when": "One cell calls it.",
+              "step": "caller",
+              "path": "decision",
+              "test": "equals",
+              "is": "CALLED"
+            }
+          ],
+          "carries": [
+            {
+              "name": "caller",
+              "from": "caller",
+              "path": "caller"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Finding the cell that calls the scenario",
+      "steps": [
+        {
+          "step": "returns",
+          "doing": "Finding its returns",
+          "done": "Found its returns"
+        },
+        {
+          "step": "caller",
+          "doing": "Finding the cell they come back to",
+          "done": "Found the calling cell"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "CALLED",
+          "say": "The scenario's caller",
+          "shows": []
+        },
+        {
+          "outcome": "NO_CALLER",
+          "say": "No one cell calls the scenario",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The scenario's returns, and the invoking cell its one return comes back to.",
+      "sej": {
+        "returns": {
+          "op": "object",
+          "fields": {
+            "scenario": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "scenario.altitude"
+              },
+              "right": {
+                "op": "literal",
+                "value": "scenario"
+              }
+            },
+            "edges": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "scenario.altitude"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "scenario"
+                }
+              },
+              "then": {
+                "op": "filter",
+                "as": "e",
+                "from": {
+                  "op": "path",
+                  "path": "graph.edges"
+                },
+                "where": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "e",
+                      "path": "kind"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "return"
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "from": "e",
+                      "path": "from.cellId"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "scenario.cellId"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": []
+              }
+            }
+          }
+        },
+        "caller": {
+          "op": "let",
+          "bindings": {
+            "cell": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "returns.scenario"
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "returns.edges"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "returns.edges.0.from.portId"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "scenario.ports.outcome.portId"
+                    }
+                  },
+                  "then": {
+                    "op": "find",
+                    "as": "c",
+                    "from": {
+                      "op": "path",
+                      "path": "graph.cells"
+                    },
+                    "where": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "c",
+                          "path": "cellId"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "returns.edges.0.to.cellId"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "authorityId"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "operation:invoke-scenario"
+                          }
+                        },
+                        "then": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "returns.edges.0.to.portId"
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "ports.outcome.portId"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": null
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          },
+          "value": {
+            "op": "object",
+            "fields": {
+              "decision": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "from": "cell",
+                      "path": ""
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "null"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": "NO_CALLER"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "CALLED"
+                }
+              },
+              "caller": {
+                "op": "path",
+                "from": "cell",
+                "path": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "caller"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "called",
+      "label": "The pricing, called by place-order's price step",
+      "args": {
+        "graph": {
+          "graphId": "graph:place-order",
+          "rootExecutionId": "place-order#1",
+          "cells": [
+            {
+              "cellId": "place-order/given",
+              "altitude": "boundary",
+              "ports": {
+                "output": {
+                  "portId": "place-order/given.out"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/then",
+              "altitude": "boundary",
+              "ports": {
+                "input": {
+                  "portId": "place-order/then.in"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e1",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/given",
+                "portId": "place-order/given.out"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              }
+            },
+            {
+              "edgeId": "e2",
+              "kind": "invoke",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              },
+              "to": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.in"
+              }
+            },
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e4",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              },
+              "to": {
+                "cellId": "place-order/then",
+                "portId": "place-order/then.in"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "price-order-line",
+          "altitude": "scenario",
+          "ports": {
+            "input": {
+              "portId": "price-order-line.in"
+            },
+            "outcome": {
+              "portId": "price-order-line.outcome"
+            }
+          }
+        }
+      },
+      "given": {
+        "graph": {
+          "graphId": "graph:place-order",
+          "rootExecutionId": "place-order#1",
+          "cells": [
+            {
+              "cellId": "place-order/given",
+              "altitude": "boundary",
+              "ports": {
+                "output": {
+                  "portId": "place-order/given.out"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/then",
+              "altitude": "boundary",
+              "ports": {
+                "input": {
+                  "portId": "place-order/then.in"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e1",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/given",
+                "portId": "place-order/given.out"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              }
+            },
+            {
+              "edgeId": "e2",
+              "kind": "invoke",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              },
+              "to": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.in"
+              }
+            },
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e4",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              },
+              "to": {
+                "cellId": "place-order/then",
+                "portId": "place-order/then.in"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "price-order-line",
+          "altitude": "scenario",
+          "ports": {
+            "input": {
+              "portId": "price-order-line.in"
+            },
+            "outcome": {
+              "portId": "price-order-line.outcome"
+            }
+          }
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "operation",
+      "label": "A step, not a scenario",
+      "args": {
+        "graph": {
+          "graphId": "graph:place-order",
+          "rootExecutionId": "place-order#1",
+          "cells": [
+            {
+              "cellId": "place-order/given",
+              "altitude": "boundary",
+              "ports": {
+                "output": {
+                  "portId": "place-order/given.out"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/then",
+              "altitude": "boundary",
+              "ports": {
+                "input": {
+                  "portId": "place-order/then.in"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e1",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/given",
+                "portId": "place-order/given.out"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              }
+            },
+            {
+              "edgeId": "e2",
+              "kind": "invoke",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              },
+              "to": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.in"
+              }
+            },
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e4",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              },
+              "to": {
+                "cellId": "place-order/then",
+                "portId": "place-order/then.in"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "place-order/price",
+          "altitude": "operation",
+          "authorityId": "operation:invoke-scenario",
+          "ports": {
+            "input": {
+              "portId": "place-order/price.in"
+            },
+            "outcome": {
+              "portId": "place-order/price.outcome"
+            }
+          }
+        }
+      },
+      "given": {
+        "graph": {
+          "graphId": "graph:place-order",
+          "rootExecutionId": "place-order#1",
+          "cells": [
+            {
+              "cellId": "place-order/given",
+              "altitude": "boundary",
+              "ports": {
+                "output": {
+                  "portId": "place-order/given.out"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/then",
+              "altitude": "boundary",
+              "ports": {
+                "input": {
+                  "portId": "place-order/then.in"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e1",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/given",
+                "portId": "place-order/given.out"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              }
+            },
+            {
+              "edgeId": "e2",
+              "kind": "invoke",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              },
+              "to": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.in"
+              }
+            },
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e4",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              },
+              "to": {
+                "cellId": "place-order/then",
+                "portId": "place-order/then.in"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "place-order/price",
+          "altitude": "operation",
+          "authorityId": "operation:invoke-scenario",
+          "ports": {
+            "input": {
+              "portId": "place-order/price.in"
+            },
+            "outcome": {
+              "portId": "place-order/price.outcome"
+            }
+          }
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "shared",
+      "label": "A return two steps share",
+      "args": {
+        "graph": {
+          "graphId": "graph:orders",
+          "rootExecutionId": "orders#1",
+          "cells": [
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "quote-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "quote-order/price.in"
+                },
+                "outcome": {
+                  "portId": "quote-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e7",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "quote-order/price",
+                "portId": "quote-order/price.outcome"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "price-order-line",
+          "altitude": "scenario",
+          "ports": {
+            "input": {
+              "portId": "price-order-line.in"
+            },
+            "outcome": {
+              "portId": "price-order-line.outcome"
+            }
+          }
+        }
+      },
+      "given": {
+        "graph": {
+          "graphId": "graph:orders",
+          "rootExecutionId": "orders#1",
+          "cells": [
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "quote-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "quote-order/price.in"
+                },
+                "outcome": {
+                  "portId": "quote-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e7",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "quote-order/price",
+                "portId": "quote-order/price.outcome"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "price-order-line",
+          "altitude": "scenario",
+          "ports": {
+            "input": {
+              "portId": "price-order-line.in"
+            },
+            "outcome": {
+              "portId": "price-order-line.outcome"
+            }
+          }
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "other-port",
+      "label": "A return from another port",
+      "args": {
+        "graph": {
+          "graphId": "graph:place-order",
+          "rootExecutionId": "place-order#1",
+          "cells": [
+            {
+              "cellId": "place-order/given",
+              "altitude": "boundary",
+              "ports": {
+                "output": {
+                  "portId": "place-order/given.out"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/then",
+              "altitude": "boundary",
+              "ports": {
+                "input": {
+                  "portId": "place-order/then.in"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e1",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/given",
+                "portId": "place-order/given.out"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              }
+            },
+            {
+              "edgeId": "e2",
+              "kind": "invoke",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              },
+              "to": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.in"
+              }
+            },
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e4",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              },
+              "to": {
+                "cellId": "place-order/then",
+                "portId": "place-order/then.in"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "price-order-line",
+          "altitude": "scenario",
+          "ports": {
+            "input": {
+              "portId": "price-order-line.in"
+            },
+            "outcome": {
+              "portId": "price-order-line.result"
+            }
+          }
+        }
+      },
+      "given": {
+        "graph": {
+          "graphId": "graph:place-order",
+          "rootExecutionId": "place-order#1",
+          "cells": [
+            {
+              "cellId": "place-order/given",
+              "altitude": "boundary",
+              "ports": {
+                "output": {
+                  "portId": "place-order/given.out"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/price",
+              "altitude": "operation",
+              "authorityId": "operation:invoke-scenario",
+              "ports": {
+                "input": {
+                  "portId": "place-order/price.in"
+                },
+                "outcome": {
+                  "portId": "place-order/price.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "price-order-line",
+              "altitude": "scenario",
+              "ports": {
+                "input": {
+                  "portId": "price-order-line.in"
+                },
+                "outcome": {
+                  "portId": "price-order-line.outcome"
+                }
+              }
+            },
+            {
+              "cellId": "place-order/then",
+              "altitude": "boundary",
+              "ports": {
+                "input": {
+                  "portId": "place-order/then.in"
+                }
+              }
+            }
+          ],
+          "edges": [
+            {
+              "edgeId": "e1",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/given",
+                "portId": "place-order/given.out"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              }
+            },
+            {
+              "edgeId": "e2",
+              "kind": "invoke",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.in"
+              },
+              "to": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.in"
+              }
+            },
+            {
+              "edgeId": "e3",
+              "kind": "return",
+              "from": {
+                "cellId": "price-order-line",
+                "portId": "price-order-line.outcome"
+              },
+              "to": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              }
+            },
+            {
+              "edgeId": "e4",
+              "kind": "flow",
+              "from": {
+                "cellId": "place-order/price",
+                "portId": "place-order/price.outcome"
+              },
+              "to": {
+                "cellId": "place-order/then",
+                "portId": "place-order/then.in"
+              }
+            }
+          ]
+        },
+        "scenario": {
+          "cellId": "price-order-line",
+          "altitude": "scenario",
+          "ports": {
+            "input": {
+              "portId": "price-order-line.in"
+            },
+            "outcome": {
+              "portId": "price-order-line.result"
+            }
+          }
+        }
+      },
+      "answers": {}
+    }
+  ],
+  "run": "called",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

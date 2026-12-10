@@ -2,53 +2,250 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/coding-agent/repo.draft.json",
   "title": "A repository an engineer attaches as a zip, and the circuit group it becomes",
-  "description": "A repository kept in this design (its files under root, and the zip of them an engineer attaches, made by scripts/repo-zip.mjs), what it is built on as its build file says, the programs it becomes (data/programs, one for each use case and one for each member its use cases share), each revision of the group (the profiles it was read with and the revision of each program), and how scripts/code-run.mjs runs its own application on every example. Its reading (the entries, the calls between its files, the members they share, and how much of it each profile's rules read) is worked out by js/reading.js from its files and the profiles, never typed. Draft: the design's, never shipped.",
+  "description": "A repository kept in this design (its files under root, and the zip of them an engineer attaches, made by scripts/repo-zip.mjs), what it is built on as its build file says, the programs it becomes (data/programs, one for each use case and one for each member its use cases share), each revision of the group (the profiles it was read with and the revision of each program), and how scripts/code-run.mjs runs its own application on every example. Its reading (the entries, the calls between its files, the members they share, and how much of it each profile's rules read) is worked out by js/reading.js from its files and the profiles, never typed. A repository copied from another (from) names where and at which commit, since a change it calls for is made there; one whose code becomes capabilities (a member the others call, replaced by a call of its capability) says where the module that runs them and their pins go (replace), and its own tests run on the code as it is and as replaced. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "simulated", "title", "about", "root", "zip", "build", "stack", "programs", "revisions", "run"],
+  "required": [
+    "$schema",
+    "id",
+    "simulated",
+    "title",
+    "about",
+    "root",
+    "zip",
+    "build",
+    "stack",
+    "programs",
+    "revisions",
+    "run"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "id": { "$ref": "#/$defs/id" },
-    "simulated": { "const": true },
-    "title": { "type": "string", "minLength": 1 },
-    "about": { "type": "string", "minLength": 1 },
-    "root": { "type": "string", "pattern": "^data/code/[A-Za-z0-9_.-]+$" },
-    "zip": { "type": "string", "pattern": "^data/code/[A-Za-z0-9_.-]+\\.zip$", "description": "The zip a person attaches: made from root by scripts/repo-zip.mjs, the same bytes every time, written here only when asked and never kept (the repository ignores zips)." },
-    "build": { "type": "string", "minLength": 1, "description": "Its build file, from root." },
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "simulated": {
+      "const": true
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root": {
+      "type": "string",
+      "pattern": "^data/code/[A-Za-z0-9_.-]+$"
+    },
+    "zip": {
+      "type": "string",
+      "pattern": "^data/code/[A-Za-z0-9_.-]+\\.zip$",
+      "description": "The zip a person attaches: made from root by scripts/repo-zip.mjs, the same bytes every time, written here only when asked and never kept (the repository ignores zips)."
+    },
+    "build": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Its build file, from root."
+    },
     "stack": {
       "type": "array",
       "minItems": 1,
       "description": "What it is built on, each as the build file says it (holds).",
-      "items": { "type": "object", "additionalProperties": false, "required": ["word", "holds"], "properties": { "word": { "type": "string", "minLength": 1 }, "holds": { "type": "string", "minLength": 1 } } }
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "holds"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "holds": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     },
-    "programs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "programs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
     "revisions": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["n", "note", "profiles", "programs"],
+        "required": [
+          "n",
+          "note",
+          "profiles",
+          "programs"
+        ],
         "properties": {
-          "n": { "type": "integer", "minimum": 1 },
-          "note": { "type": "string", "minLength": 1 },
-          "profiles": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Each profile it was read with, at its revision." },
-          "programs": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Each program's revision in this revision of the group." }
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profiles": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Each profile it was read with, at its revision."
+          },
+          "programs": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Each program's revision in this revision of the group."
+          }
         }
       }
     },
     "run": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "application",
+            "schema",
+            "properties"
+          ],
+          "description": "Spring Boot: How its own application runs on the examples: its main class, the schema its database is made from, the setting that points at the remote it calls (answered by a local stand-in) and the settings a run needs that the environment would give.",
+          "properties": {
+            "application": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.]*\\.[A-Z][A-Za-z0-9_]*$"
+            },
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "remote": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "property",
+                "path"
+              ],
+              "properties": {
+                "property": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "path": {
+                  "type": "string",
+                  "pattern": "^/"
+                }
+              }
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "harness",
+            "tests"
+          ],
+          "description": "Node: the codebase's own test files, from root, run by node --test on its code as it is and with its capabilities standing in.",
+          "properties": {
+            "harness": {
+              "const": "node"
+            },
+            "tests": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "from": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["application", "schema", "properties"],
-      "description": "How its own application runs on the examples: its main class, the schema its database is made from, the setting that points at the remote it calls (answered by a local stand-in) and the settings a run needs that the environment would give.",
+      "required": [
+        "repository",
+        "path",
+        "commit"
+      ],
+      "description": "Where the files were copied from, as a person would attach them: the repository, the folder in it, and the commit. Nothing here reads that repository, and a change the reading calls for is made there.",
       "properties": {
-        "application": { "type": "string", "pattern": "^[a-z][a-z0-9_.]*\\.[A-Z][A-Za-z0-9_]*$" },
-        "schema": { "type": "string", "minLength": 1 },
-        "remote": { "type": "object", "additionalProperties": false, "required": ["property", "path"], "properties": { "property": { "type": "string", "minLength": 1 }, "path": { "type": "string", "pattern": "^/" } } },
-        "properties": { "type": "object", "additionalProperties": { "type": "string" } }
+        "repository": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        }
+      }
+    },
+    "start": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The file the engineer starts from, from root: the reader reads every file it imports, and every file those import."
+    },
+    "replace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runner",
+        "pins"
+      ],
+      "description": "Where, from root, the module that runs each capability the code calls goes, and the pins of their revisions beside it.",
+      "properties": {
+        "runner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pins": {
+          "type": "string",
+          "pattern": "\\.json$"
+        }
       }
     }
   },
-  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    }
+  }
 }

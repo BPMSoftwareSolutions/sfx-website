@@ -4132,6 +4132,530 @@
         "working": 0,
         "revisions": []
       }
+    },
+    {
+      "scene": "reuse",
+      "after": "new",
+      "closed": false,
+      "facts": {
+        "turns": 0,
+        "entries": 0,
+        "open": 0,
+        "live": "",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "attach",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 0,
+        "open": 0,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "plan",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 1,
+        "open": 0,
+        "live": "Working 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "read",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 0,
+        "live": "Working 4s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "graph",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 1,
+        "live": "Working 4s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "module",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 3,
+        "open": 2,
+        "live": "Working 4s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "weighed",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 5,
+        "open": 2,
+        "live": "Working 6s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "members",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 5,
+        "open": 3,
+        "live": "Working 6s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "clock",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 5,
+        "open": 4,
+        "live": "Working 6s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "one",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 5,
+        "open": 5,
+        "live": "Working 6s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "written",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 8,
+        "open": 5,
+        "live": "Working 10s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "group",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 8,
+        "open": 6,
+        "live": "Working 10s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "differs",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 6,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "joined",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 7,
+        "live": "Working 14s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "mended",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 12,
+        "open": 7,
+        "live": "Working 17s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "rule",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 12,
+        "open": 8,
+        "live": "Working 17s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "same",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 15,
+        "open": 8,
+        "live": "Worked for 23s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "approve",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 15,
+        "open": 8,
+        "live": "Working 0s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "declared",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 16,
+        "open": 8,
+        "live": "Working 1s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "replaced",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 17,
+        "open": 8,
+        "live": "Working 3s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "diff",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 17,
+        "open": 9,
+        "live": "Working 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "pins",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 17,
+        "open": 10,
+        "live": "Working 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "ran",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 10,
+        "live": "Working 6s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "tests",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 11,
+        "live": "Working 6s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "finished",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 19,
+        "open": 11,
+        "live": "Worked for 7s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "held",
+      "closed": false,
+      "facts": {
+        "turns": 0,
+        "entries": 0,
+        "open": 0,
+        "live": "",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "held",
+      "closed": true,
+      "facts": {
+        "turns": 0,
+        "entries": 0,
+        "open": 0,
+        "live": "",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
     }
   ]
 }

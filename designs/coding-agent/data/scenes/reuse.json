@@ -1,0 +1,86 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "reuse",
+  "short": "Capabilities from existing code",
+  "title": "Make reusable capabilities of existing code, and replace the code with them",
+  "about": "The engineer makes a project for the live circuit and attaches its viewer as a zip: circuit-runtime.js and every file it imports. The agent reads the whole import graph, 23 modules and 265 functions, and weighs each function by what it does besides answering, carried through what it calls. What draws the page, calls the API host, keeps the run or reads the clock stays code; the clock and timers are never made capabilities. What only works out text, times or orderings waits on SEJ. Four functions take and give data and other modules call them, and only those become capabilities. Run beside the code on 17 examples, 10 of them its own tests, one differs; the agent mends that circuit and learns the rule. On the engineer's word it declares the four and replaces each function's body with a call of its capability, pinned by revision and digest, and the codebase's own tests pass 6 of 6 on the code as it was and as replaced.",
+  "covers": ["project", "zip", "graph", "effects", "verdicts", "coverage", "group", "parity", "ratchet", "declare", "replace", "tests"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "project",
+      "title": "A project for the code",
+      "beats": [
+        { "id": "new", "say": "The engineer makes a project for the live circuit from the sidebar's Projects, and names it.", "do": [{ "click": "act:new-project" }, { "wait": 300 }, { "type": "input:project", "text": "Live circuit" }, { "wait": 300 }, { "click": "act:create-project" }] },
+        { "id": "attach", "say": "From the + menu they attach the live circuit's viewer as a zip, and ask for reusable capabilities made of its code, with the code replaced by them.", "do": [{ "wait": 400 }, { "click": "act:plus" }, { "wait": 300 }, { "click": "attach:live-circuit-zip" }, { "wait": 300 }, { "type": "input:prompt", "text": "Make reusable capabilities out of this code, and replace the code with them." }, { "wait": 300 }, { "click": "act:send" }] },
+        { "id": "plan", "say": "SideFX says what it will do: read the whole import graph, keep as code whatever draws, calls out, keeps state or reads the clock, and make a capability only of a function that works data out and that other modules call, checked on your own tests first.", "do": [{ "clock": 1.5 }] }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Read the whole import graph",
+      "beats": [
+        { "id": "read", "say": "It reads the zip, then follows every import from circuit-runtime.js: 12 files it imports, 23 modules in all.", "do": [{ "clock": 2.6 }] },
+        { "id": "graph", "say": "The graph opened: each module at its distance from circuit-runtime.js, and every function in it a tick, coloured by what it becomes. Hover a module for what it holds and what it imports.", "do": [{ "click": "open:c1.1/graph" }] },
+        { "id": "module", "say": "A module is a link to what it does. estate-runs.mjs opened: each function with its verdict and, as icons, what it does besides answering.", "do": [{ "click": "mod:c1.1/graph/m-estate-runs" }] }
+      ]
+    },
+    {
+      "id": "weigh",
+      "title": "Weigh every function by what it does",
+      "beats": [
+        { "id": "weighed", "say": "It weighs all 265 functions: 4 become capabilities, 55 could, 58 wait on SEJ and 148 stay code. And it says why.", "do": [{ "clock": 2.6 }] },
+        { "id": "members", "say": "The verdicts, and what keeps a function code or makes it wait, each an icon that says what it means and how many functions do it. Then the four, who calls each, and what each takes.", "do": [{ "click": "open:c1.1/members" }] },
+        { "id": "clock", "say": "Why the clock and timers are never capabilities: a capability is handed the time and never reads it. The functions that read it stay code, and call the capabilities.", "do": [{ "click": "open:c1.1/members/clock" }] },
+        { "id": "one", "say": "Why executed becomes one: it reads only the row and the capability it's handed, changes nothing, and run-surfaces calls it.", "do": [{ "click": "open:c1.1/members/cap-executed" }] }
+      ]
+    },
+    {
+      "id": "circuits",
+      "title": "Write each as a circuit",
+      "beats": [
+        { "id": "written", "say": "It reads the four functions' constructs, 45 of 46 by rule, writes each as SEJ, and lays out four circuits, none with a provider to bind.", "do": [{ "clock": 4.2 }] },
+        { "id": "group", "say": "The four, drawn by Circuit Maintenance's engine: each says the function it came from and the modules that call it.", "do": [{ "click": "open:c1.1/group1" }] }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check them against the code",
+      "beats": [
+        { "id": "differs", "say": "It runs your code in Node and the circuits on the same 17 examples. One differs, and it says why: the model read a call on a list that may be missing as though the list were always there.", "do": [{ "clock": 4.0 }] },
+        { "id": "joined", "say": "The example opened: false from the code, nothing from the circuit, which stopped where there's no list.", "do": [{ "click": "open:c1.1/difficulty" }] },
+        { "id": "mended", "say": "It mends run-executed: it looks in the list only when there is one. Revision 2. And it learns a JavaScript rule, so no model reads that again.", "do": [{ "clock": 2.7 }] },
+        { "id": "rule", "say": "The rule opened: what it reads, and the example that taught it.", "do": [{ "click": "open:c1.1/rule" }] },
+        { "id": "same", "say": "It reads the four again, every construct by rule, and runs both again: all 17 the same. It asks before declaring anything.", "do": [{ "clock": 5.2 }] }
+      ]
+    },
+    {
+      "id": "replace",
+      "title": "Declare them, and replace the code",
+      "beats": [
+        { "id": "approve", "say": "The engineer says declare them and replace the code.", "do": [{ "click": "approve:c1.1/ready" }] },
+        { "id": "declared", "say": "The four are declared through the catalogue's authoring, each by its revision and digest.", "do": [{ "clock": 1.6 }] },
+        { "id": "replaced", "say": "Each function's body becomes a call of its capability. Its head stays, so nothing that calls it changes.", "do": [{ "clock": 1.9 }] },
+        { "id": "diff", "say": "The change opened: each function as it was and as it is now, the capabilities pinned, and the module that runs them.", "do": [{ "click": "open:c1.2/replaced" }] },
+        { "id": "pins", "say": "capabilities.json: each capability at the revision your tests ran against, by its circuit's digest.", "do": [{ "click": "open:c1.2/replaced/pins" }] }
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Run your own tests again",
+      "beats": [
+        { "id": "ran", "say": "It runs your own tests on the replaced code: 6 of 6, as on the code as it was.", "do": [{ "clock": 3.4 }] },
+        { "id": "tests", "say": "Each test, on the code as it was and with the capabilities standing in.", "do": [{ "click": "open:c1.2/tests" }] },
+        { "id": "finished", "say": "It finishes: what changed, what was checked, and what's still open, the pull request on live-circuit among it.", "do": [{ "clock": 0.6 }] }
+      ]
+    },
+    {
+      "id": "kept",
+      "title": "The project holds it",
+      "beats": [
+        { "id": "held", "say": "Back on the project's page: the zip, its four capabilities at r2, and the conversation that made them.", "do": [{ "click": "crumb:p1" }] }
+      ]
+    }
+  ]
+}

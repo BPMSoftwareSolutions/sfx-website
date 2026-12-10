@@ -2,42 +2,262 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/coding-agent/code-runs.draft.json",
   "title": "What each attached code file returned, run in its own language",
-  "description": "Written by scripts/code-run.mjs, never by hand: for each program (data/programs), the file it ran, the digest of that file's text (sha256 of its UTF-8, as circuit maintenance's js/declaration.js takes it), for a program read from a repository the digest of every file of the repository (it ran in the repository's own application), the runtime that ran it, and on each example what the code returned or the error it raised, and what it wrote to its database or sent over HTTP. scripts/check.mjs holds the digests to the files as they are now, so a changed file is run again before anything reads it. Draft: the design's.",
+  "description": "Written by scripts/code-run.mjs, never by hand: for each program (data/programs), the file it ran, the digest of that file's text (sha256 of its UTF-8, as circuit maintenance's js/declaration.js takes it), for a program read from a repository the digest of every file of the repository (it ran in the repository's own application), the runtime that ran it, and on each example what the code returned or the error it raised, and what it wrote to its database or sent over HTTP. And for a Node repository whose members capabilities stand in for, its own tests run twice: on its code as it is, and on its code with those members replaced by calls of the capabilities at the revisions pinned (each by its digest). scripts/check.mjs holds the digests to the files as they are now, so a changed file is run again before anything reads it. Draft: the design's.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "programs"],
+  "required": [
+    "$schema",
+    "about",
+    "programs"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "about": { "type": "string", "minLength": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
     "programs": {
       "type": "object",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["file", "digest", "runtime", "observed"],
+        "required": [
+          "file",
+          "digest",
+          "runtime",
+          "observed"
+        ],
         "properties": {
-          "file": { "type": "string", "pattern": "^data/code/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$" },
-          "files": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^data/code/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$" }, "additionalProperties": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, "description": "Every file of the repository the program was read from, by its path from the design, and its digest when it ran." },
-          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
-          "runtime": { "type": "string", "pattern": "^(Node|Python|\\.NET|Java) [0-9][0-9.]*( · [A-Za-z][A-Za-z ]* [0-9][0-9.]*)?$", "description": "The runtime, and the framework the repository runs on where it has one (Java 21.0.12 · Spring Boot 3.5.16)." },
+          "file": {
+            "type": "string",
+            "pattern": "^data/code/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+          },
+          "files": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^data/code/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "description": "Every file of the repository the program was read from, by its path from the design, and its digest when it ran."
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "runtime": {
+            "type": "string",
+            "pattern": "^(Node|Python|\\.NET|Java) [0-9][0-9.]*( · [A-Za-z][A-Za-z ]* [0-9][0-9.]*)?$",
+            "description": "The runtime, and the framework the repository runs on where it has one (Java 21.0.12 · Spring Boot 3.5.16)."
+          },
           "observed": {
             "type": "object",
             "minProperties": 1,
-            "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
             "additionalProperties": {
               "oneOf": [
-                { "type": "object", "additionalProperties": false, "required": ["returned"], "properties": { "returned": {}, "sent": { "$ref": "#/$defs/sent" }, "wrote": { "$ref": "#/$defs/wrote" } } },
-                { "type": "object", "additionalProperties": false, "required": ["raised", "message"], "properties": { "raised": { "type": "string", "pattern": "^([A-Za-z_][A-Za-z0-9_]*|HTTP [1-5][0-9]{2})$", "description": "An exception by its simple name, or HTTP and the status a route answered with." }, "message": { "type": "string" }, "sent": { "$ref": "#/$defs/sent" }, "wrote": { "$ref": "#/$defs/wrote" } } }
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "returned"
+                  ],
+                  "properties": {
+                    "returned": {},
+                    "sent": {
+                      "$ref": "#/$defs/sent"
+                    },
+                    "wrote": {
+                      "$ref": "#/$defs/wrote"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "raised",
+                    "message"
+                  ],
+                  "properties": {
+                    "raised": {
+                      "type": "string",
+                      "pattern": "^([A-Za-z_][A-Za-z0-9_]*|HTTP [1-5][0-9]{2})$",
+                      "description": "An exception by its simple name, or HTTP and the status a route answered with."
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "sent": {
+                      "$ref": "#/$defs/sent"
+                    },
+                    "wrote": {
+                      "$ref": "#/$defs/wrote"
+                    }
+                  }
+                }
               ]
             }
+          }
+        }
+      }
+    },
+    "repos": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "runtime",
+          "files",
+          "tests",
+          "code",
+          "replaced",
+          "pins"
+        ],
+        "properties": {
+          "runtime": {
+            "$ref": "#/properties/programs/additionalProperties/properties/runtime"
+          },
+          "files": {
+            "$ref": "#/properties/programs/additionalProperties/properties/files"
+          },
+          "tests": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The test files run, from the repository's root."
+          },
+          "code": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "ok"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ok": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Each test, by its name, on the code as it is."
+          },
+          "replaced": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "ok"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ok": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "description": "Each test, by its name, on the code with its capabilities standing in."
+          },
+          "pins": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision",
+                "digest"
+              ],
+              "properties": {
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            },
+            "description": "Each capability, by its program, at the revision the replaced code ran, and the digest of its circuit."
           }
         }
       }
     }
   },
   "$defs": {
-    "sent": { "type": "array", "minItems": 1, "description": "What the code sent over HTTP, as the remote end received it.", "items": { "type": "object", "additionalProperties": false, "required": ["method", "path", "body"], "properties": { "method": { "type": "string" }, "path": { "type": "string" }, "credentialHeader": { "type": ["string", "null"] }, "body": {} } } },
-    "wrote": { "type": "object", "minProperties": 1, "description": "Each table the code changed, with all its rows after.", "additionalProperties": { "type": "array", "items": { "type": "object" } } }
+    "sent": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What the code sent over HTTP, as the remote end received it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "path",
+          "body"
+        ],
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "credentialHeader": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {}
+        }
+      }
+    },
+    "wrote": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Each table the code changed, with all its rows after.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
   }
 }

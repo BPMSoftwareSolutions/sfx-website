@@ -2,25 +2,67 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/coding-agent/transform.draft.json",
   "title": "The invariants of turning code into capability circuits",
-  "description": "What holds for every language and every file, so reading code grows more deterministic: each kind of construct and the part of a circuit it becomes, each way code is entered and the circuit it makes, the rounding modes as the SEJ that keeps each (whole numbers only, a hole where the operands go), how a reading the model makes becomes a rule once the code and the circuit agree on it, and what is left to the model. A language or a framework adds rules as data (data/profiles), never code; one generic reader applies them (js/reading.js). Draft: the design's, never shipped.",
+  "description": "What holds for every language and every file, so reading code grows more deterministic: each kind of construct and the part of a circuit it becomes, each way code is entered and the circuit it makes, the rounding modes as the SEJ that keeps each (whole numbers only, a hole where the operands go), how a reading the model makes becomes a rule once the code and the circuit agree on it, what each effect code can have means for a capability standing in for it, how code already in a codebase is made into capabilities and replaced by them, and what is left to the model. A language or a framework adds rules as data (data/profiles), never code; one generic reader applies them (js/reading.js). Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "kinds", "triggers", "rounding", "ratchet", "model"],
+  "required": [
+    "$schema",
+    "about",
+    "kinds",
+    "triggers",
+    "rounding",
+    "ratchet",
+    "model",
+    "effects",
+    "verdicts",
+    "extract"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "about": { "type": "string", "minLength": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
     "kinds": {
       "type": "object",
       "minProperties": 1,
       "description": "Every kind of construct, by its name: the parts of a circuit it can become (the part's kind, as the blueprint names parts: given, then, event, capability, field, operation, model, provider, slot, variant) and what it becomes, in a sentence. A program's construct of a kind becomes one of its parts.",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["becomes", "says"],
+        "required": [
+          "becomes",
+          "says"
+        ],
         "properties": {
-          "becomes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["given", "then", "event", "capability", "field", "operation", "model", "provider", "slot", "variant"] } },
-          "says": { "type": "string", "minLength": 1 }
+          "becomes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "given",
+                "then",
+                "event",
+                "capability",
+                "field",
+                "operation",
+                "model",
+                "provider",
+                "slot",
+                "variant"
+              ]
+            }
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -28,17 +70,42 @@
       "type": "object",
       "minProperties": 1,
       "description": "Each way code is entered, and the circuit it makes: what its input is, how a run is admitted, and what the platform still needs for it (needs.json), if anything.",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["word", "glyph", "input", "admitted"],
+        "required": [
+          "word",
+          "glyph",
+          "input",
+          "admitted"
+        ],
         "properties": {
-          "word": { "type": "string", "minLength": 1 },
-          "glyph": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "input": { "type": "string", "minLength": 1 },
-          "admitted": { "type": "string", "minLength": 1 },
-          "needs": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1
+          },
+          "admitted": {
+            "type": "string",
+            "minLength": 1
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          }
         }
       }
     },
@@ -46,15 +113,29 @@
       "type": "object",
       "minProperties": 1,
       "description": "Each rounding mode as the SEJ that keeps it in whole numbers: n over d rounded, the operands written as holes ({ \"hole\": \"n\" }) that a program's SEJ fills with its own expressions, the same hole the same expression wherever it stands.",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["word", "says", "sej"],
+        "required": [
+          "word",
+          "says",
+          "sej"
+        ],
         "properties": {
-          "word": { "type": "string", "minLength": 1 },
-          "says": { "type": "string", "minLength": 1 },
-          "sej": { "type": "object" }
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {
+            "type": "object"
+          }
         }
       }
     },
@@ -62,13 +143,196 @@
       "type": "array",
       "minItems": 1,
       "description": "How the reading grows more deterministic, in order: each a sentence.",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "model": {
       "type": "array",
       "minItems": 1,
       "description": "What is left to the model once the rules have read what they can, each a sentence.",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "effects": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Every effect a member of a codebase can have besides answering, which profiles recognize by rule (kind effect): what it keeps the member as (code: no capability stands in for it; waits: SEJ cannot say it yet, until the need named is met) and whether a member that calls one has it too.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph",
+          "stays",
+          "carries",
+          "says"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "stays": {
+            "enum": [
+              "code",
+              "waits"
+            ]
+          },
+          "carries": {
+            "type": "boolean"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "needs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "description": "waits: what the platform still needs (needs.json) before a capability can stand in."
+          }
+        },
+        "if": {
+          "properties": {
+            "stays": {
+              "const": "waits"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "needs"
+          ]
+        }
+      }
+    },
+    "verdicts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "could",
+        "waits",
+        "code"
+      ],
+      "description": "What a reading says of each member of a codebase (js/reading.js): it becomes a capability (no effect keeps it code or waits, and another module calls it), it could (only its own module calls it), it waits on SEJ, or it stays code.",
+      "properties": {
+        "capability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "says"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "could": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "says"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "waits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "says"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "says"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "glyph": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "extract": {
+      "type": "array",
+      "minItems": 1,
+      "description": "How code already in a codebase becomes reusable capabilities and is replaced by them, in order: each a sentence.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

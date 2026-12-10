@@ -13,6 +13,7 @@
  * A destination is its page beside this one (../<design>/<page>): the server answers each there, and so does the app where it is published.
  */
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { programsOf, cmDrawing } from './programs.mjs';
@@ -25,6 +26,8 @@ export const ROOT = path.resolve(DESIGN, '../..');
 export const DOCUMENTS = ['surface', 'look', 'keys', 'needs', 'story', 'sources'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
+/** @param {string} text */
+const digestOf = (text) => `sha256:${crypto.createHash('sha256').update(text, 'utf8').digest('hex')}`;
 /** @param {string} dir */
 const folder = (dir) => Object.fromEntries(fs.readdirSync(path.join(DESIGN, dir)).filter((f) => f.endsWith('.json')).sort().map((f) => [f.slice(0, -5), readJson(`${dir}/${f}`)]));
 /** @param {any} doc @param {string} p */
@@ -60,6 +63,7 @@ export function bundle() {
   D.transform = readJson('data/transform.json');
   D.profiles = fs.existsSync(path.join(DESIGN, 'data/profiles')) ? folder('data/profiles') : {};
   D.repos = {};
+  const ranTests = fs.existsSync(path.join(DESIGN, 'data/code-runs.json')) ? readJson('data/code-runs.json').repos ?? {} : {};
   if (fs.existsSync(path.join(DESIGN, 'data/repos'))) {
     for (const R of Object.values(folder('data/repos'))) {
       /** @type {Record<string, string>} */
@@ -68,7 +72,11 @@ export function bundle() {
       walk(R.root);
       const programs = Object.fromEntries(R.programs.map((/** @type {string} */ id) => [id, D.programs[id]]));
       // The zip is made from the files, the same bytes every time, and never kept (the repository ignores zips): its size is measured as made.
-      D.repos[R.id] = { ...R, files, bytes: zipOf(R.root).length, readings: Object.fromEntries(R.revisions.map((/** @type {any} */ r) => [r.n, readRepo(R, files, D.profiles, programs, r.n)])) };
+      // A codebase whose members capabilities stand in for: its own tests, run on its code as it is and as replaced (scripts/code-run.mjs),
+      // current while none of its files has changed.
+      const ran = ranTests[R.id] ?? null;
+      const tests = ran ? { ...ran, current: Object.entries(ran.files).every(([f, d]) => files[f] != null && digestOf(files[f]) === d) && Object.keys(files).every((f) => f in ran.files) } : null;
+      D.repos[R.id] = { ...R, files, bytes: zipOf(R.root).length, tests, readings: Object.fromEntries(R.revisions.map((/** @type {any} */ r) => [r.n, readRepo(R, files, D.profiles, programs, r.n, D.transform)])) };
     }
   }
   // The languages code is drawn in: the app's own profiles, read where the app keeps them, then the ones this design drafts.

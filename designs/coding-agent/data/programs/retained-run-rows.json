@@ -1,0 +1,876 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "retained-run-rows",
+  "simulated": true,
+  "about": "The live circuit's reading of the API host's list of retained runs into one row per run, which run-surfaces.js calls beside its own module. It checks the answer is a list that was read, keeps each run that names itself and its capability, and makes a row of it without ever inferring a completion. It takes and gives data and does nothing else, so it becomes one capability every client that lists runs binds, and its body becomes a call of it.",
+  "title": "Rows of the retained runs, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/estate-runs",
+    "member": "retainedRows",
+    "params": [
+      "body"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        45,
+        45
+      ],
+      "text": "export function retainedRows(",
+      "kind": "signature",
+      "says": "run-surfaces.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "body",
+      "lines": [
+        45,
+        45
+      ],
+      "text": "export function retainedRows(body",
+      "kind": "parameter",
+      "says": "body becomes a field, not required: the host's answer, whatever it holds.",
+      "becomes": {
+        "part": "field:body"
+      }
+    },
+    {
+      "id": "not-a-list",
+      "lines": [
+        46,
+        46
+      ],
+      "text": "if (body?.contractId !== 'retained-run-list.v1' || body.status !== 'READ' || !Array.isArray(body.runs)) return null;",
+      "kind": "guard",
+      "says": "An answer that isn't a retained run list that was read answers nothing: the outcome NOT_A_RUN_LIST, which carries no rows.",
+      "becomes": {
+        "part": "operation:check",
+        "step": "check"
+      }
+    },
+    {
+      "id": "contract",
+      "lines": [
+        46,
+        46
+      ],
+      "text": "body?.contractId !== 'retained-run-list.v1'",
+      "kind": "condition",
+      "says": "!== becomes equals under not: the answer's contract is the run list's.",
+      "becomes": {
+        "part": "operation:check",
+        "step": "check",
+        "ptr": "/fields/decision/when"
+      }
+    },
+    {
+      "id": "list-name",
+      "lines": [
+        46,
+        46
+      ],
+      "text": "'retained-run-list.v1'",
+      "kind": "constant",
+      "says": "The run list's contract becomes a literal.",
+      "becomes": {
+        "part": "operation:check",
+        "step": "check",
+        "ptr": "/fields/decision/when/right"
+      }
+    },
+    {
+      "id": "read",
+      "lines": [
+        46,
+        46
+      ],
+      "text": "body.status !== 'READ'",
+      "kind": "condition",
+      "says": "The answer was read.",
+      "becomes": {
+        "part": "operation:check",
+        "step": "check",
+        "ptr": "/fields/decision/then/when"
+      }
+    },
+    {
+      "id": "is-list",
+      "lines": [
+        46,
+        46
+      ],
+      "text": "!Array.isArray(body.runs)",
+      "kind": "condition",
+      "says": "Its runs are a list: type equals array.",
+      "becomes": {
+        "part": "operation:check",
+        "step": "check",
+        "ptr": "/fields/decision/then/then/when"
+      }
+    },
+    {
+      "id": "keep",
+      "lines": [
+        47,
+        47
+      ],
+      "text": "body.runs.filter(",
+      "kind": "branch",
+      "says": "A run that doesn't name itself and its capability is dropped: a filter.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/from"
+      }
+    },
+    {
+      "id": "named",
+      "lines": [
+        47,
+        47
+      ],
+      "text": "typeof r?.runId === 'string'",
+      "kind": "condition",
+      "says": "Its ID is text.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/from/where/when"
+      }
+    },
+    {
+      "id": "not-empty",
+      "lines": [
+        47,
+        47
+      ],
+      "text": "&& r.runId &&",
+      "kind": "condition",
+      "says": "And not empty: an ID tested as itself is false where it is empty text, as the SEJ's if takes it.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/from/where/then/when"
+      }
+    },
+    {
+      "id": "row",
+      "lines": [
+        48,
+        50
+      ],
+      "text": ".map(r => ({ runId: r.runId,",
+      "kind": "loop",
+      "says": "Each run kept becomes a row: map.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then"
+      }
+    },
+    {
+      "id": "members",
+      "lines": [
+        48,
+        50
+      ],
+      "text": "({ runId:",
+      "kind": "return",
+      "says": "The row's members, in the code's order.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/value"
+      }
+    },
+    {
+      "id": "admitted",
+      "lines": [
+        48,
+        48
+      ],
+      "text": "r.admittedAt ?? null",
+      "kind": "default",
+      "says": "Where it was admitted, nothing where the host doesn't say.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/value/fields/startedAt"
+      }
+    },
+    {
+      "id": "state",
+      "lines": [
+        49,
+        49
+      ],
+      "text": "r.state ?? (r.completedAt ? 'ended' : 'not completed')",
+      "kind": "default",
+      "says": "Its state, else ended where it completed and not completed where it didn't: never assumed to be running.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/value/fields/state"
+      }
+    },
+    {
+      "id": "completed",
+      "lines": [
+        49,
+        49
+      ],
+      "text": "r.completedAt ? 'ended' :",
+      "kind": "condition",
+      "says": "A completion tested as itself.",
+      "becomes": {
+        "part": "operation:rows",
+        "step": "rows",
+        "ptr": "/fields/rows/then/value/fields/state/then/when"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        47,
+        47
+      ],
+      "text": "return body.runs",
+      "kind": "return",
+      "says": "The rows are what the circuit carries.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "retained-run-rows",
+      "promise": "Make one row of each run the API host retains, from its list of them.",
+      "intent": "Check the answer is a retained run list that was read, keep each run that names itself and its capability, and make a row of it, never inferring that a run completed.",
+      "outcome": "LISTED with a row for each run; NOT_A_RUN_LIST when the answer isn't a retained run list that was read.",
+      "domain": "operations",
+      "inquiries": [
+        "Which runs does the host retain for me?",
+        "List my recent runs.",
+        "Which of my runs never completed?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "Rows of the retained runs",
+      "narrative": [
+        "As a page that lists runs",
+        "I want the host's retained runs as rows",
+        "So that every client lists the same runs the same way"
+      ],
+      "scenarios": [
+        {
+          "title": "A list of runs, one without a completion",
+          "outcome": "LISTED",
+          "steps": [
+            "Given a run list holding a completed run, a run that never completed and runs with no ID",
+            "When it is made into rows",
+            "Then each run with an ID and a capability is a row, and the one without a completion is not completed"
+          ]
+        },
+        {
+          "title": "A read that failed",
+          "outcome": "NOT_A_RUN_LIST",
+          "steps": [
+            "Given a run list whose status is FAILED",
+            "When it is made into rows",
+            "Then there are none"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "retained-run-rows",
+        "given": {
+          "fields": [
+            {
+              "name": "body",
+              "type": "object",
+              "required": false,
+              "description": "The API host's answer to a list of retained runs.",
+              "example": "{\"contractId\":\"retained-run-list.v1\",\"status\":\"READ\",\"runs\":[]}"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "check",
+              "kind": "transform",
+              "does": "Check the answer is a retained run list that was read, with a list of runs.",
+              "uses": [
+                "body"
+              ]
+            },
+            {
+              "name": "rows",
+              "kind": "transform",
+              "does": "Keep each run that names itself and its capability, and make a row of it.",
+              "uses": [
+                "check",
+                "body"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "NOT_A_RUN_LIST",
+              "classification": "failure",
+              "when": "The answer isn't a retained run list that was read.",
+              "step": "check",
+              "path": "decision",
+              "test": "equals",
+              "is": "NOT_A_RUN_LIST"
+            },
+            {
+              "id": "LISTED",
+              "classification": "success",
+              "when": "Each run is a row.",
+              "step": "check",
+              "path": "decision",
+              "test": "equals",
+              "is": "LISTED"
+            }
+          ],
+          "carries": [
+            {
+              "name": "rows",
+              "from": "rows",
+              "path": "rows"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Making rows of the retained runs",
+      "steps": [
+        {
+          "step": "check",
+          "doing": "Checking the answer is a run list",
+          "done": "Checked the answer"
+        },
+        {
+          "step": "rows",
+          "doing": "Making a row of each run",
+          "done": "Made the rows"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "LISTED",
+          "say": "The retained runs, one row each",
+          "shows": []
+        },
+        {
+          "outcome": "NOT_A_RUN_LIST",
+          "say": "The answer isn't a list of retained runs",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The run list checked, and each run with its own ID and capability made a row, its state never inferred.",
+      "sej": {
+        "check": {
+          "op": "object",
+          "fields": {
+            "decision": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "body.contractId"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "retained-run-list.v1"
+                }
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "body.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "READ"
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "body.runs"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "LISTED"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": "NOT_A_RUN_LIST"
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "NOT_A_RUN_LIST"
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": "NOT_A_RUN_LIST"
+              }
+            }
+          }
+        },
+        "rows": {
+          "op": "object",
+          "fields": {
+            "rows": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "check.decision"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "LISTED"
+                }
+              },
+              "then": {
+                "op": "map",
+                "as": "r",
+                "from": {
+                  "op": "filter",
+                  "as": "r",
+                  "from": {
+                    "op": "path",
+                    "path": "body.runs"
+                  },
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "runId"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "runId"
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "capabilityId"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "capabilityId"
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "runId": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "runId"
+                    },
+                    "capabilityId": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "capabilityId"
+                    },
+                    "namespaceId": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "namespaceId"
+                    },
+                    "startedAt": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "admittedAt"
+                    },
+                    "endedAt": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "completedAt"
+                    },
+                    "state": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "state"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "null"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "completedAt"
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "ended"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "not completed"
+                        }
+                      },
+                      "else": {
+                        "op": "path",
+                        "from": "r",
+                        "path": "state"
+                      }
+                    },
+                    "exitCode": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "exitCode"
+                    },
+                    "captureStatus": {
+                      "op": "path",
+                      "from": "r",
+                      "path": "captureStatus"
+                    },
+                    "capabilities": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "path",
+                          "from": "r",
+                          "path": "capabilityId"
+                        }
+                      ]
+                    },
+                    "source": {
+                      "op": "literal",
+                      "value": "retained"
+                    },
+                    "held": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "rows"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "listed",
+      "label": "A run list with a run that never completed",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion",
+      "args": {
+        "body": {
+          "contractId": "retained-run-list.v1",
+          "status": "READ",
+          "before": null,
+          "runs": [
+            {
+              "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "admittedAt": "2026-12-03T15:21:20.4644658Z",
+              "completedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": "completed",
+              "exitCode": 0,
+              "captureStatus": "complete"
+            },
+            {
+              "runId": "lost-1",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "admittedAt": "2026-12-03T15:21:20.4644658Z",
+              "completedAt": null,
+              "state": null,
+              "exitCode": null,
+              "captureStatus": "capturing"
+            },
+            {
+              "runId": "done-no-state",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "admittedAt": "2026-12-03T15:21:20.4644658Z",
+              "completedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": null,
+              "exitCode": 0,
+              "captureStatus": "complete"
+            },
+            {
+              "runId": "",
+              "capabilityId": "x"
+            },
+            {
+              "runId": "y",
+              "capabilityId": null
+            },
+            null
+          ]
+        }
+      },
+      "given": {
+        "body": {
+          "contractId": "retained-run-list.v1",
+          "status": "READ",
+          "before": null,
+          "runs": [
+            {
+              "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "admittedAt": "2026-12-03T15:21:20.4644658Z",
+              "completedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": "completed",
+              "exitCode": 0,
+              "captureStatus": "complete"
+            },
+            {
+              "runId": "lost-1",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "admittedAt": "2026-12-03T15:21:20.4644658Z",
+              "completedAt": null,
+              "state": null,
+              "exitCode": null,
+              "captureStatus": "capturing"
+            },
+            {
+              "runId": "done-no-state",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "admittedAt": "2026-12-03T15:21:20.4644658Z",
+              "completedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": null,
+              "exitCode": 0,
+              "captureStatus": "complete"
+            },
+            {
+              "runId": "",
+              "capabilityId": "x"
+            },
+            {
+              "runId": "y",
+              "capabilityId": null
+            },
+            null
+          ]
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "failed",
+      "label": "A read that failed",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion",
+      "args": {
+        "body": {
+          "contractId": "retained-run-list.v1",
+          "status": "FAILED",
+          "runs": []
+        }
+      },
+      "given": {
+        "body": {
+          "contractId": "retained-run-list.v1",
+          "status": "FAILED",
+          "runs": []
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "other",
+      "label": "Another contract's answer",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion",
+      "args": {
+        "body": {
+          "contractId": "other",
+          "status": "READ",
+          "runs": []
+        }
+      },
+      "given": {
+        "body": {
+          "contractId": "other",
+          "status": "READ",
+          "runs": []
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "not-a-list",
+      "label": "Runs that aren't a list",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion",
+      "args": {
+        "body": {
+          "contractId": "retained-run-list.v1",
+          "status": "READ",
+          "runs": "x"
+        }
+      },
+      "given": {
+        "body": {
+          "contractId": "retained-run-list.v1",
+          "status": "READ",
+          "runs": "x"
+        }
+      },
+      "answers": {}
+    },
+    {
+      "id": "nothing",
+      "label": "No answer at all",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion",
+      "args": {
+        "body": null
+      },
+      "given": {},
+      "answers": {}
+    }
+  ],
+  "run": "listed",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

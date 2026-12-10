@@ -125,8 +125,8 @@
       ]
     },
     "kind": {
-      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live", "repo", "entries", "coverage", "group", "rule", "checks"],
-      "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js; an attached code file's kinds, js/program.js; a repository's, js/repo.js)."
+      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live", "repo", "entries", "coverage", "group", "rule", "checks", "graph", "members", "replace", "tests"],
+      "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js; an attached code file's kinds, js/program.js; a repository's, js/repo.js; a codebase whose members become capabilities, js/reuse.js)."
     },
     "object": {
       "type": "object",

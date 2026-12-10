@@ -87,7 +87,8 @@ export function parityOf(P, observed, run) {
   }
   const got = observed.returned ?? {};
   const rows = P.parity.returns.map((/** @type {any} */ m) => {
-    const raw = got[m.code] ?? null;
+    // An empty member is the whole of what the code returned: a list, a value or nothing.
+    const raw = (m.code === '' ? observed.returned : got[m.code]) ?? null;
     const codeValue = raw != null && m.scale && typeof raw === 'number' ? Math.round(raw * m.scale) : typeof raw === 'string' && m.values ? m.values[raw] ?? raw : raw;
     const circuitValue = !run.admitted ? null : m.circuit === 'status' ? run.result?.status ?? null : run.result?.[m.circuit] ?? null;
     return { code: m.code, circuit: m.circuit, codeValue, circuitValue, same: run.admitted && JSON.stringify(codeValue) === JSON.stringify(circuitValue) };

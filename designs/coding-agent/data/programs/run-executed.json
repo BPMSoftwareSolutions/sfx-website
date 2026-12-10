@@ -1,0 +1,527 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "run-executed",
+  "simulated": true,
+  "about": "The live circuit's test of whether a run executed a capability, which run-surfaces.js calls beside its own module to narrow a list of runs to one capability. It takes a row and a capability and answers true or false, so it becomes one capability every client binds. The model first read its call on a list that may be missing as a call on a list that is always there, and a joined row without capabilities showed the difference; the agreed reading taught JavaScript its second revision.",
+  "title": "Whether a run executed a capability, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+  "entry": {
+    "trigger": "reused",
+    "class": "circuit/estate-runs",
+    "member": "executed",
+    "params": [
+      "row",
+      "capabilityId"
+    ]
+  },
+  "constructs": [
+    {
+      "id": "reused",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "export const executed = (row, capabilityId) =>",
+      "kind": "signature",
+      "says": "run-surfaces.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameters are the input.",
+      "becomes": {
+        "part": "given"
+      }
+    },
+    {
+      "id": "row",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "export const executed = (row",
+      "kind": "parameter",
+      "says": "row becomes a field, not required.",
+      "becomes": {
+        "part": "field:row"
+      }
+    },
+    {
+      "id": "capability",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "row?.capabilityId",
+      "kind": "lookup",
+      "says": "The capability the row names, nothing where it names none.",
+      "becomes": {
+        "part": "operation:executed",
+        "step": "executed",
+        "ptr": "/fields/executed/when/left"
+      }
+    },
+    {
+      "id": "same",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "row?.capabilityId === capabilityId",
+      "kind": "condition",
+      "says": "=== becomes equals: the row's own capability is the one asked about.",
+      "becomes": {
+        "part": "operation:executed",
+        "step": "executed",
+        "ptr": "/fields/executed/when"
+      }
+    },
+    {
+      "id": "either",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "|| Boolean(",
+      "kind": "condition",
+      "says": "a || b becomes: if a then true, else b.",
+      "becomes": {
+        "part": "operation:executed",
+        "step": "executed",
+        "ptr": "/fields/executed"
+      }
+    },
+    {
+      "id": "maybe-includes",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "row?.capabilities?.includes(capabilityId)",
+      "kind": "condition",
+      "says": "Whether the row's capabilities include it, on a list that may be missing: false where it is missing, so the SEJ tests the list is there before it looks in it.",
+      "becomes": {
+        "part": "operation:executed",
+        "step": "executed",
+        "ptr": "/fields/executed/else"
+      }
+    },
+    {
+      "id": "answer",
+      "lines": [
+        19,
+        19
+      ],
+      "text": "=>",
+      "kind": "return",
+      "says": "What it answers is what the circuit carries: executed, true or false.",
+      "becomes": {
+        "part": "then"
+      }
+    }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "run-executed",
+      "promise": "Say whether a run executed a capability, from its row.",
+      "intent": "Say whether the run's own capability is the one asked about, or the capabilities it ran include it.",
+      "outcome": "EXECUTED when it did; NOT_EXECUTED otherwise, a row with no capabilities included.",
+      "domain": "operations",
+      "inquiries": [
+        "Did this run execute ask-model?",
+        "Which of these runs ran the pricing?",
+        "Did the objective run call request-capability?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "Whether a run executed a capability",
+      "narrative": [
+        "As a page that lists runs for one capability",
+        "I want one answer to whether a run executed it",
+        "So that every client narrows a list of runs the same way"
+      ],
+      "scenarios": [
+        {
+          "title": "A capability the run executed",
+          "outcome": "EXECUTED",
+          "steps": [
+            "Given a run whose capabilities are x and y",
+            "When it is asked whether the run executed y",
+            "Then it did"
+          ]
+        },
+        {
+          "title": "A row with no capabilities",
+          "outcome": "NOT_EXECUTED",
+          "steps": [
+            "Given a run joined part-way, whose row names no capabilities",
+            "When it is asked whether the run executed x",
+            "Then it didn't"
+          ]
+        }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "run-executed",
+        "given": {
+          "fields": [
+            {
+              "name": "row",
+              "type": "object",
+              "required": false,
+              "description": "The run's row, as a list of runs holds it.",
+              "example": "{\"runId\":\"a\",\"capabilityId\":\"x\",\"capabilities\":[\"x\",\"y\"]}"
+            },
+            {
+              "name": "capabilityId",
+              "type": "string",
+              "required": true,
+              "description": "The capability asked about.",
+              "example": "y"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "executed",
+              "kind": "transform",
+              "does": "Test the row's own capability, then the capabilities it ran, against the one asked about.",
+              "uses": [
+                "row",
+                "capabilityId"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "EXECUTED",
+              "classification": "success",
+              "when": "The run executed it.",
+              "step": "executed",
+              "path": "executed",
+              "test": "equals",
+              "is": "true"
+            },
+            {
+              "id": "NOT_EXECUTED",
+              "classification": "success",
+              "when": "The run didn't execute it.",
+              "step": "executed",
+              "path": "executed",
+              "test": "equals",
+              "is": "false"
+            }
+          ],
+          "carries": [
+            {
+              "name": "executed",
+              "from": "executed",
+              "path": "executed"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Testing whether the run executed {capabilityId}",
+      "steps": [
+        {
+          "step": "executed",
+          "doing": "Testing its capabilities",
+          "done": "Tested its capabilities"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "EXECUTED",
+          "say": "The run executed {capabilityId}",
+          "shows": []
+        },
+        {
+          "outcome": "NOT_EXECUTED",
+          "say": "The run didn't execute {capabilityId}",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "As the model read it: the row's own capability, else whether its capabilities include the one asked about, as though the list were always there.",
+      "sej": {
+        "executed": {
+          "op": "object",
+          "fields": {
+            "executed": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "row.capabilityId"
+                },
+                "right": {
+                  "op": "path",
+                  "path": "capabilityId"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": true
+              },
+              "else": {
+                "op": "includes",
+                "in": {
+                  "op": "path",
+                  "path": "row.capabilities"
+                },
+                "value": {
+                  "op": "path",
+                  "path": "capabilityId"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "n": 2,
+      "note": "The list may be missing: where it is, the run didn't execute the capability, as ?. answers nothing and Boolean makes that false.",
+      "sej": {
+        "executed": {
+          "op": "object",
+          "fields": {
+            "executed": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "row.capabilityId"
+                },
+                "right": {
+                  "op": "path",
+                  "path": "capabilityId"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": true
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "row.capabilities"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "array"
+                  }
+                },
+                "then": {
+                  "op": "includes",
+                  "in": {
+                    "op": "path",
+                    "path": "row.capabilities"
+                  },
+                  "value": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "",
+        "circuit": "executed"
+      }
+    ],
+    "raises": {}
+  },
+  "examples": [
+    {
+      "id": "own",
+      "label": "The run's own capability",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#live and retained rows merge by run, live state first, newest first",
+      "args": {
+        "row": {
+          "runId": "a",
+          "capabilityId": "x",
+          "startedAt": "2026-11-26T01:44:19.1890000Z",
+          "state": "ended",
+          "capabilities": [
+            "x",
+            "y"
+          ],
+          "source": "live",
+          "held": true
+        },
+        "capabilityId": "x"
+      },
+      "given": {
+        "row": {
+          "runId": "a",
+          "capabilityId": "x",
+          "startedAt": "2026-11-26T01:44:19.1890000Z",
+          "state": "ended",
+          "capabilities": [
+            "x",
+            "y"
+          ],
+          "source": "live",
+          "held": true
+        },
+        "capabilityId": "x"
+      },
+      "answers": {}
+    },
+    {
+      "id": "nested",
+      "label": "A capability it ran inside",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#live and retained rows merge by run, live state first, newest first",
+      "args": {
+        "row": {
+          "runId": "a",
+          "capabilityId": "x",
+          "startedAt": "2026-11-26T01:44:19.1890000Z",
+          "state": "ended",
+          "capabilities": [
+            "x",
+            "y"
+          ],
+          "source": "live",
+          "held": true
+        },
+        "capabilityId": "y"
+      },
+      "given": {
+        "row": {
+          "runId": "a",
+          "capabilityId": "x",
+          "startedAt": "2026-11-26T01:44:19.1890000Z",
+          "state": "ended",
+          "capabilities": [
+            "x",
+            "y"
+          ],
+          "source": "live",
+          "held": true
+        },
+        "capabilityId": "y"
+      },
+      "answers": {}
+    },
+    {
+      "id": "other",
+      "label": "A capability it never ran",
+      "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#live and retained rows merge by run, live state first, newest first",
+      "args": {
+        "row": {
+          "runId": "a",
+          "capabilityId": "x",
+          "startedAt": "2026-11-26T01:44:19.1890000Z",
+          "state": "ended",
+          "capabilities": [
+            "x",
+            "y"
+          ],
+          "source": "live",
+          "held": true
+        },
+        "capabilityId": "z"
+      },
+      "given": {
+        "row": {
+          "runId": "a",
+          "capabilityId": "x",
+          "startedAt": "2026-11-26T01:44:19.1890000Z",
+          "state": "ended",
+          "capabilities": [
+            "x",
+            "y"
+          ],
+          "source": "live",
+          "held": true
+        },
+        "capabilityId": "z"
+      },
+      "answers": {}
+    },
+    {
+      "id": "joined",
+      "label": "A row with no list of capabilities",
+      "args": {
+        "row": {
+          "runId": "c",
+          "capabilityId": "z",
+          "startedAt": null,
+          "seenAt": "2026-12-03T00:00:00Z",
+          "state": "running",
+          "source": "live",
+          "joined": true
+        },
+        "capabilityId": "x"
+      },
+      "given": {
+        "row": {
+          "runId": "c",
+          "capabilityId": "z",
+          "startedAt": null,
+          "seenAt": "2026-12-03T00:00:00Z",
+          "state": "running",
+          "source": "live",
+          "joined": true
+        },
+        "capabilityId": "x"
+      },
+      "answers": {}
+    }
+  ],
+  "run": "nested",
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/code-runs.draft.schema.json",
-  "about": "What each attached code file returned or raised on each of its program's examples, run in its own language by scripts/code-run.mjs, under the digest of the file it ran and the runtime that ran it. Written by that tool, never by hand.",
+  "about": "What each attached code file returned or raised on each of its program's examples, run in its own language by scripts/code-run.mjs, under the digest of the file it ran and the runtime that ran it; and what each Node repository's own tests did on its code as it is and with its capabilities standing in. Written by that tool, never by hand.",
   "programs": {
     "earnings-quality": {
       "file": "data/code/earnings_quality.py",
@@ -481,6 +481,255 @@
         }
       }
     },
+    "retained-run-rows": {
+      "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+      "digest": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "listed": {
+          "returned": [
+            {
+              "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "startedAt": "2026-12-03T15:21:20.4644658Z",
+              "endedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": "completed",
+              "exitCode": 0,
+              "captureStatus": "complete",
+              "capabilities": [
+                "request-capability-from-objective-v3"
+              ],
+              "source": "retained",
+              "held": false
+            },
+            {
+              "runId": "lost-1",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "startedAt": "2026-12-03T15:21:20.4644658Z",
+              "endedAt": null,
+              "state": "not completed",
+              "exitCode": null,
+              "captureStatus": "capturing",
+              "capabilities": [
+                "request-capability-from-objective-v3"
+              ],
+              "source": "retained",
+              "held": false
+            },
+            {
+              "runId": "done-no-state",
+              "capabilityId": "request-capability-from-objective-v3",
+              "namespaceId": "sidefx:capabilities",
+              "startedAt": "2026-12-03T15:21:20.4644658Z",
+              "endedAt": "2026-12-03T15:21:40.6015194Z",
+              "state": "ended",
+              "exitCode": 0,
+              "captureStatus": "complete",
+              "capabilities": [
+                "request-capability-from-objective-v3"
+              ],
+              "source": "retained",
+              "held": false
+            }
+          ]
+        },
+        "failed": {
+          "returned": null
+        },
+        "other": {
+          "returned": null
+        },
+        "not-a-list": {
+          "returned": null
+        },
+        "nothing": {
+          "returned": null
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
+    "run-ended": {
+      "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+      "digest": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "completed": {
+          "returned": true
+        },
+        "lost": {
+          "returned": false
+        },
+        "running": {
+          "returned": false
+        },
+        "nothing": {
+          "returned": false
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
+    "run-executed": {
+      "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+      "digest": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "own": {
+          "returned": true
+        },
+        "nested": {
+          "returned": true
+        },
+        "other": {
+          "returned": false
+        },
+        "joined": {
+          "returned": false
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
+    "scenario-caller": {
+      "file": "data/code/live-circuit/circuit/execution-cursor.js",
+      "digest": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+      "runtime": "Node 20.19.0",
+      "observed": {
+        "called": {
+          "returned": {
+            "cellId": "place-order/price",
+            "altitude": "operation",
+            "authorityId": "operation:invoke-scenario",
+            "ports": {
+              "input": {
+                "portId": "place-order/price.in"
+              },
+              "outcome": {
+                "portId": "place-order/price.outcome"
+              }
+            }
+          }
+        },
+        "operation": {
+          "returned": null
+        },
+        "shared": {
+          "returned": null
+        },
+        "other-port": {
+          "returned": null
+        }
+      },
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      }
+    },
     "stock-reorder": {
       "file": "data/code/StockReorder.java",
       "digest": "sha256:649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d",
@@ -604,6 +853,112 @@
         "blank": {
           "raised": "TypeError",
           "message": "a ticket needs a subject"
+        }
+      }
+    }
+  },
+  "repos": {
+    "live-circuit": {
+      "runtime": "Node 20.19.0",
+      "files": {
+        "data/code/live-circuit/circuit/circuit-runtime.js": "sha256:4e6a9b61d854b9d09ad1f911344a3a1d6a153c4bd41973ac328f9a618ef121e2",
+        "data/code/live-circuit/circuit/console/registry.json": "sha256:7cd8f849a42631e54323bf98a732dc1ede30271939a04c0f0eeef2b606980df4",
+        "data/code/live-circuit/circuit/console-blocks.js": "sha256:52c417c2cbed507c05c425724d244f4de5dab1f8901909d75e8f42794223c64b",
+        "data/code/live-circuit/circuit/console-data.js": "sha256:f2bb7f3d2bdeccd7ba244214447d15f53aca27538e32131170915f9cd88caca7",
+        "data/code/live-circuit/circuit/console-documents.js": "sha256:6c295fe1796e6a7b5816fdde3d66c2ff7e1073651c68dd92adb20c98803afdf2",
+        "data/code/live-circuit/circuit/contract-check.js": "sha256:4e7399e978836a2b290dd17e5d4699cfd1aa2ada1fbaeaacda4c41b78c6497d4",
+        "data/code/live-circuit/circuit/deck-trace.js": "sha256:02d7c55ec0f74843d847336430251a87a8df38f5200cf5b40d2684eefbf1e90a",
+        "data/code/live-circuit/circuit/dom.js": "sha256:6228215c909a7951a86f17edc189fdbb44b1d85dd2f5f875ec897ea310ae1249",
+        "data/code/live-circuit/circuit/estate-runs.mjs": "sha256:63f566c1b3966f7311c5121b459f4e889ba82acefc1a48a068f14eb831a80e33",
+        "data/code/live-circuit/circuit/estate-runs.test.mjs": "sha256:1a0c6e5844aa900365748a44a0bb2b9036a54341301094bb86ac0cffa06957d0",
+        "data/code/live-circuit/circuit/execution-cursor.js": "sha256:f873f419efc4a5a702af5dcb0adfb731beeabdb04a6a67bb5c7e6b7247f71017",
+        "data/code/live-circuit/circuit/navigation.js": "sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e",
+        "data/code/live-circuit/circuit/nested-execution.js": "sha256:9ddcb0b59a4d043ebfac68a89188d206b3022484c264ffe53d3f6cb2e196069e",
+        "data/code/live-circuit/circuit/observe-panel.js": "sha256:cb4ceb9d9d3815898b48139200ae4117feed55967f6204b1a5a4df23aee28f79",
+        "data/code/live-circuit/circuit/page-runtime.js": "sha256:02b9118d46f39f771f66a6fb9a5a034322504b826e0d3865a39ebfe9038927ba",
+        "data/code/live-circuit/circuit/playback-clock.js": "sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b",
+        "data/code/live-circuit/circuit/run-context.js": "sha256:0b4a00ed3b3f64172576ad155932490d35bdbb729852d61037587d9710457b96",
+        "data/code/live-circuit/circuit/run-evidence.mjs": "sha256:d9609098efa228e675751e2697d14ce40dbf74077c7307222ea54563d6ec5eb2",
+        "data/code/live-circuit/circuit/run-surfaces.js": "sha256:5fea1204cf28447d29a43b0e250f10e7a0d3b758bde46ae7c6571fa5c79c7ccf",
+        "data/code/live-circuit/circuit/site.js": "sha256:6814c245e2f610b3984c09f423ee50320e7d368581430ad784184ddcb9edec9e",
+        "data/code/live-circuit/circuit/traversal.js": "sha256:f6c24855ce33215dddf3d7250efb3c0bb7c65506a2a5eff7f16def9e25cc998e",
+        "data/code/live-circuit/circuit/ui-components.js": "sha256:cd46ba8f414f7967994fcdd422c3edda21d0ef9d36ef0012453cfdad35537b01",
+        "data/code/live-circuit/circuit/view-runtime.js": "sha256:09e1bc926fa4c6cb3a3b5ee787aa8d917b5808573425ee8d7d3b1f666c5bf187",
+        "data/code/live-circuit/circuit/workspace-reads.js": "sha256:b495c5d7e8d679bbba61ad08dfc9df13973ca66e4ff93540556280b7ae121b14",
+        "data/code/live-circuit/circuit/workspace-url.mjs": "sha256:857e3072fd4ba93786273afa8e0eef5de62c925ac4c589122b8031b273569232",
+        "data/code/live-circuit/package.json": "sha256:26f41e4d4e8edb518ca010bfa3aed003934e854810ae8f6e235a13a39df6f86c"
+      },
+      "tests": [
+        "circuit/estate-runs.test.mjs"
+      ],
+      "code": [
+        {
+          "name": "host times keep their UTC instant with seven fractional digits or no zone",
+          "ok": true
+        },
+        {
+          "name": "a live run is named by the channel record itself, before any graph is captured",
+          "ok": true
+        },
+        {
+          "name": "a run joined part-way is listed by its own identity and never as held",
+          "ok": true
+        },
+        {
+          "name": "live and retained rows merge by run, live state first, newest first",
+          "ok": true
+        },
+        {
+          "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+          "ok": true
+        },
+        {
+          "name": "a run ID names its capability only through its own retained record",
+          "ok": true
+        }
+      ],
+      "replaced": [
+        {
+          "name": "host times keep their UTC instant with seven fractional digits or no zone",
+          "ok": true
+        },
+        {
+          "name": "a live run is named by the channel record itself, before any graph is captured",
+          "ok": true
+        },
+        {
+          "name": "a run joined part-way is listed by its own identity and never as held",
+          "ok": true
+        },
+        {
+          "name": "live and retained rows merge by run, live state first, newest first",
+          "ok": true
+        },
+        {
+          "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+          "ok": true
+        },
+        {
+          "name": "a run ID names its capability only through its own retained record",
+          "ok": true
+        }
+      ],
+      "pins": {
+        "retained-run-rows": {
+          "revision": 1,
+          "digest": "sha256:ad02fcb3d6d46234124c5860dfbd79d036a5d2e98372f942ba68f12ca46f0d9b"
+        },
+        "scenario-caller": {
+          "revision": 1,
+          "digest": "sha256:12edde2306345c4cc246cf65af61935f5d4fb9b2f0402d3b6cdf61aca1543a82"
+        },
+        "run-ended": {
+          "revision": 1,
+          "digest": "sha256:686d5a5e04a8c8f55f18e41b706db46a163718777790aaabe3ff3e7550d3ddc3"
+        },
+        "run-executed": {
+          "revision": 2,
+          "digest": "sha256:1e2d5c433c9bbeeb193caadeea91637777e5dda268e7b5acec2a46f637dc7a2b"
         }
       }
     }

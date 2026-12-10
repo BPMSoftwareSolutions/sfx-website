@@ -14,6 +14,7 @@ import { run, traceOf, diffOf, nodeAt, rulesOf } from './sej.js';
 import { icon as wbIcon } from '../../../src/views/workbench/icons.js';
 import { PROGRAM_KINDS, programFacts, programNode } from './program.js';
 import { REPO_KINDS, repoFacts, repoNode } from './repo.js';
+import { REUSE_KINDS, reuseFacts, reuseNode } from './reuse.js';
 import { codeOf, inlineOf, lineOf, listOf } from './syntax.js';
 
 /** @param {any} s */
@@ -186,6 +187,7 @@ export function factsOf(o, ctx) {
   if (o.kind === 'claim') Object.assign(base, { propositions: new Set((o.findings ?? []).map((/** @type {any} */ f) => f.proposition)).size });
   if (PROGRAM_KINDS.has(o.kind)) Object.assign(base, programFacts(o, ctx));
   if (REPO_KINDS.has(o.kind)) Object.assign(base, repoFacts(o, ctx));
+  if (REUSE_KINDS.has(o.kind)) Object.assign(base, reuseFacts(o, ctx));
   return base;
 }
 
@@ -230,6 +232,7 @@ export function nodeOf(o, ctx) {
   const cm = ctx.beat ? [rel('circuit', W.openCircuit, () => ({ body: `${p(W.circuitNote)}${out(`go:${ctx.key}`, circuitAt(D, ctx.beat), W.openCircuit)}`, more: [] }))] : [];
   if (PROGRAM_KINDS.has(o.kind)) { const r = programNode(o, ctx); if (r) return r; }
   if (REPO_KINDS.has(o.kind)) { const r = repoNode(o, ctx); if (r) return r; }
+  if (REUSE_KINDS.has(o.kind)) { const r = reuseNode(o, ctx); if (r) return r; }
   switch (o.kind) {
     case 'answer': {
       const cites = (o.cites ?? []).map((/** @type {any} */ c) => ({ ...c, text: sourceAt(D, c.from) }));

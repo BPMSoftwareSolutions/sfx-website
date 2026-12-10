@@ -1,0 +1,80 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "run-ended",
+  "simulated": true,
+  "about": "The live circuit's test of whether a run has ended, which observe-panel.js calls beside its own module: the states that end a run were a set the module held, and become one capability every client binds, so every list of runs agrees on which have ended. It takes a row and answers true or false, and does nothing else, so its body becomes a call of the capability.",
+  "title": "Whether a run has ended, from the live circuit",
+  "language": "node",
+  "repo": "live-circuit",
+  "file": "data/code/live-circuit/circuit/estate-runs.mjs",
+  "entry": { "trigger": "reused", "class": "circuit/estate-runs", "member": "ended", "params": ["row"] },
+  "constructs": [
+    { "id": "end-states", "lines": [7, 7], "text": "const ENDED = new Set(['ended', 'completed', 'returned', 'failed']);", "kind": "constant", "says": "The four states that end a run become a list in the SEJ.", "becomes": { "part": "operation:ended", "step": "ended", "ptr": "/fields/ended/in" } },
+    { "id": "reused", "lines": [18, 18], "text": "export const ended = row =>", "kind": "signature", "says": "observe-panel.js calls it from outside its module, and nothing it does keeps it code, so it becomes a capability: its parameter is the input.", "becomes": { "part": "given" } },
+    { "id": "row", "lines": [18, 18], "text": "export const ended = row", "kind": "parameter", "says": "row becomes a field, not required: a caller may hand it nothing.", "becomes": { "part": "field:row" } },
+    { "id": "state", "lines": [18, 18], "text": "row?.state", "kind": "lookup", "says": "The row's state, nothing where the row or its state is missing.", "becomes": { "part": "operation:ended", "step": "ended", "ptr": "/fields/ended/value" } },
+    { "id": "has", "lines": [18, 18], "text": "ENDED.has(", "kind": "condition", "says": "Whether the state is one of the four: includes, false for a missing state.", "becomes": { "part": "operation:ended", "step": "ended", "ptr": "/fields/ended" } },
+    { "id": "answer", "lines": [18, 18], "text": "=>", "kind": "return", "says": "What it answers is what the circuit carries: ended, true or false.", "becomes": { "part": "then" } }
+  ],
+  "calls": [],
+  "specification": {
+    "capability": {
+      "id": "run-ended",
+      "promise": "Say whether a run has ended, from its row.",
+      "intent": "Read the run's state from its row and say whether it is one of the states that end a run: ended, completed, returned or failed.",
+      "outcome": "ENDED when its state ends a run; NOT_ENDED otherwise, a missing state included.",
+      "domain": "operations",
+      "inquiries": ["Has this run ended?", "Is a run that returned finished?", "Which of these runs are still going?"],
+      "offered": true
+    },
+    "feature": {
+      "title": "Whether a run has ended",
+      "narrative": ["As a page that lists runs", "I want one answer to whether a run has ended", "So that every client agrees on which states end a run"],
+      "scenarios": [
+        { "title": "A run that completed", "outcome": "ENDED", "steps": ["Given a row whose state is completed", "When it is asked whether the run has ended", "Then it has"] },
+        { "title": "A run not completed", "outcome": "NOT_ENDED", "steps": ["Given a row whose state is not completed", "When it is asked whether the run has ended", "Then it hasn't"] }
+      ]
+    },
+    "providers": [],
+    "scenarios": [
+      {
+        "id": "run-ended",
+        "given": { "fields": [ { "name": "row", "type": "object", "required": false, "description": "The run's row, as a list of runs holds it.", "example": "{\"runId\":\"r-1\",\"state\":\"completed\"}" } ] },
+        "event": { "steps": [ { "name": "ended", "kind": "transform", "does": "Test the row's state against the states that end a run.", "uses": ["row"] } ] },
+        "then": {
+          "outcomes": [
+            { "id": "ENDED", "classification": "success", "when": "Its state ends a run.", "step": "ended", "path": "ended", "test": "equals", "is": "true" },
+            { "id": "NOT_ENDED", "classification": "success", "when": "Its state doesn't end a run, or it has none.", "step": "ended", "path": "ended", "test": "equals", "is": "false" }
+          ],
+          "carries": [ { "name": "ended", "from": "ended", "path": "ended" } ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Testing whether the run has ended",
+      "steps": [ { "step": "ended", "doing": "Testing its state", "done": "Tested its state" } ],
+      "outcomes": [
+        { "outcome": "ENDED", "say": "The run has ended", "shows": [] },
+        { "outcome": "NOT_ENDED", "say": "The run hasn't ended", "shows": [] }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The four states that end a run, as the module held them.",
+      "sej": {
+        "ended": { "op": "object", "fields": { "ended": { "op": "includes", "in": { "op": "literal", "value": ["ended", "completed", "returned", "failed"] }, "value": { "op": "path", "path": "row.state" } } } }
+      }
+    }
+  ],
+  "parity": { "returns": [ { "code": "", "circuit": "ended" } ], "raises": {} },
+  "examples": [
+    { "id": "completed", "label": "A retained run that completed", "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion", "args": { "row": { "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d", "capabilityId": "request-capability-from-objective-v3", "namespaceId": "sidefx:capabilities", "startedAt": "2026-12-03T15:21:20.4644658Z", "endedAt": "2026-12-03T15:21:40.6015194Z", "state": "completed", "exitCode": 0, "captureStatus": "complete", "capabilities": ["request-capability-from-objective-v3"], "source": "retained", "held": false } }, "given": { "row": { "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d", "capabilityId": "request-capability-from-objective-v3", "namespaceId": "sidefx:capabilities", "startedAt": "2026-12-03T15:21:20.4644658Z", "endedAt": "2026-12-03T15:21:40.6015194Z", "state": "completed", "exitCode": 0, "captureStatus": "complete", "capabilities": ["request-capability-from-objective-v3"], "source": "retained", "held": false } }, "answers": {} },
+    { "id": "lost", "label": "A retained run with no completion", "test": "data/code/live-circuit/circuit/estate-runs.test.mjs#the API host list of retained runs becomes one row per run, never inferring completion", "args": { "row": { "runId": "lost-1", "capabilityId": "request-capability-from-objective-v3", "namespaceId": "sidefx:capabilities", "startedAt": "2026-12-03T15:21:20.4644658Z", "endedAt": null, "state": "not completed", "exitCode": null, "captureStatus": "capturing", "capabilities": ["request-capability-from-objective-v3"], "source": "retained", "held": false } }, "given": { "row": { "runId": "lost-1", "capabilityId": "request-capability-from-objective-v3", "namespaceId": "sidefx:capabilities", "startedAt": "2026-12-03T15:21:20.4644658Z", "endedAt": null, "state": "not completed", "exitCode": null, "captureStatus": "capturing", "capabilities": ["request-capability-from-objective-v3"], "source": "retained", "held": false } }, "answers": {} },
+    { "id": "running", "label": "A live run still going", "args": { "row": { "runId": "r-1", "capabilityId": "request-capability-from-objective-v3", "state": "running", "source": "live", "held": true } }, "given": { "row": { "runId": "r-1", "capabilityId": "request-capability-from-objective-v3", "state": "running", "source": "live", "held": true } }, "answers": {} },
+    { "id": "nothing", "label": "No row at all", "args": {}, "given": {}, "answers": {} }
+  ],
+  "run": "completed",
+  "kernels": [ { "id": "node", "word": "Node" }, { "id": "java", "word": "Java" }, { "id": "python", "word": "Python" }, { "id": "csharp", "word": "C#" }, { "id": "rust", "word": "Rust", "planned": true } ]
+}

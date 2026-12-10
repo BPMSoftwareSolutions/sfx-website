@@ -11,6 +11,7 @@
  * parityOf). Everything the pages show of a circuit or a run is worked out here, never typed. Node only: scripts/bundle.mjs calls it.
  *
  *   import { programsOf } from './programs.mjs';   const P = programsOf(sources);   // sources: the bundle's D.sources, for answers read by reference
+ *   import { runnerOf } from './programs.mjs';     const run = runnerOf();  run(id, n, input)   // a circuit's result, or what refused it
  *
  * Costs about 100 ms: circuit maintenance's bundle and initial state once, then per program one layout, and per revision one build and one
  * run per example.
@@ -37,12 +38,14 @@ const settled = (v) => (Array.isArray(v) ? v.filter((x) => x?._state !== 'remove
 /** What the code's own digest is, as the pages and scripts/code-run.mjs take it. @param {string} text */
 const digestOf = (text) => `sha256:${crypto.createHash('sha256').update(text, 'utf8').digest('hex')}`;
 
-/** @param {Record<string, any>} sources the bundle's D.sources */
-export function programsOf(sources) {
+/**
+ * Every program built: each revision's circuit apart, and how one runs on an input.
+ * @param {Record<string, any>} sources the bundle's D.sources, for answers read by reference
+ */
+function buildAll(sources) {
   const dir = path.join(DESIGN, 'data/programs');
-  if (!fs.existsSync(dir)) return {};
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
-  if (!files.length) return {};
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
+  if (!files.length) return null;
   const D = cmBundle();
   const S0 = initial(D);
   const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -108,6 +111,30 @@ export function programsOf(sources) {
     const outcome = r.stopped || !variant ? { id: r.result?.status ?? null, classification: 'unmatched' } : { id: variant.id, classification: variant.classification };
     return { admitted: true, refused: [], steps, answers, requests, nested, values, result: r.result, outcome, stopped: r.stopped };
   };
+  return { built, runs, runOf };
+}
+
+/**
+ * How a program's circuit runs at a revision, where code that a capability stands in for calls it: the input as the code hands it, a field it
+ * hands nothing left out, and the circuit's result answered, or an error where admission refuses it or the run stops.
+ */
+export function runnerOf() {
+  const B = buildAll({});
+  if (!B) throw new Error('no programs');
+  return (/** @type {string} */ id, /** @type {number} */ n, /** @type {Record<string, any>} */ input) => {
+    const given = Object.fromEntries(Object.entries(input ?? {}).filter(([, v]) => v != null));
+    const r = B.runOf(id, n, JSON.parse(JSON.stringify(given)), {});
+    if (!r.admitted) throw new Error(`${id} r${n} refused: ${r.refused.join('; ')}`);
+    if (r.stopped || r.outcome?.classification === 'unmatched') throw new Error(`${id} r${n} stopped at ${r.steps.at(-1)?.op ?? 'its start'}`);
+    return r.result;
+  };
+}
+
+/** @param {Record<string, any>} sources the bundle's D.sources */
+export function programsOf(sources) {
+  const all = buildAll(sources);
+  if (!all) return {};
+  const { built, runs, runOf } = all;
 
   /** @type {Record<string, any>} */
   const out = {};
@@ -125,7 +152,8 @@ export function programsOf(sources) {
         const run = runOf(P.id, rev.n, ex.given, ex.answers);
         byExample[ex.id] = { ...run, parity: parityOf(P, observed?.observed?.[ex.id] ?? null, run) };
       }
-      revisions[rev.n] = { circuit: settled(R.circuits[B.cap]), roles: settled(R.roles.filter((/** @type {any} */ x) => x.capability === B.cap)), runs: byExample };
+      const circuit = settled(R.circuits[B.cap]);
+      revisions[rev.n] = { circuit, digest: digestOf(JSON.stringify(circuit)), roles: settled(R.roles.filter((/** @type {any} */ x) => x.capability === B.cap)), runs: byExample };
     }
     out[P.id] = {
       ...P,

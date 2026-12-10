@@ -1,0 +1,23 @@
+{
+  "$schema": "../../contracts/repo.draft.schema.json",
+  "id": "live-circuit",
+  "simulated": true,
+  "title": "live-circuit",
+  "about": "The live circuit's viewer: circuit-runtime.js and every file it imports, 22 ES modules and the registry one of them reads, with the codebase's own tests of the run rows. Most of it draws the page, calls the API host or keeps the run it is watching, and stays code. The members that take and give data and that other modules call become capabilities, and their bodies become calls of them. A copy, as a person would attach it, of sfx-platform's live-circuit at commit dca3fb7: nothing here reads sfx-platform, and the replacement is a change made there, never here.",
+  "from": { "repository": "sfx-platform", "path": "live-circuit", "commit": "dca3fb7" },
+  "root": "data/code/live-circuit",
+  "zip": "data/code/live-circuit.zip",
+  "build": "package.json",
+  "start": "circuit/circuit-runtime.js",
+  "stack": [
+    { "word": "ES modules", "holds": "\"type\": \"module\"" },
+    { "word": "No dependencies", "holds": "dependency-free ES modules" }
+  ],
+  "programs": ["retained-run-rows", "scenario-caller", "run-ended", "run-executed"],
+  "revisions": [
+    { "n": 1, "note": "Read with JavaScript r1: every construct of the four by rule but one, a call on what may be missing, read by the model.", "profiles": { "javascript": 1 }, "programs": { "retained-run-rows": 1, "scenario-caller": 1, "run-ended": 1, "run-executed": 1 } },
+    { "n": 2, "note": "run-executed tests the list is there before it looks in it; read again with JavaScript r2, every construct by rule.", "profiles": { "javascript": 2 }, "programs": { "retained-run-rows": 1, "scenario-caller": 1, "run-ended": 1, "run-executed": 2 } }
+  ],
+  "run": { "harness": "node", "tests": ["circuit/estate-runs.test.mjs"] },
+  "replace": { "runner": "circuit/capabilities.js", "pins": "circuit/capabilities.json" }
+}

@@ -27,6 +27,7 @@ export function triggerWords(W, P, callers) {
   if (e.trigger === 'route') return `${e.verb} ${e.path}`;
   if (e.trigger === 'schedule') return fill(W.schedule, { cron: e.cron, zone: e.zone ?? '' });
   if (e.trigger === 'shared') return fill(callers.length === 1 ? W.sharedOne : W.sharedBy, { n: callers.length });
+  if (e.trigger === 'reused') return fill(W.reused, { member: `${e.class.split('/').pop()}.${e.member}` });
   return e.name ?? '';
 }
 
@@ -77,8 +78,8 @@ export function groupSvg(ctx, R, n, o = {}) {
   const reached = (step) => !!live && !!run && run.steps.some((/** @type {any} */ s) => s.op === step) && (live.ended || [...live.lights].some(([t, cls]) => t === `operation:${step}` && cls !== 'lt-wait'));
 
   const out = [`<svg class="estate ca-group" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(fill(W.aria, { repo: R.title, n }))}">`];
-  out.push(`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(fill(W.title, { repo: R.title, n: all.length, shared: right.length }))}</text>`);
-  out.push(`<text class="est-s" x="${L.pad}" y="${L.pad + 36}">${esc(fill(live ? W.subLive : W.sub, { revision: n, percent: reading.percent, rule: reading.byRule, total: reading.total, example: live ? D.programs[live.program].examples.find((/** @type {any} */ x) => x.id === live.example)?.label ?? '' : '' }))}</text>`);
+  out.push(`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(fill(right.length ? W.title : W.titleNone, { repo: R.title, n: all.length, shared: right.length }))}</text>`);
+  out.push(`<text class="est-s" x="${L.pad}" y="${L.pad + 36}">${esc(fill(live ? W.subLive : right.length ? W.sub : W.subNone, { revision: n, percent: reading.percent, rule: reading.byRule, total: reading.total, example: live ? D.programs[live.program].examples.find((/** @type {any} */ x) => x.id === live.example)?.label ?? '' : '' }))}</text>`);
   binds.forEach((b, lane) => {
     const p = at.get(b.from), q = at.get(b.to);
     if (!p || !q) return;
@@ -118,7 +119,9 @@ export function groupSvg(ctx, R, n, o = {}) {
     out.push(`<text class="chip-go" x="${c.x + c.w - 12}" y="${c.y + 22}" text-anchor="end">${esc(triggerWords(W, c.P, callers))}</text>`);
     out.push(`<svg x="${c.x + L.chip.inset}" y="${c.y + L.chip.head}" width="${c.w - L.chip.inset * 2}" height="${L.chip.body}" viewBox="0 0 ${c.lay.w} ${c.lay.h}" preserveAspectRatio="xMidYMid meet">${drawCircuit(c.lay, { D: CM, c: c.Rv.circuit, cap: c.P.built.cap, mini: true, lights }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>`);
     const first = live ? said : fill(c.same === c.of ? W.same : W.differs, { n: c.pn, same: c.same, of: c.of });
-    const second = callers.length ? fill(W.boundBy, { by: callers.join(', ') }) : binds.filter((b) => b.from === c.id).map((b) => fill(W.binds, { to: b.to, n: pins[b.to] })).join(' · ') || W.alone;
+    // A member reused from the code is called by the modules the reader found calling it.
+    const calledBy = c.P.entry.trigger === 'reused' ? reading.members?.find((/** @type {any} */ m) => m.member === `${c.P.entry.class}.${c.P.entry.member}`)?.calledBy ?? [] : [];
+    const second = callers.length ? fill(W.boundBy, { by: callers.join(', ') }) : calledBy.length ? fill(W.calledBy, { by: calledBy.map((/** @type {string} */ u) => u.split('/').pop()).join(', ') }) : binds.filter((b) => b.from === c.id).map((b) => fill(W.binds, { to: b.to, n: pins[b.to] })).join(' · ') || W.alone;
     out.push(`<text class="chip-end" x="${c.x + 14}" y="${c.y + L.chip.head + L.chip.body + 18}">${esc(first)}</text>`);
     out.push(`<text class="chip-n" x="${c.x + 14}" y="${c.y + L.chip.head + L.chip.body + 33}">${esc(second)}</text>`);
     out.push('</g>');

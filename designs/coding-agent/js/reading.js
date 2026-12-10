@@ -25,10 +25,17 @@ const lineAt = (text, at) => text.slice(0, at).split('\n').length;
 
 /** Whether a profile reads a file: its extension, and the build that declares it where the profile names one. @param {any} P @param {string} file */
 const reads = (P, file) => P.applies.extensions.includes(extOf(file));
+/** A path with its . and .. segments resolved. @param {string} p */
+const normal = (p) => p.split('/').reduce((/** @type {string[]} */ out, seg) => (seg === '..' ? out.slice(0, -1) : seg === '.' || !seg ? out : [...out, seg]), []).join('/');
+/** The names a member is handed, from its parameter list: each name, its default and any destructuring left out. @param {string | undefined} list */
+const paramsOf = (list) => [...String(list ?? '').replace(/=[^,]*/g, '').matchAll(/[A-Za-z_$][\w$]*/g)].map((m) => m[0]);
+/** A name as a regular expression matches it. @param {string} n */
+const lit = (n) => n.split('$').join('\\$');
 
 /**
- * Where a block that begins at a position ends, by the language's way of closing one (a profile's blocks): at the brace matching the first
- * one after it, quoted text skipped; or before the first line after it indented no deeper than the line it begins on.
+ * Where a block that begins at a position ends, by the language's way of closing one (a profile's blocks): with braces, at the first ; outside
+ * every bracket, or at the brace that closes the first one opened outside every bracket, quoted text, comments and patterns skipped; with
+ * indentation, before the first line after it indented no deeper than the line it begins on.
  * @param {string} text @param {number} at @param {string} blocks @returns {number}
  */
 function blockEnd(text, at, blocks) {
@@ -43,12 +50,21 @@ function blockEnd(text, at, blocks) {
     }
     return text.length;
   }
-  let depth = 0;
+  let depth = 0, body = false;
   for (let i = at; i < text.length; i += 1) {
     const ch = text[i];
-    if (ch === '"' || ch === "'") { i += 1; while (i < text.length && text[i] !== ch) i += text[i] === '\\' ? 2 : 1; continue; }
-    if (ch === '{') depth += 1;
-    else if (ch === '}' && (depth -= 1) === 0) return i + 1;
+    if (ch === '/' && text[i + 1] === '/') { i = text.indexOf('\n', i); if (i < 0) return text.length; continue; }
+    if (ch === '/' && text[i + 1] === '*') { i = text.indexOf('*/', i + 2) + 1; if (i <= 0) return text.length; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') { i += 1; while (i < text.length && text[i] !== ch) i += text[i] === '\\' ? 2 : 1; continue; }
+    // A pattern written between slashes, where a value may begin: skipped to its closing slash, its classes included.
+    if (ch === '/' && /(?:[(,=:[!&|?{};]|\breturn)\s*$|^\s*$/.test(text.slice(Math.max(at, i - 40), i))) {
+      let cls = false;
+      for (i += 1; i < text.length && text[i] !== '\n' && (cls || text[i] !== '/'); i += 1) { if (text[i] === '\\') i += 1; else if (text[i] === '[') cls = true; else if (text[i] === ']') cls = false; }
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') { if (depth === 0 && ch === '{') body = true; depth += 1; }
+    else if (ch === ')' || ch === ']' || ch === '}') { depth -= 1; if (depth === 0 && ch === '}' && body) return i + 1; }
+    else if (ch === ';' && depth === 0) return i + 1;
   }
   return text.length;
 }
@@ -80,8 +96,9 @@ export function shapeOf(node, shape, bound = {}) {
  * the model.
  * @param {any} R the repository (data/repos) @param {Record<string, string>} files every file's text, by its path from the design
  * @param {Record<string, any>} profiles every profile, by id @param {Record<string, any>} programs the repository's programs, by id @param {number} n
+ * @param {any} [T] what holds for every language (data/transform.json): its effects say which keep a member code and which are carried
  */
-export function readRepo(R, files, profiles, programs, n) {
+export function readRepo(R, files, profiles, programs, n, T = { effects: {} }) {
   const rev = R.revisions.find((/** @type {any} */ r) => r.n === n) ?? R.revisions.at(-1);
   const paths = Object.keys(files).sort();
   // The profiles that apply: one that reads some file, and whose build, where it names one, declares it.
@@ -94,8 +111,8 @@ export function readRepo(R, files, profiles, programs, n) {
   const rulesFor = (file) => applied.filter((P) => reads(P, file)).flatMap((P) => rulesAt(P, at[P.id]).map((/** @type {any} */ r) => ({ ...r, profile: P.id })));
   /** @param {string} file @param {string} role */
   const structure = (file, role) => rulesFor(file).filter((r) => r.kind === 'structure' && r.role === role);
-  /** Every match of a structure role in a file, each with its line and named groups. @param {string} file @param {string} role */
-  const found = (file, role) => structure(file, role).flatMap((r) => [...files[file].matchAll(re(r.match, 'gm'))].map((m) => ({ at: m.index ?? 0, line: lineAt(files[file], (m.index ?? 0) + m[0].length - m[0].trimStart().length), ...(m.groups ?? {}), rule: `${r.profile}/${r.id}` })));
+  /** Every match of a structure role in a file, each with its line, its words and named groups. @param {string} file @param {string} role @returns {any[]} */
+  const found = (file, role) => structure(file, role).flatMap((r) => [...files[file].matchAll(re(r.match, 'gm'))].map((m) => ({ at: m.index ?? 0, line: lineAt(files[file], (m.index ?? 0) + m[0].length - m[0].trimStart().length), ...(m.groups ?? {}), rule: `${r.profile}/${r.id}`, words: m[0].trim() })));
 
   // Types: each a repository's own, qualified by the namespace its file declares.
   /** @type {Map<string, string>} simple name → qualified name */
@@ -107,29 +124,86 @@ export function readRepo(R, files, profiles, programs, n) {
     declared[f] = found(f, 'declares').map((d) => ({ at: d.at, to: blockEnd(files[f], d.at, blocksOf(f)), name: ns ? `${ns}.${d.name}` : d.name }));
     for (const d of declared[f]) if (!types.has(d.name.split('.').pop() ?? d.name)) types.set(d.name.split('.').pop() ?? d.name, d.name);
   }
+  // A file a profile reads as one unit (a module): the file is what its members belong to, named by its path in the repository.
+  /** @param {string} f */
+  const unitOf = (f) => (applied.some((P) => P.units === 'file' && reads(P, f)) ? f.slice(R.root.length + 1).replace(/\.[A-Za-z0-9]+$/, '') : null);
+  for (const f of paths) { const u = unitOf(f); if (u) declared[f] = [{ at: 0, to: files[f].length, name: u }]; }
   /** The type a position of a file is inside: the innermost declaration whose block holds it. @param {string} f @param {number} pos */
   const typeAt = (f, pos) => (declared[f] ?? []).filter((d) => d.at <= pos && pos < d.to).sort((a, b) => b.at - a.at)[0]?.name ?? null;
+  // What each file imports: every name it binds to a member another file of the repository declares.
+  /** @type {Record<string, Map<string, string>>} file → local name → member */
+  const imported = {};
+  for (const f of paths) {
+    imported[f] = new Map();
+    for (const x of found(f, 'imports')) {
+      const to = normal(`${f.slice(0, f.lastIndexOf('/'))}/${x.from}`), u = files[to] ? unitOf(to) : null;
+      if (u) imported[f].set(x.name, `${u}.${x.export ?? x.name}`);
+    }
+  }
 
   // Members: each begins where a member rule finds it and ends where its block does.
-  /** @type {{ key: string, file: string, line: number, end: number, at: number, to: number }[]} */
+  /** @type {{ key: string, unit: string, name: string, file: string, line: number, end: number, at: number, to: number, params: string[], head: string, rule: string }[]} */
   const members = [];
-  for (const f of paths) {
+  // A file a profile names a test is the repository's own check, never code a capability stands in for.
+  /** @param {string} f */
+  const testOf = (f) => applied.some((P) => P.tests && reads(P, f) && re(P.tests, '').test(f));
+  for (const f of paths.filter((x) => !testOf(x))) {
     const ms = found(f, 'member').sort((a, b) => a.at - b.at);
     for (const m of ms) {
       const t = typeAt(f, m.at);
       if (!t) continue;
       const to = blockEnd(files[f], m.at, blocksOf(f));
-      members.push({ key: `${t}.${m.name}`, file: f, line: m.line, end: lineAt(files[f], to), at: m.at, to });
+      members.push({ key: `${t}.${m.name}`, unit: t, name: m.name, file: f, line: m.line, end: lineAt(files[f], to), at: m.at, to, params: paramsOf(m.params ?? m.param), head: m.words, rule: m.rule });
     }
   }
-  // Calls between the repository's own members: a call on a collaborator the file holds, of a type the repository declares.
+  const memberKeys = new Set(members.map((m) => m.key));
+  // Calls between the repository's own members: a call on a collaborator the file holds, of a type the repository declares; or a call by a
+  // name alone, of a member the file imports or one its own unit declares.
   /** @type {Record<string, Set<string>>} */
   const calls = {};
   for (const m of members) {
     const held = new Map(found(m.file, 'holds').map((h) => [h.name, types.get(String(h.type).split('.').pop() ?? '') ?? null]));
     const body = files[m.file].slice(m.at, m.to);
-    calls[m.key] = new Set(structure(m.file, 'calls').flatMap((r) => [...body.matchAll(re(r.match, 'gm'))]).map((x) => (held.get(x.groups?.name ?? '') ? `${held.get(x.groups?.name ?? '')}.${x.groups?.member}` : null)).filter((k) => k && members.some((y) => y.key === k)).map(String));
+    /** @param {any} g */
+    const callee = (g) => (g?.member ? (held.get(g.name ?? '') ? `${held.get(g.name ?? '')}.${g.member}` : null) : imported[m.file].get(g?.name ?? '') ?? `${m.unit}.${g?.name}`);
+    calls[m.key] = new Set(structure(m.file, 'calls').flatMap((r) => [...body.matchAll(re(r.match, 'gm'))]).map((x) => callee(x.groups)).filter((k) => k && k !== m.key && memberKeys.has(k)).map(String));
   }
+
+  // What each member does besides answering: each effect a rule finds in it (data/transform.json effects), {params} in a rule's pattern its
+  // own parameters and {role} each name that structure role finds in its file; then what each member it calls carries to it, until nothing
+  // more is carried. A member none of whose effects keeps it code, and none waits on SEJ, is one a capability can stand in for.
+  /** @type {Record<string, { effect: string, rule: string, via?: string }[]>} */
+  const effects = {};
+  for (const m of members) {
+    const body = files[m.file].slice(m.at, m.to);
+    effects[m.key] = rulesFor(m.file).filter((r) => r.kind === 'effect').flatMap((r) => {
+      let ok = true;
+      const source = r.match.replace(/\{([a-z]+)\}/g, (/** @type {string} */ _, /** @type {string} */ role) => {
+        const names = role === 'params' ? m.params : found(m.file, role).map((x) => x.name);
+        if (!names.length) ok = false;
+        return `(?:${names.map(lit).join('|')})`;
+      });
+      return ok && re(source).test(body) ? [{ effect: r.effect, rule: `${r.profile}/${r.id}` }] : [];
+    }).filter((e, i, all) => all.findIndex((x) => x.effect === e.effect) === i);
+  }
+  for (let more = true; more;) {
+    more = false;
+    for (const m of members) for (const k of calls[m.key]) for (const e of effects[k]) {
+      if (!T.effects[e.effect]?.carries || effects[m.key].some((x) => x.effect === e.effect)) continue;
+      effects[m.key].push({ effect: e.effect, rule: e.rule, via: e.via ?? k });
+      more = true;
+    }
+  }
+  /** @type {Record<string, string[]>} member → the members that call it */
+  const callers = {};
+  for (const [k, v] of Object.entries(calls)) for (const c of v) (callers[c] ??= []).push(k);
+  // A member is weighed only where the profiles that read its file hold effect rules: without them nothing says what it does.
+  const verdicts = members.filter((m) => rulesFor(m.file).some((r) => r.kind === 'effect')).map((m) => {
+    const es = effects[m.key], stays = (/** @type {string} */ s) => es.some((e) => T.effects[e.effect]?.stays === s);
+    const units = [...new Set((callers[m.key] ?? []).map((c) => c.slice(0, c.lastIndexOf('.'))).filter((u) => u !== m.unit))].sort();
+    const verdict = stays('code') ? 'code' : stays('waits') ? 'waits' : units.length ? 'capability' : 'could';
+    return { member: m.key, file: m.file, line: m.line, end: m.end, params: m.params, head: m.head, rule: m.rule, effects: es, calledBy: units, verdict };
+  });
 
   // Entries: each place an entry rule finds, entering the member the next member rule finds after it.
   const entries = paths.flatMap((f) => rulesFor(f).filter((r) => r.kind === 'entry').flatMap((r) => [...files[f].matchAll(re(r.match, 'gm'))].map((x) => {
@@ -163,7 +237,10 @@ export function readRepo(R, files, profiles, programs, n) {
 
   // Each construct of each program: a rule of its kind whose pattern holds its lines, the reader's call graph for what is shared, else the model.
   const constructs = Object.values(programs).flatMap((P) => P.constructs.map((/** @type {any} */ c) => {
-    const file = c.file ?? P.file, text = (files[file] ?? '').replace(/\r\n/g, '\n').split('\n').slice(c.lines[0] - 1, c.lines[1]).join('\n');
+    const file = c.file ?? P.file, lines = (files[file] ?? '').replace(/\r\n/g, '\n').split('\n').slice(c.lines[0] - 1, c.lines[1]).join('\n');
+    // A profile whose rules are written for a construct's own words (holds: words, where many constructs share a line) reads those; any other
+    // reads the lines the construct spans.
+    const text = applied.some((Q) => Q.holds === 'words' && reads(Q, file)) && c.text && lines.includes(c.text) ? c.text : lines;
     if (c.kind === 'shared') {
       const hit = sharedNames.find((name) => re(`\\b${name}\\s*\\(`).test(text));
       return { program: P.id, id: c.id, kind: c.kind, file, lines: c.lines, by: hit ? 'structure' : 'model', rule: null };
@@ -180,6 +257,9 @@ export function readRepo(R, files, profiles, programs, n) {
     entries,
     shared,
     calls: Object.fromEntries(Object.entries(calls).filter(([, v]) => v.size).map(([k, v]) => [k, [...v].sort()])),
+    imports: Object.fromEntries(paths.map((f) => [unitOf(f), f]).filter(([u]) => u).map(([u, f]) => [u, [...new Set([...imported[/** @type {string} */ (f)].values()].map((k) => k.slice(0, k.lastIndexOf('.'))))].sort()])),
+    members: verdicts,
+    tests: paths.filter(testOf),
     constructs,
     total: constructs.length,
     byRule: constructs.length - byModel,

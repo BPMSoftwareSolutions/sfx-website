@@ -549,7 +549,11 @@
       "bindings": "How the circuits bind each other",
       "from": "Circuit",
       "step": "Its step",
-      "to": "Binds"
+      "to": "Binds",
+      "reused": "From {member}",
+      "calledBy": "Called by {by}",
+      "titleNone": "{repo} · {n} capabilities",
+      "subNone": "r{revision} · {rule} of {total} constructs read by rule ({percent}%) · each works data out alone, with no provider"
     },
     "repo": {
       "zip": "Zip",
@@ -611,6 +615,7 @@
     "checks": {
       "against": "Each circuit run beside the code ({runtime}) on {n} examples, {tests} of them the repository's own tests.",
       "differ": "{n} differ, in {of} circuits",
+      "differsOne": "1 differs",
       "allSame": "every one the same",
       "circuit": "Circuit",
       "revision": "Revision",
@@ -618,6 +623,86 @@
       "tests": "Its own tests",
       "same": "{same} of {of} the same",
       "open": "{id} at r{n}, example by example"
+    }
+  },
+  "reuse": {
+    "graph": {
+      "lede": "Everything {start} imports, and everything those import: {modules} modules, {members} functions. Each tick is one function, coloured by what it becomes.",
+      "aria": "The {modules} modules {start} reaches through its imports",
+      "start": "Where you start",
+      "direct": "What it imports",
+      "deeper": "{n} imports away",
+      "tile": "{file} · {n} functions",
+      "count": "{n} {word}",
+      "noMembers": "Declares no function of its own.",
+      "imports": "Imports {list}.",
+      "importsNone": "Imports nothing of the repository.",
+      "importedBy": "Imported by {list}.",
+      "open": "What {file} does",
+      "source": "Open {file}",
+      "rest": "The {n} files that aren't code",
+      "restSays": "Read with the code, as data it reads or as its build: none of them is weighed.",
+      "tests": "The codebase's own tests",
+      "testsSay": "Never weighed as code to replace: they are what the replaced code is held to."
+    },
+    "members": {
+      "member": "Function",
+      "verdict": "Becomes",
+      "does": "What it does besides answering",
+      "none": "Nothing: it takes and gives data",
+      "effects": "What keeps a function code, or makes it wait on SEJ. Hover an icon for what it means and how many functions do it.",
+      "effect": "{word} · {n}",
+      "staysCode": "A function that does this stays code.",
+      "waitsOn": "It waits on SEJ: {needs}.",
+      "carries": "A function that calls one that does it does it too.",
+      "byRule": "Found by {rule}.",
+      "via": "Carried from {via}, which it calls ({rule}).",
+      "capabilities": "The {n} that become capabilities: nothing they do keeps them code, and other modules call them.",
+      "where": "Where",
+      "calledByH": "Called by",
+      "takes": "Takes",
+      "becomes": "Capability",
+      "open": "Why {member} becomes one",
+      "called": "Called by {by}, so every caller binds the one capability.",
+      "pure": "It reads only what it is handed, and changes nothing: no page, no network, no clock, nothing kept between calls.",
+      "clock": "Why the clock and timers are never capabilities",
+      "waits": "What waits on SEJ ({n})",
+      "could": "What could become one, if another module called it ({n})",
+      "code": "What stays code ({n})",
+      "extract": "How code becomes reusable capabilities"
+    },
+    "replace": {
+      "at": "line {line}",
+      "was": "Was",
+      "now": "Now",
+      "changed": "Changed",
+      "changedValue": "{n} functions in {files} files · {dropped} constant dropped",
+      "pinned": "Pinned",
+      "runs": "Runs them",
+      "runsValue": "{runner}, each at the revision {pins} pins",
+      "file": "Open {file}",
+      "fileSays": "The file as the replacement leaves it: every other line as it was, the import below its opening comment.",
+      "pinsSay": "Each capability the code calls, at the revision its tests ran against, by its circuit's digest. Mending one is a new revision, and the code moves to it only when its tests pass again.",
+      "runnerSays": "The one module the replaced code imports. It reads each declaration once, by its digest, and runs it where the code runs. The platform publishes it: until it does, this is a need.",
+      "dropped": "What went with them ({n})",
+      "droppedSays": "A constant only the replaced functions read. The capability holds it now, so the code doesn't.",
+      "how": "How a function is written once a capability stands in"
+    },
+    "tests": {
+      "lede": "The codebase's own tests ({file}, {runtime}): {code} on the code as it is, {replaced} with the capabilities standing in.",
+      "of": "{ok} of {n}",
+      "stale": "A file changed since these ran: run them again (node designs/coding-agent/scripts/code-run.mjs).",
+      "test": "Test",
+      "onCode": "On the code",
+      "onReplaced": "With the capabilities",
+      "passed": "passed",
+      "failed": "failed",
+      "open": "Open {file}",
+      "pins": "The capabilities they ran against",
+      "pinsSay": "Each at the revision the replaced code pins, by its circuit's digest.",
+      "capability": "Capability",
+      "revision": "Revision",
+      "digest": "Digest"
     }
   }
 }

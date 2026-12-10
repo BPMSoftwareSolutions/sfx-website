@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/coding-agent/profile.draft.json",
   "title": "A language's or a framework's reading rules",
-  "description": "The rules one generic reader (js/reading.js) applies to the files a profile covers: each recognizes a kind of construct (data/transform.json kinds) by a regular expression over the lines it spans, and says what it becomes; or it reads the code's structure (what a file declares, the collaborators it holds, the calls it makes on them, where its members begin) so the reader can find the entries, the calls between files and the members two entries share. A rule a reading taught it says which example proved it. Each revision of the profile holds the rules added up to it. No rule matches anything whatever (a catch-all): a construct no rule recognizes is the model's to read, and says so. Draft: the design's, never shipped.",
+  "description": "The rules one generic reader (js/reading.js) applies to the files a profile covers: each recognizes a kind of construct (data/transform.json kinds) by a regular expression over the lines it spans, and says what it becomes; or it reads the code's structure (what a file declares, the collaborators it holds, the calls it makes on them, where its members begin) so the reader can find the entries, the calls between files and the members two entries share. A rule a reading taught it says which example proved it. Each revision of the profile holds the rules added up to it. No rule matches anything whatever (a catch-all): a construct no rule recognizes is the model's to read, and says so. A language profile may also say what a file is to the reader (units), how a test file is told and a test in it named (tests, test), and how a member a capability stands in for is written once it does (replace). Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -110,6 +110,89 @@
         "indent"
       ],
       "description": "How the language closes a block, which is where a declaration or a member ends: at the brace that matches the first one after it (quoted text skipped), or where the indentation returns to the declaration's own. A profile that only adds to another (a framework's) leaves it to the language's."
+    },
+    "units": {
+      "enum": [
+        "file"
+      ],
+      "description": "What a member's name is qualified by: file, the file it is declared in (its path from the repository's root, without its extension), for a language whose modules are files; absent, by the declaration a declares rule finds around it (a class)."
+    },
+    "holds": {
+      "enum": [
+        "words"
+      ],
+      "description": "words: a construct rule holds the construct's own words where its program names them (its text), not all of the lines they stand on, for a language that writes several constructs on one line."
+    },
+    "tests": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A regular expression over a file's path from the repository's root that tells a test file: its members are the codebase's tests, never members the reader weighs."
+    },
+    "test": {
+      "type": "string",
+      "pattern": "\\{name\\}",
+      "description": "A regular expression for how a test file declares one test, with {name} where the test's own name stands (escaped as it is filled): what an example that is one of the codebase's tests is held to."
+    },
+    "replace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "says",
+        "import",
+        "members",
+        "call",
+        "separator",
+        "runner"
+      ],
+      "description": "How a member a capability stands in for is written once it does (js/replace.js): templates whose {names} the replacement fills.",
+      "properties": {
+        "says": {
+          "type": "string",
+          "minLength": 1
+        },
+        "import": {
+          "type": "string",
+          "pattern": "\\{runner\\}",
+          "description": "The line that imports the module that runs a capability, from the file that calls it ({runner})."
+        },
+        "members": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\{head\\}[\\s\\S]*\\{call\\}"
+          },
+          "description": "For each member rule (by its id), the member written again: its head as the rule found it ({head}), and the call ({call})."
+        },
+        "call": {
+          "type": "string",
+          "pattern": "\\{capability\\}[\\s\\S]*\\{params\\}[\\s\\S]*\\{carry\\}",
+          "description": "A call of the capability by its ID ({capability}), handed the member's parameters by name ({params}), read where the program's parity says the code's whole answer is ({carry})."
+        },
+        "separator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What stands between two parameters handed on."
+        },
+        "drops": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A regular expression for a module constant, its name in the group name: dropped when only the replaced members read it, since the capability holds it now."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A regular expression for a comment line: the import goes below the comment a file opens with."
+        },
+        "runner": {
+          "type": "string",
+          "pattern": "\\{pins\\}",
+          "description": "The module that runs each capability at the revision the pins ({pins}, from it) name."
+        }
+      }
     }
   },
   "$defs": {
@@ -134,7 +217,7 @@
         "kind": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",
-          "description": "The kind of construct it recognizes (data/transform.json kinds), or structure: a rule the reader reads the code's shape with."
+          "description": "The kind of construct it recognizes (data/transform.json kinds); structure: a rule the reader reads the code's shape with; or effect: what a member does beyond taking and giving data (data/transform.json effects), which decides whether it can become a capability."
         },
         "role": {
           "enum": [
@@ -142,9 +225,12 @@
             "declares",
             "holds",
             "calls",
-            "member"
+            "member",
+            "imports",
+            "keeps",
+            "collects"
           ],
-          "description": "structure: the namespace a file declares (its name, which qualifies what the file declares), a declaration (its name), a collaborator a file holds (its type and name), a call on one (its name and member), where a member begins (its name)."
+          "description": "structure: the namespace a file declares (its name, which qualifies what the file declares), a declaration (its name), a collaborator a file holds (its type and name), a call on one (its name and member), where a member begins (its name and parameters), a name a module imports and the file it imports it from (name, from), a value a module keeps and can change (its name), a map or a set a module holds (its name)."
         },
         "entry": {
           "enum": [
@@ -202,6 +288,11 @@
               "minimum": 1
             }
           }
+        },
+        "effect": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "effect: the effect (data/transform.json effects) a member whose lines it matches has. {params} in its match stands for the member's parameters, {keeps} or {collects} for the names those structure rules find in its file."
         }
       },
       "allOf": [
@@ -252,6 +343,27 @@
             "required": [
               "mode"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "effect"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "effect"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "effect"
+              ]
+            }
           }
         }
       ]

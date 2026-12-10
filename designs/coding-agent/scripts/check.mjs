@@ -36,6 +36,9 @@
  *     rule's example differs before the revision that taught it and agrees at it; each repository's build holds its stack, each test an example names is the repository's, each reading finds exactly the ways in its programs enter, at the
  *     profile revisions it names, with the pins it names, each construct a rounding rule reads is that rule's shape in its SEJ, what the
  *     model read at one revision a rule reads at the next, and at the last revision nothing is left to the model;
+ *   - each codebase whose functions capabilities stand in for: each program's function is one the reading says becomes a capability,
+ *     js/replace.js replaces it once by a call of its capability, and the codebase's own tests ran on its files as they are, at the
+ *     revisions and digests pinned now, every one passing on its code and with the capabilities standing in;
  *   - every block of code and every JSON value a line opens onto, three levels down, is drawn in colour in a language D.languages declares;
  *   - every screen's rendered observations are the ones pinned in data/observed.json.
  */
@@ -103,7 +106,7 @@ const C = D.conversations;
   const names = new Set(iconNames), found = [];
   /** @param {any} v @param {string} at */
   const walk = (v, at) => { if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}/${i}`)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !names.has(x)) found.push(`${at}/glyph: ${x}`); walk(x, `${at}/${k}`); } };
-  walk(D.surface, 'surface'); walk(D.story, 'story'); walk(D.subjects, 'subjects');
+  walk(D.surface, 'surface'); walk(D.story, 'story'); walk(D.subjects, 'subjects'); walk(D.transform, 'transform');
   for (const g of Object.values(D.surface.player.glyphs)) if (!names.has(g)) found.push(`surface/player/glyphs: ${g}`);
   for (const f of fs.readdirSync(path.join(DESIGN, 'js')).filter((x) => x.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
@@ -325,16 +328,23 @@ const pins = [];
 {
   const found = [];
   const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
-  const specOk = ajv.compile(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/specification.draft.schema.json'), 'utf8')));
+  const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/specification.draft.schema.json'), 'utf8'));
+  const specOk = ajv.compile(spec);
+  // A capability that only works data out binds no provider. Circuit maintenance's contract asks every capability for one, so a pure one
+  // is held to that contract with none, and the need that asks the contract to take it (pure-capability) is recorded.
+  const { $id: _, ...rest } = spec;
+  const pureOk = ajv.compile({ ...rest, properties: { ...spec.properties, providers: { ...spec.properties.providers, minItems: 0, maxItems: 0 } } });
   const needIds = new Set(JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/needs.json'), 'utf8')).needs.map((/** @type {any} */ n) => n.id));
   /** @type {Record<string, string>} */
   const texts = {};
   const catalogue = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/catalogue-index.json'), 'utf8')).capabilities.map((/** @type {any} */ c) => c[0]));
   for (const [id, P] of Object.entries(D.programs)) {
     const at = `programs/${id}`;
-    if (!specOk(P.specification)) for (const e of specOk.errors ?? []) found.push(`${at}/specification${e.instancePath}: ${e.message}`);
-    for (const x of P.built.findings) found.push(`${at}: laying it out found ${x}`);
     const steps = P.specification.scenarios.flatMap((/** @type {any} */ sc) => sc.event.steps);
+    const pure = !P.calls.length && steps.every((/** @type {any} */ st) => st.kind === 'transform'), ok = pure ? pureOk : specOk;
+    if (!ok(P.specification)) for (const e of ok.errors ?? []) found.push(`${at}/specification${e.instancePath}: ${e.message}`);
+    if (pure && !needIds.has('pure-capability')) found.push(`${at}: binds no provider, and no need asks circuit maintenance's specification to take one that binds none`);
+    for (const x of P.built.findings) found.push(`${at}: laying it out found ${x}`);
     for (const c of P.calls) {
       // A call binds the catalogue's capability it weighed best, another use case of the same repository (the group's own), or one the
       // catalogue lacks, which a need records.
@@ -397,6 +407,7 @@ const pins = [];
     if (T.kinds[c.kind] && !T.kinds[c.kind].becomes.includes(part)) found.push(`programs/${id}/constructs/${c.id}: a ${c.kind} becomes ${T.kinds[c.kind].becomes.join(', ')}, not ${part}`);
   }
   for (const [k, x] of Object.entries(T.triggers)) for (const n of /** @type {any} */ (x).needs ?? []) if (!D.needs.needs.some((/** @type {any} */ y) => y.id === n)) found.push(`transform/triggers/${k}: needs ${n}, which no need records`);
+  for (const [k, x] of Object.entries(T.effects)) for (const n of /** @type {any} */ (x).needs ?? []) if (!D.needs.needs.some((/** @type {any} */ y) => y.id === n)) found.push(`transform/effects/${k}: needs ${n}, which no need records`);
   // Every profile's rules compile as the reader compiles them; a rounding rule names a shape; a learned rule names the example parity confirmed it on.
   for (const [pid, F] of Object.entries(D.profiles)) {
     const last = F.revisions.at(-1).n, ids = new Set();
@@ -423,15 +434,19 @@ const pins = [];
       const P = D.programs[pid];
       if (P?.repo !== id) { found.push(`${at}/programs: ${pid} isn't a use case of it`); continue; }
       for (const x of P.examples) if (x.test) {
-        const [file, method] = x.test.split('#');
-        if (!R.files[file]?.match(new RegExp(`\\b${method}\\s*\\(`))) found.push(`programs/${pid}/examples/${x.id}: ${x.test} is no test of the repository`);
+        // A test is named as the profile that reads its file says a test file names one.
+        const [file, name] = x.test.split('#');
+        const F = Object.values(D.profiles).find((/** @type {any} */ y) => y.test && y.applies.extensions.some((/** @type {string} */ e) => file.endsWith(e)));
+        if (!F) { found.push(`programs/${pid}/examples/${x.id}: no profile says how ${file} names a test`); continue; }
+        if (!new RegExp(F.test.replace('{name}', name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).test(R.files[file] ?? '')) found.push(`programs/${pid}/examples/${x.id}: ${x.test} is no test of the repository`);
       }
     }
     for (const rv of R.revisions) {
       const r = R.readings[rv.n], rat = `${at}/readings/${rv.n}`;
       // The profiles read it at the revisions the repository's revision names; what it found entered is each program's own way in.
       for (const p of r.profiles) if (rv.profiles[p.id] !== p.revision) found.push(`${rat}: read with ${p.id} r${p.revision}, where the revision names r${rv.profiles[p.id]}`);
-      const found1 = new Set([...r.entries, ...r.shared].map((/** @type {any} */ e) => e.member));
+      // A codebase whose members become capabilities: the members the reading finds becoming one, by their effects and their callers.
+      const found1 = new Set([...r.entries, ...r.shared, ...(r.members ?? []).filter((/** @type {any} */ m) => m.verdict === 'capability')].map((/** @type {any} */ e) => e.member));
       const wants = new Set(R.programs.map((/** @type {string} */ pid) => `${D.programs[pid].entry.class}.${D.programs[pid].entry.member}`));
       for (const m of wants) if (!found1.has(m)) found.push(`${rat}: the reader didn't find ${m}, which a program enters`);
       for (const m of found1) if (!wants.has(m)) found.push(`${rat}: the reader found ${m}, which no program enters`);
@@ -464,6 +479,39 @@ const pins = [];
     if (lastReading.byModel) found.push(`${at}: at its last revision ${lastReading.byModel} constructs are still read by the model`);
   }
   report(`code becomes circuits by one set of kinds, the ${Object.keys(D.profiles).length} profiles' rules hold, and each of the ${Object.keys(D.repos).length} repositories is read by them as its programs say`, found);
+}
+
+// ------------------------------------------------------------------ code replaced by its capabilities, and its own tests
+{
+  const found = [];
+  const { replacedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/replace.js')).href);
+  const { pinsAt } = await import(pathToFileURL(path.join(DESIGN, 'js/reuse.js')).href);
+  const repos = Object.entries(D.repos).filter(([, x]) => x.replace);
+  for (const [id, R] of repos) {
+    const at = `repos/${id}`, last = R.readings[R.revisions.at(-1).n], pins = pinsAt(D, R);
+    // Each program stands in for a function the reading says becomes a capability: never one that stays code or waits on SEJ.
+    for (const pid of R.programs) {
+      const e = D.programs[pid].entry, m = last.members.find((/** @type {any} */ x) => x.member === `${e.class}.${e.member}`);
+      if (m?.verdict !== 'capability') found.push(`${at}: ${pid} stands in for ${e.class}.${e.member}, which the reading says ${m ? `is ${m.verdict}` : 'is no function'}`);
+    }
+    // The replacement: each program's function replaced once, by a call of its capability.
+    tryTo(() => {
+      const x = replacedOf(R, last, R.files, D.profiles, D.programs, pins);
+      for (const pid of R.programs) {
+        const ch = x.changes.filter((/** @type {any} */ y) => y.program === pid);
+        if (ch.length !== 1 || !ch[0].after.includes(D.programs[pid].specification.capability.id)) found.push(`${at}: ${pid}'s function isn't replaced once by a call of its capability`);
+      }
+    }, found, at);
+    // Its own tests ran on its files as they are and at these pins, every one passing on its code and as replaced.
+    const t = R.tests;
+    if (!t) { found.push(`${at}: its own tests never ran (node designs/coding-agent/scripts/code-run.mjs)`); continue; }
+    if (!t.current) found.push(`${at}: a file changed since its tests ran (node designs/coding-agent/scripts/code-run.mjs)`);
+    for (const [pid, v] of Object.entries(pins)) if (t.pins[pid]?.digest !== v.digest || t.pins[pid]?.revision !== v.revision) found.push(`${at}: its tests ran against ${pid} r${t.pins[pid]?.revision ?? '?'}, not r${v.revision} as its circuit stands now`);
+    for (const y of t.code) if (!y.ok) found.push(`${at}: ${y.name} fails on its code`);
+    for (const y of t.replaced) if (!y.ok) found.push(`${at}: ${y.name} fails with its capabilities standing in`);
+    if (t.code.map((/** @type {any} */ y) => y.name).join('\n') !== t.replaced.map((/** @type {any} */ y) => y.name).join('\n')) found.push(`${at}: the tests run on the replaced code aren't the ones run on its code`);
+  }
+  report(`each of the ${repos.length} codebases whose functions capabilities stand in for passes its own tests on its code and as replaced, at the revisions pinned`, found);
 }
 
 // ------------------------------------------------------------------ the languages code is drawn in

@@ -11,6 +11,7 @@
     ]
   },
   "blocks": "braces",
+  "test": "\\b{name}\\s*\\(",
   "revisions": [
     {
       "n": 1,

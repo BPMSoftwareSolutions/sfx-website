@@ -1,0 +1,413 @@
+{
+  "$schema": "../../contracts/profile.draft.schema.json",
+  "id": "javascript",
+  "word": "JavaScript",
+  "glyph": "braces",
+  "simulated": true,
+  "about": "How JavaScript modules are read, whatever the file: each file is a module, its members its functions and classes, what it imports from the others, the calls it makes on them, every effect a member has besides answering (drawing the page, the network, storage, the clock, timers, chance, the browser, state), and the constructs each rule recognizes. A call on what may be missing (?.includes) was taught by the live circuit's run rows, where the model first read it as a call on what is always there.",
+  "applies": {
+    "extensions": [
+      ".js",
+      ".mjs"
+    ]
+  },
+  "blocks": "braces",
+  "units": "file",
+  "holds": "words",
+  "tests": "\\.test\\.m?js$",
+  "test": "\\btest\\(\\s*(['\"`]){name}\\1",
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The shape of a module (its imports, its members, its calls), every effect a member can have, and everyday constructs."
+    },
+    {
+      "n": 2,
+      "note": "A test on a call made on what may be missing (?.includes, ?.has), as the live circuit's run rows taught it: false where it is missing."
+    }
+  ],
+  "replace": {
+    "says": "How a member a capability stands in for is written once it does: its head kept as the member rule found it, its body a call of the capability by its ID, handed the member's parameters by name; what the call answers is read where the parity says the code's answer is. The module that runs a capability at the revision the pins name is imported below the comment the file opens with. A module constant only the replaced members read is dropped with them.",
+    "import": "import { capability } from '{runner}';",
+    "members": {
+      "function": "{head} {\n  return {call};\n}",
+      "arrow": "{head} {call};"
+    },
+    "call": "capability('{capability}')({ {params} }).{carry}",
+    "separator": ", ",
+    "drops": "^const\\s+(?<name>[A-Za-z_$][\\w$]*)\\s*=[^\\n]*;\\s*$",
+    "runner": "// The capabilities this codebase calls, each at the revision capabilities.json pins: its declaration read once, by its digest,\n// and run here, where the code runs, by the kernels' own evaluator. The platform's module: a need (in-process-capability).\nimport pins from '{pins}' with { type: 'json' };\nimport { pinned } from '@sidefx/capabilities';\n\nexport const capability = (id) => pinned(id, pins[id]);\n",
+    "comment": "^\\s*//"
+  },
+  "rules": [
+    {
+      "id": "imports",
+      "kind": "structure",
+      "role": "imports",
+      "match": "(?<=^import\\s*\\{[^}]*?)(?<![\\w$])(?<name>[A-Za-z_$][\\w$]*)(?=[^}]*\\}\\s*from\\s*['\"](?<from>\\.{1,2}/[^'\"]+)['\"])",
+      "says": "Each name a module imports from another of the repository's files, and the file.",
+      "since": 1
+    },
+    {
+      "id": "function",
+      "kind": "structure",
+      "role": "member",
+      "match": "^(?:export\\s+)?(?:async\\s+)?function\\s*\\*?\\s*(?<name>[A-Za-z_$][\\w$]*)\\s*\\((?<params>[^)]*)\\)",
+      "says": "Where a function begins, by its name, with its parameters.",
+      "since": 1
+    },
+    {
+      "id": "arrow",
+      "kind": "structure",
+      "role": "member",
+      "match": "^(?:export\\s+)?const\\s+(?<name>[A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s+)?(?:\\((?<params>[^)]*)\\)|(?<param>[A-Za-z_$][\\w$]*))\\s*=>",
+      "says": "Where a function a constant holds begins, by its name, with its parameters.",
+      "since": 1
+    },
+    {
+      "id": "class",
+      "kind": "structure",
+      "role": "member",
+      "match": "^(?:export\\s+)?class\\s+(?<name>[A-Za-z_$][\\w$]*)",
+      "says": "Where a class begins, by its name: its methods are read with it.",
+      "since": 1
+    },
+    {
+      "id": "calls",
+      "kind": "structure",
+      "role": "calls",
+      "match": "(?<![\\w$.])(?<name>[A-Za-z_$][\\w$]*)\\s*\\(",
+      "says": "A call by a name: a member the module imports or declares.",
+      "since": 1
+    },
+    {
+      "id": "keeps",
+      "kind": "structure",
+      "role": "keeps",
+      "match": "(?<=^(?:let|var)\\s+(?:[^;]*?,\\s*)?)(?<name>[A-Za-z_$][\\w$]*)(?=\\s*[=,;])",
+      "says": "A value the module keeps between calls and can change.",
+      "since": 1
+    },
+    {
+      "id": "collects",
+      "kind": "structure",
+      "role": "collects",
+      "match": "^(?:export\\s+)?const\\s+(?<name>[A-Za-z_$][\\w$]*)\\s*=\\s*new\\s+(?:Map|Set|WeakMap|WeakSet)\\b",
+      "says": "A map or a set the module holds, which a member may change.",
+      "since": 1
+    },
+    {
+      "id": "dom",
+      "kind": "effect",
+      "effect": "draws",
+      "match": "(?<![\\w$.])document\\.|\\.(?:append|appendChild|prepend|replaceChildren|replaceWith|insertBefore|insertAdjacentHTML|setAttribute|removeAttribute|toggleAttribute|addEventListener|removeEventListener|focus|scrollIntoView|scrollTo|showModal|animate)\\(|\\.(?:textContent|innerHTML|className|hidden|disabled|checked|value)\\s*=(?![=>])|\\.(?:classList|dataset|style)\\b",
+      "says": "It changes the page: an element made, placed, filled or listened to.",
+      "since": 1
+    },
+    {
+      "id": "fetch",
+      "kind": "effect",
+      "effect": "network",
+      "match": "\\bfetch\\(|\\bnew\\s+(?:EventSource|WebSocket|XMLHttpRequest)\\b|\\bsendBeacon\\(",
+      "says": "It calls over the network.",
+      "since": 1
+    },
+    {
+      "id": "storage",
+      "kind": "effect",
+      "effect": "storage",
+      "match": "(?<![\\w$.])(?:caches|localStorage|sessionStorage|indexedDB)\\b",
+      "says": "It keeps or reads what the browser keeps between visits.",
+      "since": 1
+    },
+    {
+      "id": "now",
+      "kind": "effect",
+      "effect": "clock",
+      "match": "\\bDate\\.now\\(|\\bnew\\s+Date\\(\\s*\\)|\\bperformance\\.now\\(",
+      "says": "It reads the clock.",
+      "since": 1
+    },
+    {
+      "id": "timer",
+      "kind": "effect",
+      "effect": "timer",
+      "match": "\\b(?:setTimeout|setInterval|clearTimeout|clearInterval|requestAnimationFrame|cancelAnimationFrame|queueMicrotask)\\(",
+      "says": "It waits or repeats.",
+      "since": 1
+    },
+    {
+      "id": "random",
+      "kind": "effect",
+      "effect": "chance",
+      "match": "\\bMath\\.random\\(|\\bcrypto\\.(?:getRandomValues|randomUUID)\\(",
+      "says": "It draws a random number.",
+      "since": 1
+    },
+    {
+      "id": "browser",
+      "kind": "effect",
+      "effect": "browser",
+      "match": "(?<![\\w$.])(?:window|location|history|navigator|customElements)\\.|\\bURL\\.(?:createObjectURL|revokeObjectURL)\\(|\\bcrypto\\.subtle\\b",
+      "says": "It reads or changes the browser: the address, the history, the window.",
+      "since": 1
+    },
+    {
+      "id": "this",
+      "kind": "effect",
+      "effect": "state",
+      "match": "\\bthis\\.[\\w$]+\\s*(?:[-+*/?|&]?=(?![=>])|\\+\\+|--)",
+      "says": "It changes what an object keeps.",
+      "since": 1
+    },
+    {
+      "id": "kept",
+      "kind": "effect",
+      "effect": "state",
+      "match": "(?<![\\w$.]){keeps}(?![\\w$])",
+      "says": "It reads or changes a value the module keeps between calls.",
+      "since": 1
+    },
+    {
+      "id": "collected",
+      "kind": "effect",
+      "effect": "state",
+      "match": "(?<![\\w$.]){collects}(?:\\??\\.[\\w$]+)*\\.(?:set|delete|add|clear)\\(",
+      "says": "It changes a map or a set the module holds.",
+      "since": 1
+    },
+    {
+      "id": "assigns",
+      "kind": "effect",
+      "effect": "state",
+      "match": "(?<![\\w$.]){params}(?:\\??\\.[\\w$]+|\\[[^\\]]+\\])+\\s*(?:[-+*/?|&]?=(?![=>])|\\+\\+|--)",
+      "says": "It changes what it is given: a member of a parameter set.",
+      "since": 1
+    },
+    {
+      "id": "mutates",
+      "kind": "effect",
+      "effect": "state",
+      "match": "(?<![\\w$.]){params}(?:\\??\\.[\\w$]+)*\\??\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|delete|add|clear)\\(",
+      "says": "It changes what it is given: a list or a map it was handed, changed in place.",
+      "since": 1
+    },
+    {
+      "id": "calls-param",
+      "kind": "effect",
+      "effect": "callback",
+      "match": "(?<![\\w$.]){params}\\s*\\(|(?<![\\w$.]){params}(?:\\??\\.[\\w$]+)*\\.(?:call|apply|bind)\\(",
+      "says": "It is handed a function and calls it.",
+      "since": 1
+    },
+    {
+      "id": "map-param",
+      "kind": "effect",
+      "effect": "collection",
+      "match": "(?<![\\w$.]){params}(?:\\??\\.[\\w$]+)*\\??\\.(?:values|keys|entries)\\(\\s*\\)|(?<![\\w$.]){params}(?:\\??\\.[\\w$]+)*\\??\\.(?:get|has)\\(|\\binstanceof\\b",
+      "says": "What it is handed holds a map or a set.",
+      "since": 1
+    },
+    {
+      "id": "returns-map",
+      "kind": "effect",
+      "effect": "collection",
+      "match": "(?:\\breturn\\b|=>)[^;]*?\\bnew\\s+(?:Map|Set|WeakMap|WeakSet)\\b",
+      "says": "What it answers holds a map or a set.",
+      "since": 1
+    },
+    {
+      "id": "awaits",
+      "kind": "effect",
+      "effect": "promise",
+      "match": "\\bawait\\b|\\.then\\(|^(?:export\\s+)?async\\b",
+      "says": "It answers a promise.",
+      "since": 1
+    },
+    {
+      "id": "text",
+      "kind": "effect",
+      "effect": "text",
+      "match": "\\.(?:replace|replaceAll|slice|substring|substr|split|padStart|padEnd|toUpperCase|indexOf|lastIndexOf|charAt|charCodeAt|codePointAt|exec|match|matchAll|normalize|localeCompare)\\(|\\b(?:encodeURIComponent|decodeURIComponent|encodeURI|btoa|atob|parseInt|parseFloat|Number|String)\\(|\\bnew\\s+(?:URLSearchParams|URL|TextEncoder|TextDecoder)\\b",
+      "says": "It makes text from text: a pattern replaced, a part taken, a value encoded or read as a number.",
+      "since": 1
+    },
+    {
+      "id": "time",
+      "kind": "effect",
+      "effect": "time",
+      "match": "\\bDate\\.parse\\(|\\bnew\\s+Date\\(\\s*[^)\\s]|\\.(?:toISOString|getTime|toLocale\\w*String)\\(|\\bIntl\\.",
+      "says": "It reads a time from text, or writes one.",
+      "since": 1
+    },
+    {
+      "id": "sort",
+      "kind": "effect",
+      "effect": "order",
+      "match": "\\.(?:sort|toSorted)\\(",
+      "says": "It sorts.",
+      "since": 1
+    },
+    {
+      "id": "fold",
+      "kind": "effect",
+      "effect": "fold",
+      "match": "\\.reduce(?:Right)?\\(|\\bwhile\\s*\\(|\\bdo\\s*\\{",
+      "says": "It folds a list into one value, or loops until a condition.",
+      "since": 1
+    },
+    {
+      "id": "fraction",
+      "kind": "effect",
+      "effect": "fraction",
+      "match": "\\.toFixed\\(|\\bMath\\.(?:sqrt|hypot|pow|sin|cos|tan|atan2|log|exp)\\(|(?<![\\w.'\"])\\d*\\.\\d+(?![\\w.])",
+      "says": "It works with fractions.",
+      "since": 1
+    },
+    {
+      "id": "export",
+      "kind": "signature",
+      "match": "^export\\s+(?:function\\s+[A-Za-z_$][\\w$]*\\s*\\(|const\\s+[A-Za-z_$][\\w$]*\\s*=\\s*(?:\\([^)]*\\)|[A-Za-z_$][\\w$]*)\\s*=>)",
+      "says": "An exported function's parameters become the circuit's input.",
+      "since": 1
+    },
+    {
+      "id": "parameter",
+      "kind": "parameter",
+      "match": "^export\\s+(?:function\\s+[A-Za-z_$][\\w$]*\\s*\\(\\s*[A-Za-z_$]|const\\s+[A-Za-z_$][\\w$]*\\s*=\\s*\\(?\\s*[A-Za-z_$])",
+      "says": "Each parameter becomes a field of the same name; one the caller may leave out is not required.",
+      "since": 1
+    },
+    {
+      "id": "constant-set",
+      "kind": "constant",
+      "match": "^const\\s+[A-Z][A-Z0-9_]*\\s*=\\s*new\\s+Set\\(\\s*\\[",
+      "says": "A set of words the module holds becomes a list literal in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "string-literal",
+      "kind": "constant",
+      "match": "'[a-z][a-z0-9:.-]*'",
+      "says": "A word the code compares with becomes a literal in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "optional-member",
+      "kind": "lookup",
+      "match": "[\\w$\\])]\\?\\.[A-Za-z_$][\\w$]*(?!\\s*\\()",
+      "says": "A member read on what may be missing becomes a path in the SEJ, which answers nothing where it is missing.",
+      "since": 1
+    },
+    {
+      "id": "member",
+      "kind": "lookup",
+      "match": "[\\w$\\])]\\.[a-z][\\w$]*(?!\\s*\\()",
+      "says": "A member read by name becomes a path in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "strict-equals",
+      "kind": "condition",
+      "match": "[!=]==",
+      "says": "=== and !== become equals in the SEJ, the second under not.",
+      "since": 1
+    },
+    {
+      "id": "typeof",
+      "kind": "condition",
+      "match": "\\btypeof\\s+[\\w$.?]+\\s*[!=]==\\s*'(?:string|number|boolean|object)'",
+      "says": "A test of what kind a value is becomes type in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "is-array",
+      "kind": "condition",
+      "match": "\\bArray\\.isArray\\(",
+      "says": "A test that a value is a list becomes type equals array.",
+      "since": 1
+    },
+    {
+      "id": "truthy",
+      "kind": "condition",
+      "match": "&&\\s*[\\w$]+\\??\\.[\\w$]+\\s*(?:&&|\\))|\\?\\s*'[^']*'\\s*:",
+      "says": "A value tested as itself is true unless it is missing, false, zero or empty text, as the SEJ's if takes it.",
+      "since": 1
+    },
+    {
+      "id": "has",
+      "kind": "condition",
+      "match": "(?<!\\?)\\.(?:has|includes)\\(",
+      "says": "A test that a list holds a value becomes includes in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "or",
+      "kind": "condition",
+      "match": "\\|\\||&&",
+      "says": "Either or both become nested ifs in the SEJ: a || b is if a then true else b.",
+      "since": 1
+    },
+    {
+      "id": "optional-call",
+      "kind": "condition",
+      "match": "\\?\\.(?:has|includes)\\(",
+      "says": "A test that a list may hold a value, on a list that may be missing, is false where it is missing: the SEJ tests the list is there first.",
+      "since": 2,
+      "learned": {
+        "program": "run-executed",
+        "example": "joined",
+        "revision": 2
+      }
+    },
+    {
+      "id": "default",
+      "kind": "default",
+      "match": "\\?\\?",
+      "says": "a ?? b becomes: b where a is missing, else a.",
+      "since": 1
+    },
+    {
+      "id": "guard-return",
+      "kind": "guard",
+      "match": "^\\s*if\\s*\\(.*\\)\\s*return\\s+null\\s*;",
+      "says": "A test that answers nothing before the work becomes the outcome that answers nothing.",
+      "since": 1
+    },
+    {
+      "id": "filter",
+      "kind": "branch",
+      "match": "\\.filter\\(",
+      "says": "Items a filter drops become a filter in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "find",
+      "kind": "branch",
+      "match": "\\.find\\(",
+      "says": "The first item that holds a test becomes find in the SEJ, nothing where none does.",
+      "since": 1
+    },
+    {
+      "id": "map",
+      "kind": "loop",
+      "match": "\\.map\\(",
+      "says": "A value made of each item becomes map in the SEJ.",
+      "since": 1
+    },
+    {
+      "id": "object",
+      "kind": "return",
+      "match": "\\(\\{\\s*[A-Za-z_$][\\w$]*\\s*:|\\breturn\\s+\\{",
+      "says": "An object answered becomes an object in the SEJ, its members in the same order.",
+      "since": 1
+    },
+    {
+      "id": "return",
+      "kind": "return",
+      "match": "\\breturn\\b|=>",
+      "says": "What the member answers becomes what the circuit carries.",
+      "since": 1
+    }
+  ]
+}

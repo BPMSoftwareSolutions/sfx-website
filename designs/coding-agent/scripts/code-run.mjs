@@ -11,7 +11,12 @@
  *
  * A program read from a repository (data/repos) runs with every other use case of that repository in the repository's own application,
  * built by its own build under the system's temporary folder (a Spring Boot repository under scripts/code/spring/Harness.java, with Maven:
- * MVN, mvn on the PATH, or the one Maven's wrapper keeps), and is current while no file of the repository has changed.
+ * MVN, mvn on the PATH, or the one Maven's wrapper keeps), and is current while no file of the repository has changed. A repository that runs
+ * under Node (run.harness) has each member a capability stands in for run in this process, on its examples, called with its parameters; and
+ * the repository's own tests (run.tests) run twice under the system's temporary folder: on the code as it is, and on the code with those
+ * members replaced by calls of their capabilities (js/replace.js), the runner the platform would publish stood in for by one that runs each
+ * circuit at its pinned revision with this design's engine (scripts/programs.mjs runnerOf). What each test did both times is kept under the
+ * repository (repos), with the digests of every file it ran.
  *
  * Each language runs under its harness (scripts/code/): a Node file in this process, a Python file with `python -I -B`, a C# file built beside
  * scripts/code/csharp/Program.cs with `dotnet build` and run with `dotnet`, and a Java file compiled beside scripts/code/java/Harness.java with
@@ -25,6 +30,8 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCases } from './code/run-node.mjs';
+import { bundle } from './bundle.mjs';
+import { replacedOf } from '../js/replace.js';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(DESIGN, '../..');
@@ -75,12 +82,12 @@ async function runProgram(P) {
   const cases = P.examples.map((/** @type {any} */ ex) => ({
     id: ex.id,
     args: ex.args,
-    deps: Object.fromEntries(Object.entries(P.entry.deps).map(([name, step]) => {
+    deps: Object.fromEntries(Object.entries(P.entry.deps ?? {}).map(([name, step]) => {
       const a = ex.answers[step], call = P.calls.find((/** @type {any} */ c) => c.step === step);
       return [name, { answer: a?.from ? sourceAt(a.from) : a ?? null, ...(call?.gives ? { gives: call.gives } : {}), ...(call?.raises ? { raises: call.raises } : {}) }];
     })),
   }));
-  const req = { file, entry: P.entry.name, cases };
+  const req = { file, entry: P.entry.name ?? P.entry.member, ...(P.entry.params ? { params: P.entry.params } : {}), cases };
   const got = await harness(req);
   return { file: P.file, digest: digestOf(text), runtime: got.runtime, observed: got.results };
 }
@@ -170,10 +177,43 @@ async function runRepo(R, programs) {
   return Object.fromEntries(programs.map((P) => [P.id, { file: P.file, digest: files[P.file], files, runtime: got.runtime, observed: got.results[P.id] ?? {} }]));
 }
 
+/** What node:test said of each test of a run, from its TAP: every top-level test by its name, and whether it passed. @param {string} tap */
+const testsOf = (tap) => [...tap.matchAll(/^(not )?ok \d+ - (.+)$/gm)].map((m) => ({ name: m[2].trim(), ok: !m[1] }));
+
+/**
+ * A Node repository's own tests, run on its code as it is and on its code with the members its capabilities stand in for replaced by calls of
+ * them, each copy under the system's temporary folder. The runner the replacement imports is the platform's to publish (a need); here it is
+ * one that runs each circuit at its pinned revision with this design's engine.
+ * @param {any} R
+ */
+function testRepo(R) {
+  const D = bundle(), B = D.repos[R.id], n = B.revisions.at(-1).n, reading = B.readings[n];
+  const pins = Object.fromEntries(R.programs.map((/** @type {string} */ id) => { const at = B.revisions.at(-1).programs[id]; return [id, { revision: at, digest: D.programs[id].built.revisions[at].digest }]; }));
+  const rep = replacedOf(B, reading, B.files, D.profiles, D.programs, pins);
+  const runner = `${R.root}/${R.replace.runner}`;
+  const engine = pathToFileURL(path.join(DESIGN, 'scripts/programs.mjs')).href;
+  const shim = `// This design's stand-in for the platform's runner: each circuit at its pinned revision, run by the design's engine.\nimport { readFileSync } from 'node:fs';\nimport { runnerOf } from '${engine}';\nconst pins = JSON.parse(readFileSync(new URL('./${R.replace.pins.split('/').pop()}', import.meta.url), 'utf8'));\nconst ids = ${JSON.stringify(Object.fromEntries(R.programs.map((/** @type {string} */ id) => [D.programs[id].specification.capability.id, id])))};\nconst run = runnerOf();\nexport const capability = (id) => (input) => run(ids[id], pins[id].revision, input);\n`;
+  /** @param {string} name @param {Record<string, string>} changed */
+  const runTests = (name, changed) => {
+    const work = path.join(BUILT, 'tests', R.id, name);
+    fs.rmSync(work, { recursive: true, force: true });
+    fs.cpSync(path.join(DESIGN, R.root), work, { recursive: true });
+    for (const [f, text] of Object.entries(changed)) fs.writeFileSync(path.join(work, f.slice(R.root.length + 1)), f === runner ? shim : text);
+    const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...R.run.tests], { cwd: work, encoding: 'utf8', maxBuffer: 64 << 20 });
+    const tests = testsOf(r.stdout);
+    if (!tests.length) throw new Error(`${R.id}: no tests ran on the code ${name}\n${r.stdout}\n${r.stderr}`);
+    return tests;
+  };
+  return { runtime: `Node ${process.version.slice(1)}`, files: filesOf(R.root), tests: R.run.tests, code: runTests('as-is', {}), replaced: runTests('replaced', rep.files), pins };
+}
+
 /** Run the programs named (all with none) and write what each returned. @param {string[]} only */
 export async function codeRun(only = []) {
   const programs = fs.readdirSync(path.join(DESIGN, 'data/programs')).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(path.join(DESIGN, 'data/programs', f)));
-  const kept = fs.existsSync(OUT) ? readJson(OUT).programs : {};
+  const keptAll = fs.existsSync(OUT) ? readJson(OUT) : { programs: {}, repos: {} };
+  const kept = keptAll.programs;
+  /** @type {Record<string, any>} */
+  const repoOut = { ...(keptAll.repos ?? {}) };
   /** @type {Record<string, any>} */
   const out = {};
   const repos = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/repos')).filter((f) => f.endsWith('.json')).map((f) => readJson(path.join(DESIGN, 'data/repos', f))).map((R) => [R.id, R]));
@@ -184,12 +224,21 @@ export async function codeRun(only = []) {
     const mates = P.repo ? programs.filter((Q) => Q.repo === P.repo) : [P];
     if (only.length && !mates.some((Q) => only.includes(Q.id))) { if (kept[P.id]) out[P.id] = kept[P.id]; continue; }
     const t0 = Date.now();
-    if (P.repo) out[P.id] = (ranRepo[P.repo] ??= await runRepo(repos[P.repo], mates))[P.id];
+    if (P.repo && repos[P.repo].run.harness === 'node') out[P.id] = { ...(await runProgram(P)), files: filesOf(repos[P.repo].root) };
+    else if (P.repo) out[P.id] = (ranRepo[P.repo] ??= await runRepo(repos[P.repo], mates))[P.id];
     else out[P.id] = await runProgram(P);
     const n = Object.keys(out[P.id].observed).length, raised = Object.values(out[P.id].observed).filter((/** @type {any} */ x) => x.raised).length;
     console.log(`✓ ${P.id}: ${P.file} on ${n} examples under ${out[P.id].runtime}, ${raised} raised (${Date.now() - t0} ms)`);
   }
-  fs.writeFileSync(OUT, `${JSON.stringify({ $schema: '../contracts/code-runs.draft.schema.json', about: 'What each attached code file returned or raised on each of its program\'s examples, run in its own language by scripts/code-run.mjs, under the digest of the file it ran and the runtime that ran it. Written by that tool, never by hand.', programs: out }, null, 2)}\n`);
+  // Written first, so the replaced code's runner reads what the members returned when it builds the circuits; then each Node repository's tests.
+  const write = () => fs.writeFileSync(OUT, `${JSON.stringify({ $schema: '../contracts/code-runs.draft.schema.json', about: 'What each attached code file returned or raised on each of its program\'s examples, run in its own language by scripts/code-run.mjs, under the digest of the file it ran and the runtime that ran it; and what each Node repository\'s own tests did on its code as it is and with its capabilities standing in. Written by that tool, never by hand.', programs: out, repos: repoOut }, null, 2)}\n`);
+  write();
+  for (const R of Object.values(repos).filter((x) => x.run.harness === 'node' && (!only.length || x.programs.some((/** @type {string} */ id) => only.includes(id))))) {
+    repoOut[R.id] = testRepo(R);
+    const t = repoOut[R.id];
+    console.log(`✓ ${R.id}: its own tests, ${t.code.filter((/** @type {any} */ x) => x.ok).length} of ${t.code.length} on the code, ${t.replaced.filter((/** @type {any} */ x) => x.ok).length} of ${t.replaced.length} with its capabilities standing in`);
+  }
+  write();
   console.log(`wrote ${path.relative(ROOT, OUT).replace(/\\/g, '/')}`);
 }
 
