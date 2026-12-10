@@ -36,6 +36,8 @@ This repository is worked on by people and by several agentic coding platforms. 
 
   The owner: “there must be absolutely know hardedcoded stuff about generating financial reports in code.” And: “the experience must still be presented visually with absolutely no deviation from the design.” And: “the agent repo must implement an export feature of the playback that ties out the UX/UI contract with the capability scenario circuit contract, and evidence runs”.
 
+- **API catalogue maintenance goes into sfx-platform from where it stands:** [its integration plan](docs/api-catalogue-maintenance-integration.md), written for sfx-platform's agent. It starts from the design revision sfx-platform last adopted (`e534a699`) and adds everything the design has gained since: the estimate, Google's own prices, consumers and foundations in a generation, and code in colour. It settles every choice. The owner, 2026-12-10: “What we need is to create an integration document for the sfx-platform as a guide for what to integrate from its current state to cover everything we have here for the API catalogue maintenance (consumer, platform, engineering, etc.).”
+
 ## Rules
 
 1. **What needs the owner's decision is a violation of the target architecture model, and nothing else** ([architecture.md 7.6](docs/architecture.md)). Work that holds to the model goes ahead without asking. That includes everything named in a plan the owner asked for, and every choice that an invariant, a contract or the evidence already settles. Don't hand back "decisions" those already settle.

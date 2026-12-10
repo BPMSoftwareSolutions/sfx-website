@@ -257,6 +257,8 @@ The fifteen logos this needed were made with the infographic layer's marks tool,
 
 **In the build**, publish, activate, roll back and read are publish-host-capabilities, admitted through `POST /runs` as the operator. The catalogue the screens draw is that read's output (`GET /runs/{runId}/output`). Each engineering change is its capability's run, admitted the same way, and each area draws its read's output. Opening the screens admits nothing. No sfx-api operation is added.
 
+How sfx-platform builds all of this from where it stands today is [the integration plan](../../docs/api-catalogue-maintenance-integration.md), written for its agent.
+
 ## Cost
 
 - **Bytes.** `data/catalogue.json` is 74 KB. `data/circuits` (31 circuits) is 252 KB, a command's circuit growing with its own document only. The page loads one bundle of both, plus the engine's look and words.
