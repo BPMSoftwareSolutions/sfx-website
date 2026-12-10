@@ -24,8 +24,8 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A target as the markup writes it. @param {string} t */
 const attr = (t) => reEsc(t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
-/** Whether an action opens a line. @param {any} a */
-export const opens = (a) => typeof a.click === 'string' && /^(open|value):/.test(a.click);
+/** Whether an action opens a line (a chip of a circuit group opens its circuit, as its line does). @param {any} a */
+export const opens = (a) => typeof a.click === 'string' && /^(open|value|chip):/.test(a.click);
 /** Whether playing with details closed leaves an action of a beat out. @param {any} a @param {any} beat */
 export const leftOut = (a, beat) => opens(a) || (!!beat.detail && a.clock == null && a.net == null && a.wait == null);
 

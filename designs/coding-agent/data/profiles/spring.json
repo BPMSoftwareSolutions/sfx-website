@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/profile.draft.schema.json",
+  "id": "spring",
+  "word": "Spring Boot",
+  "glyph": "layers",
+  "simulated": true,
+  "about": "How a Spring Boot application is read, in any repository whose build declares it: where it is entered (its routes and its schedules), how a request's parameters and body are validated, what JdbcClient and RestClient send, the settings it reads, and how its errors become answers.",
+  "applies": { "extensions": [".java", ".yml", ".yaml", ".properties"], "build": { "file": "pom.xml", "declares": "spring-boot-starter" } },
+  "revisions": [
+    { "n": 1, "note": "Spring Boot's routes, schedules, validation, JdbcClient, RestClient, settings and problem answers." }
+  ],
+  "rules": [
+    { "id": "mapping", "kind": "entry", "entry": "route", "match": "@(?<verb>Get|Post|Put|Patch|Delete)Mapping\\(\\s*\"(?<path>/[^\"]*)\"\\s*\\)", "says": "A mapped route is an entry: its circuit's input is the request's body or query.", "since": 1 },
+    { "id": "scheduled", "kind": "entry", "entry": "schedule", "match": "@Scheduled\\(\\s*cron\\s*=\\s*\"(?<cron>[^\"]+)\"(?:\\s*,\\s*zone\\s*=\\s*\"(?<zone>[^\"]+)\")?", "says": "A scheduled method is an entry: its circuit runs at the schedule's time.", "since": 1 },
+    { "id": "request-param", "kind": "parameter", "match": "@RequestParam\\b", "says": "A query parameter becomes a field.", "since": 1 },
+    { "id": "pattern", "kind": "parameter", "match": "@Pattern\\(\\s*regexp\\s*=\\s*\"[^\"]+\"\\s*\\)", "says": "@Pattern becomes the field's pattern, anchored at both ends, since Bean Validation matches the whole value.", "since": 1 },
+    { "id": "not-blank", "kind": "parameter", "match": "@NotBlank\\b", "says": "@NotBlank makes the field required.", "since": 1 },
+    { "id": "transactional", "kind": "transaction", "match": "@Transactional\\b", "says": "@Transactional makes the steps it spans one unit: all of them, or none.", "since": 1 },
+    { "id": "jdbc-select", "kind": "call", "match": "\\bSELECT\\b[\\s\\S]+?\\bFROM\\b", "says": "A query becomes the statement sql-database-reader runs, each :name an @name, its rows read back as JSON.", "since": 1 },
+    { "id": "jdbc-write", "kind": "call", "match": "\\b(?:INSERT\\s+INTO|UPDATE\\s+[a-z_]+\\s+SET|DELETE\\s+FROM)\\b", "says": "A statement that changes rows becomes one sql-database-writer runs, each :name an @name.", "since": 1 },
+    { "id": "jdbc-param", "kind": "call", "match": "\\.param\\(\\s*\"[A-Za-z][A-Za-z0-9_]*\"", "says": "Each param becomes a member of the statement's input.", "since": 1 },
+    { "id": "exception-handler", "kind": "catch", "match": "@ExceptionHandler\\(\\s*[A-Z][A-Za-z0-9_]*\\.class\\s*\\)", "says": "An exception handled as a problem becomes the outcome its code names.", "since": 1 },
+    { "id": "value", "kind": "config", "match": "@Value\\(\\s*\"\\$\\{[a-z][a-z0-9.-]*\\}\"\\s*\\)", "says": "A setting injected with @Value becomes a field whose default is the setting's value.", "since": 1 },
+    { "id": "datasource-url", "kind": "config", "match": "^\\s*url:\\s*\\$\\{[A-Z_]+:jdbc:[a-z0-9]+:", "says": "The application's data source becomes the reader's named data source; its address and password stay the platform's.", "since": 1 },
+    { "id": "setting-default", "kind": "default", "match": "^\\s*[a-z][a-z0-9-]*:\\s*[0-9]+\\s*$", "says": "A number a setting holds becomes the default of the field that reads it.", "since": 1 },
+    { "id": "setting-config", "kind": "config", "match": "^\\s*[a-z][a-z0-9-]*:\\s*(?:https?://\\S+|\"[^\"]*\")\\s*$", "says": "An address or a time a setting holds becomes what a step composes or when the schedule runs.", "since": 1 },
+    { "id": "env-secret", "kind": "secret", "match": "\\$\\{[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\\}", "says": "A secret read from the environment becomes the credential reference the provider resolves.", "since": 1 },
+    { "id": "default-header", "kind": "secret", "match": "\\.defaultHeader\\(\\s*\"[A-Za-z0-9-]+\"", "says": "The header a secret is sent in becomes the request's credential header.", "since": 1 },
+    { "id": "rest-call", "kind": "call", "match": "\\.(?:post|get|put|patch|delete)\\(\\)[\\s\\S]*?\\.uri\\(", "says": "A RestClient request becomes the request http-exchange sends.", "since": 1 },
+    { "id": "rest-body", "kind": "schema", "match": "\\.body\\(\\s*new\\s+[A-Z][A-Za-z0-9_]*\\(", "says": "The record a request sends becomes its body, as JSON.", "since": 1 }
+  ]
+}

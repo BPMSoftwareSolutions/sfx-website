@@ -11,6 +11,7 @@
     "about": { "type": "string", "minLength": 1 },
     "lane": { "type": "object", "additionalProperties": false, "required": ["pad", "w", "h", "gap", "out", "outGap", "outW"], "properties": { "pad": { "$ref": "#/$defs/size" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" }, "gap": { "$ref": "#/$defs/size" }, "out": { "$ref": "#/$defs/size" }, "outGap": { "$ref": "#/$defs/size" }, "outW": { "$ref": "#/$defs/size" } } },
     "live": { "type": "object", "additionalProperties": false, "required": ["tick"], "properties": { "tick": { "type": "integer", "minimum": 16 } } },
+    "projects": { "type": "object", "additionalProperties": false, "required": ["colors"], "description": "Projects: the colours a new one takes, in turn, of the Workbench's project colours (wb-pc-*).", "properties": { "colors": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["gold", "green", "indigo", "orchid"] } } } },
     "player": {
       "type": "object",
       "additionalProperties": false,

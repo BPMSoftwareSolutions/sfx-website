@@ -1,0 +1,1535 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "reorder-nightly",
+  "simulated": true,
+  "about": "The warehouse service's nightly reorder, a @Scheduled method: its settings become the input with their values as defaults, the stock read a step bound to sql-database-reader, the loop over the rows map and filter in one step of SEJ (equalsIgnoreCase and Math.ceilDiv each read by their rule), and the purchase order a request http-exchange sends to the roaster, made only when there is something to order. The schedule that admits it is the platform's to give (need schedule-trigger).",
+  "title": "Nightly reorder, from the warehouse service",
+  "language": "java",
+  "repo": "warehouse-service",
+  "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/NightlyReorder.java",
+  "entry": {
+    "trigger": "schedule",
+    "cron": "0 0 2 * * *",
+    "zone": "America/Chicago",
+    "class": "com.brewsupply.warehouse.reorder.NightlyReorder",
+    "member": "reorderNightly"
+  },
+  "constructs": [
+    {
+      "id": "account",
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java",
+      "lines": [
+        20,
+        20
+      ],
+      "text": "private static final String ACCOUNT = \"BREW-0042\";",
+      "kind": "constant",
+      "says": "The warehouse's account with the roaster goes in the purchase order's body.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/else/fields/request/fields/body/value/fields/account"
+      }
+    },
+    {
+      "id": "header",
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java",
+      "lines": [
+        27,
+        27
+      ],
+      "text": ".defaultHeader(\"X-Api-Key\", apiKey)",
+      "kind": "secret",
+      "says": "The key is sent in X-Api-Key: the request's credential header.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/else/fields/request/fields/credentialHeader"
+      }
+    },
+    {
+      "id": "post",
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java",
+      "lines": [
+        31,
+        33
+      ],
+      "text": ".uri(\"/purchase-orders\")",
+      "kind": "call",
+      "says": "The POST to /purchase-orders becomes the request work-lines composes for http-exchange.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/else/fields/request"
+      }
+    },
+    {
+      "id": "body",
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java",
+      "lines": [
+        34,
+        34
+      ],
+      "text": ".body(new PurchaseOrderRequest(ACCOUNT, lines))",
+      "kind": "schema",
+      "says": "The account and the lines, as JSON, are the request's body.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/else/fields/request/fields/body"
+      }
+    },
+    {
+      "id": "number",
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java",
+      "lines": [
+        37,
+        37
+      ],
+      "text": "return po.number();",
+      "kind": "lookup",
+      "says": "The purchase order's number is read from the answer's body.",
+      "becomes": {
+        "part": "operation:work-run",
+        "step": "work-run",
+        "ptr": "/then/then/value/fields/purchaseOrder"
+      }
+    },
+    {
+      "id": "safety",
+      "lines": [
+        32,
+        32
+      ],
+      "text": "@Value(\"${reorder.safety-days}\") int safetyDays",
+      "kind": "config",
+      "says": "The safety days setting becomes the field safetyDays.",
+      "becomes": {
+        "part": "field:safetyDays"
+      }
+    },
+    {
+      "id": "cover",
+      "lines": [
+        33,
+        33
+      ],
+      "text": "@Value(\"${reorder.cover-days}\") int coverDays",
+      "kind": "config",
+      "says": "The cover days setting becomes the field coverDays.",
+      "becomes": {
+        "part": "field:coverDays"
+      }
+    },
+    {
+      "id": "schedule",
+      "lines": [
+        40,
+        40
+      ],
+      "text": "@Scheduled(cron = \"${reorder.cron}\", zone = \"America/Chicago\")",
+      "kind": "entry",
+      "says": "A scheduled method is an entry: the circuit reorder-nightly, run at two every morning, Chicago time.",
+      "becomes": {
+        "part": "capability"
+      }
+    },
+    {
+      "id": "loop",
+      "lines": [
+        43,
+        43
+      ],
+      "text": "for (Stock row : stock.findAll())",
+      "kind": "loop",
+      "says": "The loop over every stock row becomes a map over the read's rows.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows"
+      }
+    },
+    {
+      "id": "find-all",
+      "lines": [
+        43,
+        43
+      ],
+      "text": "stock.findAll()",
+      "kind": "call",
+      "says": "The stock's findAll becomes the step read-stock, bound to sql-database-reader.",
+      "becomes": {
+        "part": "operation:read-stock"
+      }
+    },
+    {
+      "id": "discontinued",
+      "lines": [
+        44,
+        44
+      ],
+      "text": "row.status().equalsIgnoreCase(\"discontinued\")",
+      "kind": "condition",
+      "says": "equalsIgnoreCase is lower-casing the status before it's compared.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows/value/value/fields/order/when"
+      }
+    },
+    {
+      "id": "skip",
+      "lines": [
+        45,
+        45
+      ],
+      "text": "continue;",
+      "kind": "branch",
+      "says": "A row it skips is filtered out of the lines.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/lines/from"
+      }
+    },
+    {
+      "id": "reorder-point",
+      "lines": [
+        47,
+        47
+      ],
+      "text": "int reorderPoint = row.dailyDemand() * (row.leadTimeDays() + safetyDays);",
+      "kind": "arithmetic",
+      "says": "The reorder point: a day's demand over the lead time and the safety days.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows/value/bindings/reorderPoint"
+      }
+    },
+    {
+      "id": "in-stock",
+      "lines": [
+        48,
+        48
+      ],
+      "text": "if (row.available() > reorderPoint) {",
+      "kind": "condition",
+      "says": "More available than the reorder point isn't ordered.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows/value/value/fields/order/else/left"
+      }
+    },
+    {
+      "id": "target",
+      "lines": [
+        51,
+        51
+      ],
+      "text": "int target = reorderPoint + row.dailyDemand() * coverDays;",
+      "kind": "arithmetic",
+      "says": "What to stock up to: the reorder point and the cover days.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows/value/bindings/target"
+      }
+    },
+    {
+      "id": "cases",
+      "lines": [
+        52,
+        52
+      ],
+      "text": "Math.ceilDiv(target - row.available(), row.casePack())",
+      "kind": "rounding",
+      "says": "Math.ceilDiv is adding a case less one before dividing, so a part case goes up to a whole one.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows/value/bindings/cases"
+      }
+    },
+    {
+      "id": "units",
+      "lines": [
+        53,
+        53
+      ],
+      "text": "cases * row.casePack()",
+      "kind": "arithmetic",
+      "says": "A line orders whole cases.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/bindings/rows/value/value/fields/units"
+      }
+    },
+    {
+      "id": "empty",
+      "lines": [
+        55,
+        55
+      ],
+      "text": "if (lines.isEmpty()) {",
+      "kind": "condition",
+      "says": "No lines is nothing to order: no request is sent.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/when"
+      }
+    },
+    {
+      "id": "nothing",
+      "lines": [
+        56,
+        56
+      ],
+      "text": "return new ReorderRun(\"NOTHING_TO_ORDER\", lines, null);",
+      "kind": "return",
+      "says": "It ends NOTHING_TO_ORDER.",
+      "becomes": {
+        "part": "variant:NOTHING_TO_ORDER"
+      }
+    },
+    {
+      "id": "order",
+      "lines": [
+        59,
+        59
+      ],
+      "text": "supplier.order(lines)",
+      "kind": "call",
+      "says": "The supplier's order becomes the step send-order, bound to http-exchange.",
+      "becomes": {
+        "part": "operation:send-order"
+      }
+    },
+    {
+      "id": "ordered",
+      "lines": [
+        61,
+        61
+      ],
+      "text": "return new ReorderRun(\"ORDERED\", lines, number);",
+      "kind": "return",
+      "says": "An order the roaster took is ORDERED, with its lines and the purchase order's number.",
+      "becomes": {
+        "part": "variant:ORDERED"
+      }
+    },
+    {
+      "id": "refused",
+      "lines": [
+        62,
+        62
+      ],
+      "text": "catch (RestClientException e) {",
+      "kind": "catch",
+      "says": "A request the roaster didn't take ends SUPPLIER_UNAVAILABLE.",
+      "becomes": {
+        "part": "variant:SUPPLIER_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "unavailable",
+      "lines": [
+        64,
+        64
+      ],
+      "text": "return new ReorderRun(\"SUPPLIER_UNAVAILABLE\", lines, null);",
+      "kind": "return",
+      "says": "It ends SUPPLIER_UNAVAILABLE, with the lines it meant to order.",
+      "becomes": {
+        "part": "variant:SUPPLIER_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "select",
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/StockRepository.java",
+      "lines": [
+        29,
+        32
+      ],
+      "text": "ORDER BY sku",
+      "kind": "call",
+      "says": "The query becomes the statement stock-request composes, every row in SKU order.",
+      "becomes": {
+        "part": "operation:stock-request",
+        "step": "stock-request",
+        "ptr": "/fields/statement"
+      }
+    },
+    {
+      "id": "data-source",
+      "file": "data/code/warehouse-service/src/main/resources/application.yml",
+      "lines": [
+        5,
+        5
+      ],
+      "text": "url: ${WAREHOUSE_DB_URL:jdbc:h2:mem:warehouse",
+      "kind": "config",
+      "says": "The application's data source becomes the reader's named data source, warehouse.",
+      "becomes": {
+        "part": "operation:stock-request",
+        "step": "stock-request",
+        "ptr": "/fields/dataSource"
+      }
+    },
+    {
+      "id": "base-url",
+      "file": "data/code/warehouse-service/src/main/resources/application.yml",
+      "lines": [
+        10,
+        10
+      ],
+      "text": "base-url: https://api.roastline-supply.example/v2",
+      "kind": "config",
+      "says": "The roaster's address and the path the client posts to are the request's url.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/else/fields/request/fields/url"
+      }
+    },
+    {
+      "id": "api-key",
+      "file": "data/code/warehouse-service/src/main/resources/application.yml",
+      "lines": [
+        11,
+        11
+      ],
+      "text": "api-key: ${ROASTLINE_API_KEY}",
+      "kind": "secret",
+      "says": "The key read from the environment becomes the credential reference roastline-api-key, which http-exchange resolves.",
+      "becomes": {
+        "part": "operation:work-lines",
+        "step": "work-lines",
+        "ptr": "/then/value/else/fields/request/fields/credentialReference"
+      }
+    },
+    {
+      "id": "cron",
+      "file": "data/code/warehouse-service/src/main/resources/application.yml",
+      "lines": [
+        14,
+        14
+      ],
+      "text": "cron: \"0 0 2 * * *\"",
+      "kind": "config",
+      "says": "The time it runs: two every morning.",
+      "becomes": {
+        "part": "capability"
+      }
+    },
+    {
+      "id": "safety-default",
+      "file": "data/code/warehouse-service/src/main/resources/application.yml",
+      "lines": [
+        15,
+        15
+      ],
+      "text": "safety-days: 3",
+      "kind": "default",
+      "says": "safetyDays defaults to 3.",
+      "becomes": {
+        "part": "field:safetyDays"
+      }
+    },
+    {
+      "id": "cover-default",
+      "file": "data/code/warehouse-service/src/main/resources/application.yml",
+      "lines": [
+        16,
+        16
+      ],
+      "text": "cover-days: 14",
+      "kind": "default",
+      "says": "coverDays defaults to 14.",
+      "becomes": {
+        "part": "field:coverDays"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "step": "read-stock",
+      "code": "stock.findAll()",
+      "capability": "sql-database-reader",
+      "words": [
+        "SQL",
+        "SELECT",
+        "stock",
+        "every row"
+      ],
+      "candidates": [
+        {
+          "capability": "sql-database-reader",
+          "match": 90,
+          "gives": "One statement run on a named data source's connection, its result read back as JSON.",
+          "lacks": ""
+        },
+        {
+          "capability": "run-declared-query",
+          "match": 58,
+          "gives": "A query the estate already declares, run by its name.",
+          "lacks": "No declared query reads stock; the code brings its own statement."
+        }
+      ],
+      "gives": "/value",
+      "raises": {
+        "path": "status",
+        "unless": [
+          "READ"
+        ]
+      },
+      "table": "stock"
+    },
+    {
+      "step": "send-order",
+      "code": "http.post().uri(\"/purchase-orders\")",
+      "capability": "http-exchange",
+      "words": [
+        "HTTP",
+        "POST",
+        "JSON",
+        "API key"
+      ],
+      "candidates": [
+        {
+          "capability": "http-exchange",
+          "match": 88,
+          "gives": "One HTTP request with a credential resolved from a reference, its answer's status, type and body.",
+          "lacks": ""
+        },
+        {
+          "capability": "http-exchange-public",
+          "match": 62,
+          "gives": "One HTTP request to a public address.",
+          "lacks": "It sends no credential; the roaster's API wants a key."
+        },
+        {
+          "capability": "observe-governed-http-exchange",
+          "match": 35,
+          "gives": "What a governed exchange did, observed.",
+          "lacks": "It observes an exchange; it doesn't send one."
+        }
+      ],
+      "when": "/url"
+    }
+  ],
+  "specification": {
+    "capability": {
+      "id": "reorder-nightly",
+      "promise": "Every night, order whatever has fallen to its reorder point, in whole cases, on one purchase order.",
+      "intent": "Read every SKU's stock, leave out what's discontinued or above its reorder point, bring the rest up to the reorder point and the cover days in whole cases, and send them to the roaster as one purchase order.",
+      "outcome": "ORDERED with the lines and the purchase order's number, or NOTHING_TO_ORDER; SUPPLIER_UNAVAILABLE or WAREHOUSE_UNAVAILABLE when it can't.",
+      "domain": "operations",
+      "inquiries": [
+        "What will tonight's reorder send?",
+        "Did last night's reorder go through?",
+        "Which SKUs are at their reorder point?"
+      ],
+      "offered": true
+    },
+    "feature": {
+      "title": "Nightly reorder",
+      "narrative": [
+        "As the warehouse",
+        "I want what's low reordered every night",
+        "So that nothing runs out before the next delivery"
+      ],
+      "scenarios": [
+        {
+          "title": "Some SKUs are low",
+          "outcome": "ORDERED",
+          "steps": [
+            "Given two SKUs at or below their reorder point",
+            "When the reorder runs",
+            "Then one purchase order holds a line for each, in whole cases"
+          ]
+        },
+        {
+          "title": "Nothing is low",
+          "outcome": "NOTHING_TO_ORDER",
+          "steps": [
+            "Given every SKU above its reorder point",
+            "When the reorder runs",
+            "Then nothing is sent"
+          ]
+        },
+        {
+          "title": "The roaster doesn't take it",
+          "outcome": "SUPPLIER_UNAVAILABLE",
+          "steps": [
+            "Given the roaster's API answers 503",
+            "When the reorder runs",
+            "Then the outcome is SUPPLIER_UNAVAILABLE, with the lines it meant to order"
+          ]
+        }
+      ]
+    },
+    "providers": [
+      {
+        "id": "sql-database-reader",
+        "use": "existing",
+        "for": "Reads every SKU's stock row from the warehouse database."
+      },
+      {
+        "id": "http-exchange",
+        "use": "existing",
+        "for": "Sends the purchase order to the roaster's API."
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "reorder-nightly",
+        "given": {
+          "fields": [
+            {
+              "name": "safetyDays",
+              "type": "integer",
+              "required": false,
+              "description": "The days of demand kept as safety stock.",
+              "default": "3",
+              "example": "3"
+            },
+            {
+              "name": "coverDays",
+              "type": "integer",
+              "required": false,
+              "description": "The days of demand an order covers beyond the reorder point.",
+              "default": "14",
+              "example": "14"
+            }
+          ]
+        },
+        "event": {
+          "steps": [
+            {
+              "name": "stock-request",
+              "kind": "transform",
+              "does": "Compose the query for every stock row, in SKU order.",
+              "uses": [
+                "safetyDays"
+              ]
+            },
+            {
+              "name": "read-stock",
+              "kind": "invocation",
+              "does": "Read every SKU's stock row.",
+              "provider": "sql-database-reader",
+              "passes": [
+                {
+                  "to": "dataSource",
+                  "from": "stock-request.dataSource"
+                },
+                {
+                  "to": "statement",
+                  "from": "stock-request.statement"
+                },
+                {
+                  "to": "resultColumn",
+                  "from": "stock-request.resultColumn"
+                },
+                {
+                  "to": "input",
+                  "from": "stock-request.input"
+                }
+              ]
+            },
+            {
+              "name": "work-lines",
+              "kind": "transform",
+              "does": "Work out a line for each SKU at or below its reorder point, and compose the purchase order.",
+              "uses": [
+                "read-stock",
+                "safetyDays",
+                "coverDays"
+              ]
+            },
+            {
+              "name": "send-order",
+              "kind": "invocation",
+              "does": "Send the purchase order to the roaster, when there is one.",
+              "provider": "http-exchange",
+              "passes": [
+                {
+                  "to": "method",
+                  "from": "work-lines.request.method"
+                },
+                {
+                  "to": "url",
+                  "from": "work-lines.request.url"
+                },
+                {
+                  "to": "credentialReference",
+                  "from": "work-lines.request.credentialReference"
+                },
+                {
+                  "to": "credentialHeader",
+                  "from": "work-lines.request.credentialHeader"
+                },
+                {
+                  "to": "credentialPrefix",
+                  "from": "work-lines.request.credentialPrefix"
+                },
+                {
+                  "to": "accept",
+                  "from": "work-lines.request.accept"
+                },
+                {
+                  "to": "mediaType",
+                  "from": "work-lines.request.mediaType"
+                },
+                {
+                  "to": "body",
+                  "from": "work-lines.request.body"
+                }
+              ]
+            },
+            {
+              "name": "work-run",
+              "kind": "transform",
+              "does": "Say how the reorder ended, with the purchase order's number if the roaster took it.",
+              "uses": [
+                "work-lines",
+                "send-order"
+              ]
+            }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            {
+              "id": "WAREHOUSE_UNAVAILABLE",
+              "classification": "failure",
+              "when": "The stock read failed.",
+              "step": "read-stock",
+              "path": "status",
+              "test": "equals",
+              "is": "FAILED"
+            },
+            {
+              "id": "NOTHING_TO_ORDER",
+              "classification": "success",
+              "when": "No SKU is at or below its reorder point.",
+              "step": "work-run",
+              "path": "decision",
+              "test": "equals",
+              "is": "NOTHING_TO_ORDER"
+            },
+            {
+              "id": "SUPPLIER_UNAVAILABLE",
+              "classification": "failure",
+              "when": "The roaster didn't take the purchase order.",
+              "step": "work-run",
+              "path": "decision",
+              "test": "equals",
+              "is": "SUPPLIER_UNAVAILABLE"
+            },
+            {
+              "id": "ORDERED",
+              "classification": "success",
+              "when": "The roaster took the purchase order.",
+              "step": "work-run",
+              "path": "decision",
+              "test": "equals",
+              "is": "ORDERED"
+            }
+          ],
+          "carries": [
+            {
+              "name": "lines",
+              "from": "work-run",
+              "path": "lines"
+            },
+            {
+              "name": "purchaseOrder",
+              "from": "work-run",
+              "path": "purchaseOrder"
+            }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Reordering tonight",
+      "steps": [
+        {
+          "step": "stock-request",
+          "doing": "Composing the stock query",
+          "done": "Composed the query"
+        },
+        {
+          "step": "read-stock",
+          "doing": "Reading every SKU's stock",
+          "done": "Read the stock"
+        },
+        {
+          "step": "work-lines",
+          "doing": "Working out the lines",
+          "done": "Worked out the lines"
+        },
+        {
+          "step": "send-order",
+          "doing": "Sending the purchase order",
+          "done": "Sent the purchase order"
+        },
+        {
+          "step": "work-run",
+          "doing": "Reading the roaster's answer",
+          "done": "Read the answer"
+        }
+      ],
+      "outcomes": [
+        {
+          "outcome": "ORDERED",
+          "say": "Ordered on {purchaseOrder}",
+          "shows": []
+        },
+        {
+          "outcome": "NOTHING_TO_ORDER",
+          "say": "Nothing to order tonight",
+          "shows": []
+        },
+        {
+          "outcome": "SUPPLIER_UNAVAILABLE",
+          "say": "The roaster didn't take the purchase order",
+          "shows": []
+        },
+        {
+          "outcome": "WAREHOUSE_UNAVAILABLE",
+          "say": "The warehouse database couldn't answer",
+          "shows": []
+        }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The stock query, the lines worked out over every row, the purchase order composed for http-exchange, and how it ended.",
+      "sej": {
+        "stock-request": {
+          "op": "object",
+          "fields": {
+            "dataSource": {
+              "op": "literal",
+              "value": "warehouse"
+            },
+            "statement": {
+              "op": "literal",
+              "value": "SET NOCOUNT ON; SELECT (SELECT sku, status, on_hand, reserved, daily_demand, lead_time_days, case_pack FROM stock ORDER BY sku FOR JSON PATH) AS value;"
+            },
+            "resultColumn": {
+              "op": "literal",
+              "value": "value"
+            },
+            "input": {
+              "op": "object",
+              "fields": {}
+            }
+          }
+        },
+        "work-lines": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "read-stock.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": "READ"
+            }
+          },
+          "then": {
+            "op": "let",
+            "bindings": {
+              "rows": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "read-stock.value"
+                },
+                "as": "row",
+                "value": {
+                  "op": "let",
+                  "bindings": {
+                    "available": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "path",
+                        "from": "row",
+                        "path": "on_hand"
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "row",
+                        "path": "reserved"
+                      }
+                    },
+                    "reorderPoint": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "path",
+                        "from": "row",
+                        "path": "daily_demand"
+                      },
+                      "right": {
+                        "op": "add",
+                        "left": {
+                          "op": "path",
+                          "from": "row",
+                          "path": "lead_time_days"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "safetyDays"
+                        }
+                      }
+                    },
+                    "target": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "from": "reorderPoint",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "path",
+                          "from": "row",
+                          "path": "daily_demand"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "coverDays"
+                        }
+                      }
+                    },
+                    "cases": {
+                      "op": "divide",
+                      "left": {
+                        "op": "add",
+                        "left": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "path",
+                            "from": "target",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "available",
+                            "path": ""
+                          }
+                        },
+                        "right": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "path",
+                            "from": "row",
+                            "path": "case_pack"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "row",
+                        "path": "case_pack"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "sku": {
+                        "op": "path",
+                        "from": "row",
+                        "path": "sku"
+                      },
+                      "order": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "lower-case",
+                            "value": {
+                              "op": "path",
+                              "from": "row",
+                              "path": "status"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "discontinued"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": false
+                        },
+                        "else": {
+                          "op": "equals",
+                          "left": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "path",
+                              "from": "available",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "reorderPoint",
+                              "path": ""
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      },
+                      "units": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "path",
+                          "from": "cases",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "row",
+                          "path": "case_pack"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "lines": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "from": "rows",
+                    "path": ""
+                  },
+                  "as": "line",
+                  "where": {
+                    "op": "path",
+                    "from": "line",
+                    "path": "order"
+                  }
+                },
+                "as": "line",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "sku": {
+                      "op": "path",
+                      "from": "line",
+                      "path": "sku"
+                    },
+                    "units": {
+                      "op": "path",
+                      "from": "line",
+                      "path": "units"
+                    }
+                  }
+                }
+              }
+            },
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "from": "lines",
+                    "path": ""
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "decision": {
+                    "op": "literal",
+                    "value": "NOTHING_TO_ORDER"
+                  },
+                  "lines": {
+                    "op": "path",
+                    "from": "lines",
+                    "path": ""
+                  },
+                  "request": {
+                    "op": "object",
+                    "fields": {
+                      "method": {
+                        "op": "literal",
+                        "value": "POST"
+                      },
+                      "url": {
+                        "op": "literal",
+                        "value": null
+                      },
+                      "credentialReference": {
+                        "op": "literal",
+                        "value": "roastline-api-key"
+                      },
+                      "credentialHeader": {
+                        "op": "literal",
+                        "value": "X-Api-Key"
+                      },
+                      "credentialPrefix": {
+                        "op": "literal",
+                        "value": ""
+                      },
+                      "accept": {
+                        "op": "literal",
+                        "value": "application/json"
+                      },
+                      "mediaType": {
+                        "op": "literal",
+                        "value": "application/json"
+                      },
+                      "body": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "decision": {
+                    "op": "literal",
+                    "value": "ORDER"
+                  },
+                  "lines": {
+                    "op": "path",
+                    "from": "lines",
+                    "path": ""
+                  },
+                  "request": {
+                    "op": "object",
+                    "fields": {
+                      "method": {
+                        "op": "literal",
+                        "value": "POST"
+                      },
+                      "url": {
+                        "op": "literal",
+                        "value": "https://api.roastline-supply.example/v2/purchase-orders"
+                      },
+                      "credentialReference": {
+                        "op": "literal",
+                        "value": "roastline-api-key"
+                      },
+                      "credentialHeader": {
+                        "op": "literal",
+                        "value": "X-Api-Key"
+                      },
+                      "credentialPrefix": {
+                        "op": "literal",
+                        "value": ""
+                      },
+                      "accept": {
+                        "op": "literal",
+                        "value": "application/json"
+                      },
+                      "mediaType": {
+                        "op": "literal",
+                        "value": "application/json"
+                      },
+                      "body": {
+                        "op": "json-stringify",
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "account": {
+                              "op": "literal",
+                              "value": "BREW-0042"
+                            },
+                            "lines": {
+                              "op": "path",
+                              "from": "lines",
+                              "path": ""
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "op": "object",
+            "fields": {
+              "decision": {
+                "op": "literal",
+                "value": null
+              },
+              "lines": {
+                "op": "literal",
+                "value": null
+              },
+              "request": {
+                "op": "object",
+                "fields": {
+                  "method": {
+                    "op": "literal",
+                    "value": "POST"
+                  },
+                  "url": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "credentialReference": {
+                    "op": "literal",
+                    "value": "roastline-api-key"
+                  },
+                  "credentialHeader": {
+                    "op": "literal",
+                    "value": "X-Api-Key"
+                  },
+                  "credentialPrefix": {
+                    "op": "literal",
+                    "value": ""
+                  },
+                  "accept": {
+                    "op": "literal",
+                    "value": "application/json"
+                  },
+                  "mediaType": {
+                    "op": "literal",
+                    "value": "application/json"
+                  },
+                  "body": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "work-run": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "work-lines.decision"
+            },
+            "right": {
+              "op": "literal",
+              "value": "ORDER"
+            }
+          },
+          "then": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "send-order.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "EXCHANGED"
+              }
+            },
+            "then": {
+              "op": "let",
+              "bindings": {
+                "po": {
+                  "op": "parse-json",
+                  "value": {
+                    "op": "path",
+                    "path": "send-order.body"
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "decision": {
+                    "op": "literal",
+                    "value": "ORDERED"
+                  },
+                  "lines": {
+                    "op": "path",
+                    "path": "work-lines.lines"
+                  },
+                  "purchaseOrder": {
+                    "op": "path",
+                    "from": "po",
+                    "path": "number"
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "object",
+              "fields": {
+                "decision": {
+                  "op": "literal",
+                  "value": "SUPPLIER_UNAVAILABLE"
+                },
+                "lines": {
+                  "op": "path",
+                  "path": "work-lines.lines"
+                },
+                "purchaseOrder": {
+                  "op": "literal",
+                  "value": null
+                }
+              }
+            }
+          },
+          "else": {
+            "op": "object",
+            "fields": {
+              "decision": {
+                "op": "path",
+                "path": "work-lines.decision"
+              },
+              "lines": {
+                "op": "path",
+                "path": "work-lines.lines"
+              },
+              "purchaseOrder": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      {
+        "code": "status",
+        "circuit": "status"
+      },
+      {
+        "code": "lines",
+        "circuit": "lines"
+      },
+      {
+        "code": "purchaseOrder",
+        "circuit": "purchaseOrder"
+      }
+    ],
+    "raises": {
+      "DataAccessResourceFailureException": "WAREHOUSE_UNAVAILABLE"
+    },
+    "effects": [
+      {
+        "code": "/sent/0/method",
+        "circuit": "send-order#/method"
+      },
+      {
+        "code": "/sent/0/credentialHeader",
+        "circuit": "send-order#/credentialHeader"
+      },
+      {
+        "code": "/sent/0/body",
+        "circuit": "send-order#/body",
+        "json": true
+      }
+    ]
+  },
+  "examples": [
+    {
+      "id": "tonight",
+      "label": "Tonight's stock",
+      "args": {},
+      "given": {
+        "safetyDays": 3,
+        "coverDays": 14
+      },
+      "answers": {
+        "read-stock": {
+          "status": "READ",
+          "value": [
+            {
+              "sku": "CAF-10442",
+              "status": "ACTIVE",
+              "on_hand": 130,
+              "reserved": 40,
+              "daily_demand": 12,
+              "lead_time_days": 7,
+              "case_pack": 24
+            },
+            {
+              "sku": "DEC-10443",
+              "status": "DISCONTINUED",
+              "on_hand": 10,
+              "reserved": 0,
+              "daily_demand": 4,
+              "lead_time_days": 7,
+              "case_pack": 12
+            },
+            {
+              "sku": "FIL-20077",
+              "status": "ACTIVE",
+              "on_hand": 900,
+              "reserved": 100,
+              "daily_demand": 20,
+              "lead_time_days": 5,
+              "case_pack": 50
+            },
+            {
+              "sku": "GRN-40019",
+              "status": "ACTIVE",
+              "on_hand": 30,
+              "reserved": 6,
+              "daily_demand": 5,
+              "lead_time_days": 10,
+              "case_pack": 20
+            }
+          ]
+        },
+        "send-order": {
+          "status": "EXCHANGED",
+          "statusCode": 201,
+          "contentType": "application/json",
+          "body": "{\"number\":\"RSL-PO-58213\",\"status\":\"ACCEPTED\"}"
+        }
+      }
+    },
+    {
+      "id": "stocked",
+      "label": "Everything above its reorder point",
+      "args": {},
+      "given": {
+        "safetyDays": 3,
+        "coverDays": 14
+      },
+      "answers": {
+        "read-stock": {
+          "status": "READ",
+          "value": [
+            {
+              "sku": "CAF-10442",
+              "status": "ACTIVE",
+              "on_hand": 400,
+              "reserved": 40,
+              "daily_demand": 12,
+              "lead_time_days": 7,
+              "case_pack": 24
+            },
+            {
+              "sku": "FIL-20077",
+              "status": "ACTIVE",
+              "on_hand": 900,
+              "reserved": 100,
+              "daily_demand": 20,
+              "lead_time_days": 5,
+              "case_pack": 50
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "refused",
+      "label": "The roaster's API answers 503",
+      "args": {},
+      "given": {
+        "safetyDays": 3,
+        "coverDays": 14
+      },
+      "answers": {
+        "read-stock": {
+          "status": "READ",
+          "value": [
+            {
+              "sku": "CAF-10442",
+              "status": "ACTIVE",
+              "on_hand": 130,
+              "reserved": 40,
+              "daily_demand": 12,
+              "lead_time_days": 7,
+              "case_pack": 24
+            }
+          ]
+        },
+        "send-order": {
+          "status": "HTTP_ERROR",
+          "statusCode": 503,
+          "contentType": "application/json",
+          "body": "{\"error\":\"maintenance\"}"
+        }
+      }
+    },
+    {
+      "id": "down",
+      "label": "The database is down",
+      "args": {},
+      "given": {
+        "safetyDays": 3,
+        "coverDays": 14
+      },
+      "answers": {
+        "read-stock": {
+          "status": "FAILED",
+          "refusal": {
+            "code": "SQL_CONNECTION_FAILED"
+          }
+        }
+      }
+    }
+  ],
+  "run": "tonight",
+  "kernels": [
+    {
+      "id": "java",
+      "word": "Java"
+    },
+    {
+      "id": "node",
+      "word": "Node"
+    },
+    {
+      "id": "python",
+      "word": "Python"
+    },
+    {
+      "id": "csharp",
+      "word": "C#"
+    },
+    {
+      "id": "rust",
+      "word": "Rust",
+      "planned": true
+    }
+  ]
+}

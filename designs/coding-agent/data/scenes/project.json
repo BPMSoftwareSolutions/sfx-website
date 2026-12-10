@@ -1,0 +1,51 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "project",
+  "short": "Work in a project",
+  "title": "Keep conversations in a project, and ask it for more",
+  "about": "The warehouse service's project holds the repository and its circuit group. The engineer moves the Java stock reorder conversation into it from its menu, opens the project's page, and asks it for tonight's reorder. Nothing is attached again: the agent runs reorder-nightly from the group, sends the purchase order to Roastline Supply and ends ORDERED, as the service does. The new conversation is kept in the project beside the others.",
+  "covers": ["project", "move", "page", "group", "live"],
+  "tells": ["request", "progress", "result"],
+  "start": {
+    "projects": [{ "id": "p1", "name": "Warehouse service", "color": "gold" }],
+    "history": [
+      { "conversation": "java", "replies": ["build", "run"] },
+      { "conversation": "warehouse", "replies": ["build", "run"], "project": "p1" }
+    ]
+  },
+  "chapters": [
+    {
+      "id": "move",
+      "title": "Keep a conversation in the project",
+      "beats": [
+        { "id": "menu", "say": "The Java stock reorder conversation is about the same warehouse. Its menu moves it into the project.", "do": [{ "click": "menu:conv:c1" }, { "wait": 400 }] },
+        { "id": "moved", "say": "It's under Warehouse service now, beside the conversation that read the repository.", "do": [{ "click": "move:c1:p1" }] }
+      ]
+    },
+    {
+      "id": "page",
+      "title": "The project's page",
+      "beats": [
+        { "id": "page", "say": "The project's page: the zip, the circuit group at r2 read entirely by rule, and both conversations.", "do": [{ "click": "project:p1" }] }
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "Ask the project",
+      "beats": [
+        { "id": "ask", "say": "From the project's composer they ask for tonight's reorder, with nothing attached.", "do": [{ "type": "input:prompt", "text": "Run tonight's reorder against the warehouse's stock." }, { "wait": 300 }, { "click": "act:send" }] },
+        { "id": "known", "say": "SideFX already has the group: reorder-nightly is the circuit the service's schedule enters, and nothing is read again.", "do": [{ "clock": 2.2 }] },
+        { "id": "running", "say": "Tonight's run is admitted. reorder-nightly lights in the group, and reads four SKUs.", "do": [{ "clock": 2.4 }] },
+        { "id": "sent", "say": "Two lines to order, the decaf discontinued and the filters stocked. The purchase order goes to Roastline Supply, which takes it.", "do": [{ "clock": 3 }] },
+        { "id": "ordered", "say": "ORDERED on RSL-PO-58213, as the service does. Running it every night is still open: the catalogue doesn't admit a run on a schedule yet.", "do": [{ "clock": 1.4 }] }
+      ]
+    },
+    {
+      "id": "kept",
+      "title": "Kept in the project",
+      "beats": [
+        { "id": "kept", "say": "Back on the project's page: three conversations now, the new one among them.", "do": [{ "click": "crumb:p1" }] }
+      ]
+    }
+  ]
+}

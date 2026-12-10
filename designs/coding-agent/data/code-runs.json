@@ -137,6 +137,350 @@
         }
       }
     },
+    "place-order": {
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderService.java",
+      "digest": "sha256:33b5038df0f89a5283667702075ee87bca8b7643e013d7544070bd29e3135880",
+      "files": {
+        "data/code/warehouse-service/pom.xml": "sha256:ca7358e9e84cd46fd22e4801baff11ace387fbc2d8e25c9cba1c9dc2e20601f4",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderController.java": "sha256:9c85d56f7a6da911e8f84562c358d4ca22f580378519bfb33f30c3329e040946",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderLedger.java": "sha256:87e384f8700208a1ec9e47828bcae762b949718d81e372593534955b73c4569b",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderService.java": "sha256:33b5038df0f89a5283667702075ee87bca8b7643e013d7544070bd29e3135880",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/PlaceOrderRequest.java": "sha256:592ff446cd1fd6227e4350cb9df1010fda20a14406d7d0ba9daebf01cc4859e9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java": "sha256:dc80e4869cc7c8e3e3774e042debf00d4c91bf829aeed4e2f189f488ed6e05cd",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PricingService.java": "sha256:dd0e34b8b29e06ef731ed923689bd044326b88cbcc2bbeb3ebe56c7198182e5f",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/QuoteController.java": "sha256:061f799ea434881ba14739d61e0d3e5236903429640f09d3a6ebfa92baf6ccc9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java": "sha256:e5c9cc7e4cdb161c11260e5744ee9fd6446795267a7ce4d7424e62311f424356",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Refused.java": "sha256:ad4bc35473152742b0ea7daea0f757e3d95968b2aa988cd8a03eeef4e72178d9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/NightlyReorder.java": "sha256:758acdda23d86024a3ed4b92c52258669d541b017b0f6c45800258f93d0aa81e",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java": "sha256:140c089bc6a37364f91965293e89c95dc7120b953731b8fbbc3d2865d65531dc",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/Stock.java": "sha256:8f78937ca7174a3100f135f519bfb7b669101e40692cac7543e050348142233a",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/StockRepository.java": "sha256:c0eb3a414dec988875a7a4bc68d173d0ccbba5740cee0bd91115b315af6a4eb5",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/WarehouseApplication.java": "sha256:b0be8132ccfb6f52699c249e5f27d85b3c439cd836e187379533982ca10b6283",
+        "data/code/warehouse-service/src/main/resources/application.yml": "sha256:c6a2b4a1abd8bdbaa5d05b5506c9eef4c6767d07694d6873f9cfcd16ef7ba1c5",
+        "data/code/warehouse-service/src/main/resources/schema.sql": "sha256:2867dcac6a37bb8fc54f3d890090b25132cd022e43a69b763ea5858419a3be62",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/orders/OrderControllerTest.java": "sha256:abf2cbc6d6b0e38320b89ca786d77a81cdacdff8ef3ab3c2415be43a7114ce93",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/pricing/PricingServiceTest.java": "sha256:56a4000d60c96dd1e97696b6d413cf4f7e5abc1e55f251b412ebdc913c75c913",
+        "data/code/warehouse-service/src/test/resources/application.yml": "sha256:11c482bb5a2f08206e97e083b939af50ff16e4845c8ef78b61797bc61ec29fcd"
+      },
+      "runtime": "Java 21.0.12 · Spring Boot 3.5.16",
+      "observed": {
+        "ritual": {
+          "returned": {
+            "orderRef": "RITUAL-77812",
+            "status": "PLACED",
+            "sku": "CAF-10442",
+            "quantity": 50,
+            "total": 950.74
+          },
+          "wrote": {
+            "stock": [
+              {
+                "sku": "CAF-10442",
+                "status": "ACTIVE",
+                "on_hand": 130,
+                "reserved": 90,
+                "daily_demand": 12,
+                "lead_time_days": 7,
+                "case_pack": 24
+              }
+            ],
+            "orders": [
+              {
+                "order_ref": "RITUAL-77812",
+                "customer_id": "cafe-ritual",
+                "sku": "CAF-10442",
+                "quantity": 50,
+                "total": 950.74
+              }
+            ]
+          }
+        },
+        "over": {
+          "raised": "HTTP 409",
+          "message": "OUT_OF_STOCK"
+        },
+        "decaf": {
+          "raised": "HTTP 409",
+          "message": "DISCONTINUED"
+        },
+        "unknown": {
+          "raised": "HTTP 404",
+          "message": "UNKNOWN_SKU"
+        },
+        "unpriced": {
+          "raised": "HTTP 404",
+          "message": "UNPRICED"
+        },
+        "zero": {
+          "raised": "HTTP 422",
+          "message": "INVALID_QUANTITY"
+        },
+        "lowercase": {
+          "raised": "HTTP 400",
+          "message": "Bad Request"
+        },
+        "down": {
+          "raised": "HTTP 503",
+          "message": "WAREHOUSE_UNAVAILABLE"
+        }
+      }
+    },
+    "price-order-line": {
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PricingService.java",
+      "digest": "sha256:dd0e34b8b29e06ef731ed923689bd044326b88cbcc2bbeb3ebe56c7198182e5f",
+      "files": {
+        "data/code/warehouse-service/pom.xml": "sha256:ca7358e9e84cd46fd22e4801baff11ace387fbc2d8e25c9cba1c9dc2e20601f4",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderController.java": "sha256:9c85d56f7a6da911e8f84562c358d4ca22f580378519bfb33f30c3329e040946",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderLedger.java": "sha256:87e384f8700208a1ec9e47828bcae762b949718d81e372593534955b73c4569b",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderService.java": "sha256:33b5038df0f89a5283667702075ee87bca8b7643e013d7544070bd29e3135880",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/PlaceOrderRequest.java": "sha256:592ff446cd1fd6227e4350cb9df1010fda20a14406d7d0ba9daebf01cc4859e9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java": "sha256:dc80e4869cc7c8e3e3774e042debf00d4c91bf829aeed4e2f189f488ed6e05cd",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PricingService.java": "sha256:dd0e34b8b29e06ef731ed923689bd044326b88cbcc2bbeb3ebe56c7198182e5f",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/QuoteController.java": "sha256:061f799ea434881ba14739d61e0d3e5236903429640f09d3a6ebfa92baf6ccc9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java": "sha256:e5c9cc7e4cdb161c11260e5744ee9fd6446795267a7ce4d7424e62311f424356",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Refused.java": "sha256:ad4bc35473152742b0ea7daea0f757e3d95968b2aa988cd8a03eeef4e72178d9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/NightlyReorder.java": "sha256:758acdda23d86024a3ed4b92c52258669d541b017b0f6c45800258f93d0aa81e",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java": "sha256:140c089bc6a37364f91965293e89c95dc7120b953731b8fbbc3d2865d65531dc",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/Stock.java": "sha256:8f78937ca7174a3100f135f519bfb7b669101e40692cac7543e050348142233a",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/StockRepository.java": "sha256:c0eb3a414dec988875a7a4bc68d173d0ccbba5740cee0bd91115b315af6a4eb5",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/WarehouseApplication.java": "sha256:b0be8132ccfb6f52699c249e5f27d85b3c439cd836e187379533982ca10b6283",
+        "data/code/warehouse-service/src/main/resources/application.yml": "sha256:c6a2b4a1abd8bdbaa5d05b5506c9eef4c6767d07694d6873f9cfcd16ef7ba1c5",
+        "data/code/warehouse-service/src/main/resources/schema.sql": "sha256:2867dcac6a37bb8fc54f3d890090b25132cd022e43a69b763ea5858419a3be62",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/orders/OrderControllerTest.java": "sha256:abf2cbc6d6b0e38320b89ca786d77a81cdacdff8ef3ab3c2415be43a7114ce93",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/pricing/PricingServiceTest.java": "sha256:56a4000d60c96dd1e97696b6d413cf4f7e5abc1e55f251b412ebdc913c75c913",
+        "data/code/warehouse-service/src/test/resources/application.yml": "sha256:11c482bb5a2f08206e97e083b939af50ff16e4845c8ef78b61797bc61ec29fcd"
+      },
+      "runtime": "Java 21.0.12 · Spring Boot 3.5.16",
+      "observed": {
+        "fifty": {
+          "returned": {
+            "sku": "CAF-10442",
+            "quantity": 50,
+            "unitPrice": 18.49,
+            "subtotal": 924.5,
+            "discount": 46.22,
+            "tax": 72.46,
+            "total": 950.74
+          }
+        },
+        "ten": {
+          "returned": {
+            "sku": "CAF-10442",
+            "quantity": 10,
+            "unitPrice": 18.49,
+            "subtotal": 184.9,
+            "discount": 0,
+            "tax": 15.25,
+            "total": 200.15
+          }
+        },
+        "two-hundred": {
+          "returned": {
+            "sku": "CAF-10442",
+            "quantity": 200,
+            "unitPrice": 18.49,
+            "subtotal": 3698,
+            "discount": 369.8,
+            "tax": 274.58,
+            "total": 3602.78
+          }
+        },
+        "filters": {
+          "returned": {
+            "sku": "FIL-20077",
+            "quantity": 120,
+            "unitPrice": 6.45,
+            "subtotal": 774,
+            "discount": 38.7,
+            "tax": 53.31,
+            "total": 788.61
+          }
+        },
+        "unpriced": {
+          "raised": "Refused",
+          "message": "UNPRICED"
+        },
+        "zero": {
+          "raised": "Refused",
+          "message": "INVALID_QUANTITY"
+        },
+        "down": {
+          "raised": "DataAccessResourceFailureException",
+          "message": "PreparedStatementCallback; SQL [SELECT sku, unit_cents, tax_bp FROM price_list WHERE sku = ?]; the warehouse database can't be reached"
+        }
+      }
+    },
+    "quote-order": {
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/QuoteController.java",
+      "digest": "sha256:061f799ea434881ba14739d61e0d3e5236903429640f09d3a6ebfa92baf6ccc9",
+      "files": {
+        "data/code/warehouse-service/pom.xml": "sha256:ca7358e9e84cd46fd22e4801baff11ace387fbc2d8e25c9cba1c9dc2e20601f4",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderController.java": "sha256:9c85d56f7a6da911e8f84562c358d4ca22f580378519bfb33f30c3329e040946",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderLedger.java": "sha256:87e384f8700208a1ec9e47828bcae762b949718d81e372593534955b73c4569b",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderService.java": "sha256:33b5038df0f89a5283667702075ee87bca8b7643e013d7544070bd29e3135880",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/PlaceOrderRequest.java": "sha256:592ff446cd1fd6227e4350cb9df1010fda20a14406d7d0ba9daebf01cc4859e9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java": "sha256:dc80e4869cc7c8e3e3774e042debf00d4c91bf829aeed4e2f189f488ed6e05cd",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PricingService.java": "sha256:dd0e34b8b29e06ef731ed923689bd044326b88cbcc2bbeb3ebe56c7198182e5f",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/QuoteController.java": "sha256:061f799ea434881ba14739d61e0d3e5236903429640f09d3a6ebfa92baf6ccc9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java": "sha256:e5c9cc7e4cdb161c11260e5744ee9fd6446795267a7ce4d7424e62311f424356",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Refused.java": "sha256:ad4bc35473152742b0ea7daea0f757e3d95968b2aa988cd8a03eeef4e72178d9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/NightlyReorder.java": "sha256:758acdda23d86024a3ed4b92c52258669d541b017b0f6c45800258f93d0aa81e",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java": "sha256:140c089bc6a37364f91965293e89c95dc7120b953731b8fbbc3d2865d65531dc",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/Stock.java": "sha256:8f78937ca7174a3100f135f519bfb7b669101e40692cac7543e050348142233a",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/StockRepository.java": "sha256:c0eb3a414dec988875a7a4bc68d173d0ccbba5740cee0bd91115b315af6a4eb5",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/WarehouseApplication.java": "sha256:b0be8132ccfb6f52699c249e5f27d85b3c439cd836e187379533982ca10b6283",
+        "data/code/warehouse-service/src/main/resources/application.yml": "sha256:c6a2b4a1abd8bdbaa5d05b5506c9eef4c6767d07694d6873f9cfcd16ef7ba1c5",
+        "data/code/warehouse-service/src/main/resources/schema.sql": "sha256:2867dcac6a37bb8fc54f3d890090b25132cd022e43a69b763ea5858419a3be62",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/orders/OrderControllerTest.java": "sha256:abf2cbc6d6b0e38320b89ca786d77a81cdacdff8ef3ab3c2415be43a7114ce93",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/pricing/PricingServiceTest.java": "sha256:56a4000d60c96dd1e97696b6d413cf4f7e5abc1e55f251b412ebdc913c75c913",
+        "data/code/warehouse-service/src/test/resources/application.yml": "sha256:11c482bb5a2f08206e97e083b939af50ff16e4845c8ef78b61797bc61ec29fcd"
+      },
+      "runtime": "Java 21.0.12 · Spring Boot 3.5.16",
+      "observed": {
+        "two-hundred": {
+          "returned": {
+            "status": "QUOTED",
+            "sku": "CAF-10442",
+            "quantity": 200,
+            "unitPrice": 18.49,
+            "discount": 369.8,
+            "tax": 274.58,
+            "total": 3602.78
+          }
+        },
+        "fifty": {
+          "returned": {
+            "status": "QUOTED",
+            "sku": "CAF-10442",
+            "quantity": 50,
+            "unitPrice": 18.49,
+            "discount": 46.22,
+            "tax": 72.46,
+            "total": 950.74
+          }
+        },
+        "unpriced": {
+          "raised": "HTTP 404",
+          "message": "UNPRICED"
+        },
+        "zero": {
+          "raised": "HTTP 422",
+          "message": "INVALID_QUANTITY"
+        },
+        "lowercase": {
+          "raised": "HTTP 400",
+          "message": "Bad Request"
+        },
+        "down": {
+          "raised": "HTTP 503",
+          "message": "WAREHOUSE_UNAVAILABLE"
+        }
+      }
+    },
+    "reorder-nightly": {
+      "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/NightlyReorder.java",
+      "digest": "sha256:758acdda23d86024a3ed4b92c52258669d541b017b0f6c45800258f93d0aa81e",
+      "files": {
+        "data/code/warehouse-service/pom.xml": "sha256:ca7358e9e84cd46fd22e4801baff11ace387fbc2d8e25c9cba1c9dc2e20601f4",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderController.java": "sha256:9c85d56f7a6da911e8f84562c358d4ca22f580378519bfb33f30c3329e040946",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderLedger.java": "sha256:87e384f8700208a1ec9e47828bcae762b949718d81e372593534955b73c4569b",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/OrderService.java": "sha256:33b5038df0f89a5283667702075ee87bca8b7643e013d7544070bd29e3135880",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/orders/PlaceOrderRequest.java": "sha256:592ff446cd1fd6227e4350cb9df1010fda20a14406d7d0ba9daebf01cc4859e9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java": "sha256:dc80e4869cc7c8e3e3774e042debf00d4c91bf829aeed4e2f189f488ed6e05cd",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PricingService.java": "sha256:dd0e34b8b29e06ef731ed923689bd044326b88cbcc2bbeb3ebe56c7198182e5f",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/QuoteController.java": "sha256:061f799ea434881ba14739d61e0d3e5236903429640f09d3a6ebfa92baf6ccc9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java": "sha256:e5c9cc7e4cdb161c11260e5744ee9fd6446795267a7ce4d7424e62311f424356",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Refused.java": "sha256:ad4bc35473152742b0ea7daea0f757e3d95968b2aa988cd8a03eeef4e72178d9",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/NightlyReorder.java": "sha256:758acdda23d86024a3ed4b92c52258669d541b017b0f6c45800258f93d0aa81e",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/reorder/SupplierClient.java": "sha256:140c089bc6a37364f91965293e89c95dc7120b953731b8fbbc3d2865d65531dc",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/Stock.java": "sha256:8f78937ca7174a3100f135f519bfb7b669101e40692cac7543e050348142233a",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/stock/StockRepository.java": "sha256:c0eb3a414dec988875a7a4bc68d173d0ccbba5740cee0bd91115b315af6a4eb5",
+        "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/WarehouseApplication.java": "sha256:b0be8132ccfb6f52699c249e5f27d85b3c439cd836e187379533982ca10b6283",
+        "data/code/warehouse-service/src/main/resources/application.yml": "sha256:c6a2b4a1abd8bdbaa5d05b5506c9eef4c6767d07694d6873f9cfcd16ef7ba1c5",
+        "data/code/warehouse-service/src/main/resources/schema.sql": "sha256:2867dcac6a37bb8fc54f3d890090b25132cd022e43a69b763ea5858419a3be62",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/orders/OrderControllerTest.java": "sha256:abf2cbc6d6b0e38320b89ca786d77a81cdacdff8ef3ab3c2415be43a7114ce93",
+        "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/pricing/PricingServiceTest.java": "sha256:56a4000d60c96dd1e97696b6d413cf4f7e5abc1e55f251b412ebdc913c75c913",
+        "data/code/warehouse-service/src/test/resources/application.yml": "sha256:11c482bb5a2f08206e97e083b939af50ff16e4845c8ef78b61797bc61ec29fcd"
+      },
+      "runtime": "Java 21.0.12 · Spring Boot 3.5.16",
+      "observed": {
+        "tonight": {
+          "returned": {
+            "status": "ORDERED",
+            "lines": [
+              {
+                "sku": "CAF-10442",
+                "units": 216
+              },
+              {
+                "sku": "GRN-40019",
+                "units": 120
+              }
+            ],
+            "purchaseOrder": "RSL-PO-58213"
+          },
+          "sent": [
+            {
+              "method": "POST",
+              "path": "/v2/purchase-orders",
+              "credentialHeader": "X-Api-Key",
+              "body": {
+                "account": "BREW-0042",
+                "lines": [
+                  {
+                    "sku": "CAF-10442",
+                    "units": 216
+                  },
+                  {
+                    "sku": "GRN-40019",
+                    "units": 120
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "stocked": {
+          "returned": {
+            "status": "NOTHING_TO_ORDER",
+            "lines": [],
+            "purchaseOrder": null
+          }
+        },
+        "refused": {
+          "returned": {
+            "status": "SUPPLIER_UNAVAILABLE",
+            "lines": [
+              {
+                "sku": "CAF-10442",
+                "units": 216
+              }
+            ],
+            "purchaseOrder": null
+          },
+          "sent": [
+            {
+              "method": "POST",
+              "path": "/v2/purchase-orders",
+              "credentialHeader": "X-Api-Key",
+              "body": {
+                "account": "BREW-0042",
+                "lines": [
+                  {
+                    "sku": "CAF-10442",
+                    "units": 216
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "down": {
+          "raised": "DataAccessResourceFailureException",
+          "message": "PreparedStatementCallback; SQL [SELECT sku, status, on_hand, reserved, daily_demand, lead_time_days, case_pack\n  FROM stock\n ORDER BY sku]; the warehouse database can't be reached"
+        }
+      }
+    },
     "stock-reorder": {
       "file": "data/code/StockReorder.java",
       "digest": "sha256:649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d",

@@ -1,8 +1,8 @@
 /*
  * The coding agent's conversation, on the Workbench's own stylesheets (public/css/site.css and workbench.css, loaded first) and its tokens.
  * Only what the conversation adds: the lines of a turn and their disclosures, the live line, what's queued, the inline decision and finish,
- * a destination laid over the conversation, the pickup circuit's lane, and the scene player. No colour, font or radius of its own: every one
- * is a Workbench variable.
+ * a destination laid over the conversation, the pickup circuit's lane, a circuit group, projects and their page, and the scene player. No
+ * colour or font of its own: every one is a Workbench variable.
  */
 @font-face { font-family: Inter; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2'); }
 @font-face { font-family: Inter; font-style: italic; font-weight: 400 700; font-display: swap; src: url('/fonts/inter-latin-italic.woff2') format('woff2'); }
@@ -168,6 +168,47 @@ body.has-player .wb-body, body.has-player.wb-body { height: calc(100dvh - var(--
 .ca-lane-w.is-lit { stroke: var(--accent-3); }
 .ca-lane-out rect { fill: var(--panel); stroke: var(--line-2); }
 .ca-lane-out.is-lit rect { stroke: var(--green); fill: rgba(var(--green-rgb), .1); }
+
+/* A circuit group (js/group.js): Circuit Maintenance's estate chips and arrows (styles/blueprint.css), the whole group fitted to the view as
+   the estate view fits its chips; a chip opens its circuit at full size. A chip the live run is in lights blue; one it hasn't invoked keeps
+   its ink at full strength. */
+.ca-group-wrap > svg { min-width: 0; }
+.ca-bp .chip.end-running { --tone: var(--blue); }
+.ca-bp .chip.end-running .chip-box { stroke: var(--tone); stroke-width: 3; }
+.ca-bp .chip.end-idle { --tone: var(--ink3); }
+.ca-bp .inv.end-running { stroke: var(--blue); }
+.ca-bp .pin.end-running { fill: var(--blue); }
+/* How much of a repository the profiles read by rule. */
+.ca-meter { height: 8px; margin: 8px 0 10px; border-radius: 999px; background: var(--line-2); overflow: hidden; }
+.ca-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.ca-tree { columns: 2 460px; column-gap: 24px; font-size: 12.5px; }
+.ca-tree li { break-inside: avoid; }
+/* Projects in the sidebar: the Workbench's rows, drawn as buttons here. */
+.ca-proj-link { border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.ca-proj-new { display: grid; gap: 8px; margin: 6px 4px 4px; padding: 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); }
+.ca-proj-new .wb-minput { width: 100%; }
+.ca-proj-new-bar { display: flex; justify-content: flex-end; gap: 6px; }
+.ca-menu .ca-conv-pop { top: calc(100% + 4px); bottom: auto; right: 0; left: auto; min-width: 240px; }
+.ca-menu.is-open > .wb-more { opacity: 1; background: var(--panel-2); color: var(--text); }
+.wb-conv:has(> .ca-menu.is-open) { background: var(--panel-2); }
+.ca-crumb { border: 0; background: none; font: inherit; cursor: pointer; }
+/* A project's page: its source, its circuit group with the profiles that read it as guides, and its conversations. */
+.ca-proj-page { padding-bottom: 24px; }
+.ca-proj-src { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.ca-proj-src small { display: block; color: var(--muted); font-size: 12.5px; }
+.ca-proj-stack { display: flex; flex-wrap: wrap; gap: 6px; }
+.ca-proj-group { margin: 4px 0 8px; border: 1px solid var(--line); }
+.ca-proj-none p { display: grid; gap: 4px; margin: 0; max-width: 460px; }
+.ca-conv-item { grid-template-columns: auto minmax(0, 1fr) auto auto; width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ca-conv-item:first-child { border-top: 0; }
+.ca-conv-item:hover { background: var(--panel-2); }
+.ca-conv-item-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-guides { display: inline-flex; gap: 6px; margin-left: 10px; }
+.ca-guide { position: relative; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line-2); border-radius: 8px; color: var(--accent-3); outline: none; }
+.ca-guide:focus-visible { box-shadow: 0 0 0 2px var(--accent-2); }
+.ca-guide-pop { position: absolute; z-index: 20; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 260px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); color: var(--muted); font-size: 12.5px; line-height: 1.45; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; }
+.ca-guide-pop b { display: block; color: var(--text); font-weight: 600; }
+.ca-guide:hover .ca-guide-pop, .ca-guide:focus-visible .ca-guide-pop { opacity: 1; visibility: visible; }
 
 /* Phones: the same conversation, narrower. */
 @media (max-width: 560px) {

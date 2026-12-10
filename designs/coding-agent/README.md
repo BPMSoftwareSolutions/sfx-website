@@ -1,18 +1,20 @@
 # SideFX coding agent (design)
 
-One conversation in the signed-in Workbench. The engineer asks anything. A question ends with an answer. A request to build grows one assistant turn below it, in plain language, with short lines saying what was done. A line opens only when the engineer asks, and it opens onto the named object behind it, at the revision the message pinned. A code file can be attached too: the agent reads it into SEJ and a capability circuit, checks the circuit against what the code really returns, and runs it live ([below](#code-into-a-circuit)). While the work goes on, the engineer can keep typing, steer the turn, queue a follow-up, stop it, or open Circuit Maintenance or Run Analysis and come back to the same place. The commission is [sidefx-coding-agent.md](sidefx-coding-agent.md).
+One conversation in the signed-in Workbench. The engineer asks anything. A question ends with an answer. A request to build grows one assistant turn below it, in plain language, with short lines saying what was done. A line opens only when the engineer asks, and it opens onto the named object behind it, at the revision the message pinned. A code file can be attached too: the agent reads it into SEJ and a capability circuit, checks the circuit against what the code really returns, and runs it live ([below](#code-into-a-circuit)). So can a whole repository, as a zip: it becomes a group of circuits, one for each way the code is entered and one for what they share, and the conversations about it are kept in a project ([below](#a-repository-into-a-circuit-group)). While the work goes on, the engineer can keep typing, steer the turn, queue a follow-up, stop it, or open Circuit Maintenance or Run Analysis and come back to the same place. The commission is [sidefx-coding-agent.md](sidefx-coding-agent.md).
 
 This is a design, under [AGENTS.md rule 7](../../AGENTS.md). It draws what should be and shows it working by simulation. It calls no model, admits no run and touches nothing outside this folder. What the backend can't do yet is drawn working and recorded as a need ([data/needs.json](data/needs.json)), never left out. Where conversations live and what manages them is settled [below](#where-conversations-live-and-what-manages-them), so the app decides none of it.
 
-**Cost.** One page load reads `bundle.json`, the app's icon sprite, the app's editor stylesheet (`public/css/workbench-learning.css`, 37 KB), the app's editor lexer (`src/lib/source-syntax.js`, 5 KB) and `styles/blueprint.css` (8 KB). `bundle.json` is about 546 KB:
+**Cost.** One page load reads `bundle.json`, the app's icon sprite, the app's editor stylesheet (`public/css/workbench-learning.css`, 37 KB), the app's editor lexer (`src/lib/source-syntax.js`, 5 KB) and `styles/blueprint.css` (10 KB). `bundle.json` is about 1,030 KB, made in about 210 ms:
 
-- the code programs, 326 KB (C# 93 KB, Java 82 KB, Python 79 KB, Node 71 KB): each file's code and constructs, and the circuit it builds at each revision with its run on every example, all worked out when the bundle is made (about 105 ms). Every page carries all four, so each attached file adds its program to every load;
+- the code programs, 687 KB: the four files (C# 98 KB, Java 87 KB, Python 80 KB, Node 73 KB) and the warehouse service's four circuits (place-order 146 KB, price-order-line 88 KB, reorder-nightly 65 KB, quote-order 50 KB). Each holds its code and constructs, and the circuit it builds at each revision with its run on every example, all worked out when the bundle is made. Every page carries all eight, so each program adds to every load. A repository's circuits are most of it, and they grow with its use cases and their examples. The build reads a program when a line opens onto it, never with the page;
+- the repository, 68 KB: its 20 files' text (24 KB) and its two readings (42 KB), each every entry, shared member and construct the profiles read;
+- how code becomes circuits and the two reading profiles, 17 KB;
 - the sources read where they are kept, 62 KB: circuit maintenance's dividend session, description and scene, and Run Analysis's claim rules and blocked story;
-- the conversations, 50 KB;
-- the scenes, 38 KB;
+- the conversations, 62 KB;
+- the scenes, 46 KB;
 - what circuit maintenance draws a circuit with, 15 KB: its kinds, its circuit words, its layout and art, and its model providers;
-- the words, the story and the needs, 11 to 15 KB each;
-- the languages code is coloured in, 11 KB: the app's Java and Gherkin profiles and the five this design drafts ([below](#code-in-colour));
+- the words, the story and the needs, 16 to 19 KB each;
+- the languages code is coloured in, 14 KB: the app's Java, Gherkin, YAML, XML and SQL profiles and the five this design drafts ([below](#code-in-colour));
 - the subjects, keys and look, under 7 KB each.
 
 A click or a tick is one `step` and one morph of the page. A running turn ticks every 250 ms (`look.live.tick`) and only while some turn is working. Replaying a whole scene in Node takes a few milliseconds, so stepping back recomputes from the start. Opening a circuit draws it from the bundle with circuit maintenance's own layout and drawing, a few milliseconds, and runs nothing. Colouring a text takes 4 to 22 ms the first time it is drawn and nothing after: each text is classified once per bundle. The design keeps its conversations in the browser's local storage, a few KB each; the build keeps them in the identity database, as below. Nothing else is written, and nothing grows with use.
@@ -27,10 +29,13 @@ node designs/coding-agent/scripts/serve.mjs                     serves on http:/
      &at=<step> &play=0 (paused) &closed=1 (details closed) &guided=1 (your turn) &fresh=1 (a new conversation)
 
   http://127.0.0.1:4196/designs/coding-agent/prototype.html?scene=node          a Node file into a circuit, run live (python, csharp, java: the same in each)
+  http://127.0.0.1:4196/designs/coding-agent/prototype.html?scene=repository    a Spring Boot repository into a circuit group, in a new project
+  http://127.0.0.1:4196/designs/coding-agent/prototype.html?scene=project       a conversation moved into the project, and the project asked for more
 
 node designs/coding-agent/scripts/check.mjs                     every check (a few seconds); --write re-pins the rendered observations
 node designs/coding-agent/scripts/look.mjs <out-dir>            screenshots as a person sees them (a walk, not a check); --only review,live,phone,screens-node,…
-node designs/coding-agent/scripts/code-run.mjs [program]        runs each attached code file in its own language on its examples into data/code-runs.json (Node, and python, dotnet and java on the PATH)
+node designs/coding-agent/scripts/code-run.mjs [program]        runs each attached code file in its own language on its examples into data/code-runs.json (Node, and python, dotnet and java on the PATH; a repository as its own application, with Maven)
+node designs/coding-agent/scripts/repo-zip.mjs                  writes each repository's zip, to attach from your own computer (made the same every time, and git ignores it)
 node designs/coding-agent/scripts/blueprint-css.mjs             makes styles/blueprint.css from circuit maintenance's stylesheet; --check says if it differs
 node designs/coding-agent/scripts/conversation-read.mjs         reads what the identity database's conversation package has today, for the backend team (az login; metadata only); --print writes nothing
 ```
@@ -52,6 +57,8 @@ Each scene plays on the conversation itself. The cursor moves to a part and pres
 | Turn a Python file into a circuit, and run it live | Attaches an earnings-quality module written in Python and asks for its circuit | The statements read bound to `read-yahoo-financial-statements`, the arithmetic and the grading as SEJ, Microsoft's 134 against the circuit's 133 found and the rounding mended, and the run on McDonald's lit to STRONG at 117%, as the code returns | 23 |
 | Turn a C# file into a circuit, and run it live | Attaches an invoice late-fee class written in C# and asks for its circuit | The billing API's read bound to `http-exchange` with the key named in the vault, the fee as SEJ, Northwind's 3082 cents against the circuit's 3083 found and mended to round a half as `Math.Round` does, and the run on Contoso's invoice lit to FEE_DUE at 1545 cents, as the code returns | 23 |
 | Turn a Java file into a circuit, and run it live | Attaches a stock-reorder class written in Java and asks for its circuit | The JDBC query bound to `sql-database-reader`, the reorder rules as SEJ, the decaf's DISCONTINUED against the circuit's REORDER found and mended to compare the status as `equalsIgnoreCase` does, and the run on the espresso beans lit to REORDER for 216 units, as the code returns | 23 |
+| Turn a Spring Boot repository into circuits, in a project | Makes a project, attaches the warehouse service as a zip and asks for capability circuits | Three ways in and the pricing both routes reach, read with the Java and Spring Boot profiles, 87 of 89 constructs by rule. Four circuits drawn as a group, the pricing bound by reference. Three of 25 examples differ from the service run in Spring Boot, two of them its own tests: HALF_EVEN, which the model read. Mended once in the pricing, both callers pinned, the rule learned and the repository read again entirely by rule. place-order runs live with the pricing nested, PLACED at 95074 cents, and the project holds the group | 26 |
+| Keep conversations in a project, and ask it for more | Moves the Java conversation into the project from its menu, opens the project's page and asks for tonight's reorder | Nothing attached again: reorder-nightly runs from the group and ends ORDERED, as the service does, and the new conversation is kept in the project | 9 |
 | Stop, reconnect, queue, and work in the background | Stops a turn with Escape, loses the connection, queues a follow-up with Alt+Enter, starts another conversation and comes back | A stop requested and then confirmed, the dropped lines recovered and counted, the queued turn run in order, and the background turn finished while away | 13 |
 
 The scenes are data ([data/scenes](data/scenes), contract [scene](contracts/scene.draft.schema.json)). Each has chapters, and each step has its narration and its actions: `click`, `hover`, `type`, `key`, `clock`, `net` and `wait`. A step marked `detail` belongs only to play with details open. `js/scene.js` replays them, pure, and both the player and the checks use it.
@@ -73,6 +80,33 @@ Each language is its own scene and its own conversation, and each goes the same 
 What the code returns is never typed. `scripts/code-run.mjs` runs each file in its own language (Node 20.19.0, Python 3.12.10, .NET 10.0.6 and Java 21.0.12 here; C# is built with `dotnet build` and Java with `javac`, into the OS temp folder), each outside call answered by the example's simulated answer, and keeps the results under the file's digest. `scripts/programs.mjs` builds and runs the circuit at each revision with circuit maintenance's engine (`layoutOf`, `buildEditsOf`, `runBuilt`), read where that design keeps it. The checks fail when a file changes and isn't run again.
 
 The programs are data ([data/programs](data/programs), contract [program](contracts/program.draft.schema.json)): the file, its entry, its constructs, its calls, its blueprint, its SEJ at each revision, how the code's members read as the circuit's, and its examples. The four scenes are the same data on the same contracts: a program, a conversation and a scene each, and a harness for the language in `scripts/code`. The owner tried Node and Python first, as rule 7 asks of a visual that repeats, and on “These look good. Proceed with C# and Java scenes” C# and Java followed as data on the same contracts. The program contract gained one thing for them: a parity's `values`, which reads an enum the code returns as the circuit's outcome.
+
+## A repository into a circuit group
+
+The owner, 2026-12-09: “In the coding agent, we are teach the agent how to transform all types of code to circuits. The key is not implementing bespoke functionality for a specific language or particular code file, but implementing the foundational invariants that apply to all languages and code files so that the transformation process becomes more and more deterministic.” And: “We need to develop a scene for multiple use cases of transforming a zip file of Java spring boot code into actual capability circuits. … The coding agent conversations also need the ability to create and save conversations to projects. Simply because we will be ultimateily transforming entire GitHub Repos to Capability Estates or Capability Circuit Groups.”
+
+**What holds for every language** is data, read by one reader that names no language, no framework and no file:
+
+- [data/transform.json](data/transform.json) ([contract](contracts/transform.draft.schema.json)): the 22 kinds of construct and the parts of a circuit each becomes (the same kinds the program contract allows, held by the check), the ways code is entered (a route, a schedule, a member two entries share, a function) and the circuit each makes, the rounding modes as whole-number SEJ with holes, and the ratchet below.
+- [data/profiles](data/profiles) ([contract](contracts/profile.draft.schema.json)): a language or a framework is a profile of rules, each a kind, the pattern that recognizes it and the revision that added it. Java has 27 rules and Spring Boot 18. A language's profile applies by extension, a framework's by what the build declares, and the profile says how a block closes (braces or indentation).
+- [js/reading.js](js/reading.js): the reader. It finds the repository's ways in by its entry rules, builds the call graph through the members each type holds, finds what two or more ways in reach, and reads each construct by a rule of its kind, or leaves it to the model and says so.
+
+**The ratchet** makes it more deterministic with each repository:
+
+1. A construct a rule recognizes is read by that rule, the same way every time. One no rule recognizes is read by the model, and the reading says so.
+2. Every reading is checked by running the code and the circuits on the same examples, the code's own tests first.
+3. Where they differ, the reading is mended until they agree. Where the model read it, that agreed reading becomes a rule of the profile, with the example that proved it.
+4. The next reading uses the profile's newer revision, so the same construct is read by rule.
+
+The warehouse service shows it once. At revision 1, 87 of its 89 constructs are read by rule, and the two `setScale(2, RoundingMode.HALF_EVEN)` roundings are left to the model, which reads them as rounding a half cent up. Run beside the service, three of 25 examples differ, two of them its own tests (`PricingServiceTest`, `OrderControllerTest`). The pricing is mended once, both callers are pinned to it, and `java/half-even` is learned. At revision 2 all 89 are read by rule and all 25 are the same.
+
+**A repository becomes a group.** Each way in becomes a circuit, and a member two of them reach becomes one capability that both bind by reference, pinned at its revision (`revisions[].pins` in the program, `binds: "group"` on the call). It is never copied. The group is drawn as Circuit Maintenance's estate view draws its chips: each chip holds that circuit's own blueprint, with an arrow from each step that invokes another, the whole group fitted to the view. A chip opens its circuit. Live, the running circuit lights, and a shared one lights nested in it once the step that invokes it is reached.
+
+**What the service does is never typed.** `scripts/code-run.mjs` runs the repository as its own application, as one Spring Boot app (with its classpath from Maven, an H2 database seeded from the examples' answers and the supplier's API stubbed on a local port), through `scripts/code/spring/Harness.java`. It keeps, for each example, what the entry returned or raised, what it sent, and every row it wrote. The circuits are compared on all three: a row the code wrote against the request the circuit's writer step sent. A refused order writes nothing on either side, because the circuit's write steps run only when their request is composed (need `conditional-step`).
+
+**Projects.** A project is made from the sidebar or a conversation's menu, and a conversation is moved into one from its menu. A project's page shows its source (the zip, its stack and files), its circuit group at its last revision with how much of it was read by rule, the profiles that read it as icons, and its conversations. Its composer starts a conversation inside it that already has the group, so nothing is attached again.
+
+**Two scenes first.** The repository scene and the project scene are the heavy visual, built first for the owner to try (rule 7). Profiles for Node, Python and C# repositories follow as data under the same contracts once the owner confirms.
 
 ## Code in colour
 
@@ -103,13 +137,13 @@ The brief's eight acceptance items, each held at the scene steps the review page
 7. Stop, reconnect, a queued follow-up, background work, the keys, a phone's width and a reload.
 8. The whole demonstration still tells its story with every detail closed.
 
-What the owner asked since is held the same way, each part at its steps (`requests` in the story): each language its own scene, the code attached, read into SEJ, laid out as a circuit, checked against what the code returns, and run live.
+What the owner asked since is held the same way, each part at its steps (`requests` in the story): each language its own scene, the code attached, read into SEJ, laid out as a circuit, checked against what the code returns, and run live; and a repository read by one set of invariants and profiles into a circuit group, mended once where shared, made more deterministic by a learned rule, run live with the shared circuit nested, and kept in a project.
 
 ## What is real, and what is the design's
 
 - **The Workbench's.** The shell, rail, sidebar, messages, emblem, icons and composer, drawn with the app's own stylesheets (`public/css/site.css`, `workbench.css`), icon sprite and emblem (`src/views/workbench`). Code is coloured by the app's editor lexer and palette (`src/lib/source-syntax.js`, `public/css/workbench-learning.css`).
 - **The design's.** Every reply is scripted and every result simulated. The pickup check is the design's own declaration ([data/subjects](data/subjects)). Its outcomes are worked out by circuit maintenance's own SEJ evaluator, which `js/sej.js` imports where it is kept.
-- **The code's.** The Node, Python, C# and Java files are the design's own ([data/code](data/code)), and each is run for real in its own language on every example. Only the answers from outside the code are simulated, the same answers the circuit's runs get.
+- **The code's.** The Node, Python, C# and Java files and the warehouse service are the design's own ([data/code](data/code)), and each is run for real on every example: a file in its own language, the repository as its own Spring Boot application. Only the answers from outside the code are simulated, the same answers the circuit's runs get.
 - **Read by reference.** The dividend authoring is circuit maintenance's session, description and scene. The blocked invocation and the claim rules are Run Analysis's. `data/sources.json` names each by path and pointer, and `scripts/bundle.mjs` reads them where they are kept, never copied. Each line that rests on one names it.
 - **Read from the identity database, for reference.** What the conversation package has today, read from its catalog views (`scripts/conversation-read.mjs`, [data/identity/conversation.json](data/identity/conversation.json)). No row was read, and nothing in the design is decided by it.
 - **Destinations as they are.** Circuit Maintenance and Run Analysis open over the conversation at the place a line names. Each is served by its own server, answered through this design's at its own address beside this one (`../<design>/<page>`), so it opens the same here and in Workbench › Designs, and the conversation keeps its place while one is open.
@@ -194,7 +228,7 @@ Each need says where it lands and the scene steps that show it ([data/needs.json
 | `withdraw-agent-message` | Catalogue, `POST /runs` | A queued message taken back | Resilience, `queue` |
 | `stop-agent-turn` | Catalogue, `POST /runs` | Requested, then confirmed at the next checkpoint | Resilience, `stop`, `stopped` |
 | `resume-agent-turn` | Catalogue, `POST /runs` | The same turn carried on | Resilience, `resume` |
-| `arrange-agent-conversation` | Catalogue, `POST /runs` | Rename, pin, archive, move to a project | The Workbench today (`src/views/workbench/menus.js`); the design's sidebar doesn't draw it yet |
+| `arrange-agent-conversation` | Catalogue, `POST /runs` | Rename, pin, archive, make a project and move a conversation into it | Repository, `new`; Project, `moved`; and the Workbench today (`src/views/workbench/menus.js`) |
 | `keep-agent-attachment` | Catalogue, `POST /runs` | A file kept once, by digest | Dividend, `ask` |
 | Conversations kept with the person | Identity database | Everything a conversation is, for every device | Resilience, `background`, `returned` |
 | OV3 works the way the turn shows | OV3 | Steers and stops at checkpoints, resume, its words as it goes, its finish | Pickup, `failed`; Correction, `taken`; Resilience, `stopped`, `resume` |
@@ -205,7 +239,16 @@ Each need says where it lands and the scene steps that show it ([data/needs.json
 | `run-code-on-examples` | Catalogue, `POST /runs` | The code run in its own language, sandboxed, on each example, kept under its digest | Node, `differs`, `same`; Python, `differs`, `same`; C#, `differs`, `same`; Java, `differs`, `same` |
 | The code's own decimals | Catalogue (`decimal-arithmetic`, circuit maintenance's) | SEJ that keeps the code's own decimal figure, not a whole percent | Python, `msft`, `where` |
 | A run told as it goes | OV3 | Each step said as it lands, from the run's own events, so the circuit lights as the turn tells it | Node, `admitted`, `ended`; Python, `ended`; C#, `admitted`, `ended`; Java, `admitted`, `ended` |
-| Code in colour in every language shown | The app (`src/policy/learning-source.json`) | The profiles drafted in `data/languages.json` added to the app's editor policy as they are | Node, Python, C# and Java, `code`; C#, `sej`; Pickup, `later`; Blocked, `missing` |
+| Code in colour in every language shown | The app (`src/policy/learning-source.json`) | The profiles drafted in `data/languages.json` added to the app's editor policy as they are | Node, Python, C# and Java, `code`; C#, `sej`; Pickup, `later`; Blocked, `missing`; Repository, `files` |
+| `read-repository-into-circuits` | Catalogue, `POST /runs` | A zip read with the profiles its build names: every way in, what two share, each construct by rule or by the model | Repository, `read`, `entries`, `coverage`, `left` |
+| `run-application-on-examples` | Catalogue, `POST /runs` | The repository run as its own application on every example: what it returned, raised, sent and wrote | Repository, `differs`, `test`, `same` |
+| Reading profiles that learn | Catalogue | Profiles kept by revision; a model's reading that parity confirms becomes a rule | Repository, `learned`, `rule`, `same` |
+| A circuit bound by reference, pinned | Catalogue (`author-capability`, circuit maintenance's) | A step binds another circuit of its group at a pinned revision, and runs it nested | Repository, `group`, `chip`, `learned`, `nested` |
+| `sql-database-writer` | Catalogue | Runs an INSERT, UPDATE or DELETE and answers the rows it changed | Repository, `writer`, `ended` |
+| A step that runs only when it is asked | Catalogue | A step whose request isn't composed answers SKIPPED and calls nothing | Repository, `same`, `ended` |
+| Steps as one unit | Catalogue | `@Transactional`: the order's row and the reservation both or neither | Repository, `ended` |
+| A run on a schedule | Catalogue | A run admitted on the cron and zone the circuit declares | Project, `known`, `ordered` |
+| Projects kept with the person | Identity database | Each project's name, colour, conversations, and its source and group by reference | Repository, `new`, `held`; Project, `moved`, `page`, `kept` |
 
 The design also relies on six of circuit maintenance's needs, which are recorded there and not repeated here: author-capability, store-declaration, read-declaration, search-catalogue, verify and decimal-arithmetic.
 
@@ -230,7 +273,11 @@ The design also relies on six of circuit maintenance's needs, which are recorded
   - each construct's words are on its lines, its part is in the drawn circuit, and its pointer is a node of the last SEJ;
   - what the code returned was observed of the file as it is now;
   - the example a difficulty names differs at its revision, and every example is the same at the last;
-  - the live run is admitted, ends in success and is the same as the code.
+  - the live run is admitted, ends in success and is the same as the code;
+  - a call bound to another circuit of the group names a use case of the same repository, one the catalogue lacks names a need, and every pin names a revision that exists.
+- Code becomes circuits by one set of kinds: `transform.json`'s kinds are the program contract's, and each construct's part is one its kind becomes.
+- Every profile's rules compile as the reader compiles them. A rounding rule names a shape, and a learned rule's example differs before the revision that taught it and agrees at it.
+- Each repository is read as its programs say: its build holds its stack, each test an example names is the repository's, and each reading finds exactly the ways in its programs enter, at the profile revisions and with the pins its revision names. Each construct a rounding rule reads is that rule's shape in its SEJ, what the model read at one revision a rule reads at the next, and at the last revision nothing is left to the model.
 - `styles/blueprint.css` is what circuit maintenance's stylesheet makes now (`blueprint-css.mjs --check`).
 - Every language is drawn in: the app's profiles it names are the app's, no drafted profile reuses an app id or another's extension, each grammar compiles with the app's lexer, and each attached file has a profile whose tokens give its text back exactly, in colour.
 - Every line opens onto its object, three levels down, and every block of code and JSON value drawn there is in colour, in a language a profile declares. A `<pre>` that names no language is a finding.
@@ -269,9 +316,11 @@ The design also relies on six of circuit maintenance's needs, which are recorded
 | `js/app.js`, `js/stream.js`, `js/inspect.js`, `js/sej.js` | The state, the stream, inspection, and SEJ traces and diffs over circuit maintenance's evaluator |
 | `js/program.js` | An attached code file: its code, constructs, calls, SEJ beside the code, the circuit drawn and lit, the code beside the circuit, and the live run |
 | `js/syntax.js` | Code in colour: the app's editor lexer over each language's profile, laid out in lines as the editor lays them out |
+| `js/reading.js` | The one reader: a repository read with its profiles' rules into ways in, shared members, the call graph and each construct by rule or by the model |
+| `js/repo.js`, `js/group.js` | What a line about a repository opens onto (the repository, its ways in, coverage, the group, a rule, the checks), and the circuit group drawn as the estate view draws chips |
 | `js/scene.js`, `js/player.js` | The scene replay and the player |
-| `data/` | The words, look, keys, story, needs, sources, languages, conversations, subjects, scenes and pinned observations; `data/identity`, the conversation package as read; `data/programs` and `data/code`, the attached code files; `data/code-runs.json`, what each returned in its own language |
-| `contracts/` | The fifteen draft contracts |
-| `scripts/` | `serve.mjs`, `bundle.mjs`, `check.mjs`, `look.mjs`, `conversation-read.mjs`, `programs.mjs`, `code-run.mjs` and its harnesses in `code/`, `blueprint-css.mjs` |
+| `data/` | The words, look, keys, story, needs, sources, languages, conversations, subjects, scenes and pinned observations; `data/identity`, the conversation package as read; `data/programs` and `data/code`, the attached code files and the warehouse service; `data/repos`, each repository and its revisions; `data/transform.json` and `data/profiles`, how code becomes circuits and the rules that read it; `data/code-runs.json`, what each returned in its own language or application |
+| `contracts/` | The eighteen draft contracts |
+| `scripts/` | `serve.mjs`, `bundle.mjs`, `check.mjs`, `look.mjs`, `conversation-read.mjs`, `programs.mjs`, `code-run.mjs` and its harnesses in `code/` (Spring Boot's in `code/spring`), `repo-zip.mjs`, `blueprint-css.mjs` |
 | `styles/coding-agent.css` | The design's styles over the Workbench's own |
-| `styles/blueprint.css` | Circuit Maintenance's circuit styles, made by `blueprint-css.mjs` and scoped to the drawing |
+| `styles/blueprint.css` | Circuit Maintenance's circuit and estate styles, made by `blueprint-css.mjs` and scoped to the drawing |

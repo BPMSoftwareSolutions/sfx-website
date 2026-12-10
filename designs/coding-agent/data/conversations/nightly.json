@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "nightly",
+  "title": "Tonight's reorder",
+  "about": "In the warehouse service's project, a new conversation asks for tonight's reorder. Nothing is attached: the project already holds the repository and its circuit group at r2, so the agent runs reorder-nightly, the circuit the service's schedule enters, once, on tonight's stock. It reads the stock, works out two lines (216 bags of the espresso, 120 of the green beans), sends the purchase order to Roastline Supply through http-exchange, and ends ORDERED on RSL-PO-58213, as the service does. Running it at 2:00 every night is a need: the catalogue doesn't admit a run on a schedule yet.",
+  "simulated": true,
+  "repo": "warehouse-service",
+  "replies": [
+    {
+      "id": "tonight",
+      "example": "Run tonight's reorder against the warehouse's stock.",
+      "when": ["\\btonight\\b", "\\breorder\\b"],
+      "entries": [
+        { "id": "s1", "at": 0.4, "kind": "status", "text": "Reading the project's circuit group" },
+        { "id": "plan", "at": 1.3, "kind": "say", "text": "The project already holds warehouse-service's four circuits at r2. Tonight's reorder is reorder-nightly, the circuit the service's schedule enters, so I'll run it once now on tonight's stock. Nothing is read again." },
+        { "id": "group", "at": 2.1, "kind": "did", "line": "The group at r{revision} · {n} circuits, {shared} shared", "object": { "kind": "group", "repo": "warehouse-service", "revision": 2 } },
+        { "id": "s2", "at": 2.4, "kind": "status", "text": "Admitting tonight's run" },
+        { "id": "live", "at": 2.8, "kind": "show", "object": { "kind": "group", "repo": "warehouse-service", "revision": 2, "live": true, "program": "reorder-nightly", "example": "tonight" } },
+        { "id": "read", "at": 4.4, "kind": "did", "line": "{step} · {answer.value.length} SKUs read from the warehouse", "object": { "kind": "live", "program": "reorder-nightly", "revision": 1, "example": "tonight", "step": "read-stock" } },
+        { "id": "lines", "at": 5.3, "kind": "did", "line": "{step} · {value.lines.0.units} bags of {value.lines.0.sku} and {value.lines.1.units} of {value.lines.1.sku}; the decaf is discontinued and the filters are stocked", "object": { "kind": "live", "program": "reorder-nightly", "revision": 1, "example": "tonight", "step": "work-lines" } },
+        { "id": "s3", "at": 5.6, "kind": "status", "text": "Sending the purchase order to Roastline Supply" },
+        { "id": "sent", "at": 7.4, "kind": "did", "line": "{step} · Roastline took it, HTTP {answer.statusCode}", "object": { "kind": "live", "program": "reorder-nightly", "revision": 1, "example": "tonight", "step": "send-order" } },
+        { "id": "ended", "at": 8.2, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "program": "reorder-nightly", "revision": 1, "example": "tonight" } },
+        {
+          "id": "finished",
+          "at": 8.8,
+          "kind": "done",
+          "text": "{outcome}: purchase order {result.purchaseOrder}, for {result.lines.0.units} bags of {result.lines.0.sku} and {result.lines.1.units} of {result.lines.1.sku}.",
+          "of": { "kind": "live", "program": "reorder-nightly", "revision": 1, "example": "tonight" },
+          "checked": ["the run is the same as what the service returned on tonight's stock, and it sent Roastline the same order"],
+          "open": ["Running it at 2:00 every night, Chicago time, needs the catalogue to admit a run on a schedule"]
+        }
+      ]
+    }
+  ]
+}

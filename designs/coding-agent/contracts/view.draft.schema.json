@@ -5,9 +5,12 @@
   "description": "js/app.js viewOf: the conversations in the sidebar, the open one's turns with each occurrence they show (its words, whether it is open, the revision it pinned, whether it came before a correction), each turn's live line, the way back to the latest, what's queued, the composer, the connection, a destination open over the conversation and the open menu. The check holds it at every beat of every scene. The build draws the same view from the same data. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["threads", "title", "empty", "turns", "latest", "anchor", "queue", "composer", "link", "away", "menu"],
+  "required": ["threads", "projects", "naming", "page", "title", "empty", "turns", "latest", "anchor", "queue", "composer", "link", "away", "menu"],
   "properties": {
-    "threads": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "title", "current", "working"], "properties": { "id": { "$ref": "#/$defs/thread" }, "title": { "$ref": "#/$defs/words" }, "current": { "type": "boolean" }, "working": { "type": "boolean" } } } },
+    "threads": { "type": "array", "description": "The conversations in no project.", "items": { "$ref": "#/$defs/row" } },
+    "projects": { "type": "array", "description": "The person's projects, each with the conversations in it: current while its page is open, holding the open conversation where it is in it.", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "color", "count", "current", "holds", "threads"], "properties": { "id": { "$ref": "#/$defs/project" }, "name": { "$ref": "#/$defs/words" }, "color": { "enum": ["gold", "green", "indigo", "orchid"] }, "count": { "type": "integer", "minimum": 0 }, "current": { "type": "boolean" }, "holds": { "type": "boolean" }, "threads": { "type": "array", "items": { "$ref": "#/$defs/row" } } } } },
+    "naming": { "type": ["string", "null"], "description": "The name typed for a new project while its form is open." },
+    "page": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["id", "name", "color", "conversations", "repo", "revision"], "description": "A project's page: its conversations, the repository read in it and the revision of the circuit group read from it so far.", "properties": { "id": { "$ref": "#/$defs/project" }, "name": { "$ref": "#/$defs/words" }, "color": { "enum": ["gold", "green", "indigo", "orchid"] }, "conversations": { "type": "array", "items": { "$ref": "#/$defs/row" } }, "repo": { "type": ["string", "null"] }, "revision": { "type": ["integer", "null"], "minimum": 1 } } }] },
     "title": { "$ref": "#/$defs/words" },
     "empty": { "type": "boolean" },
     "turns": {
@@ -57,10 +60,12 @@
     "composer": { "type": "object", "additionalProperties": false, "required": ["draft", "attach", "busy", "canSend", "stoppable"], "properties": { "draft": { "type": "string" }, "attach": { "type": ["string", "null"] }, "busy": { "type": "boolean" }, "canSend": { "type": "boolean" }, "stoppable": { "type": "boolean" } } },
     "link": { "enum": ["live", "interrupted"] },
     "away": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["dest", "title"], "properties": { "dest": { "enum": ["circuit-maintenance", "run-analysis"] }, "title": { "$ref": "#/$defs/words" } } }] },
-    "menu": { "enum": [null, "plus", "side"] }
+    "menu": { "oneOf": [{ "enum": [null, "plus", "side", "project-new"] }, { "type": "string", "pattern": "^conv:c[0-9]+$", "description": "A conversation's menu." }] }
   },
   "$defs": {
     "thread": { "type": "string", "pattern": "^c[0-9]+$" },
+    "project": { "type": "string", "pattern": "^p[0-9]+$" },
+    "row": { "type": "object", "additionalProperties": false, "required": ["id", "title", "current", "working"], "properties": { "id": { "$ref": "#/$defs/thread" }, "title": { "$ref": "#/$defs/words" }, "current": { "type": "boolean" }, "working": { "type": "boolean" } } },
     "words": { "type": "string", "minLength": 1, "not": { "pattern": "undefined|NaN|\\[object " } }
   }
 }

@@ -1,0 +1,245 @@
+{
+  "$schema": "../../contracts/profile.draft.schema.json",
+  "id": "java",
+  "word": "Java",
+  "glyph": "braces",
+  "simulated": true,
+  "about": "How Java is read, whatever the file: the shape of the code (what a file declares, the collaborators it holds, the calls it makes on them, where a member begins) and the constructs each rule recognizes, with what each becomes. equalsIgnoreCase was taught by the stock reorder conversation, where the model first compared the status exactly; RoundingMode.HALF_EVEN by the warehouse service's pricing, where the model first rounded a half cent up.",
+  "applies": {
+    "extensions": [
+      ".java"
+    ]
+  },
+  "blocks": "braces",
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The shape of Java code and its everyday constructs, with equalsIgnoreCase as the stock reorder conversation taught it."
+    },
+    {
+      "n": 2,
+      "note": "RoundingMode.HALF_EVEN, as the warehouse service's pricing taught it: a half cent goes to the even cent."
+    }
+  ],
+  "rules": [
+    {
+      "id": "package",
+      "kind": "structure",
+      "role": "package",
+      "match": "^\\s*package\\s+(?<name>[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*)\\s*;",
+      "says": "The package a file declares, which qualifies the types it declares.",
+      "since": 1
+    },
+    {
+      "id": "declares",
+      "kind": "structure",
+      "role": "declares",
+      "match": "\\b(?:class|record|interface|enum)\\s+(?<name>[A-Z][A-Za-z0-9_]*)",
+      "says": "A class, record, interface or enum the file declares, by its name.",
+      "since": 1
+    },
+    {
+      "id": "holds",
+      "kind": "structure",
+      "role": "holds",
+      "match": "\\bprivate\\s+final\\s+(?<type>[A-Z][A-Za-z0-9_.]*)\\s+(?<name>[a-z][A-Za-z0-9_]*)\\s*;",
+      "says": "A collaborator the class holds: its type and the name it calls it by.",
+      "since": 1
+    },
+    {
+      "id": "calls",
+      "kind": "structure",
+      "role": "calls",
+      "match": "\\b(?<name>[a-z][A-Za-z0-9_]*)\\s*\\.\\s*(?<member>[a-z][A-Za-z0-9_]*)\\s*\\(",
+      "says": "A call on a name: the member called.",
+      "since": 1
+    },
+    {
+      "id": "member",
+      "kind": "structure",
+      "role": "member",
+      "match": "^\\s*(?:(?:public|protected|private|static|final|synchronized)\\s+)+[A-Za-z0-9_.<>\\[\\]]+\\s+(?<name>[a-z][A-Za-z0-9_]*)\\s*\\(",
+      "says": "Where a method begins, by its name.",
+      "since": 1
+    },
+    {
+      "id": "public-method",
+      "kind": "signature",
+      "match": "\\bpublic\\s+(?:static\\s+)?[A-Za-z0-9_.<>\\[\\]]+\\s+[a-z][A-Za-z0-9_]*\\s*\\(",
+      "says": "A public method's parameters become the circuit's input.",
+      "since": 1
+    },
+    {
+      "id": "typed-parameter",
+      "kind": "parameter",
+      "match": "\\b(?:String|int|long|boolean|Integer|Long|BigDecimal)\\s+[a-z][A-Za-z0-9_]*\\s*[,)]",
+      "says": "A parameter becomes a field of the same name: int and long are integer, String is string.",
+      "since": 1
+    },
+    {
+      "id": "if-throw",
+      "kind": "guard",
+      "match": "\\bif\\s*\\([^{]*\\)\\s*\\{\\s*throw\\s+new\\b",
+      "says": "A test that throws before the work becomes the condition the work's request is composed under.",
+      "since": 1
+    },
+    {
+      "id": "throw-new",
+      "kind": "raise",
+      "match": "\\bthrow\\s+new\\s+[A-Z][A-Za-z0-9_]*\\(",
+      "says": "A throw becomes the outcome its code names.",
+      "since": 1
+    },
+    {
+      "id": "or-else-throw",
+      "kind": "raise",
+      "match": "\\.orElseThrow\\(",
+      "says": "Nothing found, thrown, becomes the outcome its code names.",
+      "since": 1
+    },
+    {
+      "id": "scaled-decimal",
+      "kind": "arithmetic",
+      "match": "BigDecimal\\.valueOf\\([^;]*,\\s*\\d+\\s*\\)",
+      "says": "A BigDecimal made from whole cents or basis points is kept as those whole numbers.",
+      "since": 1
+    },
+    {
+      "id": "decimal-arithmetic",
+      "kind": "arithmetic",
+      "match": "\\.(?:multiply|subtract|add)\\(",
+      "says": "BigDecimal arithmetic becomes multiply, subtract and add on whole numbers.",
+      "since": 1
+    },
+    {
+      "id": "int-arithmetic",
+      "kind": "arithmetic",
+      "match": "[A-Za-z0-9_)]\\s+[-+*]\\s+[A-Za-z0-9_(]",
+      "says": "Whole-number arithmetic becomes add, subtract and multiply.",
+      "since": 1
+    },
+    {
+      "id": "decimal-constant",
+      "kind": "constant",
+      "match": "new\\s+BigDecimal\\(\\s*\"[0-9]*\\.[0-9]+\"\\s*\\)",
+      "says": "A fraction becomes whole basis points: 0.05 is 500.",
+      "since": 1
+    },
+    {
+      "id": "static-constant",
+      "kind": "constant",
+      "match": "\\bstatic\\s+final\\s+[A-Za-z0-9_.<>]+\\s+[A-Z][A-Z0-9_]*\\s*=",
+      "says": "A constant becomes a literal where it is used.",
+      "since": 1
+    },
+    {
+      "id": "compare",
+      "kind": "condition",
+      "match": "\\bif\\s*\\([^{]*(?:>=|<=|<|>)[^{]*\\)\\s*\\{",
+      "says": "A comparison becomes greater-than: x < n is greater-than(n, x), x >= n is greater-than(x, n - 1).",
+      "since": 1
+    },
+    {
+      "id": "equals-ignore-case",
+      "kind": "condition",
+      "match": "\\.equalsIgnoreCase\\(",
+      "says": "equalsIgnoreCase becomes lower-casing the value before it is compared with the word, lower-cased.",
+      "since": 1,
+      "sej": {
+        "op": "equals",
+        "left": {
+          "op": "lower-case",
+          "value": {
+            "hole": "x"
+          }
+        },
+        "right": {
+          "hole": "word"
+        }
+      },
+      "learned": {
+        "program": "stock-reorder",
+        "example": "decaf",
+        "revision": 2
+      }
+    },
+    {
+      "id": "is-empty",
+      "kind": "condition",
+      "match": "\\.isEmpty\\(\\)",
+      "says": "An empty list becomes a test that its length is 0.",
+      "since": 1
+    },
+    {
+      "id": "optional",
+      "kind": "branch",
+      "match": "\\.optional\\(\\)|\\.orElse\\(|Optional\\.empty\\(\\)",
+      "says": "An answer that can be empty becomes a test of its first row for null.",
+      "since": 1
+    },
+    {
+      "id": "continue",
+      "kind": "branch",
+      "match": "\\bcontinue\\s*;",
+      "says": "An item skipped becomes a filter that leaves it out.",
+      "since": 1
+    },
+    {
+      "id": "for-each",
+      "kind": "loop",
+      "match": "\\bfor\\s*\\(\\s*[A-Z][A-Za-z0-9_.<>]*\\s+[a-z][A-Za-z0-9_]*\\s*:",
+      "says": "A loop over rows becomes map and filter over the read's rows.",
+      "since": 1
+    },
+    {
+      "id": "catch",
+      "kind": "catch",
+      "match": "\\bcatch\\s*\\(\\s*[A-Z][A-Za-z0-9_]*",
+      "says": "A call that throws, caught, becomes the outcome when the call doesn't answer as asked.",
+      "since": 1
+    },
+    {
+      "id": "return-new",
+      "kind": "return",
+      "match": "\\breturn\\s+new\\s+[A-Z][A-Za-z0-9_.]*\\(",
+      "says": "What is returned becomes the result: its status the outcome, the rest what the result carries.",
+      "since": 1
+    },
+    {
+      "id": "accessor",
+      "kind": "lookup",
+      "match": "\\b[a-z][A-Za-z0-9_]*\\.[a-z][A-Za-z0-9_]*\\(\\)",
+      "says": "A record's accessor becomes the member of the same name in what it is read from.",
+      "since": 1
+    },
+    {
+      "id": "collaborator-call",
+      "kind": "call",
+      "resolves": "collaborator",
+      "match": "\\b(?<name>[a-z][A-Za-z0-9_]*)\\s*\\.\\s*(?<member>[a-z][A-Za-z0-9_]*)\\s*\\(",
+      "says": "A call on a collaborator becomes the step its member's own call becomes: a statement, a request, or a capability of the group.",
+      "since": 1
+    },
+    {
+      "id": "ceil-div",
+      "kind": "rounding",
+      "mode": "ceiling",
+      "match": "Math\\.ceilDiv\\(",
+      "says": "Math.ceilDiv becomes adding the divisor less one before dividing, so a part goes up to a whole one.",
+      "since": 1
+    },
+    {
+      "id": "half-even",
+      "kind": "rounding",
+      "mode": "half-even",
+      "match": "\\.setScale\\(\\s*\\d+\\s*,\\s*RoundingMode\\.HALF_EVEN\\s*\\)",
+      "says": "setScale with HALF_EVEN becomes dividing with what is left over doubled and compared: more than half goes up, exactly half goes to the even neighbour.",
+      "since": 2,
+      "learned": {
+        "program": "price-order-line",
+        "example": "fifty",
+        "revision": 2
+      }
+    }
+  ]
+}

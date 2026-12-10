@@ -1,0 +1,68 @@
+{
+  "$schema": "../contracts/transform.draft.schema.json",
+  "about": "What holds whatever the language and whatever the file: every kind of construct and the part of a circuit it becomes, every way code is entered and the circuit it makes, the rounding modes as whole-number SEJ, and how a reading becomes a rule. A language or a framework adds rules (data/profiles); nothing here names one. The design's own, simulated.",
+  "kinds": {
+    "entry": { "becomes": ["capability"], "says": "Where the code is entered (a route, a schedule, a member two or more entries share) becomes a circuit of its own." },
+    "signature": { "becomes": ["given"], "says": "A function's or method's parameters become the circuit's input." },
+    "parameter": { "becomes": ["field", "operation"], "says": "Each parameter becomes a field of the same name and type, with the pattern or required mark the code puts on it; a connection or a client handed in becomes the call it makes." },
+    "default": { "becomes": ["field"], "says": "A value the code supplies when the caller doesn't becomes the field's default." },
+    "config": { "becomes": ["field", "operation", "provider", "capability"], "says": "A setting the code reads becomes a field with the setting's value as its default, or what a step composes for its provider, or the time a scheduled circuit runs; a connection's address and password stay the platform's." },
+    "constant": { "becomes": ["operation"], "says": "A constant becomes a literal in the SEJ, a fraction as whole basis points." },
+    "guard": { "becomes": ["field", "operation"], "says": "A test before the work becomes the field's own pattern where it tests one value, else a condition the step that tests it writes as SEJ." },
+    "call": { "becomes": ["operation"], "says": "A call outside the code becomes a step bound to what does it: a capability in the catalogue, another circuit of the group, or one the catalogue doesn't have yet, recorded as a need." },
+    "shared": { "becomes": ["capability", "operation"], "says": "A member two or more entries reach becomes one capability; every circuit that reaches it binds it by reference, at a pinned revision, and never copies it." },
+    "transaction": { "becomes": ["event"], "says": "Work the code does as one unit becomes the steps it spans; running them as one unit is the platform's (need steps-as-one-unit)." },
+    "prompt": { "becomes": ["model"], "says": "What the code asks a model becomes the model role's instructions." },
+    "schema": { "becomes": ["operation", "model"], "says": "A shape the code reads or asks for becomes what a step reads, or the schema a model answers under." },
+    "secret": { "becomes": ["operation", "provider"], "says": "A secret becomes the credential reference the provider resolves; its value never enters the circuit." },
+    "catch": { "becomes": ["operation", "variant", "then"], "says": "What the code does when a call fails becomes the outcome that call's failure selects; a handler that answers an error with its own status becomes the outcome of the same name." },
+    "branch": { "becomes": ["operation", "variant"], "says": "A branch that ends the work becomes an outcome; one that skips an item becomes a filter." },
+    "loop": { "becomes": ["operation"], "says": "A loop over items becomes map and filter over them in one step's SEJ." },
+    "condition": { "becomes": ["operation"], "says": "A test becomes greater-than or equals in SEJ: x < n is greater-than(n, x), x >= n is greater-than(x, n - 1), a test that ignores case compares lower-cased words." },
+    "lookup": { "becomes": ["operation"], "says": "A member read by name becomes the path to it in the answer it is read from." },
+    "arithmetic": { "becomes": ["operation"], "says": "Arithmetic becomes add, subtract, multiply and divide on whole numbers: money in cents, rates in basis points." },
+    "rounding": { "becomes": ["operation"], "says": "Rounding becomes the SEJ of its mode (rounding), over whole numbers." },
+    "return": { "becomes": ["then", "variant"], "says": "What the code returns becomes the result: its status or decision the outcome, the rest what the result carries." },
+    "raise": { "becomes": ["field", "variant"], "says": "An error the code raises becomes an admission refusal where a field's own rule catches it, else the outcome its code names." }
+  },
+  "triggers": {
+    "route": { "word": "Route", "glyph": "route", "input": "The request's body or query parameters, each a field.", "admitted": "A request admits a run; its answer is the circuit's result, a refusal its outcome's status." },
+    "schedule": { "word": "Schedule", "glyph": "clock", "input": "The settings the scheduled work reads, each a field with its setting's value as the default.", "admitted": "The schedule admits a run at its time, in its zone.", "needs": ["schedule-trigger"] },
+    "shared": { "word": "Shared", "glyph": "hexagons", "input": "What its callers pass it.", "admitted": "Each circuit that reaches it invokes it, and its run nests in theirs." },
+    "function": { "word": "Function", "glyph": "braces", "input": "The function's parameters.", "admitted": "A person or another circuit admits a run with its input." }
+  },
+  "rounding": {
+    "half-even": {
+      "word": "Half to even",
+      "says": "A half goes to the even neighbour: 46.225 is 46.22, 46.235 is 46.24.",
+      "sej": { "op": "let", "bindings": { "n": { "hole": "n" }, "q": { "op": "divide", "left": { "op": "path", "from": "n", "path": "" }, "right": { "hole": "d" } }, "twice": { "op": "multiply", "left": { "op": "modulo", "left": { "op": "path", "from": "n", "path": "" }, "right": { "hole": "d" } }, "right": { "op": "literal", "value": 2 } } }, "value": { "op": "if", "when": { "op": "greater-than", "left": { "op": "path", "from": "twice", "path": "" }, "right": { "hole": "d" } }, "then": { "op": "add", "left": { "op": "path", "from": "q", "path": "" }, "right": { "op": "literal", "value": 1 } }, "else": { "op": "if", "when": { "op": "equals", "left": { "op": "path", "from": "twice", "path": "" }, "right": { "hole": "d" } }, "then": { "op": "add", "left": { "op": "path", "from": "q", "path": "" }, "right": { "op": "modulo", "left": { "op": "path", "from": "q", "path": "" }, "right": { "op": "literal", "value": 2 } } }, "else": { "op": "path", "from": "q", "path": "" } } } }
+    },
+    "half-up": {
+      "word": "Half up",
+      "says": "A half goes up: 46.225 is 46.23.",
+      "sej": { "op": "divide", "left": { "op": "add", "left": { "op": "multiply", "left": { "hole": "n" }, "right": { "op": "literal", "value": 2 } }, "right": { "hole": "d" } }, "right": { "op": "multiply", "left": { "hole": "d" }, "right": { "op": "literal", "value": 2 } } }
+    },
+    "ceiling": {
+      "word": "Up to a whole one",
+      "says": "Any part goes up to the next whole: 8.25 cases is 9.",
+      "sej": { "op": "divide", "left": { "op": "add", "left": { "hole": "n" }, "right": { "op": "subtract", "left": { "hole": "d" }, "right": { "op": "literal", "value": 1 } } }, "right": { "hole": "d" } }
+    },
+    "floor": {
+      "word": "Down",
+      "says": "Any part is dropped: 8.75 is 8.",
+      "sej": { "op": "divide", "left": { "hole": "n" }, "right": { "hole": "d" } }
+    }
+  },
+  "ratchet": [
+    "A reader applies the rules of every profile that applies to the files: the language's by extension, a framework's by what the build declares.",
+    "A construct a rule recognizes is read by that rule, the same way every time. One no rule recognizes is read by the model, and the reading says so.",
+    "Every reading is checked by running the code and the circuit on the same examples, the code's own tests first.",
+    "Where they differ, the reading is mended until they agree; where the model read it, that agreed reading becomes a rule of the profile, with the example that proved it.",
+    "The next repository is read with the profile's newer revision, so the same construct is read by rule, and the model is asked less each time."
+  ],
+  "model": [
+    "Choose among the catalogue's capabilities where two or more could do a call, and say what each lacks.",
+    "Name the circuits, their steps and their outcomes, and write what each does in a sentence.",
+    "Read a construct no rule recognizes yet, and say it was read that way, until the examples prove it."
+  ]
+}

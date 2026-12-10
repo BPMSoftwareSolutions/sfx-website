@@ -33,5 +33,13 @@
       0.5
     ],
     "height": 140
+  },
+  "projects": {
+    "colors": [
+      "gold",
+      "green",
+      "indigo",
+      "orchid"
+    ]
   }
 }

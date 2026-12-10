@@ -9,6 +9,10 @@
  *   node designs/coding-agent/scripts/code-run.mjs                 run every program and write data/code-runs.json
  *   node designs/coding-agent/scripts/code-run.mjs triage-ticket   run one program, keeping the others as they are
  *
+ * A program read from a repository (data/repos) runs with every other use case of that repository in the repository's own application,
+ * built by its own build under the system's temporary folder (a Spring Boot repository under scripts/code/spring/Harness.java, with Maven:
+ * MVN, mvn on the PATH, or the one Maven's wrapper keeps), and is current while no file of the repository has changed.
+ *
  * Each language runs under its harness (scripts/code/): a Node file in this process, a Python file with `python -I -B`, a C# file built beside
  * scripts/code/csharp/Program.cs with `dotnet build` and run with `dotnet`, and a Java file compiled beside scripts/code/java/Harness.java with
  * `javac -parameters` and run with `java`. What a build makes goes under the system's temporary folder, and nothing is written beside the file
@@ -81,16 +85,107 @@ async function runProgram(P) {
   return { file: P.file, digest: digestOf(text), runtime: got.runtime, observed: got.results };
 }
 
+/** Every file of a repository, by its path from the design and its digest: a repository run is current while none of them changed. @param {string} root */
+function filesOf(root) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  const walk = (/** @type {string} */ dir) => {
+    for (const e of fs.readdirSync(path.join(DESIGN, dir), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(rel); else out[rel] = digestOf(fs.readFileSync(path.join(DESIGN, rel), 'utf8'));
+    }
+  };
+  walk(root);
+  return out;
+}
+
+/** Maven, where the build is a pom.xml: MVN when it is set, else mvn on the PATH, else the newest one Maven's wrapper keeps under ~/.m2. */
+function mavenOf() {
+  if (process.env.MVN) return process.env.MVN;
+  const win = process.platform === 'win32', name = win ? 'mvn.cmd' : 'mvn';
+  for (const dir of (process.env.PATH ?? '').split(path.delimiter)) if (dir && fs.existsSync(path.join(dir, name))) return path.join(dir, name);
+  const dists = path.join(os.homedir(), '.m2/wrapper/dists');
+  const found = fs.existsSync(dists) ? fs.readdirSync(dists).filter((d) => d.startsWith('apache-maven-')).sort().reverse()
+    .flatMap((d) => fs.readdirSync(path.join(dists, d)).map((h) => path.join(dists, d, h, 'bin', name))).filter((p) => fs.existsSync(p)) : [];
+  if (!found.length) throw new Error('no Maven: set MVN, put mvn on the PATH, or run the repository\'s own ./mvnw once');
+  return found[0];
+}
+/** A command a shell runs (Windows runs a .cmd only through one), each argument quoted. @param {string} cmd @param {string[]} args @param {string} cwd */
+function shell(cmd, args, cwd) {
+  const q = (/** @type {string} */ s) => (/[\s"]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
+  const r = spawnSync([cmd, ...args].map(q).join(' '), { shell: true, encoding: 'utf8', cwd, maxBuffer: 64 << 20 });
+  if (r.status !== 0) throw new Error(`${path.basename(cmd)} failed\n${r.stdout}\n${r.stderr}`);
+  return r.stdout;
+}
+
+/**
+ * What a case starts from, read from the example's own answers the way the code reads them: the rows each call that reads a table was
+ * answered with (a shared capability's calls through its answers too), the database down where a read failed, and the answer the remote
+ * end gives where the code calls one over HTTP.
+ * @param {Record<string, any>} byId @param {any} P @param {any} answers @param {{ seed: Record<string, any[]>, down: boolean, http: any }} into
+ */
+function startOf(byId, P, answers, into) {
+  for (const c of P.calls) {
+    const a = answers?.[c.step];
+    if (a == null) continue;
+    if (c.binds === 'group') { startOf(byId, byId[c.capability], a, into); continue; }
+    if (a.status === 'FAILED') into.down = true;
+    if (c.table && Array.isArray(a.value)) for (const row of a.value) {
+      const rows = (into.seed[c.table] ??= []);
+      if (!rows.some((r) => JSON.stringify(r) === JSON.stringify(row))) rows.push(row);
+    }
+    if (c.capability === 'http-exchange') into.http = { statusCode: a.statusCode, contentType: a.contentType, body: a.body };
+  }
+  return into;
+}
+
+/**
+ * Every use case of a repository run in its own application at once (scripts/code/spring/Harness.java): the repository copied under the
+ * system's temporary folder, built by its own build, and started once with an in-memory database its own schema makes, each example a case.
+ * @param {any} R the repository (data/repos) @param {any[]} programs its programs
+ */
+async function runRepo(R, programs) {
+  const work = path.join(BUILT, 'repo', R.id), src = path.join(work, 'src'), harness = path.join(work, 'harness'), cpFile = path.join(work, 'cp.txt');
+  fs.rmSync(work, { recursive: true, force: true });
+  fs.cpSync(path.join(DESIGN, R.root), src, { recursive: true });
+  shell(mavenOf(), ['-q', '-B', '-DskipTests', 'compile', 'dependency:build-classpath', `-Dmdep.outputFile=${cpFile}`, '-Dmdep.includeScope=runtime'], src);
+  const cp = [path.join(src, 'target/classes'), fs.readFileSync(cpFile, 'utf8').trim()].join(path.delimiter);
+  run('javac', ['-parameters', '-encoding', 'UTF-8', '-cp', cp, '-d', harness, path.join(CODE, 'spring/Harness.java')]);
+  const byId = Object.fromEntries(programs.map((P) => [P.id, P]));
+  const schema = fs.readFileSync(path.join(DESIGN, R.root, R.run.schema), 'utf8');
+  const req = {
+    application: R.run.application,
+    tables: [...schema.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?([A-Za-z_][A-Za-z0-9_]*)/gi)].map((m) => m[1]),
+    supplierProperty: R.run.remote.property,
+    supplierPath: R.run.remote.path,
+    properties: R.run.properties,
+    cases: R.programs.flatMap((/** @type {string} */ id) => {
+      const P = byId[id];
+      const entry = P.entry.trigger === 'route' ? { trigger: 'route', method: P.entry.verb, path: P.entry.path } : { trigger: P.entry.trigger, class: P.entry.class, method: P.entry.member };
+      return P.examples.map((/** @type {any} */ ex) => ({ program: id, id: ex.id, entry, args: ex.args, ...startOf(byId, P, ex.answers, { seed: {}, down: false, http: null }) }));
+    }),
+  };
+  const got = JSON.parse(run('java', ['-cp', [harness, cp].join(path.delimiter), 'Harness'], JSON.stringify(req)));
+  const files = filesOf(R.root);
+  return Object.fromEntries(programs.map((P) => [P.id, { file: P.file, digest: files[P.file], files, runtime: got.runtime, observed: got.results[P.id] ?? {} }]));
+}
+
 /** Run the programs named (all with none) and write what each returned. @param {string[]} only */
 export async function codeRun(only = []) {
   const programs = fs.readdirSync(path.join(DESIGN, 'data/programs')).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(path.join(DESIGN, 'data/programs', f)));
   const kept = fs.existsSync(OUT) ? readJson(OUT).programs : {};
   /** @type {Record<string, any>} */
   const out = {};
+  const repos = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/repos')).filter((f) => f.endsWith('.json')).map((f) => readJson(path.join(DESIGN, 'data/repos', f))).map((R) => [R.id, R]));
+  /** @type {Record<string, any>} */
+  const ranRepo = {};
   for (const P of programs) {
-    if (only.length && !only.includes(P.id)) { if (kept[P.id]) out[P.id] = kept[P.id]; continue; }
+    // A repository's use cases run together in its one application: naming any of them runs them all.
+    const mates = P.repo ? programs.filter((Q) => Q.repo === P.repo) : [P];
+    if (only.length && !mates.some((Q) => only.includes(Q.id))) { if (kept[P.id]) out[P.id] = kept[P.id]; continue; }
     const t0 = Date.now();
-    out[P.id] = await runProgram(P);
+    if (P.repo) out[P.id] = (ranRepo[P.repo] ??= await runRepo(repos[P.repo], mates))[P.id];
+    else out[P.id] = await runProgram(P);
     const n = Object.keys(out[P.id].observed).length, raised = Object.values(out[P.id].observed).filter((/** @type {any} */ x) => x.raised).length;
     console.log(`✓ ${P.id}: ${P.file} on ${n} examples under ${out[P.id].runtime}, ${raised} raised (${Date.now() - t0} ms)`);
   }

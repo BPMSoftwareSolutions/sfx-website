@@ -1,0 +1,128 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "quote-order",
+  "simulated": true,
+  "about": "The warehouse service's quote, GET /quotes: its query parameters become the input, the SKU's @Pattern the field's pattern, and its one call, the shared pricing, a step that binds price-order-line by reference at a pinned revision. It has no SEJ of its own: its first revision pins the pricing's first and quotes 50 bags at 950.73 where the service says 950.74; its second pins the pricing's second, and agrees.",
+  "title": "Quote, from the warehouse service",
+  "language": "java",
+  "repo": "warehouse-service",
+  "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/QuoteController.java",
+  "entry": { "trigger": "route", "verb": "GET", "path": "/quotes", "class": "com.brewsupply.warehouse.pricing.QuoteController", "member": "quote" },
+  "constructs": [
+    { "id": "route", "lines": [22, 22], "text": "@GetMapping(\"/quotes\")", "kind": "entry", "says": "GET /quotes is an entry: the circuit quote-order, its query parameters its input.", "becomes": { "part": "capability" } },
+    { "id": "signature", "lines": [23, 23], "text": "public Quote quote(", "kind": "signature", "says": "Its parameters become the input: the SKU and the quantity.", "becomes": { "part": "given" } },
+    { "id": "sku", "lines": [23, 23], "text": "@RequestParam @Pattern(regexp = \"[A-Z]{3}-\\\\d{5}\") String sku", "kind": "parameter", "says": "sku is required, and its @Pattern, matched whole, becomes the field's pattern: a lowercase SKU is refused before the run starts.", "becomes": { "part": "field:sku" } },
+    { "id": "quantity", "lines": [23, 23], "text": "@RequestParam int quantity", "kind": "parameter", "says": "quantity is a required whole number.", "becomes": { "part": "field:quantity" } },
+    { "id": "price", "lines": [24, 24], "text": "pricing.price(sku, quantity)", "kind": "shared", "says": "PricingService.price is shared with the orders: the step binds the capability price-order-line by reference.", "becomes": { "part": "operation:price" } },
+    { "id": "quoted", "lines": [25, 25], "text": "return new Quote(\"QUOTED\", sku, quantity, price.unitPrice(), price.discount(), price.tax(), price.total());", "kind": "return", "says": "A priced quantity is QUOTED, with the unit price, discount, tax and total.", "becomes": { "part": "variant:QUOTED" } },
+    { "id": "refused", "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java", "lines": [13, 13], "text": "@ExceptionHandler(Refused.class)", "kind": "catch", "says": "Each Refused is answered as a problem with its code: the circuit ends in the outcome of the same name.", "becomes": { "part": "then" } },
+    { "id": "unavailable", "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java", "lines": [18, 18], "text": "@ExceptionHandler(DataAccessException.class)", "kind": "catch", "says": "A database that can't answer ends WAREHOUSE_UNAVAILABLE.", "becomes": { "part": "variant:WAREHOUSE_UNAVAILABLE" } }
+  ],
+  "calls": [
+    {
+      "step": "price",
+      "code": "pricing.price(sku, quantity)",
+      "capability": "price-order-line",
+      "binds": "group",
+      "words": ["price", "quantity", "SKU", "discount", "tax"],
+      "candidates": [
+        { "capability": "price-order-line", "match": 100, "gives": "This repository's own pricing, made one capability of the group.", "lacks": "" }
+      ]
+    }
+  ],
+  "specification": {
+    "capability": {
+      "id": "quote-order",
+      "promise": "Quote a quantity of one SKU, priced as an order of it would be.",
+      "intent": "Price the quantity of the SKU with the warehouse's own pricing, and quote the unit price, the discount, the tax and the total.",
+      "outcome": "QUOTED with the unit price, discount, tax and total in cents; UNPRICED, INVALID_QUANTITY or WAREHOUSE_UNAVAILABLE when it can't quote it.",
+      "domain": "operations",
+      "inquiries": ["What would 200 bags of the espresso beans cost?", "Quote CAF-10442 for 50 units.", "How much is a case of filters with tax?"],
+      "offered": true
+    },
+    "feature": {
+      "title": "Quotes",
+      "narrative": ["As a café buyer", "I want a quote before I order", "So that I know what the order will cost"],
+      "scenarios": [
+        { "title": "A quote with the volume discount", "outcome": "QUOTED", "steps": ["Given a SKU listed at 18.49 with 8.25% tax", "When 200 units are quoted", "Then the total is 3,602.78"] },
+        { "title": "No list price", "outcome": "UNPRICED", "steps": ["Given a SKU the price list doesn't hold", "When it is quoted", "Then it is UNPRICED"] },
+        { "title": "The database fails", "outcome": "WAREHOUSE_UNAVAILABLE", "steps": ["Given the database can't answer", "When it is quoted", "Then the outcome is WAREHOUSE_UNAVAILABLE"] }
+      ]
+    },
+    "providers": [
+      { "id": "price-order-line", "use": "new", "for": "Prices the quantity of the SKU: the group's shared pricing." }
+    ],
+    "scenarios": [
+      {
+        "id": "quote-order",
+        "given": {
+          "fields": [
+            { "name": "sku", "type": "string", "required": true, "description": "The SKU as the warehouse writes it.", "pattern": "^[A-Z]{3}-[0-9]{5}$", "example": "CAF-10442" },
+            { "name": "quantity", "type": "integer", "required": true, "description": "How many units.", "example": "200" }
+          ]
+        },
+        "event": {
+          "steps": [
+            { "name": "price", "kind": "invocation", "does": "Price the quantity of the SKU.", "provider": "price-order-line", "passes": [{ "to": "sku", "from": "sku" }, { "to": "quantity", "from": "quantity" }] }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            { "id": "WAREHOUSE_UNAVAILABLE", "classification": "failure", "when": "The database couldn't answer.", "step": "price", "path": "status", "test": "equals", "is": "WAREHOUSE_UNAVAILABLE" },
+            { "id": "INVALID_QUANTITY", "classification": "failure", "when": "The quantity is under one.", "step": "price", "path": "status", "test": "equals", "is": "INVALID_QUANTITY" },
+            { "id": "UNPRICED", "classification": "failure", "when": "The price list holds no price for the SKU.", "step": "price", "path": "status", "test": "equals", "is": "UNPRICED" },
+            { "id": "QUOTED", "classification": "success", "when": "The quantity is priced.", "step": "price", "path": "status", "test": "equals", "is": "PRICED" }
+          ],
+          "carries": [
+            { "name": "unitCents", "from": "price", "path": "unitCents" },
+            { "name": "discountCents", "from": "price", "path": "discountCents" },
+            { "name": "taxCents", "from": "price", "path": "taxCents" },
+            { "name": "totalCents", "from": "price", "path": "totalCents" }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Quoting {quantity} of {sku}",
+      "steps": [
+        { "step": "price", "doing": "Pricing the quantity", "done": "Priced the quantity" }
+      ],
+      "outcomes": [
+        { "outcome": "QUOTED", "say": "{quantity} of {sku} quoted", "shows": [{ "label": "Total", "from": "totalCents", "as": "number", "unit": "¢" }, { "label": "Discount", "from": "discountCents", "as": "number", "unit": "¢" }] },
+        { "outcome": "UNPRICED", "say": "The price list holds no price for {sku}", "shows": [] },
+        { "outcome": "INVALID_QUANTITY", "say": "{quantity} isn't a quantity it can quote", "shows": [] },
+        { "outcome": "WAREHOUSE_UNAVAILABLE", "say": "The warehouse database couldn't answer for {sku}", "shows": [] }
+      ]
+    }
+  },
+  "revisions": [
+    { "n": 1, "note": "The quote binds the group's pricing at its first revision.", "sej": {}, "pins": { "price-order-line": 1 } },
+    { "n": 2, "note": "The quote binds the pricing's second revision, which rounds a half cent to the even cent.", "sej": {}, "pins": { "price-order-line": 2 } }
+  ],
+  "parity": {
+    "returns": [
+      { "code": "status", "circuit": "status" },
+      { "code": "unitPrice", "circuit": "unitCents", "scale": 100 },
+      { "code": "discount", "circuit": "discountCents", "scale": 100 },
+      { "code": "tax", "circuit": "taxCents", "scale": 100 },
+      { "code": "total", "circuit": "totalCents", "scale": 100 }
+    ],
+    "raises": { "HTTP 404: UNPRICED": "UNPRICED", "HTTP 422: INVALID_QUANTITY": "INVALID_QUANTITY", "HTTP 400": "admission", "HTTP 503: WAREHOUSE_UNAVAILABLE": "WAREHOUSE_UNAVAILABLE" }
+  },
+  "examples": [
+    { "id": "two-hundred", "label": "A quote for 200 bags", "args": { "query": { "sku": "CAF-10442", "quantity": 200 } }, "given": { "sku": "CAF-10442", "quantity": 200 }, "answers": { "price": { "read-price": { "status": "READ", "value": [{ "sku": "CAF-10442", "unit_cents": 1849, "tax_bp": 825 }] } } } },
+    { "id": "fifty", "label": "A quote for 50 bags", "args": { "query": { "sku": "CAF-10442", "quantity": 50 } }, "given": { "sku": "CAF-10442", "quantity": 50 }, "answers": { "price": { "read-price": { "status": "READ", "value": [{ "sku": "CAF-10442", "unit_cents": 1849, "tax_bp": 825 }] } } } },
+    { "id": "unpriced", "label": "Paper cups, never priced", "args": { "query": { "sku": "CUP-30012", "quantity": 10 } }, "given": { "sku": "CUP-30012", "quantity": 10 }, "answers": { "price": { "read-price": { "status": "READ", "value": null } } } },
+    { "id": "zero", "label": "A quote for no units", "args": { "query": { "sku": "CAF-10442", "quantity": 0 } }, "given": { "sku": "CAF-10442", "quantity": 0 }, "answers": { "price": {} } },
+    { "id": "lowercase", "label": "A lowercase SKU", "args": { "query": { "sku": "caf-10442", "quantity": 50 } }, "given": { "sku": "caf-10442", "quantity": 50 }, "answers": {} },
+    { "id": "down", "label": "The database is down", "args": { "query": { "sku": "CAF-10442", "quantity": 50 } }, "given": { "sku": "CAF-10442", "quantity": 50 }, "answers": { "price": { "read-price": { "status": "FAILED", "refusal": { "code": "SQL_CONNECTION_FAILED" } } } } }
+  ],
+  "run": "two-hundred",
+  "kernels": [
+    { "id": "java", "word": "Java" },
+    { "id": "node", "word": "Node" },
+    { "id": "python", "word": "Python" },
+    { "id": "csharp", "word": "C#" },
+    { "id": "rust", "word": "Rust", "planned": true }
+  ]
+}

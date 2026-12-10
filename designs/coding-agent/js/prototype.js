@@ -41,7 +41,7 @@ const anchorEl = (k) => (k ? /** @type {HTMLElement | null} */ (app.querySelecto
 let programmatic = false;
 /** Scroll the conversation where the page means to, and don't take it for the person's own scrolling. @param {number} top */
 function scrollTo(top) { const v = viewEl(); if (!v) return; programmatic = true; v.scrollTop = top; requestAnimationFrame(() => { programmatic = false; }); }
-let shownThread = '';
+let shownThread = '', shownPage = '';
 /** @type {Record<string, number>} */
 const scrolls = {};
 
@@ -61,6 +61,10 @@ function render() {
   if (ta) { ta.style.setProperty('--wb-ta-h', 'auto'); ta.style.setProperty('--wb-ta-h', `${ta.scrollHeight}px`); }
   const v = viewEl();
   if (!v) return;
+  // A project's page (its conversation not started) opens at its top, as a page does.
+  const page = !th.turns.length && th.project ? `${th.id}/${th.project}` : '';
+  if (page) { if (page !== shownPage) { shownPage = page; shownThread = th.id; scrollTo(0); } pace(); return; }
+  shownPage = '';
   if (th.id !== shownThread) { shownThread = th.id; scrollTo(th.follow || scrolls[th.id] == null ? v.scrollHeight : scrolls[th.id]); }
   else if (th.follow) scrollTo(v.scrollHeight);
   else if (a0 != null) { const a1 = anchorEl(th.anchor)?.getBoundingClientRect().top; if (a1 != null && Math.abs(a1 - a0) > 0.5) scrollTo(v.scrollTop + (a1 - a0)); }
@@ -107,7 +111,7 @@ document.addEventListener('click', (ev) => {
     dispatch(JSON.parse(el.dataset.cmd ?? '{}'), el.dataset.t);
     return;
   }
-  if (S.menu === 'plus' && !target.closest('.ca-menu') && !hooks.guard) dispatch({ menu: null });
+  if (/^(plus|conv:)/.test(S.menu ?? '') && !target.closest('.ca-menu') && !hooks.guard) dispatch({ menu: null });
 }, true);
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLTextAreaElement} */ (ev.target);
@@ -133,6 +137,8 @@ const keyName = (ev) => [ev.ctrlKey || ev.metaKey ? 'Ctrl' : '', ev.altKey ? 'Al
 document.addEventListener('keydown', (ev) => {
   if (hooks.guard || ev.isComposing) return;
   const el = /** @type {HTMLElement} */ (ev.target);
+  // A drawn button (a chip of a circuit group, an SVG element) answers Enter and Space as a button does.
+  if ((ev.key === 'Enter' || ev.key === ' ') && el.dataset?.cmd && el.tagName !== 'BUTTON' && el.getAttribute('role') === 'button' && app.contains(el)) { ev.preventDefault(); dispatch(JSON.parse(el.dataset.cmd), el.dataset.t); return; }
   const where = el.dataset?.form === 'prompt' ? 'composer' : el.matches?.('input, textarea, select') ? null : 'page';
   if (!where) return;
   const c = keyCmd(S, D, keyName(ev), where);

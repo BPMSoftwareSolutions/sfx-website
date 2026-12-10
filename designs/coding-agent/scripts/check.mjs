@@ -31,6 +31,11 @@
  *     construct's words are on its lines, its part is a part of the drawn circuit and its pointer a node of the last SEJ, what the code
  *     returned was observed of the file as it is now (scripts/code-run.mjs), the example a difficulty names differs at its revision and every
  *     example is the same at the last, and the run the conversation plays is admitted, ends in success and is the same as the code;
+ *   - code becomes circuits by one set of kinds for every language: transform.json's kinds are the program contract's, and each construct's
+ *     part is one its kind becomes; every profile's rule compiles as js/reading.js compiles it, a rounding rule names a shape, and a learned
+ *     rule's example differs before the revision that taught it and agrees at it; each repository's build holds its stack, each test an example names is the repository's, each reading finds exactly the ways in its programs enter, at the
+ *     profile revisions it names, with the pins it names, each construct a rounding rule reads is that rule's shape in its SEJ, what the
+ *     model read at one revision a rule reads at the next, and at the last revision nothing is left to the model;
  *   - every block of code and every JSON value a line opens onto, three levels down, is drawn in colour in a language D.languages declares;
  *   - every screen's rendered observations are the ones pinned in data/observed.json.
  */
@@ -78,7 +83,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes', 'data/identity', 'data/programs'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = ['data', 'data/conversations', 'data/subjects', 'data/scenes', 'data/identity', 'data/programs', 'data/profiles', 'data/repos'].flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -128,7 +133,10 @@ const C = D.conversations;
     if (conv.id !== cid) found.push(`conversations/${cid}: its id is ${conv.id}`);
     if (conv.subject && !D.subjects[conv.subject]) found.push(`${cid}: subject ${conv.subject} isn't kept`);
     if (conv.program && !D.programs[conv.program]) found.push(`${cid}: program ${conv.program} isn't kept`);
-    for (const f of conv.files ?? []) if (!D.sources[f.from]) found.push(`${cid}/files/${f.id}: no source ${f.from}`);
+    for (const f of conv.files ?? []) {
+      if (f.repo ? !D.repos?.[f.repo] : !D.sources[f.from]) found.push(`${cid}/files/${f.id}: no ${f.repo ? `repository ${f.repo}` : `source ${f.from}`}`);
+    }
+    if (conv.repo && !D.repos?.[conv.repo]) found.push(`${cid}: no repository ${conv.repo}`);
     for (const x of conv.elsewhere ?? []) resolves(x.from, `${cid}/elsewhere`);
     const ids = new Set(conv.replies.map((/** @type {any} */ r) => r.id));
     for (const r of conv.replies) {
@@ -318,6 +326,9 @@ const pins = [];
   const found = [];
   const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
   const specOk = ajv.compile(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/specification.draft.schema.json'), 'utf8')));
+  const needIds = new Set(JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/needs.json'), 'utf8')).needs.map((/** @type {any} */ n) => n.id));
+  /** @type {Record<string, string>} */
+  const texts = {};
   const catalogue = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/catalogue-index.json'), 'utf8')).capabilities.map((/** @type {any} */ c) => c[0]));
   for (const [id, P] of Object.entries(D.programs)) {
     const at = `programs/${id}`;
@@ -325,42 +336,134 @@ const pins = [];
     for (const x of P.built.findings) found.push(`${at}: laying it out found ${x}`);
     const steps = P.specification.scenarios.flatMap((/** @type {any} */ sc) => sc.event.steps);
     for (const c of P.calls) {
-      for (const x of [c.capability, ...c.candidates.map((/** @type {any} */ y) => y.capability)]) if (!catalogue.has(x)) found.push(`${at}/calls/${c.step}: ${x} isn't in the catalogue`);
-      if (!c.candidates.some((/** @type {any} */ y) => y.capability === c.capability)) found.push(`${at}/calls/${c.step}: binds ${c.capability}, which it didn't weigh`);
+      // A call binds the catalogue's capability it weighed best, another use case of the same repository (the group's own), or one the
+      // catalogue lacks, which a need records.
+      for (const y of c.candidates) if (!catalogue.has(y.capability) && !(c.binds === 'group' && y.capability === c.capability)) found.push(`${at}/calls/${c.step}: ${y.capability} isn't in the catalogue`);
+      if (c.binds === 'group') { if (D.programs[c.capability]?.repo !== P.repo || !P.repo) found.push(`${at}/calls/${c.step}: ${c.capability} is no use case of ${P.repo ?? 'its repository'}`); }
+      else if (c.binds === 'new') { if (!needIds.has(c.need)) found.push(`${at}/calls/${c.step}: needs ${c.need}, which no need records`); if (catalogue.has(c.capability)) found.push(`${at}/calls/${c.step}: ${c.capability} is in the catalogue already`); }
+      else if (!catalogue.has(c.capability)) found.push(`${at}/calls/${c.step}: ${c.capability} isn't in the catalogue`);
+      if (c.binds !== 'new' && !c.candidates.some((/** @type {any} */ y) => y.capability === c.capability)) found.push(`${at}/calls/${c.step}: binds ${c.capability}, which it didn't weigh`);
       if (steps.find((/** @type {any} */ st) => st.name === c.step)?.provider !== c.capability) found.push(`${at}/calls/${c.step}: the blueprint's step isn't bound to ${c.capability}`);
     }
-    for (const step of Object.values(P.entry.deps)) if (!P.calls.some((/** @type {any} */ c) => c.step === step)) found.push(`${at}/entry: ${step} is no call`);
-    const lines = P.code.split('\n'), last = P.revisions[P.revisions.length - 1];
+    for (const rev of P.revisions) for (const [g, n] of Object.entries(rev.pins ?? {})) if (!D.programs[g]?.revisions.some((/** @type {any} */ r) => r.n === n)) found.push(`${at}/revisions/${rev.n}: pins ${g} r${n}, which isn't one`);
+    for (const step of Object.values(P.entry.deps ?? {})) if (!P.calls.some((/** @type {any} */ c) => c.step === step)) found.push(`${at}/entry: ${step} is no call`);
+    const last = P.revisions[P.revisions.length - 1];
+    /** The SEJ a step holds at a revision: the latest revision up to it that writes the step's. @param {string} step @param {number} n */
+    const sejAt = (step, n) => P.revisions.filter((/** @type {any} */ r) => r.n <= n && r.sej[step]).at(-1)?.sej[step];
     const R = P.built.revisions[last.n], parts = new Set(layoutCircuit(R.circuit, R.roles, D.cm.look.layout, { edit: false }).parts.map((/** @type {any} */ x) => x.t));
     for (const c of P.constructs) {
-      const [a, b] = c.lines;
-      if (a > b || b > lines.length) found.push(`${at}/constructs/${c.id}: lines ${a}–${b} aren't in the file`);
+      const [a, b] = c.lines, file = c.file ?? P.file;
+      const lines = (texts[file] ??= fs.existsSync(path.join(DESIGN, file)) ? fs.readFileSync(path.join(DESIGN, file), 'utf8').replace(/\r\n/g, '\n') : '').split('\n');
+      if (a > b || b > lines.length) found.push(`${at}/constructs/${c.id}: lines ${a}–${b} aren't in ${file}`);
       else if (!lines.slice(a - 1, b).join('\n').includes(c.text)) found.push(`${at}/constructs/${c.id}: lines ${a}–${b} don't hold ${c.text}`);
       if (!parts.has(c.becomes.part)) found.push(`${at}/constructs/${c.id}: ${c.becomes.part} is no part of the circuit`);
-      if (c.becomes.ptr && pointerAt(last.sej[c.becomes.step], c.becomes.ptr) === undefined) found.push(`${at}/constructs/${c.id}: ${c.becomes.ptr} is no node of ${c.becomes.step} at revision ${last.n}`);
+      if (c.becomes.ptr && pointerAt(sejAt(c.becomes.step, last.n), c.becomes.ptr) === undefined) found.push(`${at}/constructs/${c.id}: ${c.becomes.ptr} is no node of ${c.becomes.step} at revision ${last.n}`);
     }
     if (!P.observed) found.push(`${at}: the code was never run (node designs/coding-agent/scripts/code-run.mjs)`);
     else {
-      if (!P.observed.current) found.push(`${at}: ${P.file} changed since it was run (node designs/coding-agent/scripts/code-run.mjs)`);
+      if (!P.observed.current) found.push(`${at}: ${P.repo ? `a file of ${P.repo}` : P.file} changed since it was run (node designs/coding-agent/scripts/code-run.mjs)`);
       for (const ex of P.examples) if (!P.observed.results[ex.id]) found.push(`${at}: the code wasn't run on ${ex.id}`);
     }
     for (const ex of P.examples) if (!R.runs[ex.id].parity.same) found.push(`${at}: at revision ${last.n}, ${ex.id} isn't the same as the code`);
     const run = R.runs[P.run];
     if (!run?.admitted || run.outcome?.classification !== 'success') found.push(`${at}: the run on ${P.run} doesn't end in success`);
   }
-  // What each conversation says of its program: the difficulty's example differs at its revision, and each live line's step is the run's.
+  // What each conversation says of its program (a repository's names the program each line is about): the difficulty's example differs
+  // at its revision, and each live line's step is the run's.
   for (const [cid, conv] of Object.entries(C)) {
-    const P = conv.program ? D.programs[conv.program] : null;
-    if (!P) continue;
     for (const r of conv.replies) for (const e of r.entries ?? []) {
       const o = e.object, at = `${cid}#${r.id}/${e.id}`;
-      if (!o) continue;
+      const P = D.programs[o?.program ?? conv.program];
+      if (!o || !P) continue;
       if (e.kind === 'difficulty' && o.kind === 'parity' && P.built.revisions[o.revision]?.runs[o.example]?.parity.same !== false) found.push(`${at}: ${o.example} doesn't differ at revision ${o.revision}`);
       if (o.kind === 'live' && o.step && !P.built.revisions[o.revision]?.runs[o.example ?? P.run]?.steps.some((/** @type {any} */ s) => s.op === o.step)) found.push(`${at}: ${o.step} isn't a step of the run`);
       if ((o.kind === 'sej' || o.kind === 'call') && !P.specification.scenarios.some((/** @type {any} */ sc) => sc.event.steps.some((/** @type {any} */ st) => st.name === o.step))) found.push(`${at}: ${o.step} is no step of the blueprint`);
     }
   }
   report(`each of the ${Object.keys(D.programs).length} code files' programs holds what its conversation says of it`, found);
+}
+
+// ------------------------------------------------------------------ how code becomes circuits, and each repository read by rule
+{
+  const found = [];
+  const { shapeOf } = await import(pathToFileURL(path.join(DESIGN, 'js/reading.js')).href);
+  const T = D.transform;
+  // The kinds of construct are one set for every language: the program contract's and transform.json's, and each construct's part one its kind becomes.
+  const kindEnum = JSON.parse(fs.readFileSync(path.join(CONTRACTS, 'program.draft.schema.json'), 'utf8')).properties.constructs.items.properties.kind.enum;
+  for (const k of kindEnum) if (!T.kinds[k]) found.push(`transform: no kind ${k}, which the program contract names`);
+  for (const k of Object.keys(T.kinds)) if (!kindEnum.includes(k)) found.push(`transform/kinds/${k}: the program contract has no such kind`);
+  for (const [id, P] of Object.entries(D.programs)) for (const c of P.constructs) {
+    const part = String(c.becomes.part).split(':')[0];
+    if (T.kinds[c.kind] && !T.kinds[c.kind].becomes.includes(part)) found.push(`programs/${id}/constructs/${c.id}: a ${c.kind} becomes ${T.kinds[c.kind].becomes.join(', ')}, not ${part}`);
+  }
+  for (const [k, x] of Object.entries(T.triggers)) for (const n of /** @type {any} */ (x).needs ?? []) if (!D.needs.needs.some((/** @type {any} */ y) => y.id === n)) found.push(`transform/triggers/${k}: needs ${n}, which no need records`);
+  // Every profile's rules compile as the reader compiles them; a rounding rule names a shape; a learned rule names the example parity confirmed it on.
+  for (const [pid, F] of Object.entries(D.profiles)) {
+    const last = F.revisions.at(-1).n, ids = new Set();
+    for (const r of F.rules) {
+      const at = `profiles/${pid}/rules/${r.id}`;
+      if (ids.has(r.id)) found.push(`${at}: a second rule of this id`);
+      ids.add(r.id);
+      tryTo(() => new RegExp(r.match, 'm'), found, at);
+      if ((r.since ?? 1) > last) found.push(`${at}: since r${r.since}, after the profile's last revision`);
+      if (r.mode && !T.rounding[r.mode]) found.push(`${at}: no rounding shape ${r.mode}`);
+      if (r.learned) {
+        const P = D.programs[r.learned.program], runs = P?.built.revisions;
+        if (!P?.examples.some((/** @type {any} */ x) => x.id === r.learned.example)) found.push(`${at}: learned from ${r.learned.program}#${r.learned.example}, which isn't an example`);
+        else if (runs?.[r.learned.revision - 1]?.runs[r.learned.example]?.parity.same !== false || !runs?.[r.learned.revision]?.runs[r.learned.example]?.parity.same) found.push(`${at}: ${r.learned.example} doesn't differ before r${r.learned.revision} and agree at it, so parity never confirmed the rule`);
+      }
+    }
+  }
+  for (const [id, R] of Object.entries(D.repos)) {
+    const at = `repos/${id}`;
+    // Its build declares the stack; each example that is a test of the repository's is one.
+    const build = R.files[`${R.root}/${R.build}`] ?? '';
+    for (const s of R.stack) if (!build.includes(s.holds)) found.push(`${at}/stack: ${R.build} doesn't hold ${s.holds}`);
+    for (const pid of R.programs) {
+      const P = D.programs[pid];
+      if (P?.repo !== id) { found.push(`${at}/programs: ${pid} isn't a use case of it`); continue; }
+      for (const x of P.examples) if (x.test) {
+        const [file, method] = x.test.split('#');
+        if (!R.files[file]?.match(new RegExp(`\\b${method}\\s*\\(`))) found.push(`programs/${pid}/examples/${x.id}: ${x.test} is no test of the repository`);
+      }
+    }
+    for (const rv of R.revisions) {
+      const r = R.readings[rv.n], rat = `${at}/readings/${rv.n}`;
+      // The profiles read it at the revisions the repository's revision names; what it found entered is each program's own way in.
+      for (const p of r.profiles) if (rv.profiles[p.id] !== p.revision) found.push(`${rat}: read with ${p.id} r${p.revision}, where the revision names r${rv.profiles[p.id]}`);
+      const found1 = new Set([...r.entries, ...r.shared].map((/** @type {any} */ e) => e.member));
+      const wants = new Set(R.programs.map((/** @type {string} */ pid) => `${D.programs[pid].entry.class}.${D.programs[pid].entry.member}`));
+      for (const m of wants) if (!found1.has(m)) found.push(`${rat}: the reader didn't find ${m}, which a program enters`);
+      for (const m of found1) if (!wants.has(m)) found.push(`${rat}: the reader found ${m}, which no program enters`);
+      for (const e of r.entries) if (R.programs.every((/** @type {string} */ pid) => D.programs[pid].entry.trigger !== e.trigger || `${D.programs[pid].entry.class}.${D.programs[pid].entry.member}` !== e.member)) found.push(`${rat}: ${e.member} found as a ${e.trigger}, which its program isn't`);
+      // A group's pins are the revisions the repository's revision names.
+      for (const pid of R.programs) {
+        const P = D.programs[pid], m = rv.programs[pid];
+        const pins = P.revisions.filter((/** @type {any} */ x) => x.n <= m && x.pins).at(-1)?.pins ?? {};
+        for (const [g, n] of Object.entries(pins)) if (rv.programs[g] !== n) found.push(`${rat}: ${pid} r${m} pins ${g} r${n}, where the revision names r${rv.programs[g]}`);
+      }
+      // A construct read by a rounding rule is that rule's shape in the SEJ it became, at the revision its program is at.
+      for (const c of r.constructs) {
+        if (c.by !== 'rule' || !c.rule) continue;
+        const [pid, rid] = c.rule.split('/'), rule = D.profiles[pid].rules.find((/** @type {any} */ x) => x.id === rid);
+        if (!rule?.mode) continue;
+        const P = D.programs[c.program], con = P.constructs.find((/** @type {any} */ x) => x.id === c.id), m = rv.programs[c.program];
+        const sej = P.revisions.filter((/** @type {any} */ x) => x.n <= m && x.sej[con.becomes.step]).at(-1)?.sej[con.becomes.step];
+        if (!con.becomes.ptr || !shapeOf(pointerAt(sej, con.becomes.ptr), T.rounding[rule.mode].sej)) found.push(`${rat}: ${c.program}/${c.id} is read by ${c.rule}, but the SEJ it became at r${m} isn't ${rule.mode}`);
+      }
+    }
+    // The ratchet: what the model read at one revision is read by a rule at the next, and at the last nothing is left to the model.
+    for (let i = 0; i + 1 < R.revisions.length; i += 1) {
+      const now = R.readings[R.revisions[i].n], next = R.readings[R.revisions[i + 1].n];
+      for (const c of now.constructs.filter((/** @type {any} */ x) => x.by === 'model')) {
+        const later = next.constructs.find((/** @type {any} */ x) => x.program === c.program && x.id === c.id);
+        if (later?.by !== 'rule') found.push(`${at}: ${c.program}/${c.id}, read by the model at r${R.revisions[i].n}, isn't read by a rule at r${R.revisions[i + 1].n}`);
+      }
+    }
+    const lastReading = R.readings[R.revisions.at(-1).n];
+    if (lastReading.byModel) found.push(`${at}: at its last revision ${lastReading.byModel} constructs are still read by the model`);
+  }
+  report(`code becomes circuits by one set of kinds, the ${Object.keys(D.profiles).length} profiles' rules hold, and each of the ${Object.keys(D.repos).length} repositories is read by them as its programs say`, found);
 }
 
 // ------------------------------------------------------------------ the languages code is drawn in

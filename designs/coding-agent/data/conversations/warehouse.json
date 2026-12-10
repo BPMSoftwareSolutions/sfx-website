@@ -1,0 +1,84 @@
+{
+  "$schema": "../../contracts/conversation.draft.schema.json",
+  "id": "warehouse",
+  "title": "Warehouse service, into circuits",
+  "about": "In a project made for it, the engineer attaches the warehouse service, a Spring Boot repository, as a zip, and asks for it as capability circuits. The agent reads the whole repository with the Java and Spring Boot reading profiles (data/profiles, read by js/reading.js): three ways in (POST /orders, GET /quotes, the nightly schedule) and PricingService.price, which both routes reach, so four circuits, the pricing one capability the other two bind by reference. 87 of 89 constructs are read by rule; the two HALF_EVEN roundings no rule reads yet are left to the model. Run beside the service itself (Spring Boot, in its own application) on 25 examples, its own tests among them, three differ: the model read HALF_EVEN as rounding a half cent up. It mends the shared pricing once, pins both callers to it, learns the rule, and reads the repository again, every construct by rule. All 25 are the same, and on the engineer's word place-order runs live with the shared pricing nested in it. Every result is worked out by scripts/programs.mjs and observed of the service by scripts/code-run.mjs.",
+  "simulated": true,
+  "repo": "warehouse-service",
+  "files": [
+    { "id": "warehouse-zip", "name": "warehouse-service.zip", "about": "Brew Supply's warehouse service, a Spring Boot repository", "repo": "warehouse-service" }
+  ],
+  "replies": [
+    {
+      "id": "build",
+      "example": "Turn this repository into capability circuits.",
+      "when": ["\\b(turn|convert|make|read|build|into)\\b", "circuit|capabilit"],
+      "attach": "warehouse-zip",
+      "entries": [
+        { "id": "s1", "at": 0.4, "kind": "status", "text": "Unpacking warehouse-service.zip" },
+        { "id": "plan", "at": 1.4, "kind": "say", "text": "I'll read the whole repository with the Java and Spring Boot profiles, find every way the code is entered, and make a circuit of each. Anything two of them share becomes one capability they both bind. Then I'll run the service and the circuits side by side on every example, its own tests among them, before anything runs live." },
+        { "id": "repo", "at": 2.6, "kind": "did", "line": "Read {name} · {files} files, {stack}", "object": { "kind": "repo", "revision": 1 } },
+        { "id": "s2", "at": 2.9, "kind": "status", "text": "Finding where the code is entered" },
+        { "id": "entries", "at": 4.2, "kind": "did", "line": "Found {entries} ways in ({routes}) and {member}, which both routes reach", "object": { "kind": "entries", "revision": 1 } },
+        { "id": "s3", "at": 4.5, "kind": "status", "text": "Reading every construct with the profiles' rules" },
+        { "id": "coverage1", "at": 6.4, "kind": "did", "line": "Read {total} constructs · {byRule} by rule, {byModel} by the model", "object": { "kind": "coverage", "revision": 1 } },
+        { "id": "s4", "at": 6.7, "kind": "status", "text": "Binding each call the code makes" },
+        { "id": "read-stock", "at": 7.9, "kind": "did", "line": "Bound the stock read to {capability} · {match}% match", "object": { "kind": "call", "program": "place-order", "step": "read-stock" } },
+        { "id": "price", "at": 8.6, "kind": "did", "line": "Bound {code} to {capability}, the group's own circuit, by reference", "object": { "kind": "call", "program": "place-order", "step": "price" } },
+        { "id": "record", "at": 9.3, "kind": "did", "line": "Bound the order's INSERT to {capability} · the catalogue doesn't have one yet", "object": { "kind": "call", "program": "place-order", "step": "record-order" } },
+        { "id": "send", "at": 10, "kind": "did", "line": "Bound the purchase order to {capability} · {match}% match", "object": { "kind": "call", "program": "reorder-nightly", "step": "send-order" } },
+        { "id": "s5", "at": 10.3, "kind": "status", "text": "Writing each circuit's rules as SEJ" },
+        { "id": "constructs", "at": 11.2, "kind": "group", "line": "Mapped each construct of the pricing to a part of its circuit", "members": { "from": "price-order-line#/constructs", "kind": "construct", "line": "Line {span} · {says}" } },
+        { "id": "sej1", "at": 12.4, "kind": "did", "line": "Wrote {step} as SEJ · {nodes} nodes", "object": { "kind": "sej", "program": "price-order-line", "step": "work-price", "revision": 1 } },
+        { "id": "s6", "at": 12.7, "kind": "status", "text": "Laying out four circuits" },
+        { "id": "group1", "at": 15.1, "kind": "did", "line": "Laid out {n} circuits and drew them as a group · {shared} shared, bound by reference", "object": { "kind": "group", "repo": "warehouse-service", "revision": 1 } },
+        { "id": "s7", "at": 15.4, "kind": "status", "text": "Running the service and the circuits on 25 examples" },
+        { "id": "checks1", "at": 19.2, "kind": "did", "line": "Ran the service and the circuits on {n} examples · {result}", "object": { "kind": "checks", "revision": 1 } },
+        { "id": "difficulty", "at": 19.8, "kind": "difficulty", "text": "Three examples differ, and two of them are the repository's own tests. PricingServiceTest prices 50 bags at 950.74, and the circuits say 950.73. No Java rule reads setScale(2, RoundingMode.HALF_EVEN) yet, so the model read it, as rounding a half cent up. The 5% discount is 46.225, and the code takes it to 46.22. The orders and the quotes both bind the pricing, so I'm mending it there, once.", "object": { "kind": "parity", "program": "price-order-line", "revision": 1, "example": "fifty" } },
+        { "id": "s8", "at": 20.1, "kind": "status", "text": "Rounding a half cent to the even cent" },
+        { "id": "sej2", "at": 21.9, "kind": "did", "line": "Edited {step} · the discount and the tax round a half cent to the even cent, as HALF_EVEN does", "object": { "kind": "sej", "program": "price-order-line", "step": "work-price", "revision": 2, "base": 1 } },
+        { "id": "group2", "at": 22.8, "kind": "did", "line": "Pinned the orders and the quotes to {pins} · one change, for both", "object": { "kind": "group", "repo": "warehouse-service", "revision": 2 } },
+        { "id": "rule", "at": 23.7, "kind": "did", "line": "Learned a {profile} rule, {id}, so the model never reads HALF_EVEN again · r{revision}", "object": { "kind": "rule", "rule": "java/half-even" } },
+        { "id": "s9", "at": 24, "kind": "status", "text": "Reading the repository again with Java r2" },
+        { "id": "coverage2", "at": 25.6, "kind": "did", "line": "Read it again · {byRule} of {total} constructs by rule", "object": { "kind": "coverage", "revision": 2 } },
+        { "id": "s10", "at": 25.9, "kind": "status", "text": "Running both again" },
+        { "id": "checks2", "at": 29.4, "kind": "did", "line": "Ran both on {n} examples · {result}", "object": { "kind": "checks", "revision": 2 } },
+        {
+          "id": "ready",
+          "at": 30,
+          "kind": "decision",
+          "text": "The four circuits now return what the service returns on all 25 examples, its own tests among them. A refused order ends at its outcome where the service answers 409, 404 or 422, and a lowercase SKU is refused at admission where Spring answers 400. Want me to run place-order live on Café Ritual's 50 bags? The shared pricing runs nested inside it.",
+          "consequence": "It runs place-order at r2, which binds price-order-line r2 by reference. The reads go to sql-database-reader. The order's INSERT and the stock's UPDATE go to sql-database-writer, which the catalogue is asked to add.",
+          "approve": { "word": "Run it live", "revision": "r2", "send": { "text": "Run place-order live.", "reply": "run" } }
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "example": "Run place-order live.",
+      "when": ["^\\s*(yes|run|go)\\b"],
+      "after": ["build"],
+      "entries": [
+        { "id": "s1", "at": 0.3, "kind": "status", "text": "Admitting Café Ritual's order" },
+        { "id": "live", "at": 0.9, "kind": "show", "object": { "kind": "group", "repo": "warehouse-service", "revision": 2, "live": true, "program": "place-order", "example": "ritual" } },
+        { "id": "read", "at": 2.4, "kind": "did", "line": "{step} · {answer.value.0.on_hand} on hand, {answer.value.0.reserved} reserved", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "read-stock" } },
+        { "id": "checked", "at": 3.1, "kind": "did", "line": "{step} · {given.quantity} bags of {given.sku}, {value.decision}", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "check-order" } },
+        { "id": "s2", "at": 3.4, "kind": "status", "text": "The shared pricing is running, nested" },
+        { "id": "priced", "at": 5.2, "kind": "did", "line": "{step} · price-order-line ran nested and returned {answer.status}, {answer.totalCents} cents", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "price" } },
+        { "id": "recorded", "at": 6.5, "kind": "did", "line": "{step} · the order row written, {answer.rows} row", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "record-order" } },
+        { "id": "reserved", "at": 7.6, "kind": "did", "line": "{step} · {given.quantity} bags reserved", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual", "step": "reserve-stock" } },
+        { "id": "ended", "at": 8.3, "kind": "did", "line": "Ended {outcome} · {same}", "object": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual" } },
+        {
+          "id": "finished",
+          "at": 8.9,
+          "kind": "done",
+          "text": "{outcome} for Café Ritual: order {result.orderRef} for {result.totalCents} cents, priced by the shared circuit and written as the service writes it.",
+          "of": { "kind": "live", "program": "place-order", "revision": 2, "example": "ritual" },
+          "changed": ["warehouse-service as a circuit group at r2: place-order, quote-order and reorder-nightly, with price-order-line shared by reference, and the Java profile's half-even rule"],
+          "checked": ["25 examples against the service, run in Spring Boot, all the same, its own tests among them", "the live run on Café Ritual's 50 bags, the pricing nested in it"],
+          "open": ["The catalogue has nothing that writes rows or runs on a schedule yet: both are recorded as needs"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/coding-agent/profile.draft.json",
+  "title": "A language's or a framework's reading rules",
+  "description": "The rules one generic reader (js/reading.js) applies to the files a profile covers: each recognizes a kind of construct (data/transform.json kinds) by a regular expression over the lines it spans, and says what it becomes; or it reads the code's structure (what a file declares, the collaborators it holds, the calls it makes on them, where its members begin) so the reader can find the entries, the calls between files and the members two entries share. A rule a reading taught it says which example proved it. Each revision of the profile holds the rules added up to it. No rule matches anything whatever (a catch-all): a construct no rule recognizes is the model's to read, and says so. Draft: the design's, never shipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "word",
+    "glyph",
+    "simulated",
+    "about",
+    "applies",
+    "revisions",
+    "rules"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "word": {
+      "type": "string",
+      "minLength": 1
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "simulated": {
+      "const": true
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "applies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extensions"
+      ],
+      "description": "The files it reads, by extension; a framework's, only in a repository whose build file declares it.",
+      "properties": {
+        "extensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^\\.[a-z0-9]+$"
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "declares"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "declares": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Words the build file holds when the repository uses the framework."
+            }
+          }
+        }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "note"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "blocks": {
+      "enum": [
+        "braces",
+        "indent"
+      ],
+      "description": "How the language closes a block, which is where a declaration or a member ends: at the brace that matches the first one after it (quoted text skipped), or where the indentation returns to the declaration's own. A profile that only adds to another (a framework's) leaves it to the language's."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "match",
+        "says",
+        "since"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The kind of construct it recognizes (data/transform.json kinds), or structure: a rule the reader reads the code's shape with."
+        },
+        "role": {
+          "enum": [
+            "package",
+            "declares",
+            "holds",
+            "calls",
+            "member"
+          ],
+          "description": "structure: the namespace a file declares (its name, which qualifies what the file declares), a declaration (its name), a collaborator a file holds (its type and name), a call on one (its name and member), where a member begins (its name)."
+        },
+        "entry": {
+          "enum": [
+            "route",
+            "schedule"
+          ],
+          "description": "entry: the way it enters the code; the member it enters is the next one a member rule finds."
+        },
+        "resolves": {
+          "const": "collaborator",
+          "description": "A call recognized only where the name it is made on is a collaborator the file holds, of a type the repository declares."
+        },
+        "match": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A regular expression over the construct's lines, joined by line breaks; named groups give a structure rule's or an entry's values."
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it becomes, in a sentence."
+        },
+        "since": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The profile revision that added it."
+        },
+        "mode": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "rounding: the mode (data/transform.json rounding) whose SEJ a construct it reads becomes."
+        },
+        "sej": {
+          "type": "object",
+          "description": "The SEJ a construct it reads becomes, with holes ({ \"hole\": \"x\" }) where the construct's own operands go."
+        },
+        "learned": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "program",
+            "example",
+            "revision"
+          ],
+          "description": "The reading that taught it: the model read the construct this way, and the code and the circuit agreed on the example at the revision named.",
+          "properties": {
+            "program": {
+              "$ref": "#/$defs/id"
+            },
+            "example": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "structure"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "role"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "role"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "entry"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "entry"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "rounding"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mode"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,9 @@
  * that design keeps it: the blueprint laid out as the person's commits lay one out (js/agent.js layoutOf, the edits js/model.js applies), each
  * model role given the provider the code asks, each revision's SEJ written into its steps (buildEditsOf), the run admitted against the
  * circuit's own request contract (js/source.js sourceOf, held with Ajv as the kernels' admission holds it) and run on every example the way
- * the kernels run it (runBuilt), each call answered by the example's simulated answer. Then each run beside what the code itself returned
+ * the kernels run it (runBuilt), each call answered by the example's simulated answer: a call the code makes only under a condition answers
+ * SKIPPED when its request isn't composed, and a call bound to another program of the same repository runs that program's circuit at the
+ * revision this one pins, nested in the run (composition by reference: the shared capability is run, never copied). Then each run beside what the code itself returned
  * on the same example (data/code-runs.json, scripts/code-run.mjs) by the program's own reading of one as the other (js/program.js
  * parityOf). Everything the pages show of a circuit or a run is worked out here, never typed. Node only: scripts/bundle.mjs calls it.
  *
@@ -45,11 +47,13 @@ export function programsOf(sources) {
   const S0 = initial(D);
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const runs = fs.existsSync(path.join(DESIGN, 'data/code-runs.json')) ? readJson('data/code-runs.json').programs : {};
+  /** An answer, read from its source by reference where the example names one. @param {any} a */
+  const answerOf = (a) => (a && typeof a === 'object' && 'from' in a ? (() => { const [n, p] = String(a.from).split('#'); return at(sources[n]?.doc, p); })() : a);
+  // Every program built first, each revision's circuit apart, so a call bound to another program of the same repository can run it.
   /** @type {Record<string, any>} */
-  const out = {};
+  const built = {};
   for (const f of files) {
     const P = readJson(`data/programs/${f}`);
-    const text = fs.readFileSync(path.join(DESIGN, P.file), 'utf8');
     const cap = P.specification.capability.id;
     // The blueprint laid out, each model role given the provider the code asks.
     const laid = layoutOf(S0, D, P.specification);
@@ -58,51 +62,85 @@ export function programsOf(sources) {
     const src = sourceOf(E, D, cap);
     const c0 = E.circuits[cap];
     const request = src.contracts[c0.given.contract], result = src.contracts[c0.then.contract];
-    const admit = ajv.compile(request);
-    /** An answer, read from its source by reference where the example names one. @param {any} a */
-    const answerOf = (a) => (a && typeof a === 'object' && 'from' in a ? (() => { const [n, p] = String(a.from).split('#'); return at(sources[n]?.doc, p); })() : a);
+    /** @type {Record<number, any>} */
+    const revs = {};
+    for (const rev of P.revisions) {
+      let R = E;
+      for (const e of buildEditsOf(E, D, cap, P.specification, Object.entries(rev.sej).map(([step, expression]) => ({ step, expression })))) R = apply(R, e, D).estate;
+      revs[rev.n] = R;
+    }
+    built[P.id] = { P, cap, laid, request, result, admit: ajv.compile(request), revs };
+  }
+
+  /**
+   * One program's circuit at a revision run on an input, each call answered as the example answers it: a call the code makes only when its
+   * request is composed answers SKIPPED when it isn't, and a call bound to another program of the repository runs that program's circuit at
+   * the revision this one pins, on the request it was sent, with that program's own answers.
+   * @param {string} id @param {number} n @param {any} input @param {Record<string, any>} given the example's answers, by step
+   * @returns {any}
+   */
+  const runOf = (id, n, input, given) => {
+    const B = built[id], P = B.P, R = B.revs[n], rev = P.revisions.find((/** @type {any} */ r) => r.n === n);
+    const c = R.circuits[B.cap];
+    const admitted = { ...input };
+    if (!B.admit(admitted)) return { admitted: false, refused: (B.admit.errors ?? []).map((/** @type {any} */ x) => `${x.instancePath || '/'} ${x.message}`), steps: [], answers: {}, requests: {}, nested: {}, values: {}, result: null, outcome: null };
+    /** @type {Record<string, any>} */
+    const answers = {}, requests = {}, nested = {};
+    const r = runBuilt(R, D, B.cap, admitted, (/** @type {any} */ op, /** @type {any} */ req) => {
+      const call = P.calls.find((/** @type {any} */ x) => x.step === op.name);
+      const sent = req && typeof req === 'object' && 'dispatchRequest' in req ? req.dispatchRequest : req;
+      requests[op.name] = sent ?? null;
+      /** @type {any} */
+      let a;
+      if (call?.when && at(sent, call.when) == null) a = { status: 'SKIPPED' };
+      else if (call?.binds === 'group') {
+        const pin = rev?.pins?.[call.capability] ?? built[call.capability].P.revisions.at(-1).n;
+        const inner = runOf(call.capability, pin, sent ?? {}, given?.[op.name] ?? {});
+        nested[op.name] = { program: call.capability, revision: pin, ...inner };
+        a = inner.admitted ? inner.result : { status: 'REFUSED', refused: inner.refused };
+      } else a = answerOf(given?.[op.name]);
+      if (a !== undefined) answers[op.name] = a;
+      return a;
+    });
+    const steps = r.steps.map((s) => ({ op: s.op, kind: s.kind, state: s.state, result: s.state === 'refused' ? 'fail' : 'ok', ...(s.code ? { code: s.code } : {}) }));
+    const values = Object.fromEntries(r.steps.filter((s) => s.kind === 'transform' && s.state === 'done').map((s) => [s.op, r.state[s.op]]));
+    const variant = (c.then?.variants ?? []).find((/** @type {any} */ v) => v.id === r.result?.status);
+    const outcome = r.stopped || !variant ? { id: r.result?.status ?? null, classification: 'unmatched' } : { id: variant.id, classification: variant.classification };
+    return { admitted: true, refused: [], steps, answers, requests, nested, values, result: r.result, outcome, stopped: r.stopped };
+  };
+
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const B of Object.values(built)) {
+    const P = B.P;
+    const text = fs.readFileSync(path.join(DESIGN, P.file), 'utf8');
     const observed = runs[P.id] ?? null;
     /** @type {Record<string, any>} */
     const revisions = {};
     for (const rev of P.revisions) {
-      let R = E;
-      for (const e of buildEditsOf(E, D, cap, P.specification, Object.entries(rev.sej).map(([step, expression]) => ({ step, expression })))) R = apply(R, e, D).estate;
-      const c = R.circuits[cap];
+      const R = B.revs[rev.n];
       /** @type {Record<string, any>} */
       const byExample = {};
       for (const ex of P.examples) {
-        const given = { ...ex.given };
-        if (!admit(given)) {
-          const run = { admitted: false, refused: (admit.errors ?? []).map((x) => `${x.instancePath || '/'} ${x.message}`), steps: [], answers: {}, values: {}, result: null, outcome: null };
-          byExample[ex.id] = { ...run, parity: parityOf(P, observed?.observed?.[ex.id] ?? null, run) };
-          continue;
-        }
-        /** @type {Record<string, any>} */
-        const answers = {};
-        const r = runBuilt(R, D, cap, given, (op) => { const a = answerOf(ex.answers[op.name]); if (a !== undefined) answers[op.name] = a; return a; });
-        const steps = r.steps.map((s) => ({ op: s.op, kind: s.kind, state: s.state, result: s.state === 'refused' ? 'fail' : 'ok', ...(s.code ? { code: s.code } : {}) }));
-        const values = Object.fromEntries(r.steps.filter((s) => s.kind === 'transform' && s.state === 'done').map((s) => [s.op, r.state[s.op]]));
-        const variant = (c.then?.variants ?? []).find((/** @type {any} */ v) => v.id === r.result?.status);
-        const outcome = r.stopped || !variant ? { id: r.result?.status ?? null, classification: 'unmatched' } : { id: variant.id, classification: variant.classification };
-        const run = { admitted: true, refused: [], steps, answers, values, result: r.result, outcome, stopped: r.stopped };
+        const run = runOf(P.id, rev.n, ex.given, ex.answers);
         byExample[ex.id] = { ...run, parity: parityOf(P, observed?.observed?.[ex.id] ?? null, run) };
       }
-      revisions[rev.n] = { circuit: settled(c), roles: settled(R.roles.filter((/** @type {any} */ x) => x.capability === cap)), runs: byExample };
+      revisions[rev.n] = { circuit: settled(R.circuits[B.cap]), roles: settled(R.roles.filter((/** @type {any} */ x) => x.capability === B.cap)), runs: byExample };
     }
     out[P.id] = {
       ...P,
       code: text,
       digest: digestOf(text),
-      observed: observed ? { runtime: observed.runtime, digest: observed.digest, current: observed.digest === digestOf(text), results: observed.observed } : null,
-      built: { cap, findings: laid.findings, layout: laid.groups.map((g) => ({ where: g.where, edits: g.edits.length })), request, result, revisions },
+      observed: observed ? { runtime: observed.runtime, digest: observed.digest, current: observed.digest === digestOf(text) && (!observed.files || Object.entries(observed.files).every(([f, d]) => fs.existsSync(path.join(DESIGN, f)) && digestOf(fs.readFileSync(path.join(DESIGN, f), 'utf8')) === d)), results: observed.observed } : null,
+      built: { cap: B.cap, findings: B.laid.findings, layout: B.laid.groups.map((/** @type {any} */ g) => ({ where: g.where, edits: g.edits.length })), request: B.request, result: B.result, revisions },
     };
   }
   return out;
 }
 
-/** What the pages read of circuit maintenance's blueprint drawing (js/layout.js, js/draw.js), by reference. */
+/** What the pages read of circuit maintenance's blueprint drawing (js/layout.js, js/draw.js) and its estate view's chip sizes, by reference. */
 export function cmDrawing() {
   const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(DESIGN, '../circuit-maintenance', p), 'utf8'));
   const look = read('data/look.json'), surface = read('data/surface.json'), models = read('data/models.json');
-  return { kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art }, models: { providers: models.providers } };
+  return { kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers } };
 }

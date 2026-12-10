@@ -1,0 +1,189 @@
+// @ts-check
+/**
+ * How a repository is read into circuits, by rule: one reader for every language and framework, whose only knowledge of either is the data
+ * of its profiles (data/profiles: each rule a kind of construct, the pattern that recognizes it, and the profile revision that added it).
+ * Nothing here names a language, a framework, a file or a construct of one repository. The more rules a profile holds, the more of a
+ * repository is read by rule and the less by the model; a model's reading that parity confirms becomes a rule (data/transform.json ratchet).
+ * Pure: the bundle (scripts/bundle.mjs) reads each repository with it, and the pages and the checks draw and hold what it found.
+ *
+ *   readRepo(R, files, profiles, programs, n)   the repository at its revision n: which profiles apply and at what revision, where the code is
+ *                                               entered, the members two or more entries reach, the call graph, and each program's constructs
+ *                                               read by rule or left to the model
+ *   rulesAt(profile, n)                         a profile's rules at its revision n
+ *   shapeOf(node, shape)                        whether an SEJ tree is a shape with holes (data/transform.json rounding), and what fills each
+ */
+
+/** A profile's rules at its revision n: those it added at n or before. @param {any} profile @param {number} n */
+export const rulesAt = (profile, n) => profile.rules.filter((/** @type {any} */ r) => (r.since ?? 1) <= n);
+
+/** @param {string} file */
+const extOf = (file) => { const m = /\.[A-Za-z0-9]+$/.exec(file); return m ? m[0].toLowerCase() : ''; };
+/** @param {string} source */
+const re = (source, flags = 'm') => new RegExp(source, flags);
+/** The line a position of a text is on, counted from 1. @param {string} text @param {number} at */
+const lineAt = (text, at) => text.slice(0, at).split('\n').length;
+
+/** Whether a profile reads a file: its extension, and the build that declares it where the profile names one. @param {any} P @param {string} file */
+const reads = (P, file) => P.applies.extensions.includes(extOf(file));
+
+/**
+ * Where a block that begins at a position ends, by the language's way of closing one (a profile's blocks): at the brace matching the first
+ * one after it, quoted text skipped; or before the first line after it indented no deeper than the line it begins on.
+ * @param {string} text @param {number} at @param {string} blocks @returns {number}
+ */
+function blockEnd(text, at, blocks) {
+  if (blocks === 'indent') {
+    const start = text.lastIndexOf('\n', at) + 1, depth = /^[ \t]*/.exec(text.slice(start))?.[0].length ?? 0;
+    let i = text.indexOf('\n', at);
+    while (i >= 0 && i < text.length) {
+      const next = text.indexOf('\n', i + 1), line = text.slice(i + 1, next < 0 ? text.length : next);
+      if (line.trim() && (/^[ \t]*/.exec(line)?.[0].length ?? 0) <= depth) return i + 1;
+      if (next < 0) break;
+      i = next;
+    }
+    return text.length;
+  }
+  let depth = 0;
+  for (let i = at; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"' || ch === "'") { i += 1; while (i < text.length && text[i] !== ch) i += text[i] === '\\' ? 2 : 1; continue; }
+    if (ch === '{') depth += 1;
+    else if (ch === '}' && (depth -= 1) === 0) return i + 1;
+  }
+  return text.length;
+}
+
+/**
+ * Whether an SEJ tree is a shape: every node of the shape is the tree's, and each hole is filled the same wherever it stands.
+ * @param {any} node @param {any} shape @param {Record<string, string>} [bound] what fills each hole so far, as JSON
+ * @returns {Record<string, any> | null} what fills each hole, or null where it isn't the shape
+ */
+export function shapeOf(node, shape, bound = {}) {
+  const walk = (/** @type {any} */ a, /** @type {any} */ s) => {
+    if (s && typeof s === 'object' && !Array.isArray(s) && typeof s.hole === 'string' && Object.keys(s).length === 1) {
+      const j = JSON.stringify(a);
+      if (s.hole in bound) return bound[s.hole] === j;
+      bound[s.hole] = j;
+      return true;
+    }
+    if (Array.isArray(s)) return Array.isArray(a) && a.length === s.length && s.every((x, i) => walk(a[i], x));
+    if (s && typeof s === 'object') return !!a && typeof a === 'object' && !Array.isArray(a) && Object.keys(s).length === Object.keys(a).length && Object.keys(s).every((k) => walk(a[k], s[k]));
+    return a === s;
+  };
+  return walk(node, shape) ? Object.fromEntries(Object.entries(bound).map(([k, v]) => [k, JSON.parse(v)])) : null;
+}
+
+/**
+ * The repository at its revision n, read: the profiles that apply and the revision each is at, every place the code is entered and the member
+ * it enters, the call graph between the repository's own members, the members two or more entries reach (each a capability its callers bind),
+ * and every construct of every program, read by a rule of its kind whose pattern holds its lines, by the reader's own call graph, or left to
+ * the model.
+ * @param {any} R the repository (data/repos) @param {Record<string, string>} files every file's text, by its path from the design
+ * @param {Record<string, any>} profiles every profile, by id @param {Record<string, any>} programs the repository's programs, by id @param {number} n
+ */
+export function readRepo(R, files, profiles, programs, n) {
+  const rev = R.revisions.find((/** @type {any} */ r) => r.n === n) ?? R.revisions.at(-1);
+  const paths = Object.keys(files).sort();
+  // The profiles that apply: one that reads some file, and whose build, where it names one, declares it.
+  const build = files[`${R.root}/${R.build}`] ?? '';
+  /** How a file's blocks close: the language's, from the profile that reads it and says. @param {string} file */
+  const blocksOf = (file) => applied.find((P) => P.blocks && reads(P, file))?.blocks ?? 'braces';
+  const applied = Object.values(profiles).filter((P) => paths.some((f) => reads(P, f)) && (!P.applies.build || (P.applies.build.file === R.build && build.includes(P.applies.build.declares))));
+  const at = Object.fromEntries(applied.map((P) => [P.id, rev.profiles?.[P.id] ?? P.revisions.at(-1).n]));
+  /** Every rule of the applied profiles at their revisions that reads a file, with its profile. @param {string} file */
+  const rulesFor = (file) => applied.filter((P) => reads(P, file)).flatMap((P) => rulesAt(P, at[P.id]).map((/** @type {any} */ r) => ({ ...r, profile: P.id })));
+  /** @param {string} file @param {string} role */
+  const structure = (file, role) => rulesFor(file).filter((r) => r.kind === 'structure' && r.role === role);
+  /** Every match of a structure role in a file, each with its line and named groups. @param {string} file @param {string} role */
+  const found = (file, role) => structure(file, role).flatMap((r) => [...files[file].matchAll(re(r.match, 'gm'))].map((m) => ({ at: m.index ?? 0, line: lineAt(files[file], (m.index ?? 0) + m[0].length - m[0].trimStart().length), ...(m.groups ?? {}), rule: `${r.profile}/${r.id}` })));
+
+  // Types: each a repository's own, qualified by the namespace its file declares.
+  /** @type {Map<string, string>} simple name → qualified name */
+  const types = new Map();
+  /** @type {Record<string, { at: number, to: number, name: string }[]>} each file's declarations, each with where its block ends */
+  const declared = {};
+  for (const f of paths) {
+    const ns = found(f, 'package')[0]?.name;
+    declared[f] = found(f, 'declares').map((d) => ({ at: d.at, to: blockEnd(files[f], d.at, blocksOf(f)), name: ns ? `${ns}.${d.name}` : d.name }));
+    for (const d of declared[f]) if (!types.has(d.name.split('.').pop() ?? d.name)) types.set(d.name.split('.').pop() ?? d.name, d.name);
+  }
+  /** The type a position of a file is inside: the innermost declaration whose block holds it. @param {string} f @param {number} pos */
+  const typeAt = (f, pos) => (declared[f] ?? []).filter((d) => d.at <= pos && pos < d.to).sort((a, b) => b.at - a.at)[0]?.name ?? null;
+
+  // Members: each begins where a member rule finds it and ends where its block does.
+  /** @type {{ key: string, file: string, line: number, end: number, at: number, to: number }[]} */
+  const members = [];
+  for (const f of paths) {
+    const ms = found(f, 'member').sort((a, b) => a.at - b.at);
+    for (const m of ms) {
+      const t = typeAt(f, m.at);
+      if (!t) continue;
+      const to = blockEnd(files[f], m.at, blocksOf(f));
+      members.push({ key: `${t}.${m.name}`, file: f, line: m.line, end: lineAt(files[f], to), at: m.at, to });
+    }
+  }
+  // Calls between the repository's own members: a call on a collaborator the file holds, of a type the repository declares.
+  /** @type {Record<string, Set<string>>} */
+  const calls = {};
+  for (const m of members) {
+    const held = new Map(found(m.file, 'holds').map((h) => [h.name, types.get(String(h.type).split('.').pop() ?? '') ?? null]));
+    const body = files[m.file].slice(m.at, m.to);
+    calls[m.key] = new Set(structure(m.file, 'calls').flatMap((r) => [...body.matchAll(re(r.match, 'gm'))]).map((x) => (held.get(x.groups?.name ?? '') ? `${held.get(x.groups?.name ?? '')}.${x.groups?.member}` : null)).filter((k) => k && members.some((y) => y.key === k)).map(String));
+  }
+
+  // Entries: each place an entry rule finds, entering the member the next member rule finds after it.
+  const entries = paths.flatMap((f) => rulesFor(f).filter((r) => r.kind === 'entry').flatMap((r) => [...files[f].matchAll(re(r.match, 'gm'))].map((x) => {
+    const pos = x.index ?? 0, m = members.filter((y) => y.file === f && y.at > pos).sort((a, b) => a.at - b.at)[0];
+    const g = x.groups ?? {};
+    return { trigger: r.entry, ...(g.verb ? { verb: g.verb.toUpperCase() } : {}), ...(g.path ? { path: g.path } : {}), ...(g.cron ? { cron: g.cron } : {}), ...(g.zone ? { zone: g.zone } : {}), member: m?.key ?? null, file: f, line: lineAt(files[f], pos), rule: `${r.profile}/${r.id}` };
+  }))).filter((e) => e.member);
+
+  // What each entry reaches, through the calls.
+  /** @type {Record<string, Set<string>>} member → the entries that reach it */
+  const reach = {};
+  for (const e of entries) {
+    const seen = new Set(), todo = [/** @type {string} */ (e.member)];
+    while (todo.length) {
+      const k = /** @type {string} */ (todo.pop());
+      if (seen.has(k)) continue;
+      seen.add(k);
+      (reach[k] ??= new Set()).add(e.member ?? '');
+      todo.push(...(calls[k] ?? []));
+    }
+  }
+  const entered = new Set(entries.map((e) => e.member));
+  const callersOf = (/** @type {string} */ k) => Object.keys(calls).filter((c) => calls[c].has(k));
+  // Shared: a member two or more entries reach, not an entry itself, that some caller reaches it from outside what is shared.
+  const candidates = new Set(Object.keys(reach).filter((k) => reach[k].size >= 2 && !entered.has(k)));
+  const shared = [...candidates].filter((k) => callersOf(k).some((c) => !candidates.has(c))).sort().map((k) => {
+    const m = members.find((y) => y.key === k);
+    return { member: k, file: m?.file ?? '', line: m?.line ?? 0, reachedBy: [...reach[k]].sort(), callers: callersOf(k).sort() };
+  });
+  const sharedNames = shared.map((s) => s.member.split('.').pop());
+
+  // Each construct of each program: a rule of its kind whose pattern holds its lines, the reader's call graph for what is shared, else the model.
+  const constructs = Object.values(programs).flatMap((P) => P.constructs.map((/** @type {any} */ c) => {
+    const file = c.file ?? P.file, text = (files[file] ?? '').replace(/\r\n/g, '\n').split('\n').slice(c.lines[0] - 1, c.lines[1]).join('\n');
+    if (c.kind === 'shared') {
+      const hit = sharedNames.find((name) => re(`\\b${name}\\s*\\(`).test(text));
+      return { program: P.id, id: c.id, kind: c.kind, file, lines: c.lines, by: hit ? 'structure' : 'model', rule: null };
+    }
+    const hit = rulesFor(file).find((r) => r.kind === c.kind && re(r.match).test(text) && (r.resolves !== 'collaborator' || [...text.matchAll(re(r.match, 'gm'))].some((x) => found(file, 'holds').some((h) => h.name === x.groups?.name && types.has(String(h.type).split('.').pop() ?? '')))));
+    return { program: P.id, id: c.id, kind: c.kind, file, lines: c.lines, by: hit ? 'rule' : 'model', rule: hit ? `${hit.profile}/${hit.id}` : null, ...(hit?.mode ? { mode: hit.mode } : {}) };
+  }));
+  const byModel = constructs.filter((c) => c.by === 'model').length;
+  return {
+    revision: rev.n,
+    note: rev.note,
+    profiles: applied.map((P) => ({ id: P.id, word: P.word, glyph: P.glyph, revision: at[P.id], rules: rulesAt(P, at[P.id]).length })),
+    files: paths.length,
+    entries,
+    shared,
+    calls: Object.fromEntries(Object.entries(calls).filter(([, v]) => v.size).map(([k, v]) => [k, [...v].sort()])),
+    constructs,
+    total: constructs.length,
+    byRule: constructs.length - byModel,
+    byModel,
+    percent: constructs.length ? Math.floor(((constructs.length - byModel) * 100) / constructs.length) : 100,
+  };
+}

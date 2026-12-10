@@ -2,7 +2,8 @@
 /**
  * Everything the coding agent's pages read, as one document: this design's words, look, keys, needs, story, conversations, subjects and
  * scenes, the languages its code is drawn in (data/languages.json: the app's own profiles read where src/policy/learning-source.json keeps
- * them, and the ones drafted here), and the sources the conversations read by reference (data/sources.json), each where its design keeps it: the circuit maintenance
+ * them, and the ones drafted here), the transformation's invariants (data/transform.json) and the reading profiles (data/profiles), each
+ * repository (data/repos) with its files' text and its reading at every revision (js/reading.js readRepo), and the sources the conversations read by reference (data/sources.json), each where its design keeps it: the circuit maintenance
  * dividend session and its description, the beats of that design's agent scene (by ID only), Run Analysis's claim rules and blocked
  * invocation, and the needs circuit maintenance already records that this design shares. Read as they are, never copied. The server answers
  * bundle.json with it and scripts/check.mjs holds it.
@@ -15,6 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { programsOf, cmDrawing } from './programs.mjs';
+import { readRepo } from '../js/reading.js';
+import { zipOf } from './repo-zip.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
@@ -53,6 +56,21 @@ export function bundle() {
   // design's blueprint drawing reads to draw it.
   D.programs = programsOf(D.sources);
   D.cm = cmDrawing();
+  // How code becomes circuits whatever its language, the profiles that read each language and framework, and each repository read by them.
+  D.transform = readJson('data/transform.json');
+  D.profiles = fs.existsSync(path.join(DESIGN, 'data/profiles')) ? folder('data/profiles') : {};
+  D.repos = {};
+  if (fs.existsSync(path.join(DESIGN, 'data/repos'))) {
+    for (const R of Object.values(folder('data/repos'))) {
+      /** @type {Record<string, string>} */
+      const files = {};
+      const walk = (/** @type {string} */ dir) => { for (const e of fs.readdirSync(path.join(DESIGN, dir), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = `${dir}/${e.name}`; if (e.isDirectory()) walk(p); else files[p] = fs.readFileSync(path.join(DESIGN, p), 'utf8').replace(/\r\n/g, '\n'); } };
+      walk(R.root);
+      const programs = Object.fromEntries(R.programs.map((/** @type {string} */ id) => [id, D.programs[id]]));
+      // The zip is made from the files, the same bytes every time, and never kept (the repository ignores zips): its size is measured as made.
+      D.repos[R.id] = { ...R, files, bytes: zipOf(R.root).length, readings: Object.fromEntries(R.revisions.map((/** @type {any} */ r) => [r.n, readRepo(R, files, D.profiles, programs, r.n)])) };
+    }
+  }
   // The languages code is drawn in: the app's own profiles, read where the app keeps them, then the ones this design drafts.
   const L = readJson('data/languages.json'), app = JSON.parse(fs.readFileSync(path.join(ROOT, L.app.path), 'utf8')).languages;
   D.languages = { ...Object.fromEntries(L.app.uses.map((/** @type {string} */ id) => [id, app[id]])), ...L.languages };

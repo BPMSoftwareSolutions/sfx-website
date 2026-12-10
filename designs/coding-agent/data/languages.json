@@ -3,7 +3,7 @@
   "about": "The languages the conversation draws code in. Every attached file, every call the agent read, every piece of SEJ, every request, answer, result and declaration, and every JSON value a line shows inline, is drawn in colour by the Workbench's one editor renderer (src/lib/source-syntax.js) in its shared palette, the way the Learning Studio draws its Java. Java and Gherkin are the app's own profiles, read where it keeps them. JSON, JavaScript (the Node file), Python, C# and the decision list (an outcome selection's SEJ read as the rules it is, its branch words those of surface.json sej) are drafted here under the app's own profile contract, for the build to add to src/policy/learning-source.json as they are (needs.json, code-colour).",
   "app": {
     "path": "src/policy/learning-source.json",
-    "uses": ["java", "gherkin"]
+    "uses": ["java", "gherkin", "yaml", "xml", "sql"]
   },
   "languages": {
     "json": {

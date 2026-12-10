@@ -14,14 +14,16 @@
     "simulated": { "const": true },
     "subject": { "$ref": "#/$defs/id", "description": "The design's own simulated declaration the conversation authors (data/subjects); its revisions are what a message pins." },
     "program": { "$ref": "#/$defs/id", "description": "The attached code file's program the conversation reverse engineers (data/programs): what its code, construct, call, sej, built, parity and live lines open onto (js/program.js)." },
+    "repo": { "$ref": "#/$defs/id", "description": "The repository the conversation reads into circuits (data/repos): what its repo, entries, coverage, group, rule and checks lines open onto (js/repo.js); a line about one of its circuits names that program." },
     "files": {
       "type": "array",
-      "description": "Files the composer offers to attach, each read from a source.",
+      "description": "Files the composer offers to attach, each read from a source, or a repository's zip (data/repos).",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "about", "from"],
-        "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "about": { "type": "string", "minLength": 1 }, "from": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" } }
+        "required": ["id", "name", "about"],
+        "oneOf": [{ "required": ["from"] }, { "required": ["repo"] }],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string", "minLength": 1 }, "about": { "type": "string", "minLength": 1 }, "from": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" }, "repo": { "$ref": "#/$defs/id" } }
       }
     },
     "elsewhere": {
@@ -123,8 +125,8 @@
       ]
     },
     "kind": {
-      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live"],
-      "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js; an attached code file's kinds, js/program.js)."
+      "enum": ["answer", "search", "bind", "capability", "selection", "examples", "experience", "kernels", "run", "lane", "binding", "reading", "settled", "blueprint", "component", "source", "offer", "authored", "claim", "runs", "blocking", "circuit", "thought", "field", "step", "outcome", "json", "code", "construct", "call", "sej", "built", "parity", "live", "repo", "entries", "coverage", "group", "rule", "checks"],
+      "description": "What kind of named object a line opens onto; each kind answers its own first question and offers its own relations (js/inspect.js; an attached code file's kinds, js/program.js; a repository's, js/repo.js)."
     },
     "object": {
       "type": "object",
@@ -159,7 +161,11 @@
             }
           }
         },
-        "needs": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "needs": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "program": { "$ref": "#/$defs/id", "description": "The program a line about one circuit of a repository's group is about (data/programs)." },
+        "repo": { "$ref": "#/$defs/id", "description": "The repository a line is about, where it isn't the conversation's." },
+        "rule": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$", "description": "A rule line's rule: its profile and its id (java/half-even)." },
+        "live": { "const": true, "description": "A group line drawn as the run plays: the circuit running lit, and each circuit it invokes once the invoking step is out." }
       }
     }
   }

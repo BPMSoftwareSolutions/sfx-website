@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/repo.draft.schema.json",
+  "id": "warehouse-service",
+  "simulated": true,
+  "title": "warehouse-service",
+  "about": "Brew Supply's warehouse service, a Spring Boot application: quotes for a quantity of a SKU, orders placed against what's in stock, and a nightly reorder sent to the roaster's purchase-order API. Its pricing is reached by both the orders and the quotes, so it becomes one capability both circuits bind. Brew Supply, Roastline Supply and their SKUs are the design's own.",
+  "root": "data/code/warehouse-service",
+  "zip": "data/code/warehouse-service.zip",
+  "build": "pom.xml",
+  "stack": [
+    { "word": "Java 21", "holds": "<java.version>21</java.version>" },
+    { "word": "Spring Boot 3.5.16", "holds": "<version>3.5.16</version>" },
+    { "word": "JDBC", "holds": "spring-boot-starter-jdbc" },
+    { "word": "Bean Validation", "holds": "spring-boot-starter-validation" }
+  ],
+  "programs": ["price-order-line", "place-order", "quote-order", "reorder-nightly"],
+  "revisions": [
+    { "n": 1, "note": "Read with Java r1 and Spring Boot r1: every construct but the two roundings by rule, those two by the model.", "profiles": { "java": 1, "spring": 1 }, "programs": { "price-order-line": 1, "place-order": 1, "quote-order": 1, "reorder-nightly": 1 } },
+    { "n": 2, "note": "The pricing rounds a half cent to the even cent, and the orders and the quotes pin it; read again with Java r2, every construct by rule.", "profiles": { "java": 2, "spring": 1 }, "programs": { "price-order-line": 2, "place-order": 2, "quote-order": 2, "reorder-nightly": 1 } }
+  ],
+  "run": {
+    "application": "com.brewsupply.warehouse.WarehouseApplication",
+    "schema": "src/main/resources/schema.sql",
+    "remote": { "property": "supplier.base-url", "path": "/v2" },
+    "properties": { "supplier.api-key": "sfx-simulated", "reorder.cron": "-" }
+  }
+}

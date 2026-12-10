@@ -1,0 +1,196 @@
+{
+  "$schema": "../../contracts/program.draft.schema.json",
+  "id": "price-order-line",
+  "simulated": true,
+  "about": "The warehouse service's pricing, which both the orders and the quotes reach, made one capability both circuits bind by reference: its list price query a request sql-database-reader runs, its volume discount and sales tax one step of SEJ in whole cents and basis points. The model read the two setScale(2, RoundingMode.HALF_EVEN) calls, which no rule recognized yet, as rounding a half cent up; the repository's own test of 50 bags catches it (950.73 where the code says 950.74), and the second revision rounds a half cent to the even cent.",
+  "title": "Price an order line, from the warehouse service",
+  "language": "java",
+  "repo": "warehouse-service",
+  "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PricingService.java",
+  "entry": { "trigger": "shared", "class": "com.brewsupply.warehouse.pricing.PricingService", "member": "price" },
+  "constructs": [
+    { "id": "five-percent", "lines": [19, 19], "text": "new BigDecimal(\"0.05\")", "kind": "constant", "says": "5% is 500 basis points.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/rate/else/then" } },
+    { "id": "ten-percent", "lines": [20, 20], "text": "new BigDecimal(\"0.10\")", "kind": "constant", "says": "10% is 1000 basis points.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/rate/then" } },
+    { "id": "shared", "lines": [28, 28], "text": "public Price price(String sku, int quantity)", "kind": "shared", "says": "Both OrderService.place and QuoteController.quote call price, so it becomes a capability of its own, which both circuits bind by reference.", "becomes": { "part": "capability" } },
+    { "id": "signature", "lines": [28, 28], "text": "public Price price(String sku, int quantity)", "kind": "signature", "says": "Its parameters become the input: the SKU and the quantity.", "becomes": { "part": "given" } },
+    { "id": "sku", "lines": [28, 28], "text": "String sku", "kind": "parameter", "says": "sku is a required field.", "becomes": { "part": "field:sku" } },
+    { "id": "quantity", "lines": [28, 28], "text": "int quantity", "kind": "parameter", "says": "quantity is a required whole number.", "becomes": { "part": "field:quantity" } },
+    { "id": "under-one", "lines": [29, 31], "text": "if (quantity < 1) {", "kind": "guard", "says": "A quantity under one is turned down before the price list is read, so the query isn't composed then.", "becomes": { "part": "operation:price-request", "step": "price-request", "ptr": "/when" } },
+    { "id": "invalid", "lines": [30, 30], "text": "throw new Refused(HttpStatus.UNPROCESSABLE_ENTITY, \"INVALID_QUANTITY\");", "kind": "raise", "says": "It ends INVALID_QUANTITY.", "becomes": { "part": "variant:INVALID_QUANTITY" } },
+    { "id": "find", "lines": [32, 32], "text": "prices.find(sku)", "kind": "call", "says": "The price list's find becomes the step read-price, bound to sql-database-reader.", "becomes": { "part": "operation:read-price" } },
+    { "id": "unpriced", "lines": [33, 33], "text": "new Refused(HttpStatus.NOT_FOUND, \"UNPRICED\")", "kind": "raise", "says": "No price for the SKU ends UNPRICED.", "becomes": { "part": "variant:UNPRICED" } },
+    { "id": "unit", "lines": [34, 34], "text": "BigDecimal.valueOf(listed.unitCents(), 2)", "kind": "arithmetic", "says": "The list price is kept in cents, so the circuit keeps the cents as they are.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/unit" } },
+    { "id": "subtotal", "lines": [35, 35], "text": "unit.multiply(BigDecimal.valueOf(quantity))", "kind": "arithmetic", "says": "The subtotal is the unit price in cents times the quantity.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/subtotal" } },
+    { "id": "discount", "lines": [36, 36], "text": "setScale(2, RoundingMode.HALF_EVEN)", "kind": "rounding", "says": "The discount, rounded to the cent: a half cent to the even cent.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/discount" } },
+    { "id": "taxable", "lines": [37, 37], "text": "subtotal.subtract(discount)", "kind": "arithmetic", "says": "Tax is charged on the subtotal less the discount.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/taxable" } },
+    { "id": "tax", "lines": [38, 38], "text": "setScale(2, RoundingMode.HALF_EVEN)", "kind": "rounding", "says": "The tax, rounded to the cent the same way.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/tax" } },
+    { "id": "priced", "lines": [39, 39], "text": "return new Price(sku, quantity, unit, subtotal, discount, tax, taxable.add(tax));", "kind": "return", "says": "A Price is PRICED, with the unit price, subtotal, discount, tax and total in cents.", "becomes": { "part": "variant:PRICED" } },
+    { "id": "two-hundred", "lines": [43, 43], "text": "if (quantity >= 200) {", "kind": "condition", "says": "From 200 units is more than 199.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/rate/when" } },
+    { "id": "fifty", "lines": [46, 46], "text": "if (quantity >= 50) {", "kind": "condition", "says": "From 50 units is more than 49.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/else/bindings/rate/else/when" } },
+    { "id": "statement", "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java", "lines": [21, 21], "text": "SELECT sku, unit_cents, tax_bp FROM price_list WHERE sku = :sku", "kind": "call", "says": "The query becomes the statement price-request composes, :sku named @sku and its rows read back as JSON.", "becomes": { "part": "operation:price-request", "step": "price-request", "ptr": "/else/fields/statement" } },
+    { "id": "bind", "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java", "lines": [22, 22], "text": ".param(\"sku\", sku)", "kind": "call", "says": "The SKU it binds becomes @sku in the reader's input.", "becomes": { "part": "operation:price-request", "step": "price-request", "ptr": "/else/fields/input" } },
+    { "id": "optional", "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/pricing/PriceList.java", "lines": [24, 24], "text": ".optional()", "kind": "branch", "says": "No row is an empty Optional: the circuit tests the first row for null.", "becomes": { "part": "operation:work-price", "step": "work-price", "ptr": "/else/then/value/when" } },
+    { "id": "unavailable", "file": "data/code/warehouse-service/src/main/java/com/brewsupply/warehouse/Problems.java", "lines": [18, 18], "text": "@ExceptionHandler(DataAccessException.class)", "kind": "catch", "says": "A database that can't answer ends WAREHOUSE_UNAVAILABLE.", "becomes": { "part": "variant:WAREHOUSE_UNAVAILABLE" } },
+    { "id": "data-source", "file": "data/code/warehouse-service/src/main/resources/application.yml", "lines": [5, 5], "text": "url: ${WAREHOUSE_DB_URL:jdbc:h2:mem:warehouse", "kind": "config", "says": "The application's data source becomes the reader's named data source, warehouse.", "becomes": { "part": "operation:price-request", "step": "price-request", "ptr": "/else/fields/dataSource" } }
+  ],
+  "calls": [
+    {
+      "step": "read-price",
+      "code": "jdbc.sql(\"SELECT sku, unit_cents, tax_bp FROM price_list WHERE sku = :sku\")",
+      "capability": "sql-database-reader",
+      "words": ["SQL", "SELECT", "price list", "one row"],
+      "candidates": [
+        { "capability": "sql-database-reader", "match": 90, "gives": "One statement run on a named data source's connection, its result read back as JSON.", "lacks": "" },
+        { "capability": "run-declared-query", "match": 61, "gives": "A query the estate already declares, run by its name.", "lacks": "No declared query reads price_list; the code brings its own statement." }
+      ],
+      "gives": "/value",
+      "raises": { "path": "status", "unless": ["READ"] },
+      "table": "price_list",
+      "when": "/statement"
+    }
+  ],
+  "specification": {
+    "capability": {
+      "id": "price-order-line",
+      "promise": "Price a quantity of one SKU: its list price for the quantity, less the volume discount, plus sales tax.",
+      "intent": "Read the SKU's list price and sales tax from the warehouse's price list, take 5% off from 50 units and 10% from 200, and add sales tax on what is left, each rounded to the cent.",
+      "outcome": "PRICED with the unit price, subtotal, discount, tax and total in cents; INVALID_QUANTITY, UNPRICED or WAREHOUSE_UNAVAILABLE when it can't price it.",
+      "domain": "operations",
+      "inquiries": ["What do 50 bags of the espresso beans cost?", "How much is the volume discount on 200 units?", "Price CAF-10442 for 120 units."],
+      "offered": true
+    },
+    "feature": {
+      "title": "Order line pricing",
+      "narrative": ["As a buyer", "I want a quantity of a SKU priced the way the warehouse prices it", "So that quotes and orders always agree"],
+      "scenarios": [
+        { "title": "A volume discount and tax", "outcome": "PRICED", "steps": ["Given a SKU listed at 18.49 with 8.25% tax", "When 50 units are priced", "Then the discount is 46.22 and the total 950.74"] },
+        { "title": "No list price", "outcome": "UNPRICED", "steps": ["Given a SKU the price list doesn't hold", "When it is priced", "Then it is UNPRICED"] },
+        { "title": "Under one unit", "outcome": "INVALID_QUANTITY", "steps": ["Given a quantity of 0", "When it is priced", "Then it is INVALID_QUANTITY and the price list isn't read"] },
+        { "title": "The database fails", "outcome": "WAREHOUSE_UNAVAILABLE", "steps": ["Given the read fails", "When it is priced", "Then the outcome is WAREHOUSE_UNAVAILABLE"] }
+      ]
+    },
+    "providers": [
+      { "id": "sql-database-reader", "use": "existing", "for": "Reads the SKU's list price and sales tax from the warehouse's price list." }
+    ],
+    "scenarios": [
+      {
+        "id": "price-order-line",
+        "given": {
+          "fields": [
+            { "name": "sku", "type": "string", "required": true, "description": "The SKU as the warehouse writes it.", "example": "CAF-10442" },
+            { "name": "quantity", "type": "integer", "required": true, "description": "How many units.", "example": "50" }
+          ]
+        },
+        "event": {
+          "steps": [
+            { "name": "price-request", "kind": "transform", "does": "Compose the price list query for the SKU, unless the quantity is under one.", "uses": ["sku", "quantity"] },
+            { "name": "read-price", "kind": "invocation", "does": "Read the SKU's list price and sales tax.", "provider": "sql-database-reader", "passes": [{ "to": "dataSource", "from": "price-request.dataSource" }, { "to": "statement", "from": "price-request.statement" }, { "to": "resultColumn", "from": "price-request.resultColumn" }, { "to": "input", "from": "price-request.input" }] },
+            { "name": "work-price", "kind": "transform", "does": "Work out the subtotal, the volume discount, the tax and the total in cents.", "uses": ["read-price", "quantity"] }
+          ]
+        },
+        "then": {
+          "outcomes": [
+            { "id": "WAREHOUSE_UNAVAILABLE", "classification": "failure", "when": "The read failed.", "step": "read-price", "path": "status", "test": "equals", "is": "FAILED" },
+            { "id": "INVALID_QUANTITY", "classification": "failure", "when": "The quantity is under one.", "step": "work-price", "path": "decision", "test": "equals", "is": "INVALID_QUANTITY" },
+            { "id": "UNPRICED", "classification": "failure", "when": "The price list holds no price for the SKU.", "step": "work-price", "path": "decision", "test": "equals", "is": "UNPRICED" },
+            { "id": "PRICED", "classification": "success", "when": "The quantity is priced.", "step": "work-price", "path": "decision", "test": "equals", "is": "PRICED" }
+          ],
+          "carries": [
+            { "name": "unitCents", "from": "work-price", "path": "unitCents" },
+            { "name": "subtotalCents", "from": "work-price", "path": "subtotalCents" },
+            { "name": "discountCents", "from": "work-price", "path": "discountCents" },
+            { "name": "taxCents", "from": "work-price", "path": "taxCents" },
+            { "name": "totalCents", "from": "work-price", "path": "totalCents" }
+          ]
+        }
+      }
+    ],
+    "experience": {
+      "doing": "Pricing {quantity} of {sku}",
+      "steps": [
+        { "step": "price-request", "doing": "Composing the price list query", "done": "Composed the query" },
+        { "step": "read-price", "doing": "Reading the list price", "done": "Read the list price" },
+        { "step": "work-price", "doing": "Working out the price", "done": "Worked out the price" }
+      ],
+      "outcomes": [
+        { "outcome": "PRICED", "say": "{quantity} of {sku} priced", "shows": [{ "label": "Total", "from": "totalCents", "as": "number", "unit": "¢" }, { "label": "Discount", "from": "discountCents", "as": "number", "unit": "¢" }, { "label": "Tax", "from": "taxCents", "as": "number", "unit": "¢" }] },
+        { "outcome": "UNPRICED", "say": "The price list holds no price for {sku}", "shows": [] },
+        { "outcome": "INVALID_QUANTITY", "say": "{quantity} isn't a quantity it can price", "shows": [] },
+        { "outcome": "WAREHOUSE_UNAVAILABLE", "say": "The warehouse database couldn't answer for {sku}", "shows": [] }
+      ]
+    }
+  },
+  "revisions": [
+    {
+      "n": 1,
+      "note": "The price list query, and the pricing as read: the discount and the tax each rounded to the cent, a half cent up.",
+      "sej": {
+        "price-request": {"op":"if","when":{"op":"greater-than","left":{"op":"literal","value":1},"right":{"op":"path","path":"quantity"}},"then":{"op":"object","fields":{"dataSource":{"op":"literal","value":"warehouse"},"statement":{"op":"literal","value":null},"resultColumn":{"op":"literal","value":"value"},"input":{"op":"literal","value":null}}},"else":{"op":"object","fields":{"dataSource":{"op":"literal","value":"warehouse"},"statement":{"op":"literal","value":"SET NOCOUNT ON; SELECT (SELECT sku, unit_cents, tax_bp FROM price_list WHERE sku = @sku FOR JSON PATH) AS value;"},"resultColumn":{"op":"literal","value":"value"},"input":{"op":"object","fields":{"sku":{"op":"path","path":"sku"}}}}}},
+        "work-price": {"op":"if","when":{"op":"greater-than","left":{"op":"literal","value":1},"right":{"op":"path","path":"quantity"}},
+          "then":{"op":"object","fields":{"decision":{"op":"literal","value":"INVALID_QUANTITY"},"unitCents":{"op":"literal","value":null},"subtotalCents":{"op":"literal","value":null},"discountCents":{"op":"literal","value":null},"taxCents":{"op":"literal","value":null},"totalCents":{"op":"literal","value":null}}},
+          "else":{"op":"if","when":{"op":"equals","left":{"op":"path","path":"read-price.status"},"right":{"op":"literal","value":"READ"}},
+            "then":{"op":"let","bindings":{"row":{"op":"path","path":"read-price.value.0"}},
+              "value":{"op":"if","when":{"op":"equals","left":{"op":"type","value":{"op":"path","from":"row","path":""}},"right":{"op":"literal","value":"null"}},
+                "then":{"op":"object","fields":{"decision":{"op":"literal","value":"UNPRICED"},"unitCents":{"op":"literal","value":null},"subtotalCents":{"op":"literal","value":null},"discountCents":{"op":"literal","value":null},"taxCents":{"op":"literal","value":null},"totalCents":{"op":"literal","value":null}}},
+                "else":{"op":"let","bindings":{
+                  "unit":{"op":"path","from":"row","path":"unit_cents"},
+                  "subtotal":{"op":"multiply","left":{"op":"path","from":"row","path":"unit_cents"},"right":{"op":"path","path":"quantity"}},
+                  "rate":{"op":"if","when":{"op":"greater-than","left":{"op":"path","path":"quantity"},"right":{"op":"literal","value":199}},"then":{"op":"literal","value":1000},"else":{"op":"if","when":{"op":"greater-than","left":{"op":"path","path":"quantity"},"right":{"op":"literal","value":49}},"then":{"op":"literal","value":500},"else":{"op":"literal","value":0}}},
+                  "discount":{"op":"divide","left":{"op":"add","left":{"op":"multiply","left":{"op":"multiply","left":{"op":"path","from":"subtotal","path":""},"right":{"op":"path","from":"rate","path":""}},"right":{"op":"literal","value":2}},"right":{"op":"literal","value":10000}},"right":{"op":"multiply","left":{"op":"literal","value":10000},"right":{"op":"literal","value":2}}},
+                  "taxable":{"op":"subtract","left":{"op":"path","from":"subtotal","path":""},"right":{"op":"path","from":"discount","path":""}},
+                  "tax":{"op":"divide","left":{"op":"add","left":{"op":"multiply","left":{"op":"multiply","left":{"op":"path","from":"taxable","path":""},"right":{"op":"path","from":"row","path":"tax_bp"}},"right":{"op":"literal","value":2}},"right":{"op":"literal","value":10000}},"right":{"op":"multiply","left":{"op":"literal","value":10000},"right":{"op":"literal","value":2}}}},
+                  "value":{"op":"object","fields":{"decision":{"op":"literal","value":"PRICED"},"unitCents":{"op":"path","from":"unit","path":""},"subtotalCents":{"op":"path","from":"subtotal","path":""},"discountCents":{"op":"path","from":"discount","path":""},"taxCents":{"op":"path","from":"tax","path":""},"totalCents":{"op":"add","left":{"op":"path","from":"taxable","path":""},"right":{"op":"path","from":"tax","path":""}}}}}}},
+            "else":{"op":"object","fields":{"decision":{"op":"literal","value":null},"unitCents":{"op":"literal","value":null},"subtotalCents":{"op":"literal","value":null},"discountCents":{"op":"literal","value":null},"taxCents":{"op":"literal","value":null},"totalCents":{"op":"literal","value":null}}}}}
+      }
+    },
+    {
+      "n": 2,
+      "note": "The discount and the tax round a half cent to the even cent, as RoundingMode.HALF_EVEN does, where the first rounded it up.",
+      "sej": {
+        "price-request": {"op":"if","when":{"op":"greater-than","left":{"op":"literal","value":1},"right":{"op":"path","path":"quantity"}},"then":{"op":"object","fields":{"dataSource":{"op":"literal","value":"warehouse"},"statement":{"op":"literal","value":null},"resultColumn":{"op":"literal","value":"value"},"input":{"op":"literal","value":null}}},"else":{"op":"object","fields":{"dataSource":{"op":"literal","value":"warehouse"},"statement":{"op":"literal","value":"SET NOCOUNT ON; SELECT (SELECT sku, unit_cents, tax_bp FROM price_list WHERE sku = @sku FOR JSON PATH) AS value;"},"resultColumn":{"op":"literal","value":"value"},"input":{"op":"object","fields":{"sku":{"op":"path","path":"sku"}}}}}},
+        "work-price": {"op":"if","when":{"op":"greater-than","left":{"op":"literal","value":1},"right":{"op":"path","path":"quantity"}},
+          "then":{"op":"object","fields":{"decision":{"op":"literal","value":"INVALID_QUANTITY"},"unitCents":{"op":"literal","value":null},"subtotalCents":{"op":"literal","value":null},"discountCents":{"op":"literal","value":null},"taxCents":{"op":"literal","value":null},"totalCents":{"op":"literal","value":null}}},
+          "else":{"op":"if","when":{"op":"equals","left":{"op":"path","path":"read-price.status"},"right":{"op":"literal","value":"READ"}},
+            "then":{"op":"let","bindings":{"row":{"op":"path","path":"read-price.value.0"}},
+              "value":{"op":"if","when":{"op":"equals","left":{"op":"type","value":{"op":"path","from":"row","path":""}},"right":{"op":"literal","value":"null"}},
+                "then":{"op":"object","fields":{"decision":{"op":"literal","value":"UNPRICED"},"unitCents":{"op":"literal","value":null},"subtotalCents":{"op":"literal","value":null},"discountCents":{"op":"literal","value":null},"taxCents":{"op":"literal","value":null},"totalCents":{"op":"literal","value":null}}},
+                "else":{"op":"let","bindings":{
+                  "unit":{"op":"path","from":"row","path":"unit_cents"},
+                  "subtotal":{"op":"multiply","left":{"op":"path","from":"row","path":"unit_cents"},"right":{"op":"path","path":"quantity"}},
+                  "rate":{"op":"if","when":{"op":"greater-than","left":{"op":"path","path":"quantity"},"right":{"op":"literal","value":199}},"then":{"op":"literal","value":1000},"else":{"op":"if","when":{"op":"greater-than","left":{"op":"path","path":"quantity"},"right":{"op":"literal","value":49}},"then":{"op":"literal","value":500},"else":{"op":"literal","value":0}}},
+                  "discount":{"op":"let","bindings":{"n":{"op":"multiply","left":{"op":"path","from":"subtotal","path":""},"right":{"op":"path","from":"rate","path":""}},"q":{"op":"divide","left":{"op":"path","from":"n","path":""},"right":{"op":"literal","value":10000}},"twice":{"op":"multiply","left":{"op":"modulo","left":{"op":"path","from":"n","path":""},"right":{"op":"literal","value":10000}},"right":{"op":"literal","value":2}}},"value":{"op":"if","when":{"op":"greater-than","left":{"op":"path","from":"twice","path":""},"right":{"op":"literal","value":10000}},"then":{"op":"add","left":{"op":"path","from":"q","path":""},"right":{"op":"literal","value":1}},"else":{"op":"if","when":{"op":"equals","left":{"op":"path","from":"twice","path":""},"right":{"op":"literal","value":10000}},"then":{"op":"add","left":{"op":"path","from":"q","path":""},"right":{"op":"modulo","left":{"op":"path","from":"q","path":""},"right":{"op":"literal","value":2}}},"else":{"op":"path","from":"q","path":""}}}},
+                  "taxable":{"op":"subtract","left":{"op":"path","from":"subtotal","path":""},"right":{"op":"path","from":"discount","path":""}},
+                  "tax":{"op":"let","bindings":{"n":{"op":"multiply","left":{"op":"path","from":"taxable","path":""},"right":{"op":"path","from":"row","path":"tax_bp"}},"q":{"op":"divide","left":{"op":"path","from":"n","path":""},"right":{"op":"literal","value":10000}},"twice":{"op":"multiply","left":{"op":"modulo","left":{"op":"path","from":"n","path":""},"right":{"op":"literal","value":10000}},"right":{"op":"literal","value":2}}},"value":{"op":"if","when":{"op":"greater-than","left":{"op":"path","from":"twice","path":""},"right":{"op":"literal","value":10000}},"then":{"op":"add","left":{"op":"path","from":"q","path":""},"right":{"op":"literal","value":1}},"else":{"op":"if","when":{"op":"equals","left":{"op":"path","from":"twice","path":""},"right":{"op":"literal","value":10000}},"then":{"op":"add","left":{"op":"path","from":"q","path":""},"right":{"op":"modulo","left":{"op":"path","from":"q","path":""},"right":{"op":"literal","value":2}}},"else":{"op":"path","from":"q","path":""}}}}},
+                  "value":{"op":"object","fields":{"decision":{"op":"literal","value":"PRICED"},"unitCents":{"op":"path","from":"unit","path":""},"subtotalCents":{"op":"path","from":"subtotal","path":""},"discountCents":{"op":"path","from":"discount","path":""},"taxCents":{"op":"path","from":"tax","path":""},"totalCents":{"op":"add","left":{"op":"path","from":"taxable","path":""},"right":{"op":"path","from":"tax","path":""}}}}}}},
+            "else":{"op":"object","fields":{"decision":{"op":"literal","value":null},"unitCents":{"op":"literal","value":null},"subtotalCents":{"op":"literal","value":null},"discountCents":{"op":"literal","value":null},"taxCents":{"op":"literal","value":null},"totalCents":{"op":"literal","value":null}}}}}
+      }
+    }
+  ],
+  "parity": {
+    "returns": [
+      { "code": "unitPrice", "circuit": "unitCents", "scale": 100 },
+      { "code": "subtotal", "circuit": "subtotalCents", "scale": 100 },
+      { "code": "discount", "circuit": "discountCents", "scale": 100 },
+      { "code": "tax", "circuit": "taxCents", "scale": 100 },
+      { "code": "total", "circuit": "totalCents", "scale": 100 }
+    ],
+    "raises": { "Refused: INVALID_QUANTITY": "INVALID_QUANTITY", "Refused: UNPRICED": "UNPRICED", "DataAccessResourceFailureException": "WAREHOUSE_UNAVAILABLE" }
+  },
+  "examples": [
+    { "id": "fifty", "label": "50 bags of espresso beans", "test": "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/pricing/PricingServiceTest.java#takesFivePercentOffFromFiftyUnitsAndRoundsAHalfCentToEven", "args": { "sku": "CAF-10442", "quantity": 50 }, "given": { "sku": "CAF-10442", "quantity": 50 }, "answers": { "read-price": { "status": "READ", "value": [{ "sku": "CAF-10442", "unit_cents": 1849, "tax_bp": 825 }] } } },
+    { "id": "ten", "label": "10 bags, no discount", "args": { "sku": "CAF-10442", "quantity": 10 }, "given": { "sku": "CAF-10442", "quantity": 10 }, "answers": { "read-price": { "status": "READ", "value": [{ "sku": "CAF-10442", "unit_cents": 1849, "tax_bp": 825 }] } } },
+    { "id": "two-hundred", "label": "200 bags, 10% off", "args": { "sku": "CAF-10442", "quantity": 200 }, "given": { "sku": "CAF-10442", "quantity": 200 }, "answers": { "read-price": { "status": "READ", "value": [{ "sku": "CAF-10442", "unit_cents": 1849, "tax_bp": 825 }] } } },
+    { "id": "filters", "label": "120 boxes of filters", "args": { "sku": "FIL-20077", "quantity": 120 }, "given": { "sku": "FIL-20077", "quantity": 120 }, "answers": { "read-price": { "status": "READ", "value": [{ "sku": "FIL-20077", "unit_cents": 645, "tax_bp": 725 }] } } },
+    { "id": "unpriced", "label": "Paper cups, never priced", "test": "data/code/warehouse-service/src/test/java/com/brewsupply/warehouse/pricing/PricingServiceTest.java#refusesASkuWithNoListPrice", "args": { "sku": "CUP-30012", "quantity": 10 }, "given": { "sku": "CUP-30012", "quantity": 10 }, "answers": { "read-price": { "status": "READ", "value": null } } },
+    { "id": "zero", "label": "No units", "args": { "sku": "CAF-10442", "quantity": 0 }, "given": { "sku": "CAF-10442", "quantity": 0 }, "answers": {} },
+    { "id": "down", "label": "The database is down", "args": { "sku": "CAF-10442", "quantity": 50 }, "given": { "sku": "CAF-10442", "quantity": 50 }, "answers": { "read-price": { "status": "FAILED", "refusal": { "code": "SQL_CONNECTION_FAILED" } } } }
+  ],
+  "run": "fifty",
+  "kernels": [
+    { "id": "java", "word": "Java" },
+    { "id": "node", "word": "Node" },
+    { "id": "python", "word": "Python" },
+    { "id": "csharp", "word": "C#" },
+    { "id": "rust", "word": "Rust", "planned": true }
+  ]
+}

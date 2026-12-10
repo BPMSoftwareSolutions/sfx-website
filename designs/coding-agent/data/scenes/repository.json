@@ -1,0 +1,80 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "repository",
+  "short": "A whole repository",
+  "title": "Attach a Spring Boot repository, and get its circuit group",
+  "about": "The engineer makes a project for the warehouse service and attaches the repository as a zip. The agent reads it with the Java and Spring Boot profiles: three ways in and one member both routes reach, so four circuits, the pricing one capability the other two bind by reference. 87 of 89 constructs are read by rule and two by the model. Run beside the service itself on 25 examples, three differ, two of them the service's own tests: the model read HALF_EVEN as rounding a half cent up. The agent mends the shared pricing once, pins both callers to it, learns the rule, and reads the repository again, every construct by rule. Then place-order runs live with the pricing nested in it, and the project holds the group.",
+  "covers": ["project", "zip", "entries", "shared", "coverage", "group", "parity", "ratchet", "live"],
+  "tells": ["request", "progress", "difficulty", "result"],
+  "start": {},
+  "chapters": [
+    {
+      "id": "project",
+      "title": "A project for the repository",
+      "beats": [
+        { "id": "new", "say": "The engineer makes a project for the warehouse service from the sidebar's Projects, and names it.", "do": [{ "click": "act:new-project" }, { "wait": 300 }, { "type": "input:project", "text": "Warehouse service" }, { "wait": 300 }, { "click": "act:create-project" }] },
+        { "id": "page", "say": "The project's page: no source yet and no conversations. Its composer starts a conversation inside it.", "do": [{ "wait": 600 }] }
+      ]
+    },
+    {
+      "id": "attach",
+      "title": "Attach the repository",
+      "beats": [
+        { "id": "attach", "say": "From the + menu they attach the repository as a zip, and ask for it as capability circuits.", "do": [{ "click": "act:plus" }, { "wait": 300 }, { "click": "attach:warehouse-zip" }, { "wait": 300 }, { "type": "input:prompt", "text": "Turn this repository into capability circuits." }, { "wait": 300 }, { "click": "act:send" }] },
+        { "id": "plan", "say": "SideFX says what it will do: read the whole repository with the profiles, a circuit for every way in, what two share made one capability, and every circuit checked against the service first.", "do": [{ "clock": 1.5 }] }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read the repository",
+      "beats": [
+        { "id": "read", "say": "It reads the zip: 20 files, Java 21 and Spring Boot. Then where the code is entered: two routes and a schedule, and the pricing both routes reach.", "do": [{ "clock": 2.8 }] },
+        { "id": "files", "say": "The repository opened: its stack, the profiles that read it, and every file.", "do": [{ "click": "open:c1.1/repo" }] },
+        { "id": "entries", "say": "Where it's entered, and what found each: a Spring rule for the routes and the schedule, and the call graph for the pricing, which both routes reach.", "do": [{ "click": "open:c1.1/entries" }] },
+        { "id": "coverage", "say": "It reads every construct with the profiles' rules: 87 of 89. The two HALF_EVEN roundings match no rule yet, so the model reads them.", "do": [{ "clock": 2.2 }] },
+        { "id": "left", "say": "What the model was left: the discount's setScale(2, RoundingMode.HALF_EVEN), and what it wrote for it.", "do": [{ "click": "open:c1.1/coverage1" }, { "wait": 300 }, { "click": "open:c1.1/coverage1/m-price-order-line-discount" }] }
+      ]
+    },
+    {
+      "id": "lay-out",
+      "title": "Bind the calls, and lay out the group",
+      "beats": [
+        { "id": "bound", "say": "Each call is bound: the reads to sql-database-reader, the pricing to the group's own circuit, the purchase order to http-exchange. Nothing in the catalogue writes rows yet.", "do": [{ "clock": 3.6 }] },
+        { "id": "writer", "say": "The order's INSERT: what it weighed, and why none fits. It binds sql-database-writer, which the catalogue is asked to add.", "do": [{ "click": "open:c1.1/record" }] },
+        { "id": "drawn", "say": "It writes the rules as SEJ, lays out four circuits with Circuit Maintenance's engine, and draws them as a group.", "do": [{ "clock": 5.1 }] },
+        { "id": "group", "say": "The group: the orders, the quotes and the nightly reorder in a column, and the pricing to their right, an arrow from each step that binds it.", "do": [{ "click": "open:c1.1/group1" }] },
+        { "id": "chip", "say": "A chip opened: the pricing's own circuit, every field, step and outcome.", "do": [{ "click": "chip:c1.1/group1/c-price-order-line" }] }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it against the service",
+      "beats": [
+        { "id": "differs", "say": "It runs the service in Spring Boot and the circuits on the same 25 examples. Three differ, and it says why: the model read HALF_EVEN as rounding a half cent up.", "do": [{ "clock": 4.7 }] },
+        { "id": "test", "say": "The service's own test opened: 950.74 from the code, 950.73 from the circuit, member by member.", "do": [{ "click": "open:c1.1/difficulty" }] },
+        { "id": "mended", "say": "It mends the shared pricing once: the discount and the tax round a half cent to the even cent. Revision 2.", "do": [{ "clock": 2.1 }] },
+        { "id": "learned", "say": "It pins the orders and the quotes to the new pricing, and learns a Java rule, so no model reads HALF_EVEN again.", "do": [{ "clock": 1.8 }] },
+        { "id": "rule", "say": "The rule opened: its pattern, the SEJ every half-even rounding becomes, and the example that taught it.", "do": [{ "click": "open:c1.1/rule" }] },
+        { "id": "same", "say": "It reads the repository again, every construct by rule, and runs both again: all 25 the same. It asks before running live.", "do": [{ "clock": 6.3 }] }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Run it live",
+      "beats": [
+        { "id": "approve", "say": "The engineer says run it.", "do": [{ "click": "approve:c1.1/ready" }] },
+        { "id": "admitted", "say": "Café Ritual's order is admitted on place-order r2. The group is drawn as it runs: place-order lit, the pricing waiting.", "do": [{ "clock": 1 }] },
+        { "id": "nested", "say": "The stock is read and the order checks out. The price step invokes the shared circuit, and it lights, nested in the run: PRICED, 950.74.", "do": [{ "clock": 4.3 }] },
+        { "id": "ended", "say": "The order row is written and the bags reserved. PLACED, as the service does.", "do": [{ "clock": 3.1 }] },
+        { "id": "finished", "say": "It finishes: what changed, what was checked, and what's still open.", "do": [{ "clock": 0.6 }] }
+      ]
+    },
+    {
+      "id": "kept",
+      "title": "The project holds it",
+      "beats": [
+        { "id": "held", "say": "Back on the project's page: the zip, the circuit group at r2 read entirely by rule, and the conversation that made it.", "do": [{ "click": "crumb:p1" }] }
+      ]
+    }
+  ]
+}
