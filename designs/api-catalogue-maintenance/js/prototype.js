@@ -44,7 +44,7 @@ const LIGHTS = Object.keys(D.engine.surface.lights);
 const UI = 'acm-sql-ui';
 const keptUi = (() => { if (q.get('scene')) return undefined; try { return JSON.parse(localStorage.getItem(UI) ?? 'null') ?? undefined; } catch { return undefined; } })();
 /** @type {any} */
-let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('sel') ? { sel: q.get('sel') } : {}), ...(q.get('view') === 'sql' ? { sql: q.get('db') ?? true } : {}), ...(q.get('view') === 'gcp' ? { area: 'gcp' } : {}), framed, ui: keptUi });
+let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get('sel') ? { sel: q.get('sel') } : {}), ...(q.get('view') === 'sql' ? { sql: q.get('db') ?? true } : {}), ...(q.get('view') === 'gcp' || q.get('view') === 'estimate' ? { area: q.get('view') } : {}), framed, ui: keptUi });
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
 const cam = { drawing: '', key: '', /** @type {any} */ box: null, follow: true, glide: 0 };
 let runTok = 0;

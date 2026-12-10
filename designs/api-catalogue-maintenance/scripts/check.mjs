@@ -44,6 +44,7 @@ const { findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL
 const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
+const { estimateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/bill.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -123,6 +124,36 @@ const K = D.kinds;
     else if (!fs.existsSync(path.join(ROOT, A.url.replace(/^\//, '')))) found.push(`${id}: no file at ${A.url}`);
   }
   report(`every one of the ${named.size} pictures named is retained, with its file`, found);
+}
+
+// ------------------------------------------------------------------ the bill
+{
+  // Every line's tier, price and setting is one the data has; every stage sets settings to choices they have; a cited doc exists.
+  const found = [];
+  const Sc = D.scale, B = Sc.bill, tier = (/** @type {string} */ id) => Sc.tiers.find((/** @type {any} */ t) => t.id === id);
+  const setting = (/** @type {string} */ t, /** @type {string} */ s) => tier(t)?.settings.find((/** @type {any} */ x) => x.id === s);
+  /** @param {any} c @param {string} where */
+  const cond = (c, where) => { if (c.all || c.any) (c.all ?? c.any).forEach((/** @type {any} */ x) => cond(x, where)); else if (c.not) cond(c.not, where); else if (c.tier && !setting(c.tier, c.setting)) found.push(`${where}: no setting ${c.tier}.${c.setting}`); };
+  for (const l of B.lines) {
+    if (!tier(l.tier)) { found.push(`line ${l.id}: no tier ${l.tier}`); continue; }
+    if (l.when) cond(l.when, `line ${l.id}`);
+    for (const x of l.terms) {
+      for (const p of typeof x.price === 'string' ? [x.price] : Object.values(x.price.prices)) if (!B.prices[/** @type {string} */ (p)]) found.push(`line ${l.id}: no price ${p}`);
+      for (const s of [x.setting, x.double?.setting, typeof x.price === 'object' ? x.price.setting : null].filter(Boolean)) if (!setting(l.tier, s)) found.push(`line ${l.id}: no setting ${l.tier}.${s}`);
+      if (x.when) cond(x.when, `line ${l.id}`);
+      for (const b of x.by ?? []) cond(b.when, `line ${l.id}`);
+    }
+  }
+  for (const st of Sc.stages) for (const [t, set] of Object.entries(st.set ?? {})) for (const [s, v] of Object.entries(/** @type {any} */ (set))) {
+    const x = setting(t, s);
+    if (!x) found.push(`stage ${st.n}: no setting ${t}.${s}`);
+    else if (!x.choices.some((/** @type {any} */ c) => c.value === v)) found.push(`stage ${st.n}: ${t}.${s} has no choice ${JSON.stringify(v)}`);
+  }
+  for (const st of Sc.stages) if (st.cost && !Sc.load.costs.some((/** @type {any} */ c) => c.id === st.cost)) found.push(`stage ${st.n}: no cost of a request ${st.cost}`);
+  const docs = path.resolve(ROOT, '..', 'sfx-api', 'docs', 'scale');
+  const cited = new Set([...Object.values(B.prices).map((/** @type {any} */ p) => p.from), ...B.commitments.map((/** @type {any} */ c) => c.from), ...B.lines.flatMap((/** @type {any} */ l) => l.terms.flatMap((/** @type {any} */ x) => (x.by ?? []).map((/** @type {any} */ b) => b.from)))].filter(Boolean));
+  if (fs.existsSync(docs)) for (const c of cited) { const [file, anchor] = String(c).split('#'); const md = path.join(docs, file); if (!fs.existsSync(md)) found.push(`${c}: no ${file} in sfx-api's docs/scale`); else if (!fs.readFileSync(md, 'utf8').split('\n').some((h) => /^#+ /.test(h) && h.replace(/^#+ /, '').toLowerCase().replace(/[^a-z0-9 -]/g, '').trim().replace(/ /g, '-') === anchor)) found.push(`${c}: ${file} has no heading ${anchor}`); }
+  report(`the bill: its ${B.lines.length} lines, ${Object.keys(B.prices).length} prices and the stages' settings name what the data holds, and every price it cites is a heading of sfx-api's docs`, found);
 }
 
 // ------------------------------------------------------------------ references
@@ -238,6 +269,37 @@ const K = D.kinds;
         ...(credOf(S, D, ref)?.stored?.version === D.kinds.areas.credentials.simulated.version + 1 ? [] : [`${ref} is not at version ${D.kinds.areas.credentials.simulated.version + 1}`]),
         ...(revisionsOf(S, D).length === revisionsOf(S0, D).length + 1 ? [] : ['no revision was released']),
         ...(S.X.active === S0.X.active ? [] : [`it ends serving revision ${S.X.active}, not ${S0.X.active}`]),
+      ]);
+    }
+    // A scene of the estimate says only amounts its screens show: each, cents and all, on the screen its beat leaves.
+    const saidOff = !scene.covers.includes('estimate') ? [] : beats.flatMap((/** @type {any} */ b) => [...String(b.say).matchAll(/\$[\d,]+(?:\.\d+)?/g)].map((m) => [b.id, m[0]]).filter(([bid, amt]) => !view(after[bid], D).includes(amt)).map(([bid, amt]) => `beat ${bid} says ${amt}, which its screen does not show`));
+    if (scene.covers.includes('estimate')) report(`scene ${id}: every amount it says is on the screen its beat leaves`, saidOff);
+    /** The Pods a side runs, in all. @param {any} s @param {'down' | 'up'} end */
+    const podsAt = (s, end) => estimateOf(s, D).scaled.est[end].pods.reduce((a, /** @type {any} */ p) => a + p.n, 0);
+    if (id === 'scaled-up') {
+      const X5 = estimateOf(after['stage-5'], D), cap = estimateOf(after['most-16'], D).scaled.est.up.pods.find((/** @type {any} */ p) => p.tier === 'request')?.n;
+      report('scene scaled-up: today scales neither way, stage 5 scales up past its floor and costs more an hour up than down, and a cap holds the request tier to it', [
+        ...(podsAt(after.open, 'up') === podsAt(after.open, 'down') ? [] : ['today scales up']),
+        ...(podsAt(after['stage-5'], 'up') > podsAt(after['stage-5'], 'down') && X5.scaled.est.up.hour > X5.scaled.est.down.hour ? [] : ['stage 5 does not scale up past its floor, or costs no more an hour up']),
+        ...(cap === 16 ? [] : [`capped at 16, the request tier runs ${cap} Pods at the peak`]),
+      ]);
+    }
+    if (id === 'scaled-down') {
+      const h = (/** @type {any} */ s) => estimateOf(s, D).scaled.est.down.hour;
+      report('scene scaled-down: each step down costs less an hour, the workers reach zero, too far down raises its finding and the repair clears it', [
+        ...(h(after.zero) < h(after.down) && h(after.smaller) < h(after.repair) && h(after.commit) < h(after.smaller) ? [] : ['a step down did not cost less an hour']),
+        ...(estimateOf(after.zero, D).scaled.est.down.pods.find((/** @type {any} */ p) => p.tier === 'workers')?.n === 0 ? [] : ['the workers did not scale to zero']),
+        ...(estimateOf(after['floor-1'], D).found.length && !estimateOf(after.repair, D).found.length ? [] : ['one Pod at rest raised no finding, or its repair left one standing']),
+      ]);
+    }
+    if (id === 'estimate') {
+      // The estimate starts as today; its last change is staged as the estimate had it.
+      const X0 = estimateOf(after.estimate, D), last = beats.findLast((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'stage'));
+      const ch = after[last?.id ?? '']?.X.staged.at(-1), was = estimateOf(after[beats[beats.indexOf(last) - 2]?.id ?? ''], D);
+      report('scene estimate: it starts as today, and the change it stages carries the estimate\'s values', [
+        ...(Math.round(X0.est.month) === Math.round(X0.now.month) && !X0.changed.length ? [] : ['the estimate does not start as today']),
+        ...(ch && JSON.stringify(ch.now) === JSON.stringify(was.Q[ch.key]) ? [] : [`the staged change ${ch?.key ?? '(none)'} is not the estimate's values`]),
+        ...(estimateOf(S, D).E.basis === 'staged' && estimateOf(S, D).changed.every((/** @type {any} */ c) => c.tier === ch?.key) ? [] : ['the estimate from what is staged is not the staged change']),
       ]);
     }
     if (id === 'scale') {

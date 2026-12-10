@@ -1,0 +1,116 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "scaled-down",
+  "short": "Scaled down",
+  "title": "The platform scaled down between peaks, how far it can go, and what each step saves",
+  "about": "Stage 5 with 10K users for four hours a day, scaled down between peaks to its floor. The C# workers scale to zero on GKE 1.37. One request Pod would save more, and a finding says why it can’t: its repair puts two Pods in two zones back. Smaller Pods, a one-year commitment on the floor, and fewer hours scaled up each bring the month down.",
+  "covers": [
+    "gcp",
+    "estimate",
+    "scaling",
+    "tier",
+    "finding"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "floor",
+      "title": "Down to the floor",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Start from stage 5, with 10K users for four hours a day: $2,485 a month.",
+          "do": [
+            {
+              "click": "view:gcp"
+            },
+            {
+              "click": "act:estimate"
+            },
+            {
+              "click": "est:basis:stage:5"
+            },
+            {
+              "click": "est:hours:4"
+            }
+          ]
+        },
+        {
+          "id": "down",
+          "say": "Between peaks the platform scales down to its floor: 2 request Pods in two zones, a C# worker and the singletons. That’s $1.40 an hour.",
+          "do": [
+            {
+              "click": "scale:down"
+            }
+          ]
+        },
+        {
+          "id": "zero",
+          "say": "On GKE 1.37 the C# workers can scale to zero between peaks. Scaled down falls to $1.33 an hour and the month to $2,448. Scaled up, the workers come back for the runs.",
+          "do": [
+            {
+              "click": "what:workers:csharp:0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "too-far",
+      "title": "Too far down",
+      "beats": [
+        {
+          "id": "floor-1",
+          "say": "One request Pod at rest would save more: $1.09 an hour. But a finding comes up: one Pod in one zone can’t stay available, and every rollout takes it down.",
+          "do": [
+            {
+              "click": "what:request:floor:1"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "say": "Its repair puts the floor back: two Pods in two zones, $1.33 an hour.",
+          "do": [
+            {
+              "click": "finding:one-pod"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smaller",
+      "title": "Smaller, committed, and fewer hours up",
+      "beats": [
+        {
+          "id": "smaller",
+          "say": "Smaller Pods, 2 vCPU each, scale down further: $1.13 an hour at rest. Scaled up it takes 30 of them, at $11.68 an hour.",
+          "do": [
+            {
+              "click": "what:request:cpu:2"
+            }
+          ]
+        },
+        {
+          "id": "commit",
+          "say": "The floor runs all month, so a one-year commitment takes 28% off it: $1.03 an hour scaled down. The Pods it scales up to stay at the list price.",
+          "do": [
+            {
+              "click": "est:commit:one"
+            }
+          ]
+        },
+        {
+          "id": "hours",
+          "say": "The fewer hours it spends scaled up, the smaller the month: an hour a day comes to $1,076.",
+          "do": [
+            {
+              "click": "est:hours:1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

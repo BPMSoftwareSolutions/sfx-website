@@ -18,6 +18,7 @@ import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsO
 import { catalogPopupOf, cmdKey, commitOf, formOf, lensOf, partOf } from './lens.js';
 import { areaLensOf, areaOf, areaPopupOf, drawArea, engStep } from './areas.js';
 import { drawGcp, gcpCrumbOf, gcpLensOf, gcpPopupOf, gcpStep, isGcp } from './gcp-draw.js';
+import { drawEstimate, estimateCrumbOf, estimateLensOf, estimatePopupOf, estimateStep } from './estimate-draw.js';
 import { gcpOf } from './gcp.js';
 import { engineeringOf } from './engineering.js';
 import { sqlOf, sqlStep, tabOf } from './sql.js';
@@ -52,6 +53,8 @@ export function step(S, c, D) {
   const Tw = D.surface.toasts, refresh = D.catalogue.host.store.refreshSeconds;
   const q = sqlStep(T, c, D);
   if (q) return q;
+  const es = estimateStep(T, c, D);
+  if (es) return es;
   const g = gcpStep(T, c, D);
   if (g) return g;
   const e = engStep(T, c, D);
@@ -134,6 +137,7 @@ export function circuitOf(S, D) {
 /** The popup a part opens on hover or focus. @param {any} S @param {any} D @param {string} t */
 export function popupOf(S, D, t) {
   if (S.view === 'area' && areaOf(D, S.area).kind === 'gcp') return gcpPopupOf(S, D, t);
+  if (S.view === 'area' && areaOf(D, S.area).kind === 'estimate') return estimatePopupOf(S, D, t);
   if (S.view === 'area' || S.view === 'sql') return areaPopupOf(S, D, t);
   if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
   return catalogPopupOf(S, D, t);
@@ -154,7 +158,7 @@ export function view(S, D) {
     const A = areaOf(D, S.area);
     if (A.within) { const O = areaOf(D, A.within); crumbs.push(btn('crumb:within', { area: A.within }, `${icon(O.glyph)}<span>${esc(O.word)}</span>`, 'crumb')); }
     crumbs.push(btn('crumb:area', { area: S.area }, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `crumb${!S.sel ? ' here' : ''}`));
-    if (S.sel) crumbs.push(`<span class="crumb here">${esc(A.kind === 'gcp' ? gcpCrumbOf(S, D) : kind === 'res' ? (key ?? '').split('#')[1] : key ?? '')}</span>`);
+    if (S.sel) crumbs.push(`<span class="crumb here">${esc(A.kind === 'gcp' ? gcpCrumbOf(S, D) : A.kind === 'estimate' ? estimateCrumbOf(S, D) : kind === 'res' ? (key ?? '').split('#')[1] : key ?? '')}</span>`);
   }
   if (S.view === 'sql') {
     crumbs.push(btn('crumb:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `crumb${!tabOf(S) ? ' here' : ''}`));
@@ -173,9 +177,9 @@ export function view(S, D) {
   const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false, S.view === 'catalogue'], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap, S.view === 'circuit'], ['area', { area: S.area && plain(S.area) ? S.area : D.kinds.areas.order.find(plain) }, D.surface.catalogue.rows.engineering.glyph, false, S.view === 'area' && !gcp], ['gcp', { area: cloud }, D.kinds.areas[cloud].glyph, false, gcp], ['sql', { sql: true }, 'database', false, S.view === 'sql']];
   const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off, here]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${here ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[gcp ? 'gcp' : S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
   if (S.view === 'sql') return `${S.Q.ui.full ? '' : `${top}${viewbar}`}<main class="stage v-sql${S.Q.ui.full ? ' is-full' : ''}"><div class="canvas" data-canvas="sql">${drawSql(S, D)}</div></main>${S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : ''}`;
-  const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp';
-  const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
-  const below = S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D);
+  const cloudy = S.view === 'area' && areaOf(D, S.area).kind === 'gcp', costed = S.view === 'area' && areaOf(D, S.area).kind === 'estimate';
+  const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : cloudy ? drawGcp(S, D) : costed ? drawEstimate(S, D) : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
+  const below = S.view === 'area' && S.panel !== 'changes' ? (cloudy ? gcpLensOf(S, D) : costed ? estimateLensOf(S, D) : areaLensOf(S, D)) : lensOf(S, D);
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
   return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
 }

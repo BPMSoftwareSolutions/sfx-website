@@ -1,0 +1,113 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "scaled-up",
+  "short": "Scaled up",
+  "title": "The platform scaled up, beside it scaled down, and what each costs an hour",
+  "about": "The estimate puts Google Cloud scaled down (at rest, between peaks) beside it scaled up (at the peak), every Pod a dot and each side priced an hour. Today it doesn’t scale: one Pod either way. Stage 5 scales: down to its floor, up to 25 request Pods and 67 workers for 10K users. Then a cap on the request tier, a smaller peak, and the month with eight hours a day scaled up.",
+  "covers": [
+    "gcp",
+    "estimate",
+    "scaling",
+    "tier",
+    "load"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "today",
+      "title": "Today it doesn’t scale",
+      "beats": [
+        {
+          "id": "open",
+          "say": "The estimate puts the platform scaled down beside it scaled up. Today they’re the same: one Pod, $0.85 an hour at rest and $0.89 for 10K users, most of whom it turns away.",
+          "do": [
+            {
+              "click": "view:gcp"
+            },
+            {
+              "click": "act:estimate"
+            }
+          ]
+        },
+        {
+          "id": "hover",
+          "say": "Hover a side for its Pods, tier by tier, and what the platform costs an hour held there.",
+          "do": [
+            {
+              "hover": "scale:up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elastic",
+      "title": "Stage 5 scales",
+      "beats": [
+        {
+          "id": "stage-5",
+          "say": "Start from stage 5. Scaled down, it falls back to 2 request Pods in two zones, a C# worker and the singletons: $1.40 an hour. Scaled up for 10K users, it runs 25 request Pods and 67 workers: $13.45 an hour.",
+          "do": [
+            {
+              "click": "est:basis:stage:5"
+            }
+          ]
+        },
+        {
+          "id": "up",
+          "say": "The scaled-up side’s lens: each tier’s Pods, the cost an hour, and the settings that scale it, tier by tier.",
+          "do": [
+            {
+              "click": "scale:up"
+            }
+          ]
+        },
+        {
+          "id": "most-16",
+          "say": "Cap the request tier at 16 Pods. Scaled up, it costs $11.22 an hour, and it meets one class fewer at the peak.",
+          "do": [
+            {
+              "click": "what:request:most:16"
+            }
+          ]
+        },
+        {
+          "id": "most-800",
+          "say": "Put the cap back at 800. The autoscaler only goes as far as the load needs: 25 Pods.",
+          "do": [
+            {
+              "click": "what:request:most:800"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loads",
+      "title": "How far up, and for how long",
+      "beats": [
+        {
+          "id": "ten",
+          "say": "At ten times today’s busiest hour it barely scales up: 2 request Pods and 2 workers, $1.47 an hour.",
+          "do": [
+            {
+              "click": "est:load:ten"
+            }
+          ]
+        },
+        {
+          "id": "month",
+          "say": "Eight hours a day scaled up for 10K users, and the rest scaled down, comes to $3,951 a month, against $632 today.",
+          "do": [
+            {
+              "click": "est:load:peak"
+            },
+            {
+              "click": "est:hours:8"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

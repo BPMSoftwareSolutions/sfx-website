@@ -572,6 +572,7 @@
         "identity",
         "gcp",
         "infrastructure",
+        "estimate",
         "credentials",
         "declarations",
         "releases",
@@ -678,6 +679,27 @@
             },
             "read": { "type": "string", "pattern": "^infra/" },
             "match": { "type": "string", "minLength": 1 }
+          }
+        },
+        "estimate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "glyph", "tone", "kind", "about", "capabilities", "within"],
+          "description": "The estimate: what Google Cloud would cost beside what it costs today, priced by data/scale.json bill. One level under Google Cloud.",
+          "properties": {
+            "word": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "within": { "const": "gcp" },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "tone": { "$ref": "#/$defs/tone" },
+            "art": { "$ref": "#/$defs/art" },
+            "kind": { "const": "estimate" },
+            "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            }
           }
         },
         "credentials": {

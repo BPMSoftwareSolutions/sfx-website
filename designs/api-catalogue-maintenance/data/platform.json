@@ -12,14 +12,14 @@
     "cluster": "sfx-api-staging",
     "namespace": "sfx-api",
     "origin": "https://api-staging.sidefx.io/sfx/v1",
-    "revision": 13,
+    "revision": 14,
     "mode": "Autopilot"
   },
   "workload": {
     "deployment": "sfx-api",
     "replicas": 1,
     "strategy": "Recreate",
-    "image": "sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c",
+    "image": "sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d",
     "api": {
       "cpu": "4",
       "memory": "8Gi",

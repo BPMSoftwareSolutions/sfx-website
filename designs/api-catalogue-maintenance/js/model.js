@@ -36,6 +36,11 @@ export const commandOf = (E, id) => E.commands.find((/** @type {any} */ c) => c.
 export const genOf = (S, id) => S.gens.find((/** @type {any} */ g) => g.id === id) ?? null;
 /** The generation the pointer names. @param {any} S */
 export const activeOf = (S) => genOf(S, S.pointer);
+/**
+ * A capability as the screens show it: served today once the active catalogue names it as a command (developed and activated here), else as
+ * kinds.json records it. @param {any} S @param {any} D @param {string} id
+ */
+export const capOf = (S, D, id) => { const C = D.kinds.areas.capabilities[id]; return C && activeOf(S)?.commands.includes(id) ? { ...C, status: 'exists' } : C; };
 
 /** Where a generation stands now: active where the pointer names it, refused where its activation was, a candidate until it is first served, else as the record left it. @param {any} S @param {any} g */
 export function stateOf(S, g) {

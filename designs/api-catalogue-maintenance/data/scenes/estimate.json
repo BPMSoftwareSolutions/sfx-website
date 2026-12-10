@@ -1,0 +1,249 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "estimate",
+  "short": "Estimate the cost",
+  "title": "Google Cloud today, beside the configuration you make, priced line by line",
+  "about": "What Google Cloud costs today, as a bill: every product by its logo, each tier’s lines, a bar for today and one for the estimate. The estimate starts from a stage of the roadmap and takes a peak: stage 4 at rest, then 10K users for four hours a day, stage 5 elastic at stage 2’s cost of a request and at today’s, stage 6’s Cloud SQL with a standby, and a one-year commitment. Then, from today, the vault on Filestore: its finding repaired in the estimate, staged as a change on Google Cloud from the estimate’s values, planned, and priced against today.",
+  "covers": [
+    "gcp",
+    "estimate",
+    "tier",
+    "plan",
+    "stage",
+    "load"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "today",
+      "title": "Today’s bill",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Google Cloud costs $621 a month as it runs today. Estimate the cost opens that as a bill, line by line.",
+          "do": [
+            {
+              "click": "view:gcp"
+            }
+          ]
+        },
+        {
+          "id": "estimate",
+          "say": "Each product on the bill stands in its tier, by its logo, with a bar for today and one for the estimate. They match until you change something.",
+          "do": [
+            {
+              "click": "act:estimate"
+            }
+          ]
+        },
+        {
+          "id": "azure",
+          "say": "Hover a line for its terms and where its price comes from. Azure SQL is $410 a month, as Azure billed the two databases.",
+          "do": [
+            {
+              "hover": "line:azure-sql"
+            }
+          ]
+        },
+        {
+          "id": "disk",
+          "say": "sfx-api’s docs don’t price the vault’s disk, so the design assumes a price and marks it. The backend reads the real one from Google’s price catalogue.",
+          "do": [
+            {
+              "click": "line:disk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "title": "From a stage of the roadmap",
+      "beats": [
+        {
+          "id": "stage-4",
+          "say": "Start from stage 4: two Pods in two zones, Valkey for shared state and Filestore for the vault. That’s $930 a month, $308 more than today.",
+          "do": [
+            {
+              "click": "crumb:area"
+            },
+            {
+              "click": "est:basis:stage:4"
+            }
+          ]
+        },
+        {
+          "id": "peak",
+          "say": "Now give it a peak: 10K users for four hours a day. Stage 4 doesn’t scale, so its two Pods turn most of them away. It’s cheap, and it misses all five classes the load test measures.",
+          "do": [
+            {
+              "click": "est:load:peak"
+            },
+            {
+              "click": "est:hours:4"
+            }
+          ]
+        },
+        {
+          "id": "stage-5",
+          "say": "Stage 5 makes the tiers elastic. At stage 2’s cost of a request the peak takes 25 Pods, and the month comes to $2,485. Four of the five classes are met.",
+          "do": [
+            {
+              "click": "est:basis:stage:5"
+            }
+          ]
+        },
+        {
+          "id": "today-cost",
+          "say": "Without stage 2’s work a request costs what it does today. The same peak takes all 800 Pods, and the month is $25,832. The autoscaler can’t fix the cost of a request.",
+          "do": [
+            {
+              "click": "est:cost:today"
+            }
+          ]
+        },
+        {
+          "id": "loads",
+          "say": "Back at stage 2’s cost. Each load shows its Pods, its cost an hour and the classes it meets, today against the estimate.",
+          "do": [
+            {
+              "click": "est:cost:null"
+            },
+            {
+              "hover": "load:peak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "databases",
+      "title": "The databases",
+      "beats": [
+        {
+          "id": "stage-6",
+          "say": "Stage 6 moves both databases to Cloud SQL for SQL Server, at 4 vCPU and 16 GiB. That’s $596 a month against Azure’s $410.",
+          "do": [
+            {
+              "click": "est:basis:stage:6"
+            }
+          ]
+        },
+        {
+          "id": "sql",
+          "say": "Most of it’s the license: $380 of Standard, billed for at least four vCPU. Every price here comes from sfx-api’s database decision.",
+          "do": [
+            {
+              "click": "line:cloud-sql"
+            }
+          ]
+        },
+        {
+          "id": "ha",
+          "say": "A standby in a second zone doubles the vCPU and the memory, not the license. The line comes to $813.",
+          "do": [
+            {
+              "click": "what:data:ha:regional"
+            }
+          ]
+        },
+        {
+          "id": "commit",
+          "say": "A one-year commitment takes 28% off the Pods that run all month. The peak’s extra Pods stay at the list price, and the month falls to $2,762.",
+          "do": [
+            {
+              "click": "crumb:area"
+            },
+            {
+              "click": "est:commit:one"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-it",
+      "title": "From the estimate to a plan",
+      "beats": [
+        {
+          "id": "reset",
+          "say": "Start over from today, and change one tier.",
+          "do": [
+            {
+              "click": "act:reset"
+            }
+          ]
+        },
+        {
+          "id": "vault",
+          "say": "The vault’s lens: its disk, about $4 a month, and every setting it has.",
+          "do": [
+            {
+              "click": "tier:vault"
+            }
+          ]
+        },
+        {
+          "id": "filestore",
+          "say": "Put /home on Filestore zonal: $73 a month against the disk’s $4. A finding comes up: on shared storage, two writers would race.",
+          "do": [
+            {
+              "click": "what:vault:storage:filestore-zonal"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "say": "Its repair is one click: one writer role. The estimate takes it, and nothing stands on the vault now.",
+          "do": [
+            {
+              "click": "finding:key-race"
+            }
+          ]
+        },
+        {
+          "id": "stage-it",
+          "say": "Stage this change opens the vault’s editor on Google Cloud, with the estimate’s values in it.",
+          "do": [
+            {
+              "click": "act:stage"
+            }
+          ]
+        },
+        {
+          "id": "planned",
+          "say": "Plan it. The plan lists every object the change makes, with each setting before and after.",
+          "do": [
+            {
+              "click": "plan"
+            }
+          ]
+        },
+        {
+          "id": "staged",
+          "say": "Staged beside every other change. It’s applied only from its plan.",
+          "do": [
+            {
+              "click": "stage"
+            }
+          ]
+        },
+        {
+          "id": "staged-basis",
+          "say": "Back in the estimate, start from what’s staged: the vault’s change, $69 a month more than today.",
+          "do": [
+            {
+              "click": "tile:t-month"
+            },
+            {
+              "click": "crumb:area"
+            },
+            {
+              "click": "est:basis:staged"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

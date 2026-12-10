@@ -15,6 +15,8 @@
  *   host                the catalogue's host row (GKE, Cloud Storage, the kernels' logos) hovered, its lens with a kernel hovered, the store's lens,
  *                       and the Engineering row
  *   sql                 SQL: Object Explorer and the toolbar's databases by the SQL Server logo
+ *   estimate            the estimate: today's bill, stage 5 at 10K users for four hours a day with a line hovered, Cloud SQL's terms at stage 6,
+ *                       and the vault's change with its finding, repaired in the estimate
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
  *   play-<scene>        the scene played by its player at speed, a shot every few seconds
  *
@@ -85,6 +87,15 @@ const LOOKS = [
     await click(page, '[data-t="host:host"]'); await page.sleep(900); await hover(page, '[data-t="ico:h-kernels:node"]'); await page.sleep(500); await shot('kernels');
     await hover(page, '[data-t="area:sql"]'); await page.sleep(500); await shot('engineering');
     await page.goto(`${page.base}prototype.html?sel=host:store&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600); await shot('store');
+  } },
+  { name: 'estimate', address: 'prototype.html?view=estimate', async take(page, shot) {
+    await page.sleep(2600); await shot('today');
+    await click(page, '[data-t="est:basis:stage:5"]'); await page.sleep(500); await click(page, '[data-t="est:load:peak"]'); await page.sleep(500); await click(page, '[data-t="est:hours:4"]'); await page.sleep(900); await shot('stage-5');
+    await hover(page, '[data-t="line:request-pods"]'); await page.sleep(500); await shot('line-hover');
+    await click(page, '[data-t="est:basis:stage:6"]'); await page.sleep(700); await click(page, '[data-t="line:cloud-sql"]'); await page.sleep(900); await shot('cloud-sql');
+    await page.goto(`${page.base}prototype.html?view=estimate&sel=tier:vault&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600);
+    await click(page, '[data-t="what:vault:storage:filestore-zonal"]'); await page.sleep(900); await shot('vault-finding');
+    await click(page, '[data-t="finding:key-race"]'); await page.sleep(900); await shot('vault-repaired');
   } },
   { name: 'sql', address: 'prototype.html?view=sql', async take(page, shot) {
     await page.sleep(2600); await shot('explorer');

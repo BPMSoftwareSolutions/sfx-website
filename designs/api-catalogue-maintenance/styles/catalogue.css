@@ -561,3 +561,26 @@ button.sx-g { cursor: pointer; }
 .tile.gp-row .pop, .tile.gp-row:hover .pop, .tile.gp-row:focus-visible .pop, .tile.gp-row.is-hover .pop { display: none; }
 .pop-float > span { white-space: pre-wrap; word-break: break-word; color: var(--ink); }
 .pop-float > em { color: var(--ink3); font-style: normal; font-size: 11.5px; }
+
+/* The estimate: today and the estimate side by side, a bar each on one scale, the difference by which way it goes. */
+.es .chip { --tone: var(--blue); }
+.es .es-big { font-size: 26px; }
+.es .es-pod { fill: var(--cyan); }
+.es .es-scale.s-down { --tone: var(--blue); } .es .es-scale.s-up { --tone: var(--cyan); }
+.es-what-t { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 13px; }
+.es .es-group-box { fill: color-mix(in srgb, var(--panel2) 70%, transparent); stroke: var(--line2); stroke-width: 1.5; }
+.es .es-group { cursor: pointer; } .es .es-group:hover .es-group-box, .es .es-group:focus-visible .es-group-box { stroke: var(--cyan); }
+.es .es-group.is-on .es-group-box { stroke: var(--cyan); stroke-width: 2.5; } .es .es-group.is-off { opacity: 0.55; }
+.es .es-tot.d-up { --tone: var(--amber); } .es .es-tot.d-up .es-big { fill: var(--amber); }
+.es .es-tot.d-down { --tone: var(--green); } .es .es-tot.d-down .es-big { fill: var(--green); }
+.es .es-lab { fill: var(--ink3); font-size: 11px; }
+.es .es-amt { fill: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.es .es-amt.none { fill: var(--ink3); font-weight: 400; }
+.es .es-bar.now { fill: color-mix(in srgb, var(--ink3) 60%, transparent); }
+.es .es-bar.est { fill: var(--cyan); }
+.es .es-delta { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.es .es-delta.d-up { fill: var(--amber); } .es .es-delta.d-down { fill: var(--green); }
+.es .es-assumed { color: var(--amber); }
+.es .es-load.chosen { --tone: var(--cyan); } .es .es-load.chosen .chip-box { stroke-width: 3; }
+.es-ctl .fld { margin-bottom: 10px; }
+.es-what .gp-fld.changed > span { color: var(--amber); }

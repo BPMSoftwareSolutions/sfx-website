@@ -336,7 +336,7 @@
       "tone": "teal",
       "kind": "gcp",
       "about": "Where sfx-api runs: GKE Autopilot in us-east4. Each tier’s settings, Pods and cost, the findings they raise, the nine classes of service and the roadmap to 10K users.",
-      "capabilities": ["read-gcp-platform", "plan-gke-workload", "apply-gke-workload-plan", "plan-infrastructure", "apply-infrastructure-plan", "read-infrastructure-state", "read-gcp-cost", "run-declared-load-test", "read-service-levels", "publish-host-capabilities", "execute-estate-sql"]
+      "capabilities": ["read-gcp-platform", "plan-gke-workload", "apply-gke-workload-plan", "plan-infrastructure", "apply-infrastructure-plan", "read-infrastructure-state", "estimate-gcp-cost", "read-gcp-cost", "run-declared-load-test", "read-service-levels", "publish-host-capabilities", "execute-estate-sql"]
     },
     "infrastructure": {
       "word": "OpenTofu",
@@ -349,6 +349,15 @@
       "match": "\\.tf$",
       "about": "The OpenTofu configuration of SideFX on Google Cloud, a revision to a folder. A change is a file edited whole, planned (what it would create, change and destroy), then applied from that plan.",
       "capabilities": ["plan-infrastructure", "apply-infrastructure-plan", "read-infrastructure-state"]
+    },
+    "estimate": {
+      "word": "Estimate",
+      "glyph": "receipt",
+      "within": "gcp",
+      "tone": "teal",
+      "kind": "estimate",
+      "about": "What Google Cloud would cost a month, beside what it costs today: start from what runs now, the staged changes or a stage of the roadmap, change any setting, choose the peak and its hours, a request’s cost and a commitment, and every line of the bill is priced for both.",
+      "capabilities": ["read-gcp-platform", "estimate-gcp-cost", "read-gcp-cost", "plan-gke-workload", "plan-infrastructure"]
     },
     "credentials": {
       "word": "Credentials",
@@ -542,6 +551,12 @@
         "status": "need",
         "where": "catalogue",
         "does": "Applies a workload plan by its digest, only the plan reviewed, waits for its rollout, and answers what the cluster runs after it."
+      },
+      "estimate-gcp-cost": {
+        "glyph": "difference",
+        "status": "need",
+        "where": "catalogue",
+        "does": "Prices a configuration of the platform line by line with the Cloud Billing Catalog’s prices for its region: each product on the bill, at rest and for the hours a day at a declared load, with any committed use discount; answers each line’s terms, the price of each and the SKU it was read from, beside today’s configuration priced the same way."
       },
       "read-gcp-cost": {
         "glyph": "calc",

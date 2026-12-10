@@ -8,7 +8,7 @@
 
 Below the catalogue sits every other engineering change the platform takes, so nothing has to be changed outside these screens: the estate's SQL and the identity database's, Google Cloud (where sfx-api runs, its scale and its OpenTofu), the credentials, the declarations (in the circuit maintenance workbench, framed here) and sfx-api's releases. Each change has its lifecycle on the screen, and each step names the capability it calls and whether the backend has it.
 
-Six scenes play the flow on the screens themselves, step by step.
+Nine scenes play the flow on the screens themselves, step by step.
 
 The owner, 2026-12-09, on Google Cloud: “We will need a GCP tab so that we can manage our GCP cloud infrastructure … We will build up the capability catalogue with the capabilities that can build this out and help automate it directly from our platform. Hence, GCP integration will be narrow and deep architecture within the API catalogue maintenance.”
 
@@ -24,7 +24,7 @@ node designs/api-catalogue-maintenance/scripts/serve.mjs                        
 node designs/api-catalogue-maintenance/scripts/read.mjs [--api <sfx-api folder>] [--check]   read the catalogue and its circuits again from the sfx-api repository (read only)
 node designs/api-catalogue-maintenance/scripts/engineering-read.mjs [--api <sfx-api folder>] [--check]   read the engineering areas again: the databases' objects and the record (SELECT only, as your Azure CLI sign-in), the credential references and the releases
 node designs/api-catalogue-maintenance/scripts/platform-read.mjs [--api <sfx-api folder>] [--check]   read the platform sfx-api runs on again, from sfx-api's own files (read only, nothing is called)
-node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,host,sql,beats-<scene>,play-<scene>] [--theme dark|light|both]
+node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,host,sql,estimate,beats-<scene>,play-<scene>] [--theme dark|light|both]
 ```
 
 The pages:
@@ -146,7 +146,28 @@ Everything about scale is data: `data/scale.json` holds the tiers, every setting
 
 `?scene=scale` plays it: today's platform and its one request Pod; the load test at today's cost, where that one Pod refuses nearly every request at 10K users and C (capacity) says why; stage 4 (Valkey for shared state, the vault on zonal Filestore with one writer, the Gateway that drains and compresses, the request tier on a rolling update with a disruption budget and its limit at its request) applied tier by tier, until its exit holds; stage 5's cluster, workers, singletons and autoscaler; then the load test again. At today's cost 10K users take all 800 Pods the tier may have, about $200 an hour, and the reads still miss; at stage 2's proposed cost they take 25 Pods, about $10 an hour. L1 stays missed there: stage 2's p50 of 50 ms, under the tail staging measures, comes to a p95 above L1's 100 ms.
 
-Each step names its capability, with its mark. Served today: `publish-host-capabilities`. The catalogue must add `read-gcp-platform` (the cluster's objects, Pods and settings as they run), `plan-gke-workload` and `apply-gke-workload-plan` (a workload's change as a server-side dry run kept by digest, and applied only from that plan), `plan-infrastructure`, `apply-infrastructure-plan` and `read-infrastructure-state` (the OpenTofu's, for which the estate holds infrastructure plans today), `read-gcp-cost` (from the billing export), `run-declared-load-test` and `read-service-levels` (each class as measured, landed in the ledger). What each does is in `data/kinds.json`, and a step's popup says it in full.
+Each step names its capability, with its mark. Served today: `publish-host-capabilities`. The catalogue must add `estimate-gcp-cost` (a configuration priced line by line with the Cloud Billing Catalog's prices, below), `read-gcp-platform` (the cluster's objects, Pods and settings as they run), `plan-gke-workload` and `apply-gke-workload-plan` (a workload's change as a server-side dry run kept by digest, and applied only from that plan), `plan-infrastructure`, `apply-infrastructure-plan` and `read-infrastructure-state` (the OpenTofu's, for which the estate holds infrastructure plans today), `read-gcp-cost` (from the billing export), `run-declared-load-test` and `read-service-levels` (each class as measured, landed in the ledger). What each does is in `data/kinds.json`, and a step's popup says it in full.
+
+## The estimate: Google Cloud today beside the configuration you make
+
+The owner, 2026-12-09: “build the scenes and screens where the user can get estimated amount vs current Google Cloud configurations.” And: “We need scenes for scaled up vs scaled down.”
+
+**Estimate the cost** (Google Cloud's lens, or its month on any tile) opens the estimate one level under Google Cloud. Today's configuration and the one being estimated are priced by one bill (`data/scale.json` `bill`), so the month a tier shows on Google Cloud and the estimate can't disagree.
+
+- **The bill is data.** Each line is a product on the bill, drawn by its logo, in its tier, on when its condition holds: the request, worker and singleton Pods, the forwarding rule, the bytes sent to clients, Cloud CDN, Cloud Armor, Memorystore for Valkey or Firestore, the vault's disk or Filestore, Azure SQL or Cloud SQL for SQL Server (vCPU, memory and the license, for at least four vCPU, twice with a standby but the license once), Cloud NAT and the cluster fee. Each term is a price times what it's paid for in a month: the Pods at rest all month and those a peak adds for its hours, the requests and bytes the traffic brings, a setting's value an hour, or a size the platform reads.
+- **Every price says where it comes from.** Most are sfx-api's docs/scale, cited to the heading (`04-platform.md`, `06-database-engine-decision.md`, and the 8.9 times compression measured in `02-data-in-motion.md`), and `check.mjs` holds every citation to a heading that exists. Six aren't in the docs (the disk, Memorystore, Firestore, Cloud CDN and Cloud Armor's two), so the design marks them as its own assumptions until `estimate-gcp-cost` reads them from the Cloud Billing Catalog.
+- **The canvas.** The month (today, estimated, the difference, the peak), then **scaled down beside scaled up**, then the bill as a card for each tier holding its lines (a bar for today and one for the estimate, on one scale), then each declared load under both, with its Pods, its cost an hour and the classes it meets.
+- **Its choices.** Start from today's configuration, what's staged, or a stage of the roadmap with every stage before it done (each stage says what it sets, `stages[].set`, and stage 2 brings its cost of a request). Choose the peak and its hours a day, a request's cost, and a committed use discount (28% or 46% off the Pods that run all month; the Pods a peak adds stay at list price).
+- **Change any setting in it.** A line's or a tier's lens lists every term with its price and source, and the tier's settings to change the estimate only. The rules are held to the whole configuration estimated, so a finding shows in the lens with its repair, one click, in the estimate. **Stage this change** opens the tier's editor on Google Cloud with the estimate's values, to plan and stage as any other change.
+- **Scaled down, scaled up.** The platform at rest between peaks beside it at the peak: every tier's Pods, every Pod a dot, and what the whole platform costs an hour held at each end, today's beneath. Its lens holds the settings that scale it, tier by tier (`bill.scaling`: the request tier's floor, zones, what it scales on, how far, its target and its Pod's size; the workers' floors and queue; the singletons; GKE's version), with the peak, its hours, a request's cost and the commitment beside them.
+
+Three scenes play it:
+
+- `?scene=estimate`: today's bill, a line hovered, the vault's disk priced by the design's own assumption; stage 4, then 10K users for four hours a day, stage 5 at stage 2's cost of a request ($2,485 a month) and at today's ($25,832), stage 6's Cloud SQL ($596 against Azure's $410) with a standby, and a one-year commitment; then, from today, the vault on Filestore, its finding repaired in the estimate, staged on Google Cloud, planned and priced against today.
+- `?scene=scaled-up`: today scales neither way (one Pod, $0.85 an hour at rest, $0.89 for 10K users it mostly turns away); stage 5 falls back to $1.40 an hour and scales up to 25 request Pods and 67 workers at $13.45 an hour; a cap of 16 Pods, a smaller peak, and eight hours a day scaled up at $3,951 a month.
+- `?scene=scaled-down`: stage 5's floor, the C# workers scaled to zero on GKE 1.37, one request Pod too far down (its finding and repair), smaller Pods, a commitment on the floor, and an hour a day scaled up at $1,076 a month.
+
+`check.mjs` replays each one and holds every amount a beat says to the screen it leaves, cents and all. It also holds what each must show: the estimate starts as today and stages the estimate's own values; today scales neither way and stage 5 scales up past its floor; each step down costs less an hour, the workers reach zero, and too far down raises a finding its repair clears.
 
 ## Icons are the guides
 
@@ -202,7 +223,8 @@ The fifteen logos this needed were made with the infographic layer's marks tool,
   - publish, activate, roll back and read are one estate run each;
   - none of these grows with the number of commands beyond the catalogue's own documents.
 - **Engineering.** `data/engineering.json` is 236 KB: the 941 objects (schema, name, type, size, a 16-character digest and when changed), the 345 changes, the 9 references and the 4 commits, with no source. The sources kept are 44 KB (one estate procedure and the identity database's five). Any other source is read when it is opened, one SELECT of one object, about its own size, then held. The OpenTofu files are 5 files read from the repository. In the build an area is one read (its inventory), opening an object in SQL is one more (`read-estate-sql-object`), each F5 is one run of `execute-estate-sql` whatever it holds, and any other change is its preflight or plan run and its apply run. None of this grows with the size of anything else.
-- **Google Cloud.** `data/platform.json` is 8 KB and `data/scale.json` 51 KB, neither growing with the number of Pods: a Pod is drawn from its tier's count. In the build the view is one read (`read-gcp-platform`), a tier's change its plan run and its apply run, and the load test one run, its cost one read.
+- **The estimate.** The bill is 16 lines and 20 prices in `data/scale.json`, about 13 KB. An estimate is computed in the page from the bill and the load model: two configurations priced, each load played on both, no read and no run per choice. In the build it is one run of `estimate-gcp-cost` per change of its choices (the prices are read from the Cloud Billing Catalog and kept by digest), and `read-gcp-cost` for what the billing export says today cost.
+- **Google Cloud.** `data/platform.json` is 8 KB and `data/scale.json` 71 KB, neither growing with the number of Pods: a Pod is drawn from its tier's count. In the build the view is one read (`read-gcp-platform`), a tier's change its plan run and its apply run, and the load test one run, its cost one read.
 - **Pictures.** 24 named, 395 KB in all, each a file the infographic layer keeps by its digest, loaded once by the browser and cached. Only the pictures a screen draws are loaded, and their number grows with the products and providers named, never with the number of Pods, commands or objects.
 - **Checks.** `check.mjs` takes about five seconds, with no browser.
 
@@ -229,7 +251,8 @@ The fifteen logos this needed were made with the infographic layer's marks tool,
   - `sql-draw.js`: SQL drawn (the menu bar, the toolbar, Object Explorer, Properties, the splitters and docks, the tabs, the editor, the results, the status bar, the right-click menus and the dialogs);
   - `areas.js`: the other areas' canvases, lenses, editors and their share of Changes;
   - `art.js`: a part's picture, wherever it is drawn (the logo, emblem or tile its data names, else its glyph), a row of icons, and choices with their pictures;
-  - `gcp.js`: Google Cloud's model (settings, conditions and findings, Pods and cost, a change's plan and apply, the classes and the load test), and `gcp-draw.js`: its canvas, lenses, editors and popups;
+  - `gcp.js`: Google Cloud's model (settings, conditions and findings, Pods, a change's plan and apply, the classes and the load test), and `gcp-draw.js`: its canvas, lenses, editors and popups;
+  - `bill.js`: the bill for any configuration, a tier's month, and the estimate (today beside the configuration made, scaled down and scaled up), and `estimate-draw.js`: its canvas, lens, popups and commands;
   - `app.js`: state and view;
   - `scene.js` and `player.js`: the scene grammar and player of the circuit maintenance design;
   - `prototype.js` and `review.js`: the pages;

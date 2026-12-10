@@ -649,6 +649,186 @@
     },
     "codes": { "plan": "The plan isn’t of this change" }
   },
+  "estimate": {
+    "title": "Estimate",
+    "sub": "Today {now} a month, estimated {est}: {when}.",
+    "rows": {
+      "month": {
+        "word": "The month",
+        "glyph": "receipt"
+      },
+      "bill": {
+        "word": "The bill",
+        "glyph": "receipt"
+      },
+      "scaling": {
+        "word": "Scaled down, scaled up",
+        "glyph": "expand",
+        "n": "{h} {h|hour|hours} a day scaled up"
+      },
+      "loads": {
+        "word": "Under load",
+        "glyph": "measure",
+        "n": "A request: {cost}"
+      }
+    },
+    "tot": {
+      "now": {
+        "word": "Today",
+        "glyph": "cloud"
+      },
+      "est": {
+        "word": "Estimated",
+        "glyph": "receipt",
+        "sub": "{basis} · {n} {n|change|changes}"
+      },
+      "diff": {
+        "word": "Difference",
+        "glyph": "difference",
+        "same": "The same as today",
+        "up": "{pct}% more a month",
+        "down": "{pct}% less a month"
+      },
+      "peak": {
+        "word": "At the peak",
+        "glyph": "clock",
+        "value": "{h} h a day",
+        "none": "None",
+        "noneSub": "Every hour at rest, at today’s traffic",
+        "sub": "{load} · classes met {met} of {n}"
+      }
+    },
+    "when": {
+      "rest": "every hour at rest, at today’s traffic",
+      "peak": "{h} {h|hour|hours} a day at {load}, the rest at today’s traffic"
+    },
+    "month": "{n} a month",
+    "today": "Today",
+    "estimated": "Estimated",
+    "none": "—",
+    "pods": "{rest} {rest|Pod|Pods} at rest · {peak} at the peak",
+    "term": "{qty} × {price} per {unit}",
+    "perHour": "{n} an hour",
+    "scaling": {
+      "down": { "word": "Scaled down", "glyph": "collapse", "sub": "At rest, between peaks: the floor each tier falls back to" },
+      "up": { "word": "Scaled up", "glyph": "expand", "sub": "At {load}: as far as each tier scales" },
+      "zero": "None",
+      "pods": "{n} {n|Pod|Pods}",
+      "today": "today {n} {n|Pod|Pods}, {hour} an hour",
+      "hour": "The whole platform, an hour",
+      "month": "The month",
+      "blend": "{h} {h|hour|hours} a day scaled up, the rest scaled down",
+      "tiers": "Its Pods, tier by tier",
+      "tierPop": "{down} at rest, {up} at the peak",
+      "what": "The settings that scale it"
+    },
+    "was": "Today: {was}",
+    "repairWith": "Press it to repair it in the estimate: {tier}, {set}",
+    "goTo": "Open {tier} to repair it",
+    "basis": {
+      "now": "Today’s configuration",
+      "staged": "What’s staged",
+      "stagedN": "What’s staged ({n})",
+      "stage": "Stage {n}: {word}",
+      "short": "Stage {n}"
+    },
+    "ctl": {
+      "basis": "Start from",
+      "load": "The peak",
+      "hours": "Hours a day at the peak",
+      "hoursWord": "{n} {n|hour|hours}",
+      "hoursNone": "None",
+      "cost": "A request’s cost",
+      "costStages": "As the stages bring it",
+      "commit": "Committed use",
+      "off": "{n}% off the floor"
+    },
+    "tiles": {
+      "now": {
+        "word": "Today",
+        "glyph": "cloud"
+      },
+      "est": {
+        "word": "Estimated",
+        "glyph": "receipt"
+      },
+      "diff": {
+        "word": "Difference",
+        "glyph": "difference"
+      },
+      "peak": {
+        "word": "Classes at the peak",
+        "glyph": "gauge",
+        "value": "{now} → {est} of {n} met",
+        "sub": "{load}: {now} → {est} request Pods"
+      },
+      "changes": {
+        "word": "What changes",
+        "glyph": "sliders",
+        "sub": "{n} {n|setting|settings} on {tiers} {tiers|tier|tiers}",
+        "none": "Nothing yet",
+        "noneSub": "Start from a stage, or open a line and change a setting"
+      },
+      "caps": {
+        "word": "Its capabilities",
+        "glyph": "catalog"
+      },
+      "lines": {
+        "word": "On the bill",
+        "glyph": "receipt"
+      },
+      "found": {
+        "word": "Findings in the estimate",
+        "glyph": "finding",
+        "sub": "{n} {n|rule holds|rules hold} on what it puts in place",
+        "none": "None",
+        "noneSub": "Nothing it puts in place stands on a finding"
+      }
+    },
+    "line": {
+      "sub": "{tier} · today {now}, estimated {est}",
+      "notNow": "Not on today’s bill",
+      "notEst": "Not in the estimate",
+      "from": "Priced from sfx-api’s docs/scale/{from}",
+      "assumed": "The design’s assumption: estimate-gcp-cost reads it from the Cloud Billing Catalog",
+      "off": "{n}% off the Pods that run all month, for the commitment",
+      "what": "Change the estimate",
+      "whatNote": "A choice here moves the estimate only. Stage this change to plan it and apply it as any other."
+    },
+    "load": {
+      "line": "{pods} {pods|Pod|Pods} · {hour} an hour · {met} of {n} met"
+    },
+    "actions": {
+      "reset": {
+        "word": "Start over",
+        "glyph": "undo"
+      },
+      "stage": {
+        "word": "Stage this change",
+        "glyph": "proposal"
+      },
+      "stageTier": {
+        "word": "{tier}: stage its change",
+        "glyph": "proposal"
+      }
+    },
+    "popup": {
+      "open": "Click to open it",
+      "priced": "Priced",
+      "pictured": "Pictured",
+      "cost": "A request’s cost",
+      "commit": "Committed use",
+      "peak": "The peak",
+      "requests": "Requests a month",
+      "change": "Change it in the lens below",
+      "choose": "Click to make it the peak"
+    },
+    "toasts": {
+      "reset": "The estimate starts over from today’s configuration",
+      "repaired": "Repaired in the estimate: {title}",
+      "staging": "{tier}’s change, from the estimate: plan it, then stage it"
+    }
+  },
   "gcp": {
     "title": "Google Cloud",
     "sub": "{cluster} · {region} · project {project} · revision {revision} · {month} a month at rest",
@@ -873,6 +1053,7 @@
         "word": "Open the OpenTofu",
         "glyph": "file"
       },
+      "estimate": { "word": "Estimate the cost", "glyph": "receipt" },
       "service": {
         "word": "Declare a command’s service",
         "glyph": "route"

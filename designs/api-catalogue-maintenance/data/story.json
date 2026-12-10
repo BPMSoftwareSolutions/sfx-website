@@ -41,7 +41,10 @@
     "sql",
     "ssms",
     "engineering",
-    "scale"
+    "scale",
+    "estimate",
+    "scaled-up",
+    "scaled-down"
   ],
   "screens": [
     {
@@ -184,6 +187,42 @@
       "after": "load-target",
       "title": "Elastic, at 10K users",
       "note": "The request tier scaled out across zones, a dot for every Pod, and each class as the load test measured it."
+    },
+    {
+      "scene": "estimate",
+      "after": "estimate",
+      "title": "Today’s bill",
+      "note": "Every product on the bill by its logo, in its tier: a bar for today and one for the estimate, the month above and each load below."
+    },
+    {
+      "scene": "estimate",
+      "after": "today-cost",
+      "title": "Elastic at today’s cost of a request",
+      "note": "Stage 5 at 10K users for four hours a day: all 800 Pods at today’s cost of a request, against 25 at stage 2’s."
+    },
+    {
+      "scene": "estimate",
+      "after": "sql",
+      "title": "Cloud SQL, term by term",
+      "note": "vCPU, memory and the license, each with its price and the doc it comes from, and the settings that change it."
+    },
+    {
+      "scene": "estimate",
+      "after": "planned",
+      "title": "From the estimate to a plan",
+      "note": "The vault’s change on Google Cloud, from the estimate’s values, planned."
+    },
+    {
+      "scene": "scaled-up",
+      "after": "stage-5",
+      "title": "Scaled down beside scaled up",
+      "note": "Stage 5 at rest and for 10K users: every Pod a dot, tier by tier, and what the platform costs an hour at each end."
+    },
+    {
+      "scene": "scaled-down",
+      "after": "floor-1",
+      "title": "Too far down",
+      "note": "One request Pod at rest: cheaper an hour, and the finding that says why it can’t stand, with its repair."
     }
   ],
   "parts": [
@@ -400,6 +439,30 @@
         ["scale", "measured"],
         ["scale", "load-target"],
         ["scale", "busiest"]
+      ]
+    },
+    {
+      "glyph": "receipt",
+      "word": "An estimate",
+      "tone": "green",
+      "does": "Price a configuration against today’s, line by line: start from a stage or what’s staged, give it a peak, a request’s cost and a commitment, change any setting and repair what it stands on, then stage it as a change.",
+      "beats": [
+        ["estimate", "estimate"],
+        ["estimate", "stage-5"],
+        ["estimate", "repair"],
+        ["estimate", "planned"]
+      ]
+    },
+    {
+      "glyph": "expand",
+      "word": "Scaled up, scaled down",
+      "tone": "blue",
+      "does": "See the platform at rest beside it at the peak, every Pod and the cost an hour of each; change the floor, the cap and the size of a Pod, scale the workers to zero, and see what each does to the month.",
+      "beats": [
+        ["scaled-up", "stage-5"],
+        ["scaled-up", "most-16"],
+        ["scaled-down", "zero"],
+        ["scaled-down", "floor-1"]
       ]
     }
   ],
