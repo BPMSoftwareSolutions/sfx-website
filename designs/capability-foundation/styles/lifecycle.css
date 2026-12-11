@@ -456,3 +456,256 @@ body:has(#lc-tab) .viewbar {
 #lc .tree .branch {
   border-color: var(--violet);
 }
+/* The overview wraps the engine's operations. The boundary remains readable at every zoom. */
+#lc .drawing:is(.folded, .invocations) {
+  max-height: none;
+}
+#lc .drawing.folded > .bp {
+  min-width: 0;
+}
+#lc .folded .legend,
+#lc .folded .k-operation .muted {
+  display: none;
+}
+#lc .folded .k-operation .name {
+  font-size: 15px;
+  font-weight: 650;
+}
+#lc .folded .k-provider .name {
+  font-size: 12px;
+}
+#lc .folded .k-slot .name {
+  font-size: 11px;
+}
+#lc .folded .w-flow {
+  stroke: var(--blue);
+  stroke-width: 1.6px;
+}
+#lc .folded .k-operation:focus .box {
+  stroke: var(--cyan);
+  stroke-width: 3;
+}
+#lc .boundary,
+#lc .boundary > div,
+#lc .observation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#lc .boundary > div {
+  margin-left: auto;
+}
+#lc .boundary .reached {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: var(--tone);
+}
+#lc .boundary .held {
+  background: color-mix(in srgb, var(--amber) 13%, var(--panel));
+}
+#lc .observation {
+  padding: 9px 12px;
+  margin: 7px 0;
+  background: var(--panel);
+  border-left: 3px solid var(--cyan);
+  border-radius: 5px;
+}
+#lc .observation span {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+#lc .observation > .ic {
+  color: var(--cyan);
+}
+#lc .guides,
+#lc .tiles {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+#lc .prior {
+  --tone: var(--violet);
+  border-color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 12%, var(--panel));
+}
+#lc .prior small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  color: var(--violet);
+}
+#lc .prior small .ic {
+  width: 14px;
+}
+#lc .tiles .guide,
+#lc [data-row='components'] .guide {
+  flex: 0 1 116px;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 74px;
+  text-align: center;
+}
+#lc .tiles .guide span {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+#lc .tiles .ic,
+#lc [data-row='components'] .ic {
+  width: 32px;
+  height: 32px;
+  color: var(--tone, var(--blue));
+}
+#lc .lane {
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  margin: 10px 0;
+  background: var(--panel);
+  padding: 12px;
+}
+#lc .lane h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+#lc .lane h4 .ic {
+  color: var(--cyan);
+}
+#lc .providers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(225px, 100%), 1fr));
+  gap: 10px;
+}
+#lc .provider {
+  min-width: 0;
+  align-content: space-between;
+}
+#lc .related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+#lc .related .context {
+  border-style: dashed;
+  background: transparent;
+}
+#lc .tree {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+#lc .tree > div {
+  margin-left: calc(var(--depth) * min(6vw, 65px));
+  width: auto;
+  min-width: 0;
+}
+#lc .tree .branch {
+  display: grid;
+  grid-template-columns: minmax(100px, 22%) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  justify-content: start;
+  border-color: var(--line2);
+  text-align: left;
+}
+#lc .tree .branch.selected {
+  border-color: var(--cyan);
+  box-shadow: inset 4px 0 var(--cyan);
+}
+#lc .tree .branch.held {
+  border-color: var(--amber);
+}
+#lc .tree .branch > * {
+  grid-column: auto;
+  overflow-wrap: anywhere;
+}
+#lc .tree .branch span span {
+  display: block;
+  color: var(--ink2);
+}
+#lc .tree .branch .bp {
+  width: 100%;
+  height: 74px;
+}
+#lc .links {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+#lc .links path[data-parent] {
+  stroke: var(--cyan);
+  stroke-width: 1.7;
+  fill: none;
+}
+#lc .links marker path {
+  fill: var(--cyan);
+}
+@media (max-width: 700px) {
+  #lc .boundary > div {
+    margin: 0;
+  }
+  #lc .boundary button {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  #lc .tiles .guide,
+  #lc [data-row='components'] .guide {
+    flex: 1 0 82px;
+  }
+  #lc .tree .branch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  #lc .tree .branch .bp {
+    height: 54px;
+  }
+  #lc .tree > div {
+    margin-left: calc(var(--depth) * 29px);
+  }
+  #lc .tree {
+    padding: 6px;
+  }
+  #lc .scroll > header button[data-lc='estate'] span {
+    display: inline;
+  }
+}
+#lc .tree .turn,
+#lc .tree .answer small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--cyan);
+}
+#lc .tree .answer {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--blue);
+  background: var(--panel);
+  border-radius: 6px;
+}
+#lc .tree .answer small + span {
+  margin-top: 10px;
+}
+#lc .tree .answer .ic,
+#lc .tree .turn .ic {
+  width: 15px;
+  height: 15px;
+}
+@media (min-width: 701px) {
+  #lc .tree .branch .bp {
+    height: 60px;
+  }
+}

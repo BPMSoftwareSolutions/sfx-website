@@ -1,14 +1,14 @@
 {
   "$schema": "../../contracts/circuit.draft.schema.json",
   "source": {
-    "file": "designs/capability-foundation/data/bindings.json",
+    "file": "designs/capability-foundation/data/lifecycle.json",
     "read": "2026-12-10T23:36:48.317Z",
     "model": 0,
-    "definition": "sha256:5f7446013f31842d0b28da186e7a84b03b9b5e2db2244ae82a936832a18903cc",
+    "definition": "sha256:c360e404516693ed9534894de16a8c530fcdee610a39c65da4c37a86e40ef5cd",
     "authority": {
       "id": "capability-lifecycle.v1",
       "version": 0,
-      "digest": "sha256:133033393feea1aa552a6797a2227edc88767ffd72d6c33c67dfdd5b08495799"
+      "digest": "sha256:6fa146313d0222dff64d99280c04f529010159027259fcb7a41b3ca6264e6f0a"
     }
   },
   "id": "capability-lifecycle",
@@ -76,7 +76,7 @@
       "id": "author-capability",
       "name": "author-capability",
       "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -85,7 +85,7 @@
       "id": "store-declaration",
       "name": "store-declaration",
       "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -94,7 +94,7 @@
       "id": "trial",
       "name": "trial",
       "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -103,7 +103,7 @@
       "id": "scoped-grant",
       "name": "scoped-grant",
       "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -121,7 +121,7 @@
       "id": "resolve-as-caller",
       "name": "resolve-as-caller",
       "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -131,6 +131,15 @@
       "name": "execute-declared-capability",
       "role": "capability",
       "declared": true,
+      "fixture": false,
+      "via": null,
+      "emblem": null
+    },
+    {
+      "id": "resume-obligation",
+      "name": "resume-obligation",
+      "role": "capability",
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -157,16 +166,7 @@
       "id": "establish-fulfillment",
       "name": "establish-fulfillment",
       "role": "capability",
-      "declared": true,
-      "fixture": false,
-      "via": null,
-      "emblem": null
-    },
-    {
-      "id": "resume-obligation",
-      "name": "resume-obligation",
-      "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -175,7 +175,7 @@
       "id": "re-pin",
       "name": "re-pin",
       "role": "capability",
-      "declared": true,
+      "declared": false,
       "fixture": false,
       "via": null,
       "emblem": null
@@ -244,8 +244,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"list-capabilities\",\"sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:9d539d49a44272de6e3fb5e7882d7572cf799b42967323c3b203c3592d54dd70"
+      "binding": "{\"provider\":[\"list-capabilities\",\"sha256:afb12d042f578adc66854d305511cf18c6f01287dbfc50e232a34111b8861fec\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:4a56b0822bf36f21f55fc9a395f25b496c9347b227926347bb27b981079d071f"
     },
     {
       "name": "specify",
@@ -255,8 +255,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"author-capability\",\"sha256:44f109234901aa6c513bad4dcc2f161039c46e33634f25f19d2ee2c9e8aad3de\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:388c3b94cdcdd18ae32fb84762f7aa86571086f4e275367e2a9e4a4e8670b2fa"
+      "binding": "{\"provider\":[\"author-capability\",\"sha256:44f109234901aa6c513bad4dcc2f161039c46e33634f25f19d2ee2c9e8aad3de\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:898ee20e153e39040d512ac36bf3fa02ce1ece77e89a9e3a95697e16ca2c39b9"
     },
     {
       "name": "declare",
@@ -266,8 +266,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"store-declaration\",\"sha256:2676d6fca2627911646d0faf16d9fef0606fd5acefa406c72d58a8d4e0f0841b\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:85d773ebe9c39a5be18353785ae5bdd011ee7d2cd7271c5f23278e8bbaf9e1c9"
+      "binding": "{\"provider\":[\"store-declaration\",\"sha256:2676d6fca2627911646d0faf16d9fef0606fd5acefa406c72d58a8d4e0f0841b\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:5fe71312b7ff02b95eeefae41f57e15e5e48650134e5280d2522f7b76b60c73b"
     },
     {
       "name": "validate",
@@ -277,8 +277,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"trial\",\"sha256:c04b3888bf2c8878e0a57f764ecebb450235ae87e828d02f4594794401dcc211\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:d40a9bc954f0ce92eb2b9b24a32c8ac34140c300624ca0cc223d09283c13cc75"
+      "binding": "{\"provider\":[\"trial\",\"sha256:c04b3888bf2c8878e0a57f764ecebb450235ae87e828d02f4594794401dcc211\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:bd653969f879e479b380153b4f24cc91fb9237a3833d4760e3b2778a925e3e28"
     },
     {
       "name": "authorize",
@@ -288,8 +288,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:fd53c573cbf53e17aa9487a7b90e7aa3f051f8c842c121bdaf84e51430441832"
+      "binding": "{\"provider\":[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:054396b73f91d3e16fc5047741b7ef17e1cfacc1ea3ae1e012880e759a0e46e3"
     },
     {
       "name": "publish",
@@ -299,8 +299,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"publish-host-capabilities\",\"sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:37ef93e90cb3403f6ba603f3f45c481015fd51800400bd64f5a6e2a4bf5f96d6"
+      "binding": "{\"provider\":[\"publish-host-capabilities\",\"sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:00dca5ef1886df5f402706d6e28f38a43d15a1c6b3c45d7bba9cf3e0953f22c8"
     },
     {
       "name": "activate",
@@ -310,8 +310,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"publish-host-capabilities\",\"sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:37ef93e90cb3403f6ba603f3f45c481015fd51800400bd64f5a6e2a4bf5f96d6"
+      "binding": "{\"provider\":[\"publish-host-capabilities\",\"sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:00dca5ef1886df5f402706d6e28f38a43d15a1c6b3c45d7bba9cf3e0953f22c8"
     },
     {
       "name": "resolve",
@@ -321,19 +321,19 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"resolve-as-caller\",\"sha256:8dec220c54f8459337676aa08a164bb21ac6040ae359c0e10582b4134d3138a5\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:92b108f7f532eb406049a1e55fe06f4b7fc0cc3dd707ac4f0804c2b7a70aef0e"
+      "binding": "{\"provider\":[\"resolve-as-caller\",\"sha256:8dec220c54f8459337676aa08a164bb21ac6040ae359c0e10582b4134d3138a5\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:2befa0c5860c8364502cd80a38c153b7274b53c60d2279bb439a652435c4a418"
     },
     {
       "name": "execute",
       "kind": "invocation",
       "slot": "capability-lifecycle-execute",
       "provider": "execute-declared-capability",
-      "calls": null,
+      "calls": "resume-obligation",
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"execute-declared-capability\",\"sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:ff6a778ddb9b90b9fe54df0c55e66791698ad842ec079d78bd47b91d2bda4cf5"
+      "binding": "{\"provider\":[\"execute-declared-capability\",\"sha256:d69fc51073534ccde1e36e1ec30dc635686f37f8894117fea1c4540e18fa80c2\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]],\"resume\":[\"resume-obligation\",\"sha256:f24c3da8a05f9d62f6239cd3880b8ab317b8a30a64e6aada4667bd2d68bac0fa\"]}",
+      "digest": "sha256:4ed10163a6d0001aaf6f70f56ba400042be9ca11d3c374930371310e01efd460"
     },
     {
       "name": "observe",
@@ -343,8 +343,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"read-run-evidence\",\"sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:efc69efdcf31bfa680a65ebb1f8da7606cf35c2de5dec0275942e77d0c37f9d6"
+      "binding": "{\"provider\":[\"read-run-evidence\",\"sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:397a5321c993d71d4d5e6e1f714dfa67024bace40b2be8b3c168438ad48ed384"
     },
     {
       "name": "verify",
@@ -354,19 +354,19 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"run-host-catalog-fixture\",\"sha256:06c91ff0d5218e45b67a1845648c5e8d956cba3fab2be01572535746fab959d2\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:343f6a83b217e54ef27ef0d4249b67931eddc5cbab9f638fbc0ab0a148b25aae"
+      "binding": "{\"provider\":[\"run-host-catalog-fixture\",\"sha256:06c91ff0d5218e45b67a1845648c5e8d956cba3fab2be01572535746fab959d2\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:211aa97551dbc83c9c0accca651683df4c6aeaa765fd593af636fb956ff16320"
     },
     {
       "name": "fulfill",
       "kind": "invocation",
       "slot": "capability-lifecycle-fulfill",
       "provider": "establish-fulfillment",
-      "calls": "resume-obligation",
+      "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"establish-fulfillment\",\"sha256:d1ebaf607d1caa0a37789f97b3fe626b3edca243998e4ae13d5d717b816a5be2\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]],\"resume\":[\"resume-obligation\",\"sha256:4a5c73279e7f1e0b2078fde784fb93c7b98509df7f0861a346a99ceafc323cfe\"]}",
-      "digest": "sha256:736276c6521344553ca0746eb2902f5b8ca63378fc4484890498e0468aba57b6"
+      "binding": "{\"provider\":[\"establish-fulfillment\",\"sha256:d1ebaf607d1caa0a37789f97b3fe626b3edca243998e4ae13d5d717b816a5be2\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:eb985dc76fd1cec00360a55d304256d1ada73217b3c6e620a3c2f33395d1ca62"
     },
     {
       "name": "evolve",
@@ -376,8 +376,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"re-pin\",\"sha256:081e6799d69f4f8688e139168aa5562e6797eb4596db5f7b294a589e47bcbcf0\"],\"throughout\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:93e556e4c72bc84462bbfa7cdf327ba4214a38f8c958867577ca2027064c48c4"
+      "binding": "{\"provider\":[\"re-pin\",\"sha256:081e6799d69f4f8688e139168aa5562e6797eb4596db5f7b294a589e47bcbcf0\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:1eb4ae2b9b7f71529dd0f7b66526186ea9def898d8f1dfb3f1dff6435c30780b"
     }
   ],
   "then": {

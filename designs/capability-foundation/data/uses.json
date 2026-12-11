@@ -40,13 +40,17 @@
       "decision": {
         "stage": "fulfill",
         "question": "Every fixture holds and the question is still unanswered. What carries it on?",
-        "right": "Resume from the first unfinished obligation",
+        "right": "Resume the stopped turn from its saved checkpoint",
         "wrong": "Publish generation 50 and run every fixture again",
         "reason": "All 66 fixtures already hold on generation 49. Another generation proves activation again and leaves the question where it was."
       },
       "closes": "The engineer reads a cited answer in the conversation where they asked.",
       "shows": [
+        "declared",
+        "complete",
+        "published",
         "active",
+        "available",
         "verified",
         "fulfilled"
       ],

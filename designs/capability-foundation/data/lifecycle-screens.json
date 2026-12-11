@@ -17,20 +17,27 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "done",
+          "execute": "held",
           "verify": "done",
           "fulfill": "held"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
           "verified"
         ],
-        "estate": 4,
-        "tiles": 6,
+        "estate": 6,
+        "tiles": 7,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
       }
     },
     {
@@ -48,21 +55,31 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
           "verify": "prior",
           "fulfill": "done"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
+          "available",
           "verified",
           "fulfilled"
         ],
-        "estate": 3,
-        "tiles": 4,
+        "estate": 8,
+        "tiles": 6,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
       }
     },
     {
@@ -80,20 +97,27 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "done",
+          "execute": "held",
           "verify": "done",
           "fulfill": "held"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
           "verified"
         ],
-        "estate": 4,
-        "tiles": 6,
+        "estate": 6,
+        "tiles": 7,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
       }
     },
     {
@@ -111,21 +135,31 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
           "verify": "prior",
           "fulfill": "done"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
+          "available",
           "verified",
           "fulfilled"
         ],
-        "estate": 3,
-        "tiles": 4,
+        "estate": 8,
+        "tiles": 6,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
       }
     },
     {
@@ -143,20 +177,27 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "done",
+          "execute": "held",
           "verify": "done",
           "fulfill": "held"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
           "verified"
         ],
-        "estate": 4,
-        "tiles": 6,
+        "estate": 6,
+        "tiles": 7,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
       }
     },
     {
@@ -174,21 +215,31 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
           "verify": "prior",
           "fulfill": "done"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
+          "available",
           "verified",
           "fulfilled"
         ],
-        "estate": 3,
-        "tiles": 4,
+        "estate": 8,
+        "tiles": 6,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
       }
     },
     {
@@ -206,20 +257,27 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "done",
+          "execute": "held",
           "verify": "done",
           "fulfill": "held"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
           "verified"
         ],
-        "estate": 4,
-        "tiles": 6,
+        "estate": 6,
+        "tiles": 7,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:c9c764dc5d514adc9dcfa9931024be45d1349689b9c0b14cae5759b7b3b5fe98"
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
       }
     },
     {
@@ -237,21 +295,31 @@
           "components": 5
         },
         "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
           "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
           "verify": "prior",
           "fulfill": "done"
         },
         "states": [
+          "declared",
+          "complete",
+          "published",
           "active",
+          "available",
           "verified",
           "fulfilled"
         ],
-        "estate": 3,
-        "tiles": 4,
+        "estate": 8,
+        "tiles": 6,
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:db6b6f4e7950f7a9d7b675da9c6505a169be19e884d6536d0e70c55c140f8bf8"
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
       }
     }
   ]

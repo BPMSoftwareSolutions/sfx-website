@@ -2,10 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "lease-resumed",
   "use": "lease",
-  "digest": "sha256:ac577bb6e027d49664b815d2f8a0948644f783e51e72e6fd2921f724490ae42e",
+  "digest": "sha256:c30f640145f254c8ae9431787801f270cb7a46d6f1215604a821193bd98059bf",
   "follows": {
     "run": "lease-held",
-    "from": "fulfill"
+    "from": "execute",
+    "digest": "sha256:70c1597a63f6c8e8fc796d78013105d1544157469739c0a1dfedaa83626c93e1"
   },
   "subject": {
     "kind": "generation",
@@ -22,14 +23,49 @@
       "depth": 0
     },
     {
-      "key": "e1",
-      "capability": "resume-obligation",
+      "key": "resolve",
+      "capability": "resolve-as-caller",
       "parent": "e0",
-      "by": "fulfill",
+      "by": "resolve",
       "depth": 1
     },
     {
-      "key": "e2",
+      "key": "resume",
+      "capability": "resume-obligation",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "restore",
+      "capability": "resume-agent-turn",
+      "parent": "resume",
+      "by": "resume-turn",
+      "depth": 2
+    },
+    {
+      "key": "turn",
+      "capability": "run-conversation-turn",
+      "parent": "restore",
+      "by": "invoke",
+      "depth": 3
+    },
+    {
+      "key": "answer",
+      "capability": "request-capability-from-objective-v3",
+      "parent": "turn",
+      "by": "invoke-ov3",
+      "depth": 4
+    },
+    {
+      "key": "observe",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "close",
       "capability": "establish-fulfillment",
       "parent": "e0",
       "by": "fulfill",
@@ -38,41 +74,62 @@
   ],
   "stages": [
     {
-      "stage": "activate",
+      "stage": "resolve",
       "calls": [
-        "publish-host-capabilities"
+        "resolve-as-caller"
       ],
-      "light": "prior",
-      "observed": "Generation 49 is active: every command compiles and the pointer names it.",
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer can resolve generation 49 and its conversation binding under the same grant.",
       "receipt": {
-        "id": "r-activate",
-        "kind": "activation-receipt.v1",
-        "proves": "active",
-        "digest": "sha256:40b7eba89f2a0c8452aaf5cc1d3433b28d7865e230d2881d99ef17f0c47a4604",
-        "run": "lease-held"
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:a859b1f046e2e4410b0942f1dfd5a058c27aa94399cd39a1b857ffa6dd5bd2f5",
+        "previous": "sha256:e430fc67bf93a85cc0a2ac17713444c1bcfbfcabfa362878c5a171fb0799f1c1"
       },
-      "expected": "The selected generation is 49."
+      "expected": "Resolve the same revision for the engineer who asked."
     },
     {
-      "stage": "verify",
+      "stage": "execute",
       "calls": [
-        "run-host-catalog-fixture"
+        "resume-obligation"
       ],
-      "light": "prior",
-      "observed": "66 of 66 activation fixtures end as expected.",
-      "expected": "Every activation fixture ends at its declared outcome.",
+      "invoked": [
+        "resume",
+        "restore",
+        "turn",
+        "answer"
+      ],
+      "light": "done",
+      "observed": "OV3 distinguishes the platform lease from the database lock and cites the Run Analysis passages.",
+      "beat": "coding-agent/question#answered",
+      "expected": "Continue the retained turn and produce a cited answer."
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "observe"
+      ],
+      "light": "done",
+      "observed": "The conversation contains both paragraphs and their source links. The lease citation opens the passage about the second requester.",
+      "beat": "coding-agent/question#source",
       "receipt": {
-        "id": "r-verify",
-        "kind": "verification-receipt.v1",
-        "proves": "verified",
-        "digest": "sha256:6bb85ed1e3bed11333e6dae7ec324cc39c7c3ede1e5167a96d3d8c1f549d64bf",
-        "run": "lease-held"
-      }
+        "id": "r-observe",
+        "kind": "answer-observation.v1",
+        "digest": "sha256:eeddb7ae1ba280cf81b6fb8b0693e6ad261e0fdee79ee0bc5bc827a19e1a3c0d",
+        "previous": "sha256:a859b1f046e2e4410b0942f1dfd5a058c27aa94399cd39a1b857ffa6dd5bd2f5"
+      },
+      "expected": "Read the answer and its source links in the original conversation."
     },
     {
       "stage": "fulfill",
       "calls": [
-        "resume-obligation",
         "establish-fulfillment"
       ],
       "light": "done",
@@ -83,14 +140,22 @@
         "id": "r-read",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:e33bad22038c031aecc743d5c603b95af549bc7d8586b77bfd61f9610d7cf75b"
-      }
+        "digest": "sha256:8dc89a753d1ac7a921faf7640b43c8edfc348f9bbc278b8bfef1d0051efeb3b5",
+        "previous": "sha256:eeddb7ae1ba280cf81b6fb8b0693e6ad261e0fdee79ee0bc5bc827a19e1a3c0d"
+      },
+      "invoked": [
+        "close"
+      ]
     }
   ],
   "end": {
     "outcome": "FULFILLED",
     "states": [
+      "declared",
+      "complete",
+      "published",
       "active",
+      "available",
       "verified",
       "fulfilled"
     ],
@@ -108,11 +173,96 @@
         "receipt": "r-verify"
       },
       {
+        "id": "resolve",
+        "word": "The engineer can resolve the same generation",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "observe",
+        "word": "The cited answer is present in the original conversation",
+        "met": true,
+        "receipt": "r-observe"
+      },
+      {
         "id": "answer",
         "word": "A cited answer reaches the engineer in the same conversation",
         "met": true,
         "receipt": "r-read"
       }
     ]
+  },
+  "work": [
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer can resolve generation 49 and its conversation binding under the same grant.",
+      "resolution": {
+        "actor": "engineer",
+        "command": "resume-agent-turn",
+        "caller": "user",
+        "target": "run-conversation-turn",
+        "input": "resume-agent-turn-request.v1",
+        "digest": "sha256:b133bea25062fbd3041af197cdf59c6d23f3d28ff7fd2581cf5ee5caa2c0986d"
+      }
+    },
+    {
+      "key": "resume",
+      "word": "Find the unfinished obligation",
+      "observed": "The answer is missing. The saved turn identifies the next operation.",
+      "resume": {
+        "run": "lease-held",
+        "checkpoint": "before-answer",
+        "digest": "sha256:9dd3c63a891dc9db8b104a74a66fc17b038082fe85401b3f2c2e150e52066805"
+      }
+    },
+    {
+      "key": "restore",
+      "word": "Reopen the same turn",
+      "observed": "The coding agent restores the saved conversation and turn through its proposed resume command.",
+      "resume": {
+        "run": "lease-held",
+        "checkpoint": "before-answer",
+        "digest": "sha256:9dd3c63a891dc9db8b104a74a66fc17b038082fe85401b3f2c2e150e52066805"
+      }
+    },
+    {
+      "key": "turn",
+      "word": "Continue at the checkpoint",
+      "observed": "The turn continues at the call to OV3. The retained question stays in place.",
+      "operation": "invoke-ov3",
+      "resume": {
+        "run": "lease-held",
+        "checkpoint": "before-answer",
+        "digest": "sha256:9dd3c63a891dc9db8b104a74a66fc17b038082fe85401b3f2c2e150e52066805"
+      }
+    },
+    {
+      "key": "answer",
+      "word": "Produce the answer",
+      "observed": "OV3 distinguishes the platform lease from the database lock and cites the Run Analysis passages.",
+      "source": "coding-agent/question#answered"
+    },
+    {
+      "key": "observe",
+      "word": "Observe the retained answer",
+      "observed": "The conversation contains both paragraphs and their source links. The lease citation opens the passage about the second requester.",
+      "source": "coding-agent/question#source"
+    },
+    {
+      "key": "close",
+      "word": "Confirm the engineer’s read",
+      "observed": "The engineer read the answer in the original conversation and opened its lease citation.",
+      "source": "coding-agent/question#source"
+    }
+  ],
+  "answer": {
+    "conversation": "question",
+    "reply": "lease",
+    "turn": 1,
+    "producer": "answer",
+    "observer": "observe",
+    "reader": "close",
+    "digest": "sha256:a7110ad2ae469647ce5e72e9589af3a5b208701b0d3d06c93a00bdb1575ebda1"
   }
 }

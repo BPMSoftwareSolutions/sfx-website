@@ -5,7 +5,7 @@
   "description": "data/look.json: the canvas's rows and chips, the lens, the run's pace along the circuit's wires, the estate view's chips and the scene player's timing, in screen pixels or milliseconds. The circuit's own drawing, lights and camera are circuit maintenance's (its data/look.json, by reference); the colours are the stylesheet's custom properties, in dark and light. Nothing here is a literal in code.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "engine", "canvas", "lens", "run", "estate", "player", "phone"],
+  "required": ["$schema", "about", "engine", "canvas", "lens", "run", "estate", "player", "fold", "phone"],
   "properties": {
     "$schema": { "const": "../contracts/look.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 600 },
@@ -50,6 +50,7 @@
         "speeds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 } }
       }
     },
+    "fold": {"type":"object","additionalProperties":false,"required":["width","height","gap","pad","callWidth","callHeight","portWidth","breakpoint","columns","mobileColumns"],"properties":{"width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1},"gap":{"type":"integer","minimum":1},"pad":{"type":"integer","minimum":1},"callWidth":{"type":"integer","minimum":1},"callHeight":{"type":"integer","minimum":1},"portWidth":{"type":"integer","minimum":1},"breakpoint":{"type":"integer","minimum":1},"columns":{"type":"integer","minimum":1},"mobileColumns":{"type":"integer","minimum":1}}},
     "phone": { "type": "integer", "minimum": 320, "maximum": 480, "description": "The width the phone layout is drawn and checked at." }
   },
   "$defs": {

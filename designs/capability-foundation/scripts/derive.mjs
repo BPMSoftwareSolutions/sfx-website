@@ -1,5 +1,6 @@
 // node designs/capability-foundation/scripts/derive.mjs [--check]
 // Materialize only proposed circuits and simulation hashes. Never writes to the estate.
+import { answerOf } from './answer.mjs';
 import fs from 'node:fs';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 const file = (k) => new URL('../data/' + k + '.json', import.meta.url),
@@ -13,15 +14,15 @@ function keep(k, v) {
 }
 const L = read('lifecycle'),
   B = read('bindings'),
-  P = L.foundations.flatMap((f) => f.providers),
+  P = [...L.foundations.flatMap((f) => f.providers), ...L.nested],
   root = 'capability-lifecycle';
 const pins = new Map(P.map((p) => [p.capability, p.digest || hash({ need: p.need, does: p.does })]));
-function circuit(id, intent, fields, steps, ends) {
+function circuit(id, intent, fields, steps, ends, sample = {}) {
   const providers = [...new Set(steps.flatMap((s) => [s.provider, s.calls]).filter(Boolean))].map((id) => ({
     id,
     name: id,
     role: 'capability',
-    declared: true,
+    declared: P.find((p) => p.capability === id)?.standing === 'served',
     fixture: false,
     via: null,
     emblem: null,
@@ -59,17 +60,17 @@ function circuit(id, intent, fields, steps, ends) {
     experience: null,
     given: {
       contract: id + '-request.v1',
-      fields: fields
-        .split(' ')
-        .map((name) => ({
-          name,
-          type: ['subject', 'request', 'checkpoint', 'scope'].includes(name)
-            ? 'object'
-            : ['receipts', 'obligations'].includes(name)
-              ? 'array'
+      fields: fields.split(' ').map((name) => ({
+        name,
+        type: ['subject', 'request', 'checkpoint', 'scope'].includes(name)
+          ? 'object'
+          : ['receipts', 'obligations'].includes(name)
+            ? 'array'
+            : typeof sample[name] === 'number'
+              ? 'integer'
               : 'string',
-          required: true,
-        })),
+        required: true,
+      })),
     },
     event: { id: id + '-requested', state: null },
     providers,
@@ -86,7 +87,10 @@ function circuit(id, intent, fields, steps, ends) {
   keep('circuits/' + id, {
     $schema: '../../contracts/circuit.draft.schema.json',
     source: {
-      file: 'designs/capability-foundation/data/bindings.json',
+      file:
+        id === root
+          ? 'designs/capability-foundation/data/lifecycle.json'
+          : 'designs/capability-foundation/data/bindings.json',
       read: L.read.declarations.at,
       model: 0,
       definition,
@@ -95,66 +99,109 @@ function circuit(id, intent, fields, steps, ends) {
     ...body,
   });
 }
-for (const [id, [fields, name, end]] of Object.entries(B.needs)) {
-  const p = P.find((x) => x.capability === id);
-  circuit(
-    id,
-    p.does,
-    fields,
-    [{ name, provider: pins.has(name) ? name : null, bind: { need: p.need, accept: p.does } }],
-    [...end.split(' '), 'HELD'],
-  );
-}
 const pin = (id) => {
   if (!pins.has(id)) throw Error(id);
   return [id, pins.get(id)];
 };
+const commands = new Map();
+for (const { consumer, id } of B.commands) {
+  const source = JSON.parse(fs.readFileSync(new URL('../../../' + consumer, import.meta.url)));
+  const cmd = source.makes.find((x) => x.id === id),
+    p = P.find((x) => x.capability === id);
+  commands.set(id, cmd);
+  if (!cmd.meets.includes(p.need.split('#')[1])) throw Error(id);
+  circuit(
+    id,
+    cmd.about,
+    Object.keys(cmd.fixtures[0].input).join(' '),
+    [{ name: 'invoke', provider: cmd.target, bind: { need: p.need, target: pin(cmd.target), consumer, command: id } }],
+    [...new Set(cmd.fixtures.map((x) => x.outcome)), 'HELD'],
+    cmd.fixtures[0].input,
+  );
+}
+for (const { capability: id, fields, operation: name, outcomes, target } of [...B.proposals].sort(
+  (a, b) => Number(!!a.target) - Number(!!b.target),
+)) {
+  const p = P.find((x) => x.capability === id);
+  circuit(
+    id,
+    p.does,
+    fields.join(' '),
+    [{ name, provider: target, bind: { need: p.need, accept: p.does, ...(target ? { target: pin(target) } : {}) } }],
+    [...outcomes, 'HELD'],
+  );
+}
 circuit(
   root,
   'Carry the retained request to its audience or hold at the first unmet obligation.',
   'promise audience criterion subject',
-  L.stages.map((s) => {
-    const provider = B.stages[s.id],
-      calls = s.id === 'fulfill' ? B.resume : null;
-    return {
-      name: s.operation,
-      provider,
-      calls,
-      bind: { provider: pin(provider), throughout: B.throughout.map(pin), ...(calls ? { resume: pin(calls) } : {}) },
-    };
-  }),
+  L.stages.map((s) => ({
+    name: s.operation,
+    provider: s.provider,
+    calls: s.continuation,
+    bind: {
+      provider: pin(s.provider),
+      guards: L.guards.map(pin),
+      ...(s.continuation ? { resume: pin(s.continuation) } : {}),
+    },
+  })),
   ['FULFILLED', 'HELD'],
 );
 for (const u of read('uses').uses) {
-  const receipts = new Map();
+  const checkpoints = new Map(),
+    previousByRun = new Map();
   for (const id of u.runs) {
     const r = read('runs/' + id);
-    for (const s of r.stages) {
-      if (r.follows && s.receipt && receipts.has(s.receipt.id)) {
-        const prior = receipts.get(s.receipt.id);
-        Object.assign(s, {
-          light: 'prior',
-          calls: prior.step.calls,
-          observed: prior.step.observed,
-          receipt: { ...prior.step.receipt, run: prior.run },
+    if (r.answer) r.answer.digest = answerOf(r.answer, u.request).digest;
+    let previous = null;
+    if (r.follows) {
+      const parent = previousByRun.get(r.follows.run);
+      r.follows.digest = parent.digest;
+      previous = parent.previous;
+    }
+    for (const w of r.work) {
+      if (w.resolution) {
+        const x = w.resolution,
+          cmd = commands.get(x.command);
+        if (!cmd.callers.includes(x.caller)) throw Error('Caller cannot resolve ' + x.command);
+        Object.assign(x, {
+          target: cmd.target,
+          input: read('circuits/' + x.command).given.contract,
+          digest: pins.get(x.command),
         });
-        continue;
       }
+      if (w.checkpoint) {
+        const { digest, ...basis } = w.checkpoint;
+        w.checkpoint.digest = hash({ run: id, subject: r.subject, ...basis });
+        checkpoints.set(id + '/' + basis.id, w.checkpoint.digest);
+      }
+      if (w.resume) {
+        w.resume.digest = checkpoints.get(w.resume.run + '/' + w.resume.checkpoint);
+        if (!w.resume.digest) throw Error('Unknown checkpoint');
+      }
+    }
+    for (const s of r.stages)
       if (s.receipt) {
+        s.receipt.previous = previous;
         const { digest, ...receipt } = s.receipt;
         s.receipt.digest = hash({
-          id,
+          id: receipt.run || id,
           subject: r.subject,
           stage: s.stage,
           expected: s.expected,
           observed: s.observed,
           receipt,
+          answer:
+            r.answer && s.invoked.some((k) => [r.answer.observer, r.answer.reader].includes(k))
+              ? r.answer.digest
+              : undefined,
+          work: r.work.filter((w) => s.invoked.includes(w.key)),
         });
-        receipts.set(receipt.id, { step: s, run: id });
+        previous = s.receipt.digest;
       }
-    }
     const { digest, ...body } = r;
     r.digest = hash({ circuit: pins.get(root), request: u.request, ...body });
+    previousByRun.set(id, { digest: r.digest, previous });
     keep('runs/' + id, r);
   }
 }

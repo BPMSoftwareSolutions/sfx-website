@@ -7,15 +7,17 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url)),
   sibling = path.resolve(root, '../circuit-maintenance/scripts');
-const ids = JSON.parse(fs.readFileSync(path.join(root, 'data/lifecycle.json')))
-  .foundations.flatMap((f) => f.providers)
+const lifecycle = JSON.parse(fs.readFileSync(path.join(root, 'data/lifecycle.json')));
+const named = process.argv.slice(2).filter((x) => !x.startsWith('--'));
+const ids = [...lifecycle.foundations.flatMap((f) => f.providers), ...(lifecycle.nested ?? [])]
   .filter(
     (x) =>
       x.where === 'estate' &&
       x.standing === 'served' &&
       !fs.existsSync(path.resolve(sibling, '../data/circuits', x.capability + '.json')),
   )
-  .map((x) => x.capability);
+  .map((x) => x.capability)
+  .filter((id) => !named.length || named.includes(id));
 if (!ids.length) throw Error('No estate providers');
 const temp = fs.mkdtempSync(path.resolve(root, '../.capture-')),
   dir = path.join(temp, 'scripts');
@@ -33,7 +35,11 @@ try {
       ';export const DESIGN=' +
       JSON.stringify(root),
   );
-  const run = spawnSync(process.execPath, [capture, ...ids, ...process.argv.slice(2)], { stdio: 'inherit' });
+  const run = spawnSync(
+    process.execPath,
+    [capture, ...ids, ...process.argv.slice(2).filter((x) => x.startsWith('--'))],
+    { stdio: 'inherit' },
+  );
   if (run.status !== 0) throw Error('Capture failed');
 } finally {
   for (const f of [capture, adapter]) if (fs.existsSync(f)) fs.unlinkSync(f);

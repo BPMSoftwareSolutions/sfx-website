@@ -5,7 +5,8 @@ import { drawCircuit, esc as e } from '../../circuit-maintenance/js/draw.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
-import { initial, main, seek, select, visible, viewOf, beatsOf } from './view.js';
+import { fold, connect } from './fold.js';
+import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf } from './view.js';
 const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) => r.json()),
   W = d.surface,
   L = d.lifecycle,
@@ -30,12 +31,15 @@ let active = q.get('view') === 'lifecycle',
   zoom = 1,
   follow = true,
   expanded = false,
+  full = false,
+  manualEstate = null,
   editor,
   validation,
   notice = '',
   animation = 0;
 s.captions = localStorage.getItem('lc-captions') !== 'off';
 seek(d, s, Number(q.get('step')) || 0);
+s.estate = B[s.at - 1]?.display === 'estate';
 const btn = (t, g, label, cls = '', inner = '') =>
   '<button type="button" class="' +
   cls +
@@ -59,7 +63,7 @@ const facts = (xs) =>
     .join('');
 const title = (p) => p.title + '\n' + p.facts.map((x) => x.word + ' · ' + x.value).join('\n');
 const mark = (p) => K.standings[p.standing];
-const providers = L.foundations.flatMap((f) => f.providers);
+const providers = [...L.foundations.flatMap((f) => f.providers), ...L.nested];
 const layout = (id) => layoutCircuit(d.circuits[id], [], d.engine.look.layout, { edit: false });
 const layouts = new Map(),
   mini = new Map();
@@ -81,7 +85,7 @@ function blueprint(id, small = false) {
         for (const p of x.calls) lights.set('provider:' + p, 'lt-via');
       }
     }
-    if (steps.length === d.runs[s.run].stages.length && !s.resuming) {
+    if (endedRun(d, s)) {
       const outcome = d.runs[s.run].end.outcome,
         cls = outcome === 'HELD' ? 'lt-out-fail' : 'lt-out-ok';
       lights.set('then', cls);
@@ -89,7 +93,13 @@ function blueprint(id, small = false) {
       lights.set('event', outcome === 'HELD' ? 'lt-fail' : 'lt-ok');
     }
   }
-  const svg = drawCircuit(layouts.get(id), {
+  const focus = s.open.startsWith('stage:') ? s.open.slice(6) : v.circuit.at;
+  const chosen = steps.find((x) => x.stage === focus)?.calls[0];
+  const placement =
+    !small && id === root && !full
+      ? fold(layouts.get(id), d.circuits[id], focus, chosen, Math.max(320, host.clientWidth - 56), d.look.fold)
+      : layouts.get(id);
+  const svg = drawCircuit(placement, {
     D: d.engine,
     c: d.circuits[id],
     cap: id,
@@ -130,7 +140,10 @@ function sync() {
   if (active) host.style.top = $('.viewbar').getBoundingClientRect().bottom + 'px';
 }
 new MutationObserver(sync).observe($('#app'), { childList: true, subtree: true });
-window.addEventListener('resize', sync);
+window.addEventListener('resize', () => {
+  sync();
+  if (active && v) render();
+});
 sync();
 function address() {
   const url = new URL(location.href);
@@ -150,48 +163,73 @@ function laneOf() {
 }
 function row(r) {
   const cards = r.chips
-    .map((x) =>
-      btn(
+    .map((x) => {
+      const badge =
+        r.id === 'states' && x.light === 'prior'
+          ? '<small>' + icon(K.lights.prior.glyph) + e(K.lights.prior.word) + '</small>'
+          : '';
+      const inner =
+        r.id === 'components'
+          ? ' '
+          : '<span>' + e(x.word) + '</span>' + badge + (x.count ? '<small>' + x.count + '</small>' : '');
+      return btn(
         x.target,
         x.glyph,
         title(x.popup),
         'guide ' + x.light + (s.open === x.target ? ' selected' : ''),
-        '<span>' + e(x.word) + '</span>' + (x.count ? '<small>' + x.count + '</small>' : ''),
-      ),
-    )
+        inner,
+      );
+    })
     .join('');
-  let more = '';
-  if (r.id === 'foundations') {
-    const lanes = laneOf()
-      ? [laneOf()]
-      : L.foundations.filter((f) => r.chips.find((x) => x.id === f.id).light !== 'off');
-    more =
-      '<div class="shelf">' +
-      lanes
-        .flatMap((f) =>
-          f.providers.map((p) =>
-            btn(
-              'capability:' + p.capability,
-              mark(p).glyph,
-              p.capability + ' · ' + mark(p).word + ' · ' + p.does,
-              'provider tone-' + mark(p).tone + (s.open === 'capability:' + p.capability ? ' selected' : ''),
-              '<b>' +
-                e(p.capability) +
-                '</b>' +
-                (p.circuit
-                  ? blueprint(p.capability, true)
-                  : '<div class="need">' + icon(f.glyph) + e(mark(p).word) + '</div>') +
-                '<small>' +
-                e(f.word) +
-                ' · ' +
-                e(mark(p).word) +
-                '</small>',
-            ),
-          ),
-        )
-        .join('') +
-      '</div>';
-  }
+  const more =
+    r.id === 'foundations'
+      ? r.chips
+          .filter((x) => x.light !== 'off')
+          .map((x) => {
+            const f = L.foundations.find((y) => y.id === x.id);
+            const chips = f.providers
+              .map((p) =>
+                btn(
+                  'capability:' + p.capability,
+                  mark(p).glyph,
+                  p.capability + ' · ' + mark(p).word + ' · ' + p.does,
+                  'provider tone-' + mark(p).tone + (s.open === 'capability:' + p.capability ? ' selected' : ''),
+                  '<b>' +
+                    e(p.capability) +
+                    '</b>' +
+                    (p.circuit ? blueprint(p.capability, true) : '<div class="need">' + icon(f.glyph) + '</div>') +
+                    '<small>' +
+                    e(mark(p).word) +
+                    '</small>',
+                ),
+              )
+              .join('');
+            const context = f.context
+              .map((item, i) =>
+                btn(
+                  'context:' + f.id + ':' + i,
+                  item.glyph,
+                  item.word + ' · ' + (item.ref || item.detail),
+                  'context',
+                  '<span>' + e(item.word) + '<small>' + e(item.ref || F.host) + '</small></span>',
+                ),
+              )
+              .join('');
+            return (
+              '<section class="lane" data-lane="' +
+              f.id +
+              '"><h4>' +
+              icon(f.glyph) +
+              e(f.brief) +
+              '</h4><div class="providers">' +
+              chips +
+              '</div>' +
+              (context ? '<div class="related">' + context + '</div>' : '') +
+              '</section>'
+            );
+          })
+          .join('')
+      : '';
   return (
     '<section data-row="' +
     r.id +
@@ -220,37 +258,125 @@ function lens() {
     e(x.about) +
     '</p><div class="tiles">' +
     x.tiles
-      .map((t) =>
-        btn(
-          t.target,
-          t.glyph,
-          title(t.popup),
-          'guide tone-' + t.tone,
-          '<span>' + e(t.word) + '<small>' + e(t.value) + '</small></span>',
-        ),
-      )
+      .map((t) => btn(t.target, t.glyph, title(t.popup), 'guide tone-' + t.tone, '<span>' + e(t.word) + '</span>'))
       .join('') +
     '</div></aside>'
   );
 }
-function estate() {
+function workDetail(x, current) {
+  const w = x.work,
+    r = d.runs[s.run];
+  const cp =
+    w?.checkpoint ||
+    (w?.resume && d.runs[w.resume.run].work.find((y) => y.checkpoint?.digest === w.resume.digest)?.checkpoint);
+  if (cp)
+    return (
+      '<small class="turn">' +
+      icon('pin') +
+      e(cp.conversation + ' · ' + F.turn + ' ' + cp.turn + ' · ' + cp.id + ' · ' + cp.operation) +
+      '</small>'
+    );
+  if (w?.resolution)
+    return (
+      '<small class="turn">' +
+      icon('key') +
+      e(w.resolution.actor + ' · ' + w.resolution.command + ' → ' + w.resolution.target) +
+      '</small>'
+    );
+  if (!current || !r.answer || ![r.answer.producer, r.answer.observer].includes(x.key)) return '';
   return (
-    '<div class="tree">' +
-    v.estate.chips
+    '<span class="answer">' +
+    d.answers[r.id].paragraphs
       .map(
-        (x) =>
-          '<div>' +
-          (x.parent ? '<small>' + e(v.estate.chips.find((y) => y.key === x.parent).capability) + ' →</small>' : '') +
-          btn(
-            'capability:' + x.capability,
-            null,
-            x.capability,
-            'branch ' + x.light,
-            blueprint(x.capability, true) + '<b>' + e(x.capability) + '</b>',
-          ) +
-          '</div>',
+        (p) =>
+          '<span>' +
+          e(p.text) +
+          '</span>' +
+          p.citations.map((c) => '<small>' + icon('link') + e(c.word) + '</small>').join(''),
       )
       .join('') +
+    '</span>'
+  );
+}
+function estate() {
+  const chips = v.estate.chips,
+    ordered = [];
+  function visit(parent) {
+    for (const x of chips.filter((x) => x.parent === parent)) {
+      ordered.push(x);
+      visit(x.key);
+    }
+  }
+  visit(null);
+  return (
+    '<div class="tree"><svg class="links" aria-hidden="true"><defs><marker id="lc-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z"/></marker></defs></svg>' +
+    ordered
+      .map((x) => {
+        const p = providers.find((y) => y.capability === x.capability),
+          current = x.key === s.through;
+        const label = x.work?.word || x.capability,
+          detail = x.work?.observed || u.request.promise;
+        return (
+          '<div data-key="' +
+          e(x.key) +
+          '" data-parent="' +
+          e(x.parent || '') +
+          '" style="--depth:' +
+          x.depth +
+          '">' +
+          btn(
+            'execution:' + x.key,
+            null,
+            label + ' · ' + detail,
+            'branch ' + x.light + (current ? ' selected' : ''),
+            blueprint(x.capability, true) +
+              '<span><small>' +
+              e(x.capability) +
+              ' · ' +
+              e(p ? mark(p).word : K.standings.add.word) +
+              '</small><b>' +
+              e(label) +
+              '</b><span>' +
+              e(detail) +
+              '</span>' +
+              workDetail(x, current) +
+              '</span>',
+          ) +
+          '</div>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
+}
+function boundary() {
+  const steps = visible(d, s),
+    last = steps.at(-1),
+    outcome = endedRun(d, s) ? d.runs[s.run].end.outcome : null;
+  const cp = v.estate.chips.find((x) => x.work?.checkpoint || x.work?.resume)?.work;
+  const point = cp?.checkpoint || cp?.resume;
+  const result = d.circuits[root].then.variants
+    .map((x) =>
+      btn(
+        'part:variant:' + x.id,
+        x.classification === 'failure' ? 'alert' : 'check-circle',
+        x.id,
+        x.id === outcome ? 'reached ' + (x.classification === 'failure' ? 'held' : 'done') : 'off',
+      ),
+    )
+    .join('');
+  return (
+    '<div class="boundary">' +
+    btn('part:given', 'input-mark', F.retained) +
+    btn('part:event', 'bolt', d.circuits[root].event.id) +
+    '<div>' +
+    result +
+    '</div></div><div class="observation">' +
+    icon('eye') +
+    '<span>' +
+    e(last?.observed || W.empty.ready) +
+    '</span>' +
+    (point ? btn('checkpoint', 'pin', point.id || point.checkpoint) : '') +
     '</div>'
   );
 }
@@ -294,16 +420,9 @@ function render(move = false) {
   v = viewOf(d, s);
   if (!active) return;
   const scroll = $('#lc .scroll')?.scrollTop || 0,
-    left = $('#lc .drawing')?.scrollLeft || 0,
-    shelf = $('#lc .shelf')?.scrollLeft || 0;
+    left = $('#lc .drawing')?.scrollLeft || 0;
   const [c, states, ...rows] = v.canvas.rows;
-  const status = s.finished
-    ? d.runs[s.run].end.outcome
-    : s.resuming
-      ? W.empty.pending
-      : s.limit === d.runs[s.run].stages.length
-        ? d.runs[s.run].end.outcome
-        : W.top.simulation;
+  const status = endedRun(d, s) ? d.runs[s.run].end.outcome : W.top.simulation;
   const frame = s.frame
     ? '<div class="frame">' +
       btn('closeFrame', 'x', A.close) +
@@ -342,12 +461,17 @@ function render(move = false) {
     tool('plus', 'zoom-in', A.zoomIn) +
     tool('fit', 'fit', A.fit) +
     tool('expand', 'expand', A.expand) +
-    '</header><div class="drawing ' +
-    (expanded ? 'expanded' : '') +
-    '">' +
+    (s.cap === root && !s.estate ? btn('full', 'expand', full ? A.overview : A.full) : '') +
+    '</header>' +
+    (s.cap === root ? boundary() : '') +
+    '<div class="drawing ' +
+    (expanded ? 'expanded ' : '') +
+    (s.estate ? 'invocations' : s.cap === root && !full ? 'folded' : '') +
+    '" ' +
+    (s.cap === root && !s.estate ? 'data-row="circuit"' : '') +
+    '>' +
     (s.estate ? estate() : blueprint(s.cap)) +
     '</div>' +
-    (s.cap === root ? row(c) : '') +
     row(states) +
     lens() +
     rows.map(row).join('') +
@@ -355,24 +479,18 @@ function render(move = false) {
     frame +
     player();
   const svg = $('#lc .drawing>.bp');
-  if (svg) {
-    const tracking = follow && v.circuit.at && s.cap === root;
-    svg.style.width = tracking
-      ? Math.max(svg.parentElement.clientWidth, layouts.get(s.cap).w * 0.74) + 'px'
-      : zoom * 100 + '%';
-  }
+  if (svg) svg.style.width = zoom * 100 + '%';
+  const tree = host.querySelector('.tree');
+  if (tree) connect(tree);
   $('#lc .scroll').scrollTop = move ? 0 : scroll;
   $('#lc .drawing').scrollLeft = left;
-  $('#lc .shelf').scrollLeft = shelf;
-  if (follow && svg) {
-    const here = svg.querySelector('[data-t="operation:' + v.circuit.at + '"]');
-    if (here) {
-      const box = here.getBoundingClientRect(),
-        area = svg.parentElement,
-        r = area.getBoundingClientRect();
-      area.scrollLeft += box.left - r.left + (box.width - r.width) / 2;
-      area.scrollTop += box.top - r.top + (box.height - r.height) / 2;
-    }
+  if (follow && tree && (move || !v.dialog)) {
+    const current = tree.querySelector('.selected');
+    if (current) current.scrollIntoView({ block: 'nearest' });
+  }
+  for (const op of host.querySelectorAll('.folded .k-operation')) {
+    const id = op.dataset.t.split(':')[1];
+    op.dataset.light = c.chips.find((x) => x.id === id).light;
   }
   history.replaceState(null, '', address());
   showModal();
@@ -397,10 +515,8 @@ function render(move = false) {
       focus();
     });
   if (move && s.playing && B[s.at - 1]?.do.some((a) => /^(stage|state):|^act:resume$/.test(a.click))) travel();
-  const selected = host.querySelector('[data-row=circuit] [data-lc="stage:' + v.circuit.at + '"]');
-  if (selected && follow)
-    selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.clientWidth / 2;
-  if (move && laneOf()) host.querySelector('aside').scrollIntoView({ block: 'start' });
+  if (move && (laneOf() || s.open.startsWith('execution:') || s.open.startsWith('component:')))
+    host.querySelector('aside').scrollIntoView({ block: 'start' });
   if (s.playing) {
     if (s.at >= B.length || (s.yourTurn && s.modal === 'decision')) {
       s.playing = false;
@@ -418,7 +534,7 @@ function travel() {
       x.to === 'operation:' + last.stage ||
       [x.from, x.to].some((t) => last.calls.some((p) => t === 'provider:' + p)),
   );
-  if (s.finished) edges = edges.slice(-4);
+  if (!full && s.open.startsWith('stage:') && s.open.slice(6) !== last.stage) return;
   if (!edges.length) return;
   const op = svg.querySelector('[data-t="operation:' + last.stage + '"]'),
     original = op?.getAttribute('class');
@@ -449,7 +565,7 @@ function travel() {
     path.classList.add('w-lit');
     const t = progress - i,
       pt = path.getPointAtLength(path.getTotalLength() * (forward ? t : 1 - t));
-    if (follow) {
+    if (follow && full) {
       const area = svg.parentElement,
         scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
       area.scrollLeft = pt.x * scale - area.clientWidth / 2;
@@ -464,6 +580,7 @@ function travel() {
 function go(at, play = false) {
   s.playing = play;
   seek(d, s, at);
+  s.estate = manualEstate ?? B[s.at - 1]?.display === 'estate';
   render(true);
 }
 function modal(title, body) {
@@ -501,7 +618,12 @@ function showModal() {
           ['run', z.run],
           ['stage', z.stage],
           ['basis', z.basis.source],
-          ['observed', d.runs[z.run].stages.find((x) => x.stage === z.stage).observed],
+          ['observed', visible(d, s).find((x) => x.receipt?.id === z.id).observed],
+          ...Object.entries(
+            d.runs[z.run]?.work.find(
+              (w) => w.resolution && d.runs[z.run].stages.find((x) => x.receipt?.id === z.id)?.invoked.includes(w.key),
+            )?.resolution || {},
+          ),
           ['digest', z.digest],
         ].map(([k, value]) => ({ word: F[k], value, glyph: 'receipt' })),
       ) + (z.previous ? btn('receipt:' + z.previous, 'history', F.previous + ' · ' + z.previous) : e(W.empty.previous)),
@@ -587,6 +709,8 @@ async function act(t) {
     return render();
   }
   if (t === 'restart') {
+    manualEstate = null;
+    full = false;
     follow = true;
     zoom = 1;
     s.estate = false;
@@ -604,9 +728,27 @@ async function act(t) {
     const r = document.documentElement;
     r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('cm-theme', r.dataset.theme);
-  } else if (t === 'estate') s.estate = !s.estate;
-  else if (t === 'home') {
+  } else if (t === 'estate') {
+    s.estate = !s.estate;
+    manualEstate = s.estate ? true : null;
+  } else if (t === 'full') {
+    full = !full;
+    zoom = 1;
+  } else if (t.startsWith('part:')) return part(t.slice(5));
+  else if (t === 'checkpoint') {
+    const w = v.estate.chips.find((x) => x.work?.checkpoint || x.work?.resume)?.work;
+    const cp =
+      w?.checkpoint || d.runs[w.resume.run].work.find((y) => y.checkpoint?.digest === w.resume.digest).checkpoint;
+    s.part = { title: F.checkpoint, value: cp };
+    s.modal = 'part';
+  } else if (t.startsWith('context:')) {
+    const [, id, i] = t.split(':'),
+      x = L.foundations.find((f) => f.id === id).context[i];
+    s.part = { title: x.word, value: x };
+    s.modal = 'part';
+  } else if (t === 'home') {
     s.cap = root;
+    manualEstate = null;
     s.estate = false;
     s.open = 'use:' + u.id;
   } else if (t === 'plus' || t === 'minus') {
@@ -632,7 +774,7 @@ async function act(t) {
   } else if (t === 'save') {
     const steps = visible(d, s),
       r = d.runs[s.run],
-      ended = s.finished || (!s.resuming && s.limit === r.stages.length);
+      ended = endedRun(d, s);
     const out = {
       simulation: true,
       request: u.request,
@@ -643,7 +785,7 @@ async function act(t) {
       follows: r.follows,
       steps,
       executions: v.estate.chips,
-      states: steps.flatMap((x) => (x.receipt ? [x.receipt.proves] : [])),
+      states: steps.flatMap((x) => (x.receipt?.proves ? [x.receipt.proves] : [])),
       obligations: ended ? r.end.obligations : [],
       outcome: ended ? r.end.outcome : null,
     };
@@ -685,10 +827,11 @@ async function act(t) {
     }
     if (t.startsWith('capability:')) {
       s.estate = false;
+      manualEstate = null;
       if (!d.circuits[t.slice(11)]) s.cap = root;
     }
   }
-  render(/^(stage|state|foundation|component|capability|use):/.test(t));
+  render(/^(stage|state|foundation|component|capability|execution|use):/.test(t));
 }
 document.addEventListener(
   'click',

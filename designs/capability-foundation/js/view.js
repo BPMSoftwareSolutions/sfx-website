@@ -7,9 +7,7 @@ export function initial(d) {
     run: d.scene.start.run,
     open: 'use:' + d.scene.use,
     cap: main(d),
-    limit: 0,
-    finished: false,
-    resuming: false,
+    through: null,
     choice: null,
     modal: null,
     frame: null,
@@ -33,16 +31,6 @@ export function select(d, s, t) {
       s.choice = id === 'decision' ? null : id;
       s.modal = 'decision';
     }
-    if (id === 'resume') {
-      s.run = Object.values(d.runs).find((r) => r.follows?.run === s.run)?.id || s.run;
-      s.resuming = true;
-      s.limit = d.runs[s.run].stages.length;
-      s.open = 'stage:' + d.runs[s.run].follows.from;
-    }
-    if (id === 'finish') {
-      s.finished = true;
-      s.resuming = false;
-    }
     return;
   }
   s.open = t;
@@ -61,31 +49,54 @@ export function seek(d, s, at) {
     estate: s.estate,
     at: Math.max(0, Math.min(at, beats.length)),
   });
-  for (const b of beats.slice(0, s.at))
-    for (const a of b.do) {
-      const [kind, id] = a.click.split(':');
-      const stage =
-        kind === 'stage' ? id : kind === 'state' ? d.lifecycle.states.find((x) => x.id === id)?.stage : null;
-      if (stage) s.limit = Math.max(s.limit, d.runs[s.run].stages.findIndex((x) => x.stage === stage) + 1);
-      select(d, s, a.click);
-    }
+  for (const b of beats.slice(0, s.at)) {
+    s.run = b.through.run;
+    s.through = b.through.execution;
+    for (const a of b.do) select(d, s, a.click);
+  }
+}
+// The invocation cursor advances the run. Opening a lens never creates evidence.
+export function inherited(d, r) {
+  if (!r.follows) return [];
+  const parent = d.runs[r.follows.run];
+  return [
+    ...inherited(d, parent),
+    ...parent.stages
+      .filter((x) => x.receipt?.proves)
+      .map((x) => ({
+        ...x,
+        light: 'prior',
+        calls: [],
+        invoked: [],
+        receipt: { ...x.receipt, run: x.receipt.run || parent.id },
+      })),
+  ];
 }
 export function visible(d, s) {
-  const r = d.runs[s.run];
-  return r.stages
-    .slice(0, s.limit)
-    .map((x) =>
-      s.resuming && x.light !== 'prior'
-        ? {
-            stage: x.stage,
-            light: 'busy',
-            calls: x.calls.slice(0, 1),
-            expected: x.expected,
-            observed: d.surface.empty.pending,
-          }
-        : x,
-    );
+  const r = d.runs[s.run],
+    end = r.executions.findIndex((x) => x.key === s.through);
+  const seen = new Set(r.executions.slice(0, end + 1).map((x) => x.key));
+  return [
+    ...inherited(d, r),
+    ...r.stages.flatMap((x) => {
+      if (x.light === 'prior') return [x];
+      const invoked = x.invoked.filter((k) => seen.has(k));
+      if (!invoked.length) return [];
+      if (invoked.length === x.invoked.length) return [x];
+      return [
+        {
+          stage: x.stage,
+          light: 'busy',
+          calls: x.calls,
+          invoked,
+          observed: r.work.find((w) => w.key === invoked.at(-1)).observed,
+          expected: x.expected,
+        },
+      ];
+    }),
+  ];
 }
+export const endedRun = (d, s) => s.through === d.runs[s.run].executions.at(-1).key;
 const fact = (word, value, glyph = 'info') => ({ word, value: String(value), glyph });
 export function viewOf(d, s) {
   const L = d.lifecycle,
@@ -96,7 +107,7 @@ export function viewOf(d, s) {
     R = d.runs[s.run],
     steps = visible(d, s),
     last = steps.at(-1),
-    ended = steps.length === R.stages.length && !s.resuming,
+    ended = endedRun(d, s),
     held = ended && R.end.outcome === 'HELD',
     missing = R.end.obligations.find((o) => !o.met);
   const [kind, id] = s.open.split(':'),
@@ -110,10 +121,12 @@ export function viewOf(d, s) {
         (f.id === id && kind === 'foundation') ||
         (kind === 'capability' && f.providers.some((p) => p.capability === id)),
     ),
-    provider = lane?.providers.find((p) => p.capability === id);
+    provider =
+      lane?.providers.find((p) => p.capability === id) ??
+      L.nested.find((p) => kind === 'capability' && p.capability === id);
   const proved = (x) =>
     steps.find((y) => y.receipt?.kind === x.receipt && y.receipt.proves === x.id && y.stage === x.stage);
-  const used = new Set(U.runs.flatMap((k) => d.runs[k].stages.flatMap((x) => x.calls)));
+  const used = new Set(U.runs.flatMap((k) => d.runs[k].executions.map((x) => x.capability)));
   const relevant = (f) =>
     lane
       ? lane === f
@@ -144,6 +157,7 @@ export function viewOf(d, s) {
       L.states.map((x) =>
         chip('state', x, proved(x)?.light || 'off', [
           fact(F.accept, x.establishes),
+          fact(F.status, K.lights[proved(x)?.light || 'off'].word),
           fact(F.receipt, proved(x)?.receipt.id || W.empty.receipt, 'receipt'),
         ]),
       ),
@@ -200,7 +214,7 @@ export function viewOf(d, s) {
   if (kind === 'component')
     for (const f of L.foundations.filter(relevant))
       tile(f.id, f.word, f.glyph, f.brief, undefined, 'foundation:' + f.id);
-  if (lane) {
+  if (lane || provider) {
     if (provider) {
       const m = K.standings[provider.standing];
       tile('standing', F.standing, m.glyph, m.word, undefined, undefined, m.tone);
@@ -234,7 +248,7 @@ export function viewOf(d, s) {
       action('circuit', W.verbs.circuit, 'route', 'capability:' + candidate.capability);
       action('trial', W.verbs.trial, 'flask', 'trial:' + candidate.capability);
     }
-    if (lane.providers.some((p) => used.has(p.capability))) action('play', W.verbs.play, 'play', 'play');
+    if (lane?.providers.some((p) => used.has(p.capability))) action('play', W.verbs.play, 'play', 'play');
   }
   if (kind === 'stage' || kind === 'state') {
     if (kind === 'state')
@@ -266,16 +280,74 @@ export function viewOf(d, s) {
         );
     }
   }
+  const shown = new Set(steps.flatMap((x) => x.invoked));
   const executions = R.executions
-    .filter((x) => !x.parent || steps.some((y) => y.light !== 'prior' && y.calls.includes(x.capability)))
-    .map(({ key, capability, parent, depth }) => ({
-      key,
-      capability,
-      parent,
-      depth,
-      blueprint: d.paths[capability],
-      light: parent ? steps.find((y) => y.calls.includes(capability))?.light || 'off' : ended ? last.light : 'busy',
-    }));
+    .filter((x) => !x.parent || shown.has(x.key))
+    .map(({ key, capability, parent, depth, by }) => {
+      const step = steps.find((x) => x.invoked.includes(key)),
+        work = R.work.find((x) => x.key === key);
+      return {
+        key,
+        capability,
+        parent,
+        depth,
+        by,
+        blueprint: d.paths[capability],
+        light: parent
+          ? work?.checkpoint
+            ? 'held'
+            : step.light === 'busy' && key !== s.through
+              ? 'done'
+              : step.light
+          : ended
+            ? last.light
+            : 'busy',
+        ...(work ? { work } : {}),
+      };
+    });
+  const focused = executions.find((x) => x.key === (kind === 'execution' ? id : s.through)),
+    work = focused?.work;
+  const checkpoint =
+    work?.checkpoint ||
+    ((held || R.follows) &&
+      d.runs[R.follows?.run || R.id].work.find(
+        (w) => w.checkpoint && (!work?.resume || w.checkpoint.digest === work.resume.digest),
+      )?.checkpoint);
+  if (kind === 'execution' && focused) {
+    lens.word = work?.word || focused.capability;
+    lens.about = work?.observed || U.request.promise;
+    action('circuit', W.verbs.circuit, 'route', 'capability:' + focused.capability);
+    if (work?.source) action('open', W.verbs.open, 'external', 'frame:' + work.source.split('#')[1]);
+  }
+  if (['execution', 'stage', 'state'].includes(kind) && checkpoint) {
+    const fields = [
+      fact(F.conversation, checkpoint.conversation, 'chat'),
+      fact(F.turn, checkpoint.turn, 'timeline'),
+      fact(F.checkpoint, checkpoint.id, 'pin'),
+      fact(F.saved, checkpoint.retained, 'ledger'),
+      fact(F.next, checkpoint.next, 'resume'),
+      fact(F.digest, checkpoint.digest, 'digest'),
+    ];
+    tile('checkpoint', F.checkpoint, 'pin', checkpoint.id, fields, undefined, 'violet');
+  }
+  if (kind === 'stage' && active) lens.about = active.observed;
+  if (kind === 'state' && held && !proved(L.states.find((x) => x.id === id))) lens.about = missing.word;
+  if (kind === 'stage' && active?.light === 'busy') lens.word = work?.word || lens.word;
+  if (
+    R.answer &&
+    focused &&
+    [R.answer.producer, R.answer.observer, R.answer.reader].includes(focused.key) &&
+    ['execution', 'stage', 'state'].includes(kind)
+  ) {
+    const answer = d.answers[R.id];
+    tile('answer', F.answer, 'chat', R.answer.digest, [
+      ...answer.paragraphs.flatMap((p) => [
+        fact(F.result, p.text, 'chat'),
+        ...p.citations.map((c) => fact(c.word, c.passage, 'link')),
+      ]),
+      fact(F.digest, answer.digest, 'digest'),
+    ]);
+  }
   const lit = [],
     route = [];
   if (s.cap === main(d))
@@ -318,10 +390,10 @@ export function viewOf(d, s) {
       receipt: r.kind,
       run: r.run || R.id,
       stage: x.stage,
-      proves: r.proves,
+      proves: r.proves ?? null,
       basis: R.subject,
       digest: r.digest,
-      previous: list[i - 1]?.receipt.id || null,
+      previous: list.find((y) => y.receipt.digest === r.previous)?.receipt.id || null,
     };
   }
   return {

@@ -5,7 +5,7 @@
   "description": "data/lifecycle.json: the commission (reusable-foundational-capabilities.md) as data. The thirteen invariants, the thirteen stages every capability passes through, the seven readiness states, the five components and what each owns, and the nine foundational capabilities. Each foundational capability says the stages it serves, the invariants it holds, its contract (input, result, effect, acceptance, failure response) and every capability that provides it, named by identity and drawn from where it is kept: nothing is copied here (composition by reference, CE1 to CE8). A readiness state is proved by a receipt of its own kind, never inferred from another state's receipt; scripts/check.mjs holds that no two states share a receipt kind. The lifecycle's own scenario circuit is data/circuits/capability-lifecycle.json, under circuit maintenance's circuit contract, with one operation for each stage, each calling the foundational capability that stage names. A capability the authoring decision excludes (one that authors through the estate's own writers) is listed under excluded with the rule it breaks, and never stands as a provider. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "brief", "read", "circuit", "invariants", "stages", "throughout", "states", "components", "foundations", "excluded"],
+  "required": ["$schema", "about", "brief", "read", "circuit", "invariants", "stages", "guards", "nested", "throughout", "states", "components", "foundations", "excluded"],
   "properties": {
     "$schema": { "const": "../contracts/lifecycle.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 900 },
@@ -59,17 +59,21 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "word", "glyph", "result", "operation", "foundations"],
+        "required": ["id", "word", "glyph", "result", "operation", "provider", "foundations"],
         "properties": {
           "id": { "$ref": "#/$defs/stage" },
           "word": { "$ref": "#/$defs/word" },
           "glyph": { "$ref": "#/$defs/glyph" },
           "result": { "type": "string", "minLength": 1, "maxLength": 300, "description": "The commission's required result." },
+          "provider": {"$ref":"#/$defs/id"},
+          "continuation":{"$ref":"#/$defs/id"},
           "operation": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
           "foundations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/foundation" } }
         }
       }
     },
+    "guards": {"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9.-]*$","maxLength":120}},
+    "nested": {"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/provider"}},
     "throughout": {
       "type": "array",
       "minItems": 1,
@@ -177,7 +181,7 @@
     "foundationalCapability": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "word", "glyph", "brief", "stages", "invariants", "owner", "contract", "providers"],
+      "required": ["id", "word", "glyph", "brief", "stages", "invariants", "owner", "contract", "context", "providers"],
       "properties": {
         "id": { "$ref": "#/$defs/foundation" },
         "word": { "$ref": "#/$defs/word" },
@@ -198,6 +202,7 @@
             "failure": { "type": "string", "minLength": 1, "maxLength": 300, "description": "What it answers when it cannot, and what is kept." }
           }
         },
+        "context": {"type":"array","items":{"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","word","glyph","digest","detail"],"properties":{"kind":{"const":"host"},"word":{"type":"string","minLength":1,"maxLength":300},"glyph":{"type":"string","pattern":"^[a-z][a-z0-9.-]*$","maxLength":120},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"detail":{"type":"string","minLength":1,"maxLength":300}}},{"type":"object","additionalProperties":false,"required":["kind","word","glyph","ref"],"properties":{"kind":{"const":"need"},"word":{"type":"string","minLength":1,"maxLength":300},"glyph":{"type":"string","pattern":"^[a-z][a-z0-9.-]*$","maxLength":120},"ref":{"$ref":"#/$defs/need"}}}]}},
         "providers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/provider" } }
       }
     }

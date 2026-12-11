@@ -1,4 +1,5 @@
 // node designs/capability-foundation/scripts/serve.mjs
+import { answerOf } from './answer.mjs';
 import fs from 'node:fs';
 import length from 'ajv/dist/runtime/ucs2length.js';
 import http from 'node:http';
@@ -16,7 +17,7 @@ export function validator() {
   for (const [dir, names] of [
     ['../circuit-maintenance', 'circuit run scene'],
     ['../api-catalogue-maintenance', 'story'],
-    ['.', 'lifecycle circuit uses run scene needs view kinds surface look story screens'],
+    ['.', 'candidates bindings lifecycle circuit uses run scene needs view kinds surface look story screens'],
   ])
     for (const n of names.split(' ')) a.addSchema(read(dir + '/contracts/' + n + '.draft.schema.json'));
   const get = (n) => a.getSchema('https://www.sidefx.io/designs/capability-foundation/' + n + '.draft.json');
@@ -36,12 +37,30 @@ export function data() {
   d.paths = Object.fromEntries(
     [
       'designs/capability-foundation/' + d.lifecycle.circuit,
-      ...d.lifecycle.foundations.flatMap((f) => f.providers.map((p) => p.circuit).filter(Boolean)),
+      ...[...d.lifecycle.foundations.flatMap((f) => f.providers), ...d.lifecycle.nested]
+        .map((p) => p.circuit)
+        .filter(Boolean),
     ].map((p) => [p.split('/').pop().slice(0, -5), p]),
   );
   d.circuits = Object.fromEntries(Object.entries(d.paths).map(([id, p]) => [id, read('../../' + p)]));
   d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds']);
   d.languages = { json: read('../coding-agent/data/languages.json').languages.json };
+  const needs = new Map();
+  for (const f of d.lifecycle.foundations)
+    for (const x of f.context)
+      if (x.kind === 'need') {
+        const [design, id] = x.ref.split('#');
+        if (!needs.has(design)) needs.set(design, read('../' + design + '/data/needs.json').needs);
+        const n = needs.get(design).find((n) => n.id === id);
+        if (!n || n.word !== x.word) throw Error(x.ref);
+      }
+  d.answers = {};
+  for (const r of Object.values(d.runs))
+    if (r.answer) {
+      const answer = answerOf(r.answer, u.request);
+      if (answer.digest !== r.answer.digest) throw Error('Cited answer changed');
+      d.answers[r.id] = answer;
+    }
   d.frames = {};
   for (const ref of [
     ...u.plays.opens,
@@ -52,6 +71,16 @@ export function data() {
       at = beats.findIndex((b) => b.id === beat) + 1;
     if (!at) throw Error(ref);
     d.frames[beat] = '/designs/' + design + '/prototype.html?scene=' + scene + '&at=' + at + '&play=0&framed=1';
+  }
+  const validate = validator();
+  for (const [name, value] of [
+    ...['candidates', 'bindings'].map((n) => [n, read('data/' + n + '.json')]),
+    ...['lifecycle', 'uses', 'scene', 'look', 'surface', 'kinds'].map((n) => [n, d[n]]),
+    ...Object.values(d.runs).map((x) => ['run', x]),
+    ...Object.values(d.circuits).map((x) => ['circuit', x]),
+  ]) {
+    const test = validate(name);
+    if (!test(value)) throw Error(name + ' ' + JSON.stringify(test.errors));
   }
   return d;
 }

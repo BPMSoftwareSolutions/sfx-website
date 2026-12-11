@@ -31,11 +31,13 @@ const candidates = ids.map((id) => {
 });
 const file = new URL('data/candidates.json', root),
   result = { model: Number(model.model), candidates };
+const { $schema, at, outside, ...kept } = JSON.parse(fs.readFileSync(file));
 if (process.argv.includes('--check')) {
-  const { at, ...kept } = JSON.parse(fs.readFileSync(file));
   if (JSON.stringify(kept) !== JSON.stringify(result)) throw Error('Candidate declarations changed');
 } else {
-  const { at, ...kept } = JSON.parse(fs.readFileSync(file));
   if (JSON.stringify(kept) !== JSON.stringify(result))
-    fs.writeFileSync(file, JSON.stringify({ at: new Date().toISOString(), ...result }, null, 2) + '\n');
+    fs.writeFileSync(
+      file,
+      JSON.stringify({ $schema, at: new Date().toISOString(), ...result, outside }, null, 2) + '\n',
+    );
 }

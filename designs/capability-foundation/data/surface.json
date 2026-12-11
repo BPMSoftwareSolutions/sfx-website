@@ -55,7 +55,7 @@
     "circuit": {
       "word": "Lifecycle circuit",
       "glyph": "route",
-      "sub": "Select a stage to see its bindings."
+      "sub": "Select an operation to inspect its call."
     },
     "states": {
       "word": "Readiness",
@@ -112,8 +112,31 @@
     "generation": "Generation",
     "answer": "Read the cited answer",
     "retained": "Retained request",
-    "prior": "Retained from the earlier run",
-    "bindings": "Bindings"
+    "prior": "Prior receipt",
+    "bindings": "Bindings",
+    "checkpoint": "Checkpoint",
+    "turn": "Turn",
+    "conversation": "Conversation",
+    "next": "Continue at",
+    "saved": "Retained",
+    "work": "Work performed",
+    "caller": "Called by",
+    "context": "Related requirements",
+    "host": "Host responsibility",
+    "resume": "Resume point",
+    "evidence": "Observation",
+    "trace": "Trace",
+    "operation": "Operation",
+    "request": "Request",
+    "status": "Status",
+    "origin": "Origin",
+    "proof": "Proof",
+    "invoked": "Invoked",
+    "route": "Invocation path",
+    "actor": "Actor",
+    "command": "Command",
+    "target": "Target",
+    "passage": "Cited passage"
   },
   "verbs": {
     "circuit": "Open circuit",
@@ -138,7 +161,12 @@
     "catalogue": "Open catalogue",
     "your": "Your turn",
     "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "zoomOut": "Zoom out",
+    "inspectRun": "Inspect this call",
+    "showWork": "Show invocations",
+    "full": "Full blueprint",
+    "overview": "Stage view",
+    "focus": "Current operation"
   },
   "popup": {
     "name": "Name"
@@ -183,7 +211,7 @@
     "draft": "Tab revision · unverified",
     "noCircuit": "The source records a requirement or host responsibility without a separate circuit.",
     "ready": "Follow the request through the circuit.",
-    "done": "The engineer read the cited answer. Both earlier receipts still belong to generation 49."
+    "done": "The engineer read the cited answer. Earlier receipts still trace to their original runs."
   },
   "player": {
     "restart": "Restart",

@@ -198,7 +198,8 @@
       "operation": "discover",
       "foundations": [
         "discover"
-      ]
+      ],
+      "provider": "list-capabilities"
     },
     {
       "id": "specify",
@@ -208,7 +209,8 @@
       "operation": "specify",
       "foundations": [
         "declare"
-      ]
+      ],
+      "provider": "author-capability"
     },
     {
       "id": "declare",
@@ -218,7 +220,8 @@
       "operation": "declare",
       "foundations": [
         "declare"
-      ]
+      ],
+      "provider": "store-declaration"
     },
     {
       "id": "validate",
@@ -228,7 +231,8 @@
       "operation": "validate",
       "foundations": [
         "validate"
-      ]
+      ],
+      "provider": "trial"
     },
     {
       "id": "authorize",
@@ -238,7 +242,8 @@
       "operation": "authorize",
       "foundations": [
         "authority"
-      ]
+      ],
+      "provider": "scoped-grant"
     },
     {
       "id": "publish",
@@ -248,7 +253,8 @@
       "operation": "publish",
       "foundations": [
         "revise"
-      ]
+      ],
+      "provider": "publish-host-capabilities"
     },
     {
       "id": "activate",
@@ -258,7 +264,8 @@
       "operation": "activate",
       "foundations": [
         "revise"
-      ]
+      ],
+      "provider": "publish-host-capabilities"
     },
     {
       "id": "resolve",
@@ -268,7 +275,8 @@
       "operation": "resolve",
       "foundations": [
         "discover"
-      ]
+      ],
+      "provider": "resolve-as-caller"
     },
     {
       "id": "execute",
@@ -278,7 +286,9 @@
       "operation": "execute",
       "foundations": [
         "execute"
-      ]
+      ],
+      "provider": "execute-declared-capability",
+      "continuation": "resume-obligation"
     },
     {
       "id": "observe",
@@ -288,7 +298,8 @@
       "operation": "observe",
       "foundations": [
         "execute"
-      ]
+      ],
+      "provider": "read-run-evidence"
     },
     {
       "id": "verify",
@@ -298,7 +309,8 @@
       "operation": "verify",
       "foundations": [
         "verify"
-      ]
+      ],
+      "provider": "run-host-catalog-fixture"
     },
     {
       "id": "fulfill",
@@ -308,7 +320,8 @@
       "operation": "fulfill",
       "foundations": [
         "fulfill"
-      ]
+      ],
+      "provider": "establish-fulfillment"
     },
     {
       "id": "evolve",
@@ -318,7 +331,8 @@
       "operation": "evolve",
       "foundations": [
         "revise"
-      ]
+      ],
+      "provider": "re-pin"
     }
   ],
   "throughout": [
@@ -469,7 +483,8 @@
           "does": "Select the revision, input and bindings under the named caller’s grants, or return their refusal.",
           "circuit": "designs/capability-foundation/data/circuits/resolve-as-caller.json"
         }
-      ]
+      ],
+      "context": []
     },
     {
       "id": "declare",
@@ -523,7 +538,8 @@
           "need": "circuit-maintenance#store-declaration",
           "does": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic."
         }
-      ]
+      ],
+      "context": []
     },
     {
       "id": "validate",
@@ -554,7 +570,8 @@
           "need": "circuit-maintenance#trial",
           "does": "Runs a staged source under a candidate while the live one stays, so nothing is stored."
         }
-      ]
+      ],
+      "context": []
     },
     {
       "id": "authority",
@@ -597,19 +614,21 @@
           "does": "Read a capability's retained authority as a declaration"
         },
         {
-          "capability": "command-callers",
-          "where": "host",
-          "standing": "served",
-          "digest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
-          "does": "The installed host checks each command’s declared callers."
-        },
-        {
           "capability": "scoped-grant",
           "where": "identity",
           "standing": "add",
           "need": "capability-foundation#scoped-grant",
           "does": "Bind actor, effect, scope and expiry to one reviewed manifest digest.",
           "circuit": "designs/capability-foundation/data/circuits/scoped-grant.json"
+        }
+      ],
+      "context": [
+        {
+          "kind": "host",
+          "word": "Command callers",
+          "glyph": "cloud",
+          "digest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+          "detail": "The installed host checks each command’s declared callers."
         }
       ]
     },
@@ -660,7 +679,8 @@
           "need": "circuit-maintenance#re-pin",
           "does": "Re-pins every level above a digest that moved, in order, as one operation."
         }
-      ]
+      ],
+      "context": []
     },
     {
       "id": "execute",
@@ -731,34 +751,33 @@
           "circuit": "designs/capability-foundation/data/circuits/read-invocation-evidence.json",
           "digest": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0",
           "does": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host does not retain them"
-        },
+        }
+      ],
+      "context": [
         {
-          "capability": "run-admission",
-          "where": "host",
-          "standing": "served",
+          "kind": "host",
+          "word": "Run admission and output",
+          "glyph": "cloud",
           "digest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
-          "does": "The host admits POST /runs and serves the retained output."
+          "detail": "The host admits POST /runs and serves the retained output."
         },
         {
-          "capability": "n-01",
-          "where": "catalogue",
-          "standing": "add",
-          "need": "run-analysis#N-01",
-          "does": "Every request the API receives is kept with its correlation id, idempotency key, digest, response and run, including a refused request, which keeps its row with no run. A client that lost its response finds the request by correlation and attaches to its run."
+          "kind": "need",
+          "word": "Every request kept, found by correlation",
+          "glyph": "gap",
+          "ref": "run-analysis#N-01"
         },
         {
-          "capability": "n-02",
-          "where": "catalogue",
-          "standing": "add",
-          "need": "run-analysis#N-02",
-          "does": "Each attempt of a run's execution is kept by worker, with its own start, end, state and failure, so a retried run keeps both attempts and an attempt still running reads as active."
+          "kind": "need",
+          "word": "Each attempt a run made",
+          "glyph": "gap",
+          "ref": "run-analysis#N-02"
         },
         {
-          "capability": "kernel-evidence",
-          "where": "catalogue",
-          "standing": "add",
-          "need": "coding-agent#kernel-evidence",
-          "does": "Resolved in Java, Node, Python and C# shows each kernel's own result on every vector. The design works each vector out with the SEJ evaluator the vectors hold; the build reads each kernel's observations from verify, which circuit maintenance records."
+          "kind": "need",
+          "word": "Each kernel's own observations",
+          "glyph": "gap",
+          "ref": "coding-agent#kernel-evidence"
         }
       ]
     },
@@ -822,7 +841,8 @@
           "need": "circuit-maintenance#verify",
           "does": "Runs a port's scenarios against what its provider is pinned to, in each language it has an entry for."
         }
-      ]
+      ],
+      "context": []
     },
     {
       "id": "reconcile",
@@ -878,9 +898,11 @@
           "where": "catalogue",
           "standing": "add",
           "need": "coding-agent#resume-turn",
-          "does": "Carries the stopped turn on from the checkpoint it stopped at, as the same turn, and the queue waits for it again."
+          "does": "Carries the stopped turn on from the checkpoint it stopped at, as the same turn, and the queue waits for it again.",
+          "circuit": "designs/capability-foundation/data/circuits/resume-agent-turn.json"
         }
-      ]
+      ],
+      "context": []
     },
     {
       "id": "fulfill",
@@ -935,7 +957,8 @@
           "does": "Check each promise against its own receipt for this audience. Hold at the first missing receipt.",
           "circuit": "designs/capability-foundation/data/circuits/establish-fulfillment.json"
         }
-      ]
+      ],
+      "context": []
     }
   ],
   "excluded": [
@@ -1034,5 +1057,27 @@
       "rule": "estate-writer",
       "source": "../../docs/authoring-flight-foundation.md"
     }
+  ],
+  "nested": [
+    {
+      "capability": "run-conversation-turn",
+      "where": "estate",
+      "standing": "served",
+      "circuit": "designs/capability-foundation/data/circuits/run-conversation-turn.json",
+      "does": "Runs a managed conversation turn and retains its response. An unresolved turn requires reconciliation.",
+      "digest": "sha256:0a7839298f2d93fc75e2675455f59e117dcfddc2b8558646d626381e36105db5"
+    },
+    {
+      "capability": "request-capability-from-objective-v3",
+      "where": "estate",
+      "standing": "served",
+      "circuit": "designs/circuit-maintenance/data/circuits/request-capability-from-objective-v3.json",
+      "does": "OV3 handles the objective dispatched by the conversation turn.",
+      "digest": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11"
+    }
+  ],
+  "guards": [
+    "scoped-grant",
+    "reconcile-effect"
   ]
 }

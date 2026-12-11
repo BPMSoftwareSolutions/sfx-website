@@ -2,9 +2,9 @@
 
 ## Review the Lifecycle canvas and the lease question
 
-From the repository root run `node designs/capability-foundation/scripts/serve.mjs --port 4297`. Open [Lifecycle beside Consumers](http://127.0.0.1:4297/designs/api-catalogue-maintenance/prototype.html?view=lifecycle). This design server adds the view to the catalogue shell for review. The standalone sibling servers and the shipped app are unchanged.
+From the repository root run `node designs/capability-foundation/scripts/serve.mjs --port 4397`. Open [Lifecycle beside Consumers](http://127.0.0.1:4397/designs/api-catalogue-maintenance/prototype.html?view=lifecycle). This design server adds the view to the catalogue shell for review. The standalone sibling servers and the shipped app are unchanged.
 
-Select **Play use case**, or [start at the held request](http://127.0.0.1:4297/designs/api-catalogue-maintenance/prototype.html?view=lifecycle&step=3). Select **Verified** to trace its receipt. **Fulfilled** stays dark. Choose how to continue, then step through the answer and its source. The last receipt belongs to the resumed request. The earlier two still point to the original run.
+Select **Play use case**, or [start at the held request](http://127.0.0.1:4397/designs/api-catalogue-maintenance/prototype.html?view=lifecycle&step=5). Open **Invocations** to see where the turn stopped. Select **Verified** and follow its receipts back to generation 49. Choose to resume and watch **Available** light when the engineer resolves the command. [See the turn produce the answer](http://127.0.0.1:4397/designs/api-catalogue-maintenance/prototype.html?view=lifecycle&step=11), then step through observation, citation and delivery. Only the engineer’s read lights **Fulfilled**.
 
 The declarations were read from estate model 34. The recovery, runs and receipts simulate the proposed lifecycle. Playing it makes no estate writes or inference calls. The flask opens a circuit in the revision editor. A revision stays in this tab and has no run evidence of its own.
 

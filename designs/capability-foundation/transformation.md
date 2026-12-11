@@ -4,11 +4,17 @@
 
 Steps 1 and 2 are ready for the owner's walk. [Start the design](README.md#review-the-lifecycle-canvas-and-the-lease-question). The remaining eleven cases, needs register, review page and retirement of the first version follow the owner's review.
 
-The SELECT read found all 32 candidates in model 34. [The read](data/candidates.json) pins versions and installed definition digests. [Lifecycle](data/lifecycle.json) places 15 estate providers in the lanes for the parts they perform. [Bindings](data/bindings.json) records why the other 17 stay outside. The 19 estate writers remain excluded separately. Served here means the installed declaration supplies the named part. This read did not execute the providers.
+The SELECT read found all 32 candidates in model 34. [The read](data/candidates.json) pins versions and installed definition digests. [Lifecycle](data/lifecycle.json) places 15 estate providers in the lanes for the parts they perform. The read records why the other 17 stay outside. The 19 estate writers remain excluded separately. Served here means the installed declaration supplies the named part. This read did not execute the providers.
+
+The owner found that the answer appeared without the work that produced it. The revised lease playback follows the same turn across both runs. Six invocation chips show the held path to the checkpoint. Eight show the resumed path, with an arrow from each caller. The proposed coding agent command resumes the turn at its call to OV3. The turn and OV3 are nested references outside the candidate count. The answer and its passages come from the sibling designs.
+
+Generation preparation supplies the three prior receipts. The held run adds activation and verification. The resumed run inherits those five by reference, proves availability through caller resolution, observes the answer and waits for the engineer’s read before proving fulfilment. These receipts, the checkpoint and both executions are simulated.
+
+The circuit wraps its operations and keeps the outcome and observation visible. Icons open the lenses. Each lane groups its own blueprints and separates related host responsibilities and backend needs. Of the thirteen stage providers, five have declarations and eight require backend work, including re-pin. [Lifecycle](data/lifecycle.json) owns stage bindings and the circuit derives its flags from provider standing. [Bindings](data/bindings.json) describes proposed circuits and command sources. The candidate and binding contracts bring the total to fourteen.
 
 All six proposed additions remain. For example, catalogue search finds declarations, while resolution for Availability must show what the named caller can select. Publication delivery can check bytes, while the lease request needs the engineer's read in the original conversation. The circuit binds proposed work by its design digest. A requirement without a retained circuit shows its standing. The two host responsibilities use the installed image digest.
 
-The review server reads the catalogue shell and circuit engine where they live. The additional Lifecycle bundle measures about 272 KB before compression, including the blueprint projections. The host shell, shared assets and framed coding agent load separately. Playback uses local simulation data. The original lease and screen records keep their paths until retirement, so the replacement uses [playback/lease.json](data/playback/lease.json) and [lifecycle-screens.json](data/lifecycle-screens.json) during review.
+The review server reads the catalogue shell and circuit engine where they live. The additional Lifecycle bundle measures about 303 KB before compression, including the blueprint projections. The host shell, shared assets and framed coding agent load separately. Playback uses local simulation data. The original lease and screen records keep their paths until retirement, so the replacement uses [playback/lease.json](data/playback/lease.json) and [lifecycle-screens.json](data/lifecycle-screens.json) during review.
 
 From the repository root run the following checks.
 
@@ -18,7 +24,7 @@ node designs/capability-foundation/scripts/check-lifecycle.mjs
 node designs/capability-foundation/scripts/look-lifecycle.mjs
 ```
 
-The last command uses real pointer input at both widths in both themes. To refresh the source comparison, `scripts/read.mjs --check` compares the installed identities and digests and `scripts/blueprints.mjs --check` compares the 15 estate projections using circuit maintenance's own SELECT reader. Both need the local estate sign-in. `scripts/derive.mjs` materializes the design circuits and simulation digests from the bindings and runs. Its check runs inside the local contract check.
+The last command uses real pointer input at both widths in both themes. To refresh the source comparison, `scripts/read.mjs --check` compares the installed identities and digests and `scripts/blueprints.mjs --check` compares the 15 lane projections and the nested turn using circuit maintenance's own SELECT reader. Both need the local estate sign-in. `scripts/derive.mjs` materializes the design circuits and simulation digests from Lifecycle, the bindings and the runs. Its check runs inside the local contract check.
 
 The first version of this design (commit `ef775770`) is being replaced. The owner, 2026-12-10: “The UX/UI design seems rigid and very generic, and appears to have deviated from our more in-depth, engineering design approach.”
 

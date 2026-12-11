@@ -49,5 +49,17 @@
       4
     ]
   },
-  "phone": 390
+  "phone": 390,
+  "fold": {
+    "width": 158,
+    "height": 54,
+    "gap": 14,
+    "pad": 12,
+    "callWidth": 236,
+    "callHeight": 54,
+    "portWidth": 128,
+    "breakpoint": 650,
+    "columns": 7,
+    "mobileColumns": 3
+  }
 }

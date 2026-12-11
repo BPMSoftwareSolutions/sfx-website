@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "lease-held",
   "use": "lease",
-  "digest": "sha256:2b600ce17e5c1db662a63389eecfc0b6a72e409b6d5df1c28c3a551f30699dc0",
+  "digest": "sha256:70c1597a63f6c8e8fc796d78013105d1544157469739c0a1dfedaa83626c93e1",
   "follows": null,
   "subject": {
     "kind": "generation",
@@ -19,21 +19,35 @@
       "depth": 0
     },
     {
-      "key": "e1",
+      "key": "activate",
       "capability": "publish-host-capabilities",
       "parent": "e0",
       "by": "activate",
       "depth": 1
     },
     {
-      "key": "e2",
+      "key": "fixtures",
       "capability": "run-host-catalog-fixture",
       "parent": "e0",
       "by": "verify",
       "depth": 1
     },
     {
-      "key": "e3",
+      "key": "start",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "stop",
+      "capability": "run-conversation-turn",
+      "parent": "start",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "hold",
       "capability": "establish-fulfillment",
       "parent": "e0",
       "by": "fulfill",
@@ -41,6 +55,51 @@
     }
   ],
   "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained the declaration used by generation 49.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "run": "generation-preparation",
+        "digest": "sha256:e52ba5317ef3d3bd06ca9612fc286af64bbba63b7d4778bb5e000b1d02beafad",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The declaration passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "run": "generation-preparation",
+        "digest": "sha256:fc6336967c278fdc52dad5898de05511243b098366992f34881035ec520f6e78",
+        "previous": "sha256:e52ba5317ef3d3bd06ca9612fc286af64bbba63b7d4778bb5e000b1d02beafad"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published generation 49 before activation.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "run": "generation-preparation",
+        "digest": "sha256:b5d57b210ab3de69e8f2ab07e989891c07184290daf76efb4263e0b99ffc4d9f",
+        "previous": "sha256:fc6336967c278fdc52dad5898de05511243b098366992f34881035ec520f6e78"
+      }
+    },
     {
       "stage": "activate",
       "calls": [
@@ -52,9 +111,13 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:40b7eba89f2a0c8452aaf5cc1d3433b28d7865e230d2881d99ef17f0c47a4604"
+        "digest": "sha256:e647fea3997708944664f829127d347c4e1eaa54ec61e95264606f87122df4cd",
+        "previous": "sha256:b5d57b210ab3de69e8f2ab07e989891c07184290daf76efb4263e0b99ffc4d9f"
       },
-      "expected": "The selected generation is 49."
+      "expected": "The selected generation is 49.",
+      "invoked": [
+        "activate"
+      ]
     },
     {
       "stage": "verify",
@@ -68,8 +131,27 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:6bb85ed1e3bed11333e6dae7ec324cc39c7c3ede1e5167a96d3d8c1f549d64bf"
-      }
+        "digest": "sha256:e430fc67bf93a85cc0a2ac17713444c1bcfbfcabfa362878c5a171fb0799f1c1",
+        "previous": "sha256:e647fea3997708944664f829127d347c4e1eaa54ec61e95264606f87122df4cd"
+      },
+      "invoked": [
+        "fixtures"
+      ]
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "start",
+        "stop"
+      ],
+      "light": "held",
+      "code": "TURN_STOPPED",
+      "expected": "Run the turn through its answer.",
+      "observed": "The original question, its audience and the conversation are saved. No answer has been recorded.",
+      "beat": "coding-agent/question#ask"
     },
     {
       "stage": "fulfill",
@@ -78,14 +160,20 @@
       ],
       "light": "held",
       "code": "OBLIGATION_UNMET",
-      "observed": "The conversation holds the question and no answer. The engineer has read nothing.",
+      "observed": "The turn stopped before OV3 could answer. Resume the saved turn at its checkpoint.",
       "expected": "A cited answer read by the engineer in the conversation where they asked.",
-      "beat": "coding-agent/question#ask"
+      "beat": "coding-agent/question#ask",
+      "invoked": [
+        "hold"
+      ]
     }
   ],
   "end": {
     "outcome": "HELD",
     "states": [
+      "declared",
+      "complete",
+      "published",
       "active",
       "verified"
     ],
@@ -108,5 +196,42 @@
         "met": false
       }
     ]
-  }
+  },
+  "work": [
+    {
+      "key": "activate",
+      "word": "Activate generation 49",
+      "observed": "Generation 49 is active: every command compiles and the pointer names it."
+    },
+    {
+      "key": "fixtures",
+      "word": "Check activation fixtures",
+      "observed": "66 of 66 activation fixtures end as expected."
+    },
+    {
+      "key": "start",
+      "word": "Start the conversation turn",
+      "observed": "The engineer asks about leases and locks in the original conversation."
+    },
+    {
+      "key": "stop",
+      "word": "Save the stopped turn",
+      "observed": "The original question, its audience and the conversation are saved. No answer has been recorded.",
+      "operation": "invoke-ov3",
+      "checkpoint": {
+        "id": "before-answer",
+        "conversation": "question",
+        "turn": 1,
+        "operation": "invoke-ov3",
+        "retained": "The original question, its audience and the conversation are saved. No answer has been recorded.",
+        "next": "Continue the same turn at the call to OV3.",
+        "digest": "sha256:9dd3c63a891dc9db8b104a74a66fc17b038082fe85401b3f2c2e150e52066805"
+      }
+    },
+    {
+      "key": "hold",
+      "word": "Hold the request",
+      "observed": "The turn stopped before OV3 could answer. Resume the saved turn at its checkpoint."
+    }
+  ]
 }
