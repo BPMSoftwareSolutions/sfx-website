@@ -370,6 +370,7 @@ export function featureFindingsOf(spec, src, o = {}) {
     const missing = composed && p.takes ? p.takes.filter((/** @type {string} */ f) => !composed.includes(f)) : [];
     if (missing.length) F.push({ rule: 'provider-takes-unsent', part: 'operation:' + p.step, at: '/providers/' + i + '/takes', vars: { provider: p.id, step: p.step, fields: missing.join(', ') } });
     const own = p.spec ? o.specs?.[p.spec] : null;
+    if (p.spec && o.specs && !own) F.push({ rule: 'provider-spec-missing', part: 'provider:' + p.id, at: '/providers/' + i + '/spec', vars: { provider: p.id, spec: p.spec } });
     const unknown = own && p.takes ? p.takes.filter((/** @type {string} */ f) => !(own.input?.fields ?? []).some((/** @type {any} */ g) => g.name === f)) : [];
     if (unknown.length) F.push({ rule: 'provider-takes-unknown', part: 'operation:' + p.step, at: '/providers/' + i + '/takes', vars: { provider: p.id, fields: unknown.join(', ') } });
   });

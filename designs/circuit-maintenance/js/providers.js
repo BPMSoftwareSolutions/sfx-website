@@ -464,7 +464,7 @@ export function scaffoldSpecOf(D, p, cap) {
   const sel = (/** @type {string} */ id, /** @type {string} */ classification) => ({ id, step: p.op, path: D.authoring.answers.default, is: id, classification });
   return {
     id: cap,
-    given: p.given.map((/** @type {any} */ x) => ({ name: x.name, type: x.type, schema: { ...(x.schema ?? {}), description: `${x.name}, as ${p.word.toLowerCase()} takes it` } })),
+    given: p.given.map((/** @type {any} */ x) => ({ name: x.name, type: x.type, ...(x.schema ? { schema: x.schema } : {}) })),
     calls: [{ name: p.op, provider: p.provider, takes: p.given.map((/** @type {any} */ x) => x.name) }],
     outcomes: [...p.ends.map((/** @type {any} */ e) => sel(e.id, e.classification)), ...p.refusals.map((/** @type {string} */ r) => sel(r, 'failure'))],
   };
@@ -477,10 +477,11 @@ export function scaffoldSpecOf(D, p, cap) {
  * @param {any} D @param {any} p a port as partsOf gives it @param {any} dep its provider @param {string} cap
  */
 export function specOfPort(D, p, dep, cap) {
-  const W = D.surface.providers.editors['pv-scaffold'].spec, o = offerOf(D, dep, p) ?? { words: {} }, sc = scaffoldSpecOf(D, p, cap), v = { word: p.word, name: dep.name, op: p.op, provider: p.provider };
+  const low = (/** @type {string} */ s) => s.charAt(0).toLowerCase() + s.slice(1);
+  const W = D.surface.providers.editors['pv-scaffold'].spec, o = offerOf(D, dep, p) ?? { words: {} }, sc = scaffoldSpecOf(D, p, cap), v = { word: p.word, lword: p.word.toLowerCase(), name: dep.name, op: p.op, provider: p.provider };
   return {
-    id: cap, title: fill(W.title, v), status: W.status, story: { as: W.as, want: o.words.intent, soThat: o.words.promise }, purpose: o.words.outcome,
-    input: { contract: cap + '-request.v1', fields: sc.given.map((/** @type {any} */ g) => ({ ...g, says: g.schema.description })) },
+    id: cap, title: fill(W.title, v), status: W.status, story: { as: W.as, want: fill(W.want, { what: low(o.words.intent ?? '') }), soThat: low(o.words.promise ?? '') }, purpose: fill(W.purpose, { outcome: o.words.outcome ?? '' }),
+    input: { contract: cap + '-request.v1', fields: sc.given.map((/** @type {any} */ g) => ({ ...g, says: fill(W.field, { field: g.name }) })) },
     event: { id: cap + '-requested', responsibility: fill(W.responsibility, v) },
     outcomes: sc.outcomes.map((/** @type {any} */ x) => ({ id: x.id, classification: x.classification, says: fill(p.refusals.includes(x.id) ? W.refused : W.ends, { ...v, id: x.id }), decidedBy: { step: x.step, path: x.path, is: x.is } })),
     outcomeContract: p.contract ?? o.contract,

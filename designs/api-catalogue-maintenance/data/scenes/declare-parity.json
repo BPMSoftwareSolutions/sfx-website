@@ -183,7 +183,7 @@
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:show-behavioral-parity @status:proposed-for-review\nFeature: Show behavioral parity\n  As the pull request capability\n  I want the codebase's own tests run on the code as it was and as replaced\n  So that a change is proposed with proof that every test ends alike\n\n  Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.\n\n  Background:\n    Given the input show-behavioral-parity-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When the tests run on both, and each test's two ends are set side by side\n    Then it ends at one of its outcomes in show-behavioral-parity-result.v1\n      | outcome | classification | what it means                                                | decided by |\n      | PARITY  | success        | Every test ends alike on the code as it was and as replaced. |            |\n      | DIFFERS | success        | A test ends differently on the replaced code.                |            |\n    And it calls its providers\n      | step     | provider       | kind       | takes | spec           | what it is asked for                           |\n      | was      | run-in-sandbox | capability |       | run-in-sandbox | the codebase's tests run on the code as it was |\n      | replaced | run-in-sandbox | capability |       | run-in-sandbox | the same tests run on the code as replaced     |\n\n  @scenario:parity @status:proposed-for-review\n  Scenario: Every test ends alike\n    Given the live circuit's six tests at its base commit\n    When they run on the code as it was and as replaced\n    Then it ends PARITY\n\n    Examples: the fixtures that prove it\n      | fixture                                                 |\n      | The live circuit's six tests, every one passing on both |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A test that ends differently is named\n    Given the same tests with one failing on the replaced code\n    When they run on the code as it was and as replaced\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | The same tests with one failing on the replaced code |\n"
+              "text": "@capability:show-behavioral-parity @status:proposed-for-review\nFeature: Show behavioral parity\n  As the pull request capability\n  I want the codebase's own tests run on the code as it was and as replaced\n  So that a change is proposed with proof that every test ends alike\n\n  Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.\n\n  Background:\n    Given the input show-behavioral-parity-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When the tests run on both, and each test's two ends are set side by side\n    Then it ends at one of its outcomes in show-behavioral-parity-result.v1\n      | outcome | classification | what it means                                                | decided by |\n      | PARITY  | success        | Every test ends alike on the code as it was and as replaced. |            |\n      | DIFFERS | success        | A test ends differently on the replaced code.                |            |\n    And it calls its providers\n      | step     | provider       | kind       | takes                                                      | spec           | what it is asked for                           |\n      | was      | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the codebase's tests run on the code as it was |\n      | replaced | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the same tests run on the code as replaced     |\n\n  @scenario:parity @status:proposed-for-review\n  Scenario: Every test ends alike\n    Given the live circuit's six tests at its base commit\n    When they run on the code as it was and as replaced\n    Then it ends PARITY\n\n    Examples: the fixtures that prove it\n      | fixture                                                 |\n      | The live circuit's six tests, every one passing on both |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A test that ends differently is named\n    Given the same tests with one failing on the replaced code\n    When they run on the code as it was and as replaced\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | The same tests with one failing on the replaced code |\n"
             },
             {
               "click": "decl:resolve"
@@ -265,16 +265,34 @@
                 ],
                 "providers": [
                   {
-                    "step": "was",
                     "id": "run-in-sandbox",
+                    "step": "was",
                     "kind": "capability",
+                    "takes": [
+                      "repository",
+                      "folder",
+                      "commit",
+                      "language",
+                      "network",
+                      "code",
+                      "tests"
+                    ],
                     "spec": "run-in-sandbox",
                     "says": "the codebase's tests run on the code as it was"
                   },
                   {
-                    "step": "replaced",
                     "id": "run-in-sandbox",
+                    "step": "replaced",
                     "kind": "capability",
+                    "takes": [
+                      "repository",
+                      "folder",
+                      "commit",
+                      "language",
+                      "network",
+                      "code",
+                      "tests"
+                    ],
                     "spec": "run-in-sandbox",
                     "says": "the same tests run on the code as replaced"
                   }

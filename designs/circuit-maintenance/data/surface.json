@@ -1517,6 +1517,7 @@
       "signalAdded": "emits",
       "signalRemoved": "no longer emits",
       "levelBroken": "a service level reads a signal that's gone:",
+      "signalRebound": "now reads from {provider}, was {was}",
       "provider": "The contracts of provider",
       "example": "The fixture",
       "named": "The named expression",
@@ -1581,6 +1582,7 @@
         "provider-uncalled": "The spec says {step} calls {provider}, and the SEJ has no such step.",
         "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
         "provider-unspecced": "{provider} has no feature spec of its own.",
+        "provider-spec-missing": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
         "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
         "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
         "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
@@ -1617,6 +1619,7 @@
       "pass": "as expected",
       "fail": "not as expected",
       "statement": "a statement in {language}, which the design can't run: the fixture's answer stands in for it",
+      "skipped": "Not called: its condition doesn't hold, so it answers nothing.",
       "statementMocked": "its answer, from the fixture"
     },
     "reveal": {
@@ -2804,16 +2807,19 @@
           "title": "{word} through {name}",
           "as": "a capability in the estate",
           "responsibility": "{op} is called on {provider} with what the port takes",
-          "provider": "{word}, as {name} offers it",
-          "ends": "{word} ends {id}",
-          "refused": "{word} is refused with {id}",
+          "provider": "{lword} through {name}",
+          "ends": "The port answers {id}",
+          "refused": "The port refuses the call with {id}",
           "level": {
             "id": "call",
             "sli": "p95 time of the {op} call, from the call to its answer",
             "slo": "under 2 s",
             "baseline": "proposed"
           },
-          "status": "proposed-for-review"
+          "status": "proposed-for-review",
+          "want": "to {what}",
+          "field": "The {field} the port takes",
+          "purpose": "It answers {outcome}."
         }
       },
       "pv-refusal": {

@@ -53,6 +53,69 @@
           ]
         }
       }
+    },
+    {
+      "name": "repository",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    {
+      "name": "folder",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    {
+      "name": "commit",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{7,40}$"
+      }
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "schema": {
+        "enum": [
+          "as it was",
+          "as replaced"
+        ]
+      }
+    },
+    {
+      "name": "tests",
+      "type": "array",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "name": "network",
+      "type": "string",
+      "schema": {
+        "const": "none"
+      }
+    },
+    {
+      "name": "database",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   ],
   "providers": [
@@ -101,7 +164,7 @@
             },
             "digest": {
               "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
+              "pattern": "^[0-9a-f]{7,64}$"
             },
             "arguments": {
               "type": "object"
@@ -111,6 +174,12 @@
             },
             "answers": {
               "type": "object"
+            },
+            "code": {
+              "enum": [
+                "as it was",
+                "as replaced"
+              ]
             }
           }
         }
@@ -206,6 +275,109 @@
             }
           }
         }
+      },
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "examples"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": "array"
+        }
+      }
+    },
+    {
+      "name": "tests",
+      "provider": "sfx-api-run-language-port.v1",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "tests"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": "array"
+        }
+      },
+      "expression": {
+        "op": "map",
+        "from": {
+          "op": "path",
+          "path": "tests"
+        },
+        "as": "test",
+        "value": {
+          "op": "object",
+          "fields": {
+            "language": {
+              "op": "path",
+              "path": "language"
+            },
+            "entry": {
+              "op": "object",
+              "fields": {
+                "module": {
+                  "op": "path",
+                  "path": "folder"
+                },
+                "export": {
+                  "op": "path",
+                  "from": "test",
+                  "path": "id"
+                }
+              }
+            },
+            "digest": {
+              "op": "path",
+              "path": "commit"
+            },
+            "code": {
+              "op": "path",
+              "path": "code"
+            },
+            "arguments": {
+              "op": "path",
+              "from": "test",
+              "path": "args"
+            },
+            "network": {
+              "op": "literal",
+              "value": "none"
+            },
+            "answers": {
+              "op": "path",
+              "from": "test",
+              "path": "answers"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ran",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "run"
+        },
+        "then": {
+          "op": "path",
+          "path": "run"
+        },
+        "else": {
+          "op": "path",
+          "path": "tests"
+        }
       }
     },
     {
@@ -214,7 +386,7 @@
         "op": "map",
         "from": {
           "op": "path",
-          "path": "run.results"
+          "path": "ran.results"
         },
         "as": "ran",
         "value": {
@@ -273,22 +445,33 @@
         "op": "object",
         "fields": {
           "digest": {
-            "op": "format",
-            "template": "sha256:{d}",
-            "values": {
-              "d": {
-                "op": "path",
-                "path": "sha256"
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "sha256"
+            },
+            "then": {
+              "op": "format",
+              "template": "sha256:{d}",
+              "values": {
+                "d": {
+                  "op": "path",
+                  "path": "sha256"
+                }
               }
+            },
+            "else": {
+              "op": "path",
+              "path": "commit"
             }
           },
           "runtime": {
             "op": "path",
-            "path": "run.runtime"
+            "path": "ran.runtime"
           },
           "results": {
             "op": "path",
-            "path": "run.results"
+            "path": "ran.results"
           },
           "outcomes": {
             "op": "path",
@@ -828,6 +1011,382 @@
       }
     },
     {
+      "label": "The warehouse service run as its own application",
+      "given": {
+        "file": "warehouse-service.zip",
+        "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
+        "language": "java",
+        "export": "OrderController.place",
+        "network": "none",
+        "database": "seeded from each example's answers",
+        "examples": [
+          {
+            "id": "ritual",
+            "label": "Café Ritual's 50 bags",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77812",
+                "customerId": "cafe-ritual",
+                "sku": "CAF-10442",
+                "quantity": 50
+              }
+            },
+            "answers": {
+              "read-stock": {
+                "status": "READ",
+                "value": [
+                  {
+                    "sku": "CAF-10442",
+                    "status": "ACTIVE",
+                    "on_hand": 130,
+                    "reserved": 40,
+                    "daily_demand": 12,
+                    "lead_time_days": 7,
+                    "case_pack": 24
+                  }
+                ]
+              },
+              "price": {
+                "read-price": {
+                  "status": "READ",
+                  "value": [
+                    {
+                      "sku": "CAF-10442",
+                      "unit_cents": 1849,
+                      "tax_bp": 825
+                    }
+                  ]
+                }
+              },
+              "record-order": {
+                "status": "WROTE",
+                "rows": 1
+              },
+              "reserve-stock": {
+                "status": "WROTE",
+                "rows": 1
+              }
+            }
+          },
+          {
+            "id": "over",
+            "label": "120 bags, with 90 available",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77813",
+                "customerId": "cafe-ritual",
+                "sku": "CAF-10442",
+                "quantity": 120
+              }
+            },
+            "answers": {
+              "read-stock": {
+                "status": "READ",
+                "value": [
+                  {
+                    "sku": "CAF-10442",
+                    "status": "ACTIVE",
+                    "on_hand": 130,
+                    "reserved": 40,
+                    "daily_demand": 12,
+                    "lead_time_days": 7,
+                    "case_pack": 24
+                  }
+                ]
+              },
+              "price": {
+                "read-price": {
+                  "status": "READ",
+                  "value": [
+                    {
+                      "sku": "CAF-10442",
+                      "unit_cents": 1849,
+                      "tax_bp": 825
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "decaf",
+            "label": "Decaf beans, DISCONTINUED",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77814",
+                "customerId": "cafe-ritual",
+                "sku": "DEC-10443",
+                "quantity": 10
+              }
+            },
+            "answers": {
+              "read-stock": {
+                "status": "READ",
+                "value": [
+                  {
+                    "sku": "DEC-10443",
+                    "status": "DISCONTINUED",
+                    "on_hand": 30,
+                    "reserved": 0,
+                    "daily_demand": 4,
+                    "lead_time_days": 7,
+                    "case_pack": 12
+                  }
+                ]
+              },
+              "price": {
+                "read-price": {
+                  "status": "READ",
+                  "value": [
+                    {
+                      "sku": "DEC-10443",
+                      "unit_cents": 1599,
+                      "tax_bp": 825
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "unknown",
+            "label": "Mugs the warehouse doesn't hold",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77815",
+                "customerId": "cafe-ritual",
+                "sku": "MUG-30001",
+                "quantity": 6
+              }
+            },
+            "answers": {
+              "read-stock": {
+                "status": "READ",
+                "value": null
+              }
+            }
+          },
+          {
+            "id": "unpriced",
+            "label": "Paper cups in stock, never priced",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77816",
+                "customerId": "cafe-ritual",
+                "sku": "CUP-30012",
+                "quantity": 10
+              }
+            },
+            "answers": {
+              "read-stock": {
+                "status": "READ",
+                "value": [
+                  {
+                    "sku": "CUP-30012",
+                    "status": "ACTIVE",
+                    "on_hand": 400,
+                    "reserved": 20,
+                    "daily_demand": 50,
+                    "lead_time_days": 5,
+                    "case_pack": 50
+                  }
+                ]
+              },
+              "price": {
+                "read-price": {
+                  "status": "READ",
+                  "value": null
+                }
+              }
+            }
+          },
+          {
+            "id": "zero",
+            "label": "An order for no units",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77817",
+                "customerId": "cafe-ritual",
+                "sku": "CAF-10442",
+                "quantity": 0
+              }
+            },
+            "answers": {}
+          },
+          {
+            "id": "lowercase",
+            "label": "A lowercase SKU",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77818",
+                "customerId": "cafe-ritual",
+                "sku": "caf-10442",
+                "quantity": 50
+              }
+            },
+            "answers": {}
+          },
+          {
+            "id": "down",
+            "label": "The database is down",
+            "args": {
+              "body": {
+                "orderRef": "RITUAL-77819",
+                "customerId": "cafe-ritual",
+                "sku": "CAF-10442",
+                "quantity": 50
+              }
+            },
+            "answers": {
+              "read-stock": {
+                "status": "FAILED",
+                "refusal": {
+                  "code": "SQL_CONNECTION_FAILED"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "answers": {
+        "run": {
+          "runtime": "Spring Boot 3.3 on Temurin 21",
+          "results": [
+            {
+              "id": "ritual",
+              "answered": {
+                "status": "PLACED",
+                "orderRef": "RITUAL-77812",
+                "totalCents": 95074
+              }
+            },
+            {
+              "id": "over",
+              "answered": {
+                "status": "OUT_OF_STOCK"
+              }
+            },
+            {
+              "id": "decaf",
+              "answered": {
+                "status": "DISCONTINUED"
+              }
+            },
+            {
+              "id": "unknown",
+              "answered": {
+                "status": "UNKNOWN_SKU"
+              }
+            },
+            {
+              "id": "unpriced",
+              "answered": {
+                "status": "UNPRICED"
+              }
+            },
+            {
+              "id": "zero",
+              "answered": {
+                "status": "INVALID_QUANTITY"
+              }
+            },
+            {
+              "id": "lowercase",
+              "answered": {
+                "status": "admission"
+              }
+            },
+            {
+              "id": "down",
+              "answered": {
+                "status": "WAREHOUSE_UNAVAILABLE"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "RAN"
+      }
+    },
+    {
+      "label": "The live circuit's tests on its code as it was",
+      "given": {
+        "repository": "sfx-platform",
+        "folder": "live-circuit",
+        "commit": "dca3fb7",
+        "language": "node",
+        "network": "none",
+        "code": "as it was",
+        "tests": [
+          {
+            "id": "host times keep their UTC instant with seven fractional digits or no zone",
+            "args": {},
+            "answers": {}
+          },
+          {
+            "id": "a live run is named by the channel record itself, before any graph is captured",
+            "args": {},
+            "answers": {}
+          },
+          {
+            "id": "a run joined part-way is listed by its own identity and never as held",
+            "args": {},
+            "answers": {}
+          },
+          {
+            "id": "live and retained rows merge by run, live state first, newest first",
+            "args": {},
+            "answers": {}
+          },
+          {
+            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+            "args": {},
+            "answers": {}
+          },
+          {
+            "id": "a run ID names its capability only through its own retained record",
+            "args": {},
+            "answers": {}
+          }
+        ]
+      },
+      "answers": {
+        "tests": {
+          "runtime": "Node 20.19.0",
+          "results": [
+            {
+              "id": "host times keep their UTC instant with seven fractional digits or no zone",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a live run is named by the channel record itself, before any graph is captured",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run joined part-way is listed by its own identity and never as held",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "live and retained rows merge by run, live state first, newest first",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+              "outcome": "PASSED"
+            },
+            {
+              "id": "a run ID names its capability only through its own retained record",
+              "outcome": "PASSED"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "RAN"
+      }
+    },
+    {
       "label": "The digest pasted with its prefix",
       "given": {
         "file": "triage-ticket.mjs",
@@ -1036,6 +1595,76 @@
               ]
             }
           }
+        },
+        {
+          "name": "repository",
+          "type": "string",
+          "says": "The repository to run, when it runs a repository's tests",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "folder",
+          "type": "string",
+          "says": "The folder in it the code is in",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "commit",
+          "type": "string",
+          "says": "The commit the repository is run at",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          }
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "says": "Which code is run: as it was, or as replaced",
+          "schema": {
+            "enum": [
+              "as it was",
+              "as replaced"
+            ]
+          }
+        },
+        {
+          "name": "tests",
+          "type": "array",
+          "says": "The repository's own tests, each run in place of an example",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "network",
+          "type": "string",
+          "says": "none: nothing it calls leaves the sandbox",
+          "schema": {
+            "const": "none"
+          }
+        },
+        {
+          "name": "database",
+          "type": "string",
+          "says": "How the application's database is seeded, when it runs as an application",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       ]
     },
@@ -1070,6 +1699,13 @@
         ],
         "spec": "run-language-port",
         "says": "each example run in the file's own language with no network, every outside call answered by the example"
+      },
+      {
+        "step": "tests",
+        "id": "sfx-api-run-language-port.v1",
+        "kind": "platform",
+        "spec": "run-language-port",
+        "says": "each of the repository's tests run in its own language with no network"
       }
     ],
     "scenarios": [
@@ -1106,6 +1742,42 @@
         ],
         "fixtures": [
           "An example that never ends"
+        ]
+      },
+      {
+        "id": "repository-tests",
+        "title": "A repository's own tests run on its code, as it was or as replaced",
+        "status": "proposed-for-review",
+        "given": [
+          "a repository at a commit, with the tests it keeps"
+        ],
+        "when": [
+          "each test is run in the repository's language with no network"
+        ],
+        "then": [
+          "every test ends",
+          "it ends RAN"
+        ],
+        "fixtures": [
+          "The live circuit's tests on its code as it was"
+        ]
+      },
+      {
+        "id": "application",
+        "title": "A repository runs as its own application on each example",
+        "status": "proposed-for-review",
+        "given": [
+          "a service's archive held by its digest, its database seeded from each example"
+        ],
+        "when": [
+          "each example is sent to it with no network"
+        ],
+        "then": [
+          "every example answers",
+          "it ends RAN"
+        ],
+        "fixtures": [
+          "The warehouse service run as its own application"
         ]
       },
       {

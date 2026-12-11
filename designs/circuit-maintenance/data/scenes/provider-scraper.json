@@ -3,7 +3,7 @@
   "id": "provider-scraper",
   "short": "Web scraper",
   "title": "A web scraper created from its package, and kept up when a release lands and pages slow down",
-  "about": "A headless browser added as a provider from scratch: Playwright read from npm and pinned, its one setting started at its default, its User-Agent named by reference in the host vault, the operation that renders a page added as its port, a scenario declared and verified, and the circuit that exposes it scaffolded, run and submitted. Then kept up: checking finds a newer release with security fixes and pages slower than it waits; the wait raised past the slowest page, the release pinned, the port verified again and the change set submitted.",
+  "about": "A headless browser added as a provider from scratch: Playwright read from npm and pinned, its one setting started at its default, its User-Agent named by reference in the host vault, the operation that renders a page added as its port, a scenario declared and verified, and the circuit that exposes it scaffolded from the feature spec its port's contract writes, its fixture run with the call mocked, run and submitted. Then kept up: checking finds a newer release with security fixes and pages slower than it waits; the wait raised past the slowest page, the release pinned, the port verified again and the change set submitted.",
   "covers": [
     "providers",
     "dependency",
@@ -196,28 +196,22 @@
                 "status": "proposed-for-review",
                 "story": {
                   "as": "a capability in the estate",
-                  "want": "Render one https web page in a headless browser, waiting until it shows the part named, and answer its title, readable text, links and response hash",
-                  "soThat": "A page that builds itself in the browser is read the way a person sees it"
+                  "want": "to render one https web page in a headless browser, waiting until it shows the part named, and answer its title, readable text, links and response hash",
+                  "soThat": "a page that builds itself in the browser is read the way a person sees it"
                 },
-                "purpose": "web-page-render.v1 RENDERED with the title, text, links and hash, or NOT_RENDERED; a page that does not show in time is refused as NAVIGATION_TIMEOUT",
+                "purpose": "It answers web-page-render.v1 RENDERED with the title, text, links and hash, or NOT_RENDERED; a page that does not show in time is refused as NAVIGATION_TIMEOUT.",
                 "input": {
                   "contract": "render-web-page-request.v1",
                   "fields": [
                     {
                       "name": "url",
                       "type": "string",
-                      "schema": {
-                        "description": "url, as render a page takes it"
-                      },
-                      "says": "url, as render a page takes it"
+                      "says": "The url the port takes"
                     },
                     {
                       "name": "waitFor",
                       "type": "string",
-                      "schema": {
-                        "description": "waitFor, as render a page takes it"
-                      },
-                      "says": "waitFor, as render a page takes it"
+                      "says": "The waitFor the port takes"
                     }
                   ]
                 },
@@ -229,7 +223,7 @@
                   {
                     "id": "RENDERED",
                     "classification": "success",
-                    "says": "Render a page ends RENDERED",
+                    "says": "The port answers RENDERED",
                     "decidedBy": {
                       "step": "render",
                       "path": "status",
@@ -239,7 +233,7 @@
                   {
                     "id": "NOT_RENDERED",
                     "classification": "failure",
-                    "says": "Render a page ends NOT_RENDERED",
+                    "says": "The port answers NOT_RENDERED",
                     "decidedBy": {
                       "step": "render",
                       "path": "status",
@@ -249,7 +243,7 @@
                   {
                     "id": "NAVIGATION_TIMEOUT",
                     "classification": "failure",
-                    "says": "Render a page is refused with NAVIGATION_TIMEOUT",
+                    "says": "The port refuses the call with NAVIGATION_TIMEOUT",
                     "decidedBy": {
                       "step": "render",
                       "path": "status",
@@ -268,7 +262,7 @@
                       "waitFor"
                     ],
                     "spec": null,
-                    "says": "Render a page, as Headless browser offers it"
+                    "says": "render a page through Headless browser"
                   }
                 ],
                 "scenarios": [

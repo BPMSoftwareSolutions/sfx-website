@@ -1706,6 +1706,22 @@
       }
     },
     {
+      "id": "spec-provider-spec-missing",
+      "kind": "provider",
+      "level": "scenario",
+      "severity": "warn",
+      "title": "Provider spec not kept",
+      "short": "Provider spec not kept",
+      "about": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
+      "test": {
+        "spec": "provider-spec-missing"
+      },
+      "repair": {
+        "word": "Say it in the spec",
+        "editor": "feature"
+      }
+    },
+    {
       "id": "spec-provider-takes-unsent",
       "kind": "operation",
       "level": "scenario",

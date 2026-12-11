@@ -3,7 +3,7 @@
   "id": "kernels",
   "short": "Four kernels",
   "title": "One circuit, four providers, each resolved by its own language kernel",
-  "about": "A coffee supplier's weekly review of one café chain customer, authored as expressions first. Its four questions are answered by code that already runs, each in a different language: a Node function, a C sharp method, a Java class and a Python function. Each is a capability of its own bound as a provider through its port, and the circuit draws a runtime kernel for each language over the providers, wired from the providers whose profiles name it. A provider's profile and a kernel's popup show what that kernel reads, and one run goes out through each provider into its kernel and back, with the profile read, the entry resolved, the code loaded by its digest and the answer the code itself returned.",
+  "about": "A coffee supplier's weekly review of one café chain customer, authored from its feature spec, pasted in Gherkin and scaffolded into its first expressions. Its four questions are answered by code that already runs, each in a different language: a Node function, a C sharp method, a Java class and a Python function. Each is a capability of its own bound as a provider through its port, and the circuit draws a runtime kernel for each language over the providers, wired from the providers whose profiles name it. A provider's profile and a kernel's popup show what that kernel reads, its fixtures test it with all four languages mocked, one caught at the Java request, and one run goes out through each provider into its kernel and back, with the profile read, the entry resolved, the code loaded by its digest and the answer the code itself returned.",
   "covers": [
     "capability",
     "field",
@@ -35,12 +35,36 @@
           "do": [
             {
               "type": "input:feature",
-              "text": "@capability:review-customer-account @status:proposed-for-review\nFeature: A cafe chain customer is reviewed as a priority account or a standard one\n  As an account manager at a coffee supplier\n  I want one cafe chain customer reviewed each week, from their ticket, their invoice, their stock and their parent company's earnings\n  So that I know which customers need attention this week\n\n  It triages the customer's ticket, works out the fee their overdue invoice owes, asks whether the beans they buy need reordering and grades their parent company's earnings, each answered by a provider in its own language.\n\n  Background:\n    Given the input review-customer-account-request.v1\n      | field     | type   | what it is                                     | schema                                                           |\n      | subject   | string | The ticket's subject line                      | {\"description\":\"The ticket's subject line\"}                      |\n      | body      | string | What the customer wrote                        | {\"description\":\"What the customer wrote\"}                        |\n      | invoiceId | string | The customer's overdue invoice                 | {\"description\":\"The customer's overdue invoice\"}                 |\n      | sku       | string | The beans they buy, by stock number            | {\"description\":\"The beans they buy, by stock number\"}            |\n      | ticker    | string | Their parent company, as its exchange lists it | {\"description\":\"Their parent company, as its exchange lists it\"} |\n    When the ticket is triaged, the invoice's fee worked out, the stock checked and the parent company's earnings graded\n",
+              "text": "@capability:review-customer-account @status:proposed-for-review\nFeature: A cafe chain customer is reviewed as a priority account or a standard one\n  As an account manager at a coffee supplier\n  I want one cafe chain customer reviewed each week, from their ticket, their invoice, their stock and their parent company's earnings\n  So that I know which customers need attention this week\n\n  It triages the customer's ticket, works out the fee their overdue invoice owes, asks whether the beans they buy need reordering and grades their parent company's earnings, ",
               "paste": true
             },
             {
               "type": "input:feature",
-              "text": "    Then it ends at one of its outcomes in review-customer-account-result.v1\n      | outcome          | classification | what it means                                                             | decided by |\n      | PRIORITY_ACCOUNT | success        | A billing ticket, a fee due, beans to reorder and a strong parent company |            |\n      | STANDARD         | success        | Any other account                                                         |            |\n    And it calls its providers\n      | step     | provider         | kind       | takes                                            | spec             | what it is asked for                                             |\n      | triage   | triage-ticket    | capability | subject, body, tier                              | triage-ticket    | where the ticket should go, answered in Node                     |\n      | late-fee | invoice-late-fee | capability | invoiceId, annualRateBps, graceDays, maxFeeCents | invoice-late-fee | the fee the overdue invoice owes, answered in C#                 |\n      | reorder  | stock-reorder    | capability | sku, safetyDays, coverDays                       | stock-reorder    | whether the beans need reordering, answered in Java              |\n      | credit   | earnings-quality | capability | ticker, strongAtPct, weakBelowPct                | earnings-quality | how strong the parent company's earnings are, answered in Python |\n\n",
+              "text": "each answered by a provider in its own language.\n\n  Background:\n    Given the input review-customer-account-request.v1\n      | field     | type   | what it is                                     | schema                                                           |\n      | subject   | string | The ticket's subject line                      | {\"description\":\"The ticket's subject line\"}                      |\n      | body      | string | What the customer wrote                        | {\"description\":\"What the customer wrote\"}                        |\n      ",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "| invoiceId | string | The customer's overdue invoice                 | {\"description\":\"The customer's overdue invoice\"}                 |\n      | sku       | string | The beans they buy, by stock number            | {\"description\":\"The beans they buy, by stock number\"}            |\n      | ticker    | string | Their parent company, as its exchange lists it | {\"description\":\"Their parent company, as its exchange lists it\"} |\n    When the ticket is triaged, the invoice's fee worked out, the stock checked and the parent company's earnings graded\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "    Then it ends at one of its outcomes in review-customer-account-result.v1\n      | outcome          | classification | what it means                                                             | decided by |\n      | PRIORITY_ACCOUNT | success        | A billing ticket, a fee due, beans to reorder and a strong parent company |            |\n      | STANDARD         | success        | Any other account                                                         |            |\n    And it calls its providers\n      | step     | provider         | kind       | ta",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "kes                                            | spec             | what it is asked for                                             |\n      | triage   | triage-ticket    | capability | subject, body, tier                              | triage-ticket    | where the ticket should go, answered in Node                     |\n      | late-fee | invoice-late-fee | capability | invoiceId, annualRateBps, graceDays, maxFeeCents | invoice-late-fee | the fee the overdue invoice owes, answered in C#                 |\n      | reorder  | stock-reorder    | capability ",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "| sku, safetyDays, coverDays                       | stock-reorder    | whether the beans need reordering, answered in Java              |\n      | credit   | earnings-quality | capability | ticker, strongAtPct, weakBelowPct                | earnings-quality | how strong the parent company's earnings are, answered in Python |\n\n",
               "paste": true,
               "append": true
             },

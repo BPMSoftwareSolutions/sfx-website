@@ -180,10 +180,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   // A box's text is the person's, and its example says how to write it: a {field} written into the words of a UI/UX contract names one of
   // the capability's inputs, filled when its page runs. A string inside JSON drawn as code (a binding, a declaration) is data: an expression's
   // format template holds its {names} by design, and so does the same template drawn as code in the guided expression editor's tree. Every
-  // other word drawn is the screen's, and holds no template left unfilled. A telemetry signal's labels are data too (js/sej-strip.js draws
-  // a count as its name with its labels in braces: explain.outcome{READ}).
+  // other word drawn is the screen's, and holds no template left unfilled.
   const typed = (/** @type {string} */ h) => h
-    .replace(/([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\{[A-Za-z0-9_,]+\}/g, '$1')
     .replace(/&quot;(?:[^&<]|&(?!quot;))*?&quot;/g, '&quot;&quot;')
     .replace(/(class="sej-at"(?:(?!<\/button>)[\s\S])*?<code>)[^<]*(<\/code>)/g, '$1$2')
     .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
@@ -457,7 +455,9 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
   const { icon } = await import(pathToFileURL(path.join(DESIGN, 'js/lens.js')).href);
   const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => (l ?? []).map((x) => x[k]).sort().join();
-  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression ?? null, each: x.each ?? null, as: x.as ?? null, limit: x.limit ?? null, role: x.role ?? null })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })), rest: MEMBERS.map(([m]) => s[m] ?? []), answer: s.answer ?? null, feature: s.feature ?? null }])));
+  // A spec is held by what it says, not by the order its members were written in.
+  const sorted = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)));
+  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression ?? null, each: x.each ?? null, as: x.as ?? null, limit: x.limit ?? null, role: x.role ?? null })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })), rest: MEMBERS.map(([m]) => s[m] ?? []), answer: s.answer ?? null, feature: s.feature ? sorted(s.feature) : null }])));
   for (const id of D.sej.authors) {
     const found = [];
     let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0, drawn = 0, fixtures = 0, panels = 0, eaches = 0, scenarios = 0, specced = 0;
@@ -698,7 +698,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 
 // ------------------------------------------------------------------ the feature specs
 {
-  const { featureOfGherkin, gherkinOf } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
+  const { featureOfGherkin, gherkinOf, formatGherkin } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
   const v = validators.get(path.join(CONTRACTS, 'feature-spec.draft.schema.json')), found = [];
   for (const [id, text] of Object.entries(D.features)) {
     const r = featureOfGherkin(text);
@@ -709,6 +709,15 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   }
   for (const id of Object.keys(D.circuits)) if (!D.features[id]) found.push(`${id}: no feature spec (node designs/circuit-maintenance/scripts/features-read.mjs)`);
   report(`every one of the ${Object.keys(D.features).length} feature specs holds its contract and reads back from its Gherkin, and every circuit has one`, found);
+  // Every capability a scene creates begins from its spec: the one the scene keeps (data/features), pasted whole or written by the agent, or
+  // the one its port's contract writes; and it ends holding it.
+  for (const id of D.sej.authors.filter((/** @type {string} */ x) => x !== 'sej')) {
+    const made = [];
+    let S = initial(D, D.scenes[id].start);
+    for (const b of beatsOf(D.scenes[id])) for (const a of b.do) { const S0 = S; S = act(S0, a, D); if (a.click === 'ok' && S0.editor?.id === 'new' && String(S0.form.feature ?? '').trim()) { const t = formatGherkin(S0.form.feature), cap = featureOfGherkin(t).spec?.id; made.push(...(t === D.features[cap] ? [] : [`${cap}: the spec pasted is not data/features/${cap}.feature`])); } }
+    const caps = Object.keys(S.E.circuits).filter((c) => !D.circuits[c] && !S.E.circuits[c].scenarioOf);
+    report(`scene ${id}: every capability it creates (${caps.join(', ') || 'none'}) begins from its feature spec and keeps it`, [...made, ...caps.filter((c) => !S.E.circuits[c].feature).map((c) => `${c} has no feature spec`)]);
+  }
 }
 
 // ------------------------------------------------------------------ the narration, as it is heard

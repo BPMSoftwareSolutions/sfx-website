@@ -338,7 +338,28 @@
     },
     {
       "scene": "correction",
-      "after": "run",
+      "after": "fixtures",
+      "closed": false,
+      "facts": {
+        "turns": 3,
+        "entries": 18,
+        "open": 5,
+        "live": "Worked for 3s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "scene": "correction",
+      "after": "fixtures",
       "closed": true,
       "facts": {
         "turns": 3,
@@ -1092,12 +1113,30 @@
     },
     {
       "scene": "dividend",
+      "after": "spec",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 10,
+        "open": 5,
+        "live": "Worked for 12s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
       "after": "approve",
       "closed": false,
       "facts": {
         "turns": 3,
         "entries": 10,
-        "open": 3,
+        "open": 5,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -1115,7 +1154,7 @@
       "facts": {
         "turns": 3,
         "entries": 14,
-        "open": 5,
+        "open": 7,
         "live": "Working 5s",
         "latest": true,
         "queued": 0,
@@ -1133,7 +1172,7 @@
       "facts": {
         "turns": 3,
         "entries": 16,
-        "open": 5,
+        "open": 7,
         "live": "Working 8s",
         "latest": true,
         "queued": 0,
@@ -1151,7 +1190,7 @@
       "facts": {
         "turns": 3,
         "entries": 17,
-        "open": 5,
+        "open": 7,
         "live": "Working 10s",
         "latest": true,
         "queued": 0,
@@ -1169,7 +1208,7 @@
       "facts": {
         "turns": 3,
         "entries": 17,
-        "open": 7,
+        "open": 9,
         "live": "Working 10s",
         "latest": true,
         "queued": 0,
@@ -1187,7 +1226,7 @@
       "facts": {
         "turns": 3,
         "entries": 17,
-        "open": 5,
+        "open": 7,
         "live": "Working 10s",
         "latest": true,
         "queued": 0,
@@ -1205,7 +1244,7 @@
       "facts": {
         "turns": 3,
         "entries": 23,
-        "open": 5,
+        "open": 7,
         "live": "Worked for 21s",
         "latest": true,
         "queued": 0,
@@ -1223,7 +1262,7 @@
       "facts": {
         "turns": 4,
         "entries": 23,
-        "open": 5,
+        "open": 7,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -1241,7 +1280,7 @@
       "facts": {
         "turns": 4,
         "entries": 28,
-        "open": 7,
+        "open": 9,
         "live": "Worked for 7s",
         "latest": true,
         "queued": 0,
@@ -1259,7 +1298,7 @@
       "facts": {
         "turns": 5,
         "entries": 28,
-        "open": 7,
+        "open": 9,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -1277,7 +1316,7 @@
       "facts": {
         "turns": 5,
         "entries": 38,
-        "open": 8,
+        "open": 10,
         "live": "Offering it to models 10s",
         "latest": true,
         "queued": 0,
@@ -1295,7 +1334,7 @@
       "facts": {
         "turns": 5,
         "entries": 41,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 14s",
         "latest": true,
         "queued": 0,
@@ -1313,9 +1352,27 @@
       "facts": {
         "turns": 6,
         "entries": 43,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 4s",
         "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "dividend",
+      "after": "fixtures",
+      "closed": false,
+      "facts": {
+        "turns": 6,
+        "entries": 43,
+        "open": 13,
+        "live": "Worked for 4s",
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -1331,7 +1388,7 @@
       "facts": {
         "turns": 7,
         "entries": 45,
-        "open": 9,
+        "open": 13,
         "live": "Worked for 1s",
         "latest": false,
         "queued": 0,
@@ -1349,7 +1406,7 @@
       "facts": {
         "turns": 7,
         "entries": 45,
-        "open": 9,
+        "open": 13,
         "live": "Worked for 1s",
         "latest": false,
         "queued": 0,
@@ -1367,7 +1424,7 @@
       "facts": {
         "turns": 7,
         "entries": 45,
-        "open": 9,
+        "open": 13,
         "live": "Worked for 1s",
         "latest": false,
         "queued": 0,
@@ -2744,20 +2801,42 @@
     },
     {
       "scene": "pickup",
-      "after": "failed",
+      "after": "spec",
       "closed": false,
       "facts": {
         "turns": 1,
-        "entries": 6,
-        "open": 0,
-        "live": "Working 11s",
-        "latest": false,
+        "entries": 4,
+        "open": 2,
+        "live": "Working 8s",
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
         "away": null,
         "working": 1,
-        "revisions": []
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "failed",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 2,
+        "live": "Working 11s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1
+        ]
       }
     },
     {
@@ -2767,15 +2846,17 @@
       "facts": {
         "turns": 1,
         "entries": 7,
-        "open": 0,
+        "open": 2,
         "live": "Working 14s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
         "away": null,
         "working": 1,
-        "revisions": []
+        "revisions": [
+          1
+        ]
       }
     },
     {
@@ -2785,7 +2866,7 @@
       "facts": {
         "turns": 1,
         "entries": 7,
-        "open": 1,
+        "open": 3,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -2794,6 +2875,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           2
         ]
       }
@@ -2805,7 +2887,7 @@
       "facts": {
         "turns": 1,
         "entries": 7,
-        "open": 2,
+        "open": 4,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -2814,6 +2896,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           2
         ]
       }
@@ -2825,7 +2908,7 @@
       "facts": {
         "turns": 1,
         "entries": 9,
-        "open": 2,
+        "open": 4,
         "live": "Resolving it in each language 20s",
         "latest": true,
         "queued": 0,
@@ -2834,6 +2917,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           2
         ]
       }
@@ -2845,7 +2929,7 @@
       "facts": {
         "turns": 1,
         "entries": 9,
-        "open": 2,
+        "open": 4,
         "live": "Resolving it in each language 20s",
         "latest": false,
         "queued": 0,
@@ -2854,6 +2938,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           2
         ]
       }
@@ -2865,7 +2950,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 2,
+        "open": 4,
         "live": "Worked for 24s",
         "latest": false,
         "queued": 0,
@@ -2874,6 +2959,29 @@
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "scene": "pickup",
+      "after": "fixtures",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 6,
+        "live": "Worked for 24s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": [
+          1,
+          2,
           2
         ]
       }
@@ -2885,15 +2993,17 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 2,
+        "open": 6,
         "live": "Worked for 24s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "Run it on",
         "link": "live",
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2,
           2
         ]
       }
@@ -2905,7 +3015,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 3,
+        "open": 7,
         "live": "Worked for 24s",
         "latest": true,
         "queued": 0,
@@ -2914,6 +3024,8 @@
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2,
           2,
           2
         ]
@@ -2926,7 +3038,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 4,
+        "open": 8,
         "live": "Worked for 24s",
         "latest": true,
         "queued": 0,
@@ -2935,6 +3047,8 @@
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2,
           2,
           2
         ]
@@ -2947,7 +3061,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 5,
+        "open": 9,
         "live": "Worked for 24s",
         "latest": true,
         "queued": 0,
@@ -2956,6 +3070,8 @@
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2,
           2,
           2
         ]
@@ -2968,7 +3084,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 2,
+        "open": 6,
         "live": "Worked for 24s",
         "latest": true,
         "queued": 0,
@@ -2977,6 +3093,8 @@
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2,
           2
         ]
       }
@@ -2988,7 +3106,7 @@
       "facts": {
         "turns": 2,
         "entries": 11,
-        "open": 2,
+        "open": 6,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -2997,6 +3115,8 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
+          2,
           2
         ]
       }
@@ -3008,7 +3128,7 @@
       "facts": {
         "turns": 2,
         "entries": 13,
-        "open": 2,
+        "open": 6,
         "live": "Worked for 3s",
         "latest": false,
         "queued": 0,
@@ -3017,6 +3137,8 @@
         "away": null,
         "working": 0,
         "revisions": [
+          1,
+          2,
           2
         ]
       }

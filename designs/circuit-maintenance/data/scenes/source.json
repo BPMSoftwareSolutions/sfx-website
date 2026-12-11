@@ -472,6 +472,115 @@
               "click": "ok"
             }
           ]
+        },
+        {
+          "id": "spec-link",
+          "say": "Click the analysis step, and what it holds opens beside the piece of the capability's own spec it comes from. Every change we've made to the source is carried into that spec.",
+          "do": [
+            {
+              "click": "operation:analyze"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
+          "id": "fx-kept",
+          "say": "Now we test the source virtually. A fixture gives McDonald's and what each step answered on its kept run, so nothing is called. The analysis answers validated, but no expression selects an outcome yet.",
+          "do": [
+            {
+              "click": "crumb:0"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "McDonald's"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\":\"MCD\",\"scenarioCount\":1000}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"prepare\":{\"peers\":[{\"ticker\":\"YUM\"},{\"ticker\":\"QSR\"},{\"ticker\":\"SBUX\"}]},\"score\":{\"status\":\"VALIDATED\",\"score\":78},\"analyze\":{\"status\":\"VALIDATED\"}}"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-financial-position",
+              "example": {
+                "label": "McDonald's",
+                "given": {
+                  "ticker": "MCD",
+                  "scenarioCount": 1000
+                },
+                "answers": {
+                  "prepare": {
+                    "peers": [
+                      {
+                        "ticker": "YUM"
+                      },
+                      {
+                        "ticker": "QSR"
+                      },
+                      {
+                        "ticker": "SBUX"
+                      }
+                    ]
+                  },
+                  "score": {
+                    "status": "VALIDATED",
+                    "score": 78
+                  },
+                  "analyze": {
+                    "status": "VALIDATED"
+                  }
+                },
+                "expect": {
+                  "outcome": null
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Running the fixture mocks both statements and the scoring call. It ends with no outcome selected, because the estate picks the outcome from the status. That's the gap its spec flags, still a warning for the capability's owner.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
+            }
+          ]
         }
       ]
     },

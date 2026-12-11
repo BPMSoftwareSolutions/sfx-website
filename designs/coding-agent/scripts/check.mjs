@@ -617,7 +617,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   const circuitOk = cAjv.compile(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/circuit.draft.schema.json'), 'utf8')));
   const isNode = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x) && D.cm.kernel.sej.operators.some((/** @type {any} */ o) => o.op === x.op);
   const found = [], made = [], drawn = [], kept = [], specced = [];
-  const { findingsHtml } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { findingsHtml, runsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
   const { gherkinOf, featureOfGherkin } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
   const specOk = ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json');
   // Every program's feature file is the spec its source carries, reads back as itself, and holds the feature-spec contract.
@@ -658,8 +658,9 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
         const rev = P.revisions.at(-1);
         for (const [step, x] of Object.entries(rev.sej)) { const st = src.steps.find((/** @type {any} */ y) => y.name === step); if (!st || JSON.stringify(st.expression) !== JSON.stringify(x)) kept.push(`${id}: ${key}'s ${step} is not its revision ${rev.n}`); }
         for (const c of P.calls) if (src.steps.find((/** @type {any} */ y) => y.name === c.step)?.provider !== c.capability) kept.push(`${id}: ${key}'s ${c.step} is not bound to ${c.capability}`);
-        if (/data-level="block"/.test(findingsHtml({ D }, P, rev.n))) specced.push(`${id}: ends with ${key}'s spec and SEJ disagreeing at a block`);
       }
+      if (!src.feature) specced.push(`${id}: ${key} carries no feature spec`);
+      else if (/data-level="block"/.test(findingsHtml({ D }, src, runsOf({ D }, src)))) specced.push(`${id}: ends with ${key}'s spec and SEJ disagreeing at a block`);
       if (key === D.sources.pickup.doc.id) { const r = D.sources.pickup.doc.revisions.filter((/** @type {any} */ x) => JSON.stringify(src.steps.at(-1)?.expression?.value) === JSON.stringify(x.selection)); if (!r.length) kept.push(`${id}: ${key}'s decision is none of its revisions' selections`); }
       // The SEJ creates the circuit: the document it resolves into holds circuit maintenance's circuit contract.
       const doc = circuitDocOfSej(src, { derives: D.cm.sej.derives });

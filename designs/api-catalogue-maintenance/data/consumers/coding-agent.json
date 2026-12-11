@@ -405,7 +405,9 @@
         "The triage file on its eight examples": "coding-agent/node#differs",
         "An example that never ends": "coding-agent/node#differs",
         "The digest pasted with its prefix": "coding-agent/node#differs",
-        "The port answering with no runtime": "coding-agent/node#differs"
+        "The port answering with no runtime": "coding-agent/node#differs",
+        "The warehouse service run as its own application": "coding-agent/repository#same",
+        "The live circuit's tests on its code as it was": "coding-agent/reuse#proposed"
       },
       "run": {
         "from": "coding-agent/node#differs",

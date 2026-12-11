@@ -3,7 +3,7 @@
   "id": "provider-service",
   "short": "Spring Boot service",
   "title": "A Spring Boot service created from its image, and kept up when a new release changes its API",
-  "about": "A market calendar the estate runs itself, a Spring Boot service on the cluster, added as a provider from scratch: its image in Artifact Registry pinned, its address inside the cluster, no secret since nothing outside reaches it; the last session before a date added as a port from the OpenAPI description it serves, a scenario around Thanksgiving declared and verified, and the circuit that exposes it scaffolded, run and submitted. Then kept up: a new release is deployed and its description adds a field; the new description taken, the port verified again and the change set submitted.",
+  "about": "A market calendar the estate runs itself, a Spring Boot service on the cluster, added as a provider from scratch: its image in Artifact Registry pinned, its address inside the cluster, no secret since nothing outside reaches it; the last session before a date added as a port from the OpenAPI description it serves, a scenario around Thanksgiving declared and verified, and the circuit that exposes it scaffolded from the feature spec its port's contract writes, its fixture run with the call mocked, run and submitted. Then kept up: a new release is deployed and its description adds a field; the new description taken, the port verified again and the change set submitted.",
   "covers": [
     "providers",
     "dependency",
@@ -168,28 +168,22 @@
                 "status": "proposed-for-review",
                 "story": {
                   "as": "a capability in the estate",
-                  "want": "Read the last trading session of one market before a date from the market calendar service's last-session endpoint",
-                  "soThat": "Every figure dated by a market is dated by a day it traded"
+                  "want": "to read the last trading session of one market before a date from the market calendar service's last-session endpoint",
+                  "soThat": "every figure dated by a market is dated by a day it traded"
                 },
-                "purpose": "market-session.v1 ANSWERED with the session's date, open and close, or NOT_ANSWERED; a market the calendar does not keep is refused as MARKET_UNKNOWN",
+                "purpose": "It answers market-session.v1 ANSWERED with the session's date, open and close, or NOT_ANSWERED; a market the calendar does not keep is refused as MARKET_UNKNOWN.",
                 "input": {
                   "contract": "read-last-market-session-request.v1",
                   "fields": [
                     {
                       "name": "market",
                       "type": "string",
-                      "schema": {
-                        "description": "market, as the last session before a date takes it"
-                      },
-                      "says": "market, as the last session before a date takes it"
+                      "says": "The market the port takes"
                     },
                     {
                       "name": "before",
                       "type": "string",
-                      "schema": {
-                        "description": "before, as the last session before a date takes it"
-                      },
-                      "says": "before, as the last session before a date takes it"
+                      "says": "The before the port takes"
                     }
                   ]
                 },
@@ -201,7 +195,7 @@
                   {
                     "id": "ANSWERED",
                     "classification": "success",
-                    "says": "The last session before a date ends ANSWERED",
+                    "says": "The port answers ANSWERED",
                     "decidedBy": {
                       "step": "last-session",
                       "path": "status",
@@ -211,7 +205,7 @@
                   {
                     "id": "NOT_ANSWERED",
                     "classification": "failure",
-                    "says": "The last session before a date ends NOT_ANSWERED",
+                    "says": "The port answers NOT_ANSWERED",
                     "decidedBy": {
                       "step": "last-session",
                       "path": "status",
@@ -221,7 +215,7 @@
                   {
                     "id": "MARKET_UNKNOWN",
                     "classification": "failure",
-                    "says": "The last session before a date is refused with MARKET_UNKNOWN",
+                    "says": "The port refuses the call with MARKET_UNKNOWN",
                     "decidedBy": {
                       "step": "last-session",
                       "path": "status",
@@ -240,7 +234,7 @@
                       "before"
                     ],
                     "spec": null,
-                    "says": "The last session before a date, as Market calendar offers it"
+                    "says": "the last session before a date through Market calendar"
                   }
                 ],
                 "scenarios": [

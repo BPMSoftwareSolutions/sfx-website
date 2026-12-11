@@ -19,9 +19,9 @@ Feature: Show behavioral parity
       | PARITY  | success        | Every test ends alike on the code as it was and as replaced. |            |
       | DIFFERS | success        | A test ends differently on the replaced code.                |            |
     And it calls its providers
-      | step     | provider       | kind       | takes | spec           | what it is asked for                           |
-      | was      | run-in-sandbox | capability |       | run-in-sandbox | the codebase's tests run on the code as it was |
-      | replaced | run-in-sandbox | capability |       | run-in-sandbox | the same tests run on the code as replaced     |
+      | step     | provider       | kind       | takes                                                      | spec           | what it is asked for                           |
+      | was      | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the codebase's tests run on the code as it was |
+      | replaced | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the same tests run on the code as replaced     |
 
   @scenario:parity @status:proposed-for-review
   Scenario: Every test ends alike

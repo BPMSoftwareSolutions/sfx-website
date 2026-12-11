@@ -3,7 +3,7 @@
   "id": "agent",
   "short": "Agent",
   "title": "A capability authored by the agent loop from a description",
-  "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, describes one change to the experience in the chat, approves the experience and runs the result. The agent does the rest, its thoughts beside the workbench at every altitude: it reads the description, settles what it left open and writes the blueprint; then it builds the circuit with the workbench's own operations, mends its expressions in the loop, generates the input and outcome experience, runs it on the example, makes the component the person describes, writes the source for the peers, offers it to models and authors it through the catalogue.",
+  "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, describes one change to the experience in the chat, approves the experience and runs the result. The agent does the rest, its thoughts beside the workbench at every altitude: it reads the description, settles what it left open and writes the blueprint, its feature spec first; then it builds the circuit with the workbench's own operations, mends its expressions in the loop, generates the input and outcome experience, runs it on the example, makes the component the person describes, writes the source for the peers, keeps its two example runs as fixtures, offers it to models and authors it through the catalogue.",
   "covers": [
     "agent",
     "capability",
@@ -541,8 +541,26 @@
                   "op": "object",
                   "fields": {
                     "modelRequest": {
-                      "op": "literal",
-                      "value": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
+                      "op": "object",
+                      "fields": {
+                        "instructions": {
+                          "op": "literal",
+                          "value": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
+                        },
+                        "material": {
+                          "op": "object",
+                          "fields": {
+                            "classify-dividend": {
+                              "op": "path",
+                              "path": "classify-dividend"
+                            },
+                            "work-ratios": {
+                              "op": "path",
+                              "path": "work-ratios"
+                            }
+                          }
+                        }
+                      }
                     },
                     "modelRole": {
                       "op": "literal",
@@ -571,12 +589,29 @@
                   "op": "object",
                   "fields": {
                     "state": {
-                      "op": "path",
-                      "path": ""
+                      "op": "json-stringify",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "explain-verdict": {
+                            "op": "path",
+                            "path": "explain-verdict"
+                          },
+                          "work-ratios": {
+                            "op": "path",
+                            "path": "work-ratios"
+                          }
+                        }
+                      }
                     },
                     "questions": {
-                      "op": "literal",
-                      "value": "Is every figure in the explanation one of the ratios it was given?"
+                      "op": "object",
+                      "fields": {
+                        "grounding-check": {
+                          "op": "literal",
+                          "value": "Is every figure in the explanation one of the ratios it was given?"
+                        }
+                      }
                     }
                   }
                 },
@@ -1856,7 +1891,7 @@
         },
         {
           "id": "contracts",
-          "say": "Before it's authored, the agent's two example runs become fixtures. First the source takes in the statements reader's contracts, from its kept input and the answer the example run returned.",
+          "say": "Before it's authored, the agent's two example runs become fixtures. First the source takes in the contracts of the three capabilities it calls, from their kept inputs and the answers its example run returned.",
           "do": [
             {
               "click": "crumb:0"
@@ -1866,6 +1901,30 @@
             },
             {
               "click": "provider:read-yahoo-financial-statements"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "provider:ask-model"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "provider:ask-system-one"
             },
             {
               "wait": 400
@@ -1975,6 +2034,120 @@
                   }
                 }
               }
+            },
+            {
+              "source": "check-dividend-safety",
+              "provider": {
+                "id": "ask-model",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "modelRequest"
+                  ],
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "requestLineage": {
+                      "type": "array"
+                    },
+                    "modelRequest": {
+                      "type": "object"
+                    },
+                    "modelRole": {
+                      "type": "string"
+                    },
+                    "modelProvider": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "normalizedResponse"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "normalizedResponse": {
+                      "type": "object",
+                      "required": [
+                        "structuredValue"
+                      ],
+                      "properties": {
+                        "structuredValue": {
+                          "type": "object",
+                          "required": [
+                            "explanation"
+                          ],
+                          "properties": {
+                            "explanation": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "provider": {
+                "id": "ask-system-one",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "questions"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "questions": {
+                      "type": "object"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "answers",
+                    "probability"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "answers": {
+                      "type": "object",
+                      "required": [
+                        "grounding-check"
+                      ],
+                      "properties": {
+                        "grounding-check": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "probability": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -2004,7 +2177,12 @@
             },
             {
               "type": "input:fx-answers",
-              "text": "{\"fetch-statements\":{\"status\":\"STATEMENTS_READ\",\"ticker\":\"MSFT\",\"companyName\":\"Microsoft Corporation\",\"currency\":\"USD\",\"periods\":[\"FY2025\",\"FY2024\",\"FY2023\"],\"income\":{\"netIncome\":[101832000000,88136000000,72361000000]},\"cashFlow\":{\"operatingCashFlow\":[136162000000,118548000000,87582000000],\"capitalExpenditure\":[-64551000000,-44477000000,-28107000000],\"dividendsPaid\":[-24082000000,-21771000000,-19800000000]},\"sources\":[\"Income statement FY2025\",\"Cash flow statement FY2025\",\"Balance sheet FY2025\"]},\"explain-verdict\":{\"status\":\"RETURNED\",\"normalizedResponse\":{\"structuredValue\":{\"explanation\":\"Microsoft paid out 23.6% of its profit as dividends, and its free cash flow of $71.61B covers them 2.97 times over. Both sit well inside the safe lines, so the dividend looks safe.\"}}},\"grounding-check\":{\"status\":\"RETURNED\",\"answers\":{\"grounding-check\":true},\"probability\":0.96}}"
+              "text": "{\"fetch-statements\":{\"status\":\"STATEMENTS_READ\",\"ticker\":\"MSFT\",\"companyName\":\"Microsoft Corporation\",\"currency\":\"USD\",\"periods\":[\"FY2025\",\"FY2024\",\"FY2023\"],\"income\":{\"netIncome\":[101832000000,88136000000,72361000000]},\"cashFlow\":{\"operatingCashFlow\":[136162000000,118548000000,87582000000],\"capitalExpenditure\":[-64551000000,-44477000000,-28107000000],\"dividendsPaid\":[-24082000000,-21771000000,-19800000000]},\"sources\":[\"Income statement FY2025\",\"Cash flow statement FY2025\",\"Balance sheet FY2025\"]},\"explain-verdict\":{\"status\":\"RETURNED\",\"normalizedRespons"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "e\":{\"structuredValue\":{\"explanation\":\"Microsoft paid out 23.6% of its profit as dividends, and its free cash flow of $71.61B covers them 2.97 times over. Both sit well inside the safe lines, so the dividend looks safe.\"}}},\"grounding-check\":{\"status\":\"RETURNED\",\"answers\":{\"grounding-check\":true},\"probability\":0.96}}",
+              "append": true
             },
             {
               "type": "input:fx-outcome",
@@ -2119,7 +2297,12 @@
             },
             {
               "type": "input:fx-answers",
-              "text": "{\"fetch-statements\":{\"status\":\"STATEMENTS_READ\",\"ticker\":\"MCD\",\"companyName\":\"McDonald's Corporation\",\"currency\":\"USD\",\"periods\":[\"FY2025\",\"FY2024\",\"FY2023\"],\"income\":{\"netIncome\":[8560000000,8223000000,8469000000]},\"cashFlow\":{\"operatingCashFlow\":[10050000000,9447000000,9612000000],\"capitalExpenditure\":[-3050000000,-2775000000,-2357000000],\"dividendsPaid\":[-5010000000,-4870000000,-4533000000]},\"sources\":[\"Income statement FY2025\",\"Cash flow statement FY2025\",\"Balance sheet FY2025\"]},\"explain-verdict\":{\"status\":\"RETURNED\",\"normalizedResponse\":{\"structuredValue\":{\"explanation\":\"McDonald's paid out 58.5% of its profit as dividends, just under the 60% line, so its earnings cover the payout. Its free cash flow of $7.00B covers the dividend only 1.39 times, short of the 1.5 times a safe verdict needs, so it's one to watch rather than a worry.\"}}},\"grounding-check\":{\"status\":\"RETURNED\",\"answers\":{\"grounding-check\":true},\"probability\":0.96}}"
+              "text": "{\"fetch-statements\":{\"status\":\"STATEMENTS_READ\",\"ticker\":\"MCD\",\"companyName\":\"McDonald's Corporation\",\"currency\":\"USD\",\"periods\":[\"FY2025\",\"FY2024\",\"FY2023\"],\"income\":{\"netIncome\":[8560000000,8223000000,8469000000]},\"cashFlow\":{\"operatingCashFlow\":[10050000000,9447000000,9612000000],\"capitalExpenditure\":[-3050000000,-2775000000,-2357000000],\"dividendsPaid\":[-5010000000,-4870000000,-4533000000]},\"sources\":[\"Income statement FY2025\",\"Cash flow statement FY2025\",\"Balance sheet FY2025\"]},\"explain-verdict\":{\"status\":\"RETURNED\",\"normalizedResponse\":{\"structure"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "dValue\":{\"explanation\":\"McDonald's paid out 58.5% of its profit as dividends, just under the 60% line, so its earnings cover the payout. Its free cash flow of $7.00B covers the dividend only 1.39 times, short of the 1.5 times a safe verdict needs, so it's one to watch rather than a worry.\"}}},\"grounding-check\":{\"status\":\"RETURNED\",\"answers\":{\"grounding-check\":true},\"probability\":0.96}}",
+              "append": true
             },
             {
               "type": "input:fx-outcome",
@@ -2216,7 +2399,7 @@
         },
         {
           "id": "fx-run",
-          "say": "Now we run the fixtures, with every provider mocked. The statements request holds the reader's contract, and the expressions the agent wrote work out the ratios. Microsoft ends safe and McDonald's ends watch, as their scenarios say.",
+          "say": "Now we run the fixtures, with every provider mocked. Each request holds its provider's contract, and the expressions the agent wrote work out the ratios. Microsoft ends safe and McDonald's ends watch, as their scenarios say.",
           "do": [
             {
               "click": "fx:run"

@@ -236,7 +236,7 @@
         },
         {
           "id": "reveal-lift",
-          "say": "Click a step of the circuit and it opens what it holds. The lift step holds one expression, and it reads the result's value out of what the tool answered. Beside it is the piece of the spec the step comes from.",
+          "say": "Click a step of the circuit and it opens what it holds. The lift step holds one expression, and it reads the result's value out of what the tool answered. Beside it sits the piece of the spec the step comes from.",
           "do": [
             {
               "click": "operation:lift"

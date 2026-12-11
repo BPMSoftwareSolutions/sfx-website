@@ -239,7 +239,7 @@ export function stripHtmlOf(item, o) {
   // service level left reading a signal that is gone. Gherkin in colour, the app's own profile.
   const sp = item.spec, tm = item.telemetry;
   const spec = sp ? `<div class="strip-spec" data-t="strip-spec"><small>${esc(sp.isNew ? W.specNew : W.spec)}</small><ul>${sp.removed.map((/** @type {string} */ l) => `<li class="spec-del"><code>${paint('gherkin', l.trim())}</code></li>`).join('')}${sp.added.map((/** @type {string} */ l) => `<li class="spec-add"><code>${paint('gherkin', l.trim())}</code></li>`).join('')}</ul></div>` : '';
-  const telemetry = tm ? `<div class="strip-tel" data-t="strip-telemetry"><small>${esc(W.telemetry)}</small><ul>${tm.added.map((/** @type {string} */ n) => `<li class="spec-add"><span>${esc(W.signalAdded)}</span> <code>${esc(n)}</code></li>`).join('')}${tm.removed.map((/** @type {string} */ n) => `<li class="spec-del"><span>${esc(W.signalRemoved)}</span> <code>${esc(n)}</code></li>`).join('')}${tm.broken.map((/** @type {string} */ n) => `<li class="spec-del"><span>${esc(W.levelBroken)}</span> <code>${esc(n)}</code></li>`).join('')}</ul></div>` : '';
+  const telemetry = tm ? `<div class="strip-tel" data-t="strip-telemetry"><small>${esc(W.telemetry)}</small><ul>${tm.added.map((/** @type {string} */ n) => `<li class="spec-add"><span>${esc(W.signalAdded)}</span> <code>${esc(n)}</code></li>`).join('')}${tm.removed.map((/** @type {string} */ n) => `<li class="spec-del"><span>${esc(W.signalRemoved)}</span> <code>${esc(n)}</code></li>`).join('')}${(tm.rebound ?? []).map((/** @type {any} */ r) => `<li class="spec-add"><code>${esc(r.name)}</code> <span>${esc(fill(W.signalRebound, { provider: r.provider, was: r.was }))}</span></li>`).join('')}${tm.broken.map((/** @type {string} */ n) => `<li class="spec-del"><span>${esc(W.levelBroken)}</span> <code>${esc(n)}</code></li>`).join('')}</ul></div>` : '';
   if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone || none}${drawn}${spec}${telemetry}</section>`;
   const blocks = { changes: `<ul class="strip-list" data-t="strip-changes">${rows}</ul>`, drawn, answers, spec, telemetry };
   return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone}${D.sej.strip.blocks.map((/** @type {string} */ k) => /** @type {any} */ (blocks)[k]).join('')}</section>`;
@@ -362,9 +362,13 @@ export function stripOfSources(b, a, o = {}) {
   const spec = JSON.stringify(b?.feature ?? null) === JSON.stringify(a?.feature ?? null) ? null : { removed: l0.filter((l) => !l1.includes(l)), added: l1.filter((l) => !l0.includes(l)), isNew: !b?.feature };
   const sig = (/** @type {any} */ x) => (x?.feature ? telemetryOf(x.feature, x) : { signals: [], levels: [] });
   const [t0, t1] = [sig(b), sig(a)];
-  const names = (/** @type {any} */ t) => t.signals.map((/** @type {any} */ x) => x.name + (x.labels ? '{' + Object.values(x.labels).join(',') + '}' : ''));
+  const names = (/** @type {any} */ t) => t.signals.map((/** @type {any} */ x) => x.name + (x.labels ? '{' + Object.entries(x.labels).map(([k, v]) => k + '=' + v).join(',') + '}' : ''));
+  // A span whose step now calls another provider (a rebind) is the same signal, read from somewhere else.
+  const via = (/** @type {any} */ t) => new Map(t.signals.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => [x.name, x.provider]));
   const [n0, n1] = [names(t0), names(t1)];
-  const telemetry = n0.join() === n1.join() && JSON.stringify(t0.levels) === JSON.stringify(t1.levels) ? null : { added: n1.filter((n) => !n0.includes(n)), removed: n0.filter((n) => !n1.includes(n)), broken: t1.levels.filter((/** @type {any} */ l) => l.broken).map((/** @type {any} */ l) => l.id) };
+  const [v0, v1] = [via(t0), via(t1)];
+  const rebound = [...v1].filter(([n, p]) => v0.has(n) && v0.get(n) !== p).map(([n, p]) => ({ name: n, provider: p, was: v0.get(n) }));
+  const telemetry = n0.join() === n1.join() && !rebound.length && JSON.stringify(t0.levels) === JSON.stringify(t1.levels) ? null : { added: n1.filter((n) => !n0.includes(n)), removed: n0.filter((n) => !n1.includes(n)), rebound, broken: t1.levels.filter((/** @type {any} */ l) => l.broken).map((/** @type {any} */ l) => l.id) };
   return {
     cap: s?.id ?? '',
     changes,
@@ -476,6 +480,7 @@ export function fixtureHtmlOf(run, o) {
   const stepOf = (/** @type {any} */ st) => {
     const head = `<div class="fx-head">${icon(st.kind === 'value' ? G.value : st.kind === 'statement' ? G.statement : st.each ? G.each : G.call)}<b>${esc(st.name)}</b>${st.provider ? `<span class="fx-to">${esc(st.provider)}</span>` : ''}${st.each ? `<span class="fx-tag">${esc(fill(W.each, { limit: st.limit }))}</span>` : ''}</div>`;
     if (st.kind === 'statement') return `<li class="fx-step" data-step="${esc(st.name)}">${head}<p class="fx-stop">${icon(G.statement)}${esc(fill(W.statement, { language: st.language }))}</p>${st.unmocked ? `<p class="fx-stop">${icon(G.unmocked)}${esc(W.unmocked)}</p>` : `<div class="fx-ans"><small>${icon(G.mocked)}${esc(W.statementMocked)}</small>${json(st.answer)}</div>`}</li>`;
+    if (st.skipped) return `<li class="fx-step" data-step="${esc(st.name)}">${head}<p class="fx-skip">${icon(G.unmocked)}${esc(W.skipped)}</p></li>`;
     if (st.kind === 'value') return `<li class="fx-step" data-step="${esc(st.name)}">${head}${st.refused !== undefined ? `<span class="fx-check fx-bad">${icon(G.breaks)}${esc(W.refused)} ${esc(st.refused)}</span>` : `<div class="fx-val"><small>${esc(W.value)}</small>${json(st.value)}</div>`}</li>`;
     const limit = run.caught?.side === 'limit' && run.caught.step === st.name ? `<p class="fx-stop">${icon(G.breaks)}${esc(fill(W.limit, { limit: st.limit }))}</p>` : '';
     return `<li class="fx-step" data-step="${esc(st.name)}">${head}${st.calls.map((/** @type {any} */ c) => callOf(st, c)).join('')}${limit}</li>`;
@@ -500,7 +505,12 @@ export function fixtureHtmlOf(run, o) {
 export function linkedRevealHtmlOf(spec, sejHtml, o) {
   const { D, W, paint, icon } = o, G = D.sej.fixture.glyphs;
   if (!spec) return sejHtml;
-  const lines = spec.lines.length ? `<pre class="lk-gherkin">${spec.lines.map((/** @type {string} */ l) => paint('gherkin', l)).join('\n')}</pre>` : `<p class="ed-note">${esc(W.unsaid)}</p>`;
+  // The spec's lines as Gherkin, its table rows drawn as a table (the head row, then the part's own row), so a row never wraps into noise.
+  const cellsOf = (/** @type {string} */ l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+  /** @type {string[][][]} */ const groups = [];
+  for (const l of spec.lines) { if (l.trim().startsWith('|')) { const last = groups.at(-1); if (Array.isArray(last?.[0])) last.push(cellsOf(l)); else groups.push([cellsOf(l)]); } else groups.push(/** @type {any} */ (l)); }
+  const block = (/** @type {any} */ g) => (typeof g === 'string' ? `<pre class="lk-gherkin">${paint('gherkin', g)}</pre>` : `<table class="lk-table"><thead><tr>${g[0].map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.slice(1).map((/** @type {string[]} */ r) => `<tr>${r.map((c) => `<td>${paint('gherkin', c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+  const lines = spec.lines.length ? groups.map(block).join('') : `<p class="ed-note">${esc(W.unsaid)}</p>`;
   const says = spec.says ? `<p class="lk-says">${esc(spec.says)}</p>` : '';
   const levels = spec.levels.length ? `<ul class="lk-list">${spec.levels.map((/** @type {any} */ l) => `<li>${icon(G.outcome)}<b>${esc(l.id)}</b> ${esc(l.sli)} · ${esc(l.slo)}</li>`).join('')}</ul>` : '';
   const scenarios = spec.scenarios.length ? `<ul class="lk-list">${spec.scenarios.map((/** @type {string} */ s) => `<li>${icon(G.fixture)}${esc(s)}</li>`).join('')}</ul>` : '';

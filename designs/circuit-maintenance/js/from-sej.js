@@ -45,7 +45,7 @@ export function circuitOfSej(source) {
     name: s.name,
     kind: s.provider ? 'invocation' : s.statement ? 'statement' : 'transformation',
     provider: s.provider ?? null,
-    reads: known(readsOf(s.expression)),
+    reads: known([...readsOf(s.expression), ...readsOf(s.when ?? null)]),
   }));
   const wire = (/** @type {string} */ from, /** @type {string} */ to) => ({ from: given.has(from) ? 'given:' + from : 'operation:' + from, to });
   const wires = steps.flatMap((s) => s.reads.map((r) => wire(r, 'operation:' + s.name)));
@@ -176,7 +176,8 @@ export function circuitDocOfSej(source, o = {}) {
         request: requestName(s.name),
         ...(s.each ? { each: { items: s.each, as: s.as ?? 'item', limit: s.limit } } : {}),
         ...(s.role ? { role: s.role } : {}),
-        digest: digest(s.each || s.role ? { binding, each: s.each ?? null, as: s.as ?? null, limit: s.limit ?? null, role: s.role ?? null } : binding),
+        ...(s.when ? { when: s.when } : {}),
+        digest: digest(s.each || s.role || s.when ? { binding, each: s.each ?? null, as: s.as ?? null, limit: s.limit ?? null, role: s.role ?? null, ...(s.when ? { when: s.when } : {}) } : binding),
       });
       slots.push({ id: slotId(V.slots.call, { cap: id, step: s.name }), platform: INVOKE });
       for (const p of [...new Set([through, s.provider])])
@@ -456,6 +457,8 @@ export function fixtureRunOf(source, fixture, o = {}) {
       input[st.name] = r.value;
       continue;
     }
+    // A call made only when its condition holds (`when`): when it doesn't, the provider is not called and the step answers nothing.
+    if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); input[st.name] = null; continue; }
     const c = contractsOf(st.provider), mock = fixture.answers?.[st.name];
     const call = (/** @type {any} */ scope, /** @type {any} */ answer, /** @type {any} */ item) => {
       const r = st.expression ? preview(st.expression, scope, named) : { value: null };

@@ -429,7 +429,7 @@
         },
         {
           "name": "select",
-          "provider": "ask-system-one",
+          "provider": "ScenarioKernel.NodePlatform",
           "role": {
             "selection": "typesafe-ai",
             "instructions": "Which of the offered capabilities answers this objective? Answer each candidate with the probability that it does."
@@ -451,7 +451,7 @@
         },
         {
           "name": "model",
-          "provider": "ask-model",
+          "provider": "ScenarioKernel.NodePlatform",
           "role": {
             "selection": "deepseek",
             "instructions": "Supply the bounded arguments for the selected capability from the objective and the conversation so far."
@@ -534,10 +534,10 @@
             "kind": "statement"
           },
           {
-            "spec": null,
-            "id": "ask-system-one",
             "step": "select",
-            "kind": "model"
+            "id": "ScenarioKernel.NodePlatform",
+            "kind": "model",
+            "spec": null
           },
           {
             "spec": null,
@@ -552,10 +552,10 @@
             "kind": "statement"
           },
           {
-            "spec": null,
-            "id": "ask-model",
             "step": "model",
-            "kind": "model"
+            "id": "ScenarioKernel.NodePlatform",
+            "kind": "model",
+            "spec": null
           },
           {
             "spec": null,

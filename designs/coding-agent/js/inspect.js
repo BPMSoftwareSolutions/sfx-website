@@ -13,7 +13,7 @@ import { sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { run, traceOf, nodeAt, rulesOf } from './sej.js';
 import { stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { icon as wbIcon } from '../../../src/views/workbench/icons.js';
-import { PROGRAM_KINDS, programFacts, programNode } from './program.js';
+import { PROGRAM_KINDS, programFacts, programNode, specView, runsOf, fixturesHtml } from './program.js';
 import { REPO_KINDS, repoFacts, repoNode } from './repo.js';
 import { REUSE_KINDS, reuseFacts, reuseNode } from './reuse.js';
 import { codeOf, inlineOf, lineOf, paintOf } from './syntax.js';
@@ -286,7 +286,7 @@ export function nodeOf(o, ctx) {
         return {
           body: `${p(s.obligation)}${kv([[W.capability.input, s.given.map((/** @type {any} */ g) => `${g.name} (${g.type})`).join(', ')], [W.capability.event, fill(W.capability.reuses, { step: s.event.step, id: s.event.reuse })], [W.capability.selection, fill(W.capability.revision, { n: r.n })], [W.capability.outcomes, s.outcomes.map((/** @type {any} */ x) => x.id).join(', ')], [W.capability.digest, digestOf(s, n).slice(0, 19)]])}`,
           more: [
-            rel('feature', W.capability.feature, () => ({ body: codeOf(D, s.feature, 'gherkin'), more: [] })),
+            rel('feature', W.capability.feature, () => ({ body: specView(ctx, D.sej.subject[n], runsOf(ctx, D.sej.subject[n])), more: [] })),
             rel('scenarios', W.capability.scenarios, () => ({ body: ul(s.examples.map((/** @type {any} */ x) => `<b>${esc(x.label)}</b> ${esc(fill(W.capability.scenario, { ...x.given, ...x.inventory, expect: x.expect[r.requirement] }))}`)), more: [] })),
             rel('circuit', W.capability.circuit, () => ({ body: laneOf(D, s, n, null), more: [] })),
             rel('whole', W.capability.whole, () => ({ body: codeOf(D, declarationOf(s, n)), more: [] })),
@@ -333,7 +333,7 @@ export function nodeOf(o, ctx) {
       const next = s.revisions.find((/** @type {any} */ r) => r.n > n && r.requirement === revOf(s, n).requirement);
       return {
         body: `${p(fill(W.examples.against, { n, req: (s.requirements.find((/** @type {any} */ q) => q.id === (o.requirement ?? revOf(s, n).requirement)) ?? {}).text }))}${exampleTable(D, rows)}`,
-        more: rows.map((r) => rel(r.ex.id, fill(r.ok ? W.examples.passed : W.examples.failing, { label: r.ex.label }), () => {
+        more: [rel('fixtures', D.cm.panels.fixture.title, () => ({ body: fixturesHtml(ctx, runsOf(ctx, D.sej.subject[n])), more: [] }))].concat(rows.map((r) => rel(r.ex.id, fill(r.ok ? W.examples.passed : W.examples.failing, { label: r.ex.label }), () => {
           const dv = r.ok ? null : divergenceOf(revOf(s, n).selection, scopeOf(r.ex), r.expected);
           return {
             body: `${kv([[W.examples.given, { html: inlineOf(D, r.ex.given) }], [W.examples.inventory, { html: inlineOf(D, r.ex.inventory) }], [W.examples.expected, r.expected], [W.examples.observed, r.observed]])}`,
@@ -343,7 +343,7 @@ export function nodeOf(o, ctx) {
               ...(!r.ok && next ? [rel('repair', fill(W.examples.repair, { n: next.n }), () => ({ body: `${beforeAfter(D, revOf(s, n), next)}${p(fill(W.examples.rerun, { label: r.ex.label, n: next.n, outcome: outcomeOf(s, next.n, r.ex) }))}`, more: [] }))] : []),
             ],
           };
-        })),
+        }))),
       };
     }
     case 'experience': {
@@ -393,6 +393,7 @@ export function nodeOf(o, ctx) {
           rel('worked', W.run.worked, () => ({ body: codeOf(D, r.ratios), more: [] })),
           rel('answers', W.run.answers, () => ({ body: codeOf(D, sourceAt(D, o.from).answers), more: [] })),
           rel('grounding', W.run.grounding, () => ({ body: codeOf(D, r.grounded), more: [] })),
+          rel('fixtures', D.cm.panels.fixture.title, () => ({ body: fixturesHtml(ctx, runsOf(ctx, D.sej.dividend.at(-1).at(-1))), more: [] })),
           ...cm,
         ],
       };
@@ -426,10 +427,13 @@ export function nodeOf(o, ctx) {
       return { body: `${p(q.asks)}${kv([[W.settled.chosen, chosen?.word ?? q.chosen], [W.settled.because, q.because]])}`, more: [rel('alternatives', W.settled.alternatives, () => ({ body: ul(q.options.filter((/** @type {any} */ x) => x.id !== q.chosen).map((/** @type {any} */ x) => esc(x.word))), more: [] })), ...cm] };
     }
     case 'blueprint': {
-      const sp = sourceAt(D, o.from);
+      const sp = sourceAt(D, o.from), name = String(o.from).split('#')[0];
+      // The canonical feature spec the capability begins from, beside the blueprint it was read from.
+      const src = D.programs[name] ? D.sej.programs[name][D.programs[name].revisions[0].n] : name === 'dividend' ? D.sej.dividendStart : null;
       return {
         body: `${p(sp.capability.promise)}${ul(sp.scenarios.map((/** @type {any} */ sc) => `<b>${esc(sc.id)}</b> ${esc(sc.event.steps.map((/** @type {any} */ st) => st.name).join(' → '))} <span class="ca-quiet">${esc(fill(W.blueprint.outcomes, { n: sc.then.outcomes.length }))}</span>`))}`,
         more: [
+          ...(src?.feature ? [rel('spec', D.cm.panels.feature.title, () => ({ body: specView(ctx, src, runsOf(ctx, src)), more: [] }))] : []),
           rel('feature', W.blueprint.feature, () => ({ body: codeOf(D, [fill(W.blueprint.featureLine, sp.feature), ...sp.feature.narrative.map((/** @type {string} */ y) => `  ${y}`), '', ...sp.feature.scenarios.flatMap((/** @type {any} */ x) => [`  ${fill(W.blueprint.scenarioLine, x)}`, ...x.steps.map((/** @type {string} */ y) => `    ${y}`), ''])].join('\n').trimEnd(), 'gherkin'), more: [] })),
           rel('providers', fill(W.blueprint.providers, { n: sp.providers.length }), () => ({ body: ul(sp.providers.map((/** @type {any} */ x) => `<b>${esc(x.id)}</b> <span class="ca-quiet">${esc(x.use)}</span> ${esc(x.for)}`)), more: [] })),
           rel('experience', W.blueprint.experience, () => ({ body: codeOf(D, sp.experience), more: [] })),

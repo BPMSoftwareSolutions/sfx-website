@@ -16,7 +16,7 @@
     { "from": "examples", "as": "example", "only": "pasted" }
   ],
   "written": {
-    "step": { "name": "name", "calls": "provider", "expression": "expression" },
+    "step": { "name": "name", "calls": "provider", "when": "when", "expression": "expression" },
     "outcome": { "outcome": "id", "when": "when" },
     "provider": { "provider": "id", "request": "request", "answer": "answer" },
     "example": { "label": "label", "given": "given", "answers": "answers", "expect": "expect" }

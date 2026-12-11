@@ -19,9 +19,9 @@ Feature: Hold a service against its circuit group
       | SAME    | success        | Every example answered alike from the service and from the circuit group. |            |
       | DIFFERS | failure        | At least one example parts, and which ones is kept.                       |            |
     And it calls its providers
-      | step    | provider                 | kind       | takes                 | spec                     | what it is asked for                                                                          |
-      | service | run-in-sandbox           | capability |                       | run-in-sandbox           | the repository run as its own application on each example, its database seeded and no network |
-      | group   | verify-provider-scenario | capability | capability, scenarios | verify-provider-scenario | the circuit group run on the same examples                                                    |
+      | step    | provider                 | kind       | takes                                                       | spec                     | what it is asked for                                                                          |
+      | service | run-in-sandbox           | capability | file, sha256, language, export, network, database, examples | run-in-sandbox           | the repository run as its own application on each example, its database seeded and no network |
+      | group   | verify-provider-scenario | capability | capability, scenarios                                       | verify-provider-scenario | the circuit group run on the same examples                                                    |
 
   @scenario:same @status:proposed-for-review
   Scenario: Every example answers alike

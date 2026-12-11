@@ -67,6 +67,7 @@ export function bundle() {
     programs: Object.fromEntries(Object.values(D.programs).map((/** @type {any} */ P) => [P.id, Object.fromEntries(P.revisions.map((/** @type {any} */ r) => [r.n, S.programSource(P.id, r.n, null)]))])),
     subject: Object.fromEntries(D.sources.pickup.doc.revisions.map((/** @type {any} */ r) => [r.n, S.subjectSource(r.n)])),
     dividend: div.map((/** @type {any} */ e, /** @type {number} */ i) => e.tries.map((/** @type {any} */ _t, /** @type {number} */ k) => S.dividendSource({ ...Object.fromEntries(div.slice(0, i).map((/** @type {any} */ x, /** @type {number} */ j) => [j, x.tries.length - 1])), [i]: k }))),
+    dividendStart: S.dividendSource({}),
   };
   // How code becomes circuits whatever its language, the profiles that read each language and framework, and each repository read by them.
   D.transform = readJson('data/transform.json');

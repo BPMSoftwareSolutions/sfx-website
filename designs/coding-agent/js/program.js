@@ -141,29 +141,27 @@ function circuitSvg(ctx, P, n, o = {}) {
 const shared = (ctx, W) => ({ D: ctx.D.cm, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(ctx.D, l, t), icon: (/** @type {string} */ g) => icon(g) });
 /** The program's SEJ source at a revision, its spec with it (scripts/sej-sources.mjs, kept in the bundle). @param {any} ctx @param {any} P @param {number} n */
 const sourceAtRev = (ctx, P, n) => ctx.D.sej.programs[P.id][n] ?? ctx.D.sej.programs[P.id][P.revisions.at(-1).n];
-/**
- * Each fixture run virtually, every provider mocked, another program a provider is run as its own source. A call the program makes only when
- * its request composes a member (`calls[].when`, need conditional-step) isn't made where that member is null: the run goes on without it.
- * @param {any} ctx @param {any} P @param {number} n
- */
-const fixturesOf = (ctx, P, n) => {
+/** Each fixture of a source run virtually, every provider mocked, a program a provider is run as its own source. @param {any} ctx @param {any} src */
+export const runsOf = (ctx, src) => {
   const world = Object.fromEntries(Object.values(ctx.D.programs).map((/** @type {any} */ Q) => [Q.id, sourceAtRev(ctx, Q, Q.revisions.at(-1).n)]));
-  const runOf = (/** @type {any} */ src, /** @type {any} */ e) => { const r = fixtureRunOf(src, e, { world }), c = r.caught && P.calls.find((/** @type {any} */ x) => x.step === r.caught.step && x.when); return c && pointer(r.steps.at(-1).calls[0]?.request, c.when) == null ? runOf({ ...src, steps: src.steps.filter((/** @type {any} */ s) => s.name !== c.step) }, e) : r; };
-  const src = sourceAtRev(ctx, P, n);
-  return src.examples.filter((/** @type {any} */ e) => e.expect).map((/** @type {any} */ e) => runOf(src, e));
+  return (src.examples ?? []).filter((/** @type {any} */ e) => e.expect || !src.examples.some((/** @type {any} */ x) => x.expect)).map((/** @type {any} */ e) => fixtureRunOf(src, e, { world }));
 };
-/** Where its feature spec and its SEJ disagree (each finding at its level), as wherever a capability is inspected. @param {any} ctx @param {any} P @param {number} n */
-export function findingsHtml(ctx, P, n) {
-  const src = sourceAtRev(ctx, P, n), L = ctx.D.cm.sej.feature.rules;
+/** @param {any} ctx @param {any} P @param {number} n */
+const fixturesOf = (ctx, P, n) => runsOf(ctx, sourceAtRev(ctx, P, n));
+/** Each fixture run, drawn. @param {any} ctx @param {any[]} runs */
+export const fixturesHtml = (ctx, runs) => `<div class="ca-bp">${runs.map((r) => fixtureHtmlOf(r, shared(ctx, ctx.D.cm.panels.fixture))).join('')}</div>`;
+/** Where a source's feature spec and its SEJ disagree (each finding at its level), as wherever a capability is inspected. @param {any} ctx @param {any} src @param {any[]} runs */
+export function findingsHtml(ctx, src, runs) {
+  const L = ctx.D.cm.sej.feature.rules;
   const specs = Object.fromEntries(Object.values(ctx.D.programs).map((/** @type {any} */ Q) => [Q.built.cap, sourceAtRev(ctx, Q, Q.revisions.at(-1).n).feature]));
-  const found = featureFindingsOf(src.feature, src, { runs: Object.fromEntries(fixturesOf(ctx, P, n).map((r) => [r.label, r])), specs });
+  const found = featureFindingsOf(src.feature, src, { runs: Object.fromEntries(runs.map((r) => [r.label, r])), specs });
   return ul(found.map((f) => `${icon(L[f.rule].level === 'block' ? 'refused' : 'alert')} <span class="${L[f.rule].level === 'block' ? 'ca-warn' : 'ca-quiet'}" data-finding="${esc(f.rule)}" data-level="${esc(L[f.rule].level)}">${esc(fill(ctx.D.cm.panels.feature.rules[f.rule], f.vars))}</span>`), 'ca-findings');
 }
-/** Its feature spec: the outline, the feature file in colour, and where it and the SEJ disagree. @param {any} ctx @param {any} P @param {number} n */
-export function specView(ctx, P, n) {
-  const feature = sourceAtRev(ctx, P, n).feature, text = gherkinOf(feature);
+/** A source's feature spec: the outline, the feature file in colour, and where it and the SEJ disagree. @param {any} ctx @param {any} src @param {any[]} runs */
+export function specView(ctx, src, runs) {
+  const text = gherkinOf(src.feature);
   const outline = ul(structureOfGherkin(text).map((x) => `<span style="padding-left:${x.depth * 12}px">${icon(x.kind === 'table' ? 'contract' : x.kind === 'scenario' ? 'fixture' : 'target')} ${esc(x.title)} <span class="ca-quiet">${x.line}</span></span>`), 'ca-outline');
-  return `<p class="ca-p"><b>${esc(ctx.D.cm.panels.feature.title)}</b> · <code>${esc(feature.id)}</code></p>${outline}${codeOf(ctx.D, text, 'gherkin')}${findingsHtml(ctx, P, n)}`;
+  return `<p class="ca-p"><b>${esc(ctx.D.cm.panels.feature.title)}</b> · <code>${esc(src.feature.id)}</code></p>${outline}${codeOf(ctx.D, text, 'gherkin')}${findingsHtml(ctx, src, runs)}`;
 }
 
 /** The place in a command where the key of the node a circuit is drawn in goes: drawNode fills it in. */
@@ -396,7 +394,7 @@ function programNodeOf(o, ctx) {
       return {
         body: `${kv([[W.code.file, f.name], [W.code.language, f.language], [W.code.function, f.entry], [W.code.lines, String(f.lines)], [W.code.digest, P.digest.slice(0, 19)]])}${P.observed && !P.observed.current ? p(W.code.stale, 'ca-warn') : ''}${codeView(ctx.D, P)}`,
         more: [
-          rel('spec', ctx.D.cm.panels.feature.title, () => ({ body: specView(ctx, P, 1), more: [] })),
+          rel('spec', ctx.D.cm.panels.feature.title, () => ({ body: specView(ctx, sourceAtRev(ctx, P, 1), fixturesOf(ctx, P, 1)), more: [] })),
           rel('constructs', fill(W.code.constructs, { n: P.constructs.length }), () => ({ body: ul(P.constructs.map((/** @type {any} */ c) => `<code>${esc(spanOf(c.lines))}</code> <span class="ca-quiet">${esc(c.kind)}</span> ${esc(c.says)} <span class="ca-quiet">→ ${esc(c.becomes.part)}</span>`)), more: [] })),
           rel('ran', fill(W.code.ran, { runtime: P.observed?.runtime ?? '', n: P.examples.length }), () => ({ body: `<table class="ca-table"><thead><tr><th>${esc(W.code.example)}</th><th>${esc(W.code.returned)}</th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = P.observed?.results?.[x.id]; return `<tr><td>${esc(x.label)}</td><td>${!r ? '' : 'raised' in r ? esc(fill(W.code.raised, r)) : inlineOf(ctx.D, r.returned)}</td></tr>`; }).join('')}</tbody></table>`, more: [] })),
         ],
@@ -441,9 +439,9 @@ function programNodeOf(o, ctx) {
     case 'built': {
       const R = P.built.revisions[n];
       return {
-        body: `${circuitSvg(ctx, P, n)}${kv([[W.built.fields, R.circuit.given.fields.map((/** @type {any} */ x) => x.name).join(', ')], [W.built.steps, R.circuit.operations.map((/** @type {any} */ x) => x.name).join(' → ')], [W.built.providers, (R.circuit.providers ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—'], [W.built.models, R.roles.map((/** @type {any} */ x) => `${x.id} · ${x.selection}`).join(', ') || '—'], [W.built.outcomes, R.circuit.then.variants.map((/** @type {any} */ x) => x.id).join(', ')]])}${findingsHtml(ctx, P, n)}`,
+        body: `${circuitSvg(ctx, P, n)}${kv([[W.built.fields, R.circuit.given.fields.map((/** @type {any} */ x) => x.name).join(', ')], [W.built.steps, R.circuit.operations.map((/** @type {any} */ x) => x.name).join(' → ')], [W.built.providers, (R.circuit.providers ?? []).map((/** @type {any} */ x) => x.id).join(', ') || '—'], [W.built.models, R.roles.map((/** @type {any} */ x) => `${x.id} · ${x.selection}`).join(', ') || '—'], [W.built.outcomes, R.circuit.then.variants.map((/** @type {any} */ x) => x.id).join(', ')]])}${findingsHtml(ctx, sourceAtRev(ctx, P, n), fixturesOf(ctx, P, n))}`,
         more: [
-          rel('spec', ctx.D.cm.panels.feature.title, () => ({ body: specView(ctx, P, n), more: [] })),
+          rel('spec', ctx.D.cm.panels.feature.title, () => ({ body: specView(ctx, sourceAtRev(ctx, P, n), fixturesOf(ctx, P, n)), more: [] })),
           rel('edits', fill(W.built.edits, { n: f.edits }), () => ({ body: ul(P.built.layout.filter((/** @type {any} */ g) => g.edits).map((/** @type {any} */ g) => esc(fill(W.built.edit, { where: g.where, n: g.edits })))), more: [] })),
           rel('request', W.built.request, () => ({ body: codeOf(ctx.D, P.built.request), more: [] })),
           rel('result', W.built.result, () => ({ body: codeOf(ctx.D, P.built.result), more: [] })),
@@ -454,7 +452,7 @@ function programNodeOf(o, ctx) {
       if (o.example) return exampleNode(ctx, P, n, exampleOf(P, o.example));
       return {
         body: `${p(fill(W.parity.against, { runtime: P.observed?.runtime ?? '', n }))}${parityTable(ctx, P, n)}`,
-        more: [rel('fixtures', ctx.D.cm.panels.fixture.title, () => ({ body: `<div class="ca-bp">${fixturesOf(ctx, P, n).map((r) => fixtureHtmlOf(r, shared(ctx, ctx.D.cm.panels.fixture))).join('')}</div>`, more: [] }))].concat(P.examples.map((/** @type {any} */ x) => rel(x.id, fill(P.built.revisions[n].runs[x.id].parity.same ? W.parity.sameWord : W.parity.differsWord, { label: x.label }), () => exampleNode(ctx, P, n, x)))),
+        more: [rel('fixtures', ctx.D.cm.panels.fixture.title, () => ({ body: fixturesHtml(ctx, fixturesOf(ctx, P, n)), more: [] }))].concat(P.examples.map((/** @type {any} */ x) => rel(x.id, fill(P.built.revisions[n].runs[x.id].parity.same ? W.parity.sameWord : W.parity.differsWord, { label: x.label }), () => exampleNode(ctx, P, n, x)))),
       };
     }
     case 'live': {

@@ -1487,7 +1487,7 @@
       "tile": "The capability behind it",
       "toast": "{id} written and checked, and its command pinned to {digest}. Waiting to be published: {staged}",
       "ok": "Stage it",
-      "wait": "Stage opens once its id is typed, the checks hold, and the checks and the binding have been seen.",
+      "wait": "Stage opens once everything is written, the checks hold, and the checks and the binding have been seen.",
       "title": "Author {id}, the capability behind {command}",
       "status": {
         "open": {
@@ -1642,6 +1642,7 @@
       "value": "worked out",
       "refused": "refused with",
       "notCalled": "Caught at this request: {provider} is never called.",
+      "skipped": "Not called: its condition doesn't hold, so it answers nothing.",
       "limit": "the list is longer than its limit of {limit}",
       "ends": "ends at",
       "none": "no outcome",
@@ -1709,6 +1710,7 @@
           "provider-uncalled": "The spec says {step} calls {provider}, and the SEJ has no such step.",
           "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
           "provider-unspecced": "{provider} has no feature spec of its own.",
+          "provider-spec-missing": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
           "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
           "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
           "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
@@ -1754,6 +1756,7 @@
       "signalAdded": "emits",
       "signalRemoved": "no longer emits",
       "levelBroken": "a service level reads a signal that's gone:",
+      "signalRebound": "now reads from {provider}, was {was}",
       "provider": "The contracts of provider",
       "example": "The fixture",
       "named": "The named expression",

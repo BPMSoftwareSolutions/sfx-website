@@ -8,20 +8,28 @@ Feature: A file runs in its own language on each of its examples, sandboxed, and
 
   Background:
     Given the input run-in-sandbox-request.v1
-      | field    | type   | what it is                                                          | schema                                                                                     |
-      | file     | string | The file to run, by its name                                        | {"type":"string","pattern":"^[A-Za-z0-9_.-]+$"}                                            |
-      | sha256   | string | The file's digest, which holds it to exactly this code              | {"type":"string","pattern":"^[0-9a-f]{64}$"}                                               |
-      | language | string | The language the file is written in                                 | {"enum":["node","python","csharp","java"]}                                                 |
-      | export   | string | The function the file exports that each example calls               | {"type":"string","minLength":1}                                                            |
-      | examples | array  | Each example, its arguments and the answer every outside call gives | {"type":"array","minItems":1,"items":{"type":"object","required":["id","args","answers"]}} |
+      | field      | type   | what it is                                                               | schema                                                                                     |
+      | file       | string | The file to run, by its name                                             | {"type":"string","pattern":"^[A-Za-z0-9_.-]+$"}                                            |
+      | sha256     | string | The file's digest, which holds it to exactly this code                   | {"type":"string","pattern":"^[0-9a-f]{64}$"}                                               |
+      | language   | string | The language the file is written in                                      | {"enum":["node","python","csharp","java"]}                                                 |
+      | export     | string | The function the file exports that each example calls                    | {"type":"string","minLength":1}                                                            |
+      | examples   | array  | Each example, its arguments and the answer every outside call gives      | {"type":"array","minItems":1,"items":{"type":"object","required":["id","args","answers"]}} |
+      | repository | string | The repository to run, when it runs a repository's tests                 | {"type":"string","minLength":1}                                                            |
+      | folder     | string | The folder in it the code is in                                          | {"type":"string","minLength":1}                                                            |
+      | commit     | string | The commit the repository is run at                                      | {"type":"string","pattern":"^[0-9a-f]{7,40}$"}                                             |
+      | code       | string | Which code is run: as it was, or as replaced                             | {"enum":["as it was","as replaced"]}                                                       |
+      | tests      | array  | The repository's own tests, each run in place of an example              | {"type":"array","minItems":1,"items":{"type":"object","required":["id"]}}                  |
+      | network    | string | none: nothing it calls leaves the sandbox                                | {"const":"none"}                                                                           |
+      | database   | string | How the application's database is seeded, when it runs as an application | {"type":"string","minLength":1}                                                            |
     When each example is run on the language port with no network, and how each one ended is worked out
     Then it ends at one of its outcomes in run-in-sandbox-result.v1
       | outcome | classification | what it means                                                       | decided by |
       | RAN     | success        | Every example ended, returned or raised, and what each did is kept. |            |
       | NOT_RUN | failure        | An example did not end, so the file is not held to what it did.     |            |
     And it calls its providers
-      | step | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |
-      | run  | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |
+      | step  | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |
+      | run   | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |
+      | tests | sfx-api-run-language-port.v1 | platform |                                                      | run-language-port | each of the repository's tests run in its own language with no network                                  |
 
   @scenario:ran @status:proposed-for-review
   Scenario: Every example ends, so the run is kept
@@ -43,6 +51,28 @@ Feature: A file runs in its own language on each of its examples, sandboxed, and
     Examples: the fixtures that prove it
       | fixture                    |
       | An example that never ends |
+
+  @scenario:repository-tests @status:proposed-for-review
+  Scenario: A repository's own tests run on its code, as it was or as replaced
+    Given a repository at a commit, with the tests it keeps
+    When each test is run in the repository's language with no network
+    Then every test ends
+    And it ends RAN
+
+    Examples: the fixtures that prove it
+      | fixture                                        |
+      | The live circuit's tests on its code as it was |
+
+  @scenario:application @status:proposed-for-review
+  Scenario: A repository runs as its own application on each example
+    Given a service's archive held by its digest, its database seeded from each example
+    When each example is sent to it with no network
+    Then every example answers
+    And it ends RAN
+
+    Examples: the fixtures that prove it
+      | fixture                                          |
+      | The warehouse service run as its own application |
 
   @scenario:contract-caught @status:proposed-for-review
   Scenario: A contract the port can't take is caught before it runs

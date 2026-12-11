@@ -34,7 +34,7 @@ import { beatsOf, replay } from '../js/scene.js';
 import { shownOf, conversationOf } from '../js/stream.js';
 import { workedOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
-import { featureOfSource, gherkinOf } from '../../circuit-maintenance/js/feature.js';
+import { featureOfSource, featureOfGherkin, gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,7 +80,9 @@ function bare(id, n, only, scaffold) {
     });
     const names = new Set(given.map((/** @type {any} */ f) => f.name));
     const expression = worksIt ? P_(prev.name) : { op: 'object', fields: Object.fromEntries(Object.entries(sent).map(([k, v]) => [k, names.has(k) ? P_(k) : L_(v)])) };
-    steps.push({ name: o.name, provider, expression });
+    // A call made only when its request composes a member (`calls[].when`) is made only when that member isn't null.
+    const member = call?.when ? (expression.op === 'path' ? P_([expression.path, ...call.when.split('/').slice(1)].join('.')) : expression.fields?.[call.when.split('/')[1]] ?? L_(null)) : null;
+    steps.push({ name: o.name, provider, expression, ...(member ? { when: { op: 'if', when: { op: 'equals', left: member, right: L_(null) }, then: L_(false), else: L_(true) } } : {}) });
   }
   return {
     id: P.built.cap,
@@ -130,23 +132,51 @@ function subjectSource(n) {
   const s = subject, decide = 'decide';
   const read = { name: s.event.step, provider: s.event.reuse, expression: { op: 'object', fields: Object.fromEntries(Object.entries(s.event.passes).map(([k, v]) => [k, P_(String(v))])) } };
   const sel = n == null ? null : s.revisions.find((/** @type {any} */ r) => r.n === n).selection;
-  const binds = String(s.event.binding).split('.')[0];
-  return {
+  const binds = String(s.event.binding).split('.')[0], req = (s.revisions.find((/** @type {any} */ r) => r.n === n) ?? s.revisions[0]).requirement;
+  const src = {
     id: s.id,
     given: s.given.map((/** @type {any} */ g) => ({ name: g.name, type: g.type })),
     steps: [read, ...(sel ? [{ name: decide, expression: { op: 'let', bindings: { [binds]: P_(s.event.step) }, value: sel } }] : [])],
-    outcomes: sel ? s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: 'success', when: selects(decide, null, o.id) })) : [],
-    examples: s.examples.map((/** @type {any} */ ex) => ({ label: ex.label, given: ex.given, answers: { [s.event.step]: ex.inventory } })),
+    // Before its selection is written, each outcome its spec names stands undecided, as the spec scaffolded it.
+    outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: 'success', when: sel ? selects(decide, null, o.id) : L_(null) })),
+    examples: s.examples.map((/** @type {any} */ ex) => ({ label: ex.label, given: ex.given, answers: { [s.event.step]: ex.inventory }, expect: { outcome: ex.expect[req] } })),
+  };
+  return { ...src, feature: featureOfSource(subjectSpec(req), src) };
+}
+/**
+ * The pickup subject's feature spec, from its own data: its feature's lines, its obligation, its input, the reader it reuses and its
+ * outcomes, and one scenario, the requirement the revision answers, proved by every example. @param {string} req
+ */
+function subjectSpec(req) {
+  const s = subject, lines = s.feature.split('\n').map((/** @type {string} */ l) => l.trim()).filter(Boolean), q = s.requirements.find((/** @type {any} */ x) => x.id === req);
+  /** @type {any} */ const sc = { id: q.id, title: q.text, given: [], when: [], then: [], fixtures: s.examples.map((/** @type {any} */ x) => x.label) };
+  let k = 'given';
+  for (const l of lines) { const m = /^(Given|When|Then|And|But) (.*)$/.exec(l); if (m) { if (!/And|But/.test(m[1])) k = m[1].toLowerCase(); sc[k].push(m[2]); } }
+  return {
+    id: s.id, title: s.title, story: { as: 'a customer', want: 'to know whether a store can fill a pickup order now', soThat: lines[1] }, purpose: s.obligation,
+    input: { contract: `${s.id}-request.v1`, fields: s.given.map((/** @type {any} */ g) => ({ name: g.name, type: g.type, says: g.about })) },
+    event: { id: `${s.id}-requested`, responsibility: sc.when[0] },
+    outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: 'success', says: o.means })),
+    providers: [{ id: s.event.reuse, step: s.event.step, kind: 'capability', takes: Object.keys(s.event.passes), spec: s.event.reuse, says: s.event.candidates.find((/** @type {any} */ c) => c.capability === s.event.reuse)?.gives }],
+    scenarios: [sc], levels: [],
   };
 }
 
 // ------------------------------------------------------------------ the dividend session as a source
 const dividend = D.sources.dividend.doc;
 const authoring = JSON.parse(fs.readFileSync(path.join(DESIGN, '../circuit-maintenance/data/authoring.json'), 'utf8')).answers;
+// Its feature spec, the one circuit maintenance keeps for the capability, read where it keeps it.
+const dividendFeature = path.join(DESIGN, '../circuit-maintenance/data/features', `${dividend.drafts[0].specification.capability.id}.feature`);
+const dividendSpec = fs.existsSync(dividendFeature) ? /** @type {any} */ (featureOfGherkin(fs.readFileSync(dividendFeature, 'utf8'))).spec : null;
 /** A value as the blueprint writes it, typed as circuit maintenance's authoring types it. @param {any} v */
 const typed = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && Number.isFinite(Number(v)) ? Number(v) : v);
 /** @param {Record<number, number>} tries the try written of each expression, by its index */
 function dividendSource(tries) {
+  const src = dividendBare(tries);
+  return dividendSpec ? { ...src, feature: featureOfSource(dividendSpec, src) } : src;
+}
+/** @param {Record<number, number>} tries */
+function dividendBare(tries) {
   const spec = dividend.drafts[0].specification, sc = spec.scenarios[0];
   const given = sc.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type }));
   const values = new Map(dividend.build.expressions.map((/** @type {any} */ e, /** @type {number} */ i) => [e.step, i]));
@@ -237,6 +267,9 @@ export async function editsOfScene(D, scene) {
     // One that begins with its feature spec is scaffolded from it, and its members (fixtures among them) are written too.
     const made = Object.keys(w1).filter((key) => !(key in w) && !(/** @type {any} */ (w1)[key]).feature).map((key) => ({ source: key, create: /** @type {any} */ (w1)[key] }));
     const rest = editsOf({ ...w, ...Object.fromEntries(made.map((m) => [m.source, m.create])) }, w1, new Map(), () => false, true);
+    // A step's condition, which circuit maintenance's edits don't compare yet: a change at its pointer.
+    const got = applySejEdits(w, [...made, ...rest]);
+    for (const [k, src] of Object.entries(w1)) for (const s of /** @type {any} */ (src).steps) if (JSON.stringify(s.when) !== JSON.stringify(got[k]?.steps.find((/** @type {any} */ x) => x.name === s.name)?.when)) rest.push({ source: k, change: `/steps/${s.name}/when`, to: s.when });
     out.push([...made, ...rest]);
     w = w1;
   }

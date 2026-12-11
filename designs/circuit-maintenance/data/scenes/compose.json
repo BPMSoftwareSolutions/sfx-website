@@ -3,7 +3,7 @@
   "id": "compose",
   "short": "Compose",
   "title": "A capability and its experience composed, changed and cleaned up on its circuit",
-  "about": "A new capability built part by part on its own circuit, from existing capabilities as its providers: its input, two inference models with their instructions (OpenAI writes, TypeSafe AI's System One judges) and its outcomes. Then its experience, the microfrontend that calls it, composed from the same parts: a form input for each field, an event view for the request and each step, an outcome view for each way it ends. Then changed: a field and a step removed, with what each touches shown first, their views going with them. Then run through its own page and submitted: the declaration to the estate, the UI/UX contract to the API's catalogue.",
+  "about": "A new capability that begins from its feature spec, pasted in Gherkin and scaffolded into its first expressions, then built part by part on its own circuit, from existing capabilities as its providers: its input, two inference models with their instructions (OpenAI writes, TypeSafe AI's System One judges) and its outcomes. Then its experience, the microfrontend that calls it, composed from the same parts: a form input for each field, an event view for the request and each step, an outcome view for each way it ends. Then changed: a field and a step removed, with what each touches shown first, their views going with them. Then tested virtually with fixtures, every provider mocked and one caught at a contract, run through its own page and submitted: the declaration to the estate, the UI/UX contract to the API's catalogue.",
   "covers": [
     "capability",
     "field",
@@ -39,24 +39,60 @@
           "do": [
             {
               "type": "input:feature",
-              "text": "@capability:explain-financial-position @status:proposed-for-review\nFeature: A company's financial position is explained in plain words, every figure grounded in its analysis\n  As an analyst reading a company for the first time\n  I want its financial position explained in plain words, from the estate's own analysis\n  So that I can trust every figure, because each one is checked against that analysis\n\n  It analyzes the company's financial position with the estate's own analysis, asks a model to explain it in plain words, and has System One judge whether every figure in the explanation is taken from the analysis.\n\n  Background:\n    Given the input explain-financial-position-request.v1\n      | field   | type   | what it is                            | schema                      |\n      | ticker  | string | The company, as its exchange lists it |                             |\n      | horizon | enum   | A quarter or a year                   | {\"enum\":[\"quarter\",\"year\"]} |\n    When the position is analyzed, explained by a model and judged grounded by System One\n    Then it ends at one of its outcomes in explain-financial-position-result.v1\n      | outcome      | classification | what it means                                              | decided by |\n",
+              "text": "@capability:explain-financial-position @status:proposed-for-review\nFeature: A company's financial position is explained in plain words, every figure grounded in its analysis\n  As an analyst reading a company for the first time\n  I want its financial position explained in plain words, from the estate's own analysis\n  So that I can trust every figure, because each one is checked against that analysis\n\n  It analyzes the company's financial position with the estate's own analysis, asks a model to explain it in plain words, and has System One judge whether ev",
               "paste": true
             },
             {
               "type": "input:feature",
-              "text": "      | NO_EVIDENCE  | failure        | The analysis finds no evidence for the company             |            |\n      | EXPLAINED    | success        | Every figure in the explanation is taken from the analysis |            |\n      | NOT_GROUNDED | failure        | The explanation cites a figure the analysis doesn't hold   |            |\n    And it calls its providers\n      | step             | provider                   | kind       | takes                                      | spec                       | what it is asked for                                               |\n      | prepare          | sql-database-reader        | capability | dataSource, statement, resultColumn, input | sql-database-reader        | the ticker as the estate database reads it                         |\n      | analyze          | analyze-financial-position | capability | ticker                                     | analyze-financial-position | the company's financial position, scored and valued                |\n      | explain-position | ask-model                  | model      | modelRole, modelRequest                    | ask-model                  | an explanation of the analysis in plain words                      |\n",
+              "text": "ery figure in the explanation is taken from the analysis.\n\n  Background:\n    Given the input explain-financial-position-request.v1\n      | field   | type   | what it is                            | schema                      |\n      | ticker  | string | The company, as its exchange lists it |                             |\n      | horizon | enum   | A quarter or a year                   | {\"enum\":[\"quarter\",\"year\"]} |\n    When the position is analyzed, explained by a model and judged grounded by System One\n    Then it ends at one of its outcomes in expla",
               "paste": true,
               "append": true
             },
             {
               "type": "input:feature",
-              "text": "      | grounding-check  | ask-system-one             | model      | state, questions                           | ask-system-one             | whether every figure in the explanation is taken from the analysis |\n\n  @scenario:explained @status:proposed-for-review\n  Scenario: A grounded explanation\n    Given McDonald's analysis, scored and valued\n    When a model explains it and System One judges every figure taken from the analysis\n    Then it ends EXPLAINED\n\n  @scenario:not-grounded @status:proposed-for-review\n  Scenario: An explanation with a figure the analysis doesn't hold\n    Given McDonald's analysis, scored and valued\n    When System One judges a figure of the explanation not taken from the analysis\n    Then it ends NOT_GROUNDED\n\n  @scenario:no-evidence @status:proposed-for-review\n  Scenario: A company the analysis finds no evidence for\n",
+              "text": "in-financial-position-result.v1\n      | outcome      | classification | what it means                                              | decided by |\n",
               "paste": true,
               "append": true
             },
             {
               "type": "input:feature",
-              "text": "    Given a ticker the analysis finds no evidence for\n    When the position is analyzed\n    Then it ends NO_EVIDENCE\n\n  @slo:explained\n  Scenario: its explained service level is met\n    Given the service level:\n      | SLI                                                  | SLO target | baseline | measures |\n      | p95 time of the run, from the request to its outcome | under 20 s | proposed | run      |\n\n  @slo:analysis\n  Scenario: its analysis service level is met\n    Given the service level:\n      | SLI                                                        | SLO target | baseline | measures     |\n      | p95 time of the analysis call, from the call to its answer | under 8 s  | proposed | step:analyze |\n",
+              "text": "      | NO_EVIDENCE  | failure        | The analysis finds no evidence for the company             |            |\n      | EXPLAINED    | success        | Every figure in the explanation is taken from the analysis |            |\n      | NOT_GROUNDED | failure        | The explanation cites a figure the analysis doesn't hold   |            |\n    And it calls its providers\n      | step             | provider                   | kind       | takes                                      | spec                       | what it is asked for                        ",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "                       |\n      | prepare          | sql-database-reader        | capability | dataSource, statement, resultColumn, input | sql-database-reader        | the ticker as the estate database reads it                         |\n      | analyze          | analyze-financial-position | capability | ticker                                     | analyze-financial-position | the company's financial position, scored and valued                |\n      | explain-position | ask-model                  | model      | modelRole, modelRequest                   ",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": " | ask-model                  | an explanation of the analysis in plain words                      |\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "      | grounding-check  | ask-system-one             | model      | state, questions                           | ask-system-one             | whether every figure in the explanation is taken from the analysis |\n\n  @scenario:explained @status:proposed-for-review\n  Scenario: A grounded explanation\n    Given McDonald's analysis, scored and valued\n    When a model explains it and System One judges every figure taken from the analysis\n    Then it ends EXPLAINED\n\n  @scenario:not-grounded @status:proposed-for-review\n  Scenario: An explanation with a figure the",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": " analysis doesn't hold\n    Given McDonald's analysis, scored and valued\n    When System One judges a figure of the explanation not taken from the analysis\n    Then it ends NOT_GROUNDED\n\n  @scenario:no-evidence @status:proposed-for-review\n  Scenario: A company the analysis finds no evidence for\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "    Given a ticker the analysis finds no evidence for\n    When the position is analyzed\n    Then it ends NO_EVIDENCE\n\n  @slo:explained\n  Scenario: its explained service level is met\n    Given the service level:\n      | SLI                                                  | SLO target | baseline | measures |\n      | p95 time of the run, from the request to its outcome | under 20 s | proposed | run      |\n\n  @slo:analysis\n  Scenario: its analysis service level is met\n    Given the service level:\n      | SLI                                                  ",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "      | SLO target | baseline | measures     |\n      | p95 time of the analysis call, from the call to its answer | under 8 s  | proposed | step:analyze |\n",
               "paste": true,
               "append": true
             },

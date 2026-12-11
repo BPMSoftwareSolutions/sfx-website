@@ -105,11 +105,11 @@
       "scene": "compose",
       "after": "lacks",
       "title": "A new circuit",
-      "note": "Scaffolded from its input and its first call, and what it still lacks."
+      "note": "Scaffolded from its feature spec, and what it still lacks."
     },
     {
       "scene": "compose",
-      "after": "analyze",
+      "after": "binding",
       "title": "A capability bound as a provider",
       "note": "A step bound through its slot to the estate's own capability."
     },
@@ -371,7 +371,7 @@
         ],
         [
           "compose",
-          "analyze"
+          "binding"
         ],
         [
           "compose",
@@ -423,7 +423,7 @@
       "beats": [
         [
           "compose",
-          "analyze"
+          "binding"
         ],
         [
           "compose",
@@ -441,7 +441,7 @@
         ],
         [
           "compose",
-          "horizon"
+          "name"
         ],
         [
           "compose",

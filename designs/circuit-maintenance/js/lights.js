@@ -35,7 +35,8 @@ export function routeOf(E, D, cap, r) {
     if (op.slot && (c.slots ?? []).some((/** @type {any} */ x) => x.id === op.slot && live(x))) via.push(`slot:${op.slot}`);
     for (const p of [op.provider, op.calls]) if (p && (c.providers ?? []).some((/** @type {any} */ x) => x.id === p && live(x)) && !via.includes(`provider:${p}`)) via.push(`provider:${p}`);
     // A provider whose profile names a kernel is run in it: the dot goes on from the provider into the kernel (busy while it resolves and runs), and back with its answer.
-    const kernel = [op.provider, op.calls].map((/** @type {string} */ p) => D.kernels?.profiles?.[p]?.kernel).find((/** @type {string | undefined} */ k) => k && (D.kernels.kernels ?? []).some((/** @type {any} */ x) => x.id === k));
+    // A fixture's run is mocked: nothing reaches a kernel, so the kernels stay dark.
+    const kernel = r.fixture ? null : [op.provider, op.calls].map((/** @type {string} */ p) => D.kernels?.profiles?.[p]?.kernel).find((/** @type {string | undefined} */ k) => k && (D.kernels.kernels ?? []).some((/** @type {any} */ x) => x.id === k));
     if (kernel && via.some((v) => v.startsWith('provider:'))) via.push(`kernel:${kernel}`);
     for (const v of via) out.push({ t: v, cls: v.startsWith('kernel:') ? 'lt-busy' : 'lt-via', stop: true });
     if (kernel && via.includes(`kernel:${kernel}`)) out.push({ t: `kernel:${kernel}`, cls: 'lt-ok', stop: true });

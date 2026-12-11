@@ -1156,9 +1156,18 @@
     ],
     "providers": [
       {
-        "step": "service",
         "id": "run-in-sandbox",
+        "step": "service",
         "kind": "capability",
+        "takes": [
+          "file",
+          "sha256",
+          "language",
+          "export",
+          "network",
+          "database",
+          "examples"
+        ],
         "spec": "run-in-sandbox",
         "says": "the repository run as its own application on each example, its database seeded and no network"
       },

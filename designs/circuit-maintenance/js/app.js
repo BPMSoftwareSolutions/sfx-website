@@ -604,7 +604,7 @@ function stepOf(S, c, D) {
   }
   // Its fixtures, run with every provider mocked (js/from-sej.js fixtureRunOf); the circuit lights along the one shown.
   if (c.fixtures !== undefined) {
-    const world = Object.fromEntries(Object.keys(S.E.circuits).filter((k) => S.E.circuits[k]._state === 'added').map((k) => [k, sourceOfWritten(S.E, D, k)])), src = world[S.cap];
+    const world = Object.fromEntries(Object.keys(S.E.circuits).filter((k) => k === S.cap || S.E.circuits[k]._state === 'added').map((k) => [k, sourceOfWritten(S.E, D, k)])), src = world[S.cap];
     const runs = (src?.examples ?? []).map((/** @type {any} */ fx) => fixtureRunOf(src, fx, { world })), shown = runs.find((/** @type {any} */ r) => r.label === c.fixtures) ?? runs[0];
     if (!shown) return T;
     const result = fixtureResultOf(S, D, S.cap, shown);
@@ -791,8 +791,9 @@ export function sourceOfWritten(E, D, cap) {
   const c = E.circuits[cap];
   const ops = (c.operations ?? []).filter(live);
   const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
-    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
-    return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
+    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o, expression = writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null;
+    // A statement the estate keeps as written is read as one (a fixture answers in its place), and a call to a platform as a call to it.
+    return { name: o.name, provider: o.dispatch ? o.calls : null, expression, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
   });
   const src = {
     id: cap,

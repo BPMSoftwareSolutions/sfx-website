@@ -550,16 +550,34 @@
     ],
     "providers": [
       {
-        "step": "was",
         "id": "run-in-sandbox",
+        "step": "was",
         "kind": "capability",
+        "takes": [
+          "repository",
+          "folder",
+          "commit",
+          "language",
+          "network",
+          "code",
+          "tests"
+        ],
         "spec": "run-in-sandbox",
         "says": "the codebase's tests run on the code as it was"
       },
       {
-        "step": "replaced",
         "id": "run-in-sandbox",
+        "step": "replaced",
         "kind": "capability",
+        "takes": [
+          "repository",
+          "folder",
+          "commit",
+          "language",
+          "network",
+          "code",
+          "tests"
+        ],
         "spec": "run-in-sandbox",
         "says": "the same tests run on the code as replaced"
       }

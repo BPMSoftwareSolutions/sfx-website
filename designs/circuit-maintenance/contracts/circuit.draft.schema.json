@@ -1147,6 +1147,7 @@
             "description": "The step's configuration, whole, where it was composed on the workbench."
           },
           "each": { "type": "object", "additionalProperties": false, "required": ["items", "as", "limit"], "description": "A call made once for each item of a list (an SEJ source step's each): the expression that answers the list, the name the request reads an item by, and the most calls it may make.", "properties": { "items": { "type": "object" }, "as": { "type": "string" }, "limit": { "type": "integer", "minimum": 1 } } },
+          "when": { "type": "object", "description": "A call made only when this SEJ expression answers true (an SEJ source step's when)." },
           "role": { "type": "object", "additionalProperties": false, "required": ["selection"], "description": "A call that asks a model: the model provider its role selects, what it is told and the schema its answer must hold (an SEJ source step's role).", "properties": { "selection": { "anyOf": [{ "type": "string" }, { "type": "null" }] }, "instructions": { "type": "string" }, "answers": { "type": "object" } } },
           "kernel": {
             "type": "object",

@@ -198,7 +198,7 @@
         },
         {
           "id": "reveal-step",
-          "say": "A step of this circuit opens the same way. Click the third step and the lens shows its expression, which passes the result up unchanged. Beside it is the piece of the spec the step comes from.",
+          "say": "A step of this circuit opens the same way. Click the third step and the lens shows its expression, which passes the result up unchanged. Beside it sits the piece of the spec the step comes from.",
           "do": [
             {
               "click": "operation:operation.3"
