@@ -8,19 +8,19 @@ Feature: A file runs in its own language on each of its examples, sandboxed, and
 
   Background:
     Given the input run-in-sandbox-request.v1
-      | field      | type   | what it is                                                               | schema                                                                                     |
-      | file       | string | The file to run, by its name                                             | {"type":"string","pattern":"^[A-Za-z0-9_.-]+$"}                                            |
-      | sha256     | string | The file's digest, which holds it to exactly this code                   | {"type":"string","pattern":"^[0-9a-f]{64}$"}                                               |
-      | language   | string | The language the file is written in                                      | {"enum":["node","python","csharp","java"]}                                                 |
-      | export     | string | The function the file exports that each example calls                    | {"type":"string","minLength":1}                                                            |
-      | examples   | array  | Each example, its arguments and the answer every outside call gives      | {"type":"array","minItems":1,"items":{"type":"object","required":["id","args","answers"]}} |
-      | repository | string | The repository to run, when it runs a repository's tests                 | {"type":"string","minLength":1}                                                            |
-      | folder     | string | The folder in it the code is in                                          | {"type":"string","minLength":1}                                                            |
-      | commit     | string | The commit the repository is run at                                      | {"type":"string","pattern":"^[0-9a-f]{7,40}$"}                                             |
-      | code       | string | Which code is run: as it was, or as replaced                             | {"enum":["as it was","as replaced"]}                                                       |
-      | tests      | array  | The repository's own tests, each run in place of an example              | {"type":"array","minItems":1,"items":{"type":"object","required":["id"]}}                  |
-      | network    | string | none: nothing it calls leaves the sandbox                                | {"const":"none"}                                                                           |
-      | database   | string | How the application's database is seeded, when it runs as an application | {"type":"string","minLength":1}                                                            |
+      | field      | type              | what it is                                                               | schema                                                                                     |
+      | file       | string (optional) | The file to run, by its name                                             | {"type":"string","pattern":"^[A-Za-z0-9_.-]+$"}                                            |
+      | sha256     | string (optional) | The file's digest, which holds it to exactly this code                   | {"type":"string","pattern":"^[0-9a-f]{64}$"}                                               |
+      | language   | string            | The language the file is written in                                      | {"enum":["node","python","csharp","java"]}                                                 |
+      | export     | string (optional) | The function the file exports that each example calls                    | {"type":"string","minLength":1}                                                            |
+      | examples   | array (optional)  | Each example, its arguments and the answer every outside call gives      | {"type":"array","minItems":1,"items":{"type":"object","required":["id","args","answers"]}} |
+      | repository | string (optional) | The repository to run, when it runs a repository's tests                 | {"type":"string","minLength":1}                                                            |
+      | folder     | string (optional) | The folder in it the code is in                                          | {"type":"string","minLength":1}                                                            |
+      | commit     | string (optional) | The commit the repository is run at                                      | {"type":"string","pattern":"^[0-9a-f]{7,40}$"}                                             |
+      | code       | string (optional) | Which code is run: as it was, or as replaced                             | {"enum":["as it was","as replaced"]}                                                       |
+      | tests      | array (optional)  | The repository's own tests, each run in place of an example              | {"type":"array","minItems":1,"items":{"type":"object","required":["id"]}}                  |
+      | network    | string            | none: nothing it calls leaves the sandbox                                | {"const":"none"}                                                                           |
+      | database   | string (optional) | How the application's database is seeded, when it runs as an application | {"type":"string","minLength":1}                                                            |
     When each example is run on the language port with no network, and how each one ended is worked out
     Then it ends at one of its outcomes in run-in-sandbox-result.v1
       | outcome | classification | what it means                                                       | decided by |

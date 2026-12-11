@@ -71,7 +71,8 @@ Under the switch, every view is the same workbench, which has:
 ```
 node designs/sfx-platform-web-desktop-application-parity/scripts/check.mjs            every check, in about 20 seconds, no browser, no estate, nothing of sfx-platform read
 node --watch designs/sfx-platform-web-desktop-application-parity/scripts/serve.mjs    http://127.0.0.1:4188/designs/sfx-platform-web-desktop-application-parity/  (fixture data, no sign-in)
-node designs/sfx-platform-web-desktop-application-parity/scripts/parity.mjs [--check] lay the pages, the identity map, the menu and the matrix out again from the data
+node designs/sfx-platform-web-desktop-application-parity/scripts/parity.mjs [--check] lay the pages, the identity map, the menu, the strips, the agent's dock and the matrix out again from the data
+node designs/sfx-platform-web-desktop-application-parity/scripts/look.mjs <out-dir> [--client web]   a look at the agent's dock: Agent pressed with the mouse, then each of its steps, as screenshots
 ```
 
 The server starts the circuit maintenance and API catalogue maintenance designs' own servers beside it. Circuit maintenance reads its kept run with your `sfx login` session when it starts, as its README says.

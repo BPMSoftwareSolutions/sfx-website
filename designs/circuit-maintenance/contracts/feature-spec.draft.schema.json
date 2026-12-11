@@ -29,7 +29,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["name"],
-            "properties": { "name": { "type": "string" }, "type": { "type": "string" }, "schema": { "type": "object" }, "says": { "type": "string", "description": "What the field is, in words." } }
+            "properties": { "name": { "type": "string" }, "type": { "type": "string" }, "schema": { "type": "object" }, "says": { "type": "string", "description": "What the field is, in words." }, "required": { "const": false, "description": "An input the capability may be given without (its Gherkin type cell reads \"string (optional)\"). Left out, the input is required." } }
           }
         }
       }

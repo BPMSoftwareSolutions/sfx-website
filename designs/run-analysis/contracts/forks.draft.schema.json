@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/run-analysis/forks.draft.json",
+  "title": "The synthetic fixture a fork runs on before it is submitted",
+  "description": "For each capability a fork can be made of, the fixture it runs on with every provider mocked (data/forks.json, read by js/views/newrun.js): synthetic inputs, and each call's mocked answer, shaped so the carrier it becomes holds what the next provider takes. Each answer's status is overlaid with the status the source run's evidence testifies for that call. The shape is circuit maintenance's SEJ source example (contracts/sej-source.draft.schema.json examples). Values are synthetic and hold no personal data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "forks"],
+  "properties": {
+    "$schema": { "const": "../contracts/forks.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "forks": { "type": "object", "description": "By capability id.", "additionalProperties": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json#/properties/examples/items" } }
+  }
+}

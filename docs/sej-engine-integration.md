@@ -4,12 +4,15 @@
 [`designs/circuit-maintenance/`](../designs/circuit-maintenance/README.md#sej-creates-the-circuit-the-foundation-every-design-shares) in
 sfx-website, at the commit that adds this plan (`git log -1 --format=%H -- docs/sej-engine-integration.md`).
 
-Three plans depend on this one:
-- [API catalogue maintenance](api-catalogue-maintenance-integration.md);
+Four plans depend on this one:
+- [API catalogue maintenance](api-catalogue-maintenance-integration.md), its Lifecycle included;
 - [the coding agent](coding-agent-integration.md);
-- [Run Analysis](run-analysis-integration.md).
+- [Run Analysis](run-analysis-integration.md);
+- [the capability experience](capability-experience-integration.md).
 
-Adopt this plan first, once. Each of the three then uses what it builds and builds none of it again. Read it whole before you change anything. It settles every choice and gives each one its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about.
+The console (Maintenance's capability and catalogue pages) and the parity shell have no plan of their own. What they take from the engine is said here, in decision 6.
+
+Adopt this plan first, once. Each page then uses what it builds and builds none of it again. Read it whole before you change anything. It settles every choice and gives each one its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about.
 
 **sfx-website is not the change surface.** Every change here is made in sfx-platform. Nothing in sfx-platform reads, imports, links or pins sfx-website. Read the design once, as the specification. Write what it says into sfx-platform's own source, taking its contracts, data and functions as they stand. From then on they are sfx-platform's, changed in place. The adoption commit's message names the sfx-website commit they were written from.
 
@@ -27,6 +30,9 @@ All of the following was asked for on 2026-12-10 and 2026-12-11. Each rule is re
   - It repairs like RPA: “the agent can make repairs in a way that can look like RPA … that the user can observe and approve (and auto-approve mass changes).”
   - It learns: “this process helps the agent in the app master the SEJ authoring and canonical feature spec process”.
   - Approvals stay light: “the approval process needs to be smart so that the user isn't inundated with a boatload of approvals. The user should be able to put the agent on auto-pilot once a stable repair pattern is established.”
+- **The dock everywhere.** “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
+- **Fixtures resolve through a kernel.** “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
+- **Security.** “there is one important (extremely important) element of the application and use cases that we missed: security. We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
 - **No frozen panels.** “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
 
 ## What you are building
@@ -35,8 +41,9 @@ One engine, in one folder, that every page uses: `live-circuit/circuit/sej/`.
 
 - **A capability is its SEJ source.** That covers its inputs, its steps (expressions, calls, conditional calls, calls for each item of a list, model roles, statements), its outcomes and its named transformations. It also holds the later scenarios it continues into, its providers' contracts, its fixtures and its canonical feature spec.
 - **What a step does to it is an SEJ edit.** The circuit is drawn from the source, never the other way round.
-- **One engine for every page.** Maintenance, the API catalogue, the coding agent and Run Analysis all draw circuits, strips, reveals, fixture runs, findings and repairs with this engine.
-- **The repair agent and the splitter.** The agent is one dock in the shell, on every page. Every panel on every page resizes with one splitter.
+- **One engine for every page.** Maintenance, the API catalogue, the coding agent, Run Analysis and the capability experience all draw circuits, strips, reveals, fixture runs, findings and repairs with this engine.
+- **The repair agent and the splitter.** The agent is one dock module, on every page. Every panel on every page resizes with one splitter.
+- **Security in the engine.** A field's class travels in its schema, a classified value sent to a model is a block, and the agent redacts it for a person to approve.
 
 ## What you must not do
 
@@ -58,6 +65,7 @@ Each decision is made. Its reason follows it.
 | `contracts/sej.draft.schema.json`, `data/sej.json` | `contracts/sej.schema.json`, `data/sej.json` | How a circuit is drawn from SEJ (`derives`, its shapes), where each part's SEJ is held, the strip's blocks and lines, the fixture panel's glyphs, the spec rules' levels |
 | `contracts/feature-spec.draft.schema.json` | `contracts/feature-spec.schema.json` | A capability's canonical feature spec |
 | `contracts/repairs.draft.schema.json`, `data/repairs.json` | `contracts/repairs.schema.json`, `data/repairs.json` | A recipe per finding, the stability threshold, the learned examples, the held reasons |
+| `contracts/kernels.draft.schema.json`, `data/kernels.json` | `contracts/kernels.schema.json`, `data/kernels.json` | The runtime kernels (Node, .NET, Java, Python) and each provider's profile, the kernel that resolves it (decision 5) |
 | `contracts/panels.draft.schema.json` | `contracts/panels.schema.json` | A page's resizable panels |
 | `contracts/sej-vectors.draft.schema.json`, `data/sej-vectors.json` | `contracts/sej-vectors.schema.json`, `data/sej-vectors.json` | The vectors that hold the evaluator to the kernels' |
 | `js/sej.js` | `js/sej.js` | SEJ evaluated as the kernels evaluate it |
@@ -65,11 +73,15 @@ Each decision is made. Its reason follows it.
 | `js/feature.js` | `js/feature.js` | `gherkinOf`, `featureOfGherkin`, `formatGherkin`, `structureOfGherkin`, `scaffoldOfFeature`, `undecidedOf`, `featureOfSource`, `telemetryOf`, `documentOf`, `specOfPart`, `featureFindingsOf`, `toolOfFeature` |
 | `js/sej-strip.js` | `js/sej-strip.js` | `stripOfWorld`, `stripOfSources`, `stripOfPairs`, `stripHtmlOf`, `workedOf`, `revealOfDoc`, `fixtureHtmlOf`, `linkedRevealHtmlOf` |
 | `js/repair.js` | `js/repair.js` | `repairOf`, `proveRepair`, `repairPlanOf` |
+| `js/dock.js` | `js/dock.js` | The repair agent's dock: `sourceOfCircuit`, `worldOfCircuits`, `dockViewOf`, `dockHtmlOf`, `estateViewOf`, `estateHtmlOf`, `patternOf`, `stableOf`, `draftOf`, `varsOf`, `wordsOf`, `rid` (decision 6) |
+| `redact` in API catalogue maintenance's `js/vault.js` | `js/operators.js` | The `redact` operator, declared once with the engine (decision 8) |
 | `js/splitter.js` | `js/splitter.js` | `resizable` |
 | `js/morph.js` (its handle rule) | the shell's own redraw | A redraw never removes, reuses or moves a splitter's handle (decision 7) |
-| the strip, fixture, reveal, spec and splitter rules in `styles/circuit.css` | `sej/sej.css` | Their look, scoped, in both themes |
+| the strip, fixture, reveal, spec and splitter rules, and the dock's block at the end (`.rp-*`, `.ag-dock`), in `styles/circuit.css` | `sej/sej.css` | Their look, scoped, in both themes |
 
 If Maintenance already keeps an SEJ evaluator, the one in `sej/` replaces it: move it there and import it from every page.
+
+`dock.js` also uses `configurationOf` and `selectsOf` (the design's `js/declaration.js`), `fill` and `live` (`js/model.js`) and `esc` (`js/draw.js`). Import them from where `live-circuit/circuit/` already keeps them. Any of them it doesn't keep moves into `sej/js/` beside `dock.js`, written once.
 
 A page whose design declares SEJ operators of its own (the coding agent's `js/operators.js`) registers them with `sej.js` `declare` from its own folder (`agent/js/operators.js`). They run in previews and fixture runs as the kernels' own do, and each one stays a need on the kernels until they evaluate it.
 
@@ -113,18 +125,26 @@ Every circuit a page draws opens a clicked part's piece of the spec (`specOfPart
 
 ### 5. Fixtures test the circuit virtually
 
-Running a capability's fixtures calls `fixtureRunOf` for each one, and `fixtureHtmlOf` draws the result. Every provider is mocked by the fixture's answer.
+Running a capability's fixtures calls `fixtureRunOf(source, fixture, {world, kernels, kernel})` for each one, and `fixtureHtmlOf` draws the result. Every provider is mocked by the fixture's answer.
 - Each request a step composes is held to its provider's contract. A request that breaks it stops the run there, and the provider is never called.
 - Each mocked answer is held to the contract of what that provider answers.
+- A provider that is a capability in `world` is held to what its SEJ takes (its `given`, each by its schema) and answers its `answer`. Any other provider's contracts are the source's own `providers`.
 - A conditional call whose condition doesn't hold is shown as not called.
+- A statement step is answered by the fixture in its place.
 - **The run is resolved through a kernel, as a real run is.**
-  - The kernel the capability's profile selects evaluates its expressions.
-  - A provider with a profile is resolved by its own kernel, entry and code digest, and only its answer is the fixture's.
-  - Any other provider is invoked by the run's kernel through the generic capability invocation.
-  - `fixtureRunOf` takes the kernels and profiles (`{kernels, kernel}`) and answers each call's `resolution`, and `fixtureHtmlOf` draws the kernel that resolved the run and each call.
+  - `kernels` is `sej/data/kernels.json`: its `kernels` and its `profiles`.
+  - The run's kernel is `kernel`, the one the capability's profile selects. With none given, it is the first kernel the host keeps. The answer names it as `kernel`.
+  - A provider with a profile is resolved by that profile's kernel, entry and code digest (`resolution`: `kernel`, `profile`, `entry`, `digest`), and only its answer is the fixture's.
+  - Any other provider is invoked by the run's kernel through the generic capability invocation (`resolution`: `kernel`, `through: "generic-capability-invocation"`).
+  - `fixtureHtmlOf` draws the kernel that resolved the run and each call's resolution.
+- **The carrier.** A step may declare `carrier: {request, result?}` (the `sej-source` contract). The run's carrier starts as the fixture's input. A carrier step that writes no expression is sent the carrier at `request` (`.` is the whole carrier). Its answer then replaces the carrier, or is bound into it at `result`. A step called for each item of a list never changes the carrier. `sourceOfCircuit` reads the carrier from the estate's own binding: a step whose binding has no expression, `resultMode: "replace-carrier"` and a `requestPath` gets `carrier: {request: requestPath, result: resultPath}`.
+- **Optional inputs.** A source's `given` field and a spec's input field may say `required: false`. Left out, the input is required.
+  - The Gherkin's type cell reads `string (optional)`; `gherkinOf` writes it and `featureOfGherkin` reads it back as `required: false`.
+  - What a capability takes requires only the rest: as a provider's request contract in a fixture run, and as its MCP tool's `inputSchema` (`toolOfFeature`).
+  - API catalogue maintenance's `run-in-sandbox` is the case in the design: it takes either its module inputs or its repository inputs.
 - The circuit lights along the run, its kernels included. A caught request lights its port red and leaves the provider dark.
 
-**Reason:** the contracts and payloads are tested before anything runs for real, and the run's integrity is the kernel's. The owner, 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.”
+**Reason:** the contracts and payloads are tested before anything runs for real, and the run's integrity is the kernel's. The carrier is read from the estate's binding so that a promoted composition's calls pass it as the estate does, and a fixture's mocked answer is what the next call is sent. The owner, 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.”
 
 ### 6. Findings, and the repair agent on every screen
 

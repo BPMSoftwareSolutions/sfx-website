@@ -15,7 +15,7 @@ import { drawCircuit } from '../../../circuit-maintenance/js/draw.js';
 import { fixtureRunOf } from '../../../circuit-maintenance/js/from-sej.js';
 import { fixtureHtmlOf } from '../../../circuit-maintenance/js/sej-strip.js';
 import { paintOf } from '../../../coding-agent/js/syntax.js';
-import { inspected, sourceOfCircuit } from './run.js';
+import { inspected } from './run.js';
 import { repairWorldOf } from '../dock.js';
 
 /** @param {any} S @param {any} D @param {any} t */
@@ -61,14 +61,19 @@ export function newrunView(S, D, t) {
   }
   // A fork runs first on its source run's fixture, virtually, in the dock's world (js/dock.js), so each provider that is a capability there holds
   // the request it is sent to what it takes: this form's bindings, each call answered with the status that run's evidence testifies for it.
-  if (sub.c && sub.src && D.features?.[sub.cap]) {
+  const RW = repairWorldOf(S, D);
+  if (sub.c && sub.src && RW[sub.cap]) {
     const ops = inspected(S, D, sub.src.id, S.now).execs[0]?.ops ?? [];
-    const source = sourceOfCircuit(sub.c, sub.bindings);
+    // Its source is the dock's world's (each step's provider and carrier), with this form's bindings over the providers.
+    const source = { ...RW[sub.cap], steps: RW[sub.cap].steps.map((/** @type {any} */ s) => ({ ...s, provider: sub.bindings[s.name] ?? s.provider })) };
+    // Its synthetic fixture (data/forks.json), each answer's status the one the source run testified for that call.
+    const F = D.forks?.forks?.[sub.cap] ?? { given: sub.src.input ?? {}, answers: {} };
+    const testified = Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, o.event.payload.status]));
     // Resolved through a kernel, as a real run is: the one this form pins, else the one its providers' profiles select, else the first the host keeps.
     const K = D.cm.kernels, pin = String(S.form[`nr:kernel:${t.id}`] ?? '').trim().toLowerCase();
     const kernel = K.kernels.find((/** @type {any} */ k) => pin && (k.id === pin || k.word.toLowerCase() === pin))?.id
       ?? source.steps.map((/** @type {any} */ s) => K.profiles?.[s.provider]?.kernel).find(Boolean);
-    const run = fixtureRunOf(source, { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: sub.src.input ?? {}, answers: Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, { status: o.event.payload.status }])) }, { kernels: K, kernel, world: repairWorldOf(S, D) });
+    const run = fixtureRunOf(source, { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: F.given, answers: Object.fromEntries(Object.entries(testified).map(([k, status]) => [k, { ...(F.answers?.[k] ?? {}), status }])) }, { kernels: K, kernel, world: RW });
     out.push(`<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(D.cm.fixture.title)}</h4><p class="note tone-cyan" data-t="nr:synthetic">${icon('flask')}${esc(N.fixtureSynthetic)}</p>${fixtureHtmlOf(run, { D: D.cm, W: D.cm.fixture, paint: (l, x) => paintOf(D, l, x), icon, kernels: K.kernels })}</div>`);
   }
   out.push(`<div class="nr-go">${t.mode === 'play' ? btn('nr:play', { play: true }, `${icon('play')}<span>${esc(N.modes.play.word)}</span>`, 'tb primary', { off: !t.source }) : t.mode === 'replay' ? btn('nr:replay', { replay: true }, `${icon('replay')}<span>${esc(N.modes.replay.word)}</span>`, 'tb primary', { off: !t.source }) : btn('nr:submit', { submit: true }, `${icon('play')}<span>${esc(N.modes[t.mode].word)}</span>`, 'tb primary', { off: !sub.cap || !!sub.parseError, key: 'Ctrl+Enter' })}

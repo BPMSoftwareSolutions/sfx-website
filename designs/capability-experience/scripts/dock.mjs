@@ -1,8 +1,9 @@
 // @ts-check
 /**
- * Lays out the repair agent's dock for every capability this design shows (data/docks, contracts/dock.draft.schema.json), one state of the walk
- * (data/repair/walk.json) each, so the dock and dock-estate blocks draw it with no code. The pages have no runtime: each state is a page the dock's
- * own links reach (the agent input, set by link).
+ * The repair agent's dock for every capability this design shows, worked out when the server starts (data/layer.json live: live/docks.json,
+ * contracts/dock.draft.schema.json), held in memory and never written: one state of the walk (data/repair/walk.json) each, so the repair-dock,
+ * dock-estate and agent-button blocks draw it with no code. The pages have no runtime: each state is a page the dock's own links reach (the
+ * agent input, set by link).
  *
  * The world is the circuits this design draws, read where circuit maintenance keeps them (its data/circuits) with its kept feature specs (its
  * data/features), made into SEJ sources by its shared dock (js/dock.js worldOfCircuits). What each state shows is the shared dock's: the findings,
@@ -12,9 +13,10 @@
  * Every word is the shared surface's (circuit maintenance's surface.json agent.repair), filled as js/dock.js fills it; code is classified by the
  * JSON profile its bundle draws code with (wb-ls-syn-<role> spans).
  *
- *   node designs/capability-experience/scripts/dock.mjs            lay out every dock
- *   node designs/capability-experience/scripts/dock.mjs --check    write nothing; exit 1 when a dock is not what the world lays out
- *   import { docksOf } from './dock.mjs';   docksOf()   // { docks: { <cap>: doc }, worlds: { <cap>: { <state>: world } }, world, specs, D, o, caps, walk, objective }
+ *   import { docksOf, hold, example } from './dock.mjs';
+ *   docksOf()        // { docks: { <cap>: dock }, worlds: { <cap>: { <state>: world } }, world, specs, D, o, caps, walk, objective }, worked out once
+ *   hold(file)       // the live document the server holds: { caps: { <cap>: dock } }
+ *   example(file)    // the same, for the layer's check
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,8 +40,11 @@ const OBJECTIVE = 'request-capability-from-objective-v3';
 /** Code in colour: each line its tokens, each token its role in the bundle's JSON profile. @param {any} classify @param {any} v */
 const linesOf = (classify, v) => classify(JSON.stringify(v, null, 2)).map((/** @type {any[]} */ line) => line.map((t) => (t.role ? { r: t.role, t: t.text } : { t: t.text })));
 
-/** Every capability's dock, laid out. */
+/** @type {any} */
+let kept = null;
+/** Every capability's dock, worked out once. */
 export function docksOf() {
+  if (kept) return kept;
   const D = bundle(), W = D.surface.agent.repair, walk = read('data/repair/walk.json');
   const caps = fs.readdirSync(path.join(DESIGN, 'data/experiences')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
   const world0 = dock.worldOfCircuits(Object.fromEntries(caps.map((k) => [k, D.circuits[k]])), { features: Object.fromEntries(caps.map((k) => [k, D.features[k]])), D });
@@ -133,7 +138,7 @@ export function docksOf() {
     const R3 = { ...R2, done: { [rule]: n } };
     worlds[cap] = { closed: world0, open: world0, written: world0, approved: w1, estate: w1, done: w3 };
     docks[cap] = {
-      $schema: '../../contracts/dock.draft.schema.json', cap,
+      cap,
       codes,
       states: {
         closed: { title: fill(W.title, { cap }), ask: W.ask, panel: W.panel, close: 'closed', step: null, hidden: true, groups: [], items: [], estate: { label: W.estate, to: 'estate' } },
@@ -147,21 +152,14 @@ export function docksOf() {
     // The agent button's next state: open when closed, closed when open.
     for (const [id, s] of Object.entries(docks[cap].states)) Object.assign(s, id === 'closed' ? { toggle: 'open' } : { toggle: 'closed', on: 'on' });
   }
-  return { docks, worlds, world: world0, specs, D, o, caps, walk, objective: OBJECTIVE };
+  return (kept = { docks, worlds, world: world0, specs, D, o, caps, walk, objective: OBJECTIVE });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const check = process.argv.includes('--check'), dir = path.join(DESIGN, 'data/docks');
-  const { docks } = docksOf();
-  fs.mkdirSync(dir, { recursive: true });
-  let differ = 0, wrote = 0;
-  for (const [id, doc] of Object.entries(docks)) {
-    const file = path.join(dir, `${id}.json`), text = JSON.stringify(doc, null, 1) + '\n';
-    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) continue;
-    if (check) { differ++; console.log(`dock.mjs: ${id} is not what the world lays out`); continue; }
-    fs.writeFileSync(file, text); wrote++;
-  }
-  for (const name of fs.readdirSync(dir)) if (!(path.basename(name, '.json') in docks)) { if (check) { differ++; console.log(`dock.mjs: ${name} is laid out from nothing`); } else fs.rmSync(path.join(dir, name)); }
-  if (!check) console.log(`dock.mjs: ${wrote} of ${Object.keys(docks).length} docks written`);
-  process.exit(differ ? 1 : 0);
-}
+/** The live document the design's server holds (data/layer.json live). @param {string} [_file] */
+export const hold = (_file) => ({ caps: docksOf().docks });
+/**
+ * The example the layer's check draws (data/layer.json live example), which it draws at the pages' defaults only: each capability's closed state
+ * made of every part the walk draws (the approved state's repairs and step, the written state's strip, the estate's cards), still hidden, so every part is held to the
+ * stylesheet and words checks. Never served. @param {string} [_file]
+ */
+export const example = (_file) => ({ caps: Object.fromEntries(Object.entries(docksOf().docks).map(([k, d]) => [k, { ...d, states: { ...d.states, closed: { ...d.states.approved, strip: d.states.written.strip, across: d.states.estate.across, hidden: true, toggle: 'open' } } }])) });

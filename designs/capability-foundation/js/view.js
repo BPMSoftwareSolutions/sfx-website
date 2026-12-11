@@ -119,8 +119,8 @@ export function visible(d, s) {
 }
 // A fixture runs resolved through a kernel, as a real run is: the kernel its providers' profiles name (circuit maintenance's
 // data/kernels.json), else the first the host keeps; each call answers the kernel that resolved it, the fixture's answer in place of its code.
-// A world given (the repair agent's, worldOf) holds a provider that is a capability in it to what its own source takes.
-export const fixtureOf = (d, src, x, world) => {
+// The world is the one the repair agent reads, so a provider that is a capability in it is held to what its own source takes.
+export const fixtureOf = (d, src, x, world = worldOf(d)) => {
   const K = d.engine.kernels,
     kernel = (src.providers ?? []).map((p) => K.profiles?.[p.id]?.kernel).find(Boolean) ?? K.kernels[0].id;
   return fixtureRunOf(src, x, { world, kernels: K, kernel });
@@ -162,6 +162,7 @@ export function dockOf(d, s) {
   const world = worldOf(d, s),
     o = dockOptsOf(d, s),
     key = dockKeyOf(d, s);
+  // A rule whose findings were all repaired keeps its row: the shared estate table draws it (js/dock.js estateHtmlOf).
   return s.repair.estate ? { estate: true, key, view: estateViewOf(world, o) } : { estate: false, key, view: key ? dockViewOf(world, key, o) : null };
 }
 // A field the agent or the person types into (the dock's words for a repair).

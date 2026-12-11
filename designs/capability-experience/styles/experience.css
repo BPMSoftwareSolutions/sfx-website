@@ -329,9 +329,9 @@
 .ag-dock header small,.rp-item small{color:var(--muted);font-size:12px}
 .icon-only{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line-2);color:var(--text)}
 .rp-step{display:grid;grid-template-columns:16px auto 1fr;gap:8px;align-items:start;margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel);font-size:12.5px;line-height:1.45}
-.rp-step.is-repair{border-color:color-mix(in srgb,var(--accent-2) 60%,var(--line));background:color-mix(in srgb,var(--accent-2) 9%,var(--panel))}
-.rp-step.is-repair svg{color:var(--accent-2)}
-.rp-step.is-person svg{color:var(--accent-light)}
+.rp-step[data-by=repair]{border-color:color-mix(in srgb,var(--accent-2) 60%,var(--line));background:color-mix(in srgb,var(--accent-2) 9%,var(--panel))}
+.rp-step[data-by=repair] svg{color:var(--accent-2)}
+.rp-step[data-by=person] svg{color:var(--accent-light)}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
 .act{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font-size:12.5px;text-decoration:none}
 .act:hover,.act:focus-visible{border-color:var(--accent-light)}

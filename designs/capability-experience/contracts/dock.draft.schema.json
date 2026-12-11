@@ -1,62 +1,18 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://sidefx.dev/designs/capability-experience/contracts/dock.draft.schema.json",
- "title": "A capability's repair dock, laid out for every state of the walk",
- "description": "What scripts/dock.mjs lays out with circuit maintenance's shared dock (js/dock.js) for one capability, and the dock and dock-estate blocks draw with no code: its code in colour, kept once (codes, each a list of lines of tokens in the JSON profile's roles) and named by key; and for each state of the walk (data/repair/walk.json), the panel: its words, the step said, the repairs (each repairOf's edits, proveRepair's counts as cleared:raised:fixtures changed, the draft and the examples it cites), the strip of what the agent wrote, and, across the estate, repairPlanOf's rows and the pattern cards. Every link names the state it leads to.",
+ "title": "The repair agent's docks, worked out when the server starts",
+ "description": "What scripts/dock.mjs works out in memory when the server starts (never written) with circuit maintenance's shared dock (js/dock.js) for one capability, and the dock and dock-estate blocks draw with no code: its code in colour, kept once (codes, each a list of lines of tokens in the JSON profile's roles) and named by key; and for each state of the walk (data/repair/walk.json), the panel: its words, the step said, the repairs (each repairOf's edits, proveRepair's counts as cleared:raised:fixtures changed, the draft and the examples it cites), the strip of what the agent wrote, and, across the estate, repairPlanOf's rows and the pattern cards. Every link names the state it leads to. The document holds every capability's dock by its id; absent, it holds none.",
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "$schema",
-  "cap",
-  "codes",
-  "states"
+  "caps"
  ],
  "properties": {
-  "$schema": {
-   "type": "string"
-  },
-  "cap": {
-   "$ref": "#/$defs/id"
-  },
-  "codes": {
+  "caps": {
    "type": "object",
-   "propertyNames": {
-    "pattern": "^c[0-9]+$"
-   },
    "additionalProperties": {
-    "$ref": "#/$defs/lines"
-   }
-  },
-  "states": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "closed",
-    "open",
-    "written",
-    "approved",
-    "estate",
-    "done"
-   ],
-   "properties": {
-    "closed": {
-     "$ref": "#/$defs/panel"
-    },
-    "open": {
-     "$ref": "#/$defs/panel"
-    },
-    "written": {
-     "$ref": "#/$defs/panel"
-    },
-    "approved": {
-     "$ref": "#/$defs/panel"
-    },
-    "estate": {
-     "$ref": "#/$defs/panel"
-    },
-    "done": {
-     "$ref": "#/$defs/panel"
-    }
+    "$ref": "#/$defs/dock"
    }
   }
  },
@@ -591,6 +547,61 @@
     },
     "learned": {
      "$ref": "#/$defs/code"
+    }
+   }
+  },
+  "dock": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cap",
+    "codes",
+    "states"
+   ],
+   "properties": {
+    "cap": {
+     "$ref": "#/$defs/id"
+    },
+    "codes": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^c[0-9]+$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/lines"
+     }
+    },
+    "states": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "closed",
+      "open",
+      "written",
+      "approved",
+      "estate",
+      "done"
+     ],
+     "properties": {
+      "closed": {
+       "$ref": "#/$defs/panel"
+      },
+      "open": {
+       "$ref": "#/$defs/panel"
+      },
+      "written": {
+       "$ref": "#/$defs/panel"
+      },
+      "approved": {
+       "$ref": "#/$defs/panel"
+      },
+      "estate": {
+       "$ref": "#/$defs/panel"
+      },
+      "done": {
+       "$ref": "#/$defs/panel"
+      }
+     }
     }
    }
   }

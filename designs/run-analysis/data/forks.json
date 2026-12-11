@@ -1,0 +1,25 @@
+{
+  "$schema": "../contracts/forks.draft.schema.json",
+  "about": "The synthetic fixture a fork of the report runs on before it is submitted: the run's carrier at each step, each answer shaped so it holds what the next provider takes. The contract the input names stays in the carrier until the declared change is applied.",
+  "forks": {
+    "generate-executive-financial-report-v13": {
+      "label": "The report's fork, every provider mocked",
+      "given": {
+        "objective": "Report on the company's financial position for the quarterly review.",
+        "principalId": "principal-synthetic-01",
+        "conversationId": "conversation-synthetic-01",
+        "contractId": "contract-synthetic-executive-report",
+        "payload": { "ticker": "MCD" }
+      },
+      "answers": {
+        "operation.1": { "status": "completed", "state": "objective-resolved", "questions": { "position": "What is the company's financial position this quarter?", "risks": "What risks does the position carry?" }, "context": { "contractId": "contract-synthetic-executive-report", "ticker": "MCD" } },
+        "operation.2": { "status": "completed", "modelRequest": { "instructions": "Write the board commentary from the grounded answers.", "grounding": { "position": "synthetic", "risks": "synthetic" } }, "modelRole": "commentary", "requestLineage": ["operation.1", "operation.2"] },
+        "operation.3": { "status": "completed", "ticker": "MCD", "scenarioCount": 3, "trial": true },
+        "operation.4": { "status": "completed", "contractId": "contract-synthetic-executive-report", "changeKind": "report-generated", "payload": { "ticker": "MCD", "sections": 6 } },
+        "operation.5": { "status": "completed", "capabilityId": "generate-executive-financial-report-v13" },
+        "operation.6": { "status": "completed", "contractId": "contract-synthetic-executive-report", "changeKind": "fingerprint-recorded", "payload": { "fingerprint": "sha256:0000000000000000000000000000000000000000000000000000000000000000" } },
+        "operation.7": { "status": "completed" }
+      }
+    }
+  }
+}

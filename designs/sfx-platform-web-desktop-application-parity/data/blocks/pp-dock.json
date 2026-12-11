@@ -36,7 +36,7 @@
   "blocked": { "kind": "text" }
  },
  "parts": [
-  { "tag": "section", "class": "pp-dock ag-dock", "attrs": { "aria-label": "@label", "data-pp-dock": "@label", "data-pp-panel": "@panel" }, "children": [
+  { "tag": "section", "class": "pp-dock", "attrs": { "aria-label": "@label", "data-pp-dock": "@label", "data-pp-panel": "@panel" }, "children": [
    { "tag": "header", "class": "pp-dock-head", "children": [
     { "icon": "sparkle", "size": "md" },
     { "tag": "div", "children": [{ "tag": "b", "text": "@title" }, { "tag": "small", "text": "@ask" }] },

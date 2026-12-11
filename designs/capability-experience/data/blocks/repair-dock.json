@@ -70,10 +70,10 @@
     },
     {
      "tag": "p",
-     "class": [
-      "rp-step",
-      "is-{@dock/step/by}"
-     ],
+     "class": "rp-step",
+     "attrs": {
+      "data-by": "@dock/step/by"
+     },
      "when": "@dock/step?",
      "children": [
       {

@@ -35,10 +35,6 @@
    "contract": "designs/capability-maintenance/contracts/capability.draft.schema.json"
   },
   {
-   "folder": "designs/capability-experience/data/docks",
-   "contract": "designs/capability-experience/contracts/dock.draft.schema.json"
-  },
-  {
    "folder": "designs/capability-experience/data/repair",
    "contract": "designs/capability-experience/contracts/walk.draft.schema.json"
   }
@@ -52,6 +48,15 @@
     "read": null,
     "because": "The design's server reads the run's output when it starts, with the session of the installed SideFX CLI; this page was built without it.",
     "values": {}
+   },
+   "example": true
+  },
+  {
+   "file": "designs/capability-experience/live/docks.json",
+   "contract": "designs/capability-experience/contracts/dock.draft.schema.json",
+   "reader": "designs/capability-experience/scripts/dock.mjs",
+   "absent": {
+    "caps": {}
    },
    "example": true
   }

@@ -17,7 +17,7 @@ export const ROOT = path.resolve(DESIGN, '../..');
 /** Circuit maintenance, the design this one reads its circuits and blueprint drawing from. */
 export const CM = path.join(ROOT, 'designs/circuit-maintenance');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['fixture', 'proposed', 'surface', 'look', 'commands', 'grains', 'claims', 'needs', 'story', 'recipes', 'sqlagent'];
+export const DOCUMENTS = ['fixture', 'proposed', 'surface', 'look', 'commands', 'grains', 'claims', 'needs', 'story', 'recipes', 'sqlagent', 'forks'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} p */

@@ -1095,7 +1095,7 @@
   },
   "newrun": {
     "fixtureOf": "The run {run} forks",
-    "fixtureSynthetic": "Synthetic values: the inputs are the source run's as the design's fixture keeps them, and each answer is the status its evidence testifies for that call. No provider is called and no run is admitted.",
+    "fixtureSynthetic": "Synthetic values: the inputs and each answer are the design's fork fixture, each answer carrying what the next provider takes and the status the source run's evidence testifies for that call. No provider is called and no run is admitted.",
     "fixtureKernel": {
       "kernel": "Resolved through the {kernel} kernel, as a real run is. Only each provider's answer is the fixture's.",
       "resolves": "The {kernel} kernel resolves {entry}, its code by digest {digest}; the fixture answers in place of the code.",

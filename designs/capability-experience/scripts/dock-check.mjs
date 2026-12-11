@@ -13,10 +13,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { loadLayer } from '../../workspace-layer/scripts/layer.mjs';
+import { loadLayer, held } from '../../workspace-layer/scripts/layer.mjs';
 import { workspacePageOf } from '../../workspace-layer/scripts/pages.mjs';
 import { figuresOf } from '../../workspace-layer/scripts/figures.mjs';
-import { docksOf } from './dock.mjs';
+import { docksOf, hold } from './dock.mjs';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(DESIGN, '../..');
@@ -31,6 +31,8 @@ const unesc = (/** @type {string} */ s) => s.replace(/&quot;/g, '"').replace(/&#
 const textOf = (html) => html.split('<span class="cx-ln">').slice(1).map((l) => unesc(l.replace(/<[^>]*>/g, ''))).join('\n');
 
 export function dockHolds() {
+  const FILE = 'designs/capability-experience/live/docks.json';
+  held.set(FILE, hold(FILE));
   const L = loadLayer(DESIGN), F = figuresOf(), X = docksOf(), { o, walk } = X;
   /** @type {Record<string, string[]>} */
   const found = { panel: [], repairs: [], patterns: [], speech: [] };
@@ -82,6 +84,7 @@ export function dockHolds() {
       if (p.holds === still) found.patterns.push(`${cap} done: ${it.id} ${p.holds ? 'holds and was not applied' : 'does not hold and was applied'}`);
     }
   }
+  held.delete(FILE);
   // The walk's lines, as they are heard.
   const policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8'));
   for (const f of measure(walk.states.filter((/** @type {any} */ s) => s.say).map((/** @type {any} */ s) => ({ id: s.id, say: s.say })), policy.speech.rules, (/** @type {string} */ s) => said(s, { measured: true }))) found.speech.push(`${f.id} · ${f.finding}`);

@@ -21,7 +21,7 @@
    "file": "designs/capability-experience/live/321bffd5.json"
   },
   "docks": {
-   "folder": "designs/capability-experience/data/docks"
+   "file": "designs/capability-experience/live/docks.json"
   },
   "walk": {
    "file": "designs/capability-experience/data/repair/walk.json"
@@ -51,9 +51,10 @@
   },
   {
    "block": "agent-button",
-   "dock": "@docks/request-capability-from-objective-v3/states/{@inputs/agent}",
+   "dock": "@docks/caps/request-capability-from-objective-v3/states/{@inputs/agent}",
    "base": "objective?agent=",
-   "label": "@repair-words/agent/repair/open"
+   "label": "@repair-words/agent/repair/open",
+   "when": "@docks/caps/request-capability-from-objective-v3?"
   }
  ],
  "blocks": [
@@ -80,10 +81,11 @@
   },
   {
    "block": "dock-estate",
-   "dock": "@docks/request-capability-from-objective-v3/states/{@inputs/agent}",
-   "codes": "@docks/request-capability-from-objective-v3/codes",
+   "dock": "@docks/caps/request-capability-from-objective-v3/states/{@inputs/agent}",
+   "codes": "@docks/caps/request-capability-from-objective-v3/codes",
    "base": "objective?agent=",
-   "walk": "@walk/words"
+   "walk": "@walk/words",
+   "when": "@docks/caps/request-capability-from-objective-v3?"
   },
   {
    "block": "stage",
@@ -117,9 +119,10 @@
   },
   {
    "block": "repair-dock",
-   "dock": "@docks/request-capability-from-objective-v3/states/{@inputs/agent}",
-   "codes": "@docks/request-capability-from-objective-v3/codes",
-   "base": "objective?agent="
+   "dock": "@docks/caps/request-capability-from-objective-v3/states/{@inputs/agent}",
+   "codes": "@docks/caps/request-capability-from-objective-v3/codes",
+   "base": "objective?agent=",
+   "when": "@docks/caps/request-capability-from-objective-v3?"
   },
   {
    "block": "panels",

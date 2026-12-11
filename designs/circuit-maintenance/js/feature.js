@@ -21,10 +21,12 @@
 
 /** @param {any} x */
 const clone = (x) => JSON.parse(JSON.stringify(x));
+/** How the Gherkin's type cell marks an input the capability may be given without. */
+const OPTIONAL = ' (optional)';
 
 /** @param {any} spec @param {{ world?: Record<string, any> }} [o] */
 export function scaffoldOfFeature(spec, o = {}) {
-  const given = (spec.input?.fields ?? []).map((/** @type {any} */ f) => ({ name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.schema ? { schema: f.schema } : {}) }));
+  const given = (spec.input?.fields ?? []).map((/** @type {any} */ f) => ({ name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.schema ? { schema: f.schema } : {}), ...(f.required === false ? { required: false } : {}) }));
   const calls = (spec.providers ?? []).filter((/** @type {any} */ p) => p.kind !== 'statement').map((/** @type {any} */ p) => ({
     name: p.step,
     provider: p.id,
@@ -53,7 +55,7 @@ export function featureOfSource(spec, src) {
   const next = clone(spec);
   const keep = (/** @type {any[]} */ was, /** @type {string} */ by) => new Map((was ?? []).map((x) => [x[by], x]));
   const fields = keep(spec.input?.fields, 'name');
-  next.input = { ...(next.input ?? { contract: spec.id + '-request.v1' }), fields: (src.given ?? []).map((/** @type {any} */ f) => ({ ...(fields.get(f.name) ?? {}), name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.schema ? { schema: f.schema } : {}) })) };
+  next.input = { ...(next.input ?? { contract: spec.id + '-request.v1' }), fields: (src.given ?? []).map((/** @type {any} */ f) => { const { required, ...kept } = fields.get(f.name) ?? {}; return { ...kept, name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.schema ? { schema: f.schema } : {}), ...(f.required === false ? { required: false } : {}) }; }) };
   const providers = keep(spec.providers, 'step');
   next.providers = (src.steps ?? []).filter((/** @type {any} */ s) => s.provider || s.statement).map((/** @type {any} */ s) => {
     const was = providers.get(s.name);
@@ -101,7 +103,7 @@ export function gherkinOf(spec) {
   L.push('', '  Background:');
   L.push('    Given the input ' + spec.input.contract);
   L.push('      ' + rowOf(['field', 'type', 'what it is', 'schema']));
-  for (const f of spec.input.fields ?? []) L.push('      ' + rowOf([f.name, f.type ?? '', f.says ?? '', f.schema ? JSON.stringify(f.schema) : '']));
+  for (const f of spec.input.fields ?? []) L.push('      ' + rowOf([f.name, (f.type ?? '') + (f.required === false ? OPTIONAL : ''), f.says ?? '', f.schema ? JSON.stringify(f.schema) : '']));
   L.push('    When ' + spec.event.responsibility);
   L.push('    Then it ends at one of its outcomes' + (spec.outcomeContract ? ' in ' + spec.outcomeContract : ''));
   L.push('      ' + rowOf(['outcome', 'classification', 'what it means', 'decided by']));
@@ -150,7 +152,7 @@ export function featureOfGherkin(text) {
       if (!table) return { refused: 'a table with no step before it', line: n + 1 };
       // A table's first row is its head, whatever a later row's first cell says (a step may be named outcome).
       if (!rows) { rows = true; continue; }
-      if (table === 'fields') spec.input.fields.push({ name: c[0], ...(c[1] ? { type: c[1] } : {}), ...(c[2] ? { says: c[2] } : {}), ...(c[3] ? { schema: JSON.parse(c[3]) } : {}) });
+      if (table === 'fields') { const opt = c[1].endsWith(OPTIONAL), ty = opt ? c[1].slice(0, -OPTIONAL.length) : c[1]; spec.input.fields.push({ name: c[0], ...(ty ? { type: ty } : {}), ...(c[2] ? { says: c[2] } : {}), ...(c[3] ? { schema: JSON.parse(c[3]) } : {}), ...(opt ? { required: false } : {}) }); }
       else if (table === 'outcomes') {
         const m = /^([\w.-]+?)\.(.+) is (.+)$/.exec(c[3] ?? '');
         spec.outcomes.push({ id: c[0], classification: c[1] || null, ...(c[2] ? { says: c[2] } : {}), ...(m ? { decidedBy: { step: m[1], path: m[2], is: JSON.parse(m[3]) } } : {}) });
@@ -205,7 +207,7 @@ export function documentOf(spec, src, W) {
     '',
     '## ' + W.input + ' (`' + spec.input.contract + '`)',
     '',
-    table(W.fieldHead, (spec.input.fields ?? []).map((/** @type {any} */ f) => [f.name, f.type ?? '', f.says ?? ''])),
+    table(W.fieldHead, (spec.input.fields ?? []).map((/** @type {any} */ f) => [f.name, (f.type ?? '') + (f.required === false ? OPTIONAL : ''), f.says ?? ''])),
     '',
     '## ' + W.event,
     '',
@@ -421,7 +423,7 @@ export function toolOfFeature(spec) {
     description: [spec.title, spec.purpose].filter(Boolean).map((t) => (/[.!?]$/.test(t) ? t : t + '.')).join(' '),
     inputSchema: {
       type: 'object',
-      required: fields.map((/** @type {any} */ f) => f.name),
+      required: fields.filter((/** @type {any} */ f) => f.required !== false).map((/** @type {any} */ f) => f.name),
       properties: Object.fromEntries(fields.map((/** @type {any} */ f) => [f.name, { ...(f.schema ?? (f.type ? { type: f.type } : {})), ...(f.says ? { description: f.says } : {}) }])),
     },
     outcomes: (spec.outcomes ?? []).map((/** @type {any} */ x) => ({ id: x.id, ...(x.says ? { says: x.says } : {}) })),
