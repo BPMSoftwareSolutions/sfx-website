@@ -1,0 +1,318 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "declare-parity",
+  "short": "Declare: parity",
+  "title": "Author the parity check and the pull request, so the command can propose a change that is proven first",
+  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: open pull request, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests. Run the command on its fixture and it holds. Write the expressions, and the circuit is drawn from them. Check it, pin the command by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "covers": [
+    "declare",
+    "fixture",
+    "changes",
+    "publish",
+    "activate",
+    "authored"
+  ],
+  "start": {
+    "after": "declare-application"
+  },
+  "chapters": [
+    {
+      "id": "gap",
+      "title": "The gap",
+      "beats": [
+        {
+          "id": "need",
+          "say": "Propose repository change is served too. But its call goes to a capability the catalogue doesn't declare yet, one that proves the replaced code behaves like the old and then opens the pull request, and the need says so.",
+          "do": [
+            {
+              "click": "need:source-change"
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "say": "Run it on its own fixture. It holds at the call step, because nothing proves parity or opens the pull request yet. That's the gap.",
+          "do": [
+            {
+              "click": "act:run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "title": "Its contract",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Its name is the target the command already calls, so we type it. It's given the repository and its folder, the commit it started from and the vault credential for pull requests. It's also given the codebase's own tests. It answers opened, opened as a draft, or refused.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "open-pull-request"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Write its expressions",
+      "beats": [
+        {
+          "id": "was",
+          "say": "Writing the request to the sandbox puts the first run on the circuit. It runs the codebase's own tests on the code as it was, with no network.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "replaced",
+          "say": "The same request for the replaced code puts the second run on the circuit. Nothing reads the first run yet, so the two stand side by side.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "paired",
+          "say": "The expression that sets each test's two ends side by side reads both runs, so a wire runs from each of them to a new step.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "parity",
+          "say": "Parity is every test ending alike on the code as it was and as replaced. Writing it reads the pairs and puts the parity step on the circuit.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "say": "Writing the pull request's request to the estate's exchange capability puts the open step on the circuit. It carries the vault's credential for pull requests and reads the parity answer to decide whether it's a draft.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "opened",
+          "say": "What is kept reads the exchange's answer and the parity, and counts the tests. Each read is a wire.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-opened",
+          "say": "Writing what selects opened puts that outcome on the circuit. The exchange created the pull request and every test ended alike.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-draft",
+          "say": "Writing what selects opened as a draft puts the second outcome on the circuit. The pull request is created, but a test ended differently.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-refused",
+          "say": "Writing what selects refused puts the third outcome on the circuit. The exchange didn't create the pull request. The first fixture selects opened.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": "Try it on its fixtures",
+      "beats": [
+        {
+          "id": "draft",
+          "say": "A second fixture has one test that passes on the old code and fails on the replaced code. Parity is false, and the pull request opens as a draft with the evidence.",
+          "do": [
+            {
+              "click": "decl:fx:1"
+            }
+          ]
+        },
+        {
+          "id": "refused",
+          "say": "A third fixture has the exchange answer that the credential can't reach the repository. The selection picks refused.",
+          "do": [
+            {
+              "click": "decl:fx:2"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "The first fixture is the live circuit viewer at its base commit, with its own six tests. All six end alike on both, so the pull request opens ready for review.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it, then bind the command",
+      "beats": [
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Binding pins the command's circuit to the new capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "say": "Open the command's circuit and click its prepare step. Its request is revealed in colour, worked out on the fixture, and the call after it is still refused.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:prepare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds the new capability and the command's revised circuit.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published as the next generation.",
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. Every fixture of every command passes, the ones of the new capability and the command's own included.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "served",
+      "title": "Run it again",
+      "beats": [
+        {
+          "id": "again",
+          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared capability, and the command ends returned with the pull request opened, every one of the six tests ending alike.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:source-change"
+            },
+            {
+              "click": "act:run"
+            }
+          ]
+        },
+        {
+          "id": "reveal-pinned",
+          "say": "Open the circuit and click its call step. It answers what the new capability worked out on the fixture, revealed in colour, and the digest it's pinned to sits in its binding.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:call"
+            }
+          ]
+        },
+        {
+          "id": "served",
+          "say": "The capability is declared and served, and the command runs to a real outcome. The need is met.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:source-change"
+            },
+            {
+              "hover": "tile:need-declared"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

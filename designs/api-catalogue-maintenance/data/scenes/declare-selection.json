@@ -1,0 +1,318 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "declare-selection",
+  "short": "Declare: selection",
+  "title": "Author the agent's selection and its fulfillment, so its turn answers the lease question and stops",
+  "about": "The agent's own decision making. It resumed a retained objective but, turn after turn, still hadn't answered the lease question, because its selection kept picking the evidence it had already read and nothing checked whether the objective was met. Send message starts its turn, and the turn's call goes to a capability the catalogue doesn't declare: select capability for objective. Its first expression is the old selection. The new one finds the first unmet obligation, chooses what answers it and says why it passed over the rest, and fulfillment checks every obligation every turn. Check it, pin the turn by digest, stage, publish and activate. Run the turn again and it answers the lease question and closes.",
+  "covers": [
+    "declare",
+    "fixture",
+    "changes",
+    "publish",
+    "activate",
+    "authored"
+  ],
+  "start": {
+    "after": "declare-parity"
+  },
+  "chapters": [
+    {
+      "id": "gap",
+      "title": "The gap",
+      "beats": [
+        {
+          "id": "need",
+          "say": "Send message starts the agent's turn. But the turn's call goes to a capability the catalogue doesn't declare yet, one that picks what to ask next and says when the objective is met, and the need says so.",
+          "do": [
+            {
+              "click": "need:send-message"
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "say": "Run it on the lease question. It holds at the call step, because the selection isn't declared. That's the gap, and it's why the agent read the same evidence turn after turn.",
+          "do": [
+            {
+              "click": "act:run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "title": "Its contract",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Its name is the target the command already calls, so we type it. It's given the objective with its obligations and the candidates, each saying whether it was read and what it answers. It answers selected, fulfilled or no candidate.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "select-capability-for-objective"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Write its expressions",
+      "beats": [
+        {
+          "id": "held",
+          "say": "The first expression is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit, and that's why it circled.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "unmet",
+          "say": "Finding the first obligation that isn't met puts the next step on the circuit. It reads the objective.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "choose",
+          "say": "Choosing the candidates whose answers meet that obligation reads it, so a wire runs from the unmet step to a new step. This is the new selection.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "passed",
+          "say": "Saying why each other candidate was passed over reads the choice and the old selection, so a wire runs from each. A candidate already read, or one that answers nothing unmet, says so.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "say": "Fulfillment checks every obligation, every turn. Writing it reads the objective and puts the close step on the circuit.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "turn",
+          "say": "What the turn keeps reads the choice, the passed over and the close, and each read is a wire.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-fulfilled",
+          "say": "Writing what selects fulfilled puts that outcome on the circuit, wired from the close step. Once every obligation is met the turn stops.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-selected",
+          "say": "Writing what selects selected puts the second outcome on the circuit. An obligation is unmet and some candidate answers it. The first fixture selects it.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-none",
+          "say": "Writing what selects no candidate puts the third outcome on the circuit. An obligation is unmet and nothing answers it.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": "Try it on its fixtures",
+      "beats": [
+        {
+          "id": "fulfilled",
+          "say": "A second fixture is the same objective with every obligation met. The close step answers true, and the selection picks fulfilled, so the turn stops.",
+          "do": [
+            {
+              "click": "decl:fx:1"
+            }
+          ]
+        },
+        {
+          "id": "nothing",
+          "say": "A third fixture has only candidates that answer nothing. An obligation is unmet and no candidate meets it, so the selection picks no candidate.",
+          "do": [
+            {
+              "click": "decl:fx:2"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "The first fixture is the lease question mid turn, with its first obligation met. The old selection would pick the evidence already read. The new one picks the two passages that answer the difference, and says why it passed over the rest.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it, then bind the command",
+      "beats": [
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Binding pins the command's circuit to the new capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "say": "Open the command's circuit and click its prepare step. Its request is revealed in colour, worked out on the fixture, and the call after it is still refused.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:prepare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds the new capability and the command's revised circuit.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published as the next generation.",
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. Every fixture of every command passes, the ones of the new capability and the command's own included.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "served",
+      "title": "Run it again",
+      "beats": [
+        {
+          "id": "again",
+          "say": "Back on the need, run it again on the lease question. The call now reaches the declared capability. The agent picks the passages that answer the difference, cites them, and fulfillment closes the turn. The command ends returned.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:send-message"
+            },
+            {
+              "click": "act:run"
+            }
+          ]
+        },
+        {
+          "id": "reveal-pinned",
+          "say": "Open the circuit and click its call step. It answers what the new selection and fulfillment worked out on the fixture, revealed in colour, and the digest it's pinned to sits in its binding.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:call"
+            }
+          ]
+        },
+        {
+          "id": "served",
+          "say": "The selection and fulfillment are declared and served, and the turn runs to a real outcome. The need is met.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:send-message"
+            },
+            {
+              "hover": "tile:need-declared"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

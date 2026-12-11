@@ -43,6 +43,12 @@ export function bundle() {
   // Every circuit circuit maintenance keeps: the ones the fixture's runs walk, and the rest of what New run can choose from.
   D.circuits = {};
   for (const f of fs.readdirSync(path.join(CM, 'data/circuits')).filter((f) => f.endsWith('.json')).sort()) D.circuits[f.slice(0, -5)] = cmJson(`data/circuits/${f}`);
+  // A binding the fixture keeps only the start of is read whole where another design keeps the estate's own copy of it, and only when that copy
+  // carries the same digest and begins with exactly what the fixture kept, so what is shown is never a guess.
+  const whole = new Map();
+  const estate = path.join(ROOT, 'designs/capability-maintenance/data/estate');
+  if (fs.existsSync(estate)) for (const f of fs.readdirSync(estate).filter((x) => x.endsWith('.json'))) for (const o of JSON.parse(fs.readFileSync(path.join(estate, f), 'utf8')).authority?.operations ?? []) if (typeof o.config === 'string' && o.digest) whole.set(o.digest, o.config);
+  for (const c of Object.values(D.circuits)) for (const o of c.operations ?? []) if (o.digest && whole.has(o.digest) && o.binding.endsWith('…') && whole.get(o.digest).startsWith(o.binding.slice(0, -1))) o.binding = whole.get(o.digest);
   D.catalogue = Object.values(D.circuits).map((/** @type {any} */ c) => ({ id: c.id, version: c.source?.authority?.version ?? null, name: c.name ?? c.id, drawn: true }));
   // What circuit maintenance's blueprint drawing reads (js/layout.js, js/draw.js), by reference.
   const cmLook = cmJson('data/look.json'), cmSurface = cmJson('data/surface.json');

@@ -173,7 +173,7 @@
         },
         {
           "id": "reveal-return",
-          "say": "Click the result and it opens the expression that builds it. The expression picks the outcome from the model's normalized answer, and it carries the answer through. Nothing on the screen is hidden behind a form.",
+          "say": "Click the result and it opens the expression that builds it. The expression picks the outcome from the status of the normalized answer, and the preview shows what it picks.",
           "do": [
             {
               "click": "then"

@@ -182,7 +182,9 @@ export function sejFormOf(S, D, target) {
   const [kind, key] = target.split(':');
   const tx = kind === 'tx' ? (S.E.circuits[S.cap]?.bundle?.semanticTransformations ?? [])[Number(key)] : null;
   const was = JSON.stringify(expressionOf(S, D, target), null, 2);
-  return { sej: was, sejWas: was, sejAt: '', sejInput: JSON.stringify(sampleOf(S, D), null, 2), sejKey: '', txId: tx?.id ?? '' };
+  // A step or an outcome written as its expression starts from nothing: the circuit is drawn from the expression when it is saved.
+  const fresh = kind === 'new-step' ? { stepName: '', stepCall: '' } : kind === 'new-outcome' ? { outcomeId: '', classification: 'success' } : {};
+  return { sej: was, sejWas: kind.startsWith('new-') ? '' : was, sejAt: '', sejInput: JSON.stringify(sampleOf(S, D), null, 2), sejKey: '', txId: tx?.id ?? '', ...fresh };
 }
 
 /** The edits a save makes, by what the editor holds. @param {any} S @param {any} D @returns {{ edits: any[], sel: string | null }} */
@@ -213,6 +215,22 @@ export function sejCommit(S, D) {
 }
 
 // ------------------------------------------------------------------ the editor
+
+/** What keeps a step or an outcome written as its expression from being saved: its name, and that nothing of that name is there. @param {any} S @param {any} D @param {string} kind @returns {string} */
+export function newProblemOf(S, D, kind) {
+  const W = D.surface.sej, c = S.E.circuits[S.cap];
+  if (kind === 'new-step') {
+    const n = String(S.form.stepName ?? '').trim();
+    if (!/^[a-z][a-z0-9-]*$/.test(n)) return W.badStep;
+    if ((c.operations ?? []).some((/** @type {any} */ o) => live(o) && (o.name === n || o.name === `${n}-request`))) return W.dupStep;
+  }
+  if (kind === 'new-outcome') {
+    const n = String(S.form.outcomeId ?? '').trim();
+    if (!/^[A-Z][A-Z0-9_]*$/.test(n)) return W.badOutcome;
+    if ((c.then?.variants ?? []).some((/** @type {any} */ v) => live(v) && v.id === n)) return W.dupOutcome;
+  }
+  return '';
+}
 
 /** One node of the tree, and its children under the members that hold them. @param {any} D @param {any} n @param {string} at @param {string} sel @param {string} label @returns {string} */
 function treeOf(D, n, at, sel, label) {
@@ -257,11 +275,13 @@ export function sejEditorOf(S, D) {
   if (kind === 'tx' || kind === 'tx-new') { const id = String(S.form.txId ?? '').trim(); if (!/^[a-z0-9][a-z0-9._:-]*$/.test(id)) found.push({ severity: 'danger', at: '/', message: W.found.txId }); }
   const result = bad || inputBad ? null : preview(tree, { input }, named);
   const reached = bad ? [] : callsOf(tree, named);
-  const head = `<h3>${icon('derive')}${esc(fill(W.titles[kind] ?? W.titles.tx, { key: String(ed.key).split(':').slice(1).join(':') }))}</h3><p class="ed-note">${esc(W.note)}</p>`;
+  const head = `<h3>${icon('derive')}${esc(fill(W.titles[kind] ?? W.titles.tx, { key: String(ed.key).split(':').slice(1).join(':') }))}</h3><p class="ed-note">${esc(kind.startsWith('new-') ? W.noteNew : W.note)}</p>`;
+  const bad_ = newProblemOf(S, D, kind);
+  const fresh = kind === 'new-step' ? `<label class="fld"><span>${esc(W.stepName)}</span><input data-t="input:stepName" data-form="stepName" class="mono" value="${esc(S.form.stepName ?? '')}" placeholder="${esc(W.stepNameHint)}" autocomplete="off" spellcheck="false"></label><label class="fld"><span>${esc(W.stepCall)}</span><input data-t="input:stepCall" data-form="stepCall" class="mono" value="${esc(S.form.stepCall ?? '')}" placeholder="${esc(W.stepCallHint)}" autocomplete="off" spellcheck="false"></label>` : kind === 'new-outcome' ? `<label class="fld"><span>${esc(W.outcomeId)}</span><input data-t="input:outcomeId" data-form="outcomeId" class="mono" value="${esc(S.form.outcomeId ?? '')}" placeholder="${esc(W.outcomeIdHint)}" autocomplete="off" spellcheck="false"></label><div class="fld"><span>${esc(W.classification)}</span><div class="opts" role="radiogroup">${['success', 'failure'].map((v) => btn(`opt:classification:${v}`, { opt: { name: 'classification', value: v } }, `<span>${esc(W.classes[v])}</span>`, `opt${S.form.classification === v ? ' on' : ''}`)).join('')}</div></div>` : '';
   const txId = kind === 'tx' || kind === 'tx-new' ? `<label class="fld"><span>${esc(W.txId)}</span><input data-t="input:txId" data-form="txId" class="mono" value="${esc(S.form.txId ?? '')}" placeholder="${esc(W.txHint)}" autocomplete="off" spellcheck="false"></label>` : '';
   const tree_ = bad ? `<p class="ed-note warn">${icon('alert')}${esc(fill(W.found.unreadable, { why: bad }))}</p>` : `<ul class="sej-tree">${treeOf(D, tree, '', S.form.sejAt ?? '', W.root)}</ul>`;
   const out = result ? (result.refused !== undefined ? `<p class="sej-out refused">${icon('alert')}<span>${esc(fill(W.refused, { code: result.refused }))}</span></p>` : `<pre class="sej-out" data-t="sej-result">${paintOf(D, 'json', JSON.stringify(result.value, null, 2))}</pre>`) : `<p class="ed-note">${esc(W.noPreview)}</p>`;
   const finds = found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity === 'danger' ? 'danger' : 'need'}">${icon(x.severity === 'danger' ? 'alert' : 'info')}<code>${esc(x.at)}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.holds)}</p>`;
   const calls = reached.length ? `<p class="ed-note">${icon('connect')}${esc(fill(W.calls, { list: reached.join(', ') }))}</p>` : '';
-  return `<div class="editor sej" data-editor="sej">${head}${txId}<div class="sej-cols"><div>${tree_}${bad ? '' : nodePanelOf(S, D, tree)}</div><div><label class="fld"><span>${esc(W.input)}</span>${editOf(D, 'json', S.form.sejInput ?? '', 'data-t="input:sejInput" data-form="sejInput" rows="5"')}</label><div class="fld"><span>${esc(W.result)}</span>${out}</div>${finds}${calls}${S.form.sejWas && S.form.sejWas !== S.form.sej ? `<div class="fld"><span>${esc(W.before)}</span><pre class="sej-out sej-was" data-t="sej-before">${paintOf(D, 'json', S.form.sejWas)}</pre></div>` : ''}<label class="fld"><span>${esc(W.json)}</span>${editOf(D, 'json', S.form.sej ?? '', 'data-t="input:sej" data-form="sej" rows="8"')}</label></div></div>${foot(D, W.ok, found.some((x) => x.severity === 'danger'))}</div>`;
+  return `<div class="editor sej" data-editor="sej">${head}${fresh}${bad_ ? `<p class="ed-note warn">${icon('alert')}${esc(bad_)}</p>` : ''}${txId}<div class="sej-cols"><div>${tree_}${bad ? '' : nodePanelOf(S, D, tree)}</div><div><label class="fld"><span>${esc(W.input)}</span>${editOf(D, 'json', S.form.sejInput ?? '', 'data-t="input:sejInput" data-form="sejInput" rows="5"')}</label><div class="fld"><span>${esc(W.result)}</span>${out}</div>${finds}${calls}${S.form.sejWas && S.form.sejWas !== S.form.sej ? `<div class="fld"><span>${esc(W.before)}</span><pre class="sej-out sej-was" data-t="sej-before">${paintOf(D, 'json', S.form.sejWas)}</pre></div>` : ''}<label class="fld"><span>${esc(W.json)}</span>${editOf(D, 'json', S.form.sej ?? '', 'data-t="input:sej" data-form="sej" rows="8"')}</label></div></div>${foot(D, W.ok, found.some((x) => x.severity === 'danger') || !!bad_)}</div>`;
 }

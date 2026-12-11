@@ -43,7 +43,10 @@
     { "id": "run-in-sandbox", "word": "Run code, or an application, sandboxed", "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it." },
     { "id": "compose-declaration", "word": "Compose a declaration whole", "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls." },
     { "id": "compare-kernel-evidence", "word": "Compare the kernels’ evidence", "what": "Runs a capability’s scenarios on each kernel through verify-provider-scenario, maps each kernel’s observation into one shape (kernel, input, outcome, value, runtime) in SEJ and selects COMPARABLE when every outcome agrees, DIFFERS when one does not. What verify calls." },
-    { "id": "derive-circuit-group", "word": "Derive the circuit group", "what": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form: GROUPED when more than one way in reaches the same code, which is declared once and bound by each circuit, otherwise SEPARATE. What read-repository-into-circuits calls." }
+    { "id": "derive-circuit-group", "word": "Derive the circuit group", "what": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form: GROUPED when more than one way in reaches the same code, which is declared once and bound by each circuit, otherwise SEPARATE. What read-repository-into-circuits calls." },
+    {"id":"verify-application-behavior","word":"Hold a service against its circuit group","what":"Runs a repository as its own application through the sandbox and its circuit group on the same examples, sets each example's two answers side by side and compares them by structural equality: same, or differs with where they part. What run-application-on-examples calls."},
+    {"id":"open-pull-request","word":"Show parity, then open the pull request","what":"Runs the codebase's own tests on the code as it was and as replaced, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests. What propose-repository-change calls."},
+    {"id":"select-capability-for-objective","word":"Pick what meets the objective, and close it when it's met","what":"Chooses the candidates whose answers meet the objective's first unmet obligation, says why each other was passed over, and checks every obligation every turn so the turn stops once the objective is fulfilled. What send-agent-message's turn calls."}
   ],
   "declarations": [
     {
@@ -2674,6 +2677,2550 @@
           }
         ]
       }
+    },
+    {
+      "id": "verify-application-behavior",
+      "command": "run-application-on-examples",
+      "word": "Hold a service against its circuit group",
+      "about": "Runs the repository as its own application through the sandbox, its database seeded and every outside call answered by the example, runs the circuit group on the same examples, sets each example's two answers side by side and compares them by structural equality: same when every example agrees, differs with where they part. Its service step binds the sandbox declared before it.",
+      "returns": "verified",
+      "declaration": {
+        "id": "verify-application-behavior",
+        "intent": "Run a repository as its own application and its circuit group on the same examples, compare each example's two answers by structural equality, and say whether every example agrees, or where they part.",
+        "given": {
+          "contract": "verify-application-behavior-request.v1",
+          "fields": [
+            {
+              "name": "file",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              }
+            },
+            {
+              "name": "sha256",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            {
+              "name": "circuit",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "name": "examples",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "args",
+                    "answers"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "verify-application-behavior-result.v1",
+          "variants": [
+            {
+              "id": "SAME",
+              "classification": "success",
+              "about": "Every example answered alike from the service and from the circuit group."
+            },
+            {
+              "id": "DIFFERS",
+              "classification": "failure",
+              "about": "At least one example parts, and which ones is kept."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "service",
+              "kind": "invocation",
+              "calls": "run-in-sandbox",
+              "provider": {
+                "kind": "catalogue",
+                "id": "run-in-sandbox"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "file": {
+                    "op": "path",
+                    "path": "file"
+                  },
+                  "sha256": {
+                    "op": "path",
+                    "path": "sha256"
+                  },
+                  "language": {
+                    "op": "literal",
+                    "value": "java"
+                  },
+                  "export": {
+                    "op": "literal",
+                    "value": "OrderController.place"
+                  },
+                  "network": {
+                    "op": "literal",
+                    "value": "none"
+                  },
+                  "database": {
+                    "op": "literal",
+                    "value": "seeded from each example's answers"
+                  },
+                  "examples": {
+                    "op": "path",
+                    "path": "examples"
+                  }
+                }
+              }
+            },
+            {
+              "name": "group",
+              "kind": "invocation",
+              "calls": "verify-provider-scenario",
+              "provider": {
+                "kind": "estate",
+                "id": "verify-provider-scenario"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "capability": {
+                    "op": "path",
+                    "path": "circuit"
+                  },
+                  "scenarios": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "examples"
+                    },
+                    "as": "e",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "id": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "e"
+                        },
+                        "input": {
+                          "op": "path",
+                          "path": "args.body",
+                          "from": "e"
+                        },
+                        "answers": {
+                          "op": "path",
+                          "path": "answers",
+                          "from": "e"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "paired",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "examples"
+                },
+                "as": "e",
+                "value": {
+                  "op": "let",
+                  "bindings": {
+                    "s": {
+                      "op": "find",
+                      "from": {
+                        "op": "path",
+                        "path": "service.results"
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "r"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "e"
+                        }
+                      }
+                    },
+                    "g": {
+                      "op": "find",
+                      "from": {
+                        "op": "path",
+                        "path": "group.results"
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "r"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "e"
+                        }
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "path": "id",
+                        "from": "e"
+                      },
+                      "service": {
+                        "op": "path",
+                        "path": "answered",
+                        "from": "s"
+                      },
+                      "group": {
+                        "op": "path",
+                        "path": "answered",
+                        "from": "g"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "agree",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "paired"
+                },
+                "as": "p",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "id": {
+                      "op": "path",
+                      "path": "id",
+                      "from": "p"
+                    },
+                    "same": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "path",
+                        "path": "service",
+                        "from": "p"
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "group",
+                        "from": "p"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "verified",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "file": {
+                    "op": "path",
+                    "path": "file"
+                  },
+                  "circuit": {
+                    "op": "path",
+                    "path": "circuit"
+                  },
+                  "digest": {
+                    "op": "format",
+                    "template": "sha256:{d}",
+                    "values": {
+                      "d": {
+                        "op": "path",
+                        "path": "sha256"
+                      }
+                    }
+                  },
+                  "examples": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "agree"
+                    }
+                  },
+                  "same": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "agree"
+                      },
+                      "as": "a",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "same",
+                          "from": "a"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": true
+                        }
+                      }
+                    }
+                  },
+                  "parted": {
+                    "op": "map",
+                    "from": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "agree"
+                      },
+                      "as": "a",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "same",
+                          "from": "a"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    },
+                    "as": "a",
+                    "value": {
+                      "op": "path",
+                      "path": "id",
+                      "from": "a"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "SAME",
+              "classification": "success",
+              "when": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "agree"
+                },
+                "as": "a",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "same",
+                    "from": "a"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
+            },
+            {
+              "id": "DIFFERS",
+              "classification": "failure",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "every",
+                  "from": {
+                    "op": "path",
+                    "path": "agree"
+                  },
+                  "as": "a",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "same",
+                      "from": "a"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/repository#same",
+          "input": {
+            "file": "warehouse-service.zip",
+            "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
+            "circuit": "place-order",
+            "examples": [
+              {
+                "id": "ritual",
+                "label": "Café Ritual's 50 bags",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77812",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CAF-10442",
+                        "status": "ACTIVE",
+                        "on_hand": 130,
+                        "reserved": 40,
+                        "daily_demand": 12,
+                        "lead_time_days": 7,
+                        "case_pack": 24
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "CAF-10442",
+                          "unit_cents": 1849,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  },
+                  "record-order": {
+                    "status": "WROTE",
+                    "rows": 1
+                  },
+                  "reserve-stock": {
+                    "status": "WROTE",
+                    "rows": 1
+                  }
+                }
+              },
+              {
+                "id": "over",
+                "label": "120 bags, with 90 available",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77813",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 120
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CAF-10442",
+                        "status": "ACTIVE",
+                        "on_hand": 130,
+                        "reserved": 40,
+                        "daily_demand": 12,
+                        "lead_time_days": 7,
+                        "case_pack": 24
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "CAF-10442",
+                          "unit_cents": 1849,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "decaf",
+                "label": "Decaf beans, DISCONTINUED",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77814",
+                    "customerId": "cafe-ritual",
+                    "sku": "DEC-10443",
+                    "quantity": 10
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "DEC-10443",
+                        "status": "DISCONTINUED",
+                        "on_hand": 30,
+                        "reserved": 0,
+                        "daily_demand": 4,
+                        "lead_time_days": 7,
+                        "case_pack": 12
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "DEC-10443",
+                          "unit_cents": 1599,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "unknown",
+                "label": "Mugs the warehouse doesn't hold",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77815",
+                    "customerId": "cafe-ritual",
+                    "sku": "MUG-30001",
+                    "quantity": 6
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": null
+                  }
+                }
+              },
+              {
+                "id": "unpriced",
+                "label": "Paper cups in stock, never priced",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77816",
+                    "customerId": "cafe-ritual",
+                    "sku": "CUP-30012",
+                    "quantity": 10
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CUP-30012",
+                        "status": "ACTIVE",
+                        "on_hand": 400,
+                        "reserved": 20,
+                        "daily_demand": 50,
+                        "lead_time_days": 5,
+                        "case_pack": 50
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": null
+                    }
+                  }
+                }
+              },
+              {
+                "id": "zero",
+                "label": "An order for no units",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77817",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 0
+                  }
+                },
+                "answers": {}
+              },
+              {
+                "id": "lowercase",
+                "label": "A lowercase SKU",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77818",
+                    "customerId": "cafe-ritual",
+                    "sku": "caf-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {}
+              },
+              {
+                "id": "down",
+                "label": "The database is down",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77819",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "FAILED",
+                    "refusal": {
+                      "code": "SQL_CONNECTION_FAILED"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "answers": {
+            "service": {
+              "op": "literal",
+              "value": {
+                "runtime": "Spring Boot 3.3 on Temurin 21",
+                "results": [
+                  {
+                    "id": "ritual",
+                    "answered": {
+                      "status": "PLACED",
+                      "orderRef": "RITUAL-77812",
+                      "totalCents": 95074
+                    }
+                  },
+                  {
+                    "id": "over",
+                    "answered": {
+                      "status": "OUT_OF_STOCK"
+                    }
+                  },
+                  {
+                    "id": "decaf",
+                    "answered": {
+                      "status": "DISCONTINUED"
+                    }
+                  },
+                  {
+                    "id": "unknown",
+                    "answered": {
+                      "status": "UNKNOWN_SKU"
+                    }
+                  },
+                  {
+                    "id": "unpriced",
+                    "answered": {
+                      "status": "UNPRICED"
+                    }
+                  },
+                  {
+                    "id": "zero",
+                    "answered": {
+                      "status": "INVALID_QUANTITY"
+                    }
+                  },
+                  {
+                    "id": "lowercase",
+                    "answered": {
+                      "status": "admission"
+                    }
+                  },
+                  {
+                    "id": "down",
+                    "answered": {
+                      "status": "WAREHOUSE_UNAVAILABLE"
+                    }
+                  }
+                ]
+              }
+            },
+            "group": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0, the circuit group",
+                "results": [
+                  {
+                    "id": "ritual",
+                    "answered": {
+                      "status": "PLACED",
+                      "orderRef": "RITUAL-77812",
+                      "totalCents": 95074
+                    }
+                  },
+                  {
+                    "id": "over",
+                    "answered": {
+                      "status": "OUT_OF_STOCK"
+                    }
+                  },
+                  {
+                    "id": "decaf",
+                    "answered": {
+                      "status": "DISCONTINUED"
+                    }
+                  },
+                  {
+                    "id": "unknown",
+                    "answered": {
+                      "status": "UNKNOWN_SKU"
+                    }
+                  },
+                  {
+                    "id": "unpriced",
+                    "answered": {
+                      "status": "UNPRICED"
+                    }
+                  },
+                  {
+                    "id": "zero",
+                    "answered": {
+                      "status": "INVALID_QUANTITY"
+                    }
+                  },
+                  {
+                    "id": "lowercase",
+                    "answered": {
+                      "status": "admission"
+                    }
+                  },
+                  {
+                    "id": "down",
+                    "answered": {
+                      "status": "WAREHOUSE_UNAVAILABLE"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "outcome": "SAME"
+        },
+        {
+          "from": "coding-agent/repository#differs",
+          "input": {
+            "file": "warehouse-service.zip",
+            "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
+            "circuit": "place-order",
+            "examples": [
+              {
+                "id": "ritual",
+                "label": "Café Ritual's 50 bags",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77812",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CAF-10442",
+                        "status": "ACTIVE",
+                        "on_hand": 130,
+                        "reserved": 40,
+                        "daily_demand": 12,
+                        "lead_time_days": 7,
+                        "case_pack": 24
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "CAF-10442",
+                          "unit_cents": 1849,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  },
+                  "record-order": {
+                    "status": "WROTE",
+                    "rows": 1
+                  },
+                  "reserve-stock": {
+                    "status": "WROTE",
+                    "rows": 1
+                  }
+                }
+              },
+              {
+                "id": "over",
+                "label": "120 bags, with 90 available",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77813",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 120
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CAF-10442",
+                        "status": "ACTIVE",
+                        "on_hand": 130,
+                        "reserved": 40,
+                        "daily_demand": 12,
+                        "lead_time_days": 7,
+                        "case_pack": 24
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "CAF-10442",
+                          "unit_cents": 1849,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "decaf",
+                "label": "Decaf beans, DISCONTINUED",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77814",
+                    "customerId": "cafe-ritual",
+                    "sku": "DEC-10443",
+                    "quantity": 10
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "DEC-10443",
+                        "status": "DISCONTINUED",
+                        "on_hand": 30,
+                        "reserved": 0,
+                        "daily_demand": 4,
+                        "lead_time_days": 7,
+                        "case_pack": 12
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "DEC-10443",
+                          "unit_cents": 1599,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "unknown",
+                "label": "Mugs the warehouse doesn't hold",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77815",
+                    "customerId": "cafe-ritual",
+                    "sku": "MUG-30001",
+                    "quantity": 6
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": null
+                  }
+                }
+              },
+              {
+                "id": "unpriced",
+                "label": "Paper cups in stock, never priced",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77816",
+                    "customerId": "cafe-ritual",
+                    "sku": "CUP-30012",
+                    "quantity": 10
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CUP-30012",
+                        "status": "ACTIVE",
+                        "on_hand": 400,
+                        "reserved": 20,
+                        "daily_demand": 50,
+                        "lead_time_days": 5,
+                        "case_pack": 50
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": null
+                    }
+                  }
+                }
+              },
+              {
+                "id": "zero",
+                "label": "An order for no units",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77817",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 0
+                  }
+                },
+                "answers": {}
+              },
+              {
+                "id": "lowercase",
+                "label": "A lowercase SKU",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77818",
+                    "customerId": "cafe-ritual",
+                    "sku": "caf-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {}
+              },
+              {
+                "id": "down",
+                "label": "The database is down",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77819",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "FAILED",
+                    "refusal": {
+                      "code": "SQL_CONNECTION_FAILED"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "answers": {
+            "service": {
+              "op": "literal",
+              "value": {
+                "runtime": "Spring Boot 3.3 on Temurin 21",
+                "results": [
+                  {
+                    "id": "ritual",
+                    "answered": {
+                      "status": "PLACED",
+                      "orderRef": "RITUAL-77812",
+                      "totalCents": 95074
+                    }
+                  },
+                  {
+                    "id": "over",
+                    "answered": {
+                      "status": "OUT_OF_STOCK"
+                    }
+                  },
+                  {
+                    "id": "decaf",
+                    "answered": {
+                      "status": "DISCONTINUED"
+                    }
+                  },
+                  {
+                    "id": "unknown",
+                    "answered": {
+                      "status": "UNKNOWN_SKU"
+                    }
+                  },
+                  {
+                    "id": "unpriced",
+                    "answered": {
+                      "status": "UNPRICED"
+                    }
+                  },
+                  {
+                    "id": "zero",
+                    "answered": {
+                      "status": "INVALID_QUANTITY"
+                    }
+                  },
+                  {
+                    "id": "lowercase",
+                    "answered": {
+                      "status": "admission"
+                    }
+                  },
+                  {
+                    "id": "down",
+                    "answered": {
+                      "status": "WAREHOUSE_UNAVAILABLE"
+                    }
+                  }
+                ]
+              }
+            },
+            "group": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0, the circuit group",
+                "results": [
+                  {
+                    "id": "ritual",
+                    "answered": {
+                      "status": "PLACED",
+                      "orderRef": "RITUAL-77812",
+                      "totalCents": 95073
+                    }
+                  },
+                  {
+                    "id": "over",
+                    "answered": {
+                      "status": "OUT_OF_STOCK"
+                    }
+                  },
+                  {
+                    "id": "decaf",
+                    "answered": {
+                      "status": "DISCONTINUED"
+                    }
+                  },
+                  {
+                    "id": "unknown",
+                    "answered": {
+                      "status": "UNKNOWN_SKU"
+                    }
+                  },
+                  {
+                    "id": "unpriced",
+                    "answered": {
+                      "status": "UNPRICED"
+                    }
+                  },
+                  {
+                    "id": "zero",
+                    "answered": {
+                      "status": "INVALID_QUANTITY"
+                    }
+                  },
+                  {
+                    "id": "lowercase",
+                    "answered": {
+                      "status": "admission"
+                    }
+                  },
+                  {
+                    "id": "down",
+                    "answered": {
+                      "status": "WAREHOUSE_UNAVAILABLE"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "outcome": "DIFFERS"
+        }
+      ],
+      "run": {
+        "from": "coding-agent/repository#differs",
+        "input": {
+          "zip": "warehouse-service.zip",
+          "circuit": "place-order",
+          "examples": 8
+        },
+        "outcome": "RETURNED",
+        "use": 0
+      },
+      "bind": {
+        "step": "call",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "call",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open-pull-request",
+      "command": "propose-repository-change",
+      "word": "Show parity, then open the pull request",
+      "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests, as a draft when parity does not hold.",
+      "returns": "opened",
+      "declaration": {
+        "id": "open-pull-request",
+        "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
+        "given": {
+          "contract": "open-pull-request-request.v1",
+          "fields": [
+            {
+              "name": "repository",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "name": "base",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$"
+              }
+            },
+            {
+              "name": "credential",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^vault:[a-z-]+$"
+              }
+            },
+            {
+              "name": "tests",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "open-pull-request-result.v1",
+          "variants": [
+            {
+              "id": "OPENED",
+              "classification": "success",
+              "about": "Every test ends alike and the pull request is created ready for review."
+            },
+            {
+              "id": "OPENED_AS_DRAFT",
+              "classification": "success",
+              "about": "The pull request is created as a draft, because a test ends differently."
+            },
+            {
+              "id": "REFUSED",
+              "classification": "failure",
+              "about": "The exchange did not create the pull request."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "was",
+              "kind": "invocation",
+              "calls": "run-in-sandbox",
+              "provider": {
+                "kind": "catalogue",
+                "id": "run-in-sandbox"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "repository": {
+                    "op": "path",
+                    "path": "repository"
+                  },
+                  "folder": {
+                    "op": "path",
+                    "path": "folder"
+                  },
+                  "commit": {
+                    "op": "path",
+                    "path": "base"
+                  },
+                  "language": {
+                    "op": "literal",
+                    "value": "node"
+                  },
+                  "network": {
+                    "op": "literal",
+                    "value": "none"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": "as it was"
+                  },
+                  "tests": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "tests"
+                    },
+                    "as": "t",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "id": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "t"
+                        },
+                        "args": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "answers": {
+                          "op": "literal",
+                          "value": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "replaced",
+              "kind": "invocation",
+              "calls": "run-in-sandbox",
+              "provider": {
+                "kind": "catalogue",
+                "id": "run-in-sandbox"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "repository": {
+                    "op": "path",
+                    "path": "repository"
+                  },
+                  "folder": {
+                    "op": "path",
+                    "path": "folder"
+                  },
+                  "commit": {
+                    "op": "path",
+                    "path": "base"
+                  },
+                  "language": {
+                    "op": "literal",
+                    "value": "node"
+                  },
+                  "network": {
+                    "op": "literal",
+                    "value": "none"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": "as replaced"
+                  },
+                  "tests": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "tests"
+                    },
+                    "as": "t",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "id": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "t"
+                        },
+                        "args": {
+                          "op": "literal",
+                          "value": {}
+                        },
+                        "answers": {
+                          "op": "literal",
+                          "value": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "paired",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "was.results"
+                },
+                "as": "t",
+                "value": {
+                  "op": "let",
+                  "bindings": {
+                    "r": {
+                      "op": "find",
+                      "from": {
+                        "op": "path",
+                        "path": "replaced.results"
+                      },
+                      "as": "x",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "x"
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "t"
+                        }
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "name": {
+                        "op": "path",
+                        "path": "id",
+                        "from": "t"
+                      },
+                      "code": {
+                        "op": "object",
+                        "fields": {
+                          "outcome": {
+                            "op": "path",
+                            "path": "outcome",
+                            "from": "t"
+                          }
+                        }
+                      },
+                      "replaced": {
+                        "op": "object",
+                        "fields": {
+                          "outcome": {
+                            "op": "path",
+                            "path": "outcome",
+                            "from": "r"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "parity",
+              "kind": "transformation",
+              "expression": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "paired"
+                },
+                "as": "t",
+                "where": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "code.outcome",
+                    "from": "t"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "replaced.outcome",
+                    "from": "t"
+                  }
+                }
+              }
+            },
+            {
+              "name": "open",
+              "kind": "invocation",
+              "calls": "http-exchange",
+              "provider": {
+                "kind": "estate",
+                "id": "http-exchange"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "method": {
+                    "op": "literal",
+                    "value": "POST"
+                  },
+                  "path": {
+                    "op": "format",
+                    "template": "/repos/{repository}/pulls",
+                    "values": {
+                      "repository": {
+                        "op": "path",
+                        "path": "repository"
+                      }
+                    }
+                  },
+                  "credential": {
+                    "op": "path",
+                    "path": "credential"
+                  },
+                  "body": {
+                    "op": "object",
+                    "fields": {
+                      "title": {
+                        "op": "literal",
+                        "value": "Call the run-row capabilities in place of their functions"
+                      },
+                      "head": {
+                        "op": "literal",
+                        "value": "sidefx/run-rows-as-capabilities"
+                      },
+                      "base": {
+                        "op": "path",
+                        "path": "base"
+                      },
+                      "folder": {
+                        "op": "path",
+                        "path": "folder"
+                      },
+                      "draft": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "parity"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "parity": {
+                        "op": "path",
+                        "path": "parity"
+                      },
+                      "tests": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "paired"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "opened",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "repository": {
+                    "op": "path",
+                    "path": "repository"
+                  },
+                  "folder": {
+                    "op": "path",
+                    "path": "folder"
+                  },
+                  "base": {
+                    "op": "path",
+                    "path": "base"
+                  },
+                  "number": {
+                    "op": "path",
+                    "path": "open.body.number"
+                  },
+                  "branch": {
+                    "op": "path",
+                    "path": "open.body.branch"
+                  },
+                  "draft": {
+                    "op": "path",
+                    "path": "open.body.draft"
+                  },
+                  "parity": {
+                    "op": "path",
+                    "path": "parity"
+                  },
+                  "tests": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "paired"
+                    }
+                  },
+                  "passed": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "paired"
+                      },
+                      "as": "t",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "replaced.outcome",
+                          "from": "t"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "PASSED"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "OPENED",
+              "classification": "success",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "open.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 201
+                  }
+                },
+                "then": {
+                  "op": "path",
+                  "path": "parity"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "OPENED_AS_DRAFT",
+              "classification": "success",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "open.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 201
+                  }
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "parity"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "REFUSED",
+              "classification": "failure",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "open.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 201
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/reuse#proposed",
+          "input": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone"
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured"
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held"
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first"
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record"
+              }
+            ]
+          },
+          "answers": {
+            "was": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a live run is named by the channel record itself, before any graph is captured",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run joined part-way is listed by its own identity and never as held",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "live and retained rows merge by run, live state first, newest first",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run ID names its capability only through its own retained record",
+                    "outcome": "PASSED"
+                  }
+                ]
+              }
+            },
+            "replaced": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a live run is named by the channel record itself, before any graph is captured",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run joined part-way is listed by its own identity and never as held",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "live and retained rows merge by run, live state first, newest first",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run ID names its capability only through its own retained record",
+                    "outcome": "PASSED"
+                  }
+                ]
+              }
+            },
+            "open": {
+              "op": "literal",
+              "value": {
+                "status": 201,
+                "body": {
+                  "number": 412,
+                  "branch": "sidefx/run-rows-as-capabilities",
+                  "draft": false,
+                  "parity": true
+                }
+              }
+            }
+          },
+          "outcome": "OPENED"
+        },
+        {
+          "from": "coding-agent/reuse#tests",
+          "input": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone"
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured"
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held"
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first"
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record"
+              }
+            ]
+          },
+          "answers": {
+            "was": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a live run is named by the channel record itself, before any graph is captured",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run joined part-way is listed by its own identity and never as held",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "live and retained rows merge by run, live state first, newest first",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run ID names its capability only through its own retained record",
+                    "outcome": "PASSED"
+                  }
+                ]
+              }
+            },
+            "replaced": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a live run is named by the channel record itself, before any graph is captured",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run joined part-way is listed by its own identity and never as held",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "live and retained rows merge by run, live state first, newest first",
+                    "outcome": "FAILED"
+                  },
+                  {
+                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run ID names its capability only through its own retained record",
+                    "outcome": "PASSED"
+                  }
+                ]
+              }
+            },
+            "open": {
+              "op": "literal",
+              "value": {
+                "status": 201,
+                "body": {
+                  "number": 412,
+                  "branch": "sidefx/run-rows-as-capabilities",
+                  "draft": true,
+                  "parity": false
+                }
+              }
+            }
+          },
+          "outcome": "OPENED_AS_DRAFT"
+        },
+        {
+          "from": "coding-agent/reuse#pr",
+          "input": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone"
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured"
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held"
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first"
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record"
+              }
+            ]
+          },
+          "answers": {
+            "was": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a live run is named by the channel record itself, before any graph is captured",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run joined part-way is listed by its own identity and never as held",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "live and retained rows merge by run, live state first, newest first",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run ID names its capability only through its own retained record",
+                    "outcome": "PASSED"
+                  }
+                ]
+              }
+            },
+            "replaced": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a live run is named by the channel record itself, before any graph is captured",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run joined part-way is listed by its own identity and never as held",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "live and retained rows merge by run, live state first, newest first",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "outcome": "PASSED"
+                  },
+                  {
+                    "id": "a run ID names its capability only through its own retained record",
+                    "outcome": "PASSED"
+                  }
+                ]
+              }
+            },
+            "open": {
+              "op": "literal",
+              "value": {
+                "status": 403,
+                "body": {
+                  "message": "Resource not accessible by the credential"
+                }
+              }
+            }
+          },
+          "outcome": "REFUSED"
+        }
+      ],
+      "run": {
+        "from": "coding-agent/reuse#proposed",
+        "input": {
+          "repository": "sfx-platform",
+          "path": "live-circuit",
+          "base": "dca3fb7",
+          "credential": "vault:repository-pull-requests"
+        },
+        "outcome": "RETURNED",
+        "use": 0
+      },
+      "bind": {
+        "step": "call",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "call",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "select-capability-for-objective",
+      "command": "send-agent-message",
+      "word": "Pick what meets the objective, and close it when it's met",
+      "about": "The agent's selection and its fulfillment as one capability its turn calls: it keeps the old selection's evidence read, finds the first obligation not met, chooses the candidates whose answers meet it and says why it passed over each other, then checks every obligation, every turn, so the turn stops once the objective is met.",
+      "returns": "turn",
+      "declaration": {
+        "id": "select-capability-for-objective",
+        "intent": "Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled.",
+        "given": {
+          "contract": "select-capability-for-objective-request.v1",
+          "fields": [
+            {
+              "name": "objective",
+              "type": "object",
+              "required": true,
+              "schema": {
+                "type": "object",
+                "required": [
+                  "obligations"
+                ]
+              }
+            },
+            {
+              "name": "candidates",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "read",
+                    "answers"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "select-capability-for-objective-result.v1",
+          "variants": [
+            {
+              "id": "SELECTED",
+              "classification": "success",
+              "about": "An obligation is unmet and the chosen candidates answer it."
+            },
+            {
+              "id": "FULFILLED",
+              "classification": "success",
+              "about": "Every obligation is met, so the turn stops."
+            },
+            {
+              "id": "NO_CANDIDATE",
+              "classification": "failure",
+              "about": "An obligation is unmet and no candidate answers it."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "held",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "candidates"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "read",
+                      "from": "c"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                },
+                "as": "c",
+                "value": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "c"
+                }
+              }
+            },
+            {
+              "name": "unmet",
+              "kind": "transformation",
+              "expression": {
+                "op": "find",
+                "from": {
+                  "op": "path",
+                  "path": "objective.obligations"
+                },
+                "as": "o",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met",
+                    "from": "o"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            },
+            {
+              "name": "choose",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "candidates"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "path",
+                      "path": "answers",
+                      "from": "c"
+                    },
+                    "value": {
+                      "op": "path",
+                      "path": "unmet.id"
+                    }
+                  }
+                },
+                "as": "c",
+                "value": {
+                  "op": "path",
+                  "path": "id",
+                  "from": "c"
+                }
+              }
+            },
+            {
+              "name": "passed",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "candidates"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "path": "choose"
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "id",
+                        "from": "c"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "as": "c",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "id": {
+                      "op": "path",
+                      "path": "id",
+                      "from": "c"
+                    },
+                    "why": {
+                      "op": "if",
+                      "when": {
+                        "op": "includes",
+                        "in": {
+                          "op": "path",
+                          "path": "held"
+                        },
+                        "value": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "c"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "already read"
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": "answers no obligation that is unmet"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "close",
+              "kind": "transformation",
+              "expression": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "objective.obligations"
+                },
+                "as": "o",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met",
+                    "from": "o"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
+            },
+            {
+              "name": "turn",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "chosen": {
+                    "op": "path",
+                    "path": "choose"
+                  },
+                  "passed": {
+                    "op": "path",
+                    "path": "passed"
+                  },
+                  "fulfilled": {
+                    "op": "path",
+                    "path": "close"
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "FULFILLED",
+              "classification": "success",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "close"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            },
+            {
+              "id": "SELECTED",
+              "classification": "success",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "close"
+                },
+                "then": {
+                  "op": "literal",
+                  "value": false
+                },
+                "else": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "choose"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 0
+                  }
+                }
+              }
+            },
+            {
+              "id": "NO_CANDIDATE",
+              "classification": "failure",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "close"
+                },
+                "then": {
+                  "op": "literal",
+                  "value": false
+                },
+                "else": {
+                  "op": "equals",
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "choose"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/question#ask",
+          "input": {
+            "objective": {
+              "obligations": [
+                {
+                  "id": "question-asked",
+                  "met": true
+                },
+                {
+                  "id": "difference-drawn",
+                  "met": false
+                },
+                {
+                  "id": "answer-cited",
+                  "met": false
+                }
+              ]
+            },
+            "candidates": [
+              {
+                "id": "read-run-evidence",
+                "read": true,
+                "answers": []
+              },
+              {
+                "id": "run-analysis-lease",
+                "read": false,
+                "answers": [
+                  "difference-drawn",
+                  "answer-cited"
+                ]
+              },
+              {
+                "id": "run-analysis-lock",
+                "read": false,
+                "answers": [
+                  "difference-drawn",
+                  "answer-cited"
+                ]
+              },
+              {
+                "id": "run-analysis-index",
+                "read": false,
+                "answers": []
+              }
+            ]
+          },
+          "answers": {},
+          "outcome": "SELECTED"
+        },
+        {
+          "from": "coding-agent/question#answered",
+          "input": {
+            "objective": {
+              "obligations": [
+                {
+                  "id": "question-asked",
+                  "met": true
+                },
+                {
+                  "id": "difference-drawn",
+                  "met": true
+                },
+                {
+                  "id": "answer-cited",
+                  "met": true
+                }
+              ]
+            },
+            "candidates": [
+              {
+                "id": "read-run-evidence",
+                "read": true,
+                "answers": []
+              },
+              {
+                "id": "run-analysis-lease",
+                "read": false,
+                "answers": [
+                  "difference-drawn",
+                  "answer-cited"
+                ]
+              },
+              {
+                "id": "run-analysis-lock",
+                "read": false,
+                "answers": [
+                  "difference-drawn",
+                  "answer-cited"
+                ]
+              },
+              {
+                "id": "run-analysis-index",
+                "read": false,
+                "answers": []
+              }
+            ]
+          },
+          "answers": {},
+          "outcome": "FULFILLED"
+        },
+        {
+          "from": "coding-agent/question#why",
+          "input": {
+            "objective": {
+              "obligations": [
+                {
+                  "id": "question-asked",
+                  "met": true
+                },
+                {
+                  "id": "difference-drawn",
+                  "met": false
+                },
+                {
+                  "id": "answer-cited",
+                  "met": false
+                }
+              ]
+            },
+            "candidates": [
+              {
+                "id": "read-run-evidence",
+                "read": true,
+                "answers": []
+              },
+              {
+                "id": "run-analysis-index",
+                "read": false,
+                "answers": []
+              }
+            ]
+          },
+          "answers": {},
+          "outcome": "NO_CANDIDATE"
+        }
+      ],
+      "run": {
+        "from": "coding-agent/question#ask",
+        "input": {
+          "conversationId": "question",
+          "text": "What's the difference between an application lease and a database lock?",
+          "as": "send"
+        },
+        "outcome": "RETURNED",
+        "use": 1
+      },
+      "bind": {
+        "step": "call",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "call",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
     }
   ],
   "makes": [
@@ -2696,7 +5243,7 @@
       ]
     },
     {
-      "id": "send-agent-message", "kind": "command", "meets": ["send-message"], "template": "answer-from-capability", "target": "run-conversation-turn", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "send-agent-message", "kind": "command", "meets": ["send-message"], "template": "answer-from-capability", "target": "select-capability-for-objective", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
       "about": "The composer, Send or Queue: a message starts a turn, steers the working one at its next checkpoint, or waits in the queue for the turn to end.",
       "fixtures": [
         { "from": "question#ask", "input": { "conversationId": "question", "text": "What's the difference between an application lease and a database lock?", "as": "send" }, "outcome": "RETURNED" },
@@ -2787,7 +5334,7 @@
       ]
     },
     {
-      "id": "run-application-on-examples", "kind": "command", "meets": ["run-application"], "template": "answer-from-capability", "target": "run-in-sandbox", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "run-application-on-examples", "kind": "command", "meets": ["run-application"], "template": "answer-from-capability", "target": "verify-application-behavior", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
       "about": "Runs the repository as its own application, sandboxed, on each example of each circuit: its database stood up and seeded, every remote answered by a stub.",
       "fixtures": [
         { "from": "repository#differs", "input": { "zip": "warehouse-service.zip", "circuit": "place-order", "examples": 8 }, "outcome": "RETURNED" },
@@ -2795,7 +5342,7 @@
       ]
     },
     {
-      "id": "propose-repository-change", "kind": "command", "meets": ["source-change"], "template": "answer-from-capability", "target": "http-exchange", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "propose-repository-change", "kind": "command", "meets": ["source-change"], "template": "answer-from-capability", "target": "open-pull-request", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
       "about": "Proposes the replacement as a pull request on the repository the code came from, with the codebase's own tests on the code as it was and as replaced, through a credential the vault holds.",
       "fixtures": [{ "from": "reuse#proposed", "input": { "repository": "sfx-platform", "path": "live-circuit", "base": "dca3fb7", "credential": "vault:repository-pull-requests" }, "outcome": "RETURNED" }]
     },

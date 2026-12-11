@@ -267,6 +267,12 @@
                   1
                 ],
                 "description": "An action that moves the open part earlier (-1) or later (1) in its list, with no editor."
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 40,
+                "description": "What the expression editor opens on, when not the part open: a new step or a new outcome, written as its expression."
               }
             }
           }

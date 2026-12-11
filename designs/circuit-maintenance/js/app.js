@@ -178,6 +178,20 @@ function commit(S, D) {
     return { ...next, editor: null, form: {}, sel: r.sel, toast: r.toast ?? null };
   }
   if (isXpEditor(ed.id)) { const r = xpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel }; }
+  if (ed.id === 'sej' && ed.key === 'new-step') {
+    // A step is written as its expression: the step, and what it calls, are made by saving it.
+    const name = String(f.stepName).trim(), call = String(f.stepCall ?? '').trim();
+    const made = stepEditsOf(S, D, cap, { step: call ? 'invocation' : 'transform', name, target: call || null }, null);
+    const S1 = edit(S, made.edits, D);
+    const r = sejCommit({ ...S1, editor: { ...ed, key: `op:${call ? `${name}-request` : name}` } }, D);
+    return { ...edit(S1, r.edits, D), editor: null, form: {}, sel: `operation:${name}` };
+  }
+  if (ed.id === 'sej' && ed.key === 'new-outcome') {
+    const id = String(f.outcomeId).trim();
+    const S1 = edit(S, [{ verb: 'add', cap, kind: 'variant', value: { id, classification: f.classification } }], D);
+    const r = sejCommit({ ...S1, editor: { ...ed, key: `when:${id}` } }, D);
+    return { ...edit(S1, r.edits, D), editor: null, form: {}, sel: `variant:${id}` };
+  }
   if (ed.id === 'sej') { const r = sejCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel ?? S.sel }; }
   if (ed.id === 'raw' || ed.id === 'raw-member') { const r = rawCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: ed.id === 'raw-member' ? S.sel : r.sel }; }
   /** @type {any[]} */
@@ -422,7 +436,7 @@ function stepOf(S, c, D) {
     if (!A) return T;
     if (A.view === 'mcp') return step(S, { mcp: S.sel, ed: A.editor }, D);
     if (A.view === 'providers') return step(S, { providers: S.sel, ed: A.editor }, D);
-    if (A.editor === 'sej') { const { kind, key } = partOf(S.sel); const target = kind === 'variant' ? `when:${key}` : `op:${key}`; return { ...T, editor: { id: 'sej', kind, key: target, after: null }, form: sejFormOf(S, D, target) }; }
+    if (A.editor === 'sej') { const { kind, key } = partOf(S.sel); const target = A.target ?? (kind === 'variant' ? `when:${key}` : `op:${key}`); return { ...T, editor: { id: 'sej', kind, key: target, after: null }, form: sejFormOf(S, D, target) }; }
     if (A.move) { const { kind, key } = partOf(S.sel); return { ...edit(T, [{ verb: 'move', cap: S.cap, kind, key, by: A.move }], D), sel: S.sel }; }
     if (A.panel) return { ...T, panel: A.panel, editor: A.editor ? { id: A.editor, kind: null, key: null } : null, form: {} };
     if (c.act === 'open-circuit') return step(S, { open: partOf(S.sel).key }, D);

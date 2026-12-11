@@ -53,3 +53,156 @@ export function circuitOfSej(source) {
   for (const o of outcomes) for (const r of o.reads) wires.push(wire(r, 'variant:' + o.id));
   return { steps, wires, outcomes };
 }
+
+/**
+ * The whole circuit document a capability's SEJ creates, under circuit maintenance's own circuit contract
+ * (contracts/circuit.draft.schema.json), so the circuit engine draws it as it draws every circuit: the given fields its expressions read,
+ * the event that starts it, and for every step the parts the estate's own circuits have for it:
+ *
+ *   - a step that calls a provider is two operations, as every call is: the request composed by its expression on a slot of the
+ *     authority transformation port (sda-authority-transformation-port.v1), and the invocation that sends it from a slot on the generic
+ *     capability invocation platform (generic-capability-invocation.v1) to the provider capability bound there;
+ *   - a value worked out is one operation on the transformation port;
+ *   - each outcome, selected by its expression over the step it reads.
+ *
+ * Expressions are kept whole in each operation's `configuration` (the binding is the slot's short configuration, as the estate's are).
+ *
+ *   circuitDocOfSej(source, o)   source: { id, intent?, given: [{ name, type?, schema? }], steps: [{ name, provider?, expression }],
+ *                                outcomes: [{ id, when, classification? }] }; o: { namespace?, file?, read? (when it was written, an ISO time; a fixed default keeps the same source giving the same circuit) } → a circuit document
+ *   bindAsProvider(doc, step, provider)   the same circuit with `provider` (another capability's circuit document) bound into the slot
+ *                                of `step`: the invocation's provider is that capability, its port is that capability's given contract,
+ *                                and the provider list holds it as a capability. → { doc, binding: { slot, platform, port, provider } }
+ */
+const TRANSFORM = 'sda-authority-transformation-port.v1',
+  INVOKE = 'generic-capability-invocation.v1';
+import { canonical, sha256 } from './declaration.js';
+
+/** @param {any} x */
+const firstRead = (x) => {
+  if (x === null || typeof x !== 'object') return null;
+  if (Array.isArray(x)) {
+    for (const y of x) {
+      const r = firstRead(y);
+      if (r) return r;
+    }
+    return null;
+  }
+  if (x.op === 'path' && (!x.from || x.from === 'input')) {
+    const [step, ...rest] = String(x.path ?? '').split('.');
+    return step ? { step, path: rest.join('.') || 'answer' } : null;
+  }
+  for (const v of Object.values(x)) {
+    const r = firstRead(v);
+    if (r) return r;
+  }
+  return null;
+};
+
+/** @param {any} source @param {{ namespace?: string, file?: string, read?: string }} [o] */
+export function circuitDocOfSej(source, o = {}) {
+  const id = source.id,
+    shape = circuitOfSej(source),
+    digest = (/** @type {any} */ v) => {
+      const h = sha256(canonical(v));
+      return h.startsWith('sha256:') ? h : 'sha256:' + h;
+    };
+  const operations = [],
+    slots = [],
+    providers = [];
+  for (const s of source.steps ?? []) {
+    if (s.provider) {
+      const compose = { expression: { op: 'object', fields: { executionTarget: { op: 'literal', value: s.provider }, dispatchRequest: s.expression } } };
+      operations.push({
+        name: s.name + '-request',
+        kind: 'transformation',
+        slot: id + '-' + s.name + '-request',
+        provider: null,
+        calls: s.provider,
+        dispatch: false,
+        language: 'plain',
+        binding: JSON.stringify({ port: TRANSFORM, composes: 'dispatchRequest', for: s.name }),
+        configuration: compose,
+        digest: digest(compose),
+      });
+      slots.push({ id: id + '-' + s.name + '-request', platform: TRANSFORM });
+      const binding = { providerId: s.provider, capabilityIdPath: 'executionTarget', requestPath: 'dispatchRequest', resultPath: 'result' };
+      operations.push({
+        name: s.name,
+        kind: 'invocation',
+        slot: id + '-' + s.name,
+        provider: s.provider,
+        calls: s.provider,
+        dispatch: false,
+        language: 'plain',
+        binding: JSON.stringify(binding),
+        request: s.name + '-request',
+        digest: digest(binding),
+      });
+      slots.push({ id: id + '-' + s.name, platform: INVOKE });
+      if (!providers.some((p) => p.id === s.provider))
+        providers.push({ id: s.provider, name: s.provider, role: 'capability', declared: true, fixture: false, via: null, emblem: null });
+    } else {
+      const compute = { expression: s.expression };
+      operations.push({
+        name: s.name,
+        kind: 'transformation',
+        slot: id + '-' + s.name,
+        provider: null,
+        calls: null,
+        dispatch: false,
+        language: 'plain',
+        binding: JSON.stringify({ port: TRANSFORM, computes: s.name }),
+        configuration: compute,
+        digest: digest(compute),
+      });
+      slots.push({ id: id + '-' + s.name, platform: TRANSFORM });
+    }
+  }
+  const variants = (source.outcomes ?? []).map((x) => {
+    const read = firstRead(x.when) ?? { step: shape.steps.at(-1)?.name ?? 'input', path: 'answer' };
+    return { id: x.id, classification: x.classification ?? null, when: { step: read.step, path: read.path, expression: x.when } };
+  });
+  const body = {
+    id,
+    name: id,
+    namespace: o.namespace ?? 'design:catalogue',
+    emblem: null,
+    words: { actor: 'caller', intent: source.intent ?? id, outcome: variants.map((v) => v.id).join(' / ') || null, promise: null, columns: 'filled' },
+    label: 'current',
+    identity: { family: id, siblings: [], callers: [], product: false, domain: null, proposed: null, disposition: null },
+    experience: null,
+    given: {
+      contract: id + '-request.v1',
+      fields: (source.given ?? []).map((f) => ({ name: f.name, type: f.type ?? 'string', required: true, ...(f.schema ? { schema: f.schema } : {}) })),
+    },
+    event: { id: id + '-requested', state: null },
+    providers,
+    slots,
+    operations,
+    then: { contract: id + '-result.v1', variants, named: [] },
+  };
+  const definition = digest(body);
+  return {
+    $schema: '../../contracts/circuit.draft.schema.json',
+    source: { file: o.file ?? 'written as its expressions', read: o.read ?? '2026-12-10T00:00:00.000Z', model: 0, definition, authority: { id: id + '.v1', version: 0, digest: definition } },
+    ...body,
+  };
+}
+
+/** @param {any} doc @param {string} step @param {any} provider */
+export function bindAsProvider(doc, step, provider) {
+  const next = structuredClone(doc),
+    op = next.operations.find((/** @type {any} */ x) => x.name === step && x.kind === 'invocation');
+  if (!op) throw Error('No call step ' + step);
+  op.provider = provider.id;
+  op.calls = provider.id;
+  op.binding = JSON.stringify({ ...JSON.parse(op.binding), providerId: provider.id });
+  const compose = next.operations.find((/** @type {any} */ x) => x.name === op.request);
+  if (compose?.configuration?.expression?.fields?.executionTarget) compose.configuration.expression.fields.executionTarget = { op: 'literal', value: provider.id };
+  if (compose) compose.calls = provider.id;
+  if (!next.providers.some((/** @type {any} */ p) => p.id === provider.id))
+    next.providers.push({ id: provider.id, name: provider.name ?? provider.id, role: 'capability', declared: false, fixture: false, via: null, emblem: null });
+  next.providers = next.providers.filter((/** @type {any} */ p) => next.operations.some((/** @type {any} */ x) => x.provider === p.id));
+  const slot = next.slots.find((/** @type {any} */ x) => x.id === op.slot);
+  return { doc: next, binding: { slot: op.slot, platform: slot?.platform ?? INVOKE, port: provider.given?.contract ?? provider.id + '-request.v1', provider: provider.id } };
+}

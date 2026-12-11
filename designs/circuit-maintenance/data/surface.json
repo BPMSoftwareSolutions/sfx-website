@@ -853,6 +853,18 @@
         "glyph": "download",
         "editor": "pv-import",
         "view": "providers"
+      },
+      "write-step": {
+        "word": "Write a step's expression",
+        "glyph": "derive",
+        "editor": "sej",
+        "target": "new-step"
+      },
+      "write-outcome": {
+        "word": "Write an outcome's expression",
+        "glyph": "derive",
+        "editor": "sej",
+        "target": "new-outcome"
       }
     },
     "values": {
@@ -1366,7 +1378,12 @@
       "step": "The expression of step",
       "selects": "What selects",
       "result": "What the result carries",
-      "uncalled": "nothing in the circuit calls it yet, so it answers nothing"
+      "uncalled": "nothing in the circuit calls it yet, so it answers nothing",
+      "drawn": "The circuit it draws",
+      "newStep": "a step",
+      "newOutcome": "an outcome",
+      "reads": "reading",
+      "wire": "a wire from"
     },
     "reveal": {
       "title": "The expression {part} holds",
@@ -2799,7 +2816,9 @@
       "op": "The expression of {key}",
       "when": "What selects {key}",
       "tx": "The named transformation",
-      "tx-new": "A new named transformation"
+      "tx-new": "A new named transformation",
+      "new-step": "Write a step as its expression",
+      "new-outcome": "Write an outcome as its expression"
     },
     "note": "An expression as a tree of the 48 operators the kernels evaluate. Pick a node, then its operator, then fill what it reads: an expression is a node of its own, a list or a map holds nodes, and the rest is written as it is. The preview runs it on the sample input the way the kernels do.",
     "root": "the expression",
@@ -3010,7 +3029,23 @@
       "base64-decode-utf8": "Base64 text decoded as UTF-8.",
       "directed-graph-closure": "What reaches what in a graph of nodes and edges, its cycles and what never ends.",
       "document-select": "Values selected from a program's pinned document."
-    }
+    },
+    "noteNew": "Write the expression first. Saving it makes the step or the outcome, and the circuit draws it with a wire for every answer the expression reads.",
+    "stepName": "The step's name",
+    "stepNameHint": "read-statements",
+    "stepCall": "The capability it calls, if it calls one",
+    "stepCallHint": "leave empty for a value the circuit works out",
+    "outcomeId": "The outcome's name",
+    "outcomeIdHint": "CAPITAL_LIGHT",
+    "classification": "What it counts as",
+    "classes": {
+      "success": "Success",
+      "failure": "Failure"
+    },
+    "badStep": "A step's name is lower case words joined by hyphens.",
+    "dupStep": "The circuit already has a step with that name.",
+    "badOutcome": "An outcome's name is upper case words joined by underscores.",
+    "dupOutcome": "The circuit already has an outcome with that name."
   },
   "agent": {
     "view": "Authoring agent",

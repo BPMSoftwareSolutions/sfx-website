@@ -53,7 +53,10 @@
     "declare-compose",
     "declare-sandbox",
     "declare-kernel-evidence",
-    "declare-groups"
+    "declare-groups",
+    "declare-application",
+    "declare-parity",
+    "declare-selection"
   ],
   "screens": [
     {
@@ -376,6 +379,60 @@
       "after": "served",
       "title": "The command run again",
       "note": "read-repository-into-circuits on the warehouse service, ending returned with four circuits and the pricing declared once."
+    },
+    {
+      "scene": "declare-application",
+      "after": "gap",
+      "title": "A command that holds",
+      "note": "run-application-on-examples run on its fixture holds at its call step: the check it calls isn’t declared."
+    },
+    {
+      "scene": "declare-application",
+      "after": "sel-differs",
+      "title": "The check, its steps and its expressions",
+      "note": "verify-application-behavior: the service run through the sandbox, the circuit group run on the same examples, each pair compared by structural equality, and same or differs selected on two fixtures."
+    },
+    {
+      "scene": "declare-application",
+      "after": "served",
+      "title": "The command run again",
+      "note": "run-application-on-examples on the warehouse service, ending returned with all eight orders the same from the service and the circuits."
+    },
+    {
+      "scene": "declare-parity",
+      "after": "gap",
+      "title": "A command that holds",
+      "note": "propose-repository-change run on its fixture holds at its call step: the parity check and the pull request it calls aren’t declared."
+    },
+    {
+      "scene": "declare-parity",
+      "after": "refused",
+      "title": "Parity, then the pull request",
+      "note": "open-pull-request: the codebase’s own tests on the code as it was and as replaced, parity as every test alike, the pull request through the exchange with the vault credential, and opened, opened as a draft or refused selected on three fixtures."
+    },
+    {
+      "scene": "declare-parity",
+      "after": "served",
+      "title": "The command run again",
+      "note": "propose-repository-change on the live circuit viewer, ending returned with the pull request opened and all six tests alike."
+    },
+    {
+      "scene": "declare-selection",
+      "after": "gap",
+      "title": "A turn that holds",
+      "note": "send-agent-message run on the lease question holds at its call step: the selection and fulfillment it calls aren’t declared."
+    },
+    {
+      "scene": "declare-selection",
+      "after": "sel-none",
+      "title": "The old selection, the new one and fulfillment",
+      "note": "select-capability-for-objective: the old selection’s evidence read, the first unmet obligation, the candidates that answer it with why the rest were passed over, every obligation checked, and fulfilled, selected or no candidate selected on three fixtures."
+    },
+    {
+      "scene": "declare-selection",
+      "after": "served",
+      "title": "The turn run again",
+      "note": "send-agent-message on the lease question, ending returned with the passages picked, the answer cited and fulfillment closing the turn."
     }
   ],
   "parts": [
@@ -700,7 +757,19 @@
         ["declare-groups", "gap"],
         ["declare-groups", "read"],
         ["declare-groups", "bind"],
-        ["declare-groups", "again"]
+        ["declare-groups", "again"],
+        ["declare-application", "gap"],
+        ["declare-application", "service"],
+        ["declare-application", "bind"],
+        ["declare-application", "again"],
+        ["declare-parity", "gap"],
+        ["declare-parity", "request"],
+        ["declare-parity", "bind"],
+        ["declare-parity", "again"],
+        ["declare-selection", "gap"],
+        ["declare-selection", "choose"],
+        ["declare-selection", "bind"],
+        ["declare-selection", "again"]
       ]
     }
   ],

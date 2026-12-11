@@ -29,7 +29,7 @@
         },
         {
           "id": "name",
-          "say": "We name it, and it opens as an empty circuit. Everything it does will be written in S E J, the expression language the kernels run.",
+          "say": "We name it, and it opens as an empty circuit. Everything it does is written as expressions in the language the kernels run, and the circuit is drawn from them.",
           "do": [
             {
               "type": "input:id",
@@ -81,71 +81,31 @@
       "beats": [
         {
           "id": "read",
-          "say": "The first step calls the statements reader, a capability the catalogue already has, so we bind it and write nothing of our own.",
+          "say": "The first step calls the statements reader, a capability the catalogue already has. We name the step and what it calls, and its request is the expression we write next.",
           "do": [
             {
-              "click": "add:operation"
+              "click": "capability"
             },
             {
-              "click": "opt:step:invocation"
+              "click": "act:write-step"
             },
             {
-              "type": "input:find",
-              "text": "read-yahoo"
-            },
-            {
-              "click": "pick:read-yahoo-financial-statements"
-            },
-            {
-              "type": "input:name",
+              "type": "input:stepName",
               "text": "read-statements"
             },
             {
-              "click": "ok"
+              "type": "input:stepCall",
+              "text": "read-yahoo-financial-statements"
             }
           ]
         },
         {
           "id": "request",
-          "say": "Its request is composed in S E J. The form wrote a first version, and the editor shows it. We cut it down to what the reader needs, the ticker, read from the input.",
+          "say": "We type the request's expression into the editor, and it lands in colour. It builds an object with one member, the ticker, read from the input. The preview shows the reader gets the ticker.",
           "do": [
             {
-              "click": "tile:op-request"
-            },
-            {
-              "click": "act:sej"
-            },
-            {
-              "wait": 700
-            },
-            {
-              "click": "sej-remove:fields/executionTarget"
-            },
-            {
-              "click": "sej-remove:fields/executionNamespace"
-            },
-            {
-              "click": "sej-remove:fields/executionScenario"
-            },
-            {
-              "click": "sej-remove:fields/inputType"
-            },
-            {
-              "click": "sej-remove:fields/dispatchRequest"
-            },
-            {
-              "type": "input:sejKey",
-              "text": "ticker"
-            },
-            {
-              "click": "sej-add:fields"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@fields/ticker@path",
-              "text": "ticker"
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"}}}"
             },
             {
               "type": "input:sejInput",
@@ -161,7 +121,7 @@
         },
         {
           "id": "saved",
-          "say": "Saving it makes that expression the step's request, and the preview showed the reader gets the ticker.",
+          "say": "Saving it creates the step. The circuit is drawn from the expression: a step that calls the statements reader, with a wire from the ticker the expression reads.",
           "do": [
             {
               "click": "ok"
@@ -173,130 +133,21 @@
         },
         {
           "id": "share",
-          "say": "The second step works out the share. It names the operating cash, and capital spending taken from zero to make it positive. Then it multiplies by ten thousand and divides.",
+          "say": "The second step is written as its expression too. It names the operating cash, and capital spending taken from zero to make it positive. Then it multiplies by ten thousand and divides.",
           "do": [
             {
-              "click": "add:operation"
+              "click": "capability"
             },
             {
-              "click": "opt:step:transform"
+              "click": "act:write-step"
             },
             {
-              "type": "input:name",
+              "type": "input:stepName",
               "text": "work-share"
             },
             {
-              "click": "ok"
-            },
-            {
-              "click": "act:sej"
-            },
-            {
-              "wait": 500
-            },
-            {
-              "click": "sej-op:let"
-            },
-            {
-              "type": "input:sejKey",
-              "text": "cfo"
-            },
-            {
-              "click": "sej-add:bindings"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@bindings/cfo@path",
-              "text": "read-statements.cashFlow.operatingCashFlow.0"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "type": "input:sejKey",
-              "text": "capex"
-            },
-            {
-              "click": "sej-add:bindings"
-            },
-            {
-              "click": "sej-op:subtract"
-            },
-            {
-              "click": "sej-go:bindings/capex/left"
-            },
-            {
-              "type": "input:sej@bindings/capex/left@value",
-              "text": "0"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-go:bindings/capex/right"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@bindings/capex/right@path",
-              "text": "read-statements.cashFlow.capitalExpenditure.0"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-go:value"
-            },
-            {
-              "click": "sej-op:divide"
-            },
-            {
-              "click": "sej-go:value/left"
-            },
-            {
-              "click": "sej-op:multiply"
-            },
-            {
-              "click": "sej-go:value/left/left"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@value/left/left@from",
-              "text": "capex"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-go:value/left/right"
-            },
-            {
-              "type": "input:sej@value/left/right@value",
-              "text": "10000"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-go:value/right"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@value/right@from",
-              "text": "cfo"
+              "type": "input:sej",
+              "text": "{\"op\":\"let\",\"bindings\":{\"cfo\":{\"op\":\"path\",\"path\":\"read-statements.cashFlow.operatingCashFlow.0\"},\"capex\":{\"op\":\"subtract\",\"left\":{\"op\":\"literal\",\"value\":0},\"right\":{\"op\":\"path\",\"path\":\"read-statements.cashFlow.capitalExpenditure.0\"}}},\"value\":{\"op\":\"divide\",\"left\":{\"op\":\"multiply\",\"left\":{\"op\":\"path\",\"from\":\"capex\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":10000}},\"right\":{\"op\":\"path\",\"from\":\"cfo\",\"path\":\"\"}}}"
             },
             {
               "wait": 700
@@ -321,7 +172,7 @@
         },
         {
           "id": "kept",
-          "say": "We save it, and the circuit now reads the statements and works out the share.",
+          "say": "We save it, and the circuit draws a second step, wired from the statements it reads.",
           "do": [
             {
               "click": "ok"
@@ -339,61 +190,30 @@
       "beats": [
         {
           "id": "light-add",
-          "say": "The outcomes come next. Light is the first one, and the circuit finds at once that nothing selects it.",
+          "say": "Outcomes are written as their expressions too. We name the first one, light, and it exists once the expression that selects it is saved.",
           "do": [
             {
-              "click": "add:variant"
+              "click": "capability"
             },
             {
-              "type": "input:id",
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
               "text": "CAPITAL_LIGHT"
             },
             {
               "click": "opt:classification:success"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "wait": 900
             }
           ]
         },
         {
           "id": "light",
-          "say": "The editor takes what selects it, a share below four thousand basis points. There's no less than operator, so we write four thousand as greater than the share.",
+          "say": "We type what selects it, a share below four thousand basis points. There's no less than operator, so we write four thousand as greater than the share. Saving it draws the outcome, wired from the step it reads.",
           "do": [
             {
-              "click": "act:sej"
-            },
-            {
-              "wait": 500
-            },
-            {
-              "click": "sej-op:greater-than"
-            },
-            {
-              "click": "sej-go:left"
-            },
-            {
-              "click": "sej-op:literal"
-            },
-            {
-              "type": "input:sej@left@value",
-              "text": "4000"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-go:right"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@right@path",
-              "text": "work-share"
+              "type": "input:sej",
+              "text": "{\"op\":\"greater-than\",\"left\":{\"op\":\"literal\",\"value\":4000},\"right\":{\"op\":\"path\",\"path\":\"work-share\"}}"
             },
             {
               "type": "input:sejInput",
@@ -412,23 +232,20 @@
         },
         {
           "id": "heavy-add",
-          "say": "Heavy is the second outcome.",
+          "say": "Heavy is the second outcome, named the same way.",
           "do": [
             {
-              "click": "add:variant"
+              "click": "capability"
             },
             {
-              "type": "input:id",
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
               "text": "CAPITAL_HEAVY"
             },
             {
               "click": "opt:classification:success"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "wait": 900
             }
           ]
         },
@@ -437,36 +254,8 @@
           "say": "It's selected when the share is more than four thousand. On a heavy sample of fifty two hundred the preview answers true.",
           "do": [
             {
-              "click": "act:sej"
-            },
-            {
-              "wait": 500
-            },
-            {
-              "click": "sej-op:greater-than"
-            },
-            {
-              "click": "sej-go:right"
-            },
-            {
-              "click": "sej-op:literal"
-            },
-            {
-              "type": "input:sej@right@value",
-              "text": "4000"
-            },
-            {
-              "click": "sej-up"
-            },
-            {
-              "click": "sej-go:left"
-            },
-            {
-              "click": "sej-op:path"
-            },
-            {
-              "type": "input:sej@left@path",
-              "text": "work-share"
+              "type": "input:sej",
+              "text": "{\"op\":\"greater-than\",\"left\":{\"op\":\"path\",\"path\":\"work-share\"},\"right\":{\"op\":\"literal\",\"value\":4000}}"
             },
             {
               "type": "input:sejInput",
