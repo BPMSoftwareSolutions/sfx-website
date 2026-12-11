@@ -129,7 +129,7 @@ export function mount(cm, q) {
     for (const a of b.do) {
       live(t);
       if (a.wait) { await sleep(a.wait / speed(), t); continue; }
-      const target = a.click ?? a.type ?? a.hover ?? a.menu;
+      const target = a.click ?? a.type ?? a.paste ?? a.hover ?? a.menu;
       const el = await find(target, t);
       if (a.hover) {
         await moveTo(el, t);
@@ -155,6 +155,13 @@ export function mount(cm, q) {
           const done = cm.dispatch(c, target);
           if (a.await !== false) await done;
         }
+        live(t);
+      } else if (a.paste) {
+        // A paste lands whole, at once, the way the clipboard does.
+        await moveTo(el, t);
+        ripple();
+        cm.type(/** @type {string} */ (el.dataset.form), a.text);
+        await sleep(P.click / speed(), t);
         live(t);
       } else if (a.type) {
         await moveTo(el, t);

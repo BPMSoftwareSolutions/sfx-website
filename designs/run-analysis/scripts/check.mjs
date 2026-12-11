@@ -183,17 +183,26 @@ if (on('reveal')) {
   // Every scene that draws a circuit has the person click one of its components, and the screen then reveals what it holds.
   const found2 = [];
   const { view, activeOf } = await import('../js/app.js');
+  const { inspected } = await import('../js/views/run.js');
   const partClick = /^(operation|slot|provider|model|variant|field):|^(then|given|event|unmatched)$/;
   for (const [id, scene] of Object.entries(D.scenes)) {
-    let S = replay(D, scene, 0), drew = false, revealed = false;
+    let S = replay(D, scene, 0), drew = false, revealed = false, revealedExpr = false, holdsAny = false;
     for (const b of beatsOf(scene)) {
       for (const a of b.do) {
         const was = view(S, D);
         S = act(S, a, D, was);
         if (/cx-canvas/.test(was)) drew = true;
+        if (/cx-canvas/.test(was)) {
+          const t = activeOf(S);
+          if (t?.run) holdsAny ||= inspected(S, D, t.run, S.now).execs.some((/** @type {any} */ e) => (D.circuits[e.cap]?.operations ?? []).some((/** @type {any} */ d) => d.kind === 'transformation' && /^\s*\{\s*"expression"/.test(d.binding)));
+        }
         if (/cx-canvas/.test(was) && typeof a.click === 'string' && partClick.test(a.click) && view(S, D).includes(word(D, 'run.lens.sejH', { part: a.click }))) revealed = true;
+        const after = typeof a.click === 'string' && partClick.test(a.click) ? view(S, D) : '';
+        const at = after.indexOf(word(D, 'run.lens.sejH', { part: a.click }));
+        if (at >= 0 && /wb-ls-syn-/.test(after.slice(at, after.indexOf('</section>', at)))) revealedExpr = true;
       }
     }
+    if (drew && holdsAny && !revealedExpr) found2.push(`${id}: a circuit it draws holds an expression, and no click reveals one in colour`);
     if (drew && !revealed) found2.push(`${id}: draws a circuit and never has the person click a component to reveal its expression`);
   }
   report('every scene that draws a circuit has a beat where a click on a component reveals the expression it holds', found2);

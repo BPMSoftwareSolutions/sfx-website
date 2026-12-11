@@ -18,6 +18,7 @@ import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
 import { stripOf, stripPanelOf } from './strip.js';
+import { writtenOf } from './written.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -182,6 +183,9 @@ function commit(S, D) {
     // A step is written as its expression: the step, and what it calls, are made by saving it.
     const name = String(f.stepName).trim(), call = String(f.stepCall ?? '').trim();
     const made = stepEditsOf(S, D, cap, { step: call ? 'invocation' : 'transform', name, target: call || null }, null);
+    // Each step has the slots its expressions need: the request composed on one, the call sent from another, a value worked out on its own.
+    const slotOf = (/** @type {string} */ id) => id === `${cap}-${name}-request-port` ? `${cap}-${name}-request` : id === `${cap}-dispatch-port` || id === `${cap}-${name}-port` ? `${cap}-${name}` : id;
+    for (const e of made.edits) { if (e.kind === 'slot') e.value = { ...e.value, id: slotOf(e.value.id) }; if (e.kind === 'operation') e.value = { ...e.value, slot: slotOf(e.value.slot) }; }
     const S1 = edit(S, made.edits, D);
     const r = sejCommit({ ...S1, editor: { ...ed, key: `op:${call ? `${name}-request` : name}` } }, D);
     return { ...edit(S1, r.edits, D), editor: null, form: {}, sel: `operation:${name}` };
@@ -523,13 +527,15 @@ function foundOf(S, D) {
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
   const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === S.cap);
-  const lay = layoutCircuit(c, roles, D.look.layout, { edit: true });
+  // A capability written as its expressions is drawn as the circuit those expressions create (js/written.js).
+  const written = writtenOf(S.E, D, S.cap);
+  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true });
   const last = S.last[S.cap];
   const lights = last ? lightsOf(S.E, D, S.cap, last, null) : new Map();
   const W = D.surface.circuit;
   const observed = last ? fill(W.observed, { id: last.outcome.id, n: last.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: last.steps.length }) : null;
   const lit = !S.sel && S.panel === 'trace' && !!S.level;
-  const svg = drawCircuit(lay, { D, models: modelsOf(S.E, D), c, cap: S.cap, sel: S.sel && S.sel !== 'capability' ? S.sel : null, related: S.sel || lit ? relatedOf(S, D, lay) : new Set(), lit, findings: foundOf(S, D), lights, observed });
+  const svg = drawCircuit(lay, { D, models: modelsOf(S.E, D), c: written ?? c, cap: S.cap, sel: S.sel && S.sel !== 'capability' ? S.sel : null, related: S.sel || lit ? relatedOf(S, D, lay) : new Set(), lit, findings: foundOf(S, D), lights, observed });
   return { lay, svg, lights };
 }
 

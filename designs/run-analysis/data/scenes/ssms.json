@@ -355,13 +355,18 @@
         },
         {
           "id": "reveal-step",
-          "say": "Click the prepare step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
-          "do": [{"click":"operation:prepare"}]
+          "say": "The run reads the page through a scrape circuit nested in it. Open it and click the credential step. The step exists because of the expression the panel shows in colour.",
+          "do": [{"click":"exec:5"},{"click":"operation:prepare-credential"}]
         },
         {
           "id": "reveal-binding",
-          "say": "Then click the platform provider. The same panel answers for the binding, with what it holds and what the run recorded for it.",
-          "do": [{"click":"provider:ScenarioKernel.NodePlatform"}]
+          "say": "Then click its binding. The panel answers with the same expression and what the run recorded for it.",
+          "do": [{"click":"slot:scrape-web-page-prepare-credential"}]
+        },
+        {
+          "id": "reveal-back",
+          "say": "Then go back to the run's own circuit from the path above it, and the run carries on where it was.",
+          "do": [{"click":"exec:root"}]
         }
       ]
     }

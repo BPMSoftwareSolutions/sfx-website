@@ -22,7 +22,7 @@ import { programOfDeclaration, sejOf } from './sej-view.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
-import { declBehind, declOf, declStatus } from './declare.js';
+import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
 import { declareEditorOf, declareCommit, declareStep, runBlockOf } from './declare-draw.js';
 
 /** An authored make stands authored. @param {any} S @param {any} m */
@@ -123,7 +123,7 @@ export function consumerStep(T, c, D, S) {
   if (c.show) return { ...T, view: 'catalogue', sel: c.show, editor: null, panel: null, form: {} };
   const C = consumerOf(S, D);
   if (!C) return null;
-  const dc = declareStep(T, c);
+  const dc = declareStep(T, c, D);
   if (dc) return dc;
   if (c.commit && S.editor?.declare) return declareCommit(T, D, S, makeOf(C, declOf(D, S.editor.declare)?.command ?? null)?.meets[0] ?? '');
   if (c.make) {
@@ -299,6 +299,7 @@ export function consumerLensOf(S, D) {
     const dec = m.kind === 'command' ? declBehind(D, m.id) : null;
     if (dec) {
       const Wd = W.declare, ds = declStatus(S, dec.id), Sd = Wd.status[ds];
+      for (const p of declsBehind(D, m.id).filter((x) => x.providerOf)) { const Sp = Wd.status[declStatus(S, p.id)]; tiles.push(tile(`need-declared:${p.id}`, { word: Wd.providerTile, glyph: Sp.glyph, value: p.id, sub: Sp.word, tone: Sp.tone, pop: `${p.word}\n\n${Sp.about}` })); }
       tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
       if (S.ran?.id === dec.id) extra += runBlockOf(S, D, dec);
     }
@@ -312,7 +313,8 @@ export function consumerLensOf(S, D) {
     else if (m.kind === 'sql') acts.push(act(D, 'open', { sql: m.db }));
     if (dec) {
       acts.push(act(D, 'run', { run: dec.id }, { primary: declStatus(S, dec.id) === 'served' }));
-      if (declStatus(S, dec.id) === 'open') acts.push(act(D, 'declare', { declare: dec.id }, { primary: !!S.ran }));
+      const next = declNext(S, D, m.id);
+      if (next) acts.push(act(D, 'declare', { declare: next.id }, { primary: !!S.ran }));
     }
     if (n.seen.length || used.length) acts.push(visit(D, C, n.seen[0] ?? used[0].id));
   } else {

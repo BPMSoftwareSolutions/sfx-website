@@ -66,13 +66,18 @@
         },
         {
           "id": "reveal-step",
-          "say": "Click the compose step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
-          "do": [{"click":"operation:compose"}]
+          "say": "The model call goes out through the exchange circuit nested in the run. Open it and click the step that builds the credential request. The step exists because of the expression the panel shows in colour.",
+          "do": [{"click":"exec:8"},{"click":"operation:credential-request"}]
         },
         {
           "id": "reveal-binding",
-          "say": "Then click the exchange binding. The same panel answers for the binding, with what it holds and what the run recorded for it.",
-          "do": [{"click":"slot:ask-model-exchange"}]
+          "say": "Then click its binding. The panel shows the same expression, since the binding is where it's declared, with the answer the run recorded.",
+          "do": [{"click":"slot:http-exchange-credential-request"}]
+        },
+        {
+          "id": "reveal-back",
+          "say": "Then go back to the run's own circuit from the path above it, and the run carries on where it was.",
+          "do": [{"click":"exec:root"}]
         }
       ]
     },

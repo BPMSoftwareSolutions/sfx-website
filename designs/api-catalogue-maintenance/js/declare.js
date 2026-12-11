@@ -11,7 +11,7 @@
  * capability or a command: it is all data. Pure: the same in the browser and in Node.
  */
 import { fillAll } from '../../circuit-maintenance/js/model.js';
-import { circuitOfSej } from '../../circuit-maintenance/js/from-sej.js';
+import { bindAsProvider, circuitDocOfSej, circuitOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { programOfCircuit, programOfDeclaration, trialOfCircuit, worked } from './sej-view.js';
 import { sha256 } from './sha256.js';
 
@@ -19,8 +19,14 @@ import { sha256 } from './sha256.js';
 export const declsOf = (D) => Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []);
 /** A declaration, by the capability it declares. @param {any} D @param {string | null} id */
 export const declOf = (D, id) => declsOf(D).find((d) => d.id === id) ?? null;
-/** The declaration behind a command. @param {any} D @param {string | null} command */
-export const declBehind = (D, command) => declsOf(D).find((d) => d.command === command) ?? null;
+/** Every declaration behind a command, in the order they are authored: a capability that is the provider of another's call step comes before it. @param {any} D @param {string | null} command */
+export const declsBehind = (D, command) => declsOf(D).filter((d) => d.command === command);
+/** The declaration the command calls: the one that is not the provider of another's call step. @param {any} D @param {string | null} command */
+export const declBehind = (D, command) => declsBehind(D, command).find((d) => !d.providerOf) ?? null;
+/** The next declaration behind a command that is still open to author (its providers come first). @param {any} S @param {any} D @param {string | null} command */
+export const declNext = (S, D, command) => declsBehind(D, command).find((d) => declStatus(S, d.id) === 'open') ?? null;
+/** The declarations that are the providers of a declaration's call steps, each with the step it is bound into. @param {any} D @param {any} dec @returns {{ step: string, dec: any }[]} */
+export const providedTo = (D, dec) => declsBehind(D, dec.command).filter((d) => d.providerOf?.declaration === dec.id).map((d) => ({ step: d.providerOf.step, dec: d }));
 
 /** A value as canonical JSON: keys in order. @param {any} v @returns {string} */
 export const canonical = (v) => (Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v));
@@ -36,19 +42,50 @@ export function declStatus(S, id) {
 }
 
 /** The SEJ program of a declaration, as far as it is written (all of it with no count). @param {any} dec @param {number} [k] */
-export const programOf = (dec, k = Infinity) => { const w = writingsOf(dec).slice(0, k); return programOfDeclaration({ sej: { steps: w.filter((x) => x.step).map((x) => x.step), outcomes: w.filter((x) => x.outcome).map((x) => x.outcome) } }); };
+export const programOf = (F, dec, k = Infinity) => { const w = writingsOf(F, dec).slice(0, k); return programOfDeclaration({ sej: { steps: w.filter((x) => x.step).map((x) => x.step), outcomes: w.filter((x) => x.outcome).map((x) => x.outcome) } }); };
 
-/** What a person writes, in order: each step's expression (the request it hands its provider, or the value it works out), then what selects each outcome. @param {any} dec @returns {{ step?: any, outcome?: any }[]} */
-export const writingsOf = (dec) => [...dec.declaration.sej.steps.map((/** @type {any} */ step) => ({ step })), ...dec.declaration.sej.outcomes.map((/** @type {any} */ outcome) => ({ outcome }))];
+/** What a person writes, in order, as the flow says (data/flow.json writings): each a part of the declaration, named by what it is. @param {any} F the flow @param {any} dec @returns {Record<string, any>[]} */
+export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) => dec.declaration.sej[w.from].map((/** @type {any} */ x) => ({ [w.as]: x })));
 
 /** The source the circuit is drawn from: the given fields and the first k expressions written. @param {any} dec @param {number} [k] */
-export function sourceOf(dec, k = Infinity) {
-  const w = writingsOf(dec).slice(0, k);
-  return { id: dec.id, given: dec.declaration.given.fields.map((/** @type {any} */ f) => ({ name: f.name })), steps: w.filter((x) => x.step).map((x) => ({ name: x.step.name, provider: x.step.kind === 'invocation' ? x.step.provider.id : null, expression: x.step.expression })), outcomes: w.filter((x) => x.outcome).map((x) => ({ id: x.outcome.id, when: x.outcome.when })) };
+export function sourceOf(F, dec, k = Infinity) {
+  const w = writingsOf(F, dec).slice(0, k);
+  return { id: dec.id, intent: dec.declaration.intent, given: dec.declaration.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, schema: f.schema })), steps: w.filter((x) => x.step).map((x) => ({ name: x.step.name, provider: x.step.kind === 'invocation' ? x.step.provider.id : null, expression: x.step.expression })), outcomes: w.filter((x) => x.outcome).map((x) => ({ id: x.outcome.id, when: x.outcome.when, classification: x.outcome.classification })) };
+}
+
+/** What the person types or pastes for one writing, as the flow's `written` reads it from the declaration. @param {any} F @param {Record<string, any>} w */
+export function writtenOf(F, w) {
+  const as = Object.keys(w)[0], at = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o);
+  return Object.fromEntries(Object.entries(F.written[as]).map(([k, p]) => [k, at(w[as], /** @type {string} */ (p))]).filter(([, v]) => v !== undefined));
+}
+/** The text a scene types or pastes for a writing: its JSON, as the person would write it. @param {any} F @param {Record<string, any>} w */
+export const textOf = (F, w) => JSON.stringify(writtenOf(F, w), null, F.expression.indent);
+
+/** The circuit document the first k expressions resolve into, whole under the circuit contract, as the circuit engine draws every circuit. @param {any} dec @param {number} [k] */
+export const docOf = (F, dec, k = Infinity) => circuitDocOfSej(sourceOf(F, dec, k));
+
+/**
+ * The fractal, every time a capability becomes the provider of another's call step: the circuit before, the circuit after with the capability
+ * bound in the step's slot through its port, and where it arrived. A declaration binds the capabilities that are providers of its steps
+ * (each earlier one into its own step), and the command it serves binds it into the step that calls it.
+ * @param {any} S @param {any} D @param {any} dec @returns {{ kind: 'inner' | 'command', of: string, step: string, provider: string, before: any, after: any, binding: { slot: string, platform: string, port: string, provider: string } }[]}
+ */
+export function bindingsOf(S, D, dec) {
+  const F = D.flow;
+  /** @type {any[]} */
+  const out = providedTo(D, dec).map(({ step, dec: p }) => {
+    const before = docOf(F, dec), r = bindAsProvider(before, step, docOf(F, p));
+    return { kind: 'inner', of: dec.id, step, provider: p.id, before, after: r.doc, binding: r.binding };
+  });
+  if (dec.bind) {
+    const before = S.E.circuits[dec.command], r = bindAsProvider(before, dec.bind.step, docOf(F, dec));
+    out.push({ kind: 'command', of: dec.command, step: dec.bind.step, provider: dec.id, before, after: r.doc, binding: r.binding });
+  }
+  return out;
 }
 
 /** The circuit the first k expressions create. @param {any} dec @param {number} [k] */
-export const circuitOfDecl = (dec, k = Infinity) => circuitOfSej(sourceOf(dec, k));
+export const circuitOfDecl = (F, dec, k = Infinity) => circuitOfSej(sourceOf(F, dec, k));
 
 /** A declaration's fixture worked out on the kernels' evaluator. @param {any} dec @param {number} i */
 export function fixtureRun(dec, i) {
@@ -102,8 +139,8 @@ export function checksOf(D, dec, typed) {
 export function bindEdits(S, D, dec) {
   const c = S.E.commands.find((/** @type {any} */ x) => x.id === dec.command);
   /** @type {any[]} */
-  const edits = dec.bind.edits.map((/** @type {any} */ e) => ({ verb: 'set', cap: dec.command, ...e, value: fillAll(e.value, { digest: digestOf(dec) }) }));
-  if (c && !c.fixtures.some((/** @type {any} */ f) => JSON.stringify(f.input) === JSON.stringify(dec.run.input))) edits.push({ verb: 'set', cap: dec.command, kind: 'command', key: dec.command, field: 'fixtures', value: [...c.fixtures, { input: dec.run.input, expected: null, outcome: dec.run.outcome, from: dec.run.from }] });
+  const edits = (dec.bind?.edits ?? []).map((/** @type {any} */ e) => ({ verb: 'set', cap: dec.command, ...e, value: fillAll(e.value, { digest: digestOf(dec) }) }));
+  if (c && dec.run && !c.fixtures.some((/** @type {any} */ f) => JSON.stringify(f.input) === JSON.stringify(dec.run.input))) edits.push({ verb: 'set', cap: dec.command, kind: 'command', key: dec.command, field: 'fixtures', value: [...c.fixtures, { input: dec.run.input, expected: null, outcome: dec.run.outcome, from: dec.run.from }] });
   return edits;
 }
 

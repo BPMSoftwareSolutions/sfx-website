@@ -124,7 +124,7 @@
         },
         {
           "id": "reveal-step",
-          "say": "Click the read step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
+          "say": "Click the read step on the circuit. Nothing in this circuit holds an expression, so the panel says so and says what the step is instead.",
           "do": [{"click":"operation:read"}]
         },
         {

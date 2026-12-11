@@ -1545,6 +1545,8 @@
         "catalogue": "A catalogue capability"
       },
       "providers": "The provider each step binds",
+      "providerTile": "Its provider",
+      "languages": "The languages it names",
       "contract": {
         "note": "The capability is written whole. First its id, which is the target the command names, then what it is given and what it answers.",
         "id": "Its id",
@@ -1556,12 +1558,20 @@
         "then": "What it answers, under {contract}"
       },
       "write": {
-      "note": "The capability is written as its expressions, one at a time, and its circuit is drawn from them. Writing a request to a provider puts that step on the circuit. An expression that reads another step's answer puts a wire between them. Writing what selects an outcome puts the outcome on it.",
-      "button": "Write the next expression", "done": "Every expression is written", "just": "Just written",
-      "request": "{name}: the request it hands to {provider}", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
-      "circuit": "The circuit these expressions draw", "empty": "Nothing is on the circuit yet: it appears as the first expression is written.",
-      "previewOn": "Worked out on", "fixture": "Fixture {n} · {outcome}", "sej": "The SEJ of {id}, worked out on the fixture"
-    },
+        "note": "The capability is written as its expressions, one at a time, typed or pasted into the editor. Resolve reads the expression and puts what it creates on the circuit the circuit engine draws: the step and its slot, the provider bound there, a wire for each answer it reads, an outcome for each selection.",
+        "field": "The next expression, typed or pasted",
+        "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.",
+        "resolve": "Resolve into the circuit",
+        "done": "Every expression is written",
+        "said": {
+          "json": "That isn't JSON the kernels can read, so nothing was resolved.",
+          "other": "That is not the next expression this capability is written with, so nothing was resolved.",
+          "done": "Every expression is already written."
+        },
+        "request": "{name}: the request it hands to {provider}", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
+        "circuit": "The circuit these expressions resolve into", "empty": "Nothing is on the circuit yet but its input and what it answers: each expression adds its parts as it is resolved.",
+        "previewOn": "Worked out on", "fixture": "Fixture {n} · {outcome}", "sej": "The expression of {id}, worked out on the fixture"
+      },
     "fixtures": {
         "note": "Each fixture is an input, the answer each call would give as SEJ over what the run holds so far, and the outcome the SEJ must select. A file one reads is held by its SHA-256.",
         "from": "from {at}",
@@ -1606,7 +1616,14 @@
         "digest": "The digest it is pinned to",
         "pointers": "Where {command}'s circuit changes",
         "fixture": "{command} gains this fixture, which ends at {outcome}, so activation runs it too.",
-        "sej": "The SEJ of {command}, before and after, worked out on its fixture"
+        "noteProvider": "{id} is not pinned on the command: {by} binds it as the provider of its step {step}, through its port into that step's slot. Here is its circuit, ready to arrive there.",
+        "arrives": "It arrives in slot {slot} of {platform}, through its port {port}, as the provider {provider}.",
+        "fractal": {
+          "command": "{provider} becomes the provider of {of}'s call step {step}",
+          "inner": "{provider} becomes the provider of {of}'s step {step}",
+          "ready": "{id} is ready to be bound as the provider of {by}'s step {step}"
+        },
+        "sej": "The expression of {command}, before and after, worked out on its fixture"
       },
       "run": {
         "title": "Run {command} on its fixture",

@@ -126,6 +126,21 @@
               "click": "live:reconnect"
             }
           ]
+        },
+        {
+          "id": "reveal-step",
+          "say": "The run reads the page through a scrape circuit nested in it. Open it and click the credential step. The step exists because of the expression the panel shows in colour.",
+          "do": [{"click":"exec:5"},{"click":"operation:prepare-credential"}]
+        },
+        {
+          "id": "reveal-binding",
+          "say": "Then click its binding. The panel answers with the same expression and what the run recorded for it.",
+          "do": [{"click":"slot:scrape-web-page-prepare-credential"}]
+        },
+        {
+          "id": "reveal-back",
+          "say": "Then go back to the run's own circuit from the path above it, and the run carries on where it was.",
+          "do": [{"click":"exec:root"}]
         }
       ]
     },

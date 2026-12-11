@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story', 'platform', 'scale'];
+export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story', 'platform', 'scale', 'flow'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */

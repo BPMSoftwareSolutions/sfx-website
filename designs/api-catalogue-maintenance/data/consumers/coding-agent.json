@@ -14,39 +14,188 @@
   },
   "every": {
     "about": "Every use case is a conversation: it is listed, read, followed and sent to, kept with the person in the identity database, and worked by OV3 turn by turn.",
-    "needs": ["list-conversations", "read-conversation", "follow-conversations", "send-message", "conversation-store", "agent-turns"]
+    "needs": [
+      "list-conversations",
+      "read-conversation",
+      "follow-conversations",
+      "send-message",
+      "conversation-store",
+      "agent-turns"
+    ]
   },
   "lanes": [
-    { "id": "command", "word": "Commands", "glyph": "route", "about": "A command of the catalogue: its route, or POST /runs, and its circuit answering from an estate capability, with fixtures taken from the coding agent's own examples. Served once a catalogue that names it is active." },
-    { "id": "foundation", "word": "Foundations", "glyph": "basis", "about": "An addition to a contract the catalogue publishes: the circuit specification, SEJ, the reading profiles, the runtime or OV3's turn. Published in a generation with its fixtures, which every kernel answers alike, and served once that generation is active." },
-    { "id": "sql", "word": "Stores", "glyph": "database", "about": "Tables and procedures run in SQL against the estate or the identity database, whole, with F5. Served once every object stands created." },
-    { "id": "authored", "word": "Authored", "glyph": "compose", "about": "A capability the catalogue authors through its own authoring command, and the estate only stores." },
-    { "id": "own", "word": "Its own screens", "glyph": "desktop", "about": "A change the coding agent draws on its own screens, in the app: nothing the catalogue makes." }
+    {
+      "id": "command",
+      "word": "Commands",
+      "glyph": "route",
+      "about": "A command of the catalogue: its route, or POST /runs, and its circuit answering from an estate capability, with fixtures taken from the coding agent's own examples. Served once a catalogue that names it is active."
+    },
+    {
+      "id": "foundation",
+      "word": "Foundations",
+      "glyph": "basis",
+      "about": "An addition to a contract the catalogue publishes: the circuit specification, SEJ, the reading profiles, the runtime or OV3's turn. Published in a generation with its fixtures, which every kernel answers alike, and served once that generation is active."
+    },
+    {
+      "id": "sql",
+      "word": "Stores",
+      "glyph": "database",
+      "about": "Tables and procedures run in SQL against the estate or the identity database, whole, with F5. Served once every object stands created."
+    },
+    {
+      "id": "authored",
+      "word": "Authored",
+      "glyph": "compose",
+      "about": "A capability the catalogue authors through its own authoring command, and the estate only stores."
+    },
+    {
+      "id": "own",
+      "word": "Its own screens",
+      "glyph": "desktop",
+      "about": "A change the coding agent draws on its own screens, in the app: nothing the catalogue makes."
+    }
   ],
-  "domains": ["agent", "authoring", "code"],
+  "domains": [
+    "agent",
+    "authoring",
+    "code"
+  ],
   "contracts": {
-    "circuit": { "word": "The scenario circuit specification", "glyph": "contract", "about": "What every circuit is held to, a command's and a capability's: its given, its steps and how each runs, its slots and providers, its then.", "kernels": true },
-    "sej": { "word": "SEJ, the expressions the kernels evaluate", "glyph": "braces", "about": "The expression language a step's request, a selection and a transformation are written in, evaluated alike by the C#, Java, Node and Python kernels.", "kernels": true },
-    "profiles": { "word": "Reading profiles, and what code becomes", "glyph": "ledger", "about": "The rules a reading of code follows for each language and framework, and what each construct becomes in a circuit, kept by revision.", "kernels": false },
-    "runtime": { "word": "The in-process runtime", "glyph": "nest", "about": "The module each language's code calls a capability through, reading each declaration once by its digest and running it in the code's own process.", "kernels": true },
-    "turn": { "word": "OV3's turn", "glyph": "loop", "about": "How OV3 works a turn of a conversation: its checkpoints, what it says as it goes, and what each line pins.", "kernels": false }
+    "circuit": {
+      "word": "The scenario circuit specification",
+      "glyph": "contract",
+      "about": "What every circuit is held to, a command's and a capability's: its given, its steps and how each runs, its slots and providers, its then.",
+      "kernels": true
+    },
+    "sej": {
+      "word": "SEJ, the expressions the kernels evaluate",
+      "glyph": "braces",
+      "about": "The expression language a step's request, a selection and a transformation are written in, evaluated alike by the C#, Java, Node and Python kernels.",
+      "kernels": true
+    },
+    "profiles": {
+      "word": "Reading profiles, and what code becomes",
+      "glyph": "ledger",
+      "about": "The rules a reading of code follows for each language and framework, and what each construct becomes in a circuit, kept by revision.",
+      "kernels": false
+    },
+    "runtime": {
+      "word": "The in-process runtime",
+      "glyph": "nest",
+      "about": "The module each language's code calls a capability through, reading each declaration once by its digest and running it in the code's own process.",
+      "kernels": true
+    },
+    "turn": {
+      "word": "OV3's turn",
+      "glyph": "loop",
+      "about": "How OV3 works a turn of a conversation: its checkpoints, what it says as it goes, and what each line pins.",
+      "kernels": false
+    }
   },
   "shared": {
-    "author-capability": { "seen": ["pickup#created", "pickup#edited", "correction#branch", "dividend#built", "node#authored", "python#authored", "csharp#authored", "java#authored", "reuse#declared"] },
-    "store-declaration": { "seen": ["pickup#created", "pickup#edited", "correction#branch", "dividend#built", "node#authored", "python#authored", "csharp#authored", "java#authored", "reuse#declared"] },
-    "search-catalogue": { "seen": ["pickup#found", "dividend#searched", "node#bound", "python#bound", "csharp#bound", "java#bound"] },
-    "read-declaration": { "seen": ["pickup#edit-open", "pickup#later", "correction#edit", "correction#revisions", "correction#compare"] },
-    "verify": { "seen": ["pickup#finished"] },
-    "decimal-arithmetic": { "seen": ["python#msft", "python#where"] }
+    "author-capability": {
+      "seen": [
+        "pickup#created",
+        "pickup#edited",
+        "correction#branch",
+        "dividend#built",
+        "node#authored",
+        "python#authored",
+        "csharp#authored",
+        "java#authored",
+        "reuse#declared"
+      ]
+    },
+    "store-declaration": {
+      "seen": [
+        "pickup#created",
+        "pickup#edited",
+        "correction#branch",
+        "dividend#built",
+        "node#authored",
+        "python#authored",
+        "csharp#authored",
+        "java#authored",
+        "reuse#declared"
+      ]
+    },
+    "search-catalogue": {
+      "seen": [
+        "pickup#found",
+        "dividend#searched",
+        "node#bound",
+        "python#bound",
+        "csharp#bound",
+        "java#bound"
+      ]
+    },
+    "read-declaration": {
+      "seen": [
+        "pickup#edit-open",
+        "pickup#later",
+        "correction#edit",
+        "correction#revisions",
+        "correction#compare"
+      ]
+    },
+    "verify": {
+      "seen": [
+        "pickup#finished"
+      ]
+    },
+    "decimal-arithmetic": {
+      "seen": [
+        "python#msft",
+        "python#where"
+      ]
+    }
   },
   "capabilities": [
-    { "id": "run-in-sandbox", "word": "Run code, or an application, sandboxed", "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it." },
-    { "id": "compose-declaration", "word": "Compose a declaration whole", "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls." },
-    { "id": "compare-kernel-evidence", "word": "Compare the kernels’ evidence", "what": "Runs a capability’s scenarios on each kernel through verify-provider-scenario, maps each kernel’s observation into one shape (kernel, input, outcome, value, runtime) in SEJ and selects COMPARABLE when every outcome agrees, DIFFERS when one does not. What verify calls." },
-    { "id": "derive-circuit-group", "word": "Derive the circuit group", "what": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form: GROUPED when more than one way in reaches the same code, which is declared once and bound by each circuit, otherwise SEPARATE. What read-repository-into-circuits calls." },
-    {"id":"verify-application-behavior","word":"Hold a service against its circuit group","what":"Runs a repository as its own application through the sandbox and its circuit group on the same examples, sets each example's two answers side by side and compares them by structural equality: same, or differs with where they part. What run-application-on-examples calls."},
-    {"id":"open-pull-request","word":"Show parity, then open the pull request","what":"Runs the codebase's own tests on the code as it was and as replaced, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests. What propose-repository-change calls."},
-    {"id":"select-capability-for-objective","word":"Pick what meets the objective, and close it when it's met","what":"Chooses the candidates whose answers meet the objective's first unmet obligation, says why each other was passed over, and checks every obligation every turn so the turn stops once the objective is fulfilled. What send-agent-message's turn calls."}
+    {
+      "id": "run-in-sandbox",
+      "word": "Run code, or an application, sandboxed",
+      "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it."
+    },
+    {
+      "id": "compose-declaration",
+      "word": "Compose a declaration whole",
+      "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls."
+    },
+    {
+      "id": "compare-kernel-evidence",
+      "word": "Compare the kernels’ evidence",
+      "what": "Runs a capability’s scenarios on each kernel through verify-provider-scenario, maps each kernel’s observation into one shape (kernel, input, outcome, value, runtime) in SEJ and selects COMPARABLE when every outcome agrees, DIFFERS when one does not. What verify calls."
+    },
+    {
+      "id": "derive-circuit-group",
+      "word": "Derive the circuit group",
+      "what": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form: GROUPED when more than one way in reaches the same code, which is declared once and bound by each circuit, otherwise SEPARATE. What read-repository-into-circuits calls."
+    },
+    {
+      "id": "verify-application-behavior",
+      "word": "Hold a service against its circuit group",
+      "what": "Runs a repository as its own application through the sandbox and its circuit group on the same examples, sets each example's two answers side by side and compares them by structural equality: same, or differs with where they part. What run-application-on-examples calls."
+    },
+    {
+      "id": "show-behavioral-parity",
+      "word": "Show behavioral parity",
+      "what": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step."
+    },
+    {
+      "id": "open-pull-request",
+      "word": "Open the pull request on the proof of parity",
+      "what": "Calls show-behavioral-parity for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential, as a draft when parity does not hold."
+    },
+    {
+      "id": "establish-fulfillment",
+      "word": "Establish fulfillment",
+      "what": "Checks every obligation of an objective and says whether each is met, with the first one that is not. The selection capability calls it as the provider of its close step, every turn, so the turn stops once the objective is met."
+    },
+    {
+      "id": "select-capability-for-objective",
+      "word": "Pick what meets the objective, and close it when it's met",
+      "what": "Chooses the candidates whose answers meet the objective's first unmet obligation, says why each other was passed over, and checks every obligation every turn so the turn stops once the objective is fulfilled. What send-agent-message's turn calls."
+    }
   ],
   "declarations": [
     {
@@ -3836,16 +3985,20 @@
       }
     },
     {
-      "id": "open-pull-request",
+      "id": "show-behavioral-parity",
       "command": "propose-repository-change",
-      "word": "Show parity, then open the pull request",
-      "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests, as a draft when parity does not hold.",
-      "returns": "opened",
+      "word": "Show behavioral parity",
+      "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step.",
+      "returns": "verdict",
+      "providerOf": {
+        "declaration": "open-pull-request",
+        "step": "proof"
+      },
       "declaration": {
-        "id": "open-pull-request",
-        "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
+        "id": "show-behavioral-parity",
+        "intent": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.",
         "given": {
-          "contract": "open-pull-request-request.v1",
+          "contract": "show-behavioral-parity-request.v1",
           "fields": [
             {
               "name": "repository",
@@ -3875,15 +4028,6 @@
               }
             },
             {
-              "name": "credential",
-              "type": "string",
-              "required": true,
-              "schema": {
-                "type": "string",
-                "pattern": "^vault:[a-z-]+$"
-              }
-            },
-            {
               "name": "tests",
               "type": "array",
               "required": true,
@@ -3901,22 +4045,17 @@
           ]
         },
         "then": {
-          "contract": "open-pull-request-result.v1",
+          "contract": "show-behavioral-parity-result.v1",
           "variants": [
             {
-              "id": "OPENED",
+              "id": "PARITY",
               "classification": "success",
-              "about": "Every test ends alike and the pull request is created ready for review."
+              "about": "Every test ends alike on the code as it was and as replaced."
             },
             {
-              "id": "OPENED_AS_DRAFT",
+              "id": "DIFFERS",
               "classification": "success",
-              "about": "The pull request is created as a draft, because a test ends differently."
-            },
-            {
-              "id": "REFUSED",
-              "classification": "failure",
-              "about": "The exchange did not create the pull request."
+              "about": "A test ends differently on the replaced code."
             }
           ]
         },
@@ -4144,143 +4283,18 @@
               }
             },
             {
-              "name": "open",
-              "kind": "invocation",
-              "calls": "http-exchange",
-              "provider": {
-                "kind": "estate",
-                "id": "http-exchange"
-              },
-              "expression": {
-                "op": "object",
-                "fields": {
-                  "method": {
-                    "op": "literal",
-                    "value": "POST"
-                  },
-                  "path": {
-                    "op": "format",
-                    "template": "/repos/{repository}/pulls",
-                    "values": {
-                      "repository": {
-                        "op": "path",
-                        "path": "repository"
-                      }
-                    }
-                  },
-                  "credential": {
-                    "op": "path",
-                    "path": "credential"
-                  },
-                  "body": {
-                    "op": "object",
-                    "fields": {
-                      "title": {
-                        "op": "literal",
-                        "value": "Call the run-row capabilities in place of their functions"
-                      },
-                      "head": {
-                        "op": "literal",
-                        "value": "sidefx/run-rows-as-capabilities"
-                      },
-                      "base": {
-                        "op": "path",
-                        "path": "base"
-                      },
-                      "folder": {
-                        "op": "path",
-                        "path": "folder"
-                      },
-                      "draft": {
-                        "op": "equals",
-                        "left": {
-                          "op": "path",
-                          "path": "parity"
-                        },
-                        "right": {
-                          "op": "literal",
-                          "value": false
-                        }
-                      },
-                      "parity": {
-                        "op": "path",
-                        "path": "parity"
-                      },
-                      "tests": {
-                        "op": "length",
-                        "value": {
-                          "op": "path",
-                          "path": "paired"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "opened",
+              "name": "verdict",
               "kind": "transformation",
               "expression": {
                 "op": "object",
                 "fields": {
-                  "repository": {
-                    "op": "path",
-                    "path": "repository"
-                  },
-                  "folder": {
-                    "op": "path",
-                    "path": "folder"
-                  },
-                  "base": {
-                    "op": "path",
-                    "path": "base"
-                  },
-                  "number": {
-                    "op": "path",
-                    "path": "open.body.number"
-                  },
-                  "branch": {
-                    "op": "path",
-                    "path": "open.body.branch"
-                  },
-                  "draft": {
-                    "op": "path",
-                    "path": "open.body.draft"
-                  },
                   "parity": {
                     "op": "path",
                     "path": "parity"
                   },
-                  "tests": {
-                    "op": "length",
-                    "value": {
-                      "op": "path",
-                      "path": "paired"
-                    }
-                  },
-                  "passed": {
-                    "op": "length",
-                    "value": {
-                      "op": "filter",
-                      "from": {
-                        "op": "path",
-                        "path": "paired"
-                      },
-                      "as": "t",
-                      "where": {
-                        "op": "equals",
-                        "left": {
-                          "op": "path",
-                          "path": "replaced.outcome",
-                          "from": "t"
-                        },
-                        "right": {
-                          "op": "literal",
-                          "value": "PASSED"
-                        }
-                      }
-                    }
+                  "paired": {
+                    "op": "path",
+                    "path": "paired"
                   }
                 }
               }
@@ -4288,79 +4302,21 @@
           ],
           "outcomes": [
             {
-              "id": "OPENED",
+              "id": "PARITY",
               "classification": "success",
               "when": {
-                "op": "if",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "open.status"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": 201
-                  }
-                },
-                "then": {
-                  "op": "path",
-                  "path": "parity"
-                },
-                "else": {
-                  "op": "literal",
-                  "value": false
-                }
+                "op": "path",
+                "path": "parity"
               }
             },
             {
-              "id": "OPENED_AS_DRAFT",
+              "id": "DIFFERS",
               "classification": "success",
-              "when": {
-                "op": "if",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "open.status"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": 201
-                  }
-                },
-                "then": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "parity"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": false
-                  }
-                },
-                "else": {
-                  "op": "literal",
-                  "value": false
-                }
-              }
-            },
-            {
-              "id": "REFUSED",
-              "classification": "failure",
               "when": {
                 "op": "equals",
                 "left": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "open.status"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": 201
-                  }
+                  "op": "path",
+                  "path": "parity"
                 },
                 "right": {
                   "op": "literal",
@@ -4378,7 +4334,6 @@
             "repository": "sfx-platform",
             "folder": "live-circuit",
             "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
             "tests": [
               {
                 "id": "host times keep their UTC instant with seven fractional digits or no zone"
@@ -4464,21 +4419,9 @@
                   }
                 ]
               }
-            },
-            "open": {
-              "op": "literal",
-              "value": {
-                "status": 201,
-                "body": {
-                  "number": 412,
-                  "branch": "sidefx/run-rows-as-capabilities",
-                  "draft": false,
-                  "parity": true
-                }
-              }
             }
           },
-          "outcome": "OPENED"
+          "outcome": "PARITY"
         },
         {
           "from": "coding-agent/reuse#tests",
@@ -4486,7 +4429,6 @@
             "repository": "sfx-platform",
             "folder": "live-circuit",
             "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
             "tests": [
               {
                 "id": "host times keep their UTC instant with seven fractional digits or no zone"
@@ -4572,6 +4514,554 @@
                   }
                 ]
               }
+            }
+          },
+          "outcome": "DIFFERS"
+        }
+      ]
+    },
+    {
+      "id": "open-pull-request",
+      "command": "propose-repository-change",
+      "word": "Open the pull request on the proof of parity",
+      "about": "Calls the show behavioral parity capability for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests, as a draft when parity does not hold.",
+      "returns": "opened",
+      "declaration": {
+        "id": "open-pull-request",
+        "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
+        "given": {
+          "contract": "open-pull-request-request.v1",
+          "fields": [
+            {
+              "name": "repository",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "name": "folder",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "name": "base",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$"
+              }
+            },
+            {
+              "name": "credential",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^vault:[a-z-]+$"
+              }
+            },
+            {
+              "name": "tests",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "open-pull-request-result.v1",
+          "variants": [
+            {
+              "id": "OPENED",
+              "classification": "success",
+              "about": "Every test ends alike and the pull request is created ready for review."
+            },
+            {
+              "id": "OPENED_AS_DRAFT",
+              "classification": "success",
+              "about": "The pull request is created as a draft, because a test ends differently."
+            },
+            {
+              "id": "REFUSED",
+              "classification": "failure",
+              "about": "The exchange did not create the pull request."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "proof",
+              "kind": "invocation",
+              "calls": "show-behavioral-parity",
+              "provider": {
+                "kind": "catalogue",
+                "id": "show-behavioral-parity"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "repository": {
+                    "op": "path",
+                    "path": "repository"
+                  },
+                  "folder": {
+                    "op": "path",
+                    "path": "folder"
+                  },
+                  "base": {
+                    "op": "path",
+                    "path": "base"
+                  },
+                  "tests": {
+                    "op": "path",
+                    "path": "tests"
+                  }
+                }
+              }
+            },
+            {
+              "name": "open",
+              "kind": "invocation",
+              "calls": "http-exchange",
+              "provider": {
+                "kind": "estate",
+                "id": "http-exchange"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "method": {
+                    "op": "literal",
+                    "value": "POST"
+                  },
+                  "path": {
+                    "op": "format",
+                    "template": "/repos/{repository}/pulls",
+                    "values": {
+                      "repository": {
+                        "op": "path",
+                        "path": "repository"
+                      }
+                    }
+                  },
+                  "credential": {
+                    "op": "path",
+                    "path": "credential"
+                  },
+                  "body": {
+                    "op": "object",
+                    "fields": {
+                      "title": {
+                        "op": "literal",
+                        "value": "Call the run-row capabilities in place of their functions"
+                      },
+                      "head": {
+                        "op": "literal",
+                        "value": "sidefx/run-rows-as-capabilities"
+                      },
+                      "base": {
+                        "op": "path",
+                        "path": "base"
+                      },
+                      "folder": {
+                        "op": "path",
+                        "path": "folder"
+                      },
+                      "draft": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "proof.parity"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "parity": {
+                        "op": "path",
+                        "path": "proof.parity"
+                      },
+                      "tests": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "proof.paired"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "opened",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "repository": {
+                    "op": "path",
+                    "path": "repository"
+                  },
+                  "folder": {
+                    "op": "path",
+                    "path": "folder"
+                  },
+                  "base": {
+                    "op": "path",
+                    "path": "base"
+                  },
+                  "number": {
+                    "op": "path",
+                    "path": "open.body.number"
+                  },
+                  "branch": {
+                    "op": "path",
+                    "path": "open.body.branch"
+                  },
+                  "draft": {
+                    "op": "path",
+                    "path": "open.body.draft"
+                  },
+                  "parity": {
+                    "op": "path",
+                    "path": "proof.parity"
+                  },
+                  "tests": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "proof.paired"
+                    }
+                  },
+                  "passed": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "proof.paired"
+                      },
+                      "as": "t",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "replaced.outcome",
+                          "from": "t"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "PASSED"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "OPENED",
+              "classification": "success",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "open.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 201
+                  }
+                },
+                "then": {
+                  "op": "path",
+                  "path": "proof.parity"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "OPENED_AS_DRAFT",
+              "classification": "success",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "open.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 201
+                  }
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "proof.parity"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "REFUSED",
+              "classification": "failure",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "open.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 201
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/reuse#proposed",
+          "input": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone"
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured"
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held"
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first"
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record"
+              }
+            ]
+          },
+          "answers": {
+            "proof": {
+              "op": "literal",
+              "value": {
+                "parity": true,
+                "paired": [
+                  {
+                    "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "a live run is named by the channel record itself, before any graph is captured",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "a run joined part-way is listed by its own identity and never as held",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "live and retained rows merge by run, live state first, newest first",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "a run ID names its capability only through its own retained record",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  }
+                ]
+              }
+            },
+            "open": {
+              "op": "literal",
+              "value": {
+                "status": 201,
+                "body": {
+                  "number": 412,
+                  "branch": "sidefx/run-rows-as-capabilities",
+                  "draft": false,
+                  "parity": true
+                }
+              }
+            }
+          },
+          "outcome": "OPENED"
+        },
+        {
+          "from": "coding-agent/reuse#tests",
+          "input": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone"
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured"
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held"
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first"
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record"
+              }
+            ]
+          },
+          "answers": {
+            "proof": {
+              "op": "literal",
+              "value": {
+                "parity": false,
+                "paired": [
+                  {
+                    "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "a live run is named by the channel record itself, before any graph is captured",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "a run joined part-way is listed by its own identity and never as held",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "live and retained rows merge by run, live state first, newest first",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "FAILED"
+                    }
+                  },
+                  {
+                    "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  },
+                  {
+                    "name": "a run ID names its capability only through its own retained record",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
+                  }
+                ]
+              }
             },
             "open": {
               "op": "literal",
@@ -4617,66 +5107,64 @@
             ]
           },
           "answers": {
-            "was": {
+            "proof": {
               "op": "literal",
               "value": {
-                "runtime": "Node 20.19.0",
-                "results": [
+                "parity": true,
+                "paired": [
                   {
-                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
-                    "outcome": "PASSED"
+                    "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
                   },
                   {
-                    "id": "a live run is named by the channel record itself, before any graph is captured",
-                    "outcome": "PASSED"
+                    "name": "a live run is named by the channel record itself, before any graph is captured",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
                   },
                   {
-                    "id": "a run joined part-way is listed by its own identity and never as held",
-                    "outcome": "PASSED"
+                    "name": "a run joined part-way is listed by its own identity and never as held",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
                   },
                   {
-                    "id": "live and retained rows merge by run, live state first, newest first",
-                    "outcome": "PASSED"
+                    "name": "live and retained rows merge by run, live state first, newest first",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
                   },
                   {
-                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
-                    "outcome": "PASSED"
+                    "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
                   },
                   {
-                    "id": "a run ID names its capability only through its own retained record",
-                    "outcome": "PASSED"
-                  }
-                ]
-              }
-            },
-            "replaced": {
-              "op": "literal",
-              "value": {
-                "runtime": "Node 20.19.0",
-                "results": [
-                  {
-                    "id": "host times keep their UTC instant with seven fractional digits or no zone",
-                    "outcome": "PASSED"
-                  },
-                  {
-                    "id": "a live run is named by the channel record itself, before any graph is captured",
-                    "outcome": "PASSED"
-                  },
-                  {
-                    "id": "a run joined part-way is listed by its own identity and never as held",
-                    "outcome": "PASSED"
-                  },
-                  {
-                    "id": "live and retained rows merge by run, live state first, newest first",
-                    "outcome": "PASSED"
-                  },
-                  {
-                    "id": "the API host list of retained runs becomes one row per run, never inferring completion",
-                    "outcome": "PASSED"
-                  },
-                  {
-                    "id": "a run ID names its capability only through its own retained record",
-                    "outcome": "PASSED"
+                    "name": "a run ID names its capability only through its own retained record",
+                    "code": {
+                      "outcome": "PASSED"
+                    },
+                    "replaced": {
+                      "outcome": "PASSED"
+                    }
                   }
                 ]
               }
@@ -4718,10 +5206,205 @@
       }
     },
     {
+      "id": "establish-fulfillment",
+      "command": "send-agent-message",
+      "word": "Establish fulfillment",
+      "returns": "verdict",
+      "about": "Checks every obligation of an objective and says whether each is met, with the first one that is not. The selection capability calls it as the provider of its close step, every turn, so the turn stops once the objective is met.",
+      "providerOf": {
+        "declaration": "select-capability-for-objective",
+        "step": "close"
+      },
+      "declaration": {
+        "id": "establish-fulfillment",
+        "intent": "Check every obligation of an objective, every turn, and say whether the objective is met and which obligation is the first that is not.",
+        "given": {
+          "contract": "establish-fulfillment-request.v1",
+          "fields": [
+            {
+              "name": "objective",
+              "type": "object",
+              "required": true,
+              "schema": {
+                "type": "object",
+                "required": [
+                  "obligations"
+                ]
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "establish-fulfillment-result.v1",
+          "variants": [
+            {
+              "id": "ALL_MET",
+              "classification": "success",
+              "about": "Every obligation is met."
+            },
+            {
+              "id": "UNMET",
+              "classification": "success",
+              "about": "An obligation is not met; the first is named."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "met",
+              "kind": "transformation",
+              "expression": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "objective.obligations"
+                },
+                "as": "o",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met",
+                    "from": "o"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
+            },
+            {
+              "name": "unmet",
+              "kind": "transformation",
+              "expression": {
+                "op": "find",
+                "from": {
+                  "op": "path",
+                  "path": "objective.obligations"
+                },
+                "as": "o",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met",
+                    "from": "o"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            },
+            {
+              "name": "verdict",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "fulfilled": {
+                    "op": "path",
+                    "path": "met"
+                  },
+                  "unmet": {
+                    "op": "path",
+                    "path": "unmet"
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "ALL_MET",
+              "classification": "success",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "met"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            },
+            {
+              "id": "UNMET",
+              "classification": "success",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "met"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/question#ask",
+          "input": {
+            "objective": {
+              "obligations": [
+                {
+                  "id": "question-asked",
+                  "met": true
+                },
+                {
+                  "id": "difference-drawn",
+                  "met": false
+                },
+                {
+                  "id": "answer-cited",
+                  "met": false
+                }
+              ]
+            }
+          },
+          "answers": {},
+          "outcome": "UNMET"
+        },
+        {
+          "from": "coding-agent/question#answered",
+          "input": {
+            "objective": {
+              "obligations": [
+                {
+                  "id": "question-asked",
+                  "met": true
+                },
+                {
+                  "id": "difference-drawn",
+                  "met": true
+                },
+                {
+                  "id": "answer-cited",
+                  "met": true
+                }
+              ]
+            }
+          },
+          "answers": {},
+          "outcome": "ALL_MET"
+        }
+      ]
+    },
+    {
       "id": "select-capability-for-objective",
       "command": "send-agent-message",
-      "word": "Pick what meets the objective, and close it when it's met",
-      "about": "The agent's selection and its fulfillment as one capability its turn calls: it keeps the old selection's evidence read, finds the first obligation not met, chooses the candidates whose answers meet it and says why it passed over each other, then checks every obligation, every turn, so the turn stops once the objective is met.",
+      "word": "Pick what meets the objective, and stop when it's met",
+      "about": "The agent's selection as one capability its turn calls: it keeps the old selection's evidence read, asks establish-fulfillment for whether the objective is met and the first obligation that is not, chooses the candidates whose answers meet it and says why it passed over each other.",
       "returns": "turn",
       "declaration": {
         "id": "select-capability-for-objective",
@@ -4814,25 +5497,19 @@
               }
             },
             {
-              "name": "unmet",
-              "kind": "transformation",
+              "name": "close",
+              "kind": "invocation",
+              "calls": "establish-fulfillment",
+              "provider": {
+                "kind": "catalogue",
+                "id": "establish-fulfillment"
+              },
               "expression": {
-                "op": "find",
-                "from": {
-                  "op": "path",
-                  "path": "objective.obligations"
-                },
-                "as": "o",
-                "where": {
-                  "op": "equals",
-                  "left": {
+                "op": "object",
+                "fields": {
+                  "objective": {
                     "op": "path",
-                    "path": "met",
-                    "from": "o"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": false
+                    "path": "objective"
                   }
                 }
               }
@@ -4858,7 +5535,7 @@
                     },
                     "value": {
                       "op": "path",
-                      "path": "unmet.id"
+                      "path": "close.unmet.id"
                     }
                   }
                 },
@@ -4939,30 +5616,6 @@
               }
             },
             {
-              "name": "close",
-              "kind": "transformation",
-              "expression": {
-                "op": "every",
-                "from": {
-                  "op": "path",
-                  "path": "objective.obligations"
-                },
-                "as": "o",
-                "where": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "met",
-                    "from": "o"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": true
-                  }
-                }
-              }
-            },
-            {
               "name": "turn",
               "kind": "transformation",
               "expression": {
@@ -4978,7 +5631,7 @@
                   },
                   "fulfilled": {
                     "op": "path",
-                    "path": "close"
+                    "path": "close.fulfilled"
                   }
                 }
               }
@@ -4992,7 +5645,7 @@
                 "op": "equals",
                 "left": {
                   "op": "path",
-                  "path": "close"
+                  "path": "close.fulfilled"
                 },
                 "right": {
                   "op": "literal",
@@ -5007,7 +5660,7 @@
                 "op": "if",
                 "when": {
                   "op": "path",
-                  "path": "close"
+                  "path": "close.fulfilled"
                 },
                 "then": {
                   "op": "literal",
@@ -5036,7 +5689,7 @@
                 "op": "if",
                 "when": {
                   "op": "path",
-                  "path": "close"
+                  "path": "close.fulfilled"
                 },
                 "then": {
                   "op": "literal",
@@ -5110,7 +5763,18 @@
               }
             ]
           },
-          "answers": {},
+          "answers": {
+            "close": {
+              "op": "literal",
+              "value": {
+                "fulfilled": false,
+                "unmet": {
+                  "id": "difference-drawn",
+                  "met": false
+                }
+              }
+            }
+          },
           "outcome": "SELECTED"
         },
         {
@@ -5161,7 +5825,15 @@
               }
             ]
           },
-          "answers": {},
+          "answers": {
+            "close": {
+              "op": "literal",
+              "value": {
+                "fulfilled": true,
+                "unmet": null
+              }
+            }
+          },
           "outcome": "FULFILLED"
         },
         {
@@ -5196,7 +5868,18 @@
               }
             ]
           },
-          "answers": {},
+          "answers": {
+            "close": {
+              "op": "literal",
+              "value": {
+                "fulfilled": false,
+                "unmet": {
+                  "id": "difference-drawn",
+                  "met": false
+                }
+              }
+            }
+          },
           "outcome": "NO_CANDIDATE"
         }
       ],
@@ -5225,209 +5908,1168 @@
   ],
   "makes": [
     {
-      "id": "list-agent-conversations", "kind": "command", "meets": ["list-conversations"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "GET", "path": "/conversations", "callers": ["user"],
+      "id": "list-agent-conversations",
+      "kind": "command",
+      "meets": [
+        "list-conversations"
+      ],
+      "template": "answer-from-capability",
+      "target": "manage-conversation",
+      "domain": "agent",
+      "method": "GET",
+      "path": "/conversations",
+      "callers": [
+        "user"
+      ],
       "about": "The sidebar: every one of the person's conversations with its title, project, pin and archive, and whether its work is going on, read from the identity database's store.",
-      "fixtures": [{ "from": "resilience#elsewhere", "input": { "archived": false }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "resilience#elsewhere",
+          "input": {
+            "archived": false
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "read-agent-conversation", "kind": "command", "meets": ["read-conversation"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "GET", "path": "/conversations/{conversationId}", "callers": ["user"],
+      "id": "read-agent-conversation",
+      "kind": "command",
+      "meets": [
+        "read-conversation"
+      ],
+      "template": "answer-from-capability",
+      "target": "manage-conversation",
+      "domain": "agent",
+      "method": "GET",
+      "path": "/conversations/{conversationId}",
+      "callers": [
+        "user"
+      ],
       "about": "One conversation as the screen draws it: every turn and line with the object it pins, each finish, and the messages waiting on the turn.",
-      "fixtures": [{ "from": "resilience#returned", "input": { "conversationId": "resilience" }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "resilience#returned",
+          "input": {
+            "conversationId": "resilience"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "follow-agent-conversations", "kind": "command", "meets": ["follow-conversations"], "template": "answer-from-capability", "target": "open-api-run-stream", "domain": "agent", "method": "GET", "path": "/conversations/events", "callers": ["user"],
+      "id": "follow-agent-conversations",
+      "kind": "command",
+      "meets": [
+        "follow-conversations"
+      ],
+      "template": "answer-from-capability",
+      "target": "open-api-run-stream",
+      "domain": "agent",
+      "method": "GET",
+      "path": "/conversations/events",
+      "callers": [
+        "user"
+      ],
       "about": "One live stream for the screen: every occurrence of the open conversation as it happens, and every other conversation's change, picked up again from the last one seen after the connection drops.",
       "fixtures": [
-        { "from": "resilience#recovered", "input": { "conversationId": "resilience", "after": 41 }, "outcome": "RETURNED" },
-        { "from": "pickup#later", "input": { "conversationId": "pickup", "after": 0 }, "outcome": "RETURNED" }
+        {
+          "from": "resilience#recovered",
+          "input": {
+            "conversationId": "resilience",
+            "after": 41
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "pickup#later",
+          "input": {
+            "conversationId": "pickup",
+            "after": 0
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "send-agent-message", "kind": "command", "meets": ["send-message"], "template": "answer-from-capability", "target": "select-capability-for-objective", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "send-agent-message",
+      "kind": "command",
+      "meets": [
+        "send-message"
+      ],
+      "template": "answer-from-capability",
+      "target": "select-capability-for-objective",
+      "domain": "agent",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
       "about": "The composer, Send or Queue: a message starts a turn, steers the working one at its next checkpoint, or waits in the queue for the turn to end.",
       "fixtures": [
-        { "from": "question#ask", "input": { "conversationId": "question", "text": "What's the difference between an application lease and a database lock?", "as": "send" }, "outcome": "RETURNED" },
-        { "from": "correction#steer", "input": { "conversationId": "correction", "text": "Keep one unit on the shelf.", "as": "steer" }, "outcome": "RETURNED" },
-        { "from": "resilience#queue", "input": { "conversationId": "resilience", "text": "Run it", "as": "queue" }, "outcome": "RETURNED" }
+        {
+          "from": "question#ask",
+          "input": {
+            "conversationId": "question",
+            "text": "What's the difference between an application lease and a database lock?",
+            "as": "send"
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "correction#steer",
+          "input": {
+            "conversationId": "correction",
+            "text": "Keep one unit on the shelf.",
+            "as": "steer"
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "resilience#queue",
+          "input": {
+            "conversationId": "resilience",
+            "text": "Run it",
+            "as": "queue"
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "withdraw-agent-message", "kind": "command", "meets": ["withdraw-message"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "withdraw-agent-message",
+      "kind": "command",
+      "meets": [
+        "withdraw-message"
+      ],
+      "template": "answer-from-capability",
+      "target": "manage-conversation",
+      "domain": "agent",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
       "about": "Takes a queued message back before it starts.",
-      "fixtures": [{ "from": "resilience#queue", "input": { "conversationId": "resilience", "position": 1 }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "resilience#queue",
+          "input": {
+            "conversationId": "resilience",
+            "position": 1
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "stop-agent-turn", "kind": "command", "meets": ["stop-turn"], "template": "answer-from-capability", "target": "run-conversation-turn", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "stop-agent-turn",
+      "kind": "command",
+      "meets": [
+        "stop-turn"
+      ],
+      "template": "answer-from-capability",
+      "target": "run-conversation-turn",
+      "domain": "agent",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
       "about": "Stops the working turn at its next checkpoint; the queue holds until the turn is resumed.",
-      "fixtures": [{ "from": "resilience#stop", "input": { "conversationId": "resilience", "turn": 2 }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "resilience#stop",
+          "input": {
+            "conversationId": "resilience",
+            "turn": 2
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "resume-agent-turn", "kind": "command", "meets": ["resume-turn"], "template": "answer-from-capability", "target": "run-conversation-turn", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "resume-agent-turn",
+      "kind": "command",
+      "meets": [
+        "resume-turn"
+      ],
+      "template": "answer-from-capability",
+      "target": "run-conversation-turn",
+      "domain": "agent",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
       "about": "Carries the stopped turn on from the checkpoint it stopped at, as the same turn.",
-      "fixtures": [{ "from": "resilience#resume", "input": { "conversationId": "resilience", "turn": 2 }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "resilience#resume",
+          "input": {
+            "conversationId": "resilience",
+            "turn": 2
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "arrange-agent-conversation", "kind": "command", "meets": ["arrange-conversation"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "arrange-agent-conversation",
+      "kind": "command",
+      "meets": [
+        "arrange-conversation"
+      ],
+      "template": "answer-from-capability",
+      "target": "manage-conversation",
+      "domain": "agent",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
       "about": "Renames a conversation, pins it, archives or restores it, makes a project and moves a conversation into it; every device shows the same.",
       "fixtures": [
-        { "from": "repository#new", "input": { "conversationId": "warehouse", "title": "Warehouse service, into circuits" }, "outcome": "RETURNED" },
-        { "from": "project#moved", "input": { "conversationId": "warehouse", "project": "Warehouse service" }, "outcome": "RETURNED" }
+        {
+          "from": "repository#new",
+          "input": {
+            "conversationId": "warehouse",
+            "title": "Warehouse service, into circuits"
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "project#moved",
+          "input": {
+            "conversationId": "warehouse",
+            "project": "Warehouse service"
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "keep-agent-attachment", "kind": "command", "meets": ["keep-attachment"], "template": "answer-from-capability", "target": "manage-conversation", "domain": "agent", "method": "POST", "path": "", "callers": ["user"],
+      "id": "keep-agent-attachment",
+      "kind": "command",
+      "meets": [
+        "keep-attachment"
+      ],
+      "template": "answer-from-capability",
+      "target": "manage-conversation",
+      "domain": "agent",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user"
+      ],
       "about": "Keeps a file the person attaches once, as theirs, named by its SHA-256; the message names it by that digest.",
-      "fixtures": [{ "from": "dividend#ask", "input": { "name": "assess-dividend-safety.md", "mediaType": "text/markdown" }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "dividend#ask",
+          "input": {
+            "name": "assess-dividend-safety.md",
+            "mediaType": "text/markdown"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "author-capability", "kind": "command", "meets": ["author-capability"], "template": "author-declaration", "domain": "authoring", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "author-capability",
+      "kind": "command",
+      "meets": [
+        "author-capability"
+      ],
+      "template": "author-declaration",
+      "domain": "authoring",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Authors a capability whole in the catalogue: compiled, composed, its digests minted and its completeness checked by the catalogue, then stored by the estate as given against its expected digest.",
       "fixtures": [
-        { "from": "dividend#built", "input": { "declaration": { "id": "assess-dividend-safety" }, "expectedDigest": null }, "outcome": "AUTHORED" },
-        { "from": "reuse#declared", "input": { "declaration": { "id": "run-executed" }, "expectedDigest": null }, "outcome": "AUTHORED" }
+        {
+          "from": "dividend#built",
+          "input": {
+            "declaration": {
+              "id": "assess-dividend-safety"
+            },
+            "expectedDigest": null
+          },
+          "outcome": "AUTHORED"
+        },
+        {
+          "from": "reuse#declared",
+          "input": {
+            "declaration": {
+              "id": "run-executed"
+            },
+            "expectedDigest": null
+          },
+          "outcome": "AUTHORED"
+        }
       ]
     },
     {
-      "id": "read-declaration", "kind": "command", "meets": ["read-declaration"], "template": "answer-from-capability", "target": "read-declared-capability-document", "domain": "authoring", "method": "GET", "path": "/declarations/{digest}", "callers": ["user", "machine"],
+      "id": "read-declaration",
+      "kind": "command",
+      "meets": [
+        "read-declaration"
+      ],
+      "template": "answer-from-capability",
+      "target": "read-declared-capability-document",
+      "domain": "authoring",
+      "method": "GET",
+      "path": "/declarations/{digest}",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Opens a declaration by its digest, so a line that pinned one still opens onto what it showed after later edits.",
-      "fixtures": [{ "from": "pickup#edit-open", "input": { "capabilityId": "assess-pickup-availability", "revision": 1 }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "pickup#edit-open",
+          "input": {
+            "capabilityId": "assess-pickup-availability",
+            "revision": 1
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "search-catalogue", "kind": "command", "meets": ["search-catalogue"], "template": "answer-from-capability", "target": "search-provider-registry", "domain": "authoring", "method": "GET", "path": "/catalogue/search", "callers": ["user", "machine"],
+      "id": "search-catalogue",
+      "kind": "command",
+      "meets": [
+        "search-catalogue"
+      ],
+      "template": "answer-from-capability",
+      "target": "search-provider-registry",
+      "domain": "authoring",
+      "method": "GET",
+      "path": "/catalogue/search",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Weighs the capabilities and providers the estate declares for a call: what each takes and answers, and how close it comes.",
       "fixtures": [
-        { "from": "dividend#searched", "input": { "text": "dividend history and payout", "kinds": ["capability", "provider"] }, "outcome": "RETURNED" },
-        { "from": "node#bound", "input": { "text": "classify a support ticket", "kinds": ["capability"] }, "outcome": "RETURNED" }
+        {
+          "from": "dividend#searched",
+          "input": {
+            "text": "dividend history and payout",
+            "kinds": [
+              "capability",
+              "provider"
+            ]
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "node#bound",
+          "input": {
+            "text": "classify a support ticket",
+            "kinds": [
+              "capability"
+            ]
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "verify", "kind": "command", "meets": ["verify", "kernel-evidence"], "template": "answer-from-capability", "target": "compare-kernel-evidence", "domain": "authoring", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "verify",
+      "kind": "command",
+      "meets": [
+        "verify",
+        "kernel-evidence"
+      ],
+      "template": "answer-from-capability",
+      "target": "compare-kernel-evidence",
+      "domain": "authoring",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Runs a capability's vectors on every kernel and answers each kernel's own observation, so Resolved in Java, Node, Python and C# shows what each kernel returned.",
-      "fixtures": [{ "from": "pickup#finished", "input": { "capabilityId": "assess-pickup-availability", "kernels": ["csharp", "java", "node", "python"] }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "pickup#finished",
+          "input": {
+            "capabilityId": "assess-pickup-availability",
+            "kernels": [
+              "csharp",
+              "java",
+              "node",
+              "python"
+            ]
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "read-code-into-circuit", "kind": "command", "meets": ["read-code"], "template": "answer-from-capability", "target": "ask-model", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "read-code-into-circuit",
+      "kind": "command",
+      "meets": [
+        "read-code"
+      ],
+      "template": "answer-from-capability",
+      "target": "ask-model",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Reads an attached file in Node, Python, C# or Java into its circuit: each construct with its lines and the part it becomes, each call outside the code with the capabilities weighed for it.",
       "fixtures": [
-        { "from": "node#read", "input": { "file": "triage-ticket.mjs", "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55", "language": "node" }, "outcome": "RETURNED" },
-        { "from": "python#read", "input": { "file": "earnings_quality.py", "sha256": "6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703", "language": "python" }, "outcome": "RETURNED" },
-        { "from": "csharp#read", "input": { "file": "InvoiceLateFee.cs", "sha256": "67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70", "language": "csharp" }, "outcome": "RETURNED" },
-        { "from": "java#read", "input": { "file": "StockReorder.java", "sha256": "649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d", "language": "java" }, "outcome": "RETURNED" }
+        {
+          "from": "node#read",
+          "input": {
+            "file": "triage-ticket.mjs",
+            "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+            "language": "node"
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "python#read",
+          "input": {
+            "file": "earnings_quality.py",
+            "sha256": "6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703",
+            "language": "python"
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "csharp#read",
+          "input": {
+            "file": "InvoiceLateFee.cs",
+            "sha256": "67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70",
+            "language": "csharp"
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "java#read",
+          "input": {
+            "file": "StockReorder.java",
+            "sha256": "649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d",
+            "language": "java"
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "run-code-on-examples", "kind": "command", "meets": ["run-code"], "template": "answer-from-capability", "target": "run-in-sandbox", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "run-code-on-examples",
+      "kind": "command",
+      "meets": [
+        "run-code"
+      ],
+      "template": "answer-from-capability",
+      "target": "run-in-sandbox",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Runs the attached code in its own language, sandboxed, on each example, and keeps what it returned or raised, so the circuit is checked against the code itself.",
       "fixtures": [
-        { "from": "node#differs", "input": { "file": "triage-ticket.mjs", "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55", "language": "node", "examples": 8 }, "outcome": "RETURNED" },
-        { "from": "python#differs", "input": { "file": "earnings_quality.py", "sha256": "6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703", "language": "python", "examples": 9 }, "outcome": "RETURNED" },
-        { "from": "csharp#differs", "input": { "file": "InvoiceLateFee.cs", "sha256": "67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70", "language": "csharp", "examples": 10 }, "outcome": "RETURNED" },
-        { "from": "java#differs", "input": { "file": "StockReorder.java", "sha256": "649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d", "language": "java", "examples": 9 }, "outcome": "RETURNED" }
+        {
+          "from": "node#differs",
+          "input": {
+            "file": "triage-ticket.mjs",
+            "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+            "language": "node",
+            "examples": 8
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "python#differs",
+          "input": {
+            "file": "earnings_quality.py",
+            "sha256": "6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703",
+            "language": "python",
+            "examples": 9
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "csharp#differs",
+          "input": {
+            "file": "InvoiceLateFee.cs",
+            "sha256": "67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70",
+            "language": "csharp",
+            "examples": 10
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "java#differs",
+          "input": {
+            "file": "StockReorder.java",
+            "sha256": "649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d",
+            "language": "java",
+            "examples": 9
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "read-repository-into-circuits", "kind": "command", "meets": ["read-repository"], "template": "answer-from-capability", "target": "derive-circuit-group", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "read-repository-into-circuits",
+      "kind": "command",
+      "meets": [
+        "read-repository"
+      ],
+      "template": "answer-from-capability",
+      "target": "derive-circuit-group",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Reads a whole repository with the reading profiles its build names: every file, every way the code is entered, and the circuit group it becomes.",
       "fixtures": [
-        { "from": "repository#read", "input": { "zip": "warehouse-service.zip", "profiles": ["java", "spring"] }, "outcome": "RETURNED" },
-        { "from": "reuse#read", "input": { "repository": "sfx-platform", "path": "live-circuit", "commit": "dca3fb7", "profiles": ["javascript"] }, "outcome": "RETURNED" }
+        {
+          "from": "repository#read",
+          "input": {
+            "zip": "warehouse-service.zip",
+            "profiles": [
+              "java",
+              "spring"
+            ]
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "reuse#read",
+          "input": {
+            "repository": "sfx-platform",
+            "path": "live-circuit",
+            "commit": "dca3fb7",
+            "profiles": [
+              "javascript"
+            ]
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "run-application-on-examples", "kind": "command", "meets": ["run-application"], "template": "answer-from-capability", "target": "verify-application-behavior", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "run-application-on-examples",
+      "kind": "command",
+      "meets": [
+        "run-application"
+      ],
+      "template": "answer-from-capability",
+      "target": "verify-application-behavior",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Runs the repository as its own application, sandboxed, on each example of each circuit: its database stood up and seeded, every remote answered by a stub.",
       "fixtures": [
-        { "from": "repository#differs", "input": { "zip": "warehouse-service.zip", "circuit": "place-order", "examples": 8 }, "outcome": "RETURNED" },
-        { "from": "reuse#ran", "input": { "repository": "sfx-platform", "path": "live-circuit", "commit": "dca3fb7", "circuit": "run-executed", "examples": 4 }, "outcome": "RETURNED" }
+        {
+          "from": "repository#differs",
+          "input": {
+            "zip": "warehouse-service.zip",
+            "circuit": "place-order",
+            "examples": 8
+          },
+          "outcome": "RETURNED"
+        },
+        {
+          "from": "reuse#ran",
+          "input": {
+            "repository": "sfx-platform",
+            "path": "live-circuit",
+            "commit": "dca3fb7",
+            "circuit": "run-executed",
+            "examples": 4
+          },
+          "outcome": "RETURNED"
+        }
       ]
     },
     {
-      "id": "propose-repository-change", "kind": "command", "meets": ["source-change"], "template": "answer-from-capability", "target": "open-pull-request", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "propose-repository-change",
+      "kind": "command",
+      "meets": [
+        "source-change"
+      ],
+      "template": "answer-from-capability",
+      "target": "open-pull-request",
+      "domain": "code",
+      "method": "POST",
+      "path": "",
+      "callers": [
+        "user",
+        "machine"
+      ],
       "about": "Proposes the replacement as a pull request on the repository the code came from, with the codebase's own tests on the code as it was and as replaced, through a credential the vault holds.",
-      "fixtures": [{ "from": "reuse#proposed", "input": { "repository": "sfx-platform", "path": "live-circuit", "base": "dca3fb7", "credential": "vault:repository-pull-requests" }, "outcome": "RETURNED" }]
+      "fixtures": [
+        {
+          "from": "reuse#proposed",
+          "input": {
+            "repository": "sfx-platform",
+            "path": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "when-step", "kind": "foundation", "meets": ["conditional-step"], "contract": "circuit", "word": "A step that runs only when it is asked",
+      "id": "when-step",
+      "kind": "foundation",
+      "meets": [
+        "conditional-step"
+      ],
+      "contract": "circuit",
+      "word": "A step that runs only when it is asked",
       "about": "A step's when: false, or a request that isn't composed, and the step answers SKIPPED and calls nothing, so a refused order ends at its outcome having written nothing.",
-      "addition": { "operation": { "properties": { "when": { "$ref": "sej.v1#/$defs/expression", "description": "Evaluated before the step. False, or a request that is not composed: the step answers SKIPPED and calls nothing." } } }, "step": { "results": ["ok", "fail", "skipped"] } },
-      "fixtures": [{ "from": "repository#same", "input": { "circuit": "place-order", "example": "over", "step": "record-order" }, "outcome": "SKIPPED" }]
+      "addition": {
+        "operation": {
+          "properties": {
+            "when": {
+              "$ref": "sej.v1#/$defs/expression",
+              "description": "Evaluated before the step. False, or a request that is not composed: the step answers SKIPPED and calls nothing."
+            }
+          }
+        },
+        "step": {
+          "results": [
+            "ok",
+            "fail",
+            "skipped"
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "repository#same",
+          "input": {
+            "circuit": "place-order",
+            "example": "over",
+            "step": "record-order"
+          },
+          "outcome": "SKIPPED"
+        }
+      ]
     },
     {
-      "id": "step-unit", "kind": "foundation", "meets": ["steps-as-one-unit"], "contract": "circuit", "word": "Steps as one unit",
+      "id": "step-unit",
+      "kind": "foundation",
+      "meets": [
+        "steps-as-one-unit"
+      ],
+      "contract": "circuit",
+      "word": "Steps as one unit",
       "about": "Steps marked as one unit commit together or roll back together, as the code's @Transactional makes the order's row and its reservation one.",
-      "addition": { "units": { "type": "array", "items": { "required": ["id", "steps"], "properties": { "id": { "type": "string" }, "steps": { "type": "array", "minItems": 2 }, "commit": { "const": "together" } } } } },
-      "fixtures": [{ "from": "repository#ended", "input": { "circuit": "place-order", "example": "down", "unit": ["record-order", "reserve-stock"] }, "outcome": "ROLLED_BACK" }]
+      "addition": {
+        "units": {
+          "type": "array",
+          "items": {
+            "required": [
+              "id",
+              "steps"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 2
+              },
+              "commit": {
+                "const": "together"
+              }
+            }
+          }
+        }
+      },
+      "fixtures": [
+        {
+          "from": "repository#ended",
+          "input": {
+            "circuit": "place-order",
+            "example": "down",
+            "unit": [
+              "record-order",
+              "reserve-stock"
+            ]
+          },
+          "outcome": "ROLLED_BACK"
+        }
+      ]
     },
     {
-      "id": "schedule", "kind": "foundation", "meets": ["schedule-trigger"], "contract": "circuit", "word": "A run on a schedule",
+      "id": "schedule",
+      "kind": "foundation",
+      "meets": [
+        "schedule-trigger"
+      ],
+      "contract": "circuit",
+      "word": "A run on a schedule",
       "about": "A circuit declares a cron and a zone, and the catalogue admits its run on that schedule, as Spring's @Scheduled does.",
-      "addition": { "trigger": { "properties": { "schedule": { "required": ["cron", "zone"], "properties": { "cron": { "type": "string", "pattern": "^\\S+( \\S+){5}$" }, "zone": { "type": "string", "format": "iana-time-zone" } } } } } },
-      "fixtures": [{ "from": "repository#scheduled", "input": { "circuit": "reorder-nightly", "cron": "0 0 2 * * *", "zone": "America/Chicago", "at": "2026-12-10T08:00:00Z" }, "outcome": "ADMITTED" }]
+      "addition": {
+        "trigger": {
+          "properties": {
+            "schedule": {
+              "required": [
+                "cron",
+                "zone"
+              ],
+              "properties": {
+                "cron": {
+                  "type": "string",
+                  "pattern": "^\\S+( \\S+){5}$"
+                },
+                "zone": {
+                  "type": "string",
+                  "format": "iana-time-zone"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fixtures": [
+        {
+          "from": "repository#scheduled",
+          "input": {
+            "circuit": "reorder-nightly",
+            "cron": "0 0 2 * * *",
+            "zone": "America/Chicago",
+            "at": "2026-12-10T08:00:00Z"
+          },
+          "outcome": "ADMITTED"
+        }
+      ]
     },
     {
-      "id": "no-provider", "kind": "foundation", "meets": ["pure-capability"], "contract": "circuit", "word": "A capability with no provider",
+      "id": "no-provider",
+      "kind": "foundation",
+      "meets": [
+        "pure-capability"
+      ],
+      "contract": "circuit",
+      "word": "A capability with no provider",
       "about": "A capability whose every step is a transformation binds no provider, and the catalogue runs it alone.",
-      "addition": { "providers": { "minItems": 0 }, "if": { "properties": { "operations": { "items": { "properties": { "kind": { "const": "transformation" } } } } } }, "then": { "properties": { "slots": { "maxItems": 0 } } } },
-      "fixtures": [{ "from": "reuse#written", "input": { "circuit": "run-executed", "example": "own", "providers": 0 }, "outcome": "RETURNED" }]
+      "addition": {
+        "providers": {
+          "minItems": 0
+        },
+        "if": {
+          "properties": {
+            "operations": {
+              "items": {
+                "properties": {
+                  "kind": {
+                    "const": "transformation"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "slots": {
+              "maxItems": 0
+            }
+          }
+        }
+      },
+      "fixtures": [
+        {
+          "from": "reuse#written",
+          "input": {
+            "circuit": "run-executed",
+            "example": "own",
+            "providers": 0
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "pinned-group", "kind": "foundation", "meets": ["nested-circuit"], "contract": "circuit", "word": "A circuit bound by reference, pinned",
+      "id": "pinned-group",
+      "kind": "foundation",
+      "meets": [
+        "nested-circuit"
+      ],
+      "contract": "circuit",
+      "word": "A circuit bound by reference, pinned",
       "about": "A step binds another circuit of its group as its provider at a pinned revision, and the run invokes it nested: its own run, its own evidence, its answer the step's.",
-      "addition": { "operation": { "properties": { "binds": { "required": ["circuit", "revision", "digest"], "properties": { "circuit": { "type": "string" }, "revision": { "type": "integer", "minimum": 1 }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } } } } },
-      "fixtures": [{ "from": "repository#nested", "input": { "circuit": "place-order", "example": "ritual", "step": "price-lines", "binds": "price-order-line" }, "outcome": "RETURNED" }]
+      "addition": {
+        "operation": {
+          "properties": {
+            "binds": {
+              "required": [
+                "circuit",
+                "revision",
+                "digest"
+              ],
+              "properties": {
+                "circuit": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fixtures": [
+        {
+          "from": "repository#nested",
+          "input": {
+            "circuit": "place-order",
+            "example": "ritual",
+            "step": "price-lines",
+            "binds": "price-order-line"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "decimals", "kind": "foundation", "meets": ["decimal-arithmetic", "code-decimals"], "contract": "sej", "word": "Arithmetic on decimal figures",
+      "id": "decimals",
+      "kind": "foundation",
+      "meets": [
+        "decimal-arithmetic",
+        "code-decimals"
+      ],
+      "contract": "sej",
+      "word": "Arithmetic on decimal figures",
       "about": "SEJ takes decimal figures as well as whole numbers, and rounds them to a scale the way the code does, so a circuit keeps the code's own figure.",
-      "addition": { "number": { "oneOf": [{ "type": "integer" }, { "type": "string", "pattern": "^-?\\d+(\\.\\d+)?$", "description": "a decimal figure, exact" }] }, "round": { "required": ["value", "places"], "properties": { "places": { "type": "integer", "minimum": 0 }, "mode": { "enum": ["half-even", "half-up"], "default": "half-even" } } } },
+      "addition": {
+        "number": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d+)?$",
+              "description": "a decimal figure, exact"
+            }
+          ]
+        },
+        "round": {
+          "required": [
+            "value",
+            "places"
+          ],
+          "properties": {
+            "places": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mode": {
+              "enum": [
+                "half-even",
+                "half-up"
+              ],
+              "default": "half-even"
+            }
+          }
+        }
+      },
       "fixtures": [
-        { "from": "python#where", "input": { "op": "round", "value": "0.125", "places": 2, "mode": "half-even" }, "outcome": "0.12" },
-        { "from": "python#msft", "input": { "op": "divide", "left": "1", "right": "8" }, "outcome": "0.125" }
+        {
+          "from": "python#where",
+          "input": {
+            "op": "round",
+            "value": "0.125",
+            "places": 2,
+            "mode": "half-even"
+          },
+          "outcome": "0.12"
+        },
+        {
+          "from": "python#msft",
+          "input": {
+            "op": "divide",
+            "left": "1",
+            "right": "8"
+          },
+          "outcome": "0.125"
+        }
       ]
     },
     {
-      "id": "text-time-order", "kind": "foundation", "meets": ["sej-text-time-order"], "contract": "sej", "word": "SEJ for text, times and ordering",
+      "id": "text-time-order",
+      "kind": "foundation",
+      "meets": [
+        "sej-text-time-order"
+      ],
+      "contract": "sej",
+      "word": "SEJ for text, times and ordering",
       "about": "Replacing a pattern, taking part of a text, splitting it, encoding it for an address, reading a number from it; reading, comparing and writing an instant; sorting a list and folding it.",
-      "addition": { "functions": ["replace", "substring", "split", "encode-uri-component", "parse-number", "instant", "instant-compare", "instant-format", "sort", "fold"] },
+      "addition": {
+        "functions": [
+          "replace",
+          "substring",
+          "split",
+          "encode-uri-component",
+          "parse-number",
+          "instant",
+          "instant-compare",
+          "instant-format",
+          "sort",
+          "fold"
+        ]
+      },
       "fixtures": [
-        { "from": "reuse#weighed", "input": { "op": "replace", "text": "run-321bffd5", "pattern": "^run-", "with": "" }, "outcome": "321bffd5" },
-        { "from": "reuse#members", "input": { "op": "sort", "list": [3, 1, 2] }, "outcome": "[1,2,3]" }
+        {
+          "from": "reuse#weighed",
+          "input": {
+            "op": "replace",
+            "text": "run-321bffd5",
+            "pattern": "^run-",
+            "with": ""
+          },
+          "outcome": "321bffd5"
+        },
+        {
+          "from": "reuse#members",
+          "input": {
+            "op": "sort",
+            "list": [
+              3,
+              1,
+              2
+            ]
+          },
+          "outcome": "[1,2,3]"
+        }
       ]
     },
     {
-      "id": "profiles", "kind": "foundation", "meets": ["reading-profiles"], "contract": "profiles", "word": "Reading profiles that learn",
+      "id": "profiles",
+      "kind": "foundation",
+      "meets": [
+        "reading-profiles"
+      ],
+      "contract": "profiles",
+      "word": "Reading profiles that learn",
       "about": "The catalogue keeps the reading profiles and what code becomes by revision; a construct the model read becomes a rule once the circuit and the code agree on every example, with the example that taught it.",
-      "addition": { "profile": { "required": ["id", "revision", "rules"], "properties": { "revision": { "type": "integer", "minimum": 1 }, "rules": { "items": { "required": ["id", "taught"], "properties": { "taught": { "required": ["example", "circuit"] } } } } } } },
-      "fixtures": [{ "from": "repository#learned", "input": { "profile": "spring", "construct": "@Scheduled", "example": "tonight" }, "outcome": "LEARNED" }]
+      "addition": {
+        "profile": {
+          "required": [
+            "id",
+            "revision",
+            "rules"
+          ],
+          "properties": {
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rules": {
+              "items": {
+                "required": [
+                  "id",
+                  "taught"
+                ],
+                "properties": {
+                  "taught": {
+                    "required": [
+                      "example",
+                      "circuit"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "fixtures": [
+        {
+          "from": "repository#learned",
+          "input": {
+            "profile": "spring",
+            "construct": "@Scheduled",
+            "example": "tonight"
+          },
+          "outcome": "LEARNED"
+        }
+      ]
     },
     {
-      "id": "in-process", "kind": "foundation", "meets": ["in-process-capability"], "contract": "runtime", "word": "A capability run where the code runs",
+      "id": "in-process",
+      "kind": "foundation",
+      "meets": [
+        "in-process-capability"
+      ],
+      "contract": "runtime",
+      "word": "A capability run where the code runs",
       "about": "One module for each language, reading each declaration once by its digest and running it in the code's own process with the kernels' own evaluator, pinned by capabilities.json.",
-      "addition": { "module": { "languages": ["csharp", "java", "node", "python"], "pins": "capabilities.json", "reads": "a declaration once, by its digest", "runs": "in the caller's process" } },
-      "fixtures": [{ "from": "reuse#pins", "input": { "language": "node", "capability": "run-executed", "pins": "capabilities.json" }, "outcome": "RETURNED" }]
+      "addition": {
+        "module": {
+          "languages": [
+            "csharp",
+            "java",
+            "node",
+            "python"
+          ],
+          "pins": "capabilities.json",
+          "reads": "a declaration once, by its digest",
+          "runs": "in the caller's process"
+        }
+      },
+      "fixtures": [
+        {
+          "from": "reuse#pins",
+          "input": {
+            "language": "node",
+            "capability": "run-executed",
+            "pins": "capabilities.json"
+          },
+          "outcome": "RETURNED"
+        }
+      ]
     },
     {
-      "id": "checkpoints", "kind": "foundation", "meets": ["agent-turns"], "contract": "turn", "word": "OV3 works the way the turn shows",
+      "id": "checkpoints",
+      "kind": "foundation",
+      "meets": [
+        "agent-turns"
+      ],
+      "contract": "turn",
+      "word": "OV3 works the way the turn shows",
       "about": "A steer or a stop is taken at the next checkpoint and acknowledged there; a stopped turn resumes from its checkpoint; the finish says what changed and what was checked.",
-      "addition": { "checkpoint": { "takes": ["steer", "stop"], "acknowledges": true, "resumes": "from the checkpoint stopped at" }, "finish": { "required": ["changed", "checked"] } },
-      "fixtures": [{ "from": "correction#taken", "input": { "steer": "Keep one unit on the shelf.", "at": "next-checkpoint" }, "outcome": "TAKEN" }]
+      "addition": {
+        "checkpoint": {
+          "takes": [
+            "steer",
+            "stop"
+          ],
+          "acknowledges": true,
+          "resumes": "from the checkpoint stopped at"
+        },
+        "finish": {
+          "required": [
+            "changed",
+            "checked"
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "correction#taken",
+          "input": {
+            "steer": "Keep one unit on the shelf.",
+            "at": "next-checkpoint"
+          },
+          "outcome": "TAKEN"
+        }
+      ]
     },
     {
-      "id": "pins", "kind": "foundation", "meets": ["pinned-lines"], "contract": "turn", "word": "Each line pins its object",
+      "id": "pins",
+      "kind": "foundation",
+      "meets": [
+        "pinned-lines"
+      ],
+      "contract": "turn",
+      "word": "Each line pins its object",
       "about": "Each line names the object it is about by identity, revision and digest, so it still opens onto what it showed after later edits.",
-      "addition": { "line": { "properties": { "pins": { "required": ["id", "revision", "digest"] } } } },
-      "fixtures": [{ "from": "pickup#later", "input": { "line": "c1.1", "pins": { "id": "assess-pickup-availability", "revision": 1 } }, "outcome": "OPENED" }]
+      "addition": {
+        "line": {
+          "properties": {
+            "pins": {
+              "required": [
+                "id",
+                "revision",
+                "digest"
+              ]
+            }
+          }
+        }
+      },
+      "fixtures": [
+        {
+          "from": "pickup#later",
+          "input": {
+            "line": "c1.1",
+            "pins": {
+              "id": "assess-pickup-availability",
+              "revision": 1
+            }
+          },
+          "outcome": "OPENED"
+        }
+      ]
     },
     {
-      "id": "told-as-it-lands", "kind": "foundation", "meets": ["live-run"], "contract": "turn", "word": "A run told as it goes",
+      "id": "told-as-it-lands",
+      "kind": "foundation",
+      "meets": [
+        "live-run"
+      ],
+      "contract": "turn",
+      "word": "A run told as it goes",
       "about": "OV3 runs the circuit it built through the catalogue's admission and says each step as it lands, from the run's own events.",
-      "addition": { "run": { "admitted": "POST /runs", "tells": "each step as it lands, from the run's events", "is": "the run Run Analysis reads" } },
-      "fixtures": [{ "from": "node#admitted", "input": { "circuit": "triage-ticket", "example": "outage" }, "outcome": "TOLD" }]
+      "addition": {
+        "run": {
+          "admitted": "POST /runs",
+          "tells": "each step as it lands, from the run's events",
+          "is": "the run Run Analysis reads"
+        }
+      },
+      "fixtures": [
+        {
+          "from": "node#admitted",
+          "input": {
+            "circuit": "triage-ticket",
+            "example": "outage"
+          },
+          "outcome": "TOLD"
+        }
+      ]
     },
     {
-      "id": "store-declaration", "kind": "sql", "meets": ["store-declaration"], "db": "estate", "title": "store-declaration.sql",
+      "id": "store-declaration",
+      "kind": "sql",
+      "meets": [
+        "store-declaration"
+      ],
+      "db": "estate",
+      "title": "store-declaration.sql",
       "about": "The estate's one persistence contract: a finished declaration stored as given, against the digest the catalogue expects. The catalogue composes; the estate only stores.",
-      "objects": ["model.declaration_document", "model.store_declaration"],
+      "objects": [
+        "model.declaration_document",
+        "model.store_declaration"
+      ],
       "lines": [
         "-- The estate's one persistence contract: a finished declaration, stored as given against the digest the catalogue expects.",
         "-- The catalogue compiles, composes, digests and checks it whole. The estate only stores it, and answers what it stored.",
@@ -5469,9 +7111,22 @@
       ]
     },
     {
-      "id": "conversation-store", "kind": "sql", "meets": ["conversation-store"], "db": "identity", "title": "conversation-store.sql",
+      "id": "conversation-store",
+      "kind": "sql",
+      "meets": [
+        "conversation-store"
+      ],
+      "db": "identity",
+      "title": "conversation-store.sql",
       "about": "Each person's conversations kept in the identity database: their arrangement, every turn's lines as references to the run evidence they came from, the messages waiting on a turn, and the attachments by digest.",
-      "objects": ["agent.conversation", "agent.turn_line", "agent.waiting_message", "agent.attachment", "agent.list_conversations", "agent.read_conversation"],
+      "objects": [
+        "agent.conversation",
+        "agent.turn_line",
+        "agent.waiting_message",
+        "agent.attachment",
+        "agent.list_conversations",
+        "agent.read_conversation"
+      ],
       "lines": [
         "-- Conversations kept with the person: how each is arranged, what waits on its turn, and its attachments by digest.",
         "-- Each line of a turn names the run evidence it came from (evidence.run) by its run and event, never a copy of it.",
@@ -5552,9 +7207,19 @@
       ]
     },
     {
-      "id": "project-store", "kind": "sql", "meets": ["project-store"], "db": "identity", "title": "project-store.sql",
+      "id": "project-store",
+      "kind": "sql",
+      "meets": [
+        "project-store"
+      ],
+      "db": "identity",
+      "title": "project-store.sql",
       "about": "Each person's projects kept in the identity database: their name and colour, the conversations in each, and what each holds by reference, a source by its digest and a circuit group by its revision.",
-      "objects": ["agent.project", "agent.project_holding", "agent.read_project"],
+      "objects": [
+        "agent.project",
+        "agent.project_holding",
+        "agent.read_project"
+      ],
       "lines": [
         "-- Projects kept with the person: their name and colour, the conversations in each, and what each holds by reference.",
         "-- A source is held by its digest and a circuit group by its revision, never a copy, so a conversation in it reads them again.",
@@ -5591,22 +7256,206 @@
       ]
     },
     {
-      "id": "sql-database-writer", "kind": "authored", "meets": ["sql-database-writer"], "by": "author-capability", "after": ["author-capability", "store-declaration"],
+      "id": "sql-database-writer",
+      "kind": "authored",
+      "meets": [
+        "sql-database-writer"
+      ],
+      "by": "author-capability",
+      "after": [
+        "author-capability",
+        "store-declaration"
+      ],
       "about": "A capability that runs a parameterised INSERT, UPDATE or DELETE against a database and answers the rows it changed, as sql-database-reader runs a query: authored whole by author-capability, and stored by the estate as given.",
       "declaration": {
         "id": "sql-database-writer",
         "intent": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed.",
-        "given": { "fields": [{ "name": "database", "type": "string", "required": true }, { "name": "statement", "type": "string", "required": true }, { "name": "parameters", "type": "object", "required": false }, { "name": "unit", "type": "string", "required": false }] },
-        "then": { "variants": ["WRITTEN", "ROLLED_BACK", "REFUSED"] },
+        "given": {
+          "fields": [
+            {
+              "name": "database",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "statement",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "parameters",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "unit",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        "then": {
+          "variants": [
+            "WRITTEN",
+            "ROLLED_BACK",
+            "REFUSED"
+          ]
+        },
         "port": "sfx-sqlserver-write-provider-port.v1",
         "sej": {
-          "steps": [{"name":"request","kind":"transformation","expression":{"op":"object","fields":{"database":{"op":"path","path":"database"},"statement":{"op":"path","path":"statement"},"parameters":{"op":"if","when":{"op":"path","path":"parameters"},"then":{"op":"path","path":"parameters"},"else":{"op":"object","fields":{}}},"unit":{"op":"path","path":"unit"}}}},{"name":"write","kind":"invocation","calls":"sfx-sqlserver-write-provider-port.v1"},{"name":"answer","kind":"transformation","expression":{"op":"object","fields":{"contractId":{"op":"literal","value":"sql-database-writer-result.v1"},"rowsChanged":{"op":"path","path":"write.rowsChanged"},"unit":{"op":"path","path":"unit"}}}}],
-          "outcomes": [{"id":"REFUSED","classification":"failure","when":{"op":"path","path":"write.refused"}},{"id":"ROLLED_BACK","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"write.rolledBack"},"right":{"op":"literal","value":true}}},{"id":"WRITTEN","classification":"success","when":{"op":"equals","left":{"op":"path","path":"write.rolledBack"},"right":{"op":"literal","value":false}}}]
+          "steps": [
+            {
+              "name": "request",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "database": {
+                    "op": "path",
+                    "path": "database"
+                  },
+                  "statement": {
+                    "op": "path",
+                    "path": "statement"
+                  },
+                  "parameters": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "parameters"
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "parameters"
+                    },
+                    "else": {
+                      "op": "object",
+                      "fields": {}
+                    }
+                  },
+                  "unit": {
+                    "op": "path",
+                    "path": "unit"
+                  }
+                }
+              }
+            },
+            {
+              "name": "write",
+              "kind": "invocation",
+              "calls": "sfx-sqlserver-write-provider-port.v1"
+            },
+            {
+              "name": "answer",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "sql-database-writer-result.v1"
+                  },
+                  "rowsChanged": {
+                    "op": "path",
+                    "path": "write.rowsChanged"
+                  },
+                  "unit": {
+                    "op": "path",
+                    "path": "unit"
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "REFUSED",
+              "classification": "failure",
+              "when": {
+                "op": "path",
+                "path": "write.refused"
+              }
+            },
+            {
+              "id": "ROLLED_BACK",
+              "classification": "failure",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "write.rolledBack"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            },
+            {
+              "id": "WRITTEN",
+              "classification": "success",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "write.rolledBack"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
         }
       },
-      "trial": {"about":"The example the SEJ is previewed on: the warehouse service reserving stock for an order, and the answer the write port would give, written as SEJ over what the run holds so far.","input":{"database":"orders","statement":"UPDATE stock SET reserved = reserved + @qty WHERE sku = @sku","parameters":{"qty":2,"sku":"A-100"},"unit":"order-1042"},"answers":{"write":{"op":"object","fields":{"rowsChanged":{"op":"literal","value":1},"rolledBack":{"op":"literal","value":false},"refused":{"op":"literal","value":null}}}}}
+      "trial": {
+        "about": "The example the SEJ is previewed on: the warehouse service reserving stock for an order, and the answer the write port would give, written as SEJ over what the run holds so far.",
+        "input": {
+          "database": "orders",
+          "statement": "UPDATE stock SET reserved = reserved + @qty WHERE sku = @sku",
+          "parameters": {
+            "qty": 2,
+            "sku": "A-100"
+          },
+          "unit": "order-1042"
+        },
+        "answers": {
+          "write": {
+            "op": "object",
+            "fields": {
+              "rowsChanged": {
+                "op": "literal",
+                "value": 1
+              },
+              "rolledBack": {
+                "op": "literal",
+                "value": false
+              },
+              "refused": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          }
+        }
+      }
     },
-    { "id": "destination-at", "kind": "own", "meets": ["destination-at"], "about": "Circuit Maintenance opens at a beat of an authoring and Run Analysis at a claim, and both hand the person back to the conversation where they left it: a change to the app's routing, drawn on the coding agent's own screens." },
-    { "id": "code-colour", "kind": "own", "meets": ["code-colour"], "about": "The app's one editor renderer gains the profiles the coding agent drafts (JavaScript, Python, C#, JSON, SEJ's decisions), so code in every language it shows is in colour: drawn on its own screens." }
+    {
+      "id": "destination-at",
+      "kind": "own",
+      "meets": [
+        "destination-at"
+      ],
+      "about": "Circuit Maintenance opens at a beat of an authoring and Run Analysis at a claim, and both hand the person back to the conversation where they left it: a change to the app's routing, drawn on the coding agent's own screens."
+    },
+    {
+      "id": "code-colour",
+      "kind": "own",
+      "meets": [
+        "code-colour"
+      ],
+      "about": "The app's one editor renderer gains the profiles the coding agent drafts (JavaScript, Python, C#, JSON, SEJ's decisions), so code in every language it shows is in colour: drawn on its own screens."
+    }
   ]
 }

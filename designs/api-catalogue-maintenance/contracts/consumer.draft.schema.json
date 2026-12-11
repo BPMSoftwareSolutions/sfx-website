@@ -132,12 +132,13 @@
     "declaration": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "command", "word", "about", "returns", "declaration", "fixtures", "run", "bind"],
+      "required": ["id", "command", "word", "about", "returns", "declaration", "fixtures"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "command": { "$ref": "#/$defs/id", "description": "The command (one of its makes) whose circuit calls this capability." },
         "word": { "type": "string", "minLength": 1, "maxLength": 80 },
         "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "providerOf": { "type": "object", "additionalProperties": false, "required": ["declaration", "step"], "description": "Present when this capability is not the one the command calls but the provider of a call step of another declaration behind the same command: it is authored first, and that declaration binds it into the step's slot through its port (bindAsProvider). It has no run and no bind of its own.", "properties": { "declaration": { "$ref": "#/$defs/id" }, "step": { "$ref": "#/$defs/id" } } },
         "returns": { "$ref": "#/$defs/id", "description": "The step whose value is what the capability answers; the command's call carries it with the outcome the SEJ selected." },
         "declaration": {
           "type": "object",

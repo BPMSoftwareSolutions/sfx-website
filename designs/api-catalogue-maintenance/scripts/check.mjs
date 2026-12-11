@@ -251,19 +251,24 @@ const K = D.kinds;
   report('the SEJ of every command and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
 }
 
-// ------------------------------------------------------------------ the circuit a declaration's expressions create
-const { circuitOfSej } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
-/** What the circuit drawn in an editor holds, read from its markup: its steps, outcomes and wires. @param {string} html */
+// ------------------------------------------------------------------ the circuit a declaration's expressions resolve into
+const { circuitDocOfSej, bindAsProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
+const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+/** The parts a circuit document lays out as, sorted: what the circuit engine draws for it. @param {any} doc */
+const partsOf = (doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).parts.map((/** @type {any} */ p) => p.t).sort();
+/** The parts, wires and the binding a drawn svg holds, read from its markup. @param {string} svg */
+const drawnParts = (svg) => ({ parts: [...svg.matchAll(/class="part [^"]*" data-t="([^"]+)"/g)].map((m) => m[1]).sort(), wires: [...svg.matchAll(/data-from="([^"]+)" data-to="([^"]+)"/g)].map((m) => `${m[1]}>${m[2]}`).sort() });
+/** What the circuit drawn in an editor holds. @param {string} html */
 const drawnCircuit = (html) => {
   const block = /data-circuit-of="[^"]*" data-written="\d+"[\s\S]*?<\/svg>/.exec(html)?.[0] ?? '';
-  const all = (/** @type {RegExp} */ re) => [...block.matchAll(re)].map((m) => m[1]);
-  return { nodes: all(/data-node="([^"]+)"/g).filter((n) => !n.startsWith('given:')).sort(), wires: all(/data-wire="([^"]+)"/g).sort(), found: !!block };
+  return { ...drawnParts(block), found: !!block };
 };
-/** The circuit the first k expressions of a declaration create, derived here from its declaration. @param {any} dec @param {number} k */
+/** The circuit the first k expressions of a declaration resolve into, derived here from its declaration. @param {any} dec @param {number} k */
 const createdBy = (dec, k) => {
   const d = dec.declaration, ns = d.sej.steps.length;
-  const c = circuitOfSej({ id: dec.id, given: d.given.fields.map((/** @type {any} */ f) => ({ name: f.name })), steps: d.sej.steps.slice(0, k).map((/** @type {any} */ s) => ({ name: s.name, provider: s.kind === 'invocation' ? s.provider.id : null, expression: s.expression })), outcomes: d.sej.outcomes.slice(0, Math.max(0, k - ns)).map((/** @type {any} */ o) => ({ id: o.id, when: o.when })) });
-  return { nodes: [...c.steps.map((s) => `operation:${s.name}`), ...c.outcomes.map((o) => `variant:${o.id}`)].sort(), wires: c.wires.map((w) => `${w.from}>${w.to}`).sort() };
+  const doc = circuitDocOfSej({ id: dec.id, intent: d.intent, given: d.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, schema: f.schema })), steps: d.sej.steps.slice(0, k).map((/** @type {any} */ s) => ({ name: s.name, provider: s.kind === 'invocation' ? s.provider.id : null, expression: s.expression })), outcomes: d.sej.outcomes.slice(0, Math.max(0, k - ns)).map((/** @type {any} */ o) => ({ id: o.id, when: o.when, classification: o.classification })) });
+  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false });
+  return { doc, parts: partsOf(doc), wires: lay.wires.map((/** @type {any} */ w) => `${w.from}>${w.to}`).sort() };
 };
 
 // ------------------------------------------------------------------ the capabilities a consumer has declared behind its commands

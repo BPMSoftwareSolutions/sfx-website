@@ -121,7 +121,7 @@
         },
         {
           "id": "saved",
-          "say": "Saving it creates the step. The circuit is drawn from the expression: a step that calls the statements reader, with a wire from the ticker the expression reads.",
+          "say": "Saving it creates the step. The circuit is drawn from the expression. It shows a step that calls the statements reader, with a wire from the ticker the expression reads.",
           "do": [
             {
               "click": "ok"
@@ -190,7 +190,7 @@
       "beats": [
         {
           "id": "light-add",
-          "say": "Outcomes are written as their expressions too. We name the first one, light, and it exists once the expression that selects it is saved.",
+          "say": "Outcomes are written as their expressions too. We name the first one, light. It exists once its selecting expression is saved.",
           "do": [
             {
               "click": "capability"

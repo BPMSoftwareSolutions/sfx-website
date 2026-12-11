@@ -422,6 +422,51 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   }
 }
 
+// ------------------------------------------------------------------ the expressions come first: they create the circuit
+{
+  const { circuitOfSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
+  // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
+  const FIRST = ['sej'];
+  const sourceOf_ = (/** @type {any} */ E, /** @type {string} */ cap) => {
+    const c = E.circuits[cap];
+    const ops = (c.operations ?? []).filter(live);
+    const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
+      const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
+      return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null };
+    });
+    return { id: cap, given: (c.given?.fields ?? []).filter(live), steps, outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, when: v.when ? selectsOf(v.when) : null })) };
+  };
+  for (const id of FIRST) {
+    const found = [];
+    let S = initial(D, D.scenes[id].start);
+    let made = 0;
+    for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
+      for (const a of b.do) {
+        const S0 = S;
+        S = act(S0, a, D);
+        for (const cap of Object.keys(S.E.circuits).filter((c) => !D.circuits[c] && S0.E.circuits[c])) {
+          const had = new Set([...(S0.E.circuits[cap].operations ?? []).filter(live).map((/** @type {any} */ o) => 'step ' + o.name), ...(S0.E.circuits[cap].then?.variants ?? []).filter(live).map((/** @type {any} */ v) => 'outcome ' + v.id)]);
+          const now = [...(S.E.circuits[cap].operations ?? []).filter(live).map((/** @type {any} */ o) => 'step ' + o.name), ...(S.E.circuits[cap].then?.variants ?? []).filter(live).map((/** @type {any} */ v) => 'outcome ' + v.id)];
+          const added = now.filter((n) => !had.has(n));
+          if (!added.length) continue;
+          made += added.length;
+          if (!(S0.editor?.id === 'sej' && a.click === 'ok')) found.push(`beat ${i + 1} (${b.id}): ${added.join(', ')} made by something other than saving the expression that writes it`);
+          const src = sourceOf_(S.E, cap), drawn = circuitOfSej(src);
+          for (const s of src.steps) if (!s.expression) found.push(`beat ${i + 1} (${b.id}): step ${s.name} has no expression`);
+          for (const o of src.outcomes) if (!o.when) found.push(`beat ${i + 1} (${b.id}): outcome ${o.id} has no expression`);
+          const stepNames = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => o.name);
+          if (JSON.stringify(drawn.steps.map((x) => x.name)) !== JSON.stringify(stepNames)) found.push(`beat ${i + 1} (${b.id}): the circuit's steps are not the ones its expressions create`);
+          if (JSON.stringify(drawn.outcomes.map((x) => x.id)) !== JSON.stringify(src.outcomes.map((x) => x.id))) found.push(`beat ${i + 1} (${b.id}): the circuit's outcomes are not the ones its expressions create`);
+          const call = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => o.dispatch).map((/** @type {any} */ o) => o.name).sort().join();
+          if (drawn.steps.filter((x) => x.kind === 'invocation').map((x) => x.name).sort().join() !== call) found.push(`beat ${i + 1} (${b.id}): the steps that call a provider are not the ones its expressions create`);
+        }
+      }
+    }
+    report(`scene ${id}: the expressions come first, ${made} steps and outcomes each made by saving the expression that writes it, and the circuit is what circuitOfSej draws from them`, [...found, ...(made ? [] : ['it makes no step or outcome'])]);
+  }
+}
+
 // ------------------------------------------------------------------ the narration, as it is heard
 for (const id of D.story.scenes) report(`scene ${id}: its narration reads as speech (the production policy's speech rules)`, heardFindingsOf(id));
 

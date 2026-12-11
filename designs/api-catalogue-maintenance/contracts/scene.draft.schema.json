@@ -180,6 +180,20 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["paste", "text"],
+          "properties": {
+            "paste": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$",
+              "maxLength": 160,
+              "description": "A field the screen draws (its data-t): the text lands whole at once, as a paste does, where a long expression would take too long to type."
+            },
+            "text": { "type": "string", "minLength": 1, "maxLength": 8000 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["wait"],
           "properties": {
             "wait": {

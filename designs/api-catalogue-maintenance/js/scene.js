@@ -67,6 +67,11 @@ export function act(S, a, D, html) {
     const next = step(S, c, D);
     return a.await === false ? next : running(next, D, null);
   }
+  if (a.paste) {
+    const t = targetIn(h, a.paste);
+    if (!t?.field) throw new Error(`nothing to paste into at ${a.paste}`);
+    return step(S, { form: { [t.field]: a.text } }, D);
+  }
   if (a.type) {
     const t = targetIn(h, a.type);
     if (!t?.field) throw new Error(`nothing to type into at ${a.type}`);
