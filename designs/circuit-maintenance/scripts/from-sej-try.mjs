@@ -1,5 +1,11 @@
 // node designs/circuit-maintenance/scripts/from-sej-try.mjs [<source.json>]
 // node designs/circuit-maintenance/scripts/from-sej-try.mjs --edits <file.json>
+// node designs/circuit-maintenance/scripts/from-sej-try.mjs --feature <file.feature | spec.json>
+//   With --feature, starts where authoring starts: the canonical feature spec (contracts/feature-spec.draft.schema.json), read from its
+//   Gherkin (js/feature.js featureOfGherkin) or given as JSON, held to its contract and read back from the Gherkin it projects (the round
+//   trip must hold). Then the first SEJ scaffolded from it (a `feature` edit, js/from-sej.js applySejEdits), the circuit that SEJ creates,
+//   the telemetry the spec and the SEJ emit, where the spec and the SEJ disagree (js/feature.js featureFindingsOf), and the document
+//   projected from it. Exits 1 when the spec doesn't hold or doesn't round-trip.
 //   With --edits, replays SEJ edits as data (contracts/sej-edit.draft.schema.json) step by step: the file is { "world": { key: source },
 //   "steps": [{ "name", "edits": [...] }] }, or a scene whose beats carry `sej` edits (each beat a step). For each step it prints what the
 //   shared strip says the step did (js/sej-strip.js stripOfWorld): each source changed, each change at its pointer, what it put on the
@@ -54,6 +60,39 @@ const show = (name, doc) => {
     process.exitCode = 1;
   }
 };
+if (process.argv[2] === '--feature') {
+  const { featureOfGherkin, gherkinOf, telemetryOf, documentOf } = await import('../js/feature.js');
+  const { applySejEdits } = await import('../js/from-sej.js');
+  const text = fs.readFileSync(process.argv[3], 'utf8');
+  const read = process.argv[3].endsWith('.json') ? { spec: JSON.parse(text) } : featureOfGherkin(text);
+  if ('refused' in read) { console.log(`✗ line ${read.line}: ${read.refused}`); process.exit(1); }
+  const spec = read.spec;
+  const specOk = ajv.compile(JSON.parse(fs.readFileSync(here('../contracts/feature-spec.draft.schema.json'), 'utf8')));
+  if (!specOk(spec)) { console.log('✗ the spec breaks its contract:', JSON.stringify(specOk.errors?.slice(0, 3))); process.exit(1); }
+  const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
+  const back = featureOfGherkin(gherkinOf(spec));
+  if ('refused' in back || JSON.stringify(sorted(back.spec)) !== JSON.stringify(sorted(spec))) { console.log('✗ the spec does not read back from the Gherkin it projects'); process.exit(1); }
+  console.log(`✓ ${spec.id}: the spec holds its contract and reads back from its Gherkin\n`);
+  console.log(gherkinOf(spec));
+  const src = applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id];
+  console.log('The first SEJ, scaffolded from the spec:');
+  for (const st of src.steps) console.log(`  step ${st.name}${st.provider ? ` calls ${st.provider}` : ''}: ${JSON.stringify(st.expression)}`);
+  for (const o of src.outcomes) console.log(`  outcome ${o.id}: ${JSON.stringify(o.when)}`);
+  const doc = circuitDocOfSej(src);
+  if (!holds(doc)) { console.log('✗ the circuit breaks its contract:', JSON.stringify(holds.errors?.slice(0, 3))); process.exit(1); }
+  console.log(`\nThe circuit it creates: ${doc.given.fields.map((f) => f.name).join(', ')} in; ${doc.operations.map((o) => `${o.name} on ${o.slot}`).join(', ')}; ${doc.then.variants.map((v) => v.id).join(', ')} out`);
+  const t = telemetryOf(spec, src);
+  console.log(`\nThe telemetry it emits: ${t.signals.map((s) => s.name + (s.labels ? '{' + Object.values(s.labels).join(',') + '}' : '')).join(', ')}`);
+  for (const l of t.levels) console.log(`  ${l.id}: ${l.sli}, ${l.slo}, reads ${l.reads ?? 'nothing: its signal is gone'}`);
+  const W = JSON.parse(fs.readFileSync(here('../data/surface.json'), 'utf8')).panels.feature;
+  const { featureFindingsOf } = await import('../js/feature.js');
+  const levels = JSON.parse(fs.readFileSync(here('../data/sej.json'), 'utf8')).feature.rules;
+  const found = featureFindingsOf(src.feature, src, {});
+  console.log(`\nWhere the spec and the SEJ disagree (${found.length}):`);
+  for (const f of found) console.log(`  ${levels[f.rule].level} ${f.rule} on ${f.part} at ${f.at ?? '-'}: ${W.rules[f.rule].replace(/\{(\w+)\}/g, (m, k) => f.vars[k] ?? m)}`);
+  console.log('\n' + documentOf(spec, src, W));
+  process.exit(0);
+}
 if (process.argv[2] === '--edits') {
   const { applySejEdits } = await import('../js/from-sej.js');
   const { stripOfWorld } = await import('../js/sej-strip.js');

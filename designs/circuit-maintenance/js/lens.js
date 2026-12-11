@@ -16,6 +16,9 @@ import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { revealOf } from './strip.js';
 import { fixtureHtmlOf } from './sej-strip.js';
+import { documentOf, featureOfGherkin, formatGherkin, gherkinOf, structureOfGherkin, telemetryOf } from './feature.js';
+import { renderMarkdown } from '../../../src/lib/markdown.js';
+import { sourceOfWritten } from './app.js';
 import { codeOf, editOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
@@ -547,12 +550,20 @@ export function editorOf(S, D) {
       for (const k of ['fx-given', 'fx-answers']) body.push(input(S, k, V[k], { area: true, lang: 'json', D, hint: V[`${k}-hint`] }));
       body.push(input(S, 'fx-outcome', V.outcome, { mono: true, hint: V.outcomeHint }), input(S, 'fx-step', V.step, { mono: true, hint: V.stepHint }));
       body.push(`<div class="fld"><span>${esc(V.side)}</span>${choices(S, 'fx-side', Object.entries(V.sides).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: D.sej.fixture.glyphs[value === 'request' ? 'request' : 'mocked'] })))}</div>`);
+      // The scenario of its feature spec it proves, named in that scenario's Examples.
+      const scs = c.feature?.scenarios ?? [];
+      if (scs.length) body.push(`<div class="fld"><span>${esc(V.proves)}</span>${choices(S, 'fx-proves', scs.map((/** @type {any} */ x) => ({ value: x.id, word: x.title, glyph: D.sej.fixture.glyphs.fixture })))}</div>`);
       body.push(foot(D, V.ok, !String(S.form.label ?? '').trim() || !json('fx-given') || !json('fx-answers')));
       break;
     }
     case 'new': {
       body.push(head(W.create.title, K.kinds.capability.glyph));
       body.push(`<p class="ed-note">${esc(W.create.note)}</p>`);
+      // Its feature spec, pasted or typed as its Gherkin, in colour, its outline beside it: resolving it scaffolds the circuit's first SEJ.
+      const text = String(S.form.feature ?? '').trim() ? formatGherkin(S.form.feature) : '', read = text ? featureOfGherkin(text) : null;
+      body.push(`<div class="lk-file">${text ? outlineOf(text) : ''}${input(S, 'feature', W.create.feature, { area: true, lang: 'gherkin', D, rows: 16, hint: W.create.featureHint })}</div>`);
+      if (read?.refused) body.push(`<p class="ed-note sev-need">${esc(fill(W.create.refused, read))}</p>`);
+      if (read) { body.push(foot(D, W.create.resolve, !!read.refused || !!E.circuits[read.spec?.id])); break; }
       body.push(input(S, 'id', W.create.id, { mono: true, hint: W.create.hint }));
       body.push(input(S, 'inputs', W.create.inputs, { mono: true, hint: W.create.inputsHint }));
       body.push(input(S, 'stepName', W.create.step, { mono: true, hint: W.create.stepHint }));
@@ -808,6 +819,22 @@ function fixturesOf(S, D) {
   const chips = fx.map((/** @type {any} */ x) => btn(`fx:${String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, { fixtures: x.label }, `${icon(D.sej.fixture.glyphs.fixture)}<span>${esc(x.label)}</span>`, `chip${S.run?.result?.fixture === x.label ? ' on' : ''}`, !runs.length)).join('');
   const drawn = runs.map((/** @type {any} */ r) => fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('');
   return `<div class="fx-panel" data-t="fixtures"><h3>${icon(D.sej.fixture.glyphs.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? D.surface.panels.fixture.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:add', { act: 'add-fixture' }, `${icon('plus')}<span>${esc(W.addFixture)}</span>`, 'act')}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
+}
+
+/** A feature file's outline, as the editor draws it beside the Gherkin: each block by its depth and its line. @param {string} text */
+const outlineOf = (text) => `<ol class="lk-outline" data-t="feature-outline">${structureOfGherkin(text).map((o) => `<li class="d-${o.depth} k-${o.kind}" data-line="${o.line}">${esc(o.title)}</li>`).join('')}</ol>`;
+
+/**
+ * Its feature spec, the capability's own view of it: the Gherkin in colour beside its outline, the document as the app renders a document,
+ * and the telemetry it emits with each service level bound to the signal it reads. @param {any} S @param {any} D
+ */
+export function featurePanelOf(S, D) {
+  const W = D.surface.panels.feature, src = sourceOfWritten(S.E, D, S.cap), spec = src.feature;
+  const head = `<header class="lens-head tone-blue"><span class="medal">${icon('file')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(spec?.title ?? fill(W.rules['no-spec'], { cap: S.cap }))}</p></div></header>`;
+  if (!spec) return `<section class="lens panel" data-t="feature">${head}</section>`;
+  const text = gherkinOf(spec), T = telemetryOf(spec, src), row = (/** @type {any[]} */ c) => `<tr>${c.map((x) => `<td>${esc(x ?? '')}</td>`).join('')}</tr>`;
+  const tel = `<table class="lk-table"><thead>${row(W.signalHead)}</thead><tbody>${T.signals.map((x) => row([x.name, x.kind, x.of ?? '', x.provider ?? ''])).join('')}</tbody></table><table class="lk-table"><thead>${row(W.levelHead)}</thead><tbody>${T.levels.map((l) => row([l.id, l.sli, l.slo, l.reads ?? W.broken])).join('')}</tbody></table>`;
+  return `<section class="lens panel" data-t="feature">${head}<p class="ed-note">${esc(W.about)}</p><div class="lk-spec-view"><h3>${esc(W.gherkin)}</h3><div class="lk-file">${outlineOf(text)}<pre class="lk-gherkin" data-t="feature-gherkin">${paintOf(D, 'gherkin', text)}</pre></div><h3>${esc(W.document)}</h3><div class="md-doc" data-t="feature-document">${renderMarkdown(documentOf(spec, src, W))}</div><h3>${esc(W.telemetry)}</h3>${tel}</div></section>`;
 }
 
 /** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */

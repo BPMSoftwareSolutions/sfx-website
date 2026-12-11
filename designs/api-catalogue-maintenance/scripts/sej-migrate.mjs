@@ -120,6 +120,19 @@ if (move) {
     console.log(`template ${t.id}: its source, shape ${shape}`);
   }
   if (!dry) fs.writeFileSync(at('data/kinds.json'), text);
+  // Each feature spec (data/features) in its canonical Gherkin, and on the source of the capability it specifies: the inputs' schemas its
+  // source keeps, and in step with its SEJ (featureOfSource), as the editor's edits leave it; its purpose is the source's intent.
+  const FS = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  for (const f of fs.readdirSync(at('data/features')).filter((x) => x.endsWith('.feature'))) {
+    const spec = FS.featureOfGherkin(fs.readFileSync(at(`data/features/${f}`), 'utf8')).spec;
+    if (!dry) fs.writeFileSync(at(`data/features/${f}`), FS.gherkinOf(spec));
+    const d = C.declarations.find((/** @type {any} */ x) => x.id === spec.id);
+    if (!d) continue;
+    const src = read(d.declaration.sej.source), schema = new Map(src.given.map((/** @type {any} */ g) => [g.name, g.schema]));
+    let next = { ...spec, input: { ...spec.input, fields: spec.input.fields.map((/** @type {any} */ x) => ({ ...x, ...(schema.get(x.name) ? { schema: schema.get(x.name) } : {}) })) } }, was = '';
+    while (JSON.stringify(next) !== was) { was = JSON.stringify(next); next = FS.featureOfSource(next, src); }
+    write(d.declaration.sej.source, { id: src.id, intent: spec.purpose.slice(0, 300), ...src, feature: next });
+  }
 }
 
 /** The command a declaration is bound into, as its source: its template's own (or, for a template kept only as a circuit, scaffolded from the command's first fixture), its call step bound to nothing yet. @param {any} d */
@@ -137,7 +150,7 @@ function commandSource(d) {
 
 // The declare scenes: each edit is what the editor writes (js/declare.js worldOf, writingsOf, textOf), matched to what the beat types or pastes.
 const D = bundle();
-const { worldOf, writingsOf, textOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+const { editsOf, writingsOf, textOf, writingOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
 const decs = Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []);
 const stats = [];
 for (const f of fs.readdirSync(at('data/scenes')).filter((x) => x.startsWith('declare-'))) {
@@ -153,12 +166,16 @@ for (const f of fs.readdirSync(at('data/scenes')).filter((x) => x.startsWith('de
       if (a.type === 'input:cap') {
         cur = decs.find((/** @type {any} */ d) => d.id === a.text);
         if (!cur) throw Error(`${f} ${b.id}: no declaration ${a.text}`);
-        edits.push({ source: cur.id, create: worldOf(D.flow, cur, 0)[cur.id], note: 'Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet.' });
+        edits.push(...editsOf(D.flow, cur, 0).map((e) => ({ ...e, note: 'Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet.' })));
         if (cur.bind && !world[cur.command]) world[cur.command] = commandSource(cur);
-      } else if ((a.paste ?? a.type) === 'input:expr') {
-        const w = writingsOf(D.flow, cur).find((/** @type {any} */ x) => textOf(D.flow, x) === a.text);
-        if (!w) throw Error(`${f} ${b.id}: the text typed or pasted is nothing ${cur.id} is written with`);
-        edits.push({ source: cur.id, ...w });
+      } else if (D.flow.writings.some((/** @type {any} */ w) => (a.paste ?? a.type) === 'input:' + (w.field ?? D.flow.expression.field))) {
+        // What is typed or pasted is the next writing of the capability open (a spec opens its own): the edits it adds are the editor's.
+        const at = (/** @type {any} */ d) => writingsOf(D.flow, d).findIndex((/** @type {any} */ x) => textOf(D.flow, x) === a.text);
+        if (!cur || at(cur) < 0) cur = decs.find((/** @type {any} */ d) => at(d) >= 0) ?? cur;
+        const j = cur ? at(cur) : -1;
+        if (j < 0) throw Error(`${f} ${b.id}: the text typed or pasted is nothing ${cur?.id} is written with`);
+        edits.push(...editsOf(D.flow, cur, j + 1).slice(editsOf(D.flow, cur, j).length));
+        if (cur.bind && !world[cur.command]) world[cur.command] = commandSource(cur);
       } else if (a.click === 'decl:tab:bind' && cur?.bind) {
         edits.push({ source: cur.command, bind: { step: cur.bind.step, provider: cur.id }, note: 'The capability arrives in the command’s call slot through its own request port.' });
       }

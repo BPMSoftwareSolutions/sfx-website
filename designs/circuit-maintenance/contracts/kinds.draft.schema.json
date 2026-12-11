@@ -221,7 +221,14 @@
       "description": "Where the profiles code is drawn in are kept (a design that drafts them under the app's contract, src/policy/learning-source.json's), and the ones these screens use: JSON, in colour, as the app's one editor renderer draws it, in every block that shows it and every field that takes it, as it's typed.",
       "properties": {
         "path": { "type": "string", "pattern": "^designs/[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$" },
-        "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+        "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } },
+        "app": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "uses"],
+          "description": "The app's own profiles these screens use, read where the app keeps them: Gherkin, for a capability's feature spec.",
+          "properties": { "path": { "const": "src/policy/learning-source.json" }, "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } } }
+        }
       }
     },
     "estate": {

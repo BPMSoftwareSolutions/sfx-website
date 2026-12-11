@@ -152,7 +152,8 @@ export function mount(cm, q) {
         const name = /** @type {string} */ (el.dataset.form);
         let value = a.append ? String(cm.S.form[name] ?? '') : '';
         cm.type(name, value);
-        for (const chr of a.text) {
+        // A paste lands at once.
+        for (const chr of a.paste ? [a.text] : a.text) {
           live(t);
           value += chr;
           cm.type(name, value);

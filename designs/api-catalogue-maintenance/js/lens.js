@@ -13,7 +13,7 @@ import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { programOfCircuit, sejOf, stripsOf, templateOf, trialOfCircuit } from './sej-view.js';
 import { artWord, picHtml, rowTile } from './art.js';
 import { declOf, digestOf } from './declare.js';
-import { componentSejOf } from './declare-draw.js';
+import { componentSejOf, findingsHtmlOf } from './declare-draw.js';
 
 /** @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
@@ -325,7 +325,7 @@ export function changesOf(S, D) {
   if (fz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wc.glyph)}${esc(Wc.word)}</h4><ul>${fz.join('')}</ul></li>`);
   // The capabilities staged to be declared, each a link to the need it serves.
   const Wd = D.surface.consumer.declare;
-  const dz = S.decl.map((/** @type {string} */ id) => { const dec = declOf(D, id); return `<li class="cs-row v-add">${btn(`change:declared:${id}`, { sel: `command:${dec.command}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(id)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wd.row, { digest: short(digestOf(dec)), command: dec.command }))}</ins></span></li>`; });
+  const dz = S.decl.map((/** @type {string} */ id) => { const dec = declOf(D, id); return `<li class="cs-row v-add">${btn(`change:declared:${id}`, { sel: `command:${dec.command}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(id)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wd.row, { digest: short(digestOf(dec)), command: dec.command }))}</ins></span>${findingsHtmlOf(D, dec)}</li>`; });
   if (dz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wd.glyph)}${esc(Wd.word)}</h4><ul>${dz.join('')}</ul></li>`);
   const staged = S.changes.length + S.found.length + S.decl.length;
   const live_ = S.E.commands.filter(live);

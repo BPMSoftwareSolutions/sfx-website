@@ -55,7 +55,7 @@ if (on('contracts') || on('data') || on('agent')) {
   const files = fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'));
   const schemas = files.map((f) => /** @type {[string, any]} */ ([f, JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'))]));
   // Circuit maintenance's SEJ source and edit contracts, which a scene's starting sources and its beats' edits are held to.
-  for (const c of ['sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
+  for (const c of ['feature-spec', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
   for (const [, s] of schemas) ajv.addSchema(s);
   for (const [f, s] of schemas) {
     const n = f.replace('.draft.schema.json', '');

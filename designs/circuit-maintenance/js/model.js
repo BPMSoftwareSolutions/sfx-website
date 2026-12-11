@@ -6,6 +6,7 @@
  */
 
 import { kernelFindingsOf } from './source.js';
+import { specFindingsOf } from './app.js';
 import { entryFindingsOf } from './providers.js';
 
 /** A port's entries against what its provider's kind runs in: none yet, or one a resolver would refuse. @param {any} p @param {any} E @param {any} D @param {string} is */
@@ -270,6 +271,11 @@ export function findingsOf(E, cap, D) {
     if (outside(k) && !k.scope) continue;
     // A scenario circuit is part of the capability that declares it: only the capability's checks its kind lists hold for it.
     if (r.kind === 'capability' && c.scenarioOf && !(D.kinds.kinds.scenario?.rules ?? []).includes(r.id)) continue;
+    // Where its feature spec and its SEJ disagree: each such finding on the part it sits on, or on the capability when that part is gone.
+    if (r.test.spec) {
+      for (const f of specFindingsOf(E, D, cap).filter((/** @type {any} */ x) => x.rule === r.test.spec)) { const [kind, ...key] = f.part.split(':'), rule = { ...r, about: fill(r.about, f.vars) }; out.push(kind === r.kind ? { rule, kind, key: key.length ? key.join(':') : null, t: f.part, vars: f.vars } : { rule, kind: r.kind, key: null, t: r.kind, vars: f.vars }); }
+      continue;
+    }
     const items = k.many ? itemsOf(E, cap, r.kind, D).filter(live) : [itemOf(E, cap, r.kind, null, D)].filter((i) => i && live(i));
     for (const item of items) if (holds(r.test, item, E, cap, D)) out.push({ rule: r, kind: r.kind, key: k.many ? item[k.key] : null, t: targetOf(r.kind, k.many ? item[k.key] : null) });
   }

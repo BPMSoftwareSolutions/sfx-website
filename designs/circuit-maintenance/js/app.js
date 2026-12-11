@@ -9,7 +9,7 @@ import { drawEstate, estateRunOf } from './estate.js';
 import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
 import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
-import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
+import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, featurePanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
 import { configurationOf, profileOf, providerRequestOf, requestOf, schemaOf, selectsOf } from './declaration.js';
 import { rawCommit, rawFormOf, sourcePanelOf } from './raw.js';
 import { sejCommit, sejFormOf, sejStep, sejTyped } from './sejed.js';
@@ -18,7 +18,9 @@ import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
 import { stripOf, stripPanelOf, exampleOf } from './strip.js';
-import { circuitDocOfSej, slotId, scaffoldSej, fixtureRunOf } from './from-sej.js';
+import { stripOfSources } from './sej-strip.js';
+import { circuitDocOfSej, slotId, scaffoldSej, fixtureRunOf, applySejEdits } from './from-sej.js';
+import { featureOfGherkin, featureOfSource, featureFindingsOf, formatGherkin } from './feature.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -30,6 +32,8 @@ const lastOf = (result) => { const rank = ['success', 'failure', 'unmatched']; /
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
   let E = estateOf(D);
+  // Every circuit the estate keeps carries its canonical feature spec (data/features, scripts/features-read.mjs).
+  for (const [id, spec] of Object.entries(specsOf(D))) if (E.circuits[id]) E.circuits[id].feature = spec;
   for (const e of start.settled ?? []) E = apply(E, e, D).estate;
   E = settle(E);
   const estate = estateRunOf(E, D);
@@ -427,10 +431,20 @@ function commit(S, D) {
     case 'fixture': {
       const j = (/** @type {string} */ t) => JSON.parse(String(t ?? '').trim() || '{}'), fx = S.E.circuits[cap].fixtures ?? {};
       const ex = { label: String(f.label).trim(), given: j(f['fx-given']), ...(String(f['fx-answers'] ?? '').trim() ? { answers: j(f['fx-answers']) } : {}), expect: f['fx-step'] ? { caught: { step: f['fx-step'], ...(f['fx-side'] ? { side: f['fx-side'] } : {}) } } : { outcome: f['fx-outcome'] || null } };
-      return { ...edit(S, [{ verb: 'set', cap, kind: 'capability', field: 'fixtures', value: { ...fx, examples: upsert(fx.examples, 'label', ex) } }], D), editor: null, form: {}, panel: 'run' };
+      // A fixture that proves a scenario of the spec is named in that scenario's Examples.
+      const sp = S.E.circuits[cap].feature, sc = (sp?.scenarios ?? []).findIndex((/** @type {any} */ x) => x.id === f['fx-proves']);
+      const proves = sc < 0 ? [] : [{ verb: 'set', cap, kind: 'capability', field: 'feature', value: { ...sp, scenarios: sp.scenarios.map((/** @type {any} */ x, /** @type {number} */ i) => (i === sc ? { ...x, fixtures: [...new Set([...(x.fixtures ?? []), ex.label])] } : x)) } }];
+      return { ...edit(S, [{ verb: 'set', cap, kind: 'capability', field: 'fixtures', value: { ...fx, examples: upsert(fx.examples, 'label', ex) } }, ...proves], D), editor: null, form: {}, panel: 'run' };
     }
     case 'new': {
-      // A new capability starts scaffolded in SEJ from what it is named with: its inputs, and the provider its first step calls (scaffoldSej).
+      // A capability begins with its feature spec: its first SEJ is scaffolded from it (applySejEdits of the `feature` edit) and written as the
+      // editor saves it, so the circuit is resolved from the spec through its SEJ.
+      if (String(f.feature ?? '').trim()) {
+        const spec = featureOfGherkin(formatGherkin(f.feature)).spec, src = applySejEdits({}, [{ source: spec.id, feature: spec }])[spec.id];
+        const next = edit(S, [{ verb: 'create', cap: spec.id }, { verb: 'set', cap: spec.id, kind: 'capability', field: 'feature', value: spec }, ...src.given.map((/** @type {any} */ g) => ({ verb: 'add', cap: spec.id, kind: 'field', value: { ...g, required: true } }))], D);
+        return { ...writeSej(next, D, spec.id, src).S, view: 'circuit', cap: spec.id, trail: [spec.id], sel: null, editor: null, panel: null, form: {} };
+      }
+      // Without one, from what it is named with: its inputs, and the provider its first step calls (scaffoldSej).
       const spec = newScaffoldOf(S, D), id = spec.id;
       let next = edit(S, [{ verb: 'create', cap: id }, ...(f.namespace && f.namespace !== D.kinds.blank.namespace ? [{ verb: 'set', cap: id, kind: 'capability', field: 'namespace', value: f.namespace }] : []), ...spec.given.map((/** @type {any} */ g) => ({ verb: 'add', cap: id, kind: 'field', value: { ...g, required: true } }))], D);
       next = writeSej(next, D, id, scaffoldSej(spec)).S;
@@ -487,7 +501,7 @@ const keepOf = (S) => (S.form?.objective ? { objective: S.form.objective } : {})
 export function step(S, c, D) {
   const N = stepOf(S, c, D);
   if (N.E === S.E) return N;
-  const strip = stripOf(S.E, N.E, D);
+  const strip = stripAt(S.E, N.E, D);
   return strip ? { ...N, strip } : N;
 }
 
@@ -524,7 +538,7 @@ function stepOf(S, c, D) {
     const from = c.from ?? (S.view === 'estate' ? 'estate' : S.view === 'review' ? 'review' : S.from);
     const trail = i >= 0 ? S.trail.slice(0, i + 1) : OF_CAP.includes(S.view) && S.cap && !c.from ? [...S.trail, c.open] : [c.open];
     const view = c.view ?? 'circuit';
-    const opened = { ...T, view, cap: c.open, trail, from, sel: c.sel ?? null, editor: null, panel: null, form: c.with ?? {}, compare: view === 'versions' ? [c.open] : S.compare };
+    const opened = { ...T, view, cap: c.open, trail, from, sel: c.sel ?? null, editor: null, panel: c.panel ?? null, form: c.with ?? {}, compare: view === 'versions' ? [c.open] : S.compare };
     return c.run ? step(opened, { run: true }, D) : opened;
   }
   if (c.crumb !== undefined) { const cap = S.trail[c.crumb]; return { ...T, view: c.crumb === S.trail.length - 1 && OF_CAP.includes(S.view) ? S.view : 'circuit', cap, trail: S.trail.slice(0, c.crumb + 1), sel: null, editor: null, panel: null, form: {} }; }
@@ -735,7 +749,7 @@ export function view(S, D, cache = {}) {
   let canvas = '', below = '';
   if (ofCap) {
     canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'around' ? drawAround(S, D).svg : drawVersions(S, D).svg;
-    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'declaration' ? declarationPanelOf(S, D) : S.panel === 'source' ? sourcePanelOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
+    below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'declaration' ? declarationPanelOf(S, D) : S.panel === 'source' ? sourcePanelOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'feature' ? featurePanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
   } else if (S.view === 'review') {
     canvas = drawReview(S, D).svg;
     below = over || reviewLensOf(S, D);
@@ -778,7 +792,7 @@ export function sourceOfWritten(E, D, cap) {
     const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
     return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
   });
-  return {
+  const src = {
     id: cap,
     given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
     steps,
@@ -786,6 +800,45 @@ export function sourceOfWritten(E, D, cap) {
     // Its providers' contracts and its fixtures, as the source keeps them.
     ...Object.fromEntries(['providers', 'examples'].filter((k) => c.fixtures?.[k]?.length).map((k) => [k, c.fixtures[k]])),
   };
+  // Its feature spec, kept in step with its SEJ (js/feature.js featureOfSource), as js/from-sej.js applySejEdits keeps it after every edit.
+  return c.feature ? { ...src, feature: featureOfSource(c.feature, src) } : src;
+}
+
+/**
+ * The strip a step leaves (js/strip.js stripOf): for a capability that keeps its feature spec, also the spec lines and the telemetry the step
+ * changed with its SEJ (js/sej-strip.js stripOfSources). @param {any} E0 @param {any} E1 @param {any} D
+ */
+export function stripAt(E0, E1, D) {
+  const s = stripOf(E0, E1, D);
+  return s && { items: s.items.map((/** @type {any} */ it) => {
+    if (!E1.circuits[it.cap]?.feature) return it;
+    const v = stripOfSources(E0.circuits[it.cap] && live(E0.circuits[it.cap]) ? sourceOfWritten(E0, D, it.cap) : null, sourceOfWritten(E1, D, it.cap), { D });
+    return { ...it, spec: v.spec, telemetry: v.telemetry };
+  }) };
+}
+
+/** @type {WeakMap<any, Record<string, any>>} */
+const specsKept = new WeakMap();
+/** Every feature spec the design keeps (data/features), read from its Gherkin once. @param {any} D @returns {Record<string, any>} */
+export function specsOf(D) {
+  if (!specsKept.has(D)) specsKept.set(D, Object.fromEntries(Object.entries(D.features ?? {}).map(([k, t]) => [k, featureOfGherkin(/** @type {string} */ (t)).spec]).filter(([, s]) => s)));
+  return /** @type {Record<string, any>} */ (specsKept.get(D));
+}
+/** @type {WeakMap<any, any[]>} */
+const specFound = new WeakMap();
+/**
+ * Where a circuit's feature spec and its SEJ disagree (js/feature.js featureFindingsOf), for js/model.js findingsOf to raise through the
+ * spec rules of data/checks.json: its fixtures run with every provider mocked, its providers' own specs read. Once for each circuit as it stands.
+ * @param {any} E @param {any} D @param {string} cap
+ */
+export function specFindingsOf(E, D, cap) {
+  const c = E.circuits[cap];
+  if (!c?.feature) return [];
+  if (!specFound.has(c)) {
+    const src = sourceOfWritten(E, D, cap), runs = Object.fromEntries((src.examples ?? []).map((/** @type {any} */ x) => [x.label, fixtureRunOf(src, x)]));
+    specFound.set(c, featureFindingsOf(src.feature, src, { runs, specs: specsOf(D) }));
+  }
+  return /** @type {any[]} */ (specFound.get(c));
 }
 
 /**

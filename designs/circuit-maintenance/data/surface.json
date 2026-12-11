@@ -933,6 +933,11 @@
         "word": "Take its contracts",
         "glyph": "contract",
         "writes": "contracts"
+      },
+      "feature": {
+        "word": "Its feature spec",
+        "glyph": "file",
+        "panel": "feature"
       }
     },
     "values": {
@@ -1181,7 +1186,11 @@
       "stepHint": "kebab-case, what the step does",
       "call": "The provider it calls",
       "callHint": "a capability the catalogue has",
-      "ok": "Create"
+      "ok": "Create",
+      "feature": "Its feature spec, as Gherkin",
+      "featureHint": "paste or type the feature file it begins from",
+      "resolve": "Resolve into the circuit",
+      "refused": "Line {line}: {refused}"
     },
     "words": {
       "title": "Rewrite its words",
@@ -1326,7 +1335,8 @@
         "request": "its request",
         "answer": "its answer"
       },
-      "ok": "Keep the fixture"
+      "ok": "Keep the fixture",
+      "proves": "The scenario of its spec it proves"
     }
   },
   "panels": {
@@ -1501,10 +1511,84 @@
       "through": "through its port",
       "newInput": "an input",
       "gone": "It left the circuit whole, and every expression it held left with it.",
+      "spec": "The feature spec it changes, upstream",
+      "specNew": "The feature spec it begins from",
+      "telemetry": "The telemetry it changes, downstream",
+      "signalAdded": "emits",
+      "signalRemoved": "no longer emits",
+      "levelBroken": "a service level reads a signal that's gone:",
       "provider": "The contracts of provider",
       "example": "The fixture",
       "named": "The named expression",
       "continues": "Where it goes on after"
+    },
+    "feature": {
+      "title": "Its feature spec",
+      "about": "Where authoring begins. The circuit's topology and its first SEJ are scaffolded from the spec, and the Gherkin, the document and the telemetry are projected from it. A change to the SEJ changes the spec and the telemetry with it.",
+      "gherkin": "The feature file",
+      "document": "The document",
+      "telemetry": "The telemetry it emits",
+      "story": "User story",
+      "input": "Input",
+      "event": "Event",
+      "outcomes": "Outcomes",
+      "providers": "Providers",
+      "scenarios": "Scenarios",
+      "levels": "Service levels",
+      "provedBy": "Proved by the fixtures:",
+      "broken": "no signal",
+      "fieldHead": [
+        "Field",
+        "Type",
+        "What it is"
+      ],
+      "outcomeHead": [
+        "Outcome",
+        "Classification",
+        "What it means"
+      ],
+      "providerHead": [
+        "Step",
+        "Provider",
+        "Kind",
+        "What it's asked for"
+      ],
+      "levelHead": [
+        "Service level",
+        "SLI",
+        "SLO",
+        "Signal it reads"
+      ],
+      "signalHead": [
+        "Signal",
+        "Kind",
+        "Of",
+        "Provider"
+      ],
+      "from": "In its feature spec at",
+      "becomes": "becomes its SEJ",
+      "unsaid": "The spec says nothing of it yet.",
+      "ownSpec": "Its own spec",
+      "levelsRead": "Service levels that read it",
+      "rules": {
+        "no-spec": "{cap} has no feature spec, so nothing says what it's for or how it's measured.",
+        "outcome-unwritten": "The spec names {outcome}, and the SEJ has no such outcome.",
+        "outcome-undecided": "The spec names {outcome}, and nothing in the SEJ selects it yet.",
+        "outcome-unsaid": "The SEJ selects {outcome}, and the spec doesn't say what it means.",
+        "outcome-decided-elsewhere": "The spec says {step} decides {outcome}, and its selection reads something else.",
+        "field-unread": "The spec takes {field}, and the SEJ has no such input.",
+        "field-unsaid": "The spec doesn't say what {field} is.",
+        "provider-uncalled": "The spec says {step} calls {provider}, and the SEJ has no such step.",
+        "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
+        "provider-unspecced": "{provider} has no feature spec of its own.",
+        "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
+        "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
+        "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
+        "scenario-unproved": "No fixture proves the scenario {scenario}.",
+        "scenario-fixture-gone": "The scenario {scenario} names the fixture {fixture}, which the SEJ no longer keeps.",
+        "scenario-ends-elsewhere": "The scenario {scenario} ends at {expected}, and its fixture {fixture} ends at {outcome}.",
+        "outcome-by-status": "The estate picks {outcome} from the status its last step answers, and no expression in the SEJ selects it yet."
+      }
     },
     "fixture": {
       "title": "Its fixtures, run with every provider mocked",

@@ -16,11 +16,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
+const { featureOfGherkin } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
 /** The documents, each by the name the pages read it under. */
 export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story', 'platform', 'scale', 'flow'];
 /** @param {string} p */
@@ -61,7 +62,11 @@ export function bundle() {
   D.needed = [...new Set([...D.needed, ...Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.capabilities.map((/** @type {any} */ x) => x.id))])];
   // The profiles code is drawn in, read where the design that drafts them keeps them (kinds.json `languages`): JSON, as the app's editor draws it.
   const langs = JSON.parse(fs.readFileSync(path.join(ROOT, D.kinds.languages.path), 'utf8')).languages;
-  D.languages = Object.fromEntries(D.kinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
+  // And the app's own profiles where the app keeps them (kinds.json languages.app): Gherkin, as the app's editor draws a feature file.
+  const app = D.kinds.languages.app ? JSON.parse(fs.readFileSync(path.join(ROOT, D.kinds.languages.app.path), 'utf8')).languages : {};
+  D.languages = { ...Object.fromEntries((D.kinds.languages.app?.uses ?? []).map((/** @type {string} */ id) => [id, app[id]])), ...Object.fromEntries(D.kinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]])) };
+  // Every feature spec the design keeps (data/features), read from its Gherkin: what a provider's own spec takes, for the findings.
+  D.features = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature')).map((f) => { const s = featureOfGherkin(fs.readFileSync(path.join(DESIGN, 'data/features', f), 'utf8')).spec; return [s.id, s]; }));
   engineering(D, at, circuits);
   D.art = artOf(D);
   return D;

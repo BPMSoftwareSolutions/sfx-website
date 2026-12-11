@@ -5,7 +5,7 @@
   "description": "data/sej.json: where an expression's step, call and value land on the circuit it creates (the ports and slots), where each kind of part keeps its expression and what a click on it reveals, how a pointer is said in words, what tells list items apart when two declarations are compared, and the blocks the transformation strip shows with what each line of the circuit it draws says. The engine (js/from-sej.js, js/strip.js, js/app.js) reads it; nothing here is a word shown (those are data/surface.json panels).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "authors", "scaffolds", "identity", "derives", "holders", "reveals", "where", "strip", "fixture"],
+  "required": ["$schema", "about", "authors", "scaffolds", "identity", "derives", "holders", "reveals", "where", "strip", "fixture", "feature"],
   "$defs": {
     "template": { "type": "string", "minLength": 1, "maxLength": 80 },
     "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" }
@@ -65,6 +65,13 @@
         }
       }
     },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules"],
+      "description": "Where a capability's feature spec and its SEJ disagree (js/feature.js featureFindingsOf): each rule and its level, a block stopping Submit and a warning shown. Their words are data/surface.json panels.feature.rules.",
+      "properties": { "rules": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["level"], "properties": { "level": { "enum": ["block", "warn"] } } } } }
+    },
     "fixture": {
       "type": "object",
       "additionalProperties": false,
@@ -94,7 +101,7 @@
       "additionalProperties": false,
       "required": ["blocks", "drawn"],
       "properties": {
-        "blocks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["changes", "drawn", "answers"] } },
+        "blocks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["changes", "spec", "drawn", "telemetry", "answers"] } },
         "drawn": {
           "type": "array",
           "items": {

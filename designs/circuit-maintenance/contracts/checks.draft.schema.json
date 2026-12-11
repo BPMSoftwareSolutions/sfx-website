@@ -793,6 +793,20 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "spec"
+          ],
+          "description": "Where the capability's feature spec and its SEJ disagree (js/feature.js featureFindingsOf), by the rule it names (data/sej.json feature.rules): raised on the part the disagreement sits on.",
+          "properties": {
+            "spec": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
             "kernel"
           ],
           "description": "What the kernels refuse or bound in the capability's whole source (js/source.js kernelFindingsOf), of these kinds: schema, endpoint, selection, dispatch, join.",

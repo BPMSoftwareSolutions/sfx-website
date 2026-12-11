@@ -239,6 +239,10 @@
             },
             "append": {
               "type": "boolean"
+            },
+            "paste": {
+              "type": "boolean",
+              "description": "The text lands at once, as a paste does, rather than typed key by key (a whole feature file pasted in parts)."
             }
           }
         },

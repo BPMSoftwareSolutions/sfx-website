@@ -13,6 +13,7 @@
  */
 import { fillAll } from '../../circuit-maintenance/js/model.js';
 import { applySejEdits, bindAsProvider, circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { featureFindingsOf, gherkinOf } from '../../circuit-maintenance/js/feature.js';
 import { programOfCircuit, trialOfCircuit, worked } from './sej-view.js';
 import { sha256 } from './sha256.js';
 
@@ -43,18 +44,23 @@ export function declStatus(S, id) {
 }
 
 /** What a person writes, in order, as the flow says (data/flow.json writings): each a part of the capability's source, named by what it is. @param {any} F the flow @param {any} dec @returns {Record<string, any>[]} */
-export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) => (dec.source[w.from] ?? []).filter((/** @type {any} */ x) => !w.only || (dec[w.only] ?? []).includes(x.label)).map((/** @type {any} */ x) => ({ [w.as]: x })));
+export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) => [].concat(dec.source[w.from] ?? []).filter((/** @type {any} */ x) => !w.only || (dec[w.only] ?? []).includes(x.label)).map((/** @type {any} */ x) => ({ [w.as]: x })));
 
 /**
  * The SEJ sources on the editor's screen once the first k expressions are resolved: the capability created with its inputs and examples, then
  * each expression written as an edit (circuit maintenance's applySejEdits), the edits a scene's beats carry. @param {any} F @param {any} dec @param {number} [k]
  */
-export function worldOf(F, dec, k = Infinity) {
-  // Created with everything its source keeps that nobody writes: its inputs, and the contracts and fixtures it comes with.
-  const ws = writingsOf(F, dec), written = new Set(ws.map((w) => Object.values(w)[0]));
-  const create = Object.fromEntries(Object.entries(dec.source).map(([n, v]) => [n, Array.isArray(v) && F.writings.some((/** @type {any} */ w) => w.from === n) ? v.filter((x) => !written.has(x)) : v]));
-  return applySejEdits({}, [{ source: dec.id, create }, ...ws.slice(0, k).map((w) => ({ source: dec.id, ...w }))]);
+export function editsOf(F, dec, k = Infinity) {
+  // Created with everything its source keeps that nobody writes: its inputs, and the contracts and fixtures it comes with. A capability its
+  // feature spec begins is scaffolded by the spec instead; the fixtures it comes with join it, and the spec is set once more to name them.
+  const ws = writingsOf(F, dec), written = new Set(ws.map((w) => Object.values(w)[0])), id = dec.id, body = ws.slice(0, k).map((w) => ({ source: id, ...w }));
+  const unwritten = (/** @type {string} */ n) => (dec.source[n] ?? []).filter((/** @type {any} */ x) => !written.has(x));
+  if (dec.source.feature) return body.length ? [body[0], ...unwritten('examples').map((/** @type {any} */ example) => ({ source: id, example })), { source: id, feature: dec.source.feature }, ...body.slice(1)] : [];
+  const create = Object.fromEntries(Object.entries(dec.source).map(([n, v]) => [n, Array.isArray(v) && F.writings.some((/** @type {any} */ w) => w.from === n) ? unwritten(n) : v]));
+  return [{ source: id, create }, ...body];
 }
+/** The SEJ sources on the editor's screen once the first k writings are resolved. @param {any} F @param {any} dec @param {number} [k] */
+export const worldOf = (F, dec, k = Infinity) => applySejEdits({}, editsOf(F, dec, k));
 
 /** What the person types or pastes for one writing, as the flow's `written` reads it from the declaration. @param {any} F @param {Record<string, any>} w */
 export function writtenOf(F, w) {
@@ -62,10 +68,12 @@ export function writtenOf(F, w) {
   return Object.fromEntries(Object.entries(F.written[as]).map(([k, p]) => [k, at(w[as], /** @type {string} */ (p))]).filter(([, v]) => v !== undefined));
 }
 /** The text a scene types or pastes for a writing: its JSON, as the person would write it. @param {any} F @param {Record<string, any>} w */
-export const textOf = (F, w) => JSON.stringify(writtenOf(F, w), null, F.expression.indent);
+export const textOf = (F, w) => (writingOf(F, w).in === 'gherkin' ? gherkinOf(Object.values(w)[0]) : JSON.stringify(writtenOf(F, w), null, F.expression.indent));
+/** The flow's writing a written part is one of (data/flow.json writings): its field and the language its text is in. @param {any} F @param {Record<string, any>} w */
+export const writingOf = (F, w) => F.writings.find((/** @type {any} */ x) => x.as === Object.keys(w)[0]) ?? {};
 
 /** The circuit document the first k expressions create, whole under the circuit contract, as the circuit engine draws every circuit. @param {any} F @param {any} dec @param {number} [k] */
-export const docOf = (F, dec, k = Infinity) => circuitDocOfSej(worldOf(F, dec, k)[dec.id]);
+export const docOf = (F, dec, k = Infinity) => { const src = worldOf(F, dec, k)[dec.id]; return src ? circuitDocOfSej(src) : null; };
 
 /**
  * The fractal, every time a capability becomes the provider of another's call step: the circuit before, the circuit after with the capability
@@ -122,7 +130,9 @@ export function checksOf(D, dec, typed) {
   const names = src.given.map((/** @type {any} */ f) => f.name), variants = d.then.variants.map((/** @type {any} */ v) => v.id), picked = src.outcomes.map((/** @type {any} */ o) => o.id);
   const runs = dec.source.examples.map((/** @type {any} */ _f, /** @type {number} */ i) => fixtureRun(dec, i));
   const providers = providersOf(D, dec);
+  const fs = findingsOf(D, dec), blocks = fs.filter((x) => D.engine.sej.feature.rules[x.rule].level === 'block');
   return [
+    ...(src.feature ? [{ id: 'feature', ok: !blocks.length, found: { n: blocks.length, of: fs.length } }] : []),
     { id: 'id', ok: typed === dec.id && typed === d.id, found: { typed, id: dec.id } },
     { id: 'operators', ok: !unknown.length, found: { n: ops.length, of: D.operators.length, unknown: unknown.join(', ') } },
     { id: 'providers', ok: providers.every((p) => p.known), found: { n: providers.length } },
@@ -158,3 +168,6 @@ export function commandRun(D, circuit, dec, served) {
   const stopped = r.steps.find((/** @type {any} */ s) => s.refused) ?? null;
   return { ...r, program, answers, served, holds: !!stopped, at: stopped?.name ?? null, code: stopped?.refused ?? null, cap };
 }
+
+/** Where its feature spec and its SEJ disagree (circuit maintenance's featureFindingsOf), its fixtures run to say how each scenario ends. @param {any} D @param {any} dec @param {any} [src] */
+export const findingsOf = (D, dec, src = dec.source) => (src?.feature ? featureFindingsOf(src.feature, src, { runs: Object.fromEntries((src.examples ?? []).map((/** @type {any} */ e) => [e.label, fixtureRunOf(src, e)])), specs: D.features }) : []);

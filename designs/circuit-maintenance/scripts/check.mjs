@@ -295,6 +295,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 // ------------------------------------------------------------------ the strip: what every step did to the expression
 {
   const { stripOf, stripPanelOf, sejView, withNamed, isSej } = await import(pathToFileURL(path.join(DESIGN, 'js/strip.js')).href);
+  const { stripAt } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
   const { runBuilt } = await import(pathToFileURL(path.join(DESIGN, 'js/agent.js')).href);
   const { esc } = await import(pathToFileURL(path.join(DESIGN, 'js/draw.js')).href);
@@ -344,7 +345,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         changed = true;
         const strip = S.strip;
         if (!strip || JSON.stringify(strip.items.map((/** @type {any} */ x) => x.cap).sort()) !== JSON.stringify([...caps].sort())) { found.push(`beat ${i + 1} (${b.id}): the strip names ${strip?.items.map((/** @type {any} */ x) => x.cap).join(', ') ?? 'nothing'}, the declarations that changed are ${caps.join(', ')}`); continue; }
-        if (JSON.stringify(strip) !== JSON.stringify(stripOf(S0.E, S.E, D))) found.push(`beat ${i + 1} (${b.id}): the strip is not what the declarations before and after give`);
+        if (JSON.stringify(strip) !== JSON.stringify(stripAt(S0.E, S.E, D))) found.push(`beat ${i + 1} (${b.id}): the strip is not what the declarations before and after give`);
         last = strip;
         for (const it of strip.items) {
           // What the source keeps beside its declaration (its fixtures, its providers' contracts) is held below, against the world it writes.
@@ -440,16 +441,18 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 {
   const { applySejEdits, circuitDocOfSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
   const { worldOf, MEMBERS } = await import(pathToFileURL(path.join(DESIGN, 'scripts/sej-edits.mjs')).href);
+  const { featureFindingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
+  const { specsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   const { fixtureRunOf } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
   const { fixtureHtmlOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-strip.js')).href);
   const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
   const { icon } = await import(pathToFileURL(path.join(DESIGN, 'js/lens.js')).href);
   const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => (l ?? []).map((x) => x[k]).sort().join();
-  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression ?? null, each: x.each ?? null, as: x.as ?? null, limit: x.limit ?? null, role: x.role ?? null })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })), rest: MEMBERS.map(([m]) => s[m] ?? []), answer: s.answer ?? null }])));
+  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression ?? null, each: x.each ?? null, as: x.as ?? null, limit: x.limit ?? null, role: x.role ?? null })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })), rest: MEMBERS.map(([m]) => s[m] ?? []), answer: s.answer ?? null, feature: s.feature ?? null }])));
   for (const id of D.sej.authors) {
     const found = [];
-    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0, drawn = 0, fixtures = 0, panels = 0, eaches = 0, scenarios = 0;
+    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0, drawn = 0, fixtures = 0, panels = 0, eaches = 0, scenarios = 0, specced = 0;
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) S = act(S, a, D);
       try { world = applySejEdits(world, b.sej ?? []); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); continue; }
@@ -459,6 +462,14 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       for (const [k, src] of Object.entries(world)) {
         if (S.E.circuits[k]?._state !== 'added') continue;
         // A scenario circuit is held to the capability's checks its kind lists, and no other capability-level finding is raised on it.
+        // Where its spec and its SEJ disagree is what js/feature.js featureFindingsOf finds on the world's source, raised on the part it sits on.
+        if (/** @type {any} */ (src).feature) {
+          const runs = Object.fromEntries((/** @type {any} */ (src).examples ?? []).map((/** @type {any} */ x) => [x.label, fixtureRunOf(src, x)]));
+          const at = (/** @type {any} */ f) => { const r = D.checks.rules.find((/** @type {any} */ x) => x.test.spec === f.rule); return `${f.rule} ${f.part.split(':')[0] === r?.kind ? f.part : r?.kind}`; };
+          const want = featureFindingsOf(/** @type {any} */ (src).feature, src, { runs, specs: specsOf(D) }).map(at).sort(), got = findingsOf(S.E, k, D).filter((f) => f.rule.test.spec).map((f) => `${f.rule.test.spec} ${f.t}`).sort();
+          specced += 1;
+          if (JSON.stringify(want) !== JSON.stringify(got)) found.push(`beat ${i + 1} (${b.id}): the findings of ${k} are not what featureFindingsOf finds: ${got.join('; ')} against ${want.join('; ')}`);
+        }
         if (S.E.circuits[k].scenarioOf) { scenarios += 1; for (const f of findingsOf(S.E, k, D).filter((f) => f.kind === 'capability' && !(D.kinds.kinds.scenario.rules ?? []).includes(f.rule.id))) found.push(`beat ${i + 1} (${b.id}): the scenario ${k} raises the capability's finding ${f.rule.id}`); }
         const w = writtenOf(S.E, D, k), want = circuitDocOfSej(src, { derives: D.sej.derives });
         if (!w || ids(w.operations, 'name') !== ids(want.operations, 'name') || ids(w.slots, 'id') !== ids(want.slots, 'id') || ids(w.then.variants, 'id') !== ids(want.then.variants, 'id')) found.push(`beat ${i + 1} (${b.id}): the circuit of ${k} is not created from its expressions`);
@@ -476,13 +487,14 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         for (const r of want) if (!html.includes(fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon }))) found.push(`beat ${i + 1} (${b.id}): the run of ${r.label} is not drawn as fixtureHtmlOf draws it`);
       }
     }
-    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits), and the circuit is created from it (${drawn} circuits, ${eaches} calls made for each item carrying it, ${scenarios} scenario circuits raising no capability-only finding); ${fixtures} fixtures hold, ${panels} fixture panels drawn as fixtureHtmlOf draws them`, found);
+    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits), and the circuit is created from it (${drawn} circuits, ${eaches} calls made for each item carrying it, ${scenarios} scenario circuits raising no capability-only finding, ${specced} sources whose spec findings are featureFindingsOf's); ${fixtures} fixtures hold, ${panels} fixture panels drawn as fixtureHtmlOf draws them`, found);
   }
 }
 
 // ------------------------------------------------------------------ the expressions come first: they create the circuit
 {
-  const { circuitOfSej, circuitDocOfSej, bindAsProvider, scaffoldSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { circuitOfSej, circuitDocOfSej, bindAsProvider, scaffoldSej, applySejEdits } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { featureOfGherkin, formatGherkin } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
   const { writtenOf, sourceOfWritten, newScaffoldOf, circuitOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
   // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
@@ -521,9 +533,13 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
             if (!p && S0.editor.id !== 'new') found.push(`beat ${i + 1} (${b.id}): the scaffold's port is not the selected one`);
             else {
               // A new capability's scaffold is the one its beat's edit carries: scaffoldSej of what it was named with.
-              const spec = S0.editor.id === 'new' ? newScaffoldOf(S0, D) : S0.editor.id === 'pv-scaffold' ? P.scaffoldSpecOf(D, p, cap) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] };
-              if (S0.editor.id === 'new' && JSON.stringify(b.sej?.find((/** @type {any} */ e) => e.source === cap && e.scaffold)?.scaffold) !== JSON.stringify(spec)) found.push(`beat ${i + 1} (${b.id}): its scaffold edit is not what ${cap} was named with`);
-              const want = scaffoldSej(spec);
+              // A capability that begins with its feature spec: the saved source is applySejEdits of the beat's feature edit, and that is the spec pasted.
+              const fed = S0.editor.id === 'new' && String(S0.form.feature ?? '').trim() ? featureOfGherkin(formatGherkin(S0.form.feature)).spec : null;
+              const spec = fed ? null : S0.editor.id === 'new' ? newScaffoldOf(S0, D) : S0.editor.id === 'pv-scaffold' ? P.scaffoldSpecOf(D, p, cap) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] };
+              const fe = b.sej?.find((/** @type {any} */ e) => e.source === cap && e.feature);
+              if (fed && (!fe || JSON.stringify(applySejEdits({}, [fe])[cap].steps) !== JSON.stringify(applySejEdits({}, [{ source: cap, feature: fed }])[cap].steps))) found.push(`beat ${i + 1} (${b.id}): its feature edit is not the spec pasted`);
+              if (!fed && S0.editor.id === 'new' && JSON.stringify(b.sej?.find((/** @type {any} */ e) => e.source === cap && e.scaffold)?.scaffold) !== JSON.stringify(spec)) found.push(`beat ${i + 1} (${b.id}): its scaffold edit is not what ${cap} was named with`);
+              const want = fed ? applySejEdits({}, [{ source: cap, feature: fed }])[cap] : scaffoldSej(spec);
               for (const st of want.steps) if (JSON.stringify(src.steps.find((x) => x.name === st.name)?.expression) !== JSON.stringify(st.expression)) found.push(`beat ${i + 1} (${b.id}): step ${st.name} is not the expression scaffoldSej writes`);
               for (const o of want.outcomes) if (JSON.stringify(src.outcomes.find((x) => x.id === o.id)?.when) !== JSON.stringify(o.when)) found.push(`beat ${i + 1} (${b.id}): outcome ${o.id} is not the selection scaffoldSej writes`);
             }
@@ -670,6 +686,21 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     }
     report(`every one of the ${Object.keys(D.circuits).length} circuits lays out inside its drawing, kernels included`, found);
   }
+}
+
+// ------------------------------------------------------------------ the feature specs
+{
+  const { featureOfGherkin, gherkinOf } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
+  const v = validators.get(path.join(CONTRACTS, 'feature-spec.draft.schema.json')), found = [];
+  for (const [id, text] of Object.entries(D.features)) {
+    const r = featureOfGherkin(text);
+    if (r.refused) { found.push(`${id}: line ${r.line}: ${r.refused}`); continue; }
+    if (!v(r.spec)) for (const e of v.errors ?? []) found.push(`${id}${e.instancePath}: ${e.message}`);
+    if (gherkinOf(r.spec) !== text) found.push(`${id}: its Gherkin does not read back as written`);
+    if (r.spec.id !== id) found.push(`${id}: its @capability tag names ${r.spec.id}`);
+  }
+  for (const id of Object.keys(D.circuits)) if (!D.features[id]) found.push(`${id}: no feature spec (node designs/circuit-maintenance/scripts/features-read.mjs)`);
+  report(`every one of the ${Object.keys(D.features).length} feature specs holds its contract and reads back from its Gherkin, and every circuit has one`, found);
 }
 
 // ------------------------------------------------------------------ the narration, as it is heard

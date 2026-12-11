@@ -23,7 +23,7 @@ import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
 import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
-import { declareEditorOf, declareCommit, declareStep, runBlockOf } from './declare-draw.js';
+import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf } from './declare-draw.js';
 
 /** An authored make stands authored. @param {any} S @param {any} m */
 const a0 = (S, m) => !!S.authored[m.id];
@@ -302,6 +302,8 @@ export function consumerLensOf(S, D) {
       for (const p of declsBehind(D, m.id).filter((x) => x.providerOf)) { const Sp = Wd.status[declStatus(S, p.id)]; tiles.push(tile(`need-declared:${p.id}`, { word: Wd.providerTile, glyph: Sp.glyph, value: p.id, sub: Sp.word, tone: Sp.tone, pop: `${p.word}\n\n${Sp.about}` })); }
       tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
       if (S.ran?.id === dec.id) extra += runBlockOf(S, D, dec);
+      // A capability inspected once declared: where its feature spec and its expressions disagree.
+      if (ds !== 'open') extra += findingsHtmlOf(D, dec);
     }
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D, m.kind === 'foundation' ? m.addition : wholeOf(m))}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.

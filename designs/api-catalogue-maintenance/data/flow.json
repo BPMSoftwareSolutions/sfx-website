@@ -2,13 +2,15 @@
   "$schema": "../contracts/flow.draft.schema.json",
   "about": "The flow of authoring a capability behind a command, as data the editor engine reads: its tabs in the order a person goes through them and the panels each shows, what a person types or pastes for each provider contract, expression and fixture (a fixture only when its declaration says it is pasted), what Resolve does with it, how a part the last expression created is lit, and what must hold before Stage. The words are surface.json's; the engine in js/declare.js and js/declare-draw.js names no tab, panel order or requirement of its own.",
   "tabs": [
-    { "id": "contract", "panels": ["note-contract", "field-id", "intent", "given", "then", "circuit"] },
-    { "id": "write", "writes": ["provider", "step", "outcome"], "panels": ["note-write", "providers", "field-expression", "resolve", "said", "resolved", "languages", "fixture-pick", "circuit"] },
+    { "id": "feature", "only": "feature", "writes": ["feature"], "panels": ["note-feature", "field-expression", "resolve", "said", "spec", "circuit", "reveal"] },
+    { "id": "contract", "unless": "feature", "panels": ["note-contract", "field-id", "intent", "given", "then", "circuit"] },
+    { "id": "write", "writes": ["provider", "step", "outcome"], "panels": ["note-write", "providers", "field-expression", "resolve", "said", "resolved", "languages", "fixture-pick", "circuit", "reveal", "spec"] },
     { "id": "fixtures", "writes": ["example"], "panels": ["fixture-pick", "fixture-circuit", "field-expression", "resolve", "said", "fixtures"] },
-    { "id": "checks", "panels": ["checks"] },
+    { "id": "checks", "panels": ["checks", "findings"] },
     { "id": "bind", "panels": ["note-bind", "digest", "fractal"] }
   ],
   "writings": [
+    { "from": "feature", "as": "feature", "in": "gherkin", "field": "spec" },
     { "from": "providers", "as": "provider" },
     { "from": "steps", "as": "step" },
     { "from": "outcomes", "as": "outcome" },
@@ -21,8 +23,10 @@
     "example": { "label": "label", "given": "given", "answers": "answers", "expect": "expect" }
   },
   "expression": { "field": "expr", "language": "json", "rows": 10, "indent": 1, "match": "canonical" },
-  "builds": [{ "type": "input:cap" }, { "paste": "input:expr" }, { "type": "input:expr" }],
+  "builds": [{ "paste": "input:spec" }, { "type": "input:cap" }, { "paste": "input:expr" }, { "type": "input:expr" }],
   "lit": "lt-current",
   "fixtureLights": { "holds": "lt-ok", "breaks": "lt-fail" },
+  "outline": { "feature": "outline", "background": "list", "scenario": "checklist", "level": "stages", "rule": "inspector", "examples": "history", "table": "list" },
+  "findingLevels": { "block": "alert", "warn": "info" },
   "stage": ["written", "providers-staged", "seen:checks", "seen:bind", "checks-hold"]
 }

@@ -457,7 +457,8 @@
       "description": "Where the profiles code is drawn in are kept (a design that drafts them under the app’s contract, src/policy/learning-source.json’s), and the ones these screens use: JSON, in colour, as the app’s one editor renderer draws it.",
       "properties": {
         "path": { "type": "string", "pattern": "^designs/[a-z][a-z0-9-]*/data/[a-z0-9-]+\\.json$" },
-        "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } }
+        "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } },
+        "app": { "type": "object", "additionalProperties": false, "required": ["path", "uses"], "description": "The app's own profiles, where the app keeps them (Gherkin, as its editor draws a feature file).", "properties": { "path": { "type": "string", "pattern": "^src/policy/[a-z0-9-]+\\.json$" }, "uses": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } } } }
       }
     },
     "engine": {

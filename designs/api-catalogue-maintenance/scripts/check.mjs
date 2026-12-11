@@ -72,7 +72,7 @@ const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
 const ENGINE = path.join(ROOT, 'designs/circuit-maintenance');
-for (const c of ['circuit', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
+for (const c of ['circuit', 'feature-spec', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();
@@ -107,6 +107,17 @@ const validators = new Map();
   const { fixtureRunOf } = await import(pathToFileURL(path.join(ENGINE, 'js/from-sej.js')).href);
   for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); for (const ex of doc.examples ?? []) { const r = fixtureRunOf(doc, ex); if (!r.holds) found.push(`data/sej/${f}: its fixture ${ex.label} ends ${r.outcome ?? JSON.stringify(r.caught)}, not as it expects`); } }
   report(`every one of the ${files.length} SEJ sources holds circuit maintenance's sej-source contract, and every fixture it keeps holds when run with its providers mocked`, found);
+  // Every feature spec (data/features) holds feature-spec and is its own canonical Gherkin, and a source that carries one carries that spec.
+  const FS = await import(pathToFileURL(path.join(ENGINE, 'js/feature.js')).href), vf = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json')), bad = [];
+  const feats = fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature'));
+  for (const f of feats) {
+    const text = fs.readFileSync(path.join(DESIGN, 'data/features', f), 'utf8'), r = FS.featureOfGherkin(text);
+    if (!r.spec) { bad.push(`data/features/${f}: line ${r.line} can't be read: ${r.refused}`); continue; }
+    if (!vf(r.spec)) for (const e of vf.errors ?? []) bad.push(`data/features/${f}${e.instancePath}: ${e.message}`);
+    if (FS.gherkinOf(r.spec) !== text) bad.push(`data/features/${f} is not the Gherkin its spec reads back as`);
+    for (const g of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', g), 'utf8')); if (doc.feature?.id === r.spec.id && FS.gherkinOf(doc.feature) !== text) bad.push(`data/sej/${g} carries a spec other than data/features/${f}`); }
+  }
+  report(`every one of the ${feats.length} feature specs holds feature-spec, reads back as its own Gherkin, and is the spec its capability's source carries`, bad);
 }
 
 const D = bundle();
@@ -276,6 +287,9 @@ const { circuitDocOfSej, circuitOfSej, bindAsProvider } = await import(pathToFil
 const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
 const { stripOfWorld } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
 const { templateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
+const { textOf: textOfWriting, findingsOf: specFindingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+const { revealHtmlOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
+const { applySejEdits } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
 /** The parts a circuit document lays out as, sorted: what the circuit engine draws for it. @param {any} doc */
 const partsOf = (doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).parts.map((/** @type {any} */ p) => p.t).sort();
 /** The parts, wires and the binding a drawn svg holds, read from its markup. @param {string} svg */
@@ -363,6 +377,8 @@ const createdBy = (source) => {
       const drawn = drawnCircuit(declareEditorOf(S1, D)), made = createdBy(dec.source);
       // Its fixtures tab draws every fixture's virtual run, as circuit maintenance's fixtureHtmlOf draws it.
       const fx = declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'fixtures' } }, D), paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
+      // Where its spec and its SEJ disagree is drawn on its checks tab, each finding featureFindingsOf raises.
+      if (dec.source.feature) { const ck = declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'checks' } }, D); if ([...ck.matchAll(/data-rule="([^"]+)"/g)].map((m) => m[1]).join() !== specFindingsOf(D, dec).map((/** @type {any} */ x) => x.rule).join() || !ck.includes('data-t="feature-findings"')) found.push(`${dec.id}: its checks tab draws other findings than featureFindingsOf raises`); }
       // Its paste field stands on the fixtures tab only while a fixture it pastes is still to be written.
       const field = `data-form="${D.flow.expression.field}"`, pasteAt = (/** @type {number} */ k) => declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'fixtures', wrote: k } }, D).includes(field);
       if (!dec.pasted?.length && [0, n].some(pasteAt)) found.push(`${dec.id}: pastes no fixture, and its fixtures tab draws a paste field`);
@@ -414,8 +430,9 @@ const createdBy = (source) => {
     // and a typed or pasted expression is exactly its edit's.
     {
       const bad = [], builds = (/** @type {any} */ a) => D.flow.builds.some((/** @type {any} */ v) => Object.entries(v).every(([k, t]) => a[k] === t));
-      const kindOf = (/** @type {any} */ e) => Object.keys(D.flow.written).find((k) => e[k]);
-      const typed = (/** @type {any} */ e) => { const x = e[/** @type {string} */ (kindOf(e))], get = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o); return JSON.stringify(Object.fromEntries(Object.entries(D.flow.written[/** @type {string} */ (kindOf(e))]).map(([k, p]) => [k, get(x, /** @type {string} */ (p))]).filter(([, v]) => v !== undefined)), null, D.flow.expression.indent); };
+      const kindOf = (/** @type {any} */ e) => D.flow.writings.map((/** @type {any} */ w) => w.as).find((k) => e[k]);
+      const fields = new Set(D.flow.writings.map((/** @type {any} */ w) => 'input:' + (w.field ?? D.flow.expression.field)));
+      const typed = (/** @type {any} */ e) => textOfWriting(D.flow, { [/** @type {string} */ (kindOf(e))]: e[/** @type {string} */ (kindOf(e))] });
       for (const [i, b] of beats.entries()) {
         if (b.do.some(builds) && !b.sej) bad.push(`beat ${b.id} builds a circuit and carries no edits`);
         if (!b.sej) continue;
@@ -424,8 +441,9 @@ const createdBy = (source) => {
         if (!views.length) bad.push(`beat ${b.id} carries edits that change nothing`);
         const html = stripAt(D, scene, i), drawn = view(after[b.id], D, html);
         if ([...html.matchAll(/class="strip-item" data-strip="([^"]*)"/g)].map((m) => m[1]).join() !== views.map((/** @type {any} */ v) => v.cap).join() || !drawn.includes('data-t="strip"')) bad.push(`beat ${b.id} does not show the strip its edits make under its work`);
-        const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text), written = b.sej.filter(kindOf).map(typed);
-        if (texts.join('\u0000') !== written.join('\u0000')) bad.push(`beat ${b.id}: what it types or pastes is not its edits' expressions`);
+        // Each text typed or pasted into a writing's field is the text of one of its edits (a spec's Gherkin, a step's or a fixture's JSON).
+        const texts = b.do.filter((/** @type {any} */ a) => fields.has(a.type ?? a.paste)).map((/** @type {any} */ a) => a.text), written = new Set(b.sej.filter(kindOf).map(typed));
+        if (texts.some((t) => !written.has(t))) bad.push(`beat ${b.id}: what it types or pastes is not its edits' expressions`);
       }
       // A source a scene starts from for a circuit read from sfx-api is that circuit's operations as read: each naming the port it calls, holding no expression.
       for (const [k, src] of Object.entries(scene.sejWorld ?? {})) {
@@ -443,6 +461,18 @@ const createdBy = (source) => {
           const held = JSON.stringify(now.E.circuits[k], (key, v) => (key === '_state' || key === '_edits' ? undefined : v));
           if (held !== JSON.stringify(circuitDocOfSej(world[k], { derives: D.engine.sej.derives, ...K.engine.drawn }))) bad.push(`beat ${b.id} adds a circuit for ${k} other than the one its source creates`);
         }
+      }
+      // A capability its spec begins is scaffolded from it: the world its feature edit leaves is applySejEdits of that edit; a part clicked on its
+      // circuit reveals its spec beside its SEJ (linkedRevealHtmlOf); and it ends with no finding between its spec and its SEJ that blocks it.
+      for (const [i, b] of beats.entries()) {
+        const e = (b.sej ?? []).find((/** @type {any} */ x) => x.feature && !worldAt(scene, i)[x.source]);
+        if (e && JSON.stringify(applySejEdits(worldAt(scene, i), [e])[e.source].steps) !== JSON.stringify(applySejEdits({}, [e])[e.source].steps)) bad.push(`beat ${b.id}: its spec scaffolds other than applySejEdits does`);
+        const s = after[b.id], src = s.editor?.part && D.flow.tabs.find((/** @type {any} */ t) => t.id === s.editor.tab)?.panels.includes('reveal') ? worldAt(scene, i + 1)[s.editor.declare] : null;
+        if (src && !view(s, D).includes(revealHtmlOf(D, circuitDocOfSej(src), s.editor.part, src.feature, src.id))) bad.push(`beat ${b.id}: the part clicked is not revealed with its spec as linkedRevealHtmlOf draws it`);
+      }
+      for (const [k, src] of Object.entries(worldAt(scene, beats.length))) {
+        const dec = Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []).find((/** @type {any} */ d) => d.id === k);
+        for (const x of dec ? specFindingsOf(D, dec, src) : []) if (D.engine.sej.feature.rules[x.rule].level === 'block') bad.push(`it ends with ${k}'s finding ${x.rule} at ${x.at}`);
       }
       if (scene.covers.includes('declare')) {
         // The scene's SEJ ends as each capability it authors is kept (data/sej), and each one its command calls is bound into the command's call step.

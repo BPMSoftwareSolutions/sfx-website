@@ -91,6 +91,7 @@
         }
       }
     },
+    "feature": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json", "description": "Its canonical feature spec, where its authoring began (contracts/feature-spec.draft.schema.json). Its first SEJ was scaffolded from it, and every SEJ edit brings it back in step (js/feature.js featureOfSource)." },
     "answer": { "type": "object", "description": "The JSON Schema of what it hands back. When it is bound as another capability's provider, a fixture's mocked answer for that call is held to it." },
     "providers": {
       "type": "array",

@@ -637,3 +637,11 @@ a.act { text-decoration: none; }
 
 /* What the beat just played did to the SEJ (circuit maintenance's strip), at the head of the lens, under that beat's work. */
 .below > .sej-strip { margin-bottom: 12px; }
+
+/* A feature spec on its tab: its outline beside its Gherkin, in the app's gherkin colours; findings between the spec and the SEJ. */
+.ac-spec-row { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 10px; align-items: start; }
+.ac-outline { list-style: none; margin: 0; padding: 6px 8px; border-radius: 8px; background: var(--bg2); display: grid; gap: 3px; font-size: 12px; }
+.ac-outline li { display: flex; align-items: center; gap: 6px; } .ac-outline li[data-depth="1"] { padding-left: 12px; } .ac-outline li[data-depth="2"], .ac-outline li[data-depth="3"] { padding-left: 24px; }
+.ac-outline small { margin-left: auto; color: var(--ink3); } .ac-outline .ic { width: 13px; height: 13px; flex: none; }
+.ac-gherkin { margin: 0; font-size: 12px; white-space: pre; overflow: auto; max-height: 420px; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.ac-findings .lv-block { color: var(--red); } .ac-findings .lv-warn { color: var(--amber); }

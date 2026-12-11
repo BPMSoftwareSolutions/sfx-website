@@ -230,6 +230,29 @@
                 "outcome": "VALIDATED",
                 "scenario": "analyze-peers"
               }
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/outcomes",
+              "to": [
+                {
+                  "id": "VALIDATED",
+                  "classification": "success"
+                },
+                {
+                  "id": "REFUSED",
+                  "classification": "failure"
+                },
+                {
+                  "id": "NO_EVIDENCE",
+                  "classification": "failure"
+                }
+              ]
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/providers",
+              "to": []
             }
           ]
         },
@@ -271,6 +294,29 @@
                 "group": "after-analysis",
                 "policy": "first-match"
               }
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/outcomes",
+              "to": [
+                {
+                  "id": "VALIDATED",
+                  "classification": "success"
+                },
+                {
+                  "id": "REFUSED",
+                  "classification": "failure"
+                },
+                {
+                  "id": "NO_EVIDENCE",
+                  "classification": "failure"
+                }
+              ]
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/providers",
+              "to": []
             }
           ]
         }
@@ -406,6 +452,29 @@
                   }
                 }
               }
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/outcomes",
+              "to": [
+                {
+                  "id": "VALIDATED",
+                  "classification": "success"
+                },
+                {
+                  "id": "REFUSED",
+                  "classification": "failure"
+                },
+                {
+                  "id": "NO_EVIDENCE",
+                  "classification": "failure"
+                }
+              ]
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/providers",
+              "to": []
             }
           ]
         }
@@ -448,6 +517,29 @@
                   "description": "How many price scenarios to simulate"
                 }
               }
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/outcomes",
+              "to": [
+                {
+                  "id": "VALIDATED",
+                  "classification": "success"
+                },
+                {
+                  "id": "REFUSED",
+                  "classification": "failure"
+                },
+                {
+                  "id": "NO_EVIDENCE",
+                  "classification": "failure"
+                }
+              ]
+            },
+            {
+              "source": "analyze-financial-position",
+              "change": "/feature/providers",
+              "to": []
             }
           ]
         },
@@ -551,7 +643,66 @@
           }
         }
       ],
-      "outcomes": []
+      "outcomes": [],
+      "feature": {
+        "id": "analyze-financial-position",
+        "title": "Analyze financial position",
+        "story": {
+          "as": "caller",
+          "want": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony",
+          "soThat": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony"
+        },
+        "input": {
+          "contract": "financial-position-request.v2",
+          "fields": [
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "scenarioCount",
+              "type": "integer"
+            }
+          ]
+        },
+        "event": {
+          "id": "analyze-financial-position-requested",
+          "responsibility": "the position is normalized from fetched evidence, scored, analyzed and checked"
+        },
+        "outcomes": [
+          {
+            "id": "VALIDATED",
+            "classification": "success"
+          },
+          {
+            "id": "REFUSED",
+            "classification": "failure"
+          },
+          {
+            "id": "NO_EVIDENCE",
+            "classification": "failure"
+          }
+        ],
+        "providers": [],
+        "scenarios": [
+          {
+            "id": "analyze-financial-position",
+            "title": "Analyze financial position",
+            "given": [
+              "a ticker"
+            ],
+            "when": [
+              "the position is normalized from fetched evidence, scored, analyzed and checked"
+            ],
+            "then": [
+              "the analysis VALIDATED or REFUSED with findings, the FPA score and the evidence"
+            ]
+          }
+        ],
+        "levels": [],
+        "outcomeContract": "financial-analysis-result.v2",
+        "purpose": "financial-analysis-result.v2 VALIDATED when the position passes every declared check (current ratio at least 1, debt to equity at most 2.5, interest coverage at least 1, a scenario band with spread), REFUSED with a finding for each failed check, NO_EVIDENCE when no source gives a market price, with the FPA score and the evidence"
+      }
     }
   }
 }

@@ -12,7 +12,10 @@ import { live } from './model.js';
 import { codeOf, paintOf } from '../../coding-agent/js/syntax.js';
 import { esc } from './draw.js';
 import { fill } from './model.js';
-import { isSej, sejView, sejChanges, answerOf, answered, stripViewOf, stripHtmlOf, stripOfSources } from './sej-strip.js';
+import { isSej, sejView, sejChanges, answerOf, answered, stripViewOf, stripHtmlOf, stripOfSources, linkedRevealHtmlOf } from './sej-strip.js';
+import { specOfPart } from './feature.js';
+import { sourceOfWritten } from './app.js';
+import { icon } from './lens.js';
 export { isSej, sejView, sejChanges };
 
 /** @param {any} a @param {any} b */
@@ -96,6 +99,21 @@ export function stripPanelOf(S, D) {
  * @param {any} S @param {any} D @returns {string}
  */
 export function revealOf(S, D) {
+  const html = sejRevealOf(S, D);
+  return html && linkedOf(S, D, S.sel, html);
+}
+
+/**
+ * A part's SEJ beside the piece of the capability's feature spec it comes from, linked (js/sej-strip.js linkedRevealHtmlOf of js/feature.js
+ * specOfPart), its own-spec button opening that provider's spec. @param {any} S @param {any} D @param {string} part @param {string} html
+ */
+export function linkedOf(S, D, part, html) {
+  const spec = sourceOfWritten(S.E, D, S.cap).feature ?? null;
+  return linkedRevealHtmlOf(specOfPart(spec, part, { requestSuffix: D.sej.derives.requestSuffix }), html, { D, W: D.surface.panels.feature, paint: (l, t) => paintOf(D, l, t), icon, cmd: (id) => JSON.stringify({ open: id, panel: 'feature' }) });
+}
+
+/** @param {any} S @param {any} D */
+function sejRevealOf(S, D) {
   const W = D.surface.panels.reveal;
   if (!S.sel || !S.cap || !S.E.circuits[S.cap]) return '';
   const i0 = S.sel.indexOf(':');

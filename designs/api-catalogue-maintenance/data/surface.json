@@ -1521,6 +1521,7 @@
         "value": "{n} {n|capability|capabilities}"
       },
       "tabs": {
+        "feature": { "word": "Its feature spec", "glyph": "outline" },
         "contract": {
           "word": "Its contract",
           "glyph": "contract"
@@ -1557,17 +1558,22 @@
         "given": "What it is given, under {contract}, each field with its schema",
         "then": "What it answers, under {contract}"
       },
+      "feature": {
+        "note": "Authoring begins with its feature spec. Paste it as Gherkin and resolve it: the circuit is scaffolded from it, its inputs, a call for each provider with the request composed from what that provider takes, and its outcomes. Every expression written after it changes that scaffold, and the spec and its telemetry change with it.",
+        "gherkin": "Its feature spec, as its SEJ keeps it"
+      },
       "write": {
         "note": "The capability is written as its expressions, one at a time, typed or pasted into the editor. Resolve reads the expression and puts what it creates on the circuit the circuit engine draws: the step and its slot, the provider bound there, a wire for each answer it reads, an outcome for each selection.",
         "field": "The next expression, typed or pasted",
-        "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.", "by": { "example": { "field": "The next fixture, typed or pasted", "hint": "A fixture is its label, its inputs, each call's mocked answer and how it must end." } },
+        "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.", "by": { "feature": { "field": "Its feature spec, as Gherkin, typed or pasted", "hint": "Its tags, the Feature line and its story, a Background with its input, outcomes and providers, then its scenarios and service levels." }, "example": { "field": "The next fixture, typed or pasted", "hint": "A fixture is its label, its inputs, each call's mocked answer and how it must end." } },
         "resolve": "Resolve into the circuit",
         "said": {
           "json": "That isn't JSON the kernels can read, so nothing was resolved.",
           "other": "That is not the next expression this capability is written with, so nothing was resolved.",
-          "done": "Every expression is already written."
+          "done": "Every expression is already written.",
+          "gherkin": "That isn't a feature spec the editor can read as Gherkin, so nothing was resolved. It's kept in its structure as typed."
         },
-        "request": "{name}: the request it hands to {provider}", "provider": "{id}: what it takes and what it answers, as its contracts", "example": "Fixture {label} added", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
+        "request": "{name}: the request it hands to {provider}", "provider": "{id}: what it takes and what it answers, as its contracts", "example": "Fixture {label} added", "feature": "The feature spec {id} scaffolds its circuit: its inputs, a call for each provider and its outcomes, the ones it leaves undecided to write", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
         "circuit": "The circuit these expressions resolve into", "empty": "Nothing is on the circuit yet but its input and what it answers: each expression adds its parts as it is resolved.",
         "previewOn": "The fixture whose languages are shown", "fixture": "Fixture {n} · {outcome}"
       },
@@ -1576,6 +1582,7 @@
       },
       "checks": {
         "note": "Held before anything is staged.",
+        "feature": { "ok": "Its feature spec and its expressions agree: no finding blocks it, {of} raised", "no": "{n} findings between its feature spec and its expressions block it" },
         "id": {
           "ok": "Its id is the target the command names",
           "no": "Its id is not yet the target the command names"
@@ -1657,6 +1664,75 @@
       "pass": "as expected",
       "fail": "not as expected"
   },
+  "feature": {
+      "title": "Its feature spec",
+      "about": "Where authoring begins. The circuit's topology and its first SEJ are scaffolded from the spec, and the Gherkin, the document and the telemetry are projected from it. A change to the SEJ changes the spec and the telemetry with it.",
+      "gherkin": "The feature file",
+      "document": "The document",
+      "telemetry": "The telemetry it emits",
+      "story": "User story",
+      "input": "Input",
+      "event": "Event",
+      "outcomes": "Outcomes",
+      "providers": "Providers",
+      "scenarios": "Scenarios",
+      "levels": "Service levels",
+      "provedBy": "Proved by the fixtures:",
+      "broken": "no signal",
+      "fieldHead": [
+          "Field",
+          "Type",
+          "What it is"
+      ],
+      "outcomeHead": [
+          "Outcome",
+          "Classification",
+          "What it means"
+      ],
+      "providerHead": [
+          "Step",
+          "Provider",
+          "Kind",
+          "What it's asked for"
+      ],
+      "levelHead": [
+          "Service level",
+          "SLI",
+          "SLO",
+          "Signal it reads"
+      ],
+      "signalHead": [
+          "Signal",
+          "Kind",
+          "Of",
+          "Provider"
+      ],
+      "from": "In its feature spec at",
+      "becomes": "becomes its SEJ",
+      "unsaid": "The spec says nothing of it yet.",
+      "ownSpec": "Its own spec",
+      "levelsRead": "Service levels that read it",
+      "rules": {
+          "no-spec": "{cap} has no feature spec, so nothing says what it's for or how it's measured.",
+          "outcome-unwritten": "The spec names {outcome}, and the SEJ has no such outcome.",
+          "outcome-undecided": "The spec names {outcome}, and nothing in the SEJ selects it yet.",
+          "outcome-unsaid": "The SEJ selects {outcome}, and the spec doesn't say what it means.",
+          "outcome-decided-elsewhere": "The spec says {step} decides {outcome}, and its selection reads something else.",
+          "field-unread": "The spec takes {field}, and the SEJ has no such input.",
+          "field-unsaid": "The spec doesn't say what {field} is.",
+          "provider-uncalled": "The spec says {step} calls {provider}, and the SEJ has no such step.",
+          "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
+          "provider-unspecced": "{provider} has no feature spec of its own.",
+          "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
+          "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
+          "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
+          "scenario-unproved": "No fixture proves the scenario {scenario}.",
+          "scenario-fixture-gone": "The scenario {scenario} names the fixture {fixture}, which the SEJ no longer keeps.",
+          "scenario-ends-elsewhere": "The scenario {scenario} ends at {expected}, and its fixture {fixture} ends at {outcome}.",
+          "outcome-by-status": "The estate picks {outcome} from the status its last step answers, and no expression in the SEJ selects it yet."
+      },
+      "findings": "Where its feature spec and its expressions disagree: {n}"
+  },
   "strip": {
       "title": "What this step did to the SEJ",
       "of": "The SEJ of",
@@ -1686,6 +1762,12 @@
       "binds": "the call is bound to",
       "through": "through its port",
       "gone": "It is no longer in the circuit, so every expression it held is taken out.",
+      "spec": "The feature spec it changes, upstream",
+      "specNew": "The feature spec it begins from",
+      "telemetry": "The telemetry it changes, downstream",
+      "signalAdded": "emits",
+      "signalRemoved": "no longer emits",
+      "levelBroken": "a service level reads a signal that's gone:",
       "provider": "The contracts of provider",
       "example": "The fixture",
       "named": "The named expression",

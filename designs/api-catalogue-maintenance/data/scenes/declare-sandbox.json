@@ -110,11 +110,11 @@
     },
     {
       "id": "contract",
-      "title": "Its contract",
+      "title": "Its feature spec",
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "Author the capability opens its editor on its feature spec. Authoring begins there, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -122,545 +122,809 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given a file with its digest and language, its entry and the examples. It answers ran or not run.",
+          "id": "spec",
+          "say": "Paste the spec as Gherkin and resolve it. Its inputs, its call to the language port and both outcomes land on the circuit, scaffolded from the spec. The request is composed from what the port takes, and the outcomes are left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "run-in-sandbox"
+              "paste": "input:spec",
+              "text": "@capability:run-in-sandbox @status:proposed-for-review\nFeature: A file runs in its own language on each of its examples, sandboxed, and what each did is kept\n  As a coding agent checking code it was handed\n  I want the file run in its own language on each of its examples, with no network\n  So that what each example returned or raised is kept, held by the file's digest and the runtime that ran it\n\n  Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.\n\n  Background:\n    Given the input run-in-sandbox-request.v1\n      | field    | type   | what it is                                                          |\n      | file     | string | The file to run, by its name                                        |\n      | sha256   | string | The file's digest, which holds it to exactly this code              |\n      | language | string | The language the file is written in                                 |\n      | export   | string | The function the file exports that each example calls               |\n      | examples | array  | Each example, its arguments and the answer every outside call gives |\n    When each example is run on the language port with no network, and how each one ended is worked out\n    Then it ends at one of its outcomes in run-in-sandbox-result.v1\n      | outcome | classification | what it means                                                       | decided by |\n      | RAN     | success        | Every example ended, returned or raised, and what each did is kept. |            |\n      | NOT_RUN | failure        | An example did not end, so the file is not held to what it did.     |            |\n    And it calls its providers\n      | step | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |\n      | run  | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |\n\n  @scenario:ran @status:proposed-for-review\n  Scenario: Every example ends, so the run is kept\n    Given the triage file in Node, held by its digest, with its eight examples\n    When each example is run on the language port\n    Then seven return and one raises a type error\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                               |\n      | The triage file on its eight examples |\n\n  @scenario:not-run @status:proposed-for-review\n  Scenario: An example that never ends leaves the file unheld\n    Given the same file with one example that times out\n    When each example is run on the language port\n    Then it ends NOT_RUN\n\n    Examples: the fixtures that prove it\n      | fixture                    |\n      | An example that never ends |\n\n  @slo:run-time\n  Scenario: its run-time service level is met\n    Given the service level:\n      | SLI                                                             | SLO target                    | baseline | measures |\n      | p95 time of the run step, from its request to the port's answer | under 30 s for eight examples | proposed | step:run |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "run-in-sandbox",
-              "create": {
+              "feature": {
                 "id": "run-in-sandbox",
-                "given": [
-                  {
-                    "name": "file",
-                    "type": "string",
-                    "schema": {
+                "title": "A file runs in its own language on each of its examples, sandboxed, and what each did is kept",
+                "story": {
+                  "as": "a coding agent checking code it was handed",
+                  "want": "the file run in its own language on each of its examples, with no network",
+                  "soThat": "what each example returned or raised is kept, held by the file's digest and the runtime that ran it"
+                },
+                "input": {
+                  "contract": "run-in-sandbox-request.v1",
+                  "fields": [
+                    {
+                      "name": "file",
                       "type": "string",
-                      "pattern": "^[A-Za-z0-9_.-]+$"
-                    }
-                  },
-                  {
-                    "name": "sha256",
-                    "type": "string",
-                    "schema": {
+                      "says": "The file to run, by its name",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.-]+$"
+                      }
+                    },
+                    {
+                      "name": "sha256",
                       "type": "string",
-                      "pattern": "^[0-9a-f]{64}$"
-                    }
-                  },
-                  {
-                    "name": "language",
-                    "type": "string",
-                    "schema": {
-                      "enum": [
-                        "node",
-                        "python",
-                        "csharp",
-                        "java"
-                      ]
-                    }
-                  },
-                  {
-                    "name": "export",
-                    "type": "string",
-                    "schema": {
+                      "says": "The file's digest, which holds it to exactly this code",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    {
+                      "name": "language",
                       "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  {
-                    "name": "examples",
-                    "type": "array",
-                    "schema": {
-                      "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id",
-                          "args",
-                          "answers"
+                      "says": "The language the file is written in",
+                      "schema": {
+                        "enum": [
+                          "node",
+                          "python",
+                          "csharp",
+                          "java"
                         ]
                       }
+                    },
+                    {
+                      "name": "export",
+                      "type": "string",
+                      "says": "The function the file exports that each example calls",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "examples",
+                      "type": "array",
+                      "says": "Each example, its arguments and the answer every outside call gives",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "args",
+                            "answers"
+                          ]
+                        }
+                      }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "run-in-sandbox-requested",
+                  "responsibility": "each example is run on the language port with no network, and how each one ended is worked out"
+                },
+                "outcomes": [
+                  {
+                    "id": "RAN",
+                    "classification": "success",
+                    "says": "Every example ended, returned or raised, and what each did is kept."
+                  },
+                  {
+                    "id": "NOT_RUN",
+                    "classification": "failure",
+                    "says": "An example did not end, so the file is not held to what it did."
                   }
                 ],
-                "providers": [],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "The triage file on its eight examples",
-                    "given": {
-                      "file": "triage-ticket.mjs",
-                      "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
-                      "language": "node",
-                      "export": "triageTicket",
-                      "examples": [
-                        {
-                          "id": "outage",
-                          "label": "Checkout is down",
-                          "args": {
-                            "subject": "Checkout is down for every customer",
-                            "body": "Since 09:40 every card payment fails with a 502.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "outage",
-                                  "urgency": "high",
-                                  "confidence": 0.94
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "enterprise",
-                          "label": "Invoice export fails, enterprise",
-                          "args": {
-                            "subject": "Invoice export fails for our finance team",
-                            "body": "Every export since Monday stops at 40% and our month end is Friday.",
-                            "tier": "enterprise"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "bug",
-                                  "urgency": "high",
-                                  "confidence": 0.81
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "standard-high",
-                          "label": "Invoice export fails, standard",
-                          "args": {
-                            "subject": "Invoice export fails",
-                            "body": "Every export stops at 40%.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "bug",
-                                  "urgency": "high",
-                                  "confidence": 0.86
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "billing",
-                          "label": "Charged twice",
-                          "args": {
-                            "subject": "Charged twice for March",
-                            "body": "Two identical charges on the 3rd.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "billing",
-                                  "urgency": "normal",
-                                  "confidence": 0.9
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "w9",
-                          "label": "A W-9, please",
-                          "args": {
-                            "subject": "Can you send us your W-9?",
-                            "body": "Our accounts team needs it on file.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "other",
-                                  "urgency": "low",
-                                  "confidence": 0.77
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "unsure",
-                          "label": "Something looks off",
-                          "args": {
-                            "subject": "Something looks off",
-                            "body": "Not sure what happened, but the numbers seem wrong.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "bug",
-                                  "urgency": "normal",
-                                  "confidence": 0.41
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "model-down",
-                          "label": "The model doesn't answer",
-                          "args": {
-                            "subject": "Password reset email never arrives",
-                            "body": "Tried three times today.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "PROVIDER_UNAVAILABLE"
-                            }
-                          }
-                        },
-                        {
-                          "id": "blank",
-                          "label": "A blank subject",
-                          "args": {
-                            "subject": "   ",
-                            "body": "Please help",
-                            "tier": "standard"
-                          },
-                          "answers": {}
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "run": {
-                        "runtime": "Node 20.19.0",
-                        "results": [
-                          {
-                            "id": "outage",
-                            "returned": {
-                              "route": "PAGE_ON_CALL",
-                              "category": "outage",
-                              "urgency": "high"
-                            }
-                          },
-                          {
-                            "id": "enterprise",
-                            "returned": {
-                              "route": "PAGE_ON_CALL",
-                              "category": "bug",
-                              "urgency": "high"
-                            }
-                          },
-                          {
-                            "id": "standard-high",
-                            "returned": {
-                              "route": "QUEUE",
-                              "queue": "ENGINEERING",
-                              "category": "bug",
-                              "urgency": "high"
-                            }
-                          },
-                          {
-                            "id": "billing",
-                            "returned": {
-                              "route": "QUEUE",
-                              "queue": "BILLING",
-                              "category": "billing",
-                              "urgency": "normal"
-                            }
-                          },
-                          {
-                            "id": "w9",
-                            "returned": {
-                              "route": "QUEUE",
-                              "queue": "SUPPORT",
-                              "category": "other",
-                              "urgency": "low"
-                            }
-                          },
-                          {
-                            "id": "unsure",
-                            "returned": {
-                              "route": "MANUAL",
-                              "reason": "unsure",
-                              "category": "bug"
-                            }
-                          },
-                          {
-                            "id": "model-down",
-                            "returned": {
-                              "route": "MANUAL",
-                              "reason": "model-failed"
-                            }
-                          },
-                          {
-                            "id": "blank",
-                            "raised": "TypeError",
-                            "message": "a ticket needs a subject"
-                          }
-                        ]
-                      }
-                    },
-                    "expect": {
-                      "outcome": "RAN"
-                    }
+                    "step": "run",
+                    "id": "sfx-api-run-language-port.v1",
+                    "kind": "platform",
+                    "takes": [
+                      "language",
+                      "entry",
+                      "digest",
+                      "arguments",
+                      "network",
+                      "answers"
+                    ],
+                    "spec": "run-language-port",
+                    "says": "each example run in the file's own language with no network, every outside call answered by the example"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "ran",
+                    "title": "Every example ends, so the run is kept",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the triage file in Node, held by its digest, with its eight examples"
+                    ],
+                    "when": [
+                      "each example is run on the language port"
+                    ],
+                    "then": [
+                      "seven return and one raises a type error",
+                      "it ends RAN"
+                    ],
+                    "fixtures": [
+                      "The triage file on its eight examples"
+                    ]
                   },
                   {
-                    "label": "An example that never ends",
-                    "given": {
-                      "file": "triage-ticket.mjs",
-                      "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
-                      "language": "node",
-                      "export": "triageTicket",
-                      "examples": [
-                        {
-                          "id": "outage",
-                          "label": "Checkout is down",
-                          "args": {
-                            "subject": "Checkout is down for every customer",
-                            "body": "Since 09:40 every card payment fails with a 502.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "outage",
-                                  "urgency": "high",
-                                  "confidence": 0.94
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "enterprise",
-                          "label": "Invoice export fails, enterprise",
-                          "args": {
-                            "subject": "Invoice export fails for our finance team",
-                            "body": "Every export since Monday stops at 40% and our month end is Friday.",
-                            "tier": "enterprise"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "bug",
-                                  "urgency": "high",
-                                  "confidence": 0.81
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "standard-high",
-                          "label": "Invoice export fails, standard",
-                          "args": {
-                            "subject": "Invoice export fails",
-                            "body": "Every export stops at 40%.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "bug",
-                                  "urgency": "high",
-                                  "confidence": 0.86
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "billing",
-                          "label": "Charged twice",
-                          "args": {
-                            "subject": "Charged twice for March",
-                            "body": "Two identical charges on the 3rd.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "billing",
-                                  "urgency": "normal",
-                                  "confidence": 0.9
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "w9",
-                          "label": "A W-9, please",
-                          "args": {
-                            "subject": "Can you send us your W-9?",
-                            "body": "Our accounts team needs it on file.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "other",
-                                  "urgency": "low",
-                                  "confidence": 0.77
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "unsure",
-                          "label": "Something looks off",
-                          "args": {
-                            "subject": "Something looks off",
-                            "body": "Not sure what happened, but the numbers seem wrong.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "RETURNED",
-                              "normalizedResponse": {
-                                "structuredValue": {
-                                  "category": "bug",
-                                  "urgency": "normal",
-                                  "confidence": 0.41
-                                }
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "model-down",
-                          "label": "The model doesn't answer",
-                          "args": {
-                            "subject": "Password reset email never arrives",
-                            "body": "Tried three times today.",
-                            "tier": "standard"
-                          },
-                          "answers": {
-                            "classify-ticket": {
-                              "status": "PROVIDER_UNAVAILABLE"
-                            }
-                          }
-                        },
-                        {
-                          "id": "blank",
-                          "label": "A blank subject",
-                          "args": {
-                            "subject": "   ",
-                            "body": "Please help",
-                            "tier": "standard"
-                          },
-                          "answers": {}
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "run": {
-                        "runtime": "Node 20.19.0",
-                        "results": [
-                          {
-                            "id": "outage",
-                            "returned": {
-                              "route": "PAGE_ON_CALL",
+                    "id": "not-run",
+                    "title": "An example that never ends leaves the file unheld",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same file with one example that times out"
+                    ],
+                    "when": [
+                      "each example is run on the language port"
+                    ],
+                    "then": [
+                      "it ends NOT_RUN"
+                    ],
+                    "fixtures": [
+                      "An example that never ends"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "run-time",
+                    "sli": "p95 time of the run step, from its request to the port's answer",
+                    "slo": "under 30 s for eight examples",
+                    "baseline": "proposed",
+                    "measures": "step:run"
+                  }
+                ],
+                "status": "proposed-for-review",
+                "outcomeContract": "run-in-sandbox-result.v1",
+                "purpose": "Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it."
+              }
+            },
+            {
+              "source": "run-in-sandbox",
+              "example": {
+                "label": "The triage file on its eight examples",
+                "given": {
+                  "file": "triage-ticket.mjs",
+                  "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+                  "language": "node",
+                  "export": "triageTicket",
+                  "examples": [
+                    {
+                      "id": "outage",
+                      "label": "Checkout is down",
+                      "args": {
+                        "subject": "Checkout is down for every customer",
+                        "body": "Since 09:40 every card payment fails with a 502.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
                               "category": "outage",
-                              "urgency": "high"
+                              "urgency": "high",
+                              "confidence": 0.94
                             }
-                          },
-                          {
-                            "id": "enterprise",
-                            "returned": {
-                              "route": "PAGE_ON_CALL",
-                              "category": "bug",
-                              "urgency": "high"
-                            }
-                          },
-                          {
-                            "id": "standard-high",
-                            "returned": {
-                              "route": "QUEUE",
-                              "queue": "ENGINEERING",
-                              "category": "bug",
-                              "urgency": "high"
-                            }
-                          },
-                          {
-                            "id": "billing",
-                            "returned": {
-                              "route": "QUEUE",
-                              "queue": "BILLING",
-                              "category": "billing",
-                              "urgency": "normal"
-                            }
-                          },
-                          {
-                            "id": "w9",
-                            "returned": {
-                              "route": "QUEUE",
-                              "queue": "SUPPORT",
-                              "category": "other",
-                              "urgency": "low"
-                            }
-                          },
-                          {
-                            "id": "unsure",
-                            "returned": {
-                              "route": "MANUAL",
-                              "reason": "unsure",
-                              "category": "bug"
-                            }
-                          },
-                          {
-                            "id": "model-down",
-                            "timedOut": true
-                          },
-                          {
-                            "id": "blank",
-                            "raised": "TypeError",
-                            "message": "a ticket needs a subject"
                           }
+                        }
+                      }
+                    },
+                    {
+                      "id": "enterprise",
+                      "label": "Invoice export fails, enterprise",
+                      "args": {
+                        "subject": "Invoice export fails for our finance team",
+                        "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                        "tier": "enterprise"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "high",
+                              "confidence": 0.81
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "standard-high",
+                      "label": "Invoice export fails, standard",
+                      "args": {
+                        "subject": "Invoice export fails",
+                        "body": "Every export stops at 40%.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "high",
+                              "confidence": 0.86
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "billing",
+                      "label": "Charged twice",
+                      "args": {
+                        "subject": "Charged twice for March",
+                        "body": "Two identical charges on the 3rd.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "billing",
+                              "urgency": "normal",
+                              "confidence": 0.9
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "w9",
+                      "label": "A W-9, please",
+                      "args": {
+                        "subject": "Can you send us your W-9?",
+                        "body": "Our accounts team needs it on file.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "other",
+                              "urgency": "low",
+                              "confidence": 0.77
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "unsure",
+                      "label": "Something looks off",
+                      "args": {
+                        "subject": "Something looks off",
+                        "body": "Not sure what happened, but the numbers seem wrong.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "normal",
+                              "confidence": 0.41
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "model-down",
+                      "label": "The model doesn't answer",
+                      "args": {
+                        "subject": "Password reset email never arrives",
+                        "body": "Tried three times today.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "PROVIDER_UNAVAILABLE"
+                        }
+                      }
+                    },
+                    {
+                      "id": "blank",
+                      "label": "A blank subject",
+                      "args": {
+                        "subject": "   ",
+                        "body": "Please help",
+                        "tier": "standard"
+                      },
+                      "answers": {}
+                    }
+                  ]
+                },
+                "answers": {
+                  "run": {
+                    "runtime": "Node 20.19.0",
+                    "results": [
+                      {
+                        "id": "outage",
+                        "returned": {
+                          "route": "PAGE_ON_CALL",
+                          "category": "outage",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "enterprise",
+                        "returned": {
+                          "route": "PAGE_ON_CALL",
+                          "category": "bug",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "standard-high",
+                        "returned": {
+                          "route": "QUEUE",
+                          "queue": "ENGINEERING",
+                          "category": "bug",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "billing",
+                        "returned": {
+                          "route": "QUEUE",
+                          "queue": "BILLING",
+                          "category": "billing",
+                          "urgency": "normal"
+                        }
+                      },
+                      {
+                        "id": "w9",
+                        "returned": {
+                          "route": "QUEUE",
+                          "queue": "SUPPORT",
+                          "category": "other",
+                          "urgency": "low"
+                        }
+                      },
+                      {
+                        "id": "unsure",
+                        "returned": {
+                          "route": "MANUAL",
+                          "reason": "unsure",
+                          "category": "bug"
+                        }
+                      },
+                      {
+                        "id": "model-down",
+                        "returned": {
+                          "route": "MANUAL",
+                          "reason": "model-failed"
+                        }
+                      },
+                      {
+                        "id": "blank",
+                        "raised": "TypeError",
+                        "message": "a ticket needs a subject"
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "RAN"
+                }
+              }
+            },
+            {
+              "source": "run-in-sandbox",
+              "example": {
+                "label": "An example that never ends",
+                "given": {
+                  "file": "triage-ticket.mjs",
+                  "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+                  "language": "node",
+                  "export": "triageTicket",
+                  "examples": [
+                    {
+                      "id": "outage",
+                      "label": "Checkout is down",
+                      "args": {
+                        "subject": "Checkout is down for every customer",
+                        "body": "Since 09:40 every card payment fails with a 502.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "outage",
+                              "urgency": "high",
+                              "confidence": 0.94
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "enterprise",
+                      "label": "Invoice export fails, enterprise",
+                      "args": {
+                        "subject": "Invoice export fails for our finance team",
+                        "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                        "tier": "enterprise"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "high",
+                              "confidence": 0.81
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "standard-high",
+                      "label": "Invoice export fails, standard",
+                      "args": {
+                        "subject": "Invoice export fails",
+                        "body": "Every export stops at 40%.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "high",
+                              "confidence": 0.86
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "billing",
+                      "label": "Charged twice",
+                      "args": {
+                        "subject": "Charged twice for March",
+                        "body": "Two identical charges on the 3rd.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "billing",
+                              "urgency": "normal",
+                              "confidence": 0.9
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "w9",
+                      "label": "A W-9, please",
+                      "args": {
+                        "subject": "Can you send us your W-9?",
+                        "body": "Our accounts team needs it on file.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "other",
+                              "urgency": "low",
+                              "confidence": 0.77
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "unsure",
+                      "label": "Something looks off",
+                      "args": {
+                        "subject": "Something looks off",
+                        "body": "Not sure what happened, but the numbers seem wrong.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "normal",
+                              "confidence": 0.41
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "model-down",
+                      "label": "The model doesn't answer",
+                      "args": {
+                        "subject": "Password reset email never arrives",
+                        "body": "Tried three times today.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "PROVIDER_UNAVAILABLE"
+                        }
+                      }
+                    },
+                    {
+                      "id": "blank",
+                      "label": "A blank subject",
+                      "args": {
+                        "subject": "   ",
+                        "body": "Please help",
+                        "tier": "standard"
+                      },
+                      "answers": {}
+                    }
+                  ]
+                },
+                "answers": {
+                  "run": {
+                    "runtime": "Node 20.19.0",
+                    "results": [
+                      {
+                        "id": "outage",
+                        "returned": {
+                          "route": "PAGE_ON_CALL",
+                          "category": "outage",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "enterprise",
+                        "returned": {
+                          "route": "PAGE_ON_CALL",
+                          "category": "bug",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "standard-high",
+                        "returned": {
+                          "route": "QUEUE",
+                          "queue": "ENGINEERING",
+                          "category": "bug",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "billing",
+                        "returned": {
+                          "route": "QUEUE",
+                          "queue": "BILLING",
+                          "category": "billing",
+                          "urgency": "normal"
+                        }
+                      },
+                      {
+                        "id": "w9",
+                        "returned": {
+                          "route": "QUEUE",
+                          "queue": "SUPPORT",
+                          "category": "other",
+                          "urgency": "low"
+                        }
+                      },
+                      {
+                        "id": "unsure",
+                        "returned": {
+                          "route": "MANUAL",
+                          "reason": "unsure",
+                          "category": "bug"
+                        }
+                      },
+                      {
+                        "id": "model-down",
+                        "timedOut": true
+                      },
+                      {
+                        "id": "blank",
+                        "raised": "TypeError",
+                        "message": "a ticket needs a subject"
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "NOT_RUN"
+                }
+              }
+            },
+            {
+              "source": "run-in-sandbox",
+              "feature": {
+                "id": "run-in-sandbox",
+                "title": "A file runs in its own language on each of its examples, sandboxed, and what each did is kept",
+                "story": {
+                  "as": "a coding agent checking code it was handed",
+                  "want": "the file run in its own language on each of its examples, with no network",
+                  "soThat": "what each example returned or raised is kept, held by the file's digest and the runtime that ran it"
+                },
+                "input": {
+                  "contract": "run-in-sandbox-request.v1",
+                  "fields": [
+                    {
+                      "name": "file",
+                      "type": "string",
+                      "says": "The file to run, by its name",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.-]+$"
+                      }
+                    },
+                    {
+                      "name": "sha256",
+                      "type": "string",
+                      "says": "The file's digest, which holds it to exactly this code",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    {
+                      "name": "language",
+                      "type": "string",
+                      "says": "The language the file is written in",
+                      "schema": {
+                        "enum": [
+                          "node",
+                          "python",
+                          "csharp",
+                          "java"
                         ]
                       }
                     },
-                    "expect": {
-                      "outcome": "NOT_RUN"
+                    {
+                      "name": "export",
+                      "type": "string",
+                      "says": "The function the file exports that each example calls",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "examples",
+                      "type": "array",
+                      "says": "Each example, its arguments and the answer every outside call gives",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "args",
+                            "answers"
+                          ]
+                        }
+                      }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "run-in-sandbox-requested",
+                  "responsibility": "each example is run on the language port with no network, and how each one ended is worked out"
+                },
+                "outcomes": [
+                  {
+                    "id": "RAN",
+                    "classification": "success",
+                    "says": "Every example ended, returned or raised, and what each did is kept."
+                  },
+                  {
+                    "id": "NOT_RUN",
+                    "classification": "failure",
+                    "says": "An example did not end, so the file is not held to what it did."
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                ],
+                "providers": [
+                  {
+                    "step": "run",
+                    "id": "sfx-api-run-language-port.v1",
+                    "kind": "platform",
+                    "takes": [
+                      "language",
+                      "entry",
+                      "digest",
+                      "arguments",
+                      "network",
+                      "answers"
+                    ],
+                    "spec": "run-language-port",
+                    "says": "each example run in the file's own language with no network, every outside call answered by the example"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "ran",
+                    "title": "Every example ends, so the run is kept",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the triage file in Node, held by its digest, with its eight examples"
+                    ],
+                    "when": [
+                      "each example is run on the language port"
+                    ],
+                    "then": [
+                      "seven return and one raises a type error",
+                      "it ends RAN"
+                    ],
+                    "fixtures": [
+                      "The triage file on its eight examples"
+                    ]
+                  },
+                  {
+                    "id": "not-run",
+                    "title": "An example that never ends leaves the file unheld",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same file with one example that times out"
+                    ],
+                    "when": [
+                      "each example is run on the language port"
+                    ],
+                    "then": [
+                      "it ends NOT_RUN"
+                    ],
+                    "fixtures": [
+                      "An example that never ends"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "run-time",
+                    "sli": "p95 time of the run step, from its request to the port's answer",
+                    "slo": "under 30 s for eight examples",
+                    "baseline": "proposed",
+                    "measures": "step:run"
+                  }
+                ],
+                "status": "proposed-for-review",
+                "outcomeContract": "run-in-sandbox-result.v1",
+                "purpose": "Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it."
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the run step on the circuit. Its piece of the spec opens beside its expression, linked, so you can see where each part comes from.",
+          "do": [
+            {
+              "click": "operation:run"
             }
           ]
         }
@@ -791,7 +1055,7 @@
         },
         {
           "id": "run",
-          "say": "Pasting the request to the platform's language port puts the run step on the circuit. The request is built for each example. It carries the entry and the digest, no network, and the example's own answers for every outside call. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "say": "Pasting the run step's expression changes the request the spec scaffolded. It's now built for each example. It carries the entry and the digest, no network and the example's own answers. The spec and its telemetry move with it.",
           "do": [
             {
               "paste": "input:expr",
@@ -986,7 +1250,7 @@
         },
         {
           "id": "sel-ran",
-          "say": "Pasting what selects ran puts that outcome on the circuit, wired from the step that says how each example ended. It lands on the circuit as an outcome.",
+          "say": "Pasting what selects ran decides an outcome the spec left open. It's wired from the step that says how each example ended.",
           "do": [
             {
               "paste": "input:expr",
@@ -1031,7 +1295,7 @@
         },
         {
           "id": "sel-not-run",
-          "say": "Pasting what selects not run puts the second outcome on the circuit. The first fixture selects ran. It lands on the circuit as an outcome.",
+          "say": "Pasting what selects not run decides the second one. Now every outcome the spec names has its selection.",
           "do": [
             {
               "paste": "input:expr",

@@ -76,6 +76,7 @@ export function circuitOfSej(source) {
 import { canonical, sha256 } from './declaration.js';
 import { preview } from './sej.js';
 import { validate } from './schema.js';
+import { scaffoldOfFeature, undecidedOf, featureOfSource } from './feature.js';
 
 /**
  * Where an expression's step, call and value land: the ports and slots, as data/sej.json derives holds them. Every caller hands the document's
@@ -354,7 +355,11 @@ export function applySejEdits(world, edits = []) {
   for (const e of edits) {
     const k = e.source;
     if (e.create) next[k] = structuredClone(e.create);
-    else if (e.scaffold) {
+    else if (e.feature && !next[k]) {
+      // A capability begins with its feature spec: its first SEJ is scaffolded from it, the outcomes the spec leaves undecided left open.
+      const { open, ...s } = scaffoldSej(scaffoldOfFeature(e.feature, { world: next }));
+      next[k] = { ...undecidedOf(e.feature, s).source, feature: structuredClone(e.feature) };
+    } else if (e.scaffold) {
       const { open, ...s } = scaffoldSej(e.scaffold);
       next[k] = s;
     } else if (e.drop) delete next[k];
@@ -369,6 +374,7 @@ export function applySejEdits(world, edits = []) {
       else if (e.provider) upsert((s.providers ??= []), 'id', e.provider);
       else if (e.example) upsert((s.examples ??= []), 'label', e.example);
       else if (e.answer) s.answer = structuredClone(e.answer);
+      else if (e.feature) s.feature = structuredClone(e.feature);
       else if (e.bind) {
         const st = (s.steps ?? []).find((/** @type {any} */ x) => x.name === e.bind.step);
         if (!st) throw Error('No step ' + e.bind.step + ' in ' + k);
@@ -376,6 +382,12 @@ export function applySejEdits(world, edits = []) {
       } else if (e.remove) {
         const { items, i } = byNames(s, e.remove);
         items.splice(i, 1);
+      } else if (e.change && e.change.startsWith('/feature/')) {
+        // The spec is one document: a pointer into it is a plain JSON pointer.
+        const path = e.change.split('/').slice(2).map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~'));
+        let v = s.feature;
+        for (const part of path.slice(0, -1)) v = v[part];
+        v[/** @type {string} */ (path.at(-1))] = structuredClone(e.to);
       } else if (e.change) {
         const { items, i, rest } = byNames(s, e.change);
         if (!rest.length) items[i] = structuredClone(e.to);
@@ -386,6 +398,8 @@ export function applySejEdits(world, edits = []) {
         }
       } else throw Error('Unknown edit ' + JSON.stringify(e));
     }
+    // A change to the SEJ brings the spec it carries back in step: its inputs, providers, outcomes and the fixtures each scenario names.
+    if (next[k]?.feature) next[k].feature = featureOfSource(next[k].feature, next[k]);
   }
   return next;
 }

@@ -229,6 +229,25 @@
               "source": "request-capability-from-objective-v3",
               "change": "/steps/model/role/selection",
               "to": "mistral"
+            },
+            {
+              "source": "request-capability-from-objective-v3",
+              "change": "/feature/outcomes",
+              "to": [
+                {
+                  "id": "CONTINUE",
+                  "classification": "success"
+                },
+                {
+                  "id": "STOP",
+                  "classification": "success"
+                }
+              ]
+            },
+            {
+              "source": "request-capability-from-objective-v3",
+              "change": "/feature/providers",
+              "to": []
             }
           ]
         },
@@ -472,7 +491,74 @@
           }
         }
       ],
-      "outcomes": []
+      "outcomes": [],
+      "feature": {
+        "id": "request-capability-from-objective-v3",
+        "title": "Request capability from objective v3",
+        "story": {
+          "as": "caller",
+          "want": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+          "soThat": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work."
+        },
+        "input": {
+          "contract": "objective-pursuit-request.v1",
+          "fields": [
+            {
+              "name": "objective",
+              "type": "string"
+            },
+            {
+              "name": "principalId",
+              "type": "string"
+            },
+            {
+              "name": "conversationId",
+              "type": "string"
+            },
+            {
+              "name": "contractId",
+              "type": "string"
+            },
+            {
+              "name": "payload",
+              "type": "object"
+            }
+          ]
+        },
+        "event": {
+          "id": "request-capability-from-objective-v3-requested",
+          "responsibility": "System One selects the capability once, bounded argument variation supplies its input, and the selected capability executes directly"
+        },
+        "outcomes": [
+          {
+            "id": "CONTINUE",
+            "classification": "success"
+          },
+          {
+            "id": "STOP",
+            "classification": "success"
+          }
+        ],
+        "providers": [],
+        "scenarios": [
+          {
+            "id": "request-capability-from-objective-v3",
+            "title": "Request capability from objective v3",
+            "given": [
+              "a person's objective, before any model turn"
+            ],
+            "when": [
+              "the estate orders existing candidates deterministically and carries the original request into the turn loop"
+            ],
+            "then": [
+              "the unchanged objective and supplied context reach the single System One selector; preparation makes no inference call"
+            ]
+          }
+        ],
+        "levels": [],
+        "outcomeContract": "objective-pursuit-request.v1",
+        "purpose": "objective-pursuit.v1 with the actual capability result, retained request and turns, and an answer or continuation. No repeated initial ranking, pre-dispatch artifact call or post-outcome confidence vote."
+      }
     }
   }
 }

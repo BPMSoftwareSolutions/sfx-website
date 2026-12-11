@@ -6,7 +6,7 @@
     "estate": { "circuits": "data/circuits", "tools": "data/mcp/catalogue.json" },
     "drawn": { "namespace": "sidefx:capabilities", "file": "designs/api-catalogue-maintenance/data/kinds.json" }
   },
-  "languages": { "path": "designs/coding-agent/data/languages.json", "uses": ["json"] },
+  "languages": { "path": "designs/coding-agent/data/languages.json", "uses": ["json"], "app": { "path": "src/policy/learning-source.json", "uses": ["gherkin"] } },
   "art": {
     "about": "The pictures a part is drawn with in place of its glyph, named by asset id and read where the infographic layer retains them: a product's logo (its tile, made by PhotoCraft from the product's own vector), an estate provider's emblem, or a crafted tile. A logo stands on a plate that sets it off, light behind a dark mark and dark behind a light one (its colour as its mark set records it), and is named by its product; an emblem is its own medallion.",
     "catalogs": {

@@ -187,7 +187,14 @@ A capability is its SEJ. The expressions are written first, and the circuit is d
 
 The owner, 2026-12-10: “the scenes must illustrate that SEJ creates the circuits (in that order). Not circuits create the SEJ”. And: “SEJ+kernels is the magic behind the whole architecture. Everything is an effect of that architecture”. And: “This is the fractal of the entire engineering process. We've missed the mark if we're not obsessively showing this everywhere.” And: “we should have very few code files and mostly contracts that drive these design surfaces.”
 
-**Two contracts carry it.**
+**It starts from the capability's canonical feature spec.** Every capability has one, its providers included: the purpose and user story, the input, event and outcomes, the providers it calls, its scenarios with the fixtures that prove them, and its service levels, each SLI with its SLO (`contracts/feature-spec.draft.schema.json`, modelled on sfx-api's canonical features and the estate's FEATURE and SCENARIO definitions). It is written as Gherkin, in colour and in its structure. Everything is projected from it (`js/feature.js`):
+- the circuit's topology and the first SEJ, scaffolded from it;
+- the Gherkin feature file and the professional document, rendered by the app's own markdown renderer;
+- the telemetry the capability emits: a span for the run and each step, a count of each outcome, each SLI bound to the signal it reads.
+
+A change to the SEJ brings the spec back in step, and the telemetry with it, at the same step, shown in the strip. Clicking any part of the circuit reveals its piece of the spec beside its SEJ. Where the spec and the SEJ disagree, it is a finding wherever the capability is inspected. The owner, 2026-12-11: “This is essentially how the topology of the circuit is generated, and the initial SEJ is scaffolded. In fact, there is no drift.”
+
+**Two contracts carry the SEJ.**
 
 - **An SEJ source** (`contracts/sej-source.draft.schema.json`) is a capability as its expressions:
   - its id, revision, intent and the shape it's drawn in;
@@ -230,6 +237,12 @@ The owner, 2026-12-10: “the scenes must illustrate that SEJ creates the circui
 | `js/from-sej.js` `circuitDocOfSej(source, {derives, namespace})` | Resolves a source into its circuit document: inputs, event, operations, slots, provider bindings and outcomes, in the source's shape |
 | `scaffoldSej(spec)` | A new capability's first body, from its inputs and the calls it makes (each call's request composed from the fields its provider takes), so most of the work is done before a person types (the owner, 2026-12-10: “when a new capability is first created, it is scaffolded in SEJ so that most of the work is done for it's initial body of SEJ”) |
 | `fixtureRunOf(source, fixture, {world})` | A capability tested on a fixture, virtually: the circuit runs on the fixture's inputs with every provider mocked by the answer the fixture gives. Each request a step composes is held to what its provider takes, and the run stops there when it breaks it, so the provider is never called. Each mocked answer is held to what that provider answers. Then the outcome, against the one the fixture expects |
+| `js/feature.js` `gherkinOf(spec)`, `featureOfGherkin(text)`, `formatGherkin(text)`, `structureOfGherkin(text)` | The spec as its Gherkin feature file and back, kept in its structure (each keyword at its indent, tables aligned), with the outline the editor draws beside it |
+| `scaffoldOfFeature(spec)`, `undecidedOf(spec, src)` | The first SEJ scaffolded from the spec (then `scaffoldSej`); a `feature` edit on a new source does both |
+| `featureOfSource(spec, src)` | The spec back in step with the SEJ, after every SEJ edit (`applySejEdits`) |
+| `telemetryOf(spec, src)`, `documentOf(spec, src, W)` | The telemetry it emits, and the document projected from it |
+| `specOfPart(spec, part)` | A part's piece of the spec, for the click that reveals it beside its SEJ (`linkedRevealHtmlOf` in `js/sej-strip.js`) |
+| `featureFindingsOf(spec, src, {runs, specs})` | Where the spec and the SEJ disagree, each on the part of the circuit it sits on, its level `data/sej.json` `feature.rules` |
 | `bindAsProvider(doc, step, providerDoc)` | Binds a capability as the provider of another's step, through its port into that step's slot: the fractal |
 | `applySejEdits(world, edits)` | Applies a beat's edits to the sources on the screen |
 | `readsOf(expression)` | What an expression reads: the inputs and the earlier steps it depends on, which the circuit's wires draw |
@@ -253,7 +266,7 @@ The owner, 2026-12-10: “the scenes must illustrate that SEJ creates the circui
 **Tools:**
 
 - `node designs/circuit-maintenance/scripts/sej-try.mjs '<expression>' '<scope>' '<expected>'` previews one expression the kernels' way.
-- `node designs/circuit-maintenance/scripts/from-sej-try.mjs [<source.json>]` resolves a source into its circuit and prints it. Add `--edits <file>` to apply a list of edits first.
+- `node designs/circuit-maintenance/scripts/from-sej-try.mjs [<source.json>]` resolves a source into its circuit and prints it. Add `--edits <file>` to apply a list of edits first. With `--feature <file.feature>` it starts from a spec: reads it, round-trips it, scaffolds the SEJ, draws the circuit and prints the telemetry, the findings and the document.
 - `node designs/circuit-maintenance/scripts/sej-edits.mjs [scene …]` writes the beats' edits into the scenes `data/sej.json` names in `authors`.
 
 **What sfx-platform builds from it:** the two contracts, `data/sej.json` and these functions, written into its own source as its console's SEJ engine. Its scenes' tests are driven by the same contracts. Nothing in sfx-platform reads from sfx-website (rule 8).

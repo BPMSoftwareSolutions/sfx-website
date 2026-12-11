@@ -34,6 +34,8 @@ export function bundle(opts = {}) {
   // The MCP catalogue as the estate declares it (data/mcp, read by scripts/mcp-read.mjs).
   D.mcp = readJson('data/mcp/catalogue.json');
   D.scenes = folder('data/scenes');
+  // Every capability's canonical feature spec, as its Gherkin (data/features, scripts/features-read.mjs), by its id.
+  D.features = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature')).sort().map((f) => [f.slice(0, -8), fs.readFileSync(path.join(DESIGN, 'data/features', f), 'utf8')]));
   // The authoring agent's simulated sessions (data/agent/sessions), each with the description the person gave, as it is kept beside them.
   // Trial runs of capabilities a person authors on the workbench (data/trials): the answers each step that calls out is simulated to give.
   D.trials = fs.existsSync(path.join(DESIGN, 'data/trials')) ? folder('data/trials') : {};
@@ -48,7 +50,9 @@ export function bundle(opts = {}) {
   // The profiles code is drawn in, read where the design that drafts them keeps them (kinds.json `languages`): JSON, in colour as the app's
   // editor draws it, in every block that shows it and every field that takes it.
   const langs = JSON.parse(fs.readFileSync(path.join(ROOT, D.kinds.languages.path), 'utf8')).languages;
-  D.languages = Object.fromEntries(D.kinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
+  // A capability's feature spec is drawn as Gherkin, the app's own profile, read where the app keeps it.
+  const app = D.kinds.languages.app ? JSON.parse(fs.readFileSync(path.join(ROOT, D.kinds.languages.app.path), 'utf8')).languages : {};
+  D.languages = { ...Object.fromEntries((D.kinds.languages.app?.uses ?? []).map((/** @type {string} */ id) => [id, app[id]])), ...Object.fromEntries(D.kinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]])) };
   D.evidence = opts.evidence ?? { read: null, because: 'Read without a kept run: the server reads it when it starts (scripts/evidence.mjs).', values: {}, calls: [], kept: [] };
   // The ontology review (data/review), as much of it as the workbench draws: the review, its checks' words and domains, the history its trend
   // draws, the status vocabulary, the domains' sizes, and the two version families and two providers it read whole.

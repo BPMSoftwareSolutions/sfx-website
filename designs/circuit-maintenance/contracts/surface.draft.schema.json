@@ -344,6 +344,14 @@
         },
         {
           "$ref": "#/$defs/words"
+        },
+        {
+          "type": "array",
+          "description": "A table's column heads, in order.",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
         }
       ]
     }

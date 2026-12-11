@@ -18,6 +18,7 @@ const { beatsOf, act } = await imp('js/scene.js');
 const { initial, sourceOfWritten, newScaffoldOf } = await imp('js/app.js');
 const { live, roleAt } = await imp('js/model.js');
 const P = await imp('js/providers.js');
+const { applySejEdits } = await imp('js/from-sej.js');
 const D = bundle();
 
 /**
@@ -50,6 +51,7 @@ export function worldOf(S, D, keys = []) {
       ...((B.semanticTransformations ?? []).length ? { named: B.semanticTransformations.map((/** @type {any} */ t) => ({ id: t.id, expression: t.expression })) } : {}),
       ...(continues.length ? { continues } : {}),
       ...(src.answer ? { answer: src.answer } : {}),
+      ...(src.feature ? { feature: src.feature } : {}),
     };
   }
   return w;
@@ -58,6 +60,10 @@ export function worldOf(S, D, keys = []) {
 /** The source's other lists: each by the member that tells its items apart, and the edit that writes one. */
 export const MEMBERS = /** @type {const} */ ([['providers', 'id', 'provider'], ['examples', 'label', 'example'], ['named', 'id', 'named'], ['continues', 'outcome', 'continues']]);
 const ptr = (/** @type {string} */ k) => k.replace(/~/g, '~0').replace(/\//g, '~1');
+
+/** The smallest changes between two parts of a spec, into lists too, a member added at its own pointer. @param {any} a @param {any} b @param {string} at @returns {{ at: string, to: any }[]} */
+const deep = (a, b, at) => (JSON.stringify(a) === JSON.stringify(b) ? [] : a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b) && (!Array.isArray(a) || a.length === b.length) && Object.keys(a).every((k) => k in b)
+  ? Object.keys(b).flatMap((k) => (k in a ? deep(a[k], b[k], at + '/' + ptr(k)) : [{ at: at + '/' + ptr(k), to: b[k] }])) : [{ at, to: b }]);
 
 /** The smallest leaf changes between two expressions, by pointer into them. @param {any} a @param {any} b @param {string} at @returns {{ at: string, to: any }[]} */
 function leaves(a, b, at) {
@@ -77,12 +83,14 @@ function leaves(a, b, at) {
 export function editsOf(w0, w1, specs, binds = () => false, members = false) {
   /** @type {any[]} */ const out = [];
   for (const [k, n] of Object.entries(w1)) {
-    const p = w0[k];
+    const p = w0[k], mark = out.length;
+    // A capability that begins with its feature spec is scaffolded from it (the `feature` edit); what else differs is written on top.
+    const fed = !p && members && n.feature ? applySejEdits(w0, [{ source: k, feature: n.feature }])[k] : null;
     if (!p) {
       if (specs.has(k)) { out.push({ source: k, scaffold: specs.get(k) }); continue; }
-      out.push({ source: k, create: { id: k, given: [], steps: [], outcomes: [] } });
+      out.push(fed ? { source: k, feature: n.feature } : { source: k, create: { id: k, given: [], steps: [], outcomes: [] } });
     }
-    const base = p ?? { given: [], steps: [], outcomes: [] };
+    const base = p ?? fed ?? { given: [], steps: [], outcomes: [] };
     // After a scaffold the world is what the scaffold wrote; what else differs is written on top of it.
     const was = !p && specs.has(k) ? null : base;
     if (!was) continue;
@@ -109,6 +117,11 @@ export function editsOf(w0, w1, specs, binds = () => false, members = false) {
       for (const x of was[m] ?? []) if (!(n[m] ?? []).some((/** @type {any} */ y) => y[by] === x[by])) out.push({ source: k, remove: `/${m}/${ptr(x[by])}` });
     }
     if (members && n.answer && JSON.stringify(was.answer) !== JSON.stringify(n.answer)) out.push({ source: k, answer: n.answer });
+    // What its spec says beyond what the SEJ brings it in step with (js/feature.js featureOfSource): a change at its pointer in the spec.
+    if (members && n.feature) {
+      const mid = applySejEdits({ ...w0, [k]: base }, out.slice(mark).filter((e) => !e.feature && !e.create))[k];
+      for (const l of deep(mid.feature, n.feature, '/feature')) out.push({ source: k, change: l.at, to: l.to });
+    }
   }
   for (const k of Object.keys(w0)) if (!w1[k]) out.push({ source: k, drop: true });
   return out;

@@ -75,7 +75,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: false });
 // The app's own language profile contract, which the drafted profiles are held to (contracts/languages.draft.schema.json names it by $id).
 ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts/policy/learning-source.schema.json'), 'utf8')));
 // Circuit maintenance's SEJ source and edit contracts, which a scene's world and its beats' edits are held to (contracts/scene.draft.schema.json names them by $id).
-for (const c of ['sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
+for (const c of ['feature-spec', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();

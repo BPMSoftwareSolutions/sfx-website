@@ -20,7 +20,7 @@
       "beats": [
         {
           "id": "new",
-          "say": "Let's author a capability from nothing. It should tell us how much of a company's operating cash goes to capital spending.",
+          "say": "Let's author a capability from its feature spec. It should tell us how much of a company's operating cash goes to capital spending.",
           "do": [
             {
               "click": "top:new"
@@ -29,49 +29,119 @@
         },
         {
           "id": "name",
-          "say": "We name it with its input, the ticker, and a first step that calls the statements reader. The scaffold writes that step's request from the ticker. The expression puts the request and the call on the circuit, with the reader bound as its provider.",
+          "say": "We paste its feature spec, and the editor lays out the Gherkin in colour with its outline beside it. Resolving it scaffolds the first expressions from the spec. The circuit appears with the reader's call and the two outcomes it still has to decide.",
           "do": [
             {
-              "type": "input:id",
-              "text": "assess-capital-intensity"
+              "type": "input:feature",
+              "text": "@capability:assess-capital-intensity @status:proposed-for-review\nFeature: A company is judged capital light or capital heavy from its latest statements\n  As an analyst screening companies\n  I want capital spending as a share of operating cash, from the company's own statements\n  So that I can tell a business that funds itself from one that has to keep reinvesting\n\n  It reads the company's latest annual statements and works out capital spending as a share of the cash its operations made, in whole basis points.\n\n  Background:\n    Given the input assess-capital-intensity-request.v1\n",
+              "paste": true
             },
             {
-              "type": "input:inputs",
-              "text": "ticker"
+              "type": "input:feature",
+              "text": "      | field  | type   | what it is                 |\n      | ticker | string | The company, by its ticker |\n    When its latest statements are read and capital spending is worked out as a share of operating cash\n    Then it ends at one of its outcomes in assess-capital-intensity-result.v1\n      | outcome       | classification | what it means                                                   | decided by |\n      | CAPITAL_LIGHT | success        | Less than 40 percent of operating cash goes to capital spending |            |\n",
+              "paste": true,
+              "append": true
             },
             {
-              "type": "input:stepName",
-              "text": "read-statements"
+              "type": "input:feature",
+              "text": "      | CAPITAL_HEAVY | success        | 40 percent or more of operating cash goes to capital spending   |            |\n    And it calls its providers\n      | step            | provider                        | kind       | takes  | spec                            | what it is asked for                                        |\n      | read-statements | read-yahoo-financial-statements | capability | ticker | read-yahoo-financial-statements | the company's balance sheet, income statement and cash flow |\n\n  @scenario:light @status:proposed-for-review\n",
+              "paste": true,
+              "append": true
             },
             {
-              "type": "input:stepCall",
-              "text": "read-yahoo-financial-statements"
+              "type": "input:feature",
+              "text": "  Scenario: A company that funds itself is capital light\n    Given McDonald's latest annual statements\n    When capital spending is worked out as a share of operating cash\n    Then the share is 3034 basis points\n    And it ends CAPITAL_LIGHT\n\n  @slo:statements-read\n  Scenario: its statements-read service level is met\n    Given the service level:\n      | SLI                                                          | SLO target | baseline | measures             |\n      | p95 time of the statements read, from the call to its answer | under 8 s  | proposed | step:read-statements |\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "wait": 1500
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
             }
           ],
           "sej": [
             {
               "source": "assess-capital-intensity",
-              "scaffold": {
+              "feature": {
                 "id": "assess-capital-intensity",
-                "given": [
+                "title": "A company is judged capital light or capital heavy from its latest statements",
+                "story": {
+                  "as": "an analyst screening companies",
+                  "want": "capital spending as a share of operating cash, from the company's own statements",
+                  "soThat": "I can tell a business that funds itself from one that has to keep reinvesting"
+                },
+                "input": {
+                  "contract": "assess-capital-intensity-request.v1",
+                  "fields": [
+                    {
+                      "name": "ticker",
+                      "type": "string",
+                      "says": "The company, by its ticker"
+                    }
+                  ]
+                },
+                "event": {
+                  "id": "assess-capital-intensity-requested",
+                  "responsibility": "its latest statements are read and capital spending is worked out as a share of operating cash"
+                },
+                "outcomes": [
                   {
-                    "name": "ticker",
-                    "type": "string"
+                    "id": "CAPITAL_LIGHT",
+                    "classification": "success",
+                    "says": "Less than 40 percent of operating cash goes to capital spending"
+                  },
+                  {
+                    "id": "CAPITAL_HEAVY",
+                    "classification": "success",
+                    "says": "40 percent or more of operating cash goes to capital spending"
                   }
                 ],
-                "calls": [
+                "providers": [
                   {
-                    "name": "read-statements",
-                    "provider": "read-yahoo-financial-statements",
+                    "step": "read-statements",
+                    "id": "read-yahoo-financial-statements",
+                    "kind": "capability",
                     "takes": [
                       "ticker"
+                    ],
+                    "spec": "read-yahoo-financial-statements",
+                    "says": "the company's balance sheet, income statement and cash flow"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "light",
+                    "title": "A company that funds itself is capital light",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "McDonald's latest annual statements"
+                    ],
+                    "when": [
+                      "capital spending is worked out as a share of operating cash"
+                    ],
+                    "then": [
+                      "the share is 3034 basis points",
+                      "it ends CAPITAL_LIGHT"
                     ]
                   }
                 ],
-                "outcomes": []
+                "levels": [
+                  {
+                    "id": "statements-read",
+                    "sli": "p95 time of the statements read, from the call to its answer",
+                    "slo": "under 8 s",
+                    "baseline": "proposed",
+                    "measures": "step:read-statements"
+                  }
+                ],
+                "status": "proposed-for-review",
+                "outcomeContract": "assess-capital-intensity-result.v1",
+                "purpose": "It reads the company's latest annual statements and works out capital spending as a share of the cash its operations made, in whole basis points."
               }
             }
           ]
@@ -265,26 +335,25 @@
       "beats": [
         {
           "id": "light-add",
-          "say": "Outcomes are written as their expressions too. We name the first one, light. It exists once its selecting expression is saved.",
+          "say": "The spec names a light outcome, and nothing selects it yet, so it's flagged. We open its expression on the circuit.",
           "do": [
             {
-              "click": "capability"
+              "click": "variant:CAPITAL_LIGHT"
             },
             {
-              "click": "act:write-outcome"
+              "wait": 500
             },
             {
-              "type": "input:outcomeId",
-              "text": "CAPITAL_LIGHT"
+              "click": "act:sej"
             },
             {
-              "click": "opt:classification:success"
+              "wait": 600
             }
           ]
         },
         {
           "id": "light",
-          "say": "We type what selects it, a share below four thousand basis points. There's no less than operator, so we write four thousand as greater than the share. Saving it draws the outcome, wired from the step it reads.",
+          "say": "We type what selects it, a share below four thousand basis points. There's no less than operator, so we write four thousand as greater than the share. Saving it decides the outcome the spec named, wired from the step it reads, and its flag clears.",
           "do": [
             {
               "type": "input:sej",
@@ -307,19 +376,16 @@
           "sej": [
             {
               "source": "assess-capital-intensity",
-              "outcome": {
-                "id": "CAPITAL_LIGHT",
-                "classification": "success",
-                "when": {
-                  "op": "greater-than",
-                  "left": {
-                    "op": "literal",
-                    "value": 4000
-                  },
-                  "right": {
-                    "op": "path",
-                    "path": "work-share"
-                  }
+              "change": "/outcomes/CAPITAL_LIGHT/when",
+              "to": {
+                "op": "greater-than",
+                "left": {
+                  "op": "literal",
+                  "value": 4000
+                },
+                "right": {
+                  "op": "path",
+                  "path": "work-share"
                 }
               }
             }
@@ -327,20 +393,19 @@
         },
         {
           "id": "heavy-add",
-          "say": "Heavy is the second outcome, named the same way.",
+          "say": "Heavy is the second outcome the spec names, still undecided. We open its expression the same way.",
           "do": [
             {
-              "click": "capability"
+              "click": "variant:CAPITAL_HEAVY"
             },
             {
-              "click": "act:write-outcome"
+              "wait": 500
             },
             {
-              "type": "input:outcomeId",
-              "text": "CAPITAL_HEAVY"
+              "click": "act:sej"
             },
             {
-              "click": "opt:classification:success"
+              "wait": 600
             }
           ]
         },
@@ -369,19 +434,16 @@
           "sej": [
             {
               "source": "assess-capital-intensity",
-              "outcome": {
-                "id": "CAPITAL_HEAVY",
-                "classification": "success",
-                "when": {
-                  "op": "greater-than",
-                  "left": {
-                    "op": "path",
-                    "path": "work-share"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": 4000
-                  }
+              "change": "/outcomes/CAPITAL_HEAVY/when",
+              "to": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "path": "work-share"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 4000
                 }
               }
             }
@@ -604,7 +666,7 @@
         },
         {
           "id": "fx-light",
-          "say": "Fixtures let you test the circuit virtually. Each one gives the inputs and what every provider would answer, so no provider is ever called. The first is McDonald's, with the reader's kept answer, and it should end light.",
+          "say": "Fixtures let you test the circuit virtually. Each one gives the inputs and what every provider would answer, so no provider is ever called. The first is McDonald's, and it proves the spec's light scenario, so its name goes into that scenario.",
           "do": [
             {
               "click": "top:run"
@@ -633,6 +695,9 @@
             {
               "type": "input:fx-outcome",
               "text": "CAPITAL_LIGHT"
+            },
+            {
+              "click": "opt:fx-proves:light"
             },
             {
               "click": "ok"
@@ -695,6 +760,13 @@
                   "outcome": "CAPITAL_LIGHT"
                 }
               }
+            },
+            {
+              "source": "assess-capital-intensity",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "McDonald's"
+              ]
             }
           ]
         },
