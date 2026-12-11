@@ -3,7 +3,8 @@
   "about": "The kinds of thing the API catalogue maintenance screens keep, as data: a command of the catalogue (kept in the catalogue's own list, not in any circuit), the domains and callers a command is drawn with, the states a catalogue generation stands in, the shapes a new command starts from (answering from an estate capability, or authoring a declaration in the catalogue and having the estate store it), and where the circuit engine and the estate's declared capabilities are read. Edits to a command are the circuit engine's own edits (js/model.js apply, from the circuit maintenance design), so a change is staged and published like every change there. Nothing here names a command.",
   "engine": {
     "design": "designs/circuit-maintenance",
-    "estate": { "circuits": "data/circuits", "tools": "data/mcp/catalogue.json" }
+    "estate": { "circuits": "data/circuits", "tools": "data/mcp/catalogue.json" },
+    "drawn": { "namespace": "sidefx:capabilities", "file": "designs/api-catalogue-maintenance/data/kinds.json" }
   },
   "languages": { "path": "designs/coding-agent/data/languages.json", "uses": ["json"] },
   "art": {
@@ -64,84 +65,21 @@
       "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
       "calls": "{target}",
       "handed": "command",
-      "circuit": {
-        "$schema": "../../contracts/circuit.draft.schema.json",
+      "source": {
         "id": "{id}",
-        "name": "{id}",
-        "namespace": "sidefx:capabilities",
-        "source": {
-          "file": "designs/api-catalogue-maintenance/data/kinds.json",
-          "read": "2026-12-07T00:00:00.000Z",
-          "model": 0,
-          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-          "authority": { "id": "{id}.v1", "version": 0, "digest": null }
-        },
-        "emblem": null,
-        "words": { "actor": "caller", "intent": "Answer {target} to the caller, as an API response.", "outcome": null, "promise": null, "columns": "filled" },
-        "label": "current",
-        "identity": { "family": "{id}", "siblings": [], "callers": [], "product": false, "domain": null, "proposed": null, "disposition": null },
-        "experience": null,
-        "given": { "contract": "{id}-request.v1", "fields": [] },
-        "event": { "id": "{id}-requested", "state": null },
-        "providers": [
-          {
-            "id": "generic-capability-invocation",
-            "name": "generic-capability-invocation",
-            "role": "platform",
-            "declared": true,
-            "fixture": false,
-            "via": null,
-            "emblem": null
-          },
-          { "id": "{target}", "name": "{target}", "role": "capability", "declared": true, "fixture": false, "via": null, "emblem": null }
+        "shape": "command",
+        "intent": "Answer {target} to the caller, as an API response.",
+        "given": [],
+        "steps": [
+          { "name": "call", "provider": "{target}", "expression": {"op":"path","path":""} },
+          { "name": "answer", "expression": {"op":"object","fields":{"contractId":{"op":"literal","value":"api-response.v1"},"status":{"op":"literal","value":200},"body":{"op":"path","path":"call"}}} }
         ],
-        "slots": [
-          { "id": "{id}-prepare", "platform": "sda-authority-transformation-port.v1" },
-          { "id": "{id}-call", "platform": "generic-capability-invocation.v1" },
-          { "id": "{id}-answer", "platform": "sda-authority-transformation-port.v1" }
+        "outcomes": [
+          { "id": "RETURNED", "classification": "success", "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":200}} }
         ],
-        "operations": [
-          {
-            "name": "prepare",
-            "kind": "transformation",
-            "slot": "{id}-prepare",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"{target}\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"{target}\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"path\",\"path\":\"\"}}}}",
-            "digest": null
-          },
-          {
-            "name": "call",
-            "kind": "invocation",
-            "slot": "{id}-call",
-            "provider": "generic-capability-invocation",
-            "calls": "{target}",
-            "dispatch": true,
-            "language": "plain",
-            "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
-            "digest": null
-          },
-          {
-            "name": "answer",
-            "kind": "transformation",
-            "slot": "{id}-answer",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"api-response.v1\"},\"status\":{\"op\":\"literal\",\"value\":200},\"body\":{\"op\":\"path\",\"path\":\"call\"}}}}",
-            "digest": null
-          }
-        ],
-        "then": {
-          "contract": "{id}-result.v1",
-          "variants": [
-            { "id": "RETURNED", "classification": "success", "when": {"step":"answer","path":"status","op":"equals","is":200,"expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":200}}} }
-          ],
-          "named": []
-        }
+        "examples": [
+          { "label": "An example request", "given": { "example": "request" }, "answers": { "call": { "target": "{target}", "returned": true } } }
+        ]
       },
       "trial": {
         "about": "What the circuit is tried on when no fixture is named: an example request, and the answer the call would give, written as SEJ over what the run holds so far.",
@@ -156,164 +94,215 @@
       "about": "The shape the catalogue's authoring capabilities have (author-capability, author-provider): the declaration compiled and composed whole, its digests minted and its completeness checked by the host's own operations, then stored through the estate's one persistence contract against its expected digest and read back by its digest. Nothing in it calls an estate writer.",
       "calls": "store-declaration",
       "handed": "author",
-      "circuit": {
-        "$schema": "../../contracts/circuit.draft.schema.json",
+      "source": {
         "id": "{id}",
-        "name": "{id}",
-        "namespace": "sidefx:capabilities",
-        "source": {
-          "file": "designs/api-catalogue-maintenance/data/kinds.json",
-          "read": "2026-12-07T00:00:00.000Z",
-          "model": 0,
-          "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
-          "authority": { "id": "{id}.v1", "version": 0, "digest": null }
-        },
-        "emblem": null,
-        "words": {
-          "actor": "caller",
-          "intent": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
-          "outcome": "AUTHORED with the declaration's digest; UNCHANGED when it was already stored; INCOMPLETE or STALE_DIGEST when it is refused before anything is stored",
-          "promise": null,
-          "columns": "filled"
-        },
-        "label": "current",
-        "identity": { "family": "{id}", "siblings": [], "callers": [], "product": false, "domain": null, "proposed": null, "disposition": null },
-        "experience": null,
-        "given": {
-          "contract": "{id}-request.v1",
-          "fields": [
-            { "name": "declaration", "type": "object", "required": true },
-            { "name": "expectedDigest", "type": "string", "required": false }
-          ]
-        },
-        "event": { "id": "{id}-requested", "state": null },
-        "providers": [
+        "shape": "author",
+        "intent": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+        "given": [
           {
-            "id": "generic-capability-invocation",
-            "name": "generic-capability-invocation",
-            "role": "platform",
-            "declared": true,
-            "fixture": false,
-            "via": null,
-            "emblem": null
+            "name": "declaration",
+            "type": "object"
           },
           {
-            "id": "compose-declaration",
-            "name": "The catalogue's composition",
-            "role": "capability",
-            "declared": true,
-            "fixture": false,
-            "via": null,
-            "emblem": null
-          },
-          {
-            "id": "store-declaration",
-            "name": "The estate's persistence contract",
-            "role": "capability",
-            "declared": true,
-            "fixture": false,
-            "via": null,
-            "emblem": null
+            "name": "expectedDigest",
+            "type": "string"
           }
         ],
-        "slots": [
-          { "id": "{id}-compile", "platform": "sda-authority-transformation-port.v1" },
-          { "id": "{id}-compose", "platform": "generic-capability-invocation.v1" },
-          { "id": "{id}-digest", "platform": "sda-authority-transformation-port.v1" },
-          { "id": "{id}-complete", "platform": "sda-authority-transformation-port.v1" },
-          { "id": "{id}-store-request", "platform": "sda-authority-transformation-port.v1" },
-          { "id": "{id}-store", "platform": "generic-capability-invocation.v1" },
-          { "id": "{id}-answer", "platform": "sda-authority-transformation-port.v1" }
-        ],
-        "operations": [
-          {
-            "name": "compile",
-            "kind": "transformation",
-            "slot": "{id}-compile",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"compose-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"source\":{\"op\":\"path\",\"path\":\"declaration\"}}}}}}",
-            "digest": null
-          },
+        "steps": [
           {
             "name": "compose",
-            "kind": "invocation",
-            "slot": "{id}-compose",
-            "provider": "generic-capability-invocation",
-            "calls": "compose-declaration",
-            "dispatch": true,
-            "language": "plain",
-            "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
-            "digest": null
+            "provider": "compose-declaration",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "source": {
+                  "op": "path",
+                  "path": "declaration"
+                }
+              }
+            }
           },
           {
             "name": "digest",
-            "kind": "transformation",
-            "slot": "{id}-digest",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"compose.document\"},\"digest\":{\"op\":\"format\",\"template\":\"sha256:{h}\",\"values\":{\"h\":{\"op\":\"sha256\",\"value\":{\"op\":\"json-canonical\",\"value\":{\"op\":\"path\",\"path\":\"compose.document\"}}}}}}}}",
-            "digest": null
+            "expression": {
+              "op": "object",
+              "fields": {
+                "document": {
+                  "op": "path",
+                  "path": "compose.document"
+                },
+                "digest": {
+                  "op": "format",
+                  "template": "sha256:{h}",
+                  "values": {
+                    "h": {
+                      "op": "sha256",
+                      "value": {
+                        "op": "json-canonical",
+                        "value": {
+                          "op": "path",
+                          "path": "compose.document"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           {
             "name": "complete",
-            "kind": "transformation",
-            "slot": "{id}-complete",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"compose.document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest.digest\"},\"complete\":{\"op\":\"matches\",\"value\":{\"op\":\"path\",\"path\":\"compose.document.id\"},\"pattern\":\"^[a-z][a-z0-9-]*$\"}}}}",
-            "digest": null
-          },
-          {
-            "name": "store-request",
-            "kind": "transformation",
-            "slot": "{id}-store-request",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"store-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"compose.document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest.digest\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}}}",
-            "digest": null
+            "expression": {
+              "op": "object",
+              "fields": {
+                "document": {
+                  "op": "path",
+                  "path": "compose.document"
+                },
+                "digest": {
+                  "op": "path",
+                  "path": "digest.digest"
+                },
+                "complete": {
+                  "op": "matches",
+                  "value": {
+                    "op": "path",
+                    "path": "compose.document.id"
+                  },
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              }
+            }
           },
           {
             "name": "store",
-            "kind": "invocation",
-            "slot": "{id}-store",
-            "provider": "generic-capability-invocation",
-            "calls": "store-declaration",
-            "dispatch": true,
-            "language": "plain",
-            "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
-            "digest": null
+            "provider": "store-declaration",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "document": {
+                  "op": "path",
+                  "path": "compose.document"
+                },
+                "digest": {
+                  "op": "path",
+                  "path": "digest.digest"
+                },
+                "expectedDigest": {
+                  "op": "path",
+                  "path": "expectedDigest"
+                }
+              }
+            }
           },
           {
             "name": "answer",
-            "kind": "transformation",
-            "slot": "{id}-answer",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
-            "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"{id}-result.v1\"},\"status\":{\"op\":\"path\",\"path\":\"store.status\"},\"digest\":{\"op\":\"path\",\"path\":\"store.digest\"}}}}",
-            "digest": null
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "{id}-result.v1"
+                },
+                "status": {
+                  "op": "path",
+                  "path": "store.status"
+                },
+                "digest": {
+                  "op": "path",
+                  "path": "store.digest"
+                }
+              }
+            }
           }
         ],
-        "then": {
-          "contract": "{id}-result.v1",
-          "variants": [
-            { "id": "AUTHORED", "classification": "success", "when": {"step":"answer","path":"status","op":"equals","is":"STORED","expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"STORED"}}} },
-            { "id": "UNCHANGED", "classification": "success", "when": {"step":"answer","path":"status","op":"equals","is":"UNCHANGED","expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"UNCHANGED"}}} },
-            { "id": "INCOMPLETE", "classification": "failure", "when": {"step":"complete","path":"complete","op":"equals","is":false,"expression":{"op":"equals","left":{"op":"path","path":"complete.complete"},"right":{"op":"literal","value":false}}} },
-            { "id": "STALE_DIGEST", "classification": "failure", "when": {"step":"answer","path":"status","op":"equals","is":"STALE_DIGEST","expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"STALE_DIGEST"}}} }
-          ],
-          "named": []
-        }
+        "outcomes": [
+          {
+            "id": "AUTHORED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "answer.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STORED"
+              }
+            }
+          },
+          {
+            "id": "UNCHANGED",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "answer.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "UNCHANGED"
+              }
+            }
+          },
+          {
+            "id": "INCOMPLETE",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "complete.complete"
+              },
+              "right": {
+                "op": "literal",
+                "value": false
+              }
+            }
+          },
+          {
+            "id": "STALE_DIGEST",
+            "classification": "failure",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "answer.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "STALE_DIGEST"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "An example declaration",
+            "given": {
+              "declaration": {
+                "id": "example-capability",
+                "intent": "An example declaration"
+              },
+              "expectedDigest": null
+            },
+            "answers": {
+              "compose": {
+                "document": {
+                  "id": "example-capability",
+                  "intent": "An example declaration"
+                },
+                "composed": true
+              },
+              "store": {
+                "status": "STORED",
+                "digest": "sha256:65469b6549f4f2e5e174fe402d0ae18fc39f33a62fd64358dc674fa1d97c0bc3"
+              }
+            }
+          }
+        ]
       },
       "trial": {
         "about": "What the circuit is tried on when no fixture is named: a declaration to author, and the answer the estate's store would give, written as SEJ over what the run holds so far.",

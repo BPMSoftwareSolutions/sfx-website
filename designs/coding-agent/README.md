@@ -11,6 +11,7 @@ This is a design, under [AGENTS.md rule 7](../../AGENTS.md). It draws what shoul
 - the code programs, 1,197 KB: the four files (C# 98 KB, Java 87 KB, Python 81 KB, Node 74 KB), the warehouse service's four circuits (place-order 146 KB, price-order-line 89 KB, reorder-nightly 65 KB, quote-order 50 KB), and the live circuit's twelve (505 KB: execution-cursors 180 KB, the other eleven 17 to 40 KB each). Each holds its code and constructs, and the circuit it builds at each revision with its run on every example, all worked out when the bundle is made. Every page carries all twenty, so each program adds to every load: execution-cursors' examples are 50 KB of its 180, a deck and a run each. A repository's circuits are most of it, and they grow with its use cases and their examples. The build reads a program when a line opens onto it, never with the page;
 - the repositories, 711 KB: the warehouse service's 20 files' text (24 KB) and its two readings (42 KB); the live circuit's 26 files (334 KB) and its two readings (301 KB), each every member weighed, entry, shared member and construct the profiles read;
 - how code becomes circuits, with the SEJ operators the design declares, and the reading profiles, 45 KB;
+- every capability the conversations write as its SEJ source at each revision (circuit maintenance's source contract), 216 KB: each of the twenty programs at each revision with its examples, the pickup check at its three, and the dividend check at each try. A line that compares two revisions draws them with circuit maintenance's shared strip;
 - the sources read where they are kept, 62 KB: circuit maintenance's dividend session, description and scene, and Run Analysis's claim rules and blocked story;
 - the conversations, 74 KB;
 - the scenes, 55 KB;
@@ -39,7 +40,9 @@ node designs/coding-agent/scripts/check.mjs                     every check (a f
 node designs/coding-agent/scripts/look.mjs <out-dir>            screenshots as a person sees them (a walk, not a check); --only review,live,phone,screens-node,…
 node designs/coding-agent/scripts/code-run.mjs [program]        runs each attached code file in its own language on its examples into data/code-runs.json (Node, and python, dotnet and java on the PATH; a repository as its own application, with Maven; a Node codebase's own tests, on its code and as replaced)
 node designs/coding-agent/scripts/repo-zip.mjs                  writes each repository's zip, to attach from your own computer (made the same every time, and git ignores it)
-node designs/coding-agent/scripts/blueprint-css.mjs             makes styles/blueprint.css from circuit maintenance's stylesheet; --check says if it differs
+node designs/coding-agent/scripts/blueprint-css.mjs             makes styles/blueprint.css from circuit maintenance's stylesheet (its blueprint, estate and strip rules); --check says if it differs
+node designs/coding-agent/scripts/sej-sources.mjs [scene …]     writes each scene's SEJ world and every beat's edits from the design's own data (a few seconds)
+node designs/circuit-maintenance/scripts/from-sej-try.mjs --edits designs/coding-agent/data/scenes/node.json   replays a scene's edits and says what each beat did
 node designs/coding-agent/scripts/conversation-read.mjs         reads what the identity database's conversation package has today, for the backend team (az login; metadata only); --print writes nothing
 ```
 
@@ -66,6 +69,8 @@ Each scene plays on the conversation itself. The cursor moves to a part and pres
 | Stop, reconnect, queue, and work in the background | Stops a turn with Escape, loses the connection, queues a follow-up with Alt+Enter, starts another conversation and comes back | A stop requested and then confirmed, the dropped lines recovered and counted, the queued turn run in order, and the background turn finished while away | 13 |
 
 The scenes are data ([data/scenes](data/scenes), contract [scene](contracts/scene.draft.schema.json)). Each has chapters, and each step has its narration and its actions: `click`, `hover`, `type`, `key`, `clock`, `net` and `wait`. A step marked `detail` belongs only to play with details open. `js/scene.js` replays them, pure, and both the player and the checks use it.
+
+What a step does to the expressions is data too. A scene keeps its starting SEJ sources (`sejWorld`), and a step in which the conversation builds or updates a circuit carries its edits (`sej`, circuit maintenance's [edit contract](../circuit-maintenance/contracts/sej-edit.draft.schema.json)). Reading the code writes the outcomes' expressions, binding a call writes its request, writing a step writes its expression, a mend is a change at its pointer, and a call bound to another circuit of the group is bound through its port. `scripts/sej-sources.mjs` writes them from the design's own data by replaying the scene: each occurrence that lands in a step and builds or updates a circuit (`data/transform.json` `builds`) sets its capability's source. While a step plays, circuit maintenance's shared strip shows under its work what it did, the world before against the world after, every changed expression previewed on the capability's examples, with no click. The design keeps no SEJ diff of its own: a line that compares two revisions draws the same strip.
 
 ## Code into a circuit
 

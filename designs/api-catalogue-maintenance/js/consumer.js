@@ -18,7 +18,7 @@ import { codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { activeOf, addCommand, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
-import { programOfDeclaration, sejOf } from './sej-view.js';
+import { stripsOf } from './sej-view.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
@@ -153,7 +153,7 @@ export function consumerStep(T, c, D, S) {
     }
     if (m.kind === 'authored') {
       // The catalogue's authoring command runs its circuit as served; the estate stores the declaration as given, under its digest.
-      const r = tryOf(T, D, m.by), digest = `sha256:${sha256(JSON.stringify(m.declaration))}`;
+      const r = tryOf(T, D, m.by), digest = `sha256:${sha256(JSON.stringify(wholeOf(m)))}`;
       const run = sha256(`${m.by}|${digest}|${T.n}`).slice(0, 8);
       return { ...T, authored: { ...S.authored, [m.id]: { digest, outcome: r.outcome.id, by: m.by, run } }, editor: null, form: {}, sel, toast: fill(W.toasts.authored, { id: m.id, by: m.by, outcome: r.outcome.id, digest: short(digest) }) };
     }
@@ -303,7 +303,7 @@ export function consumerLensOf(S, D) {
       tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
       if (S.ran?.id === dec.id) extra += runBlockOf(S, D, dec);
     }
-    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
+    if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D, m.kind === 'foundation' ? m.addition : wholeOf(m))}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
     else if (st === 'open') acts.push(act(D, 'make', { make: m.id }, { primary: true }));
@@ -352,11 +352,13 @@ function consumerEditorOf(S, D, C) {
       + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
   }
   const A = W.author;
-  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, m.declaration)}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
+  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
 }
 
-/** A declaration's SEJ as it is written, worked out on its example, and handed to author-capability. @param {any} D @param {any} m */
-const declarationSejOf = (D, m) => sejOf(D, { program: programOfDeclaration(m.declaration), input: m.trial.input, answers: m.trial.answers, handed: 'author' });
+/** The declaration an authored make hands author-capability, whole: its SEJ read from its source (data/sej), where it is kept once. @param {any} m */
+const wholeOf = (m) => ({ ...m.declaration, sej: m.source });
+/** What authoring it whole writes, by circuit maintenance's shared strip: every expression, what it puts on the circuit, worked out on its example. @param {any} D @param {any} m */
+const declarationSejOf = (D, m) => `<div class="fld sej" data-sej>${stripsOf(D, {}, { [m.id]: m.source })}</div>`;
 
 // ------------------------------------------------------------------ popups
 

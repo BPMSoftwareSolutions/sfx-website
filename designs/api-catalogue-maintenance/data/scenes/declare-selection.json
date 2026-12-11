@@ -18,34 +18,33 @@
   "sejWorld": {
     "send-agent-message": {
       "id": "send-agent-message",
-      "given": [
-        {
-          "name": "conversationId"
-        },
-        {
-          "name": "text"
-        },
-        {
-          "name": "as"
-        }
-      ],
+      "shape": "command",
+      "intent": "Answer select-capability-for-objective to the caller, as an API response.",
+      "given": [],
       "steps": [
         {
           "name": "call",
           "expression": {
+            "op": "path",
+            "path": ""
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
             "op": "object",
             "fields": {
-              "conversationId": {
-                "op": "path",
-                "path": "conversationId"
+              "contractId": {
+                "op": "literal",
+                "value": "api-response.v1"
               },
-              "text": {
-                "op": "path",
-                "path": "text"
+              "status": {
+                "op": "literal",
+                "value": 200
               },
-              "as": {
+              "body": {
                 "op": "path",
-                "path": "as"
+                "path": "call"
               }
             }
           }
@@ -59,11 +58,25 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "call.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "FULFILLED"
+              "value": 200
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example request",
+          "given": {
+            "example": "request"
+          },
+          "answers": {
+            "call": {
+              "target": "select-capability-for-objective",
+              "returned": true
             }
           }
         }

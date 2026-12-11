@@ -16,7 +16,7 @@ import { icon as wbIcon } from '../../../src/views/workbench/icons.js';
 import { PROGRAM_KINDS, programFacts, programNode } from './program.js';
 import { REPO_KINDS, repoFacts, repoNode } from './repo.js';
 import { REUSE_KINDS, reuseFacts, reuseNode } from './reuse.js';
-import { codeOf, inlineOf, lineOf, listOf, paintOf } from './syntax.js';
+import { codeOf, inlineOf, lineOf, paintOf } from './syntax.js';
 
 /**
  * What a step did to a capability's SEJ, drawn by circuit maintenance's shared strip (js/sej-strip.js), the only strip: each strip view it is
@@ -122,14 +122,8 @@ function laneOf(D, s, n, lit) {
   return `<svg class="ca-lane" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(fill(W.aria, { id: s.id, n }))}">${wires}${outs}${box}</svg>`;
 }
 
-/** A decision list, before and after, the lines that changed marked. @param {any} D @param {any} a @param {any} b */
-function beforeAfter(D, a, b) {
-  const W = D.surface.inspect.selection, Wsej = D.surface.sej;
-  const A = rulesOf(a.selection, Wsej), B = rulesOf(b.selection, Wsej);
-  const same = (/** @type {any} */ r, /** @type {any[]} */ other) => other.some((o) => o.text === r.text && o.depth === r.depth);
-  const list = (/** @type {any[]} */ rows, /** @type {any[]} */ other, /** @type {string} */ cls) => listOf(D, 'sej-decisions', rows.map((r) => ({ text: `${'  '.repeat(r.depth)}${r.text}`, cls: same(r, other) ? '' : cls })));
-  return `<div class="ca-ba"><div><b>${esc(fill(W.before, { n: a.n }))}</b>${list(A, B, 'ca-del')}</div><div><b>${esc(fill(W.after, { n: b.n }))}</b>${list(B, A, 'ca-add')}</div></div>`;
-}
+/** Two revisions of the pickup check compared: circuit maintenance's shared strip, from the sources the bundle keeps (D.sej.subject). @param {any} D @param {any} a @param {any} b */
+const beforeAfter = (D, a, b) => stripHtml(D, [sejChangeOf(D, D.sej.subject[a.n], D.sej.subject[b.n])]);
 
 /** An example's trace at a revision: each node, what it came to, branches not taken marked. @param {any} D @param {any} s @param {number} n @param {any} ex */
 function traceList(D, s, n, ex) {

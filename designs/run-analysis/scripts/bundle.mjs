@@ -56,6 +56,8 @@ export function bundle() {
   // it and every field that takes it.
   const cmKinds = cmJson('data/kinds.json'), langs = JSON.parse(fs.readFileSync(path.join(ROOT, cmKinds.languages.path), 'utf8')).languages;
   D.languages = Object.fromEntries(cmKinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
-  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json') };
+  // And what its shared SEJ strip reads (js/sej-strip.js): how expressions land on the circuit (data/sej.json), the operators an expression may
+  // use (data/kernel.json) and the strip's words (data/surface.json panels.strip).
+  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json'), sej: cmJson('data/sej.json'), kernel: { sej: { operators: cmJson('data/kernel.json').sej.operators } }, strip: cmSurface.panels.strip };
   return D;
 }

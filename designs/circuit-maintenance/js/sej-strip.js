@@ -221,16 +221,18 @@ export function stripHtmlOf(item, o) {
   const { D, W, paint } = o;
   const json = (/** @type {any} */ v) => paint('json', JSON.stringify(v, null, 2));
   const head = `<h3 data-t="strip-cap">${esc(W.of)} <b>${esc(item.cap)}</b></h3>`;
-  if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}<p class="ed-note" data-t="strip-none">${esc(W.none)}${item.others.length ? ` ${esc(W.changed)} ${esc(item.others.slice(0, 4).join(', '))}.` : ''}</p></section>`;
+  // A step that changes no expression still says what it changed and draws what it put on the circuit (a capability created, a provider bound).
+  const none = `<p class="ed-note" data-t="strip-none">${esc(W.none)}${item.others.length ? ` ${esc(W.changed)} ${esc(item.others.slice(0, 4).join(', '))}.` : ''}</p>`;
   const rows = item.changes.map((/** @type {any} */ ch) => {
-    const where = ch.where ? (ch.where.id === null ? W[ch.where.word] : `${W[ch.where.word]} ${ch.where.id}`) : '';
+    const where = ch.where ? (ch.where.text ?? (ch.where.id === null ? W[ch.where.word] : `${W[ch.where.word]} ${ch.where.id}`)) : '';
     const kind = !ch.has.before || ch.before === null ? W.added : !ch.has.after || ch.after === null ? W.removed : W.changedWord;
     return `<li class="strip-ch" data-at="${esc(ch.at)}"><div class="strip-head"><span class="strip-kind">${esc(kind)}</span>${where ? `<b>${esc(where)}</b>` : ''}<code class="strip-at" data-t="strip-at">${esc(ch.at)}</code></div><div class="strip-cols">${ch.has.before && ch.before !== null ? `<div class="strip-b"><small>${esc(W.before)}</small>${json(ch.before)}</div>` : ''}${ch.has.after && ch.after !== null ? `<div class="strip-a"><small>${esc(W.after)}</small>${json(ch.after)}</div>` : ''}</div></li>`;
   }).join('');
   const answers = item.example ? `<div class="strip-answers"><small>${esc(W.on)} ${esc(item.example)}</small><ul>${item.roots.map((/** @type {any} */ r) => `<li data-root="${esc(r.at)}"><code class="strip-at">${esc(r.at)}</code><ul>${r.runs.map((/** @type {any} */ x) => `<li><span>${esc(Object.entries(x.given).map(([k, v]) => `${k} ${v !== null && typeof v === 'object' ? JSON.stringify(v) : v}`).join(', '))}</span>${x.before !== null ? `<span>${esc(W.before)}</span>${answered(paint, x.before, W)}` : ''}<span>${esc(W.after)}</span>${answered(paint, x.after, W)}</li>`).join('')}</ul></li>`).join('')}</ul></div>` : `<p class="ed-note">${esc(W.noExample)}</p>`;
   const d = item.drawn;
   const line = (/** @type {any[]} */ parts, /** @type {any} */ x) => parts.map((p) => (p.w ? esc(W[p.w]) : p.b ? `<b>${esc(p.b === '.' ? x : x[p.b])}</b>` : `<code>${esc(x[p.code] ?? '')}</code>`)).join(' ');
-  const drawn = d && (d.steps.length || d.providers.length || d.outcomes.length) ? `<div class="strip-drawn" data-t="strip-drawn"><small>${esc(W.drawn)}</small><ul>${D.sej.strip.drawn.map((/** @type {any} */ g) => d[g.of].map((/** @type {any} */ x) => `<li${g.t ? ` data-t="${g.t}"` : ''}>${line(g.line, x)}</li>`).join('')).join('')}</ul></div>` : '';
+  const drawn = d && (d.steps.length || d.providers.length || d.outcomes.length || d.inputs?.length || d.bindings?.length) ? `<div class="strip-drawn" data-t="strip-drawn"><small>${esc(W.drawn)}</small><ul>${D.sej.strip.drawn.map((/** @type {any} */ g) => (d[g.of] ?? []).map((/** @type {any} */ x) => `<li${g.t ? ` data-t="${g.t}"` : ''}>${line(g.line, x)}</li>`).join('')).join('')}</ul></div>` : '';
+  if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${none}${drawn}</section>`;
   const blocks = { changes: `<ul class="strip-list" data-t="strip-changes">${rows}</ul>`, drawn, answers };
   return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${D.sej.strip.blocks.map((/** @type {string} */ k) => /** @type {any} */ (blocks)[k]).join('')}</section>`;
 }
@@ -245,6 +247,7 @@ export function stripHtmlOf(item, o) {
  *   stripOfWorld(before, after, o)   before, after: { [key]: source }; o: { D } (D.sej for the slot naming) → [view]
  *   stripOfSources(before, after, o) one source before (or null when new) and after (or null when removed) → its view
  *   workedOf(source, example)        the scope an expression is previewed in: given, each call's answer, each value step worked out in order
+ *   stripOfPairs(cap, pairs, o)      the same view from expressions named one by one (each at its pointer, before and after, with its runs)
  */
 
 /** Where two expressions part, as the smallest nodes that differ, each at its pointer. @param {any} b @param {any} a @param {string} at @returns {{at: string, before: any, after: any}[]} */
@@ -330,6 +333,7 @@ export function stripOfSources(b, a, o = {}) {
           .map((/** @type {any} */ st) => ({ provider: st.provider, port: st.provider + '-request.v1', slot: d1.operations.find((/** @type {any} */ x) => x.name === st.name)?.slot ?? '' })),
         providers: d1.providers.filter((/** @type {any} */ x) => !has(d0, 'providers', x.id)).map((/** @type {any} */ x) => x.id),
         outcomes: d1.then.variants.filter((/** @type {any} */ x) => !d0?.then.variants.some((/** @type {any} */ y) => y.id === x.id)).map((/** @type {any} */ x) => x.id),
+        inputs: (a?.given ?? []).filter((/** @type {any} */ f) => !(b?.given ?? []).some((/** @type {any} */ g) => g.name === f.name)).map((/** @type {any} */ f) => f.name),
       }
     : null;
   return {
@@ -344,10 +348,69 @@ export function stripOfSources(b, a, o = {}) {
   };
 }
 
+/**
+ * The strip of expressions named one by one rather than read from sources: each pair is an expression at its pointer, before (null when
+ * written) and after (null when removed), with what it answered on the examples it was previewed on. For a view that shows the expressions a
+ * step wrote or changed where they are kept elsewhere (the capability foundation's runs). The same view stripOfSources gives, so
+ * stripHtmlOf draws it.
+ *
+ *   stripOfPairs(cap, pairs, o)   pairs: [{ at, label?, before, after, runs?: [{ given, before?: {value}|{refused}, after: {value}|{refused} }] }];
+ *                                 o: { example? } the examples' label → a view
+ */
+export function stripOfPairs(cap, pairs, o = {}) {
+  const changes = pairs.flatMap((p) =>
+    (p.before === null || p.after === null ? [{ at: p.at, before: p.before, after: p.after }] : partsOf(p.before, p.after, p.at)).map((c) => ({
+      at: c.at,
+      via: null,
+      before: c.before ?? null,
+      after: c.after ?? null,
+      root: p.at,
+      has: { before: c.before !== null && c.before !== undefined, after: c.after !== null && c.after !== undefined },
+      where: p.label ? { text: p.label } : null,
+    })),
+  );
+  return {
+    cap,
+    changes,
+    roots: pairs.filter((p) => p.runs?.length).map((p) => ({ at: p.at, runs: p.runs ?? [] })),
+    example: o.example ?? null,
+    others: [],
+    isNew: false,
+    removed: false,
+    drawn: null,
+  };
+}
+
 /** @param {any} before @param {any} after @param {{ D?: any }} [o] */
 export function stripOfWorld(before, after, o = {}) {
   const keys = [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])];
   return keys
     .filter((k) => JSON.stringify(before?.[k] ?? null) !== JSON.stringify(after?.[k] ?? null))
     .map((k) => stripOfSources(before?.[k] ?? null, after?.[k] ?? null, o));
+}
+
+/**
+ * What one part of a circuit document holds, read from the document itself (a circuit with or without a source): an operation's
+ * expression (its configuration, else the expression its binding carries), an outcome's selection, or none. For the click that reveals a
+ * component's SEJ in any design, on any circuit the engine draws.
+ *
+ *   revealOfDoc(doc, part)   part: "operation:<name>" | "variant:<id>" → { kind, id, expression: an SEJ node or null, binding: the parsed
+ *                            binding or null }
+ */
+export function revealOfDoc(doc, part) {
+  const [kind, ...rest] = String(part).split(':'),
+    id = rest.join(':');
+  if (kind === 'variant') {
+    const v = (doc?.then?.variants ?? []).find((/** @type {any} */ x) => x.id === id);
+    return { kind, id, expression: v?.when?.expression ?? null, binding: null };
+  }
+  const op = (doc?.operations ?? []).find((/** @type {any} */ x) => x.name === id || x.slot === id);
+  let binding = null;
+  try {
+    binding = op?.binding ? JSON.parse(op.binding) : null;
+  } catch {
+    binding = null;
+  }
+  const expression = op?.configuration?.expression ?? (binding && node(binding.expression) ? binding.expression : null);
+  return { kind: 'operation', id, expression: expression ?? null, binding };
 }

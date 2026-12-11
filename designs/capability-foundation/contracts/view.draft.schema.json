@@ -181,21 +181,10 @@
       ]
     },
     "strip": {
-      "description": "What the step the run is at did to the expressions of the circuit it builds or updates, drawn under the step's own line, above the circuit, at every such step without a click: each change at its pointer before beside after, each expression it wrote or changed in colour with its preview, or one line saying it changed none. Null at a step that builds or updates no circuit.",
+      "description": "What the step the run is at did to the expressions of the circuit it builds or updates, drawn under the step's own line at every such step without a click, by the shared strip (circuit maintenance's js/sej-strip.js stripOfPairs, drawn by stripHtmlOf): each change at its pointer before and after, and what each expression answers on its example. Null at a step that builds or updates no circuit.",
       "anyOf": [
         { "type": "null" },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["work", "word", "unchanged", "expressions", "changes"],
-          "properties": {
-            "work": { "$ref": "#/$defs/id" },
-            "word": { "$ref": "#/$defs/text" },
-            "unchanged": { "type": "boolean" },
-            "expressions": { "type": "array", "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/run.draft.json#/properties/work/items/properties/sej/items" } },
-            "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["at", "before", "after"], "properties": { "at": { "type": "string", "maxLength": 300 }, "before": {}, "after": {} } } }
-          }
-        }
+        { "type": "object", "additionalProperties": false, "required": ["work", "view"], "properties": { "work": { "$ref": "#/$defs/id" }, "view": { "$ref": "#/$defs/stripView" } } }
       ]
     },
     "dialog": {
@@ -217,18 +206,14 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["is", "work", "word", "expressions", "changes"],
-          "description": "The SEJ a work item wrote or changed, in colour: each expression before and after where it changed, previewed on its example, as the run's data keeps it.",
+          "required": ["is", "work", "word", "sources", "view"],
+          "description": "Every expression a work wrote or changed, or a circuit component's own, drawn by the shared strip, with a way to each sibling screen where one was written.",
           "properties": {
             "is": { "const": "sej" },
             "work": { "$ref": "#/$defs/id" },
             "word": { "$ref": "#/$defs/text" },
-            "expressions": { "type": "array", "minItems": 1, "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/run.draft.json#/properties/work/items/properties/sej/items" } },
-            "changes": {
-              "type": "array",
-              "description": "Where each changed expression parts from its before, as the smallest nodes that differ, each at its JSON pointer (js/view.js changesOf).",
-              "items": { "type": "object", "additionalProperties": false, "required": ["at", "before", "after"], "properties": { "at": { "type": "string", "maxLength": 300 }, "before": {}, "after": {} } }
-            }
+            "sources": { "type": "array", "items": { "type": "string" } },
+            "view": { "$ref": "#/$defs/stripView" }
           }
         },
         {
@@ -317,6 +302,7 @@
     }
   },
   "$defs": {
+    "stripView": { "type": "object", "required": ["cap", "changes", "roots"], "description": "The shared strip's view (circuit maintenance's js/sej-strip.js)." },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
     "text": { "type": "string", "minLength": 1, "maxLength": 300 },
     "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 },

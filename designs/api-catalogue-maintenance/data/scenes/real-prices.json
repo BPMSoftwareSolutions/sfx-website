@@ -15,6 +15,7 @@
     "activate"
   ],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "assumed",
@@ -82,10 +83,83 @@
         },
         {
           "id": "added",
-          "say": "Added, with the circuit it starts from: the request prepared, http-exchange called, the prices answered.",
+          "say": "Added. Its expressions are written first, so the request is prepared, the price reader is called and the prices are answered on the circuit.",
           "do": [
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-gcp-sku-prices",
+              "create": {
+                "id": "read-gcp-sku-prices",
+                "shape": "command",
+                "intent": "Answer http-exchange to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "http-exchange",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "http-exchange",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
@@ -130,7 +204,7 @@
         },
         {
           "id": "route-estimate",
-          "say": "On POST /gcp/estimates: a configuration in, its bill out, line by line. Its circuit's SEJ is open, worked out on an example.",
+          "say": "It's on the estimates route, a configuration in and its bill out line by line. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "opt:domain:cloud"
@@ -144,6 +218,79 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "estimate-gcp-cost",
+              "create": {
+                "id": "estimate-gcp-cost",
+                "shape": "command",
+                "intent": "Answer read-gcp-sku-prices to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "read-gcp-sku-prices",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "read-gcp-sku-prices",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },

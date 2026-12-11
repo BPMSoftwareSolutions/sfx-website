@@ -443,11 +443,11 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 // ------------------------------------------------------------------ the expressions come first: they create the circuit
 {
   const { circuitOfSej, circuitDocOfSej, bindAsProvider, scaffoldSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
-  const { writtenOf, sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+  const { writtenOf, sourceOfWritten, newScaffoldOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
   // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
   const FIRST = ['sej', 'kernels', 'compose', 'provider-cloud', 'provider-library', 'provider-scraper', 'provider-service', 'troubleshoot'];
-  report('the ports and slots an expression lands on (data/sej.json derives) are the ones js/from-sej.js gives a caller that reads no data', JSON.stringify((await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href)).DERIVES) === JSON.stringify(D.sej.derives) ? [] : ['they differ']);
+  report('the ports and slots an expression lands on (data/sej.json derives) are the ones js/from-sej.js gives a caller that reads no data', JSON.stringify((await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href)).DERIVES) === JSON.stringify((({ shapes, ...rest }) => rest)(D.sej.derives)) ? [] : ['they differ']);
   const sourceOf_ = (/** @type {any} */ E, /** @type {string} */ cap) => {
     const c = E.circuits[cap];
     const ops = (c.operations ?? []).filter(live);
@@ -477,10 +477,13 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
           const src = sourceOf_(S.E, cap), drawn = circuitOfSej(src);
           // A scaffold writes the expressions scaffoldSej gives for what the port declares, and they are the ones saved.
           if (scaffold) {
-            const P = await import(pathToFileURL(path.join(DESIGN, 'js/providers.js')).href), p = P.partsOf(S0, D).ports.find((/** @type {any} */ x) => `port:${x.id}` === S0.sel);
-            if (!p) found.push(`beat ${i + 1} (${b.id}): the scaffold's port is not the selected one`);
+            const P = await import(pathToFileURL(path.join(DESIGN, 'js/providers.js')).href), p = S0.editor.id === 'new' ? null : P.partsOf(S0, D).ports.find((/** @type {any} */ x) => `port:${x.id}` === S0.sel);
+            if (!p && S0.editor.id !== 'new') found.push(`beat ${i + 1} (${b.id}): the scaffold's port is not the selected one`);
             else {
-              const want = scaffoldSej(S0.editor.id === 'pv-scaffold' ? P.scaffoldSpecOf(D, p, cap) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] });
+              // A new capability's scaffold is the one its beat's edit carries: scaffoldSej of what it was named with.
+              const spec = S0.editor.id === 'new' ? newScaffoldOf(S0, D) : S0.editor.id === 'pv-scaffold' ? P.scaffoldSpecOf(D, p, cap) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] };
+              if (S0.editor.id === 'new' && JSON.stringify(b.sej?.find((/** @type {any} */ e) => e.source === cap && e.scaffold)?.scaffold) !== JSON.stringify(spec)) found.push(`beat ${i + 1} (${b.id}): its scaffold edit is not what ${cap} was named with`);
+              const want = scaffoldSej(spec);
               for (const st of want.steps) if (JSON.stringify(src.steps.find((x) => x.name === st.name)?.expression) !== JSON.stringify(st.expression)) found.push(`beat ${i + 1} (${b.id}): step ${st.name} is not the expression scaffoldSej writes`);
               for (const o of want.outcomes) if (JSON.stringify(src.outcomes.find((x) => x.id === o.id)?.when) !== JSON.stringify(o.when)) found.push(`beat ${i + 1} (${b.id}): outcome ${o.id} is not the selection scaffoldSej writes`);
             }

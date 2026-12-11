@@ -12,6 +12,8 @@ import { esc, cut } from '../../circuit-maintenance/js/draw.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { clone, fillAll } from '../../circuit-maintenance/js/model.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
+import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
+import { stripHtmlOf, stripOfWorld } from '../../circuit-maintenance/js/sej-strip.js';
 import { codeOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 import { fill } from './sql.js';
 
@@ -27,7 +29,7 @@ export function programOfCircuit(c) {
   const steps = (c?.operations ?? []).map((/** @type {any} */ o) => {
     let b = null;
     try { b = JSON.parse(o.binding); } catch { /* cut by the estate's reading: shown as written */ }
-    return { name: o.name, kind: o.kind, expr: o.kind === 'transformation' ? b?.expression ?? null : null, calls: o.kind === 'invocation' ? o.calls ?? null : null, raw: o.kind === 'transformation' && !b?.expression ? String(o.binding ?? '') : null };
+    return { name: o.name, kind: o.kind, expr: o.kind === 'transformation' ? b?.expression ?? o.configuration?.expression ?? null : null, calls: o.kind === 'invocation' ? o.calls ?? null : null, raw: o.kind === 'transformation' && !b?.expression && !o.configuration?.expression ? String(o.binding ?? '') : null };
   });
   /** @type {Outcome[]} */
   const outcomes = (c?.then?.variants ?? []).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification ?? null, expr: v.when?.expression ?? null }));
@@ -45,7 +47,7 @@ export function programOfDeclaration(d) {
 }
 
 /** The template a circuit stands on: the one whose steps carry its step names, in order. @param {any} D @param {any} c */
-export const templateOf = (D, c) => D.kinds.templates.find((/** @type {any} */ t) => t.circuit.operations.map((/** @type {any} */ o) => o.name).join() === (c?.operations ?? []).map((/** @type {any} */ o) => o.name).join()) ?? null;
+export const templateOf = (D, c) => D.kinds.templates.find((/** @type {any} */ t) => (t.circuit ?? circuitDocOfSej(t.source, { derives: D.engine.sej.derives })).operations.map((/** @type {any} */ o) => o.name).join() === (c?.operations ?? []).map((/** @type {any} */ o) => o.name).join()) ?? null;
 
 /** A template's trial with the circuit's own id and target filled. @param {any} D @param {any} c */
 export function trialOfCircuit(D, c) {
@@ -87,27 +89,6 @@ export function worked(P, input, answers) {
   return { steps, outcomes, selected, held, stopped };
 }
 
-/** The leaves of a value by their pointer. @param {any} v @param {string} [at] @param {Map<string, any>} [out] */
-function leaves(v, at = '', out = new Map()) {
-  if (v && typeof v === 'object') for (const k of Array.isArray(v) ? v.keys() : Object.keys(v)) leaves(v[k], `${at}/${k}`, out);
-  else out.set(at, v);
-  return out;
-}
-
-/** Where two programs differ: each leaf of a step's expression or an outcome's, by its pointer, with what it was and what it is. @param {{ steps: Step[], outcomes: Outcome[] }} a @param {{ steps: Step[], outcomes: Outcome[] }} b */
-export function changesOfProgram(a, b) {
-  /** @type {{ at: string, step: string | null, outcome: string | null, was: any, now: any }[]} */
-  const out = [];
-  /** @param {any} x @param {any} y @param {string} at @param {string | null} step @param {string | null} outcome */
-  const diff = (x, y, at, step, outcome) => {
-    const lx = leaves(x ?? null), ly = leaves(y ?? null);
-    for (const k of new Set([...lx.keys(), ...ly.keys()])) if (JSON.stringify(lx.get(k)) !== JSON.stringify(ly.get(k)) || lx.has(k) !== ly.has(k)) out.push({ at: `${at}${k}`, step, outcome, was: lx.has(k) ? lx.get(k) : null, now: ly.has(k) ? ly.get(k) : null });
-  };
-  for (const s of b.steps) diff(a.steps.find((x) => x.name === s.name)?.expr, s.expr, s.name, s.name, null);
-  for (const o of b.outcomes) diff(a.outcomes.find((x) => x.id === o.id)?.expr, o.expr, `outcome ${o.id}`, null, o.id);
-  return out;
-}
-
 // ------------------------------------------------------------------ the form's edits
 
 /** The form's values that change a new command's SEJ. */
@@ -134,11 +115,10 @@ const shown = (D, v) => (v === undefined ? '' : inlineOf(D, v));
 /**
  * The SEJ block: each step's expression in colour with what it answers on the example, what selects each outcome and which one the example
  * selects, the change between before and after when there is one, and what the SEJ is handed to.
- * @param {any} D @param {{ program: { steps: Step[], outcomes: Outcome[] }, input: any, answers: any, was?: { steps: Step[], outcomes: Outcome[] } | null, handed: string, title?: string }} o
+ * @param {any} D @param {{ program: { steps: Step[], outcomes: Outcome[] }, input: any, answers: any, handed: string, title?: string }} o
  */
 export function sejOf(D, o) {
   const W = D.surface.editors.sej, R = worked(o.program, o.input, o.answers);
-  const was = o.was ? worked(o.was, o.input, o.answers) : null, changes = o.was ? changesOfProgram(o.was, o.program) : [];
   const steps = R.steps.map((/** @type {any} */ s) => {
     const head = `<h5>${icon(s.kind === 'invocation' ? 'connect' : 'braces')}<b>${esc(s.name)}</b><i>${esc(s.kind === 'invocation' ? fill(W.invocation, { calls: s.calls ?? '' }) : W.transformation)}</i></h5>`;
     const sent = s.kind === 'invocation' && s.expr ? `<p class="sej-k">${esc(W.sends)}</p>${codeOf(D, s.expr)}<p class="sej-ans">${icon('arrow-right')}<span>${esc(W.request)}</span>${shown(D, s.request)}</p>` : '';
@@ -147,12 +127,18 @@ export function sejOf(D, o) {
     return `<li class="sej-step" data-step="${esc(s.name)}">${head}${src}${ans}</li>`;
   }).join('');
   const outs = R.outcomes.length ? `<div class="sej-outs"><p class="sej-k">${esc(W.selects)}</p><ol>${R.outcomes.map((/** @type {any} */ x) => `<li class="sej-out${x.id === R.selected ? ' is-selected' : ''}${x.holds ? ' holds' : ''}" data-outcome="${esc(x.id)}">${icon(x.id === R.selected ? 'check-circle' : x.holds ? 'check' : 'minus', x.id === R.selected ? 'tone-ok' : '')}<b>${esc(x.id)}</b>${x.expr ? `<span class="sej-x">${shown(D, x.expr)}</span><em>${esc(x.refused ? fill(W.refused, { code: x.refused }) : x.holds ? W.holds : W.fails)}${x.id === R.selected ? ` · ${esc(W.selected)}` : ''}</em>` : `<em>${esc(W.unselected)}</em>`}</li>`).join('')}</ol></div>` : '';
-  const edit = o.was ? (changes.length ? `<div class="sej-edit"><p class="sej-k">${icon('pencil')}${esc(W.edit)}</p><ul>${changes.map((c) => {
-    const a = c.step ? was?.steps.find((/** @type {any} */ s) => s.name === c.step) : null, b = c.step ? R.steps.find((/** @type {any} */ s) => s.name === c.step) : null;
-    const a2 = c.outcome ? was?.outcomes.find((/** @type {any} */ s) => s.id === c.outcome) : null, b2 = c.outcome ? R.outcomes.find((/** @type {any} */ s) => s.id === c.outcome) : null;
-    const before = a ? a.value : a2 ? a2.value : null, after = b ? b.value : b2 ? b2.value : null;
-    return `<li><code class="sej-at">${esc(c.at)}</code><span class="sej-was"><i>${esc(W.before)}</i><s>${shown(D, c.was)}</s></span><span class="sej-now"><i>${esc(W.after)}</i>${shown(D, c.now)}</span><span class="sej-then"><i>${esc(W.onExample)}</i><s>${shown(D, before)}</s>${icon('arrow-right')}${shown(D, after)}</span></li>`;
-  }).join('')}</ul></div>` : `<p class="ed-note sej-same">${icon('info')}${esc(W.unchanged)}</p>`) : '';
   const input = `<p class="sej-k">${esc(W.on)}</p><div class="sej-in">${shown(D, o.input ?? null)}</div>`;
-  return `<div class="fld sej" data-sej><span>${esc(o.title ?? W.title)}</span><p class="ed-note">${icon('braces')}${esc(W.note)}</p>${input}<ol class="sej-steps">${steps}</ol>${outs}${edit}<p class="ed-note sej-handed">${icon('arrow-right')}${esc(W.handed[o.handed] ?? o.handed)}</p></div>`;
+  return `<div class="fld sej" data-sej><span>${esc(o.title ?? W.title)}</span><p class="ed-note">${icon('braces')}${esc(W.note)}</p>${input}<ol class="sej-steps">${steps}</ol>${outs}<p class="ed-note sej-handed">${icon('arrow-right')}${esc(W.handed[o.handed] ?? o.handed)}</p></div>`;
+}
+
+// ------------------------------------------------------------------ what a step did to the SEJ
+
+/**
+ * What a step did to the SEJ sources on the screen, drawn by circuit maintenance's shared strip (js/sej-strip.js stripOfWorld, stripHtmlOf) in
+ * the app's colours, each source's changes, what they put on the circuit and every changed expression worked out on its examples.
+ * @param {any} D @param {Record<string, any>} before @param {Record<string, any>} after
+ */
+export function stripsOf(D, before, after) {
+  const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
+  return stripOfWorld(before, after, { D: D.engine }).map((v) => stripHtmlOf(v, { D: D.engine, W: D.surface.strip, paint })).join('');
 }

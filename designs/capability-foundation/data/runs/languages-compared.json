@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "languages-compared",
   "use": "languages",
-  "digest": "sha256:4fa5e4a3619046186f1a3b338d2bfbcd763c99f8f29d177cde77712bde7dcec2",
+  "digest": "sha256:00b6c4242eeffafd878865cec869ad6afd1e53d9232e52d5e542bca86ce81dc6",
   "follows": {
     "run": "languages-held",
     "from": "verify",
@@ -93,7 +93,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:57af7ef7167e575862775f253e125216aedf4c205af515f7594ba117522a0b5a",
+        "digest": "sha256:f02b80d24e7a2674adc70d68b10b17c86c790dad087d585a1c7f89ec79963229",
         "previous": "sha256:c3a3e0be687206ec3e5d9380994636c1e5d44b32a0f7e46c00d214bded8191bc"
       }
     },
@@ -110,8 +110,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:fff847f9bc001839e6a064d18f40178b776d43494c07b54d6df1690300db8fb9",
-        "previous": "sha256:57af7ef7167e575862775f253e125216aedf4c205af515f7594ba117522a0b5a"
+        "digest": "sha256:609b6192777c4705869a1e764924456133df7d95be5a06cfae63e29e5aea23f2",
+        "previous": "sha256:f02b80d24e7a2674adc70d68b10b17c86c790dad087d585a1c7f89ec79963229"
       }
     },
     {
@@ -127,8 +127,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:89f44c541b5dadfa2dbaa84e6fce0bbd7eceb7d52ffa97b941e731590dbcc73e",
-        "previous": "sha256:fff847f9bc001839e6a064d18f40178b776d43494c07b54d6df1690300db8fb9"
+        "digest": "sha256:2dcb9f77fead8dce667c630a4bf7b9a709be8d56cb29043d213a474de3b1c85c",
+        "previous": "sha256:609b6192777c4705869a1e764924456133df7d95be5a06cfae63e29e5aea23f2"
       }
     },
     {
@@ -144,8 +144,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:722e18775db04983df34127f28ee75e2661ad635006c700565c7fecbec982140",
-        "previous": "sha256:89f44c541b5dadfa2dbaa84e6fce0bbd7eceb7d52ffa97b941e731590dbcc73e"
+        "digest": "sha256:242d3e9da5364c5a3f97422e7b92a7ac91176beed78ca5f93d6ec26951cc7de9",
+        "previous": "sha256:2dcb9f77fead8dce667c630a4bf7b9a709be8d56cb29043d213a474de3b1c85c"
       }
     },
     {
@@ -175,8 +175,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:6ad0e43ef1023f3dcfd9723531eb0686156e90d6ee34d137c165cd27e3ab26ed",
-        "previous": "sha256:722e18775db04983df34127f28ee75e2661ad635006c700565c7fecbec982140"
+        "digest": "sha256:5b25b1332b4970cd399dbcc666fea90448fb5efc23b383542e8ec215eb7912e2",
+        "previous": "sha256:242d3e9da5364c5a3f97422e7b92a7ac91176beed78ca5f93d6ec26951cc7de9"
       },
       "beat": "api-catalogue-maintenance/agent-conversations#verify"
     },
@@ -194,8 +194,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:d559f6f797dd3f0d5ff6404548b17b6ae3bba2e489d0888d0fad0c2e945cabaf",
-        "previous": "sha256:6ad0e43ef1023f3dcfd9723531eb0686156e90d6ee34d137c165cd27e3ab26ed"
+        "digest": "sha256:a80d819c7f4d7afcf569c0dadf4a799000a8ac281723b273e82c7bc0329a91dd",
+        "previous": "sha256:5b25b1332b4970cd399dbcc666fea90448fb5efc23b383542e8ec215eb7912e2"
       },
       "beat": "coding-agent/pickup#finished"
     }
@@ -241,14 +241,14 @@
       "sej": [
         {
           "word": "Its step evidence",
-          "at": "/operations/evidence/configuration/expression",
+          "at": "/steps/evidence/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json#/examples/0/given"
             }
           },
           "answer": {
@@ -263,26 +263,26 @@
         },
         {
           "word": "Its step compare",
-          "at": "/operations/compare/configuration/expression",
+          "at": "/steps/compare/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json#/steps/1/expression"
           }
         },
         {
           "word": "What selects COMPARABLE",
-          "at": "/then/variants/COMPARABLE/when",
+          "at": "/outcomes/COMPARABLE/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects DIFFERS",
-          "at": "/then/variants/DIFFERS/when",
+          "at": "/outcomes/DIFFERS/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json#/outcomes/1/when"
           }
         }
       ]

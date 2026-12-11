@@ -92,7 +92,8 @@ function consumersOf() {
     ];
     // Each declaration's SEJ is kept once, in its source (data/sej): read where the declaration names it.
     const declarations = (c.declarations ?? []).map((/** @type {any} */ d) => ({ ...d, source: readJson(d.declaration.sej.source) }));
-    out[c.id] = { ...c, declarations, cases, needs };
+    const makes = c.makes.map((/** @type {any} */ m) => (m.declaration?.sej?.source ? { ...m, source: readJson(m.declaration.sej.source) } : m));
+    out[c.id] = { ...c, declarations, makes, cases, needs };
   }
   return out;
 }

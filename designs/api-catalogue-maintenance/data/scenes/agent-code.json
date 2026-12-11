@@ -16,6 +16,7 @@
   "start": {
     "after": "agent-authoring"
   },
+  "sejWorld": {},
   "chapters": [
     {
       "id": "decimals",
@@ -59,7 +60,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "read-code-into-circuit reads an attached file into its circuit. It has one fixture for each language, each naming its file by its SHA-256. Its circuit's SEJ is open on one of its fixtures.",
+          "say": "The command that reads an attached file into its circuit is added. Its expressions are written first, and the circuit is drawn from them. It has a fixture for each language, each naming its file by its digest.",
           "do": [
             {
               "click": "need:read-code"
@@ -69,6 +70,79 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-code-into-circuit",
+              "create": {
+                "id": "read-code-into-circuit",
+                "shape": "command",
+                "intent": "Answer ask-model to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "ask-model",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "ask-model",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
@@ -83,13 +157,86 @@
         },
         {
           "id": "run-added",
-          "say": "Make it, and add it with its four fixtures. Its circuit's SEJ is open on one of its fixtures.",
+          "say": "Make it, and add it with its four fixtures. Its expressions are written first, and they put the prepare and call steps and the answer on the circuit.",
           "do": [
             {
               "click": "act:make"
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-code-on-examples",
+              "create": {
+                "id": "run-code-on-examples",
+                "shape": "command",
+                "intent": "Answer run-in-sandbox to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "run-in-sandbox",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "run-in-sandbox",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }

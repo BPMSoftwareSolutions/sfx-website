@@ -10,6 +10,7 @@
  */
 import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../circuit-maintenance/js/model.js';
 import { sha256 } from './sha256.js';
+import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { commandRun, declOf, digestOf, fixtureRun } from './declare.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
@@ -125,15 +126,17 @@ export function edit(S, edits, D) {
 /** A new command from a template: its circuit, named by the digest of what it holds, and its record. @param {any} D @param {any} v the form: id, target, domain, method, path, callers, and the fixtures it comes with */
 export function newCommandOf(D, v) {
   const T = D.kinds.templates.find((/** @type {any} */ t) => t.id === v.template) ?? D.kinds.templates[0];
-  const c = fillAll(clone(T.circuit), { id: v.id, target: v.target });
-  c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
+  // A template kept as SEJ (its source) is the command's source filled; its circuit is what circuit maintenance's circuitDocOfSej resolves it into.
+  const source = T.source ? fillAll(clone(T.source), { id: v.id, target: v.target }) : null;
+  const c = source ? circuitDocOfSej(source, { derives: D.engine.sej.derives, ...D.kinds.engine.drawn }) : fillAll(clone(T.circuit), { id: v.id, target: v.target });
+  if (!source) c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
   const file = fillAll(D.kinds.document, { id: v.id, domain: v.domain });
   const record = {
     id: v.id, domain: v.domain, route: v.path ? { method: v.method, path: v.path } : null, callers: v.callers, meaning: c.words.intent, telemetry: null, timeout: null,
     input: c.given.contract, output: c.then.contract, document: { file, digest: c.source.definition, bytes: JSON.stringify(c).length }, fixtures: v.fixtures ?? [], since: null, revised: [],
     calls: [fillAll(T.calls, { target: v.target })], cli: false, governed: false,
   };
-  return { circuit: c, record };
+  return { circuit: c, record, source };
 }
 
 /** Add a new command: its circuit into the estate the screens keep, its record into the catalogue, staged. @param {any} S @param {any} D @param {any} v */

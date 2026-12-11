@@ -18,34 +18,33 @@
   "sejWorld": {
     "run-application-on-examples": {
       "id": "run-application-on-examples",
-      "given": [
-        {
-          "name": "zip"
-        },
-        {
-          "name": "circuit"
-        },
-        {
-          "name": "examples"
-        }
-      ],
+      "shape": "command",
+      "intent": "Answer verify-application-behavior to the caller, as an API response.",
+      "given": [],
       "steps": [
         {
           "name": "call",
           "expression": {
+            "op": "path",
+            "path": ""
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
             "op": "object",
             "fields": {
-              "zip": {
-                "op": "path",
-                "path": "zip"
+              "contractId": {
+                "op": "literal",
+                "value": "api-response.v1"
               },
-              "circuit": {
-                "op": "path",
-                "path": "circuit"
+              "status": {
+                "op": "literal",
+                "value": 200
               },
-              "examples": {
+              "body": {
                 "op": "path",
-                "path": "examples"
+                "path": "call"
               }
             }
           }
@@ -59,11 +58,25 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "call.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "SAME"
+              "value": 200
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example request",
+          "given": {
+            "example": "request"
+          },
+          "answers": {
+            "call": {
+              "target": "verify-application-behavior",
+              "returned": true
             }
           }
         }

@@ -18,27 +18,33 @@
   "sejWorld": {
     "verify": {
       "id": "verify",
-      "given": [
-        {
-          "name": "capabilityId"
-        },
-        {
-          "name": "kernels"
-        }
-      ],
+      "shape": "command",
+      "intent": "Answer compare-kernel-evidence to the caller, as an API response.",
+      "given": [],
       "steps": [
         {
           "name": "call",
           "expression": {
+            "op": "path",
+            "path": ""
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
             "op": "object",
             "fields": {
-              "capabilityId": {
-                "op": "path",
-                "path": "capabilityId"
+              "contractId": {
+                "op": "literal",
+                "value": "api-response.v1"
               },
-              "kernels": {
+              "status": {
+                "op": "literal",
+                "value": 200
+              },
+              "body": {
                 "op": "path",
-                "path": "kernels"
+                "path": "call"
               }
             }
           }
@@ -52,11 +58,25 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "call.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "COMPARABLE"
+              "value": 200
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example request",
+          "given": {
+            "example": "request"
+          },
+          "answers": {
+            "call": {
+              "target": "compare-kernel-evidence",
+              "returned": true
             }
           }
         }

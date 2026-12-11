@@ -261,7 +261,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "kind", "meets", "by", "after", "about", "declaration", "trial"],
+          "required": ["id", "kind", "meets", "by", "after", "about", "declaration"],
           "description": "A capability authored through the catalogue's own authoring command (by) once what it needs is served (after), the estate storing the declaration as given.",
           "properties": {
             "id": { "$ref": "#/$defs/id" },
@@ -278,21 +278,11 @@
                 "sej": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["steps", "outcomes"],
-                  "description": "The SEJ the declaration carries, stored with it: each step (a transformation with the expression composing its request or answer, or an invocation of the port it calls), and what selects each outcome, an expression over what the run holds, the first that holds winning. author-capability compiles it; the view previews it on the make trial.",
-                  "properties": {
-                    "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["name", "kind"], "properties": { "name": { "type": "string" }, "kind": { "enum": ["transformation", "invocation"] }, "expression": { "type": "object", "required": ["op"] }, "calls": { "type": "string" } } } },
-                    "outcomes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "classification", "when"], "properties": { "id": { "type": "string" }, "classification": { "enum": ["success", "failure"] }, "when": { "type": "object", "required": ["op"] } } } }
-                  }
+                  "required": ["source"],
+                  "description": "Where the declaration's SEJ is kept, once: its source (data/sej, circuit maintenance's sej-source contract), each step's expression with the provider it calls, what selects each outcome and the example it is previewed on. The declaration author-capability is handed is this one with its source in place of the reference.",
+                  "properties": { "source": { "type": "string", "pattern": "^data/sej/[a-z][a-z0-9-]*\\.json$" } }
                 }
               }
-            },
-            "trial": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["about", "input", "answers"],
-              "description": "What the declaration SEJ is previewed on: an example request and the answer each invocation step would give, written as SEJ over what the run holds so far.",
-              "properties": { "about": { "type": "string" }, "input": { "type": "object" }, "answers": { "type": "object", "additionalProperties": { "type": "object", "required": ["op"] } } }
             }
           }
         },

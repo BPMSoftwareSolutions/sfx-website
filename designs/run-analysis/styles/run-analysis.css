@@ -772,3 +772,11 @@ body.review { overflow: auto; }
 .rv .need dd code { font-size: 11.5px; }
 .rv .real li .ic { color: var(--tone, var(--cyan)); }
 @media (max-width: 900px) { .rv .needs { grid-template-columns: 1fr; } }
+
+/* What a beat did to the SEJ: circuit maintenance's shared strip, beside the work while the beat plays. */
+.pl-strip { position: fixed; z-index: 85; right: 18px; top: 64px; bottom: calc(var(--player-h, 140px) + 16px); width: min(460px, 40vw); overflow: auto; padding: 10px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line2); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.pl-strip[hidden] { display: none; }
+.pl-strip .sej-strip { margin-bottom: 0; }
+.pl-strip h2 { margin: 0 0 6px; font-size: 13px; }
+.pl-strip code.ca-paint { white-space: pre-wrap; font-size: 11px; }
+@media (max-width: 760px) { .pl-strip { left: 8px; right: 8px; width: auto; top: auto; max-height: 38vh; } }

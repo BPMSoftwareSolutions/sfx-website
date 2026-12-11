@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "sandbox-declared",
   "use": "sandbox",
-  "digest": "sha256:f7890ece2991257132ba71d92ce7c942bc3c494a8997f6a6d0083fb996c268c5",
+  "digest": "sha256:16bef580ce096198f11b2f7d25fd2646162f707e769301ffa132ec32dceeefab",
   "follows": {
     "run": "sandbox-held",
     "from": "execute",
@@ -107,7 +107,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:747ba378c9cd905ce78a6683e760f35be745bad62b92750cae4b78636f3611f6",
+        "digest": "sha256:9b04082091a46c728e882825861ff2e1b26e4d2b6cb30b49b1a6957eaa460bde",
         "previous": "sha256:f9b7902aa3d559b121aec8e37a300ce77f6eb7cfd94969967045f68b0bf4633c"
       }
     },
@@ -124,8 +124,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:9dd1989e899f94e78bedbadc54e2f2c5f332472411af544a55a827044694c707",
-        "previous": "sha256:747ba378c9cd905ce78a6683e760f35be745bad62b92750cae4b78636f3611f6"
+        "digest": "sha256:f12395a92708f7bd963f579f27ae83759cd5b1a56ea4a95f7f2c8b61c7dfad0f",
+        "previous": "sha256:9b04082091a46c728e882825861ff2e1b26e4d2b6cb30b49b1a6957eaa460bde"
       }
     },
     {
@@ -141,8 +141,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:200ce55099a327c1fedea7b6eb814eaab5743e380b430881ccf67f975a02a998",
-        "previous": "sha256:9dd1989e899f94e78bedbadc54e2f2c5f332472411af544a55a827044694c707"
+        "digest": "sha256:cbd309113978598e17231ebb35153c436a4f0b1bfe544efd546c47c13dab31d3",
+        "previous": "sha256:f12395a92708f7bd963f579f27ae83759cd5b1a56ea4a95f7f2c8b61c7dfad0f"
       }
     },
     {
@@ -159,8 +159,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:356f6bffa74158126b1d49beeabc558d9ad4092071358d1e48b6e592817e55be",
-        "previous": "sha256:200ce55099a327c1fedea7b6eb814eaab5743e380b430881ccf67f975a02a998"
+        "digest": "sha256:24baff4664b4b6940d581c9ec381e961ec310b3758fe6e6fab0523759bdfd9d2",
+        "previous": "sha256:cbd309113978598e17231ebb35153c436a4f0b1bfe544efd546c47c13dab31d3"
       }
     },
     {
@@ -214,8 +214,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:fe0c91cf661318182a956c1c2ef04678e5b2f7ee26df97babe5e0c64e298da8c",
-        "previous": "sha256:356f6bffa74158126b1d49beeabc558d9ad4092071358d1e48b6e592817e55be"
+        "digest": "sha256:eef1fc0d1761aa9a21ce81965fe022f87bc06888ddc7a6114fd9bc8bf3a201d9",
+        "previous": "sha256:24baff4664b4b6940d581c9ec381e961ec310b3758fe6e6fab0523759bdfd9d2"
       }
     },
     {
@@ -232,8 +232,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:9eba930e445e335245b477f55535273192ea32d277f05dac3ac8d5ed875c6621",
-        "previous": "sha256:fe0c91cf661318182a956c1c2ef04678e5b2f7ee26df97babe5e0c64e298da8c"
+        "digest": "sha256:fa9d36d67e6da36bab0c301047c969f3ad1fad36b9fd1eba15fc1dd4938f21e0",
+        "previous": "sha256:eef1fc0d1761aa9a21ce81965fe022f87bc06888ddc7a6114fd9bc8bf3a201d9"
       }
     }
   ],
@@ -278,14 +278,14 @@
       "sej": [
         {
           "word": "Its step run",
-          "at": "/operations/run/configuration/expression",
+          "at": "/steps/run/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/examples/0/given"
             }
           },
           "answer": [
@@ -483,34 +483,34 @@
         },
         {
           "word": "Its step ended",
-          "at": "/operations/ended/configuration/expression",
+          "at": "/steps/ended/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/steps/1/expression"
           }
         },
         {
           "word": "Its step kept",
-          "at": "/operations/kept/configuration/expression",
+          "at": "/steps/kept/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/steps/2/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/steps/2/expression"
           }
         },
         {
           "word": "What selects RAN",
-          "at": "/then/variants/RAN/when",
+          "at": "/outcomes/RAN/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects NOT_RUN",
-          "at": "/then/variants/NOT_RUN/when",
+          "at": "/outcomes/NOT_RUN/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/outcomes/1/when"
           }
         }
       ]

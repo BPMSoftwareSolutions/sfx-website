@@ -16,6 +16,7 @@
     "activate"
   ],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "needs",
@@ -104,16 +105,89 @@
         },
         {
           "id": "list-added",
-          "say": "Add the command, and it's staged with its fixture.",
+          "say": "Add the command, and it's staged with its fixture. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "list-agent-conversations",
+              "create": {
+                "id": "list-agent-conversations",
+                "shape": "command",
+                "intent": "Answer manage-conversation to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "manage-conversation",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "manage-conversation",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "read",
-          "say": "read-agent-conversation opens one conversation: every turn, every line with what it pins, and what waits on the turn. Its SEJ is open, worked out on the fixture.",
+          "say": "The read command opens one conversation, every turn and every line with what it pins. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:read-conversation"
@@ -124,11 +198,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-agent-conversation",
+              "create": {
+                "id": "read-agent-conversation",
+                "shape": "command",
+                "intent": "Answer manage-conversation to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "manage-conversation",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "manage-conversation",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "follow",
-          "say": "follow-agent-conversations is the live stream, picked up again from the last event seen after the connection drops. Its two fixtures come from resilience and pickup. Its SEJ is open, worked out on the fixture.",
+          "say": "The follow command is the live stream, picked up again from the last event seen after the connection drops. Its two fixtures come from resilience and pickup. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:follow-conversations"
@@ -139,11 +286,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "follow-agent-conversations",
+              "create": {
+                "id": "follow-agent-conversations",
+                "shape": "command",
+                "intent": "Answer open-api-run-stream to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "open-api-run-stream",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "open-api-run-stream",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "send",
-          "say": "send-agent-message is the composer. It has three fixtures: a question sent, a steer taken mid-turn, and a message queued. Its SEJ is open, worked out on the fixture.",
+          "say": "The send command is the composer. It has three fixtures, a question sent, a steer taken mid turn and a message queued. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:send-message"
@@ -154,11 +374,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "send-agent-message",
+              "create": {
+                "id": "send-agent-message",
+                "shape": "command",
+                "intent": "Answer select-capability-for-objective to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "select-capability-for-objective",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "select-capability-for-objective",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "withdraw",
-          "say": "withdraw-agent-message takes a queued message back. Its SEJ is open, worked out on the fixture.",
+          "say": "The withdraw command takes a queued message back. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:withdraw-message"
@@ -169,11 +462,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "withdraw-agent-message",
+              "create": {
+                "id": "withdraw-agent-message",
+                "shape": "command",
+                "intent": "Answer manage-conversation to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "manage-conversation",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "manage-conversation",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "stop",
-          "say": "stop-agent-turn stops the working turn at its next checkpoint. Its SEJ is open, worked out on the fixture.",
+          "say": "The stop command stops the working turn at its next checkpoint. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:stop-turn"
@@ -184,11 +550,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "stop-agent-turn",
+              "create": {
+                "id": "stop-agent-turn",
+                "shape": "command",
+                "intent": "Answer run-conversation-turn to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "run-conversation-turn",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "run-conversation-turn",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "resume",
-          "say": "resume-agent-turn carries it on from that checkpoint, as the same turn. Its SEJ is open, worked out on the fixture.",
+          "say": "The resume command carries it on from that checkpoint, as the same turn. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:resume-turn"
@@ -199,11 +638,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "resume-agent-turn",
+              "create": {
+                "id": "resume-agent-turn",
+                "shape": "command",
+                "intent": "Answer run-conversation-turn to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "run-conversation-turn",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "run-conversation-turn",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "arrange",
-          "say": "arrange-agent-conversation renames, pins, archives and moves a conversation into a project, so every device shows the same. Its SEJ is open, worked out on the fixture.",
+          "say": "The arrange command renames a conversation, pins it, archives it or moves it into a project. Every device shows the same. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:arrange-conversation"
@@ -214,11 +726,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "arrange-agent-conversation",
+              "create": {
+                "id": "arrange-agent-conversation",
+                "shape": "command",
+                "intent": "Answer manage-conversation to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "manage-conversation",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "manage-conversation",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "keep",
-          "say": "keep-agent-attachment keeps an attached file once, named by its SHA-256. Its SEJ is open, worked out on the fixture.",
+          "say": "The keep command keeps an attached file once, named by its digest. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:keep-attachment"
@@ -228,6 +813,79 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "keep-agent-attachment",
+              "create": {
+                "id": "keep-agent-attachment",
+                "shape": "command",
+                "intent": "Answer manage-conversation to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "manage-conversation",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "manage-conversation",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -296,7 +954,7 @@
       "beats": [
         {
           "id": "read-declaration",
-          "say": "read-declaration opens a declaration by its digest. That's what a pinned line opens onto. Circuit maintenance needs it too. Its SEJ is open, worked out on the fixture.",
+          "say": "The command that reads a declaration opens it by its digest. That's what a pinned line opens onto, and circuit maintenance needs it too. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:read-declaration"
@@ -307,11 +965,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-declaration",
+              "create": {
+                "id": "read-declaration",
+                "shape": "command",
+                "intent": "Answer read-declared-capability-document to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "read-declared-capability-document",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "read-declared-capability-document",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "verify",
-          "say": "verify runs a capability's vectors on every kernel and answers each kernel's own result. It also meets the coding agent's need to show what Java, Node, Python and C# each returned. Its SEJ is open, worked out on the fixture.",
+          "say": "The verify command runs a capability's vectors on every kernel and answers each kernel's own result. It also shows what Java, Node, Python and C sharp each returned. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:verify"
@@ -321,6 +1052,79 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "verify",
+              "create": {
+                "id": "verify",
+                "shape": "command",
+                "intent": "Answer compare-kernel-evidence to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "compare-kernel-evidence",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "compare-kernel-evidence",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }

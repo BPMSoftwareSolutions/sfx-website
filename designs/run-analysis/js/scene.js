@@ -14,6 +14,10 @@
  * runs the selection runs only it.
  */
 import { initial, step, view, activeOf, selectCmd } from './app.js';
+import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
+import { stripOfWorld, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
+import { esc } from './ui.js';
+import { paintOf } from '../../coding-agent/js/syntax.js';
 
 /** Every beat of a scene in order, each with its chapter. @param {any} scene */
 export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ ch, /** @type {number} */ ci) => ch.beats.map((/** @type {any} */ b) => ({ ...b, chapter: ci })));
@@ -101,4 +105,14 @@ export function replay(D, scene, upTo) {
   const end = upTo == null ? beats.length : Math.min(upTo, beats.length);
   for (let i = 0; i < end; i += 1) for (const a of beats[i].do) S = act(S, a, D);
   return S;
+}
+
+/** The SEJ sources after beat k (−1: the scene's start): its `sejWorld` with every beat's `sej` edits up to it applied. @param {any} scene @param {number} k */
+export const worldAt = (scene, k) => beatsOf(scene).slice(0, k + 1).reduce((w, /** @type {any} */ b) => applySejEdits(w, b.sej ?? []), scene.sejWorld ?? {});
+
+/** What beat k did to the SEJ, drawn by circuit maintenance's shared strip, or nothing when it changed none. @param {any} D @param {any} scene @param {number} k */
+export function stripAt(D, scene, k) {
+  if (!beatsOf(scene)[k]?.sej?.length) return '';
+  const W = D.cm.strip, items = stripOfWorld(worldAt(scene, k - 1), worldAt(scene, k), { D: D.cm });
+  return `<section class="sej-strip" data-t="strip" aria-label="${esc(W.title)}"><h2>${esc(W.title)}</h2>${items.map((/** @type {any} */ it) => stripHtmlOf(it, { D: D.cm, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) })).join('')}</section>`;
 }

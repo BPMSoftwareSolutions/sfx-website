@@ -18,12 +18,16 @@
   "sejWorld": {
     "author-capability": {
       "id": "author-capability",
+      "shape": "author",
+      "intent": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
       "given": [
         {
-          "name": "declaration"
+          "name": "declaration",
+          "type": "object"
         },
         {
-          "name": "expectedDigest"
+          "name": "expectedDigest",
+          "type": "string"
         }
       ],
       "steps": [
@@ -32,13 +36,102 @@
           "expression": {
             "op": "object",
             "fields": {
-              "declaration": {
+              "source": {
                 "op": "path",
                 "path": "declaration"
+              }
+            }
+          }
+        },
+        {
+          "name": "digest",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "document": {
+                "op": "path",
+                "path": "compose.document"
+              },
+              "digest": {
+                "op": "format",
+                "template": "sha256:{h}",
+                "values": {
+                  "h": {
+                    "op": "sha256",
+                    "value": {
+                      "op": "json-canonical",
+                      "value": {
+                        "op": "path",
+                        "path": "compose.document"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "complete",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "document": {
+                "op": "path",
+                "path": "compose.document"
+              },
+              "digest": {
+                "op": "path",
+                "path": "digest.digest"
+              },
+              "complete": {
+                "op": "matches",
+                "value": {
+                  "op": "path",
+                  "path": "compose.document.id"
+                },
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            }
+          }
+        },
+        {
+          "name": "store",
+          "provider": "store-declaration",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "document": {
+                "op": "path",
+                "path": "compose.document"
+              },
+              "digest": {
+                "op": "path",
+                "path": "digest.digest"
               },
               "expectedDigest": {
                 "op": "path",
                 "path": "expectedDigest"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "contractId": {
+                "op": "literal",
+                "value": "author-capability-result.v1"
+              },
+              "status": {
+                "op": "path",
+                "path": "store.status"
+              },
+              "digest": {
+                "op": "path",
+                "path": "store.digest"
               }
             }
           }
@@ -52,11 +145,81 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "compose.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "COMPOSED"
+              "value": "STORED"
+            }
+          }
+        },
+        {
+          "id": "UNCHANGED",
+          "classification": "success",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "answer.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": "UNCHANGED"
+            }
+          }
+        },
+        {
+          "id": "INCOMPLETE",
+          "classification": "failure",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "complete.complete"
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          }
+        },
+        {
+          "id": "STALE_DIGEST",
+          "classification": "failure",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "answer.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": "STALE_DIGEST"
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example declaration",
+          "given": {
+            "declaration": {
+              "id": "example-capability",
+              "intent": "An example declaration"
+            },
+            "expectedDigest": null
+          },
+          "answers": {
+            "compose": {
+              "document": {
+                "id": "example-capability",
+                "intent": "An example declaration"
+              },
+              "composed": true
+            },
+            "store": {
+              "status": "STORED",
+              "digest": "sha256:65469b6549f4f2e5e174fe402d0ae18fc39f33a62fd64358dc674fa1d97c0bc3"
             }
           }
         }

@@ -31,14 +31,50 @@
         },
         {
           "id": "name",
-          "say": "We name it, and it opens as an empty circuit. It's written as expressions first, and the circuit is drawn from them.",
+          "say": "We name it with the five things the review reads. The scaffold writes them as its inputs, and the expression puts each one on the circuit's input contract.",
           "do": [
             {
               "type": "input:id",
               "text": "review-customer-account"
             },
             {
+              "type": "input:inputs",
+              "text": "subject, body, invoiceId, sku, ticker"
+            },
+            {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "scaffold": {
+                "id": "review-customer-account",
+                "given": [
+                  {
+                    "name": "subject",
+                    "type": "string"
+                  },
+                  {
+                    "name": "body",
+                    "type": "string"
+                  },
+                  {
+                    "name": "invoiceId",
+                    "type": "string"
+                  },
+                  {
+                    "name": "sku",
+                    "type": "string"
+                  },
+                  {
+                    "name": "ticker",
+                    "type": "string"
+                  }
+                ],
+                "calls": [],
+                "outcomes": []
+              }
             }
           ]
         }
@@ -50,17 +86,13 @@
       "beats": [
         {
           "id": "ticket",
-          "say": "It takes what the review needs. First the billing ticket the customer sent, with its subject and its body.",
+          "say": "Each input says what it means to a caller. First come the billing ticket's subject and its body.",
           "do": [
             {
-              "click": "add:field"
+              "click": "field:subject"
             },
             {
-              "type": "input:name",
-              "text": "subject"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:description",
@@ -70,14 +102,10 @@
               "click": "ok"
             },
             {
-              "click": "add:field"
+              "click": "field:body"
             },
             {
-              "type": "input:name",
-              "text": "body"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:description",
@@ -86,21 +114,39 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "given": {
+                "name": "subject",
+                "type": "string",
+                "schema": {
+                  "description": "The ticket's subject line"
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "given": {
+                "name": "body",
+                "type": "string",
+                "schema": {
+                  "description": "What the customer wrote"
+                }
+              }
+            }
           ]
         },
         {
           "id": "rest",
-          "say": "Then their overdue invoice, the beans they buy, and the parent company they belong to.",
+          "say": "Then come their overdue invoice, the beans they buy and the parent company they belong to.",
           "do": [
             {
-              "click": "add:field"
+              "click": "field:invoiceId"
             },
             {
-              "type": "input:name",
-              "text": "invoiceId"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:description",
@@ -110,14 +156,10 @@
               "click": "ok"
             },
             {
-              "click": "add:field"
+              "click": "field:sku"
             },
             {
-              "type": "input:name",
-              "text": "sku"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:description",
@@ -127,14 +169,10 @@
               "click": "ok"
             },
             {
-              "click": "add:field"
+              "click": "field:ticker"
             },
             {
-              "type": "input:name",
-              "text": "ticker"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:description",
@@ -142,6 +180,38 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "given": {
+                "name": "invoiceId",
+                "type": "string",
+                "schema": {
+                  "description": "The customer's overdue invoice"
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "given": {
+                "name": "sku",
+                "type": "string",
+                "schema": {
+                  "description": "The beans they buy, by stock number"
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "given": {
+                "name": "ticker",
+                "type": "string",
+                "schema": {
+                  "description": "Their parent company, as its exchange lists it"
+                }
+              }
             }
           ]
         }
@@ -189,6 +259,38 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "step": {
+                "name": "triage",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "subject": {
+                      "op": "path",
+                      "path": "subject"
+                    },
+                    "body": {
+                      "op": "path",
+                      "path": "body"
+                    },
+                    "tier": {
+                      "op": "literal",
+                      "value": "standard"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "bind": {
+                "step": "triage",
+                "provider": "triage-ticket"
+              }
+            }
           ]
         },
         {
@@ -228,6 +330,42 @@
             },
             {
               "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "step": {
+                "name": "late-fee",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "invoiceId": {
+                      "op": "path",
+                      "path": "invoiceId"
+                    },
+                    "annualRateBps": {
+                      "op": "literal",
+                      "value": 1800
+                    },
+                    "graceDays": {
+                      "op": "literal",
+                      "value": 10
+                    },
+                    "maxFeeCents": {
+                      "op": "literal",
+                      "value": 5000
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "bind": {
+                "step": "late-fee",
+                "provider": "invoice-late-fee"
+              }
             }
           ]
         },
@@ -269,6 +407,38 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "step": {
+                "name": "reorder",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "sku": {
+                      "op": "path",
+                      "path": "sku"
+                    },
+                    "safetyDays": {
+                      "op": "literal",
+                      "value": 3
+                    },
+                    "coverDays": {
+                      "op": "literal",
+                      "value": 14
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "bind": {
+                "step": "reorder",
+                "provider": "stock-reorder"
+              }
+            }
           ]
         },
         {
@@ -308,6 +478,38 @@
             },
             {
               "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "step": {
+                "name": "credit",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "ticker": {
+                      "op": "path",
+                      "path": "ticker"
+                    },
+                    "strongAtPct": {
+                      "op": "literal",
+                      "value": 100
+                    },
+                    "weakBelowPct": {
+                      "op": "literal",
+                      "value": 80
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "bind": {
+                "step": "credit",
+                "provider": "earnings-quality"
+              }
             }
           ]
         }
@@ -354,6 +556,73 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "outcome": {
+                "id": "PRIORITY_ACCOUNT",
+                "classification": "success",
+                "when": {
+                  "op": "every",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "triage.queue"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "BILLING"
+                        }
+                      },
+                      {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "late-fee.Status"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "FeeDue"
+                        }
+                      },
+                      {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "reorder.decision"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "REORDER"
+                        }
+                      },
+                      {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "credit.quality"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "STRONG"
+                        }
+                      }
+                    ]
+                  },
+                  "as": "test",
+                  "where": {
+                    "op": "path",
+                    "from": "test",
+                    "path": ""
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -392,6 +661,80 @@
             },
             {
               "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "outcome": {
+                "id": "STANDARD",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "every",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "triage.queue"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "BILLING"
+                          }
+                        },
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "late-fee.Status"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "FeeDue"
+                          }
+                        },
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "reorder.decision"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "REORDER"
+                          }
+                        },
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "credit.quality"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "STRONG"
+                          }
+                        }
+                      ]
+                    },
+                    "as": "test",
+                    "where": {
+                      "op": "path",
+                      "from": "test",
+                      "path": ""
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
             }
           ]
         },
@@ -686,9 +1029,16 @@
             {
               "hover": "rc-stage:readback"
             }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "drop": true
+            }
           ]
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

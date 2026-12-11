@@ -11,7 +11,6 @@
  *   codeOf(D, v, language)        a block: a value as pretty JSON (the default), or a text in the language named
  *   inlineOf(D, v)                a value as compact JSON, on its line
  *   lineOf(D, language, text)     one line in colour, inline (a rule beside a trace's value)
- *   listOf(D, language, rows)     a block of lines a list draws itself (the decision list), each with its own class
  *   languageOf(D, file)           the profile a file is read in, by its extension
  *   paintOf(D, language, text)    a text in colour inside a frame the page draws itself (its own <pre>, its height, its wrapping)
  *   editOf(D, language, text, attrs)  a field that takes code (JSON, as a rule), in colour as it's typed: the field's own text clear over
@@ -112,12 +111,6 @@ export const inlineOf = (D, v) => `<code class="ca-json" data-language="json">${
 
 /** One line of text in colour, inline. @param {any} D @param {string} language @param {string} text */
 export const lineOf = (D, language, text) => spans(tokensOf(D, language, text)[0] ?? []);
-
-/**
- * A block of lines a list draws itself (the decision list), each line its own text and class, hung under its indentation as the editor does.
- * @param {any} D @param {string} language @param {{ text: string, cls?: string }[]} rows
- */
-export const listOf = (D, language, rows) => block(language, rows.map((r) => line(tokensOf(D, language, r.text)[0] ?? [], D.languages[language].tabWidth, { cls: r.cls })).join(''));
 
 /**
  * A text's lines in colour, with the editor's indentation guides and no breaks of the editor's own, joined as the text joins them: what a

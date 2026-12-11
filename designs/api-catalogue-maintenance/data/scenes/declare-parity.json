@@ -18,41 +18,33 @@
   "sejWorld": {
     "propose-repository-change": {
       "id": "propose-repository-change",
-      "given": [
-        {
-          "name": "repository"
-        },
-        {
-          "name": "path"
-        },
-        {
-          "name": "base"
-        },
-        {
-          "name": "credential"
-        }
-      ],
+      "shape": "command",
+      "intent": "Answer open-pull-request to the caller, as an API response.",
+      "given": [],
       "steps": [
         {
           "name": "call",
           "expression": {
+            "op": "path",
+            "path": ""
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
             "op": "object",
             "fields": {
-              "repository": {
-                "op": "path",
-                "path": "repository"
+              "contractId": {
+                "op": "literal",
+                "value": "api-response.v1"
               },
-              "path": {
-                "op": "path",
-                "path": "path"
+              "status": {
+                "op": "literal",
+                "value": 200
               },
-              "base": {
+              "body": {
                 "op": "path",
-                "path": "base"
-              },
-              "credential": {
-                "op": "path",
-                "path": "credential"
+                "path": "call"
               }
             }
           }
@@ -66,11 +58,25 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "call.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "OPENED"
+              "value": 200
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example request",
+          "given": {
+            "example": "request"
+          },
+          "answers": {
+            "call": {
+              "target": "open-pull-request",
+              "returned": true
             }
           }
         }

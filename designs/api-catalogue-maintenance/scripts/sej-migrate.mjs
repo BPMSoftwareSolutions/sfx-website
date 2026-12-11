@@ -16,11 +16,21 @@
  * step or outcome edit with exactly that text's expression; opening the bind tab of a capability its command calls binds it into the
  * command's call step (the fractal). Every other beat carries none. Each scene is then replayed with circuit maintenance's
  * scripts/from-sej-try.mjs --edits <scene>.
+ *
+ * The other scenes are replayed through the screens (js/scene.js act, the code the player runs), and each beat that adds a command made
+ * from a template kept as SEJ (data/kinds.json templates[].source) carries a `create` of that command's source, filled as the screens fill
+ * it (js/model.js newCommandOf, from the editor's own commit); a beat that authors a capability whole through the catalogue (an authored
+ * make) carries a `create` of its source. With --move, an authored make's SEJ moves into data/sej too: an invocation step written with no
+ * request takes the expression of the step before it that composes it, the example is its trial with each answer worked out as the value
+ * the call returns, and the make keeps a reference. A template still kept as a circuit becomes its source: each call step's request is the
+ * dispatchRequest its request step composes, each other step its own expression, each outcome its selection, its example the template's
+ * trial worked out, drawn in whichever shape of circuit maintenance's data/sej.json derives reproduces its operations (the step names, slots,
+ * providers, calls and dispatch), else it is left as it is.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT } from './bundle.mjs';
+import { DESIGN, ROOT, bundle } from './bundle.mjs';
 
 const { scaffoldSej } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
 const dry = process.argv.includes('--dry'), move = process.argv.includes('--move');
@@ -56,12 +66,65 @@ if (move) {
     d.declaration.sej = { source: fileOf(d.id), providers };
     d.fixtures = d.fixtures.map((/** @type {any} */ f) => ({ outcome: f.outcome }));
   }
+  const { preview } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej.js')).href);
+  for (const m of C.makes.filter((/** @type {any} */ x) => x.kind === 'authored' && !x.declaration.sej.source)) {
+    const st = m.declaration.sej.steps, steps = [];
+    for (const [i, x] of st.entries()) {
+      const next = st[i + 1];
+      if (x.kind === 'transformation' && next?.kind === 'invocation' && !next.expression) {
+        const reads = JSON.stringify([...st.filter((/** @type {any} */ y) => y !== x && y !== next), ...m.declaration.sej.outcomes]);
+        if (reads.includes(`"path":"${x.name}`)) throw Error(`${m.id}: ${x.name} is read by another step`);
+        continue;
+      }
+      const prev = st[i - 1];
+      steps.push({ name: x.name, ...(x.kind === 'invocation' ? { provider: x.calls } : {}), expression: x.expression ?? prev.expression });
+    }
+    const src = {
+      id: m.id,
+      given: m.declaration.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type })),
+      steps,
+      outcomes: m.declaration.sej.outcomes,
+      examples: [{ label: `api-catalogue-maintenance/agent-authoring#authored`, given: m.trial.input, answers: Object.fromEntries(Object.entries(m.trial.answers).map(([k, v]) => [k, preview(v, { input: m.trial.input }).value])) }],
+    };
+    write(fileOf(m.id), src);
+    m.declaration.sej = { source: fileOf(m.id) };
+    delete m.trial;
+  }
   write(CONSUMER, C);
+  const { circuitDocOfSej } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
+  const { programOfCircuit, worked } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
+  const K = read('data/kinds.json'), derives = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/sej.json'), 'utf8')).derives;
+  let text = fs.readFileSync(at('data/kinds.json'), 'utf8');
+  for (const t of K.templates.filter((/** @type {any} */ x) => x.circuit)) {
+    const ops = t.circuit.operations, expr = (/** @type {any} */ o) => JSON.parse(o.binding).expression, steps = [];
+    for (const [i, o] of ops.entries()) {
+      if (o.kind === 'invocation') continue;
+      const n = ops[i + 1];
+      steps.push(n?.kind === 'invocation' ? { name: n.name, provider: n.calls, expression: expr(o).fields.dispatchRequest } : { name: o.name, expression: expr(o) });
+    }
+    const R = worked(programOfCircuit(t.circuit), t.trial.input, t.trial.answers);
+    const base = { id: t.circuit.id, intent: t.circuit.words.intent, given: t.circuit.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type })), steps, outcomes: t.circuit.then.variants.map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when.expression })), examples: [{ label: 'An example declaration', given: t.trial.input, answers: Object.fromEntries(Object.keys(t.trial.answers).map((k) => [k, R.held[k]])) }] };
+    const key = (/** @type {any} */ c) => JSON.stringify(c.operations.map((/** @type {any} */ o) => [o.name, o.slot, o.provider, o.dispatch]));
+    const shape = Object.keys(derives.shapes ?? {}).find((sh) => key(circuitDocOfSej({ ...base, shape: sh }, { derives })) === key(t.circuit));
+    if (!shape) { console.log(`template ${t.id}: no shape reproduces its circuit, left as it is`); continue; }
+    const src = { id: base.id, shape, ...base };
+    const i = text.indexOf('"circuit": {', text.indexOf(`"id": "${t.id}"`)), j = text.indexOf('      "trial": {', i);
+    text = text.slice(0, i) + '"source": ' + JSON.stringify(src, null, 2).replace(/\n/g, '\n      ') + ',\n' + text.slice(j);
+    console.log(`template ${t.id}: its source, shape ${shape}`);
+  }
+  if (!dry) fs.writeFileSync(at('data/kinds.json'), text);
 }
 
-/** The command a declaration is bound into, as its source: scaffolded from the command's first fixture, its call step bound to nothing yet. @param {any} d */
+/** The command a declaration is bound into, as its source: its template's own (or, for a template kept only as a circuit, scaffolded from the command's first fixture), its call step bound to nothing yet. @param {any} d */
 function commandSource(d) {
   const make = C.makes.find((/** @type {any} */ m) => m.id === d.command), takes = Object.keys(make.fixtures[0].input);
+  // A command made from a template kept as SEJ: its own source as the screens wrote it, its call step not yet bound to what it calls.
+  const T = read('data/kinds.json').templates.find((/** @type {any} */ t) => t.id === make.template);
+  if (T.source) {
+    const own = JSON.parse(JSON.stringify(T.source).replaceAll('{id}', make.id).replaceAll('{target}', make.target));
+    delete own.steps.find((/** @type {any} */ x) => x.name === d.bind.step).provider;
+    return own;
+  }
   const s = scaffoldSej({ id: make.id, given: takes.map((name) => ({ name })), calls: [{ name: d.bind.step, provider: 'unbound', takes }], outcomes: [{ id: d.run.outcome, step: d.bind.step, path: 'outcome', is: d.fixtures[d.run.use].outcome, classification: 'success' }] });
   delete s.open;
   delete s.steps[0].provider;
@@ -110,3 +173,33 @@ for (const f of fs.readdirSync(at('data/scenes')).filter((x) => x.startsWith('de
   stats.push(`${f}: ${beats.filter((/** @type {any} */ b) => b.sej).length} of ${beats.length} beats carry edits`);
 }
 console.log(stats.join('\n'));
+
+// The other scenes: each beat that adds a command written as SEJ, or authors a capability whole, carries the create of its source.
+const D = bundle();
+const { beatsOf, act, startOf } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { commitOf } = await import(pathToFileURL(path.join(DESIGN, 'js/lens.js')).href);
+const { newCommandOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const makes = Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.makes);
+const more = [];
+for (const f of fs.readdirSync(at('data/scenes')).filter((x) => !x.startsWith('declare-'))) {
+  const p = `data/scenes/${f}`, scene = read(p), beats = scene.chapters.flatMap((/** @type {any} */ c) => c.beats);
+  let S = startOf(D, scene), n = 0;
+  for (const b of beats) {
+    delete b.sej;
+    const edits = [];
+    for (const a of b.do) {
+      const m = S.editor?.make ? makes.find((/** @type {any} */ x) => x.id === S.editor.make) : null;
+      if (a.click === 'ok' && (S.editor?.id === 'new' || m?.kind === 'command')) {
+        const r = commitOf(S, D), src = r.add ? newCommandOf(D, r.add).source : null;
+        if (src) edits.push({ source: src.id, create: src, note: 'Adding the command writes its source from its template, and its circuit is what that source creates.' });
+      }
+      if (a.click === 'ok' && m?.kind === 'authored' && m.source) edits.push({ source: m.id, create: m.source, note: 'Authored whole through the catalogue: every expression is written at once.' });
+      S = act(S, a, D);
+    }
+    if (edits.length) { b.sej = edits; n += 1; }
+  }
+  const { $schema, id, short, title, about, covers, start, chapters, sejWorld: _was, ...rest } = scene;
+  if (n || _was) write(p, { $schema, id, short, title, about, covers, start, ...(n ? { sejWorld: {} } : {}), chapters, ...rest });
+  more.push(`${f}: ${n} of ${beats.length} beats carry edits`);
+}
+console.log(more.join('\n'));

@@ -1,4 +1,5 @@
 import { preview } from '../../circuit-maintenance/js/sej.js';
+import { stripOfPairs } from '../../circuit-maintenance/js/sej-strip.js';
 // The scene and a person's selections share the same state transitions.
 export const beatsOf = (d) => d.scene.chapters.flatMap((c) => c.beats.map((b) => ({ ...b, chapter: c.id })));
 export const main = (d) => d.lifecycle.circuit.split('/').pop().slice(0, -5);
@@ -24,19 +25,6 @@ export function initial(d) {
     frame: null,
     estate: false,
   };
-}
-/**
- * Where two SEJ expressions part, as the smallest nodes that differ: the same operator with the same members is walked into, and
- * anything else (another operator, a member added or gone, another value) is one change at its JSON pointer.
- */
-export function changesOf(before, after, at = '') {
-  const node = (x) => x !== null && typeof x === 'object';
-  if (JSON.stringify(before) === JSON.stringify(after)) return [];
-  if (!node(before) || !node(after) || Array.isArray(before) !== Array.isArray(after) || before.op !== after.op)
-    return [{ at: at || '/', before, after }];
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])];
-  if (keys.some((k) => !(k in before) || !(k in after))) return [{ at: at || '/', before, after }];
-  return keys.flatMap((k) => changesOf(before[k], after[k], at + '/' + k));
 }
 export function select(d, s, t) {
   const [kind, id] = t.split(':');
@@ -413,19 +401,25 @@ export function viewOf(d, s) {
           route.push({ from, to });
       }
     }
-  // What this step did to the expressions of the circuit it builds or updates, on the screen at every such step, without a click.
+  // What this step did to the expressions of the circuit it builds or updates, on the screen at every such step, without a click: the shared
+  // strip (circuit maintenance's js/sej-strip.js) of the expressions the step names, each kept where it was written.
+  const pairsOf = (items) =>
+    items.map((x) => {
+      const answer = 'answer' in x ? x.answer : x.example && x.after !== null ? (preview(x.after, x.example).value ?? null) : undefined;
+      return {
+        at: x.at,
+        label: x.word,
+        before: x.before,
+        after: x.after,
+        runs: x.example
+          ? [{ given: x.example.input ?? x.example, before: x.was !== undefined ? { value: x.was } : null, after: answer !== undefined ? { value: answer } : null }]
+          : [],
+      };
+    });
   const doing = R.work.find((w) => w.key === s.through),
     strip =
       doing && (doing.sej || doing.unchanged) && s.at
-        ? {
-            work: doing.key,
-            word: doing.word,
-            unchanged: !doing.sej,
-            expressions: (doing.sej ?? []).map((x) =>
-              x.example && x.after !== null && !('answer' in x) ? { ...x, answer: preview(x.after, x.example).value ?? null } : x,
-            ),
-            changes: (doing.sej ?? []).flatMap((x) => (x.before === null || x.after === null ? [] : changesOf(x.before, x.after, x.at))),
-          }
+        ? { work: doing.key, view: stripOfPairs(doing.word, pairsOf(doing.sej ?? []), { example: U.subject.id }) }
         : null;
   const beats = beatsOf(d),
     b = beats[s.at - 1];
@@ -462,8 +456,13 @@ export function viewOf(d, s) {
               example: { input: { obligations: R.end.obligations } },
             },
           ];
-    for (const x of expressions) x.answer = preview(x.after, x.example).value ?? null;
-    dialog = { is: 'sej', work: st ? st.id : id.toLowerCase(), word: st ? st.word : id, expressions, changes: [] };
+    dialog = {
+      is: 'sej',
+      work: st ? st.id : id.toLowerCase(),
+      word: st ? st.word : id,
+      sources: [],
+      view: stripOfPairs(st ? st.word : id, pairsOf(expressions), { example: U.subject.id }),
+    };
   }
   if (s.modal?.startsWith('sej:')) {
     const w = R.work.find((x) => x.key === s.modal.slice(4));
@@ -471,8 +470,8 @@ export function viewOf(d, s) {
       is: 'sej',
       work: w.key,
       word: w.word,
-      expressions: w.sej,
-      changes: w.sej.flatMap((x) => (x.before === null ? [] : changesOf(x.before, x.after, x.at))),
+      sources: [...new Set(w.sej.map((x) => x.source).filter(Boolean))],
+      view: stripOfPairs(w.word, pairsOf(w.sej), { example: U.subject.id }),
     };
   }
   if (s.modal?.startsWith('receipt:')) {

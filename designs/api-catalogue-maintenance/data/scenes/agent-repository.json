@@ -18,6 +18,7 @@
   "start": {
     "after": "agent-code"
   },
+  "sejWorld": {},
   "chapters": [
     {
       "id": "circuit",
@@ -166,7 +167,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "read-repository-into-circuits reads a whole repository with the profiles its build names: the warehouse service's zip, and the live circuit at commit dca3fb7. Its circuit's SEJ is open on one of its fixtures.",
+          "say": "The command that reads a whole repository takes the profiles its build names, the warehouse service's zip and the live circuit at its commit. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:read-repository"
@@ -177,11 +178,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-repository-into-circuits",
+              "create": {
+                "id": "read-repository-into-circuits",
+                "shape": "command",
+                "intent": "Answer derive-circuit-group to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "derive-circuit-group",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "derive-circuit-group",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "run",
-          "say": "run-application-on-examples runs the repository as its own application, its database stood up and seeded for each example. Its circuit's SEJ is open on one of its fixtures.",
+          "say": "The command that runs a repository as its own application stands up and seeds its database for each example. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:run-application"
@@ -192,11 +266,84 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "run-application-on-examples",
+              "create": {
+                "id": "run-application-on-examples",
+                "shape": "command",
+                "intent": "Answer verify-application-behavior to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "verify-application-behavior",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "verify-application-behavior",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "propose",
-          "say": "propose-repository-change opens the pull request on the repository the code came from, through a credential the vault holds. Its circuit's SEJ is open on its fixture.",
+          "say": "The command that proposes a change opens the pull request on the repository the code came from, through a credential the vault holds. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:source-change"
@@ -206,6 +353,79 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "propose-repository-change",
+              "create": {
+                "id": "propose-repository-change",
+                "shape": "command",
+                "intent": "Answer open-pull-request to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "open-pull-request",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "open-pull-request",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }

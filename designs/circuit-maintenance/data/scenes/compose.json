@@ -35,11 +35,23 @@
         },
         {
           "id": "name",
-          "say": "First we give it a name, and it opens as a circuit of its own.",
+          "say": "We name it with its input, the ticker, and a first step that reads the database. The scaffold writes that step's request. The expression puts the request and the call on the circuit, with the estate's reader bound as its provider.",
           "do": [
             {
               "type": "input:id",
               "text": "explain-financial-position"
+            },
+            {
+              "type": "input:inputs",
+              "text": "ticker"
+            },
+            {
+              "type": "input:stepName",
+              "text": "prepare"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "sql-database-reader"
             },
             {
               "click": "ok"
@@ -48,10 +60,26 @@
           "sej": [
             {
               "source": "explain-financial-position",
-              "create": {
+              "scaffold": {
                 "id": "explain-financial-position",
-                "given": [],
-                "steps": [],
+                "given": [
+                  {
+                    "name": "ticker",
+                    "type": "string"
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "prepare",
+                    "provider": "sql-database-reader",
+                    "takes": [
+                      "dataSource",
+                      "statement",
+                      "resultColumn",
+                      "input"
+                    ]
+                  }
+                ],
                 "outcomes": []
               }
             }
@@ -59,7 +87,7 @@
         },
         {
           "id": "lacks",
-          "say": "The circuit starts out empty. It has a boundary with an input contract, an event and an outcome contract, and nothing inside yet. Clean up already lists everything it's missing.",
+          "say": "The reader takes four fields and none of them is an input of ours, so the scaffold leaves them open. Clean up lists what's still missing.",
           "do": [
             {
               "click": "top:cleanup"
@@ -74,17 +102,13 @@
       "beats": [
         {
           "id": "ticker",
-          "say": "We add its first input, the ticker, and make it a required string. Its schema says the pattern a ticker matches and what it means to a caller.",
+          "say": "The ticker is already a required string. We give its schema the pattern a ticker matches and what it means to a caller.",
           "do": [
             {
-              "click": "add:field"
+              "click": "field:ticker"
             },
             {
-              "type": "input:name",
-              "text": "ticker"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:f-pattern",
@@ -167,21 +191,16 @@
       "beats": [
         {
           "id": "prepare",
-          "say": "We begin by reading the database. Typing the request to the estate's reader puts its call on the circuit. One slot composes the request and one slot calls the reader. The statement is written whole, right in the request.",
+          "say": "Now we write what the scaffold couldn't know. The expression fills the reader's four fields, and the statement is written whole right in the request. The circuit keeps its call, and the request's slot now composes a complete request.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:prepare-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "prepare"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "sql-database-reader"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -207,30 +226,25 @@
           "sej": [
             {
               "source": "explain-financial-position",
-              "step": {
-                "name": "prepare",
-                "provider": "sql-database-reader",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "dataSource": {
-                      "op": "literal",
-                      "value": "sfx-estate-database"
-                    },
-                    "statement": {
-                      "op": "literal",
-                      "value": "SELECT UPPER(JSON_VALUE(@input, N'$.ticker')) AS ticker, SYSUTCDATETIME() AS askedAt FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;"
-                    },
-                    "resultColumn": {
-                      "op": "literal",
-                      "value": "value"
-                    },
-                    "input": {
-                      "op": "path",
-                      "path": ""
-                    }
-                  }
-                }
+              "change": "/steps/prepare/expression/fields/dataSource/value",
+              "to": "sfx-estate-database"
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/prepare/expression/fields/statement/value",
+              "to": "SELECT UPPER(JSON_VALUE(@input, N'$.ticker')) AS ticker, SYSUTCDATETIME() AS askedAt FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;"
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/prepare/expression/fields/resultColumn/value",
+              "to": "value"
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/prepare/expression/fields/input",
+              "to": {
+                "op": "path",
+                "path": ""
               }
             }
           ]
@@ -279,7 +293,6 @@
               "source": "explain-financial-position",
               "step": {
                 "name": "analyze",
-                "provider": "analyze-financial-position",
                 "expression": {
                   "op": "object",
                   "fields": {
@@ -289,6 +302,13 @@
                     }
                   }
                 }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "bind": {
+                "step": "analyze",
+                "provider": "analyze-financial-position"
               }
             }
           ]
@@ -392,7 +412,6 @@
               "source": "explain-financial-position",
               "step": {
                 "name": "explain-position",
-                "provider": "ask-model",
                 "expression": {
                   "op": "object",
                   "fields": {
@@ -406,6 +425,13 @@
                     }
                   }
                 }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "bind": {
+                "step": "explain-position",
+                "provider": "ask-model"
               }
             }
           ]
@@ -486,7 +512,6 @@
               "source": "explain-financial-position",
               "step": {
                 "name": "grounding-check",
-                "provider": "ask-system-one",
                 "expression": {
                   "op": "object",
                   "fields": {
@@ -496,6 +521,13 @@
                     }
                   }
                 }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "bind": {
+                "step": "grounding-check",
+                "provider": "ask-system-one"
               }
             }
           ]

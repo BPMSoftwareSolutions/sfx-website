@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "selection-answered",
   "use": "selection",
-  "digest": "sha256:d22cef649c31437d14da434e60cc170b84b81cb4fa0926bf97154578d4b6e750",
+  "digest": "sha256:62fe661963fa2afeff6d8f29e9913239e94f2aef0de6e6cade47244a75eb27ae",
   "follows": {
     "run": "selection-held",
     "from": "fulfill",
@@ -100,7 +100,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:485ddfb1aaedf028079363f4e444158794c2e2b0f135bbf858c8fb7232f2a057",
+        "digest": "sha256:b3d8af2c0e912d9cadb4f2a9c6bae8210c90cf39b709268c1c7db3384865c399",
         "previous": "sha256:36a953e2a78762b3699ee66e35ae75c97ebfce60921902fe810c93e23a5fe338"
       }
     },
@@ -117,8 +117,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:eb2df278f3a79e6626d1758b470466b850fbe470771d567bfac1e8677a509fcb",
-        "previous": "sha256:485ddfb1aaedf028079363f4e444158794c2e2b0f135bbf858c8fb7232f2a057"
+        "digest": "sha256:8673c9dfb8a6994c4ef356c9d9684f7c4d7d3e80571c433d069624ab250c524b",
+        "previous": "sha256:b3d8af2c0e912d9cadb4f2a9c6bae8210c90cf39b709268c1c7db3384865c399"
       }
     },
     {
@@ -134,8 +134,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:b14bbe45e9f6a40dcf5c6d6962e3e9b65e8cebe254eea73d1bb878ca326d2eaf",
-        "previous": "sha256:eb2df278f3a79e6626d1758b470466b850fbe470771d567bfac1e8677a509fcb"
+        "digest": "sha256:ce10f1210377920424eec687a7c973b2f54659ad275b2804dab8130d6eb2df06",
+        "previous": "sha256:8673c9dfb8a6994c4ef356c9d9684f7c4d7d3e80571c433d069624ab250c524b"
       }
     },
     {
@@ -152,8 +152,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:21f70f7bb90fe579bcd46afd124714685b9dd608b656fea09c7c7ae5f4e9cacb",
-        "previous": "sha256:b14bbe45e9f6a40dcf5c6d6962e3e9b65e8cebe254eea73d1bb878ca326d2eaf"
+        "digest": "sha256:39a2f76d82b7892e2d54b9965b616cbf93eec34a7ed6a4f0050e868597fd53d0",
+        "previous": "sha256:ce10f1210377920424eec687a7c973b2f54659ad275b2804dab8130d6eb2df06"
       }
     },
     {
@@ -208,8 +208,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:4ce69a7ff12740a5efef6438c6fda1d7ffda54c21c0d497308659ec3abcb42dc",
-        "previous": "sha256:21f70f7bb90fe579bcd46afd124714685b9dd608b656fea09c7c7ae5f4e9cacb"
+        "digest": "sha256:8e8dfeb9ffd44e3e98dd9c66deea2c6ab3537d83b044e87ad2bca7f374998951",
+        "previous": "sha256:39a2f76d82b7892e2d54b9965b616cbf93eec34a7ed6a4f0050e868597fd53d0"
       }
     }
   ],
@@ -260,60 +260,60 @@
       "sej": [
         {
           "word": "Its step met",
-          "at": "/operations/met/configuration/expression",
+          "at": "/steps/met/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/7/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/7/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json#/examples/0/given"
             }
           },
           "answer": false
         },
         {
           "word": "Its step unmet",
-          "at": "/operations/unmet/configuration/expression",
+          "at": "/steps/unmet/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/7/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json#/steps/1/expression"
           }
         },
         {
           "word": "Its step verdict",
-          "at": "/operations/verdict/configuration/expression",
+          "at": "/steps/verdict/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/7/declaration/sej/steps/2/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json#/steps/2/expression"
           }
         },
         {
           "word": "What selects ALL_MET",
-          "at": "/then/variants/ALL_MET/when",
+          "at": "/outcomes/ALL_MET/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/7/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects UNMET",
-          "at": "/then/variants/UNMET/when",
+          "at": "/outcomes/UNMET/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/7/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json#/outcomes/1/when"
           }
         },
         {
           "word": "Its step held",
-          "at": "/operations/held/configuration/expression",
+          "at": "/steps/held/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/examples/0/given"
             }
           },
           "answer": [
@@ -322,58 +322,58 @@
         },
         {
           "word": "Its step close",
-          "at": "/operations/close/configuration/expression",
+          "at": "/steps/close/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/steps/1/expression"
           }
         },
         {
           "word": "Its step choose",
-          "at": "/operations/choose/configuration/expression",
+          "at": "/steps/choose/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/steps/2/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/steps/2/expression"
           }
         },
         {
           "word": "Its step passed",
-          "at": "/operations/passed/configuration/expression",
+          "at": "/steps/passed/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/steps/3/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/steps/3/expression"
           }
         },
         {
           "word": "Its step turn",
-          "at": "/operations/turn/configuration/expression",
+          "at": "/steps/turn/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/steps/4/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/steps/4/expression"
           }
         },
         {
           "word": "What selects FULFILLED",
-          "at": "/then/variants/FULFILLED/when",
+          "at": "/outcomes/FULFILLED/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects SELECTED",
-          "at": "/then/variants/SELECTED/when",
+          "at": "/outcomes/SELECTED/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/outcomes/1/when"
           }
         },
         {
           "word": "What selects NO_CANDIDATE",
-          "at": "/then/variants/NO_CANDIDATE/when",
+          "at": "/outcomes/NO_CANDIDATE/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/8/declaration/sej/outcomes/2/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/outcomes/2/when"
           }
         }
       ]

@@ -111,8 +111,21 @@ const firstRead = (x) => {
 };
 
 /** @param {any} source @param {{ namespace?: string, file?: string, read?: string, derives?: typeof DERIVES }} [o] */
+/** A shape's values filled for one call: every "{provider}" in it becomes the call's provider. @param {any} v @param {string} provider @returns {any} */
+const filled = (v, provider) => JSON.parse(JSON.stringify(v).replace(/\{provider\}/g, provider));
 export function circuitDocOfSej(source, o = {}) {
-  const V = o.derives ?? DERIVES, TRANSFORM = V.ports.transform, INVOKE = V.ports.invoke;
+  const base = o.derives ?? DERIVES,
+    drawnAs = source.shape ? base.shapes?.[source.shape] : null;
+  if (source.shape && !drawnAs) throw Error('No shape ' + source.shape + ' in data/sej.json derives.shapes');
+  const V = { ...base, ...(drawnAs ?? {}), slots: { ...base.slots, ...(drawnAs?.slots ?? {}) } },
+    TRANSFORM = V.ports.transform,
+    INVOKE = V.ports.invoke;
+  // A request step's name: a template over {step}, or one name per call with "*" for the rest.
+  const requestName = (/** @type {string} */ step) => {
+    const r = V.names?.request;
+    if (!r) return step + V.requestSuffix;
+    return typeof r === 'string' ? slotId(r, { step }) : (r[step] ?? slotId(r['*'] ?? '{step}' + V.requestSuffix, { step }));
+  };
   const id = source.id,
     shape = circuitOfSej(source),
     digest = (/** @type {any} */ v) => {
@@ -124,11 +137,19 @@ export function circuitDocOfSej(source, o = {}) {
     providers = [];
   for (const s of source.steps ?? []) {
     if (s.provider) {
-      const compose = { expression: { op: 'object', fields: { [V.composes.target]: { op: 'literal', value: s.provider }, [V.composes.request]: s.expression } } };
+      const compose = {
+        expression: {
+          op: 'object',
+          fields: {
+            ...(V.compose ? filled(V.compose, s.provider) : { [V.composes.target]: { op: 'literal', value: s.provider } }),
+            ...(s.expression ? { [V.composes.request]: s.expression } : {}),
+          },
+        },
+      };
       operations.push({
-        name: s.name + V.requestSuffix,
+        name: requestName(s.name),
         kind: 'transformation',
-        slot: slotId(V.slots.request, { cap: id, step: s.name }),
+        slot: slotId(V.slots.request, { cap: id, step: s.name, request: requestName(s.name) }),
         provider: null,
         calls: s.provider,
         dispatch: false,
@@ -137,23 +158,25 @@ export function circuitDocOfSej(source, o = {}) {
         configuration: compose,
         digest: digest(compose),
       });
-      slots.push({ id: slotId(V.slots.request, { cap: id, step: s.name }), platform: TRANSFORM });
-      const binding = { providerId: s.provider, capabilityIdPath: V.composes.target, requestPath: V.composes.request, resultPath: V.composes.result };
+      slots.push({ id: slotId(V.slots.request, { cap: id, step: s.name, request: requestName(s.name) }), platform: TRANSFORM });
+      const binding = V.binding ? filled(V.binding, s.provider) : { providerId: s.provider, capabilityIdPath: V.composes.target, requestPath: V.composes.request, resultPath: V.composes.result };
+      const through = V.invoke?.provider ?? s.provider;
       operations.push({
-        name: s.name,
+        name: V.names?.call ? slotId(V.names.call, { step: s.name }) : s.name,
         kind: 'invocation',
         slot: slotId(V.slots.call, { cap: id, step: s.name }),
-        provider: s.provider,
+        provider: through,
         calls: s.provider,
-        dispatch: false,
+        dispatch: V.invoke?.dispatch ?? false,
         language: 'plain',
         binding: JSON.stringify(binding),
-        request: s.name + V.requestSuffix,
+        request: requestName(s.name),
         digest: digest(binding),
       });
       slots.push({ id: slotId(V.slots.call, { cap: id, step: s.name }), platform: INVOKE });
-      if (!providers.some((p) => p.id === s.provider))
-        providers.push({ id: s.provider, name: s.provider, role: 'capability', declared: true, fixture: false, via: null, emblem: null });
+      for (const p of [...new Set([through, s.provider])])
+        if (!providers.some((x) => x.id === p))
+          providers.push({ id: p, name: p, role: p === V.invoke?.provider && V.invoke?.role ? V.invoke.role : 'capability', declared: true, fixture: false, via: null, emblem: null });
     } else {
       const compute = { expression: s.expression };
       operations.push({
@@ -207,11 +230,19 @@ export function bindAsProvider(doc, step, provider, V = DERIVES) {
   const next = structuredClone(doc),
     op = next.operations.find((/** @type {any} */ x) => x.name === step && x.kind === 'invocation');
   if (!op) throw Error('No call step ' + step);
-  op.provider = provider.id;
+  // A call made through an invocation of its own (a shape's `invoke`, the catalogue's generic capability invocation) keeps that provider and
+  // binding and changes only what it calls; a direct call is bound to the new provider itself.
+  const was = op.calls, through = op.provider && op.provider !== op.calls;
+  if (!through) {
+    op.provider = provider.id;
+    op.binding = JSON.stringify({ ...JSON.parse(op.binding), providerId: provider.id });
+  }
   op.calls = provider.id;
-  op.binding = JSON.stringify({ ...JSON.parse(op.binding), providerId: provider.id });
   const compose = next.operations.find((/** @type {any} */ x) => x.name === op.request);
-  if (compose?.configuration?.expression?.fields?.[V.composes.target]) compose.configuration.expression.fields[V.composes.target] = { op: 'literal', value: provider.id };
+  const fields = compose?.configuration?.expression?.fields;
+  if (fields)
+    for (const [k, v] of Object.entries(fields))
+      if (k === V.composes.target || (v?.op === 'literal' && was && v.value === was)) fields[k] = { op: 'literal', value: provider.id };
   if (compose) compose.calls = provider.id;
   if (!next.providers.some((/** @type {any} */ p) => p.id === provider.id))
     next.providers.push({ id: provider.id, name: provider.name ?? provider.id, role: 'capability', declared: false, fixture: false, via: null, emblem: null });

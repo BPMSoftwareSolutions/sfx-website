@@ -49,7 +49,7 @@
       "beats": [
         {
           "id": "edit",
-          "say": "The engineer opens the shelf edit: revision 2 beside revision 3, the line that changed marked.",
+          "say": "The engineer opens the shelf edit. It shows what changed in the decision's expression between revisions 2 and 3, and what every example comes to on each.",
           "do": [{ "click": "open:c1.1/shelf.edited" }]
         },
         {

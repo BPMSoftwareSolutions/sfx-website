@@ -1131,9 +1131,15 @@
     },
     "create": {
       "title": "New capability",
-      "note": "It starts as an empty circuit: its boundary, an input contract, its event and an outcome contract. Every part is added on the circuit.",
+      "note": "It starts scaffolded in its expressions: the inputs you name, and its first step's request to the provider it calls, composed from them. The circuit is drawn from what the scaffold writes, and you write the rest.",
       "id": "Capability",
       "hint": "kebab-case, what it does",
+      "inputs": "Its inputs",
+      "inputsHint": "camelCase names, separated by commas",
+      "step": "Its first step",
+      "stepHint": "kebab-case, what the step does",
+      "call": "The provider it calls",
+      "callHint": "a capability the catalogue has",
       "ok": "Create"
     },
     "words": {
@@ -1427,7 +1433,8 @@
       "on2": "on slot",
       "of2": "on port",
       "binds": "the call is bound to",
-      "through": "through its port"
+      "through": "through its port",
+      "newInput": "an input"
     },
     "reveal": {
       "title": "The expression {part} holds",

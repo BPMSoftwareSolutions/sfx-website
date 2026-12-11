@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * Writes each beat's `sej` edits (contracts/sej-edit.draft.schema.json) into the scenes that author capabilities, from what the beat's own
- * actions make: a scaffold beat a `scaffold` edit, a typed step a `step` edit with exactly the expression saved, a typed selection an `outcome`
- * edit, a changed expression a `change` at the pointer that differs, a call bound to a capability the scene wrote a `bind`. The scene's
+ * actions make: a scaffold beat (a provider's, or a new capability's) a `scaffold` edit, a typed step a `step` edit with exactly the expression saved, a typed selection an `outcome`
+ * edit, a changed expression a `change` at the pointer that differs, a call to a capability (one the scene wrote, or one the catalogue has) a `step` and then a `bind`. The scene's
  * starting world (`sejWorld`) is empty. scripts/check.mjs then holds the engine's sources after every beat equal to applySejEdits of the edits.
  *
  *   node designs/circuit-maintenance/scripts/sej-edits.mjs            every scene in data/sej.json `authors`
@@ -15,7 +15,7 @@ import { DESIGN, bundle } from './bundle.mjs';
 
 const imp = (/** @type {string} */ p) => import(pathToFileURL(path.join(DESIGN, p)).href);
 const { beatsOf, act } = await imp('js/scene.js');
-const { initial, sourceOfWritten } = await imp('js/app.js');
+const { initial, sourceOfWritten, newScaffoldOf } = await imp('js/app.js');
 const { live } = await imp('js/model.js');
 const P = await imp('js/providers.js');
 const D = bundle();
@@ -44,8 +44,12 @@ function leaves(a, b, at) {
   return [{ at, to: b }];
 }
 
-/** The edits that take one world to the next. @param {any} w0 @param {any} w1 @param {Set<string>} scaffolded caps this beat scaffolded, with their specs @param {Map<string, any>} specs */
-export function editsOf(w0, w1, specs) {
+/**
+ * The edits that take one world to the next. A step that calls a capability the scene wrote is written, then bound to it (`bind`); so is one
+ * that calls any provider `binds` accepts (the fractal: a capability bound into the call step's slot through its port).
+ * @param {any} w0 @param {any} w1 @param {Map<string, any>} specs caps this beat scaffolded, with their specs @param {(provider: string) => boolean} [binds]
+ */
+export function editsOf(w0, w1, specs, binds = () => false) {
   /** @type {any[]} */ const out = [];
   for (const [k, n] of Object.entries(w1)) {
     const p = w0[k];
@@ -61,7 +65,7 @@ export function editsOf(w0, w1, specs) {
     for (const g of was.given) if (!n.given.some((/** @type {any} */ x) => x.name === g.name)) out.push({ source: k, remove: `/given/${g.name}` });
     for (const s of n.steps) {
       const q = was.steps.find((/** @type {any} */ x) => x.name === s.name);
-      if (!q) { const { provider, ...rest } = s; const known = provider && (w0[provider] || w1[provider]); out.push({ source: k, step: known ? rest : s }); if (known) out.push({ source: k, bind: { step: s.name, provider } }); }
+      if (!q) { const { provider, ...rest } = s; const known = provider && (w0[provider] || w1[provider] || binds(provider)); out.push({ source: k, step: known ? rest : s }); if (known) out.push({ source: k, bind: { step: s.name, provider } }); }
       else for (const l of leaves(q.expression, s.expression, `/steps/${s.name}/expression`)) out.push({ source: k, change: l.at, to: l.to });
     }
     for (const s of was.steps) if (!n.steps.some((/** @type {any} */ x) => x.name === s.name)) out.push({ source: k, remove: `/steps/${s.name}` });
@@ -94,8 +98,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
           const cap = String(S0.form.id).trim();
           if (p) { const { open, ...spec } = { ...P.scaffoldSpecOf(D, p, cap), open: 0 }; specs.set(cap, spec); }
         }
+        // A new capability is scaffolded from what it is named with.
+        if (a.click === 'ok' && S0.editor?.id === 'new') { const spec = newScaffoldOf(S0, D); specs.set(spec.id, spec); }
       }
-      const w1 = worldOf(S, D), e = editsOf(w, w1, specs);
+      const w1 = worldOf(S, D), e = editsOf(w, w1, specs, (p) => !!D.circuits[p]);
       edits.push(e);
       w = w1;
     }

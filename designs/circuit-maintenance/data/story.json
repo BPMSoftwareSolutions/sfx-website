@@ -105,7 +105,7 @@
       "scene": "compose",
       "after": "lacks",
       "title": "A new circuit",
-      "note": "Its boundary and event, and what it still lacks."
+      "note": "Scaffolded from its input and its first call, and what it still lacks."
     },
     {
       "scene": "compose",
@@ -321,7 +321,7 @@
       "scene": "sej",
       "after": "request",
       "title": "A request written in SEJ",
-      "note": "The statements reader bound, its request composed from the ticker in the guided editor."
+      "note": "The statements reader bound, its request scaffolded from the ticker and previewed in the guided editor."
     },
     {
       "scene": "sej",

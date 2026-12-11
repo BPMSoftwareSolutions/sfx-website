@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-proposed",
   "use": "parity",
-  "digest": "sha256:10f3d0430331fc740dfed75c9ba4872460fb49a0b6c4ac2aeb0cb74ecdad0f72",
+  "digest": "sha256:31304e509f22fcd5280777212c42ab2a1d267c9447d09e7064ef68ac99810bde",
   "follows": {
     "run": "parity-held",
     "from": "execute",
@@ -115,7 +115,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:788405453efa7edab3f57d4d2c2cb0d28d0fdf57a6bc59563553468dea1ce1db",
+        "digest": "sha256:551a35aef426d3b2853dfe5eb1fa0b97af4b968660f7db3954efa54d1ba98e3f",
         "previous": "sha256:2a7eb0658da475081fc6ce5f5b860c8b14da6afc3cf9fb007e2e08a289805780"
       }
     },
@@ -133,8 +133,8 @@
       "receipt": {
         "id": "r-qualify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:a405a687578e2c8676fdf7c511eff30f940f6082dcc6cb65f8beab3320fe8e28",
-        "previous": "sha256:788405453efa7edab3f57d4d2c2cb0d28d0fdf57a6bc59563553468dea1ce1db"
+        "digest": "sha256:5e1d20e4856390d2ecb965cfc8300ad2ffb44706c879bb601b86bf893e7cbe0b",
+        "previous": "sha256:551a35aef426d3b2853dfe5eb1fa0b97af4b968660f7db3954efa54d1ba98e3f"
       }
     },
     {
@@ -150,8 +150,8 @@
       "receipt": {
         "id": "r-candidate",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:aef8f4fd9b68d72d93d27dd74ac54da0136cdf5b5af8258ba79e967f7da7f689",
-        "previous": "sha256:a405a687578e2c8676fdf7c511eff30f940f6082dcc6cb65f8beab3320fe8e28"
+        "digest": "sha256:4d99971856e44831bd6dc5926bea42f0dba75d4cb95676268214693b9eaceff6",
+        "previous": "sha256:5e1d20e4856390d2ecb965cfc8300ad2ffb44706c879bb601b86bf893e7cbe0b"
       }
     },
     {
@@ -168,8 +168,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:3da51252d9418bbdb771f211ae257a40a9fbd85a2f373221358158c8c91425e5",
-        "previous": "sha256:aef8f4fd9b68d72d93d27dd74ac54da0136cdf5b5af8258ba79e967f7da7f689"
+        "digest": "sha256:6d7246ae6e4a127d084c0c7c1d245c01c671241ecfe994309ec89d7d56c064ba",
+        "previous": "sha256:4d99971856e44831bd6dc5926bea42f0dba75d4cb95676268214693b9eaceff6"
       }
     },
     {
@@ -213,8 +213,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:6da1f35bc48325207ef8d48cc6280928e2fe4f048cb5b49a73766c7ad8f8400a",
-        "previous": "sha256:3da51252d9418bbdb771f211ae257a40a9fbd85a2f373221358158c8c91425e5"
+        "digest": "sha256:10cd52fb08ec2229446087e97fac5d884d8cf41d36d00048723726f48853263d",
+        "previous": "sha256:6d7246ae6e4a127d084c0c7c1d245c01c671241ecfe994309ec89d7d56c064ba"
       }
     },
     {
@@ -232,8 +232,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:20edb91b72816dfe4d87b48bbea0ad01c4f99497ad144b10196d708edc5e29fe",
-        "previous": "sha256:6da1f35bc48325207ef8d48cc6280928e2fe4f048cb5b49a73766c7ad8f8400a"
+        "digest": "sha256:e3e5ae51157e84bf1f11c1e184d27545ea070d8b48b3ac6bb1f85d5646f5663d",
+        "previous": "sha256:10cd52fb08ec2229446087e97fac5d884d8cf41d36d00048723726f48853263d"
       }
     },
     {
@@ -252,8 +252,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:da1f113992ac6151d86db922137f90cd014779921d86a79da44458d5f4f4a056",
-        "previous": "sha256:20edb91b72816dfe4d87b48bbea0ad01c4f99497ad144b10196d708edc5e29fe"
+        "digest": "sha256:523904ebad5d41fc43fe38186b8ec2232be6171dde7d3ad4b7255ed44d1cca56",
+        "previous": "sha256:e3e5ae51157e84bf1f11c1e184d27545ea070d8b48b3ac6bb1f85d5646f5663d"
       }
     }
   ],
@@ -298,14 +298,14 @@
       "sej": [
         {
           "word": "Its step was",
-          "at": "/operations/was/configuration/expression",
+          "at": "/steps/was/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/examples/0/given"
             }
           },
           "answer": {
@@ -351,62 +351,62 @@
         },
         {
           "word": "Its step replaced",
-          "at": "/operations/replaced/configuration/expression",
+          "at": "/steps/replaced/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/steps/1/expression"
           }
         },
         {
           "word": "Its step paired",
-          "at": "/operations/paired/configuration/expression",
+          "at": "/steps/paired/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/2/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/steps/2/expression"
           }
         },
         {
           "word": "Its step parity",
-          "at": "/operations/parity/configuration/expression",
+          "at": "/steps/parity/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/3/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/steps/3/expression"
           }
         },
         {
           "word": "Its step verdict",
-          "at": "/operations/verdict/configuration/expression",
+          "at": "/steps/verdict/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/4/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/steps/4/expression"
           }
         },
         {
           "word": "What selects PARITY",
-          "at": "/then/variants/PARITY/when",
+          "at": "/outcomes/PARITY/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects DIFFERS",
-          "at": "/then/variants/DIFFERS/when",
+          "at": "/outcomes/DIFFERS/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/outcomes/1/when"
           }
         },
         {
           "word": "Its step proof",
-          "at": "/operations/proof/configuration/expression",
+          "at": "/steps/proof/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/examples/0/given"
             }
           },
           "answer": {
@@ -437,42 +437,42 @@
         },
         {
           "word": "Its step open",
-          "at": "/operations/open/configuration/expression",
+          "at": "/steps/open/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/steps/1/expression"
           }
         },
         {
           "word": "Its step opened",
-          "at": "/operations/opened/configuration/expression",
+          "at": "/steps/opened/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/steps/2/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/steps/2/expression"
           }
         },
         {
           "word": "What selects OPENED",
-          "at": "/then/variants/OPENED/when",
+          "at": "/outcomes/OPENED/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects OPENED_AS_DRAFT",
-          "at": "/then/variants/OPENED_AS_DRAFT/when",
+          "at": "/outcomes/OPENED_AS_DRAFT/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/1/when"
           }
         },
         {
           "word": "What selects REFUSED",
-          "at": "/then/variants/REFUSED/when",
+          "at": "/outcomes/REFUSED/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/outcomes/2/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/2/when"
           }
         }
       ]

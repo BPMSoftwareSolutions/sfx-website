@@ -18,6 +18,7 @@
   "start": {
     "after": "agent-conversations"
   },
+  "sejWorld": {},
   "chapters": [
     {
       "id": "store",
@@ -87,11 +88,227 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "author-capability",
+              "create": {
+                "id": "author-capability",
+                "shape": "author",
+                "intent": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+                "given": [
+                  {
+                    "name": "declaration",
+                    "type": "object"
+                  },
+                  {
+                    "name": "expectedDigest",
+                    "type": "string"
+                  }
+                ],
+                "steps": [
+                  {
+                    "name": "compose",
+                    "provider": "compose-declaration",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "source": {
+                          "op": "path",
+                          "path": "declaration"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "digest",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "document": {
+                          "op": "path",
+                          "path": "compose.document"
+                        },
+                        "digest": {
+                          "op": "format",
+                          "template": "sha256:",
+                          "values": {
+                            "h": {
+                              "op": "sha256",
+                              "value": {
+                                "op": "json-canonical",
+                                "value": {
+                                  "op": "path",
+                                  "path": "compose.document"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "complete",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "document": {
+                          "op": "path",
+                          "path": "compose.document"
+                        },
+                        "digest": {
+                          "op": "path",
+                          "path": "digest.digest"
+                        },
+                        "complete": {
+                          "op": "matches",
+                          "value": {
+                            "op": "path",
+                            "path": "compose.document.id"
+                          },
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "store",
+                    "provider": "store-declaration",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "document": {
+                          "op": "path",
+                          "path": "compose.document"
+                        },
+                        "digest": {
+                          "op": "path",
+                          "path": "digest.digest"
+                        },
+                        "expectedDigest": {
+                          "op": "path",
+                          "path": "expectedDigest"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "author-capability-result.v1"
+                        },
+                        "status": {
+                          "op": "path",
+                          "path": "store.status"
+                        },
+                        "digest": {
+                          "op": "path",
+                          "path": "store.digest"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "AUTHORED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "STORED"
+                      }
+                    }
+                  },
+                  {
+                    "id": "UNCHANGED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "UNCHANGED"
+                      }
+                    }
+                  },
+                  {
+                    "id": "INCOMPLETE",
+                    "classification": "failure",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "complete.complete"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "STALE_DIGEST",
+                    "classification": "failure",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "STALE_DIGEST"
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example declaration",
+                    "given": {
+                      "declaration": {
+                        "id": "example-capability",
+                        "intent": "An example declaration"
+                      },
+                      "expectedDigest": null
+                    },
+                    "answers": {
+                      "compose": {
+                        "document": {
+                          "id": "example-capability",
+                          "intent": "An example declaration"
+                        },
+                        "composed": true
+                      },
+                      "store": {
+                        "status": "STORED",
+                        "digest": "sha256:65469b6549f4f2e5e174fe402d0ae18fc39f33a62fd64358dc674fa1d97c0bc3"
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+            }
           ]
         },
         {
           "id": "search",
-          "say": "search-catalogue weighs what the estate declares for a call. The pickup check finds its inventory reader with it, and the dividend check its history. Its SEJ is open, worked out on the fixture.",
+          "say": "The search command weighs what the estate declares for a call. Adding it writes its expressions first, the request handed on whole and the answer it returns, and the circuit is drawn from them. The pickup check finds its inventory reader with it, and the dividend check its history.",
           "do": [
             {
               "click": "need:search-catalogue"
@@ -101,6 +318,79 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "search-catalogue",
+              "create": {
+                "id": "search-catalogue",
+                "shape": "command",
+                "intent": "Answer search-provider-registry to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "search-provider-registry",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "search-provider-registry",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -166,10 +456,156 @@
         },
         {
           "id": "authored",
-          "say": "Author it. author-capability runs and ends AUTHORED, and the estate stores the declaration as given, under its digest. author-capability compiles that SEJ, and the estate stores it as given.",
+          "say": "Author it. The whole declaration is written at once, so every expression lands together and puts the write step, its answer and three outcomes on the circuit. The authoring command ends authored, and the estate stores it as given under its digest.",
           "do": [
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "sql-database-writer",
+              "create": {
+                "id": "sql-database-writer",
+                "given": [
+                  {
+                    "name": "database",
+                    "type": "string"
+                  },
+                  {
+                    "name": "statement",
+                    "type": "string"
+                  },
+                  {
+                    "name": "parameters",
+                    "type": "object"
+                  },
+                  {
+                    "name": "unit",
+                    "type": "string"
+                  }
+                ],
+                "steps": [
+                  {
+                    "name": "write",
+                    "provider": "sfx-sqlserver-write-provider-port.v1",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "database": {
+                          "op": "path",
+                          "path": "database"
+                        },
+                        "statement": {
+                          "op": "path",
+                          "path": "statement"
+                        },
+                        "parameters": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "parameters"
+                          },
+                          "then": {
+                            "op": "path",
+                            "path": "parameters"
+                          },
+                          "else": {
+                            "op": "object",
+                            "fields": {}
+                          }
+                        },
+                        "unit": {
+                          "op": "path",
+                          "path": "unit"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "sql-database-writer-result.v1"
+                        },
+                        "rowsChanged": {
+                          "op": "path",
+                          "path": "write.rowsChanged"
+                        },
+                        "unit": {
+                          "op": "path",
+                          "path": "unit"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "REFUSED",
+                    "classification": "failure",
+                    "when": {
+                      "op": "path",
+                      "path": "write.refused"
+                    }
+                  },
+                  {
+                    "id": "ROLLED_BACK",
+                    "classification": "failure",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "write.rolledBack"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    }
+                  },
+                  {
+                    "id": "WRITTEN",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "write.rolledBack"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "api-catalogue-maintenance/agent-authoring#authored",
+                    "given": {
+                      "database": "orders",
+                      "statement": "UPDATE stock SET reserved = reserved + @qty WHERE sku = @sku",
+                      "parameters": {
+                        "qty": 2,
+                        "sku": "A-100"
+                      },
+                      "unit": "order-1042"
+                    },
+                    "answers": {
+                      "write": {
+                        "rowsChanged": 1,
+                        "rolledBack": false,
+                        "refused": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Authored whole through the catalogue: every expression is written at once."
             }
           ]
         }

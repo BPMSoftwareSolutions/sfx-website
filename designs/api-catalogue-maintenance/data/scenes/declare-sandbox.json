@@ -18,41 +18,33 @@
   "sejWorld": {
     "run-code-on-examples": {
       "id": "run-code-on-examples",
-      "given": [
-        {
-          "name": "file"
-        },
-        {
-          "name": "sha256"
-        },
-        {
-          "name": "language"
-        },
-        {
-          "name": "examples"
-        }
-      ],
+      "shape": "command",
+      "intent": "Answer run-in-sandbox to the caller, as an API response.",
+      "given": [],
       "steps": [
         {
           "name": "call",
           "expression": {
+            "op": "path",
+            "path": ""
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
             "op": "object",
             "fields": {
-              "file": {
-                "op": "path",
-                "path": "file"
+              "contractId": {
+                "op": "literal",
+                "value": "api-response.v1"
               },
-              "sha256": {
-                "op": "path",
-                "path": "sha256"
+              "status": {
+                "op": "literal",
+                "value": 200
               },
-              "language": {
+              "body": {
                 "op": "path",
-                "path": "language"
-              },
-              "examples": {
-                "op": "path",
-                "path": "examples"
+                "path": "call"
               }
             }
           }
@@ -66,11 +58,25 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "call.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "RAN"
+              "value": 200
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example request",
+          "given": {
+            "example": "request"
+          },
+          "answers": {
+            "call": {
+              "target": "run-in-sandbox",
+              "returned": true
             }
           }
         }

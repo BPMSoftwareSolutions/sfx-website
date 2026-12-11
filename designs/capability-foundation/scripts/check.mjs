@@ -205,7 +205,7 @@ for (let i = 0; i <= beats.length; i++) {
   // Every step that builds or updates a circuit shows what it did to the expressions, no exception.
   const doing = r.executions.find((x) => x.key === s.through);
   if (i && L.builds.includes(doing?.capability))
-    assert(v.strip && (v.strip.unchanged || v.strip.expressions.length), u.id + ' beat ' + i + ': ' + s.through + ' builds or updates a circuit and shows no transformation');
+    assert(v.strip?.view, u.id + ' beat ' + i + ': ' + s.through + ' builds or updates a circuit and shows no transformation');
   if (i) {
     assert.equal(v.estate.chips.at(-1).key, s.through);
     encountered.add(s.run + '/' + s.through);

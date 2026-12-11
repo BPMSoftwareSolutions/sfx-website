@@ -10,7 +10,7 @@ import { btn, choices, icon, input } from '../../circuit-maintenance/js/lens.js'
 import { activeOf, commandOf, findingsOf, findingsOfCommand, foundationOf, genOf, newCommandOf, receiptOf, routeKey, short, stateOf } from './model.js';
 import { fill as words } from './sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
-import { programOfCircuit, sejOf, templateOf, trialOfCircuit } from './sej-view.js';
+import { programOfCircuit, sejOf, stripsOf, templateOf, trialOfCircuit } from './sej-view.js';
 import { artWord, picHtml, rowTile } from './art.js';
 import { declOf, digestOf } from './declare.js';
 import { componentSejOf } from './declare-draw.js';
@@ -274,8 +274,10 @@ export function editorOf(S, D, o = {}) {
     body.push(`<div class="fld"><span>${esc(W.new.domain)}</span>${choices(S, 'domain', Object.entries(K.domains).map(([value, v]) => ({ value, word: /** @type {any} */ (v).word, glyph: /** @type {any} */ (v).glyph })))}</div>`);
     body.push(method, input(S, 'path', W.new.path, { mono: true, hint: W.new.pathHint }), who(W.new.callers));
     if (draft) {
-      const trial = trialOfCircuit(D, draft.circuit), was = (() => { try { const w = JSON.parse(f['#was'] ?? 'null'); return w ? newCommandOf(D, { template: w.template, id: String(w.id ?? '').trim(), target: String(w.target ?? '').trim(), domain: f.domain, method: f.method, path: '', callers: [] }).circuit : null; } catch { return null; } })();
-      body.push(sejOf(D, { program: programOfCircuit(draft.circuit), input: o.input ?? trial.input, answers: trial.answers, was: was ? programOfCircuit(was) : null, handed: tpl.handed }));
+      // A template kept as SEJ: what the last thing typed or chosen did to the new command's source, by the shared strip (its source before it, against now).
+      const was = (() => { try { const w = JSON.parse(f['#was'] ?? 'null'); return w ? newCommandOf(D, { template: w.template, id: String(w.id ?? '').trim(), target: String(w.target ?? '').trim(), domain: f.domain, method: f.method, path: '', callers: [] }).source : null; } catch { return null; } })();
+      const trial = trialOfCircuit(D, draft.circuit);
+      body.push(draft.source ? `<div class="fld sej" data-sej>${stripsOf(D, was ? { [draft.record.id]: was } : {}, { [draft.record.id]: draft.source })}</div>` : sejOf(D, { program: programOfCircuit(draft.circuit), input: trial.input, answers: trial.answers, handed: tpl.handed }));
     }
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
     if (would.length) body.push(`<p class="ed-note">${icon('alert')}${esc(W.new.found)}</p>`, wouldList(D, would));

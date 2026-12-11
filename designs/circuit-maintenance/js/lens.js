@@ -533,8 +533,13 @@ export function editorOf(S, D) {
       body.push(head(W.create.title, K.kinds.capability.glyph));
       body.push(`<p class="ed-note">${esc(W.create.note)}</p>`);
       body.push(input(S, 'id', W.create.id, { mono: true, hint: W.create.hint }));
+      body.push(input(S, 'inputs', W.create.inputs, { mono: true, hint: W.create.inputsHint }));
+      body.push(input(S, 'stepName', W.create.step, { mono: true, hint: W.create.stepHint }));
+      body.push(input(S, 'stepCall', W.create.call, { mono: true, hint: W.create.callHint }));
       body.push(...namespaceFields(S, D));
-      body.push(foot(D, W.create.ok, !/^[a-z][a-z0-9-]*$/.test(S.form.id ?? '') || !!E.circuits[S.form.id] || !/^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$/.test(S.form.namespace || D.kinds.blank.namespace)));
+      const named = String(S.form.inputs ?? '').split(',').map((x) => x.trim()).filter(Boolean), call = String(S.form.stepCall ?? '').trim(), step = String(S.form.stepName ?? '').trim();
+      const short = named.some((n) => !/^[a-z][A-Za-z0-9]*$/.test(n)) || (!!step !== !!call) || (!!step && !/^[a-z][a-z0-9-]*$/.test(step)) || (!!call && !E.circuits[call] && !D.circuits[call]);
+      body.push(foot(D, W.create.ok, short || !/^[a-z][a-z0-9-]*$/.test(S.form.id ?? '') || !!E.circuits[S.form.id] || !/^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$/.test(S.form.namespace || D.kinds.blank.namespace)));
       break;
     }
     default:

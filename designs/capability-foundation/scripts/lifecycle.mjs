@@ -11,7 +11,7 @@ export function validator() {
   const a = new Ajv({ strict: false, allErrors: true, code: { source: true, esm: true } });
   a.addFormat('date-time', /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
   for (const [dir, names] of [
-    ['../circuit-maintenance', 'circuit run scene'],
+    ['../circuit-maintenance', 'circuit run scene sej-source sej-edit'],
     ['../api-catalogue-maintenance', 'story look'],
     ['.', 'candidates bindings lifecycle circuit uses run scene needs view kinds surface look story screens'],
   ])
@@ -69,7 +69,7 @@ export function data() {
     ].map((p) => [p.split('/').pop().slice(0, -5), p]),
   );
   d.circuits = Object.fromEntries(Object.entries(d.paths).map(([id, p]) => [id, read('../../' + p)]));
-  d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds']);
+  d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej']);
   d.languages = { json: read('../coding-agent/data/languages.json').languages.json };
   const needs = new Map();
   for (const f of d.lifecycle.foundations)

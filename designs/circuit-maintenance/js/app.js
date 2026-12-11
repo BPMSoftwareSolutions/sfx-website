@@ -193,6 +193,16 @@ function writeOutcome(S, D, cap, id, classification, sejText) {
   return edit(S1, r.edits, D);
 }
 
+/**
+ * What scaffoldSej takes for a new capability, from what the person names it with: its inputs (each a string, required) and its first step
+ * with the provider it calls, which takes every field that provider's input contract declares. @param {any} S @param {any} D
+ */
+export function newScaffoldOf(S, D) {
+  const f = S.form, name = String(f.stepName ?? '').trim(), call = String(f.stepCall ?? '').trim(), p = S.E.circuits[call] ?? D.circuits[call];
+  const given = String(f.inputs ?? '').split(',').map((x) => x.trim()).filter(Boolean).map((n) => ({ name: n, type: 'string' }));
+  return { id: String(f.id ?? '').trim(), given, calls: name && call ? [{ name, provider: call, takes: (p?.given?.fields ?? []).filter(live).map((/** @type {any} */ x) => x.name) }] : [], outcomes: [] };
+}
+
 /** What a commit does for each editor. @param {any} S @param {any} D @returns {any} */
 function commit(S, D) {
   const ed = S.editor, cap = S.cap, f = S.form;
@@ -344,8 +354,10 @@ function commit(S, D) {
       break;
     }
     case 'new': {
-      const id = f.id;
-      const next = edit(S, [{ verb: 'create', cap: id }, ...(f.namespace && f.namespace !== D.kinds.blank.namespace ? [{ verb: 'set', cap: id, kind: 'capability', field: 'namespace', value: f.namespace }] : [])], D);
+      // A new capability starts scaffolded in SEJ from what it is named with: its inputs, and the provider its first step calls (scaffoldSej).
+      const spec = newScaffoldOf(S, D), id = spec.id;
+      let next = edit(S, [{ verb: 'create', cap: id }, ...(f.namespace && f.namespace !== D.kinds.blank.namespace ? [{ verb: 'set', cap: id, kind: 'capability', field: 'namespace', value: f.namespace }] : []), ...spec.given.map((/** @type {any} */ g) => ({ verb: 'add', cap: id, kind: 'field', value: { ...g, required: true } }))], D);
+      for (const st of scaffoldSej(spec).steps) next = writeStep(next, D, id, st.name, st.provider, JSON.stringify(st.expression));
       return { ...next, view: 'circuit', cap: id, trail: [id], sel: null, editor: null, panel: null, form: {} };
     }
     default:

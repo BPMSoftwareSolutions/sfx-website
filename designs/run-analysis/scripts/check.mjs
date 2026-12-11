@@ -15,11 +15,14 @@
  *     every circuit the design holds; and every scene that draws a circuit has a beat where the person clicks one of its components;
  *   - Open as SQL answers what the explorer shows: at every step of every scene where the explorer is open, its query run on the design's
  *     database returns the same page, in the same order, and counts the same whole;
+ *   - every beat whose action builds or updates a circuit (data/commands.json builds) carries its edits to the SEJ, they apply to the scene's
+ *     starting sources (each the capability circuit maintenance's data/circuits keeps, with the fixture's pins), and the beat shows circuit
+ *     maintenance's shared strip of what it did, no other; a beat that carries none draws none;
  *   - the T-SQL engine answers every vector in data/sql-vectors.json (scripts/sql-check.mjs).
  *
  *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
  *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
- *   sections: contracts data agent names glyphs words scenes speech reveal steps sql engine
+ *   sections: contracts data agent names glyphs words scenes speech reveal steps sej sql engine
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,6 +54,8 @@ if (on('contracts') || on('data') || on('agent')) {
   const found = [];
   const files = fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'));
   const schemas = files.map((f) => /** @type {[string, any]} */ ([f, JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'))]));
+  // Circuit maintenance's SEJ source and edit contracts, which a scene's starting sources and its beats' edits are held to.
+  for (const c of ['sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
   for (const [, s] of schemas) ajv.addSchema(s);
   for (const [f, s] of schemas) {
     const n = f.replace('.draft.schema.json', '');
@@ -255,6 +260,43 @@ if (on('sql')) {
     }
   }
   report(`Open as SQL answers what the explorer shows at all ${n} explorer steps`, found);
+}
+
+// ------------------------------------------------------------------ every step that builds or updates a circuit shows what it did to the SEJ
+if (on('sej')) {
+  const { applySejEdits } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
+  const { stripOfWorld, stripHtmlOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
+  const { worldAt, stripAt } = await import('../js/scene.js');
+  const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+  const found = [];
+  let edited = 0;
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    // The starting sources are the capabilities as circuit maintenance keeps them: their inputs, and each call with its provider, a pinned model where the fixture pins one.
+    for (const [key, src] of Object.entries(scene.sejWorld ?? {})) {
+      const c = D.circuits[key], pins = D.fixture.pins[key] ?? {};
+      if (!c) { found.push(`${id}: ${key} is no circuit circuit maintenance keeps`); continue; }
+      const want = { given: c.given.fields.map((/** @type {any} */ f) => f.name), steps: c.operations.map((/** @type {any} */ o) => [o.name, pins[o.name]?.model ?? o.provider]) };
+      const got = { given: /** @type {any} */ (src).given.map((/** @type {any} */ f) => f.name), steps: /** @type {any} */ (src).steps.map((/** @type {any} */ s) => [s.name, s.provider]) };
+      if (JSON.stringify(want) !== JSON.stringify(got)) found.push(`${id}: ${key}'s source is not its circuit with the fixture's pins`);
+    }
+    let w = scene.sejWorld ?? {};
+    for (const [k, b] of beatsOf(scene).entries()) {
+      const builds = b.do.some((/** @type {any} */ a) => D.commands.builds.some((/** @type {string} */ t) => String(a.choose ?? a.click ?? '').startsWith(t)));
+      const edits = b.sej ?? [];
+      if (builds && !edits.length) found.push(`${id}#${b.id}: builds or updates a circuit but carries no edits`);
+      const w0 = w;
+      try { w = applySejEdits(w, edits); } catch (e) { found.push(`${id}#${b.id}: its edits don't apply: ${/** @type {Error} */ (e).message}`); continue; }
+      const html = stripAt(D, scene, k);
+      if (!edits.length) { if (html) found.push(`${id}#${b.id}: changes nothing but draws a strip`); continue; }
+      edited += 1;
+      const items = stripOfWorld(w0, w, { D: D.cm });
+      if (!items.length) found.push(`${id}#${b.id}: carries edits that change nothing`);
+      for (const it of items) if (!html.includes(stripHtmlOf(it, { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) }))) found.push(`${id}#${b.id}: the strip under its work is not the shared strip of ${it.cap}`);
+      // A binding chosen on the screen is the binding the edit makes.
+      for (const a of b.do) for (const e of edits) if (e.bind && String(a.choose ?? '') === `nr:bind:${e.bind.step}` && a.value !== e.bind.provider) found.push(`${id}#${b.id}: chooses ${a.value} but binds ${e.bind.provider}`);
+    }
+  }
+  report(`every beat that builds or updates a circuit carries its edits to the SEJ, ${edited} of them, each applying and showing circuit maintenance's shared strip under its work`, found);
 }
 
 // ------------------------------------------------------------------ the T-SQL engine

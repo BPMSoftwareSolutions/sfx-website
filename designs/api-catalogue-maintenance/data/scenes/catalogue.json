@@ -18,6 +18,7 @@
     "host"
   ],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "catalogue",
@@ -180,10 +181,83 @@
         },
         {
           "id": "added",
-          "say": "Added: a chip of its own, holding the circuit it starts with.",
+          "say": "Added. Its expressions are written first, the request handed on whole and the answer it returns, and its circuit is drawn from them as a chip of its own.",
           "do": [
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-mcp-catalogue",
+              "create": {
+                "id": "read-mcp-catalogue",
+                "shape": "command",
+                "intent": "Answer read-mcp-catalog to the caller, as an API response.",
+                "given": [],
+                "steps": [
+                  {
+                    "name": "call",
+                    "provider": "read-mcp-catalog",
+                    "expression": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  },
+                  {
+                    "name": "answer",
+                    "expression": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 200
+                        },
+                        "body": {
+                          "op": "path",
+                          "path": "call"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RETURNED",
+                    "classification": "success",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "answer.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 200
+                      }
+                    }
+                  }
+                ],
+                "examples": [
+                  {
+                    "label": "An example request",
+                    "given": {
+                      "example": "request"
+                    },
+                    "answers": {
+                      "call": {
+                        "target": "read-mcp-catalog",
+                        "returned": true
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },

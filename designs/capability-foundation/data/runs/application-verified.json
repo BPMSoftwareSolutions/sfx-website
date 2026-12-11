@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "application-verified",
   "use": "application",
-  "digest": "sha256:3f7c03bd70e6e7c32b702cb143ee5dd292a41def1817336765613d353fb46945",
+  "digest": "sha256:7a8e7173a41bf180847d6ae52d8144a49bf06a95ebd318a9ce06310d698de837",
   "follows": {
     "run": "application-held",
     "from": "verify",
@@ -114,7 +114,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:644af8a2f83ac181a72c102b4cad547da057381384ab018111f5d5d2ef7b3781",
+        "digest": "sha256:b52d5f97febf9523b87632c40ae2d28ebeee379aad575507b0afe5900de3624e",
         "previous": "sha256:85b0b45840186a8d5b761e986f4c693a1930a429476bddf4e1b1cc93479a8d40"
       }
     },
@@ -131,8 +131,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:f24e96dc3863d3469d35e92fc4800bcf9e6ee7761f1aa929f5aef88ce5ccdc83",
-        "previous": "sha256:644af8a2f83ac181a72c102b4cad547da057381384ab018111f5d5d2ef7b3781"
+        "digest": "sha256:dc14493bf8d7ae21421f1b7c6ea630fae81e3cef284565ec3d347705156ff7b2",
+        "previous": "sha256:b52d5f97febf9523b87632c40ae2d28ebeee379aad575507b0afe5900de3624e"
       }
     },
     {
@@ -148,8 +148,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:3548293a827d93976cbbc3e4dae2c36cdd235e2408b86c615000ffd938eb50fd",
-        "previous": "sha256:f24e96dc3863d3469d35e92fc4800bcf9e6ee7761f1aa929f5aef88ce5ccdc83"
+        "digest": "sha256:3bfadc5959205cc94b9d1968c485256263b4ab2c3eafd05bbc2166263f725b8e",
+        "previous": "sha256:dc14493bf8d7ae21421f1b7c6ea630fae81e3cef284565ec3d347705156ff7b2"
       }
     },
     {
@@ -166,8 +166,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:386d0e4adbd8346f2bbe43a054b7b347854b4b154790d9fc31a9f11a91239ad0",
-        "previous": "sha256:3548293a827d93976cbbc3e4dae2c36cdd235e2408b86c615000ffd938eb50fd"
+        "digest": "sha256:dedb645cafc0f4af545a51077301c41ee0847ce5dbda0876d8fa098021c2f973",
+        "previous": "sha256:3bfadc5959205cc94b9d1968c485256263b4ab2c3eafd05bbc2166263f725b8e"
       }
     },
     {
@@ -197,8 +197,8 @@
       "receipt": {
         "id": "r-rerun",
         "kind": "sandbox-run.v1",
-        "digest": "sha256:04fb5b098cfaf2b154837966dc4efdfa6b0ec01a1d41a711c429afb174f86d4f",
-        "previous": "sha256:386d0e4adbd8346f2bbe43a054b7b347854b4b154790d9fc31a9f11a91239ad0"
+        "digest": "sha256:5e776b2692935098375101f82f7e45a1547a314b613a8a20d1dde930860033a3",
+        "previous": "sha256:dedb645cafc0f4af545a51077301c41ee0847ce5dbda0876d8fa098021c2f973"
       }
     },
     {
@@ -229,8 +229,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:2fc3841da9655a013b35997f1b3fa626affce96bd38e21efe67f67899dd2f864",
-        "previous": "sha256:04fb5b098cfaf2b154837966dc4efdfa6b0ec01a1d41a711c429afb174f86d4f"
+        "digest": "sha256:f173bb385889c6042ed3fd029b8bc21a7c618cb58668b2317571937f6f130487",
+        "previous": "sha256:5e776b2692935098375101f82f7e45a1547a314b613a8a20d1dde930860033a3"
       }
     },
     {
@@ -247,8 +247,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:2024280d87501a79d2b26ae7c27cdaa25338e60d2f0c09dbe6a2e06570595d38",
-        "previous": "sha256:2fc3841da9655a013b35997f1b3fa626affce96bd38e21efe67f67899dd2f864"
+        "digest": "sha256:0ba48d5816ff738a93c09e19d4d514a3af7f4fde0f39fdbe9abbdf7be84f6a25",
+        "previous": "sha256:f173bb385889c6042ed3fd029b8bc21a7c618cb58668b2317571937f6f130487"
       }
     }
   ],
@@ -299,14 +299,14 @@
       "sej": [
         {
           "word": "Its step service",
-          "at": "/operations/service/configuration/expression",
+          "at": "/steps/service/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/0/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/steps/0/expression"
           },
           "example": {
             "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/fixtures/0/input"
+              "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/examples/0/given"
             }
           },
           "answer": {
@@ -548,50 +548,50 @@
         },
         {
           "word": "Its step group",
-          "at": "/operations/group/configuration/expression",
+          "at": "/steps/group/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/1/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/steps/1/expression"
           }
         },
         {
           "word": "Its step paired",
-          "at": "/operations/paired/configuration/expression",
+          "at": "/steps/paired/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/2/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/steps/2/expression"
           }
         },
         {
           "word": "Its step agree",
-          "at": "/operations/agree/configuration/expression",
+          "at": "/steps/agree/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/3/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/steps/3/expression"
           }
         },
         {
           "word": "Its step verified",
-          "at": "/operations/verified/configuration/expression",
+          "at": "/steps/verified/expression",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/4/expression"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/steps/4/expression"
           }
         },
         {
           "word": "What selects SAME",
-          "at": "/then/variants/SAME/when",
+          "at": "/outcomes/SAME/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/outcomes/0/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/outcomes/0/when"
           }
         },
         {
           "word": "What selects DIFFERS",
-          "at": "/then/variants/DIFFERS/when",
+          "at": "/outcomes/DIFFERS/when",
           "before": null,
           "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/outcomes/1/when"
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/outcomes/1/when"
           }
         }
       ]

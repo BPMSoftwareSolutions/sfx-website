@@ -3,7 +3,8 @@ import '../../api-catalogue-maintenance/js/prototype.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { drawCircuit, esc as e } from '../../circuit-maintenance/js/draw.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
-import { editOf, paintOf, codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
+import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
+import { stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
 import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
@@ -343,33 +344,12 @@ function lens() {
     '</div></aside>'
   );
 }
-// The step's transformation of the expressions, under the step's own line at every step that builds or updates a circuit: each change at its pointer,
-// before beside after, then each expression in colour with what it answers on its example; the whole set opens from it.
+// The step's transformation of the expressions, under the step's own line at every step that builds or updates a circuit, drawn by the
+// shared strip (circuit maintenance's js/sej-strip.js) with its words; every expression the step names opens from it.
+const stripOf = (view) => stripHtmlOf(view, { D: d.engine, W: d.engine.surface.panels.strip, paint: (l, t) => paintOf(d, l, t) });
 function strip() {
   const z = v.strip;
-  if (!z) return '';
-  if (z.unchanged) return '<section class="strip"><h3>' + icon('braces') + e(F.stripNone) + '</h3></section>';
-  const side = (word, x) => '<div><small>' + e(word) + '</small>' + (x === null ? '<p>' + e(F.removed) + '</p>' : codeOf(d, x)) + '</div>';
-  const shown = z.changes.length
-    ? z.changes.map((c) => '<div><em>' + e(c.at) + '</em><div class="sej-pair">' + side(F.before, c.before) + side(F.after, c.after) + '</div></div>')
-    : z.expressions.slice(0, 4).map(
-        (x) =>
-          '<div><em>' +
-          e(x.word) +
-          '</em>' +
-          side(x.before === null ? F.written : F.after, x.after) +
-          ('answer' in x ? '<p>' + e(F.answers) + ' ' + inlineOf(d, x.answer) + '</p>' : '') +
-          '</div>',
-      );
-  return (
-    '<section class="strip"><h3>' +
-    icon('braces') +
-    e(F.strip) +
-    '</h3>' +
-    shown.join('') +
-    btn('sej:' + z.work, 'expand', F.stripAll) +
-    '</section>'
-  );
+  return z ? '<section class="lc-strip">' + stripOf(z.view) + btn('sej:' + z.work, 'expand', F.stripAll) + '</section>' : '';
 }
 function workDetail(x, current) {
   const w = x.work,
@@ -659,48 +639,7 @@ function showModal() {
     return;
   }
   if (z?.is === 'sej') {
-    // Each expression in colour where it sits: before and after side by side where the work changed it, then the example it was
-    // previewed on and what it answered, as the kernels evaluate it.
-    const side = (word, x) => '<div><small>' + e(word) + '</small>' + codeOf(d, x) + '</div>';
-    modal(
-      F.sej + ' · ' + z.word,
-      (z.changes.length
-        ? '<section class="sej-x sej-changes"><h3>' +
-          e(F.changed) +
-          '</h3>' +
-          z.changes
-            .map(
-              (c) =>
-                '<div><em>' + e(c.at) + '</em><div class="sej-pair">' + side(F.before, c.before) + side(F.after, c.after) + '</div></div>',
-            )
-            .join('') +
-          '</section>'
-        : '') +
-      z.expressions
-        .map(
-          (x) =>
-            '<section class="sej-x"><h3>' +
-            e(x.word) +
-            ' <em>' +
-            e(x.at) +
-            '</em></h3>' +
-            (x.source ? btn('frame:' + x.source, 'external', openWord(W, x.source)) : '') +
-            (x.before === null
-              ? side(F.written, x.after)
-              : '<div class="sej-pair">' + side(F.before, x.before) + side(F.after, x.after) + '</div>') +
-            '<div class="sej-try"><small>' +
-            e(F.example) +
-            '</small>' +
-            codeOf(d, x.example) +
-            '<p>' +
-            e(F.answers) +
-            ' ' +
-            inlineOf(d, x.answer) +
-            (x.was === undefined ? '' : ' · ' + e(F.was) + ' ' + inlineOf(d, x.was)) +
-            '</p></div></section>',
-        )
-        .join(''),
-    );
+    modal(F.sej + ' · ' + z.word, z.sources.map((x) => btn('frame:' + x, 'external', openWord(W, x))).join('') + stripOf(z.view));
     return;
   }
   if (z?.is === 'decision') {

@@ -127,7 +127,7 @@
       "beats": [
         {
           "id": "edit-open",
-          "say": "While the agent reruns the examples, the engineer opens the edit: the exact before and after, revision 1 beside revision 2. The screen stays where they are.",
+          "say": "While the agent reruns the examples, the engineer opens the edit. It shows what changed in the decision's expression, before and after, and what each example now comes to. The screen stays where they are.",
           "do": [
             {
               "click": "open:c1.1/edited"
@@ -136,7 +136,7 @@
         },
         {
           "id": "pointer",
-          "say": "One level deeper: the SEJ pointer that changed, each side's expression at that pointer.",
+          "say": "One level deeper, the same change again, named by where it sits in the expression.",
           "do": [
             {
               "click": "open:c1.1/edited/pointer"

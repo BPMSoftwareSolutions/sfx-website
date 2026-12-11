@@ -9,7 +9,7 @@
  *
  *   ?scene=<id>&at=<beat, 0 the start>&play=0 (paused)&guided=1 (your turn)    keys: Space play or pause, ← →, R restart, C captions, Esc leave
  */
-import { beatsOf, replay, keyCmd } from './scene.js';
+import { beatsOf, replay, keyCmd, stripAt } from './scene.js';
 import { selectCmd } from './app.js';
 import { esc, icon, word } from './ui.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
@@ -56,11 +56,20 @@ export function mount(ra, q) {
 
   // ---------------------------------------------------------------- the bar
 
+  // What the beat did to the SEJ, under its work while it plays (js/scene.js stripAt).
+  const strip = document.createElement('aside');
+  strip.className = 'pl-strip';
+  strip.hidden = true;
+  document.body.appendChild(strip);
+  let stripK = NaN;
+
   function draw() {
     const b = cur >= 0 ? beats[cur] : null;
     const shown = busy >= 0 ? beats[busy] : b;
     const ch = shown ? scene.chapters[shown.chapter] : null;
     const ended = cur === beats.length - 1 && busy < 0;
+    const k = busy >= 0 ? busy : cur;
+    if (k !== stripK) { stripK = k; const said = stripAt(D, scene, k); strip.hidden = !said; morph(strip, said); }
     const say = shown ? shown.say : scene.about;
     let i = 0;
     const scrub = scene.chapters.map((/** @type {any} */ c, /** @type {number} */ ci) => {

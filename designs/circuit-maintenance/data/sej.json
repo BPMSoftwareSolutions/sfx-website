@@ -36,6 +36,93 @@
       "target": "executionTarget",
       "request": "dispatchRequest",
       "result": "result"
+    },
+    "shapes": {
+      "command": {
+        "about": "A catalogue command, as the API catalogue's templates and the estate's own circuits draw a call: a request composed on the transformation port by a step named prepare, the call sent through the generic capability invocation to its target, and its answer mapped by the steps after it.",
+        "names": {
+          "request": "prepare",
+          "call": "{step}"
+        },
+        "slots": {
+          "request": "{cap}-prepare",
+          "call": "{cap}-{step}",
+          "value": "{cap}-{step}"
+        },
+        "compose": {
+          "executionTarget": {
+            "op": "literal",
+            "value": "{provider}"
+          },
+          "executionNamespace": {
+            "op": "literal",
+            "value": "sidefx:capabilities"
+          },
+          "executionScenario": {
+            "op": "literal",
+            "value": "{provider}"
+          },
+          "inputType": {
+            "op": "literal",
+            "value": "json"
+          }
+        },
+        "invoke": {
+          "provider": "generic-capability-invocation",
+          "dispatch": true,
+          "role": "platform"
+        },
+        "binding": {
+          "providerId": "generic-capability-invocation",
+          "authoritySource": "DATABASE",
+          "capabilityIdPath": "executionTarget",
+          "namespacePath": "executionNamespace",
+          "scenarioPath": "executionScenario",
+          "requestPath": "dispatchRequest",
+          "resultPath": "result",
+          "lineageMode": "retain-nested-execution"
+        }
+      },
+      "author": {
+        "about": "The catalogue's authoring, as its template draws it: each call's request composed by a step named for it (compile for the composer, the rest after their call), on the transformation port, with the target and namespace only; each call through the generic capability invocation.",
+        "names": {
+          "request": {
+            "compose": "compile",
+            "*": "{step}-request"
+          },
+          "call": "{step}"
+        },
+        "slots": {
+          "request": "{cap}-{request}",
+          "call": "{cap}-{step}",
+          "value": "{cap}-{step}"
+        },
+        "compose": {
+          "executionTarget": {
+            "op": "literal",
+            "value": "{provider}"
+          },
+          "executionNamespace": {
+            "op": "literal",
+            "value": "sidefx:capabilities"
+          }
+        },
+        "invoke": {
+          "provider": "generic-capability-invocation",
+          "dispatch": true,
+          "role": "platform"
+        },
+        "binding": {
+          "providerId": "generic-capability-invocation",
+          "authoritySource": "DATABASE",
+          "capabilityIdPath": "executionTarget",
+          "namespacePath": "executionNamespace",
+          "scenarioPath": "executionScenario",
+          "requestPath": "dispatchRequest",
+          "resultPath": "result",
+          "lineageMode": "retain-nested-execution"
+        }
+      }
     }
   },
   "holders": {
@@ -91,6 +178,17 @@
       "answers"
     ],
     "drawn": [
+      {
+        "of": "inputs",
+        "line": [
+          {
+            "w": "newInput"
+          },
+          {
+            "b": "."
+          }
+        ]
+      },
       {
         "of": "steps",
         "line": [
@@ -164,7 +262,8 @@
   },
   "scaffolds": [
     "pv-scaffold",
-    "pv-refusal"
+    "pv-refusal",
+    "new"
   ],
   "authors": [
     "sej",
@@ -172,6 +271,7 @@
     "provider-cloud",
     "provider-library",
     "provider-scraper",
-    "provider-service"
+    "provider-service",
+    "kernels"
   ]
 }

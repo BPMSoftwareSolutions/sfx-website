@@ -9,6 +9,7 @@
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120 },
     "revision": { "type": "integer", "minimum": 1 },
+    "shape": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The circuit shape it's drawn in, one of data/sej.json derives.shapes (a catalogue command is `command`: its request composed by `prepare`, its call through the generic capability invocation); with none, the default." },
     "intent": { "type": "string", "minLength": 1, "maxLength": 300 },
     "given": {
       "type": "array",
@@ -22,13 +23,14 @@
     },
     "steps": {
       "type": "array",
-      "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name.",
+      "description": "Each step is an expression: the request handed to its provider when it names one (a call, two operations on the circuit), else a value worked out (one operation). A later step reads an earlier one's answer by its name. A call kept in the estate with no request expression of its own (its request is what its binding composes, as a capability read from the estate may be) names its provider and holds no expression; nothing is invented for it.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "expression"],
+        "required": ["name"],
+        "anyOf": [{ "required": ["expression"] }, { "required": ["provider"], "properties": { "provider": { "type": "string" } } }],
         "properties": {
-          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 80 },
           "provider": { "anyOf": [{ "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$" }, { "type": "null" }] },
           "expression": { "$ref": "#/$defs/sej" }
         }

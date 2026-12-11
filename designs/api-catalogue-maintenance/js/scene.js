@@ -12,8 +12,7 @@
  */
 import { initial, step, view } from './app.js';
 import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
-import { stripHtmlOf, stripOfWorld } from '../../circuit-maintenance/js/sej-strip.js';
-import { paintOf } from '../../coding-agent/js/syntax.js';
+import { stripsOf } from './sej-view.js';
 
 /** Every beat of a scene in order, each with its chapter. @param {any} scene */
 export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ ch, /** @type {number} */ ci) => ch.beats.map((/** @type {any} */ b) => ({ ...b, chapter: ci })));
@@ -107,6 +106,5 @@ export const worldAt = (scene, k) => beatsOf(scene).slice(0, k).reduce((w, /** @
 /** What beat k did to the SEJ, drawn (js/sej-strip.js stripOfWorld, stripHtmlOf), or '' when it changes no expression. @param {any} D @param {any} scene @param {number} k */
 export function stripAt(D, scene, k) {
   if (!beatsOf(scene)[k]?.sej) return '';
-  const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
-  return stripOfWorld(worldAt(scene, k), worldAt(scene, k + 1), { D: D.engine }).map((v) => stripHtmlOf(v, { D: D.engine, W: D.surface.strip, paint })).join('');
+  return stripsOf(D, worldAt(scene, k), worldAt(scene, k + 1));
 }

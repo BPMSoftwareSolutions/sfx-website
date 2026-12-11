@@ -23,6 +23,22 @@
       "properties": {
         "ports": { "type": "object", "additionalProperties": false, "required": ["transform", "invoke"], "properties": { "transform": { "type": "string", "minLength": 1 }, "invoke": { "type": "string", "minLength": 1 } } },
         "slots": { "type": "object", "additionalProperties": false, "required": ["request", "call", "value"], "properties": { "request": { "$ref": "#/$defs/template" }, "call": { "$ref": "#/$defs/template" }, "value": { "$ref": "#/$defs/template" } } },
+        "shapes": {
+          "type": "object",
+          "description": "Named circuit shapes a source may be drawn in (its `shape`), each overriding the default where it differs: the step names (`names.request`, `names.call`, templates over {step}; a request may be named per call), the slots (templates over {cap}, {step} and {request}), the composed request's fields besides the request itself (`compose`, templates over {provider}), the invocation a call goes through (`invoke`: its provider and whether it dispatches) and the call's binding (`binding`). A catalogue command is `command`.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "about": { "type": "string", "maxLength": 600 },
+              "names": { "type": "object", "additionalProperties": false, "properties": { "request": { "anyOf": [{ "$ref": "#/$defs/template" }, { "type": "object", "description": "One request step name per call, with \"*\" a template for the rest.", "additionalProperties": { "$ref": "#/$defs/template" } }] }, "call": { "$ref": "#/$defs/template" } } },
+              "slots": { "type": "object", "additionalProperties": false, "properties": { "request": { "$ref": "#/$defs/template" }, "call": { "$ref": "#/$defs/template" }, "value": { "$ref": "#/$defs/template" } } },
+              "compose": { "type": "object", "additionalProperties": { "type": "object", "required": ["op"] } },
+              "invoke": { "type": "object", "additionalProperties": false, "properties": { "provider": { "type": "string", "minLength": 1 }, "dispatch": { "type": "boolean" }, "role": { "type": "string", "minLength": 1 } } },
+              "binding": { "type": "object" }
+            }
+          }
+        },
         "fromTemplate": {
           "type": "array",
           "description": "The ports a step template's slots are first named after, and the slot of an expression each becomes.",
@@ -79,7 +95,7 @@
             "additionalProperties": false,
             "required": ["of", "line"],
             "properties": {
-              "of": { "enum": ["steps", "bindings", "providers", "outcomes"] },
+              "of": { "enum": ["inputs", "steps", "bindings", "providers", "outcomes"] },
               "t": { "type": "string" },
               "line": {
                 "type": "array",

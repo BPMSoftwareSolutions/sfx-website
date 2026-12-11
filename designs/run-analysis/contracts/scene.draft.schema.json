@@ -16,7 +16,8 @@
     "covers": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "description": "The ideas the scene touches, as short tags." },
     "start": { "$ref": "#/$defs/start" },
     "ends": { "$ref": "#/$defs/ends" },
-    "chapters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/chapter" } }
+    "chapters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/chapter" } },
+    "sejWorld": { "type": "object", "description": "The SEJ sources on the screen when the scene starts, by key (circuit maintenance's contracts/sej-source.draft.schema.json), each the capability as circuit maintenance's data/circuits keeps it (scripts/check.mjs holds it to that circuit). The sources after a beat are this with every edit up to it applied (js/scene.js worldAt), and what the beat did is drawn under its work by circuit maintenance's shared strip (stripAt).", "additionalProperties": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json" } }
   },
   "$defs": {
     "tab": {
@@ -96,7 +97,8 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
         "say": { "type": "string", "minLength": 1, "description": "The line the narrator speaks and the caption shows." },
-        "do": { "type": "array", "items": { "$ref": "#/$defs/action" }, "description": "What the player does while the line is heard." }
+        "do": { "type": "array", "items": { "$ref": "#/$defs/action" }, "description": "What the player does while the line is heard." },
+        "sej": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json", "description": "What the beat does to the SEJ sources, as data: a beat whose action builds or updates a circuit (data/commands.json builds) carries its edits, and one that changes nothing carries none." }
       }
     },
     "chapter": {

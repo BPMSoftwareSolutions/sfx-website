@@ -32,6 +32,7 @@
   "ends": {
     "kind": "compare"
   },
+  "sejWorld": {"generate-executive-financial-report-v13":{"id":"generate-executive-financial-report-v13","given":[{"name":"objective","type":"string"},{"name":"principalId","type":"string"},{"name":"conversationId","type":"string"},{"name":"contractId","type":"string"},{"name":"payload","type":"object"}],"steps":[{"name":"operation.1","provider":"request-capability-from-objective-v3"},{"name":"operation.2","provider":"ask-system-one"},{"name":"operation.3","provider":"gpt-5-mini"},{"name":"operation.4","provider":"generate-executive-financial-report"},{"name":"operation.5","provider":"apply-declared-change"},{"name":"operation.6","provider":"read-dsl-authoring-fingerprint"},{"name":"operation.7","provider":"apply-declared-change"}],"outcomes":[]}},
   "chapters": [
     {
       "id": "where",
@@ -146,13 +147,14 @@
         },
         {
           "id": "bind",
-          "say": "Change one thing, the model operation 3 is bound to. The settings mark that binding overridden, and the request shows exactly what goes to admission.",
+          "say": "Change one thing, the model operation 3 is bound to. No expression changes, only the provider of that step, and the new model arrives through its port into the step's slot. The settings mark that binding overridden, and the request shows exactly what goes to admission.",
           "do": [
             {
               "choose": "nr:bind:operation.3",
               "value": "deepseek-flash"
             }
-          ]
+          ],
+          "sej": [{"source":"generate-executive-financial-report-v13","bind":{"step":"operation.3","provider":"deepseek-flash"}}]
         },
         {
           "id": "run",

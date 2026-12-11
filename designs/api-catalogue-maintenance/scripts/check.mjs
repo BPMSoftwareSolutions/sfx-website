@@ -114,8 +114,11 @@ const K = D.kinds;
   for (const t of K.templates) {
     const { circuit } = newCommandOf(D, { template: t.id, id: 'a-new-command', target: D.estate[0], domain: Object.keys(K.domains)[0], method: K.methods[0], path: '/a/new/command', callers: ['user'] });
     if (!v(circuit)) for (const e of v.errors ?? []) found.push(`template ${t.id}${e.instancePath}: ${e.message}`);
+    const vs = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json'));
+    const { source } = newCommandOf(D, { template: t.id, id: 'a-new-command', target: D.estate[0], domain: Object.keys(K.domains)[0], method: K.methods[0], path: '/a/new/command', callers: ['user'] });
+    if (source && !vs(source)) for (const e of vs.errors ?? []) found.push(`template ${t.id}'s source${e.instancePath}: ${e.message}`);
   }
-  report(`a new command's circuit, from each of the ${K.templates.length} templates, holds the circuit contract`, found);
+  report(`a new command's circuit, from each of the ${K.templates.length} templates, holds the circuit contract, and a template kept as SEJ holds the sej-source contract once filled`, found);
 }
 
 // ------------------------------------------------------------------ glyphs
@@ -233,7 +236,7 @@ const K = D.kinds;
         const T = K.templates.find((/** @type {any} */ x) => x.id === m.template), target = m.target ?? T.calls;
         if (!D.estate.includes(target) && !D.needed.includes(target)) found.push(`${C.id}: ${m.id} answers from ${target}, which neither the estate nor a need declares`);
         if (!K.domains[m.domain] || !C.domains.includes(m.domain)) found.push(`${C.id}: ${m.id}'s domain ${m.domain} is not one of its domains in kinds.json`);
-        const variants = T.circuit.then.variants.map((/** @type {any} */ v) => v.id);
+        const variants = (T.source?.outcomes ?? T.circuit?.then.variants ?? []).map((/** @type {any} */ v) => v.id);
         for (const f of m.fixtures) if (!variants.includes(f.outcome)) found.push(`${C.id}: ${m.id}'s fixture ends at ${f.outcome}, which its template's circuit cannot`);
       }
       if (m.kind === 'foundation' && !C.contracts[m.contract]) found.push(`${C.id}: ${m.id} adds to no contract ${m.contract}`);
@@ -256,8 +259,10 @@ const K = D.kinds;
     }
     if (m.kind === 'authored') {
       const { programOfDeclaration } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
-      const r = worked(programOfDeclaration(m.declaration), m.trial.input, m.trial.answers);
-      if (!r.selected || r.steps.some((/** @type {any} */ s) => s.refused)) found.push(`${m.id}: its declaration's SEJ selects ${r.selected ?? 'no outcome'} on its example`);
+      for (const ex of m.source.examples) {
+        const r = worked(programOfDeclaration(m.source), ex.given, Object.fromEntries(Object.entries(ex.answers ?? {}).map(([k, v]) => [k, { op: 'literal', value: v }])));
+        if (!r.selected || r.steps.some((/** @type {any} */ s) => s.refused)) found.push(`${m.id}: its declaration's SEJ selects ${r.selected ?? 'no outcome'} on its example ${ex.label}`);
+      }
     }
   }
   report('the SEJ of every command and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
@@ -267,6 +272,7 @@ const K = D.kinds;
 const { circuitDocOfSej, circuitOfSej, bindAsProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
 const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
 const { stripOfWorld } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
+const { templateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
 /** The parts a circuit document lays out as, sorted: what the circuit engine draws for it. @param {any} doc */
 const partsOf = (doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).parts.map((/** @type {any} */ p) => p.t).sort();
 /** The parts, wires and the binding a drawn svg holds, read from its markup. @param {string} svg */
@@ -373,7 +379,7 @@ const createdBy = (source) => {
       for (const a of b.do) {
         const html = view(S, D);
         // Where a scene adds a command or authors a capability, the SEJ is on the screen it does it from, in colour.
-        if (a.click === 'ok' && (S.editor?.id === 'new' || (S.editor?.id === 'fixture' && S.E.circuits[S.editor.key]?._state === 'added') || (S.editor?.make && consumerOf(S, D)?.makes.find((/** @type {any} */ m) => m.id === S.editor.make)?.kind === 'authored')) && !(html.includes('data-sej') && /class="ca-json"/.test(html))) sejFound.push(`beat ${i + 1} (${b.id}): ${S.editor.id} is committed with no SEJ on the screen`);
+        if (a.click === 'ok' && (S.editor?.id === 'new' || (S.editor?.id === 'fixture' && S.E.circuits[S.editor.key]?._state === 'added') || (S.editor?.make && consumerOf(S, D)?.makes.find((/** @type {any} */ m) => m.id === S.editor.make)?.kind === 'authored')) && !(html.includes('data-sej') && (/class="ca-json"/.test(html) || /class="strip-item" data-strip=/.test(html)))) sejFound.push(`beat ${i + 1} (${b.id}): ${S.editor.id} is committed with no SEJ on the screen`);
         screens += 1;
         const m = bad.exec(html);
         if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
@@ -403,12 +409,28 @@ const createdBy = (source) => {
         const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text), written = b.sej.filter((/** @type {any} */ e) => e.step || e.outcome).map(typed);
         if (texts.join('\u0000') !== written.join('\u0000')) bad.push(`beat ${b.id}: what it types or pastes is not its edits' expressions`);
       }
+      // Every circuit a beat adds from a template kept as SEJ is written first: the beat creates its source, and the circuit the screens hold is
+      // exactly what circuitDocOfSej resolves that source into.
+      for (const [i, b] of beats.entries()) {
+        const was = i ? after[beats[i - 1].id] : startOf(D, scene), now = after[b.id], world = worldAt(scene, i + 1);
+        for (const k of Object.keys(now.E.circuits).filter((x) => !was.E.circuits[x])) {
+          const tpl = K.templates.find((/** @type {any} */ t) => t.source && templateOf(D, now.E.circuits[k]) === t);
+          if (!tpl) continue;
+          if (!b.sej?.some((/** @type {any} */ e) => e.source === k && e.create)) { bad.push(`beat ${b.id} adds ${k} and creates no source for it`); continue; }
+          const held = JSON.stringify(now.E.circuits[k], (key, v) => (key === '_state' || key === '_edits' ? undefined : v));
+          if (held !== JSON.stringify(circuitDocOfSej(world[k], { derives: D.engine.sej.derives, ...K.engine.drawn }))) bad.push(`beat ${b.id} adds a circuit for ${k} other than the one its source creates`);
+        }
+      }
       if (scene.covers.includes('declare')) {
         // The scene's SEJ ends as each capability it authors is kept (data/sej), and each one its command calls is bound into the command's call step.
         const end = worldAt(scene, beats.length), sorted = (/** @type {any} */ x) => JSON.stringify(x, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([p], [q]) => (p < q ? -1 : 1))) : v));
         for (const dec of Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []).filter((/** @type {any} */ d) => end[d.id])) {
           if (sorted(end[dec.id]) !== sorted(dec.source)) bad.push(`its edits leave ${dec.id} other than its source, ${dec.declaration.sej.source}`);
           if (dec.bind && end[dec.command]?.steps.find((/** @type {any} */ x) => x.name === dec.bind.step)?.provider !== dec.id) bad.push(`its edits never bind ${dec.id} into ${dec.command}'s ${dec.bind.step} step`);
+          // A command written as SEJ ends as its own source: what its circuit was created from, with the capability bound in its call step.
+          const m = dec.bind ? Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.makes).find((/** @type {any} */ x) => x.id === dec.command) : null;
+          const own = m ? newCommandOf(D, { template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, callers: m.callers }).source : null;
+          if (own && sorted(end[dec.command]) !== sorted(own)) bad.push(`its edits leave ${dec.command} other than the source its circuit was created from`);
         }
       }
       report(`scene ${id}: every beat that builds or updates a circuit carries its SEJ edits, each applies and is shown under its work by the shared strip, and what is typed is its edit`, bad);

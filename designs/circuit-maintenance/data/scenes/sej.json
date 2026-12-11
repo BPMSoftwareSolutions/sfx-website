@@ -29,11 +29,23 @@
         },
         {
           "id": "name",
-          "say": "We name it, and it opens as an empty circuit. Everything it does is written as expressions in the language the kernels run, and the circuit is drawn from them.",
+          "say": "We name it with its input, the ticker, and a first step that calls the statements reader. The scaffold writes that step's request from the ticker. The expression puts the request and the call on the circuit, with the reader bound as its provider.",
           "do": [
             {
               "type": "input:id",
               "text": "assess-capital-intensity"
+            },
+            {
+              "type": "input:inputs",
+              "text": "ticker"
+            },
+            {
+              "type": "input:stepName",
+              "text": "read-statements"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "read-yahoo-financial-statements"
             },
             {
               "click": "ok"
@@ -42,10 +54,23 @@
           "sej": [
             {
               "source": "assess-capital-intensity",
-              "create": {
+              "scaffold": {
                 "id": "assess-capital-intensity",
-                "given": [],
-                "steps": [],
+                "given": [
+                  {
+                    "name": "ticker",
+                    "type": "string"
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "read-statements",
+                    "provider": "read-yahoo-financial-statements",
+                    "takes": [
+                      "ticker"
+                    ]
+                  }
+                ],
                 "outcomes": []
               }
             }
@@ -59,17 +84,13 @@
       "beats": [
         {
           "id": "ticker",
-          "say": "It takes one thing, the company's ticker, and it's required. The pattern keeps anything but a ticker out.",
+          "say": "The ticker is already a required input, so we only make it stricter. Its pattern keeps anything but a ticker out.",
           "do": [
             {
-              "click": "add:field"
+              "click": "field:ticker"
             },
             {
-              "type": "input:name",
-              "text": "ticker"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:f-pattern",
@@ -105,32 +126,23 @@
       "beats": [
         {
           "id": "read",
-          "say": "The first step calls the statements reader, a capability the catalogue already has. We name the step and what it calls, and its request is the expression we write next.",
+          "say": "Here's the request the scaffold wrote, opened from the circuit. The reader takes one field, and the scaffold filled it from the input of the same name.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:read-statements-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "read-statements"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "read-yahoo-financial-statements"
+              "wait": 600
             }
           ]
         },
         {
           "id": "request",
-          "say": "We type the request's expression into the editor, and it lands in colour. It builds an object with one member, the ticker, read from the input. The preview shows the reader gets the ticker.",
+          "say": "The expression builds an object with one member, the ticker read from the input. The preview shows the reader gets the ticker, so there's nothing left to write in it.",
           "do": [
-            {
-              "type": "input:sej",
-              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"}}}"
-            },
             {
               "type": "input:sejInput",
               "text": "{\"ticker\":\"MCD\"}"
@@ -140,36 +152,9 @@
             },
             {
               "hover": "sej-result"
-            }
-          ]
-        },
-        {
-          "id": "saved",
-          "say": "Saving it creates the step. The circuit is drawn from the expression. It shows a step that calls the statements reader, with a wire from the ticker the expression reads.",
-          "do": [
-            {
-              "click": "ok"
             },
             {
-              "wait": 900
-            }
-          ],
-          "sej": [
-            {
-              "source": "assess-capital-intensity",
-              "step": {
-                "name": "read-statements",
-                "provider": "read-yahoo-financial-statements",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "ticker": {
-                      "op": "path",
-                      "path": "ticker"
-                    }
-                  }
-                }
-              }
+              "click": "cancel"
             }
           ]
         },
@@ -682,11 +667,23 @@
         },
         {
           "id": "fractal-name",
-          "say": "We name it, and it opens as an empty circuit.",
+          "say": "We name it with the same ticker, and its first step calls the capability we just stored. The scaffold writes that request from the ticker. The expression draws the call, with the stored capability bound into its slot through its port.",
           "do": [
             {
               "type": "input:id",
               "text": "screen-capital-light-company"
+            },
+            {
+              "type": "input:inputs",
+              "text": "ticker"
+            },
+            {
+              "type": "input:stepName",
+              "text": "intensity"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "assess-capital-intensity"
             },
             {
               "click": "ok"
@@ -695,10 +692,23 @@
           "sej": [
             {
               "source": "screen-capital-light-company",
-              "create": {
+              "scaffold": {
                 "id": "screen-capital-light-company",
-                "given": [],
-                "steps": [],
+                "given": [
+                  {
+                    "name": "ticker",
+                    "type": "string"
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "intensity",
+                    "provider": "assess-capital-intensity",
+                    "takes": [
+                      "ticker"
+                    ]
+                  }
+                ],
                 "outcomes": []
               }
             }
@@ -706,17 +716,13 @@
         },
         {
           "id": "fractal-ticker",
-          "say": "It takes the same ticker.",
+          "say": "Its ticker gets the same pattern.",
           "do": [
             {
-              "click": "add:field"
+              "click": "field:ticker"
             },
             {
-              "type": "input:name",
-              "text": "ticker"
-            },
-            {
-              "click": "opt:required:yes"
+              "click": "act:edit-field"
             },
             {
               "type": "input:f-pattern",
@@ -746,25 +752,16 @@
         },
         {
           "id": "fractal-call",
-          "say": "The first step calls the capability we just stored. We name the step and the capability it calls, then type the request's expression, the ticker read from the input. Saving it draws the slot that composes the request, the slot that sends the call, and the provider. The provider is bound through its port, which is its request contract.",
+          "say": "Here's the request the scaffold wrote for that call. The expression hands the stored capability the ticker, and its port is that capability's request contract.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:intensity-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "intensity"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "assess-capital-intensity"
-            },
-            {
-              "type": "input:sej",
-              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"}}}"
+              "wait": 600
             },
             {
               "type": "input:sejInput",
@@ -777,28 +774,7 @@
               "hover": "sej-result"
             },
             {
-              "click": "ok"
-            },
-            {
-              "wait": 900
-            }
-          ],
-          "sej": [
-            {
-              "source": "screen-capital-light-company",
-              "step": {
-                "name": "intensity",
-                "provider": "assess-capital-intensity",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "ticker": {
-                      "op": "path",
-                      "path": "ticker"
-                    }
-                  }
-                }
-              }
+              "click": "cancel"
             }
           ]
         },

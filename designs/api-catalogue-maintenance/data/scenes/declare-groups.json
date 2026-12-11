@@ -18,27 +18,33 @@
   "sejWorld": {
     "read-repository-into-circuits": {
       "id": "read-repository-into-circuits",
-      "given": [
-        {
-          "name": "zip"
-        },
-        {
-          "name": "profiles"
-        }
-      ],
+      "shape": "command",
+      "intent": "Answer derive-circuit-group to the caller, as an API response.",
+      "given": [],
       "steps": [
         {
           "name": "call",
           "expression": {
+            "op": "path",
+            "path": ""
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
             "op": "object",
             "fields": {
-              "zip": {
-                "op": "path",
-                "path": "zip"
+              "contractId": {
+                "op": "literal",
+                "value": "api-response.v1"
               },
-              "profiles": {
+              "status": {
+                "op": "literal",
+                "value": 200
+              },
+              "body": {
                 "op": "path",
-                "path": "profiles"
+                "path": "call"
               }
             }
           }
@@ -52,11 +58,25 @@
             "op": "equals",
             "left": {
               "op": "path",
-              "path": "call.outcome"
+              "path": "answer.status"
             },
             "right": {
               "op": "literal",
-              "value": "GROUPED"
+              "value": 200
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "label": "An example request",
+          "given": {
+            "example": "request"
+          },
+          "answers": {
+            "call": {
+              "target": "derive-circuit-group",
+              "returned": true
             }
           }
         }
