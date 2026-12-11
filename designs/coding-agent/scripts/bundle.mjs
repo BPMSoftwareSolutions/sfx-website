@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { programsOf, cmDrawing } from './programs.mjs';
 import { readRepo } from '../js/reading.js';
 import { zipOf } from './repo-zip.mjs';
+import { sourcesOf } from './sej-sources.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
@@ -59,6 +60,14 @@ export function bundle() {
   // design's blueprint drawing reads to draw it.
   D.programs = programsOf(D.sources);
   D.cm = cmDrawing();
+  // Every capability the conversations write, as its SEJ source at each revision (circuit maintenance's sej-source contract): a line that
+  // compares two revisions draws what changed with circuit maintenance's shared strip (js/sej-strip.js stripOfSources), never a diff of its own.
+  const S = sourcesOf(D), div = D.sources.dividend.doc.build.expressions;
+  D.sej = {
+    programs: Object.fromEntries(Object.values(D.programs).map((/** @type {any} */ P) => [P.id, Object.fromEntries(P.revisions.map((/** @type {any} */ r) => [r.n, S.programSource(P.id, r.n, null)]))])),
+    subject: Object.fromEntries(D.sources.pickup.doc.revisions.map((/** @type {any} */ r) => [r.n, S.subjectSource(r.n)])),
+    dividend: div.map((/** @type {any} */ e, /** @type {number} */ i) => e.tries.map((/** @type {any} */ _t, /** @type {number} */ k) => S.dividendSource({ ...Object.fromEntries(div.slice(0, i).map((/** @type {any} */ x, /** @type {number} */ j) => [j, x.tries.length - 1])), [i]: k }))),
+  };
   // How code becomes circuits whatever its language, the profiles that read each language and framework, and each repository read by them.
   D.transform = readJson('data/transform.json');
   D.profiles = fs.existsSync(path.join(DESIGN, 'data/profiles')) ? folder('data/profiles') : {};

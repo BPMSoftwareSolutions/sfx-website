@@ -11,7 +11,7 @@
  *   ?scene=<id>&at=<beat, 0 the start>&play=0 (paused)&guided=1 (your turn)&closed=1 (details closed)
  *   keys: Space play or pause, ← →, R restart, C captions, D details closed, Esc leave
  */
-import { beatsOf, replay, leftOut } from './scene.js';
+import { beatsOf, replay, leftOut, stripAt } from './scene.js';
 import { step, keyCmd } from './app.js';
 import { esc, icon, fill } from './inspect.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
@@ -54,6 +54,12 @@ export function mount(ca, q) {
   clock.className = 'pl-clock';
   clock.hidden = true;
   document.body.appendChild(clock);
+  // What the beat did to the expressions, under its work while it plays (js/scene.js stripAt).
+  const strip = document.createElement('aside');
+  strip.className = 'pl-strip';
+  strip.hidden = true;
+  document.body.appendChild(strip);
+  let stripK = NaN;
 
   const speed = () => P.speeds[speedIx] * P.speed;
   ca.hooks.speed = speed();
@@ -67,6 +73,8 @@ export function mount(ca, q) {
     const shown = busy >= 0 ? beats[busy] : b;
     const ch = shown ? scene.chapters[shown.chapter] : null;
     const ended = cur === beats.length - 1 && busy < 0;
+    const k = busy >= 0 ? busy : cur;
+    if (k !== stripK) { stripK = k; const said = stripAt(D, scene, k); strip.hidden = !said; morph(strip, said); }
     const say = shown ? shown.say : scene.about;
     let i = 0;
     const scrub = scene.chapters.map((/** @type {any} */ c, /** @type {number} */ ci) => {

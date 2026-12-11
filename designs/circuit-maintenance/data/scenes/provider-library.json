@@ -143,7 +143,7 @@
         },
         {
           "id": "scaffold",
-          "say": "Then we scaffold the circuit that exposes it. Its outcomes come from the port, computed or not computed.",
+          "say": "Then we scaffold the circuit that exposes it. The scaffold writes its first expressions for it. They're the request to the port and what selects each outcome, and the circuit is drawn from them.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
@@ -151,14 +151,59 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "compute-internal-rate-of-return",
+              "scaffold": {
+                "id": "compute-internal-rate-of-return",
+                "given": [
+                  {
+                    "name": "values",
+                    "type": "array",
+                    "schema": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "description": "values, as internal rate of return takes it"
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "irr",
+                    "provider": "numpy-financial-irr",
+                    "takes": [
+                      "values"
+                    ]
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "COMPUTED",
+                    "step": "irr",
+                    "path": "status",
+                    "is": "COMPUTED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_COMPUTED",
+                    "step": "irr",
+                    "path": "status",
+                    "is": "NOT_COMPUTED",
+                    "classification": "failure"
+                  }
+                ]
+              }
+            }
           ]
         },
         {
           "id": "scaffold-request",
-          "say": "The scaffold wrote the step's request in S E J. It reads the series of cash flows from the capability's input and hands it to the port. On our series the preview shows exactly what the library gets.",
+          "say": "The scaffold wrote the request and put its call on the circuit. One slot composes the request and one slot calls the port's provider. It reads the series of cash flows from the capability's input. On our series the preview shows exactly what the library gets.",
           "do": [
             {
-              "click": "operation:irr"
+              "click": "operation:irr-request"
             },
             {
               "click": "act:sej"
@@ -256,6 +301,12 @@
             },
             {
               "click": "changes:submit"
+            }
+          ],
+          "sej": [
+            {
+              "source": "compute-internal-rate-of-return",
+              "drop": true
             }
           ]
         }
@@ -441,5 +492,6 @@
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

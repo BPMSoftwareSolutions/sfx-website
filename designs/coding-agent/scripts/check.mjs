@@ -74,6 +74,8 @@ const tryTo = (f, found, at) => { try { f(); } catch (e) { found.push(`${at}: ${
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 // The app's own language profile contract, which the drafted profiles are held to (contracts/languages.draft.schema.json names it by $id).
 ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts/policy/learning-source.schema.json'), 'utf8')));
+// Circuit maintenance's SEJ source and edit contracts, which a scene's world and its beats' edits are held to (contracts/scene.draft.schema.json names them by $id).
+for (const c of ['sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();
@@ -599,6 +601,64 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   }
   report('every line of every scene opens onto its object, three levels down', found);
   report('every block of code and every JSON value those objects draw is in colour, in a language its profile declares', [...new Set(colourless)]);
+}
+
+// ------------------------------------------------------------------ every step that builds or updates a circuit shows what it did to the SEJ
+{
+  const { applySejEdits, circuitDocOfSej } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
+  const { stripOfWorld, stripHtmlOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
+  const { worldAt, stripAt } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+  const { paintOf } = await import(pathToFileURL(path.join(DESIGN, 'js/syntax.js')).href);
+  const { editsOfScene } = await import(pathToFileURL(path.join(DESIGN, 'scripts/sej-sources.mjs')).href);
+  const sourceOk = ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json');
+  const cAjv = new Ajv2020({ allErrors: true, strict: false });
+  cAjv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
+  cAjv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
+  const circuitOk = cAjv.compile(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/circuit.draft.schema.json'), 'utf8')));
+  const isNode = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x) && D.cm.kernel.sej.operators.some((/** @type {any} */ o) => o.op === x.op);
+  const found = [], made = [], drawn = [], kept = [];
+  let edited = 0, sources = 0;
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    const beats = beatsOf(scene);
+    // The edits are the ones the design's own data makes: every occurrence that builds or updates a circuit (data/transform.json builds) sets its source.
+    const want = await editsOfScene(D, scene);
+    if (JSON.stringify(want.world) !== JSON.stringify(scene.sejWorld ?? {}) && want.edits.some((/** @type {any[]} */ e) => e.length)) made.push(`${id}: its starting world is not what its history built (node designs/coding-agent/scripts/sej-sources.mjs ${id})`);
+    let w = scene.sejWorld ?? {};
+    for (const [k, b] of beats.entries()) {
+      if (JSON.stringify(b.sej ?? []) !== JSON.stringify(want.edits[k])) made.push(`${id}#${b.id}: its edits are not what the occurrences landing in it make (node designs/coding-agent/scripts/sej-sources.mjs ${id})`);
+      const w0 = w;
+      try { w = applySejEdits(w, b.sej ?? []); } catch (e) { found.push(`${id}#${b.id}: its edits don't apply: ${/** @type {Error} */ (e).message}`); continue; }
+      for (const [key, src] of Object.entries(w)) if (!sourceOk?.(src)) found.push(`${id}#${b.id}: ${key} doesn't hold the source contract: ${JSON.stringify(sourceOk?.errors?.[0] ?? null)}`);
+      if (JSON.stringify(w) !== JSON.stringify(worldAt(scene, k))) found.push(`${id}#${b.id}: the world the page shows is not the start with every edit applied`);
+      // Every typed text that is an expression is exactly an edit's.
+      for (const a of b.do) if (a.type) { let x = null; try { x = JSON.parse(a.text); } catch { /* words */ } if (isNode(x) && !(b.sej ?? []).some((/** @type {any} */ e) => JSON.stringify((e.step ?? e.outcome)?.expression ?? (e.step ?? e.outcome)?.when) === JSON.stringify(x))) found.push(`${id}#${b.id}: typed an expression no edit writes`); }
+      const html = stripAt(D, scene, k);
+      if (!(b.sej ?? []).length) { if (html) found.push(`${id}#${b.id}: changes no expression but draws a strip`); continue; }
+      edited += 1;
+      const items = stripOfWorld(w0, w, { D: D.cm });
+      if (!items.length) found.push(`${id}#${b.id}: carries edits that change nothing`);
+      for (const it of items) if (!html.includes(stripHtmlOf(it, { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) }))) found.push(`${id}#${b.id}: the strip under its work is not the shared strip of ${it.cap}`);
+      if (/ data-entry=/.test(html)) found.push(`${id}#${b.id}: the strip draws a data-entry, which the screen's lines own`);
+    }
+    // What the edits leave is the capability as the design keeps it: each program's steps at its last revision, the subject's selection at its last.
+    for (const [key, src] of Object.entries(w)) {
+      sources += 1;
+      const P = D.programs[key];
+      if (P) {
+        const rev = P.revisions.at(-1);
+        for (const [step, x] of Object.entries(rev.sej)) { const st = src.steps.find((/** @type {any} */ y) => y.name === step); if (!st || JSON.stringify(st.expression) !== JSON.stringify(x)) kept.push(`${id}: ${key}'s ${step} is not its revision ${rev.n}`); }
+        for (const c of P.calls) if (src.steps.find((/** @type {any} */ y) => y.name === c.step)?.provider !== c.capability) kept.push(`${id}: ${key}'s ${c.step} is not bound to ${c.capability}`);
+      }
+      if (key === D.sources.pickup.doc.id) { const r = D.sources.pickup.doc.revisions.filter((/** @type {any} */ x) => JSON.stringify(src.steps.at(-1)?.expression?.value) === JSON.stringify(x.selection)); if (!r.length) kept.push(`${id}: ${key}'s decision is none of its revisions' selections`); }
+      // The SEJ creates the circuit: the document it resolves into holds circuit maintenance's circuit contract.
+      const doc = circuitDocOfSej(src, { derives: D.cm.sej.derives });
+      if (!circuitOk(doc)) drawn.push(`${id}: ${key}'s circuit ${circuitOk.errors?.[0]?.instancePath} ${circuitOk.errors?.[0]?.message}`);
+    }
+  }
+  report(`every beat's edits to the SEJ are the ones the design's own data makes, ${edited} beats carry them`, made);
+  report(`every beat's edits hold circuit maintenance's contracts and apply, and each beat that carries them shows circuit maintenance's shared strip of what it did under its work, no other`, found);
+  report(`the ${sources} sources the scenes leave are the capabilities as the design keeps them, at their last revision`, kept);
+  report('the circuit each source resolves into holds circuit maintenance\'s circuit contract', drawn);
 }
 
 // ------------------------------------------------------------------ every component of every drawn circuit reveals what it holds

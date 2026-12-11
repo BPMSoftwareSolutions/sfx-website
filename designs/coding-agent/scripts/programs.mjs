@@ -169,9 +169,13 @@ export function programsOf(sources) {
   return out;
 }
 
-/** What the pages read of circuit maintenance's blueprint drawing (js/layout.js, js/draw.js) and its estate view's chip sizes, by reference. */
+/**
+ * What the pages read of circuit maintenance's blueprint drawing (js/layout.js, js/draw.js) and its estate view's chip sizes, by reference,
+ * and what its shared SEJ strip (js/sej-strip.js) reads: how expressions land on the circuit and which blocks the strip shows (data/sej.json),
+ * the operators an expression may use (data/kernel.json sej.operators) and the strip's words (data/surface.json panels.strip).
+ */
 export function cmDrawing() {
   const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(DESIGN, '../circuit-maintenance', p), 'utf8'));
   const look = read('data/look.json'), surface = read('data/surface.json'), models = read('data/models.json');
-  return { authoring: { namespace: read('data/authoring.json').namespace }, kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers } };
+  return { authoring: { namespace: read('data/authoring.json').namespace }, kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers }, sej: read('data/sej.json'), kernel: { sej: { operators: read('data/kernel.json').sej.operators } }, strip: surface.panels.strip };
 }

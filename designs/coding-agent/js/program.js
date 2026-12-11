@@ -18,7 +18,7 @@ import { routeOf, lightsOf } from '../../circuit-maintenance/js/lights.js';
 import { configurationOf, selectsOf, returnOf } from '../../circuit-maintenance/js/declaration.js';
 import { run as sejRun } from './sej.js';
 import { entriesOf } from './stream.js';
-import { esc, icon, fill, pointer, sourceAt } from './inspect.js';
+import { esc, icon, fill, pointer, sourceAt, stripHtml, sejChangeOf } from './inspect.js';
 import { codeOf, inlineOf, sourceOf, languageOf } from './syntax.js';
 
 /** The kinds this module answers for. */
@@ -58,15 +58,6 @@ function sejNodes(x, at = '') {
   if (Array.isArray(x)) return x.flatMap((y, i) => sejNodes(y, `${at}/${i}`));
   const here = typeof x.op === 'string' ? [{ ptr: at || '/', node: x }] : [];
   return [...here, ...Object.entries(x).filter(([k]) => k !== 'op').flatMap(([k, v]) => sejNodes(v, `${at}/${k}`))];
-}
-
-/** The pointers of the smallest parts where b differs from a, through lets, objects and lists. @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
-export function changesOf(a, b, at = '') {
-  if (JSON.stringify(a) === JSON.stringify(b)) return [];
-  const obj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  if (!obj(a) || !obj(b) || a.op !== b.op) return [at || '/'];
-  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
-  return keys.flatMap((k) => changesOf(a[k], b[k], `${at}/${k}`));
 }
 
 /**
@@ -240,7 +231,7 @@ export function programFacts(o, ctx) {
     }
     case 'sej': {
       const r = revOf(P, n), x = r.sej[o.step], before = o.base ? revOf(P, o.base).sej[o.step] : null;
-      return { step: o.step, revision: n, base: o.base ?? null, nodes: sejNodes(x).length, changed: before ? changesOf(before, x).length : 0, note: r.note };
+      return { step: o.step, revision: n, base: o.base ?? null, nodes: sejNodes(x).length, changed: before ? sejChangeOf(ctx.D, ctx.D.sej.programs[P.id][o.base], ctx.D.sej.programs[P.id][n]).changes.length : 0, note: r.note };
     }
     case 'built': {
       const R = P.built.revisions[n], c = R.circuit;
@@ -286,17 +277,13 @@ function besideView(ctx, P, step, n) {
 }
 
 /**
- * A step's SEJ run on an example the way the kernels evaluate it (the program's own run, worked out by scripts/programs.mjs): its answer at the
- * revision, and with a base revision its answer there too, on the example the code and the circuit differed on at the base, else the program's own.
- * @param {any} ctx @param {any} P @param {string} step @param {number} n @param {number | null} base
+ * A step's SEJ run on the program's own example the way the kernels evaluate it (the program's own run, worked out by scripts/programs.mjs).
+ * @param {any} ctx @param {any} P @param {string} step @param {number} n
  */
-function previewView(ctx, P, step, n, base) {
-  const W = ctx.D.surface.program.sej;
-  const ex = (base && P.examples.find((/** @type {any} */ x) => P.built.revisions[base]?.runs[x.id] && !P.built.revisions[base].runs[x.id].parity.same)) || exampleOf(P, P.run);
-  const at = (/** @type {number} */ k) => P.built.revisions[k].runs[ex.id].values[step] ?? null;
+function previewView(ctx, P, step, n) {
+  const W = ctx.D.surface.program.sej, ex = exampleOf(P, P.run);
   const head = `<p class="ca-p"><b>${esc(fill(W.preview, { example: ex.label }))}</b></p><dl class="ca-kv"><dt>${esc(W.input)}</dt><dd>${inlineOf(ctx.D, ex.given)}</dd></dl>`;
-  if (!base) return `${head}<div class="ca-ba"><div><b>${esc(fill(W.after, { n }))}</b>${codeOf(ctx.D, at(n))}</div></div>`;
-  return `${head}<div class="ca-ba"><div><b>${esc(fill(W.before, { n: base }))}</b>${codeOf(ctx.D, at(base))}</div><div><b>${esc(fill(W.after, { n }))}</b>${codeOf(ctx.D, at(n))}</div></div>`;
+  return `${head}<div class="ca-ba"><div><b>${esc(fill(W.after, { n }))}</b>${codeOf(ctx.D, P.built.revisions[n].runs[ex.id].values[step] ?? null)}</div></div>`;
 }
 
 /**
@@ -400,11 +387,12 @@ function programNodeOf(o, ctx) {
     }
     case 'sej': {
       const r = revOf(P, n), x = r.sej[o.step], ex = exampleOf(P, P.run), run = P.built.revisions[n].runs[ex.id];
-      const before = o.base ? revOf(P, o.base).sej[o.step] : null, ptrs = before ? changesOf(before, x) : [];
+      const before = o.base ? revOf(P, o.base).sej[o.step] : null;
+      // A later revision is what changed, at its pointers, previewed on every example: circuit maintenance's shared strip, from the sources the bundle keeps.
       return {
         body: before
-          ? `${p(r.note)}${ptrs.map((q) => `<p class="ca-p"><code>${esc(q)}</code></p><div class="ca-ba"><div><b>${esc(fill(W.sej.before, { n: o.base }))}</b>${codeOf(ctx.D, pointer(before, q) ?? null)}</div><div><b>${esc(fill(W.sej.after, { n }))}</b>${codeOf(ctx.D, pointer(x, q) ?? null)}</div></div>`).join('')}${previewView(ctx, P, o.step, n, o.base)}`
-          : `${p(r.note)}${besideView(ctx, P, o.step, n)}${previewView(ctx, P, o.step, n, null)}`,
+          ? `${p(r.note)}${stripHtml(ctx.D, [sejChangeOf(ctx.D, ctx.D.sej.programs[P.id][o.base], ctx.D.sej.programs[P.id][n])])}`
+          : `${p(r.note)}${besideView(ctx, P, o.step, n)}${previewView(ctx, P, o.step, n)}`,
         more: [
           ...(before ? [rel('beside', fill(W.sej.besideWord, { n }), () => ({ body: besideView(ctx, P, o.step, n), more: [] }))] : []),
           rel('whole', fill(W.sej.whole, { n }), () => ({ body: codeOf(ctx.D, x), more: [] })),

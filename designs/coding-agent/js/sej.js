@@ -1,14 +1,13 @@
 // @ts-check
 /**
- * SEJ read for a conversation: an expression evaluated, each of its nodes traced, two revisions compared down to the smallest node that
- * changed, and an expression said in plain words. Evaluation is the circuit maintenance design's evaluator (its js/sej.js, the port of the
+ * SEJ read for a conversation: an expression evaluated, each of its nodes traced, and an expression said in plain words. What changed between
+ * two versions is circuit maintenance's shared strip's (js/sej-strip.js), never compared here. Evaluation is the circuit maintenance design's evaluator (its js/sej.js, the port of the
  * kernels' own evaluator that scripts/kernel-read.mjs holds to the kernels' vectors), so this design keeps no evaluator of its own. Pure: the
  * same in the browser and in Node.
  *
- *   import { run, traceOf, diffOf, nodeAt, wordsOf } from './sej.js';
+ *   import { run, traceOf, nodeAt, wordsOf } from './sej.js';
  *   run(x, scope)          -> { value } or { refused: code }
  *   traceOf(x, scope)      -> every node of x in evaluation order, with its pointer and what it evaluates to
- *   diffOf(a, b)           -> the pointers of the smallest nodes where b differs from a
  */
 import { evaluate } from '../../circuit-maintenance/js/sej.js';
 import './operators.js';
@@ -49,19 +48,6 @@ export function traceOf(x, scope) {
   };
   walk(x, '', true);
   return out;
-}
-
-/** The pointers of the smallest nodes where b differs from a. @param {any} a @param {any} b @param {string} [at] @returns {string[]} */
-export function diffOf(a, b, at = '') {
-  if (JSON.stringify(a) === JSON.stringify(b)) return [];
-  if (!isNode(a) || !isNode(b) || a.op !== b.op) return [at || '/'];
-  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => k !== 'op');
-  const plain = keys.filter((k) => !isNode(a[k]) && !isNode(b[k]));
-  if (plain.some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]))) return [at || '/'];
-  const changed = keys.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
-  // When most of what a node holds changed, the node changed as a whole.
-  if (changed.length > 1 && changed.length >= kids(b).length) return [at || '/'];
-  return changed.flatMap((k) => diffOf(a[k], b[k], `${at}/${k}`));
 }
 
 /** The order of an infix operator, for brackets. */

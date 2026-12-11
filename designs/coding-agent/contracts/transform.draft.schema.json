@@ -16,11 +16,19 @@
     "effects",
     "verdicts",
     "extract",
-    "operators"
+    "operators",
+    "builds"
   ],
   "properties": {
     "$schema": {
       "type": "string"
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The occurrences of a turn that build or update a circuit, by their object's kind: a beat in which one lands carries its edits to the SEJ (circuit maintenance's contracts/sej-edit.draft.schema.json), written by scripts/sej-sources.mjs and held by scripts/check.mjs, so every step that builds or updates a circuit shows what it did to the expressions.",
+      "items": { "enum": ["code", "repo", "call", "sej", "built", "group", "bind", "capability", "selection", "blueprint"] }
     },
     "about": {
       "type": "string",

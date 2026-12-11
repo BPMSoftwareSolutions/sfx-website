@@ -18,6 +18,7 @@
     "result"
   ],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "stop",
@@ -25,7 +26,7 @@
       "beats": [
         {
           "id": "ask",
-          "say": "The engineer takes the pickup example and sends it with Enter.",
+          "say": "The engineer sends the pickup example with Enter. By the time six seconds pass, the read's expression is written and its call is on the circuit.",
           "do": [
             {
               "click": "example:pickup#build"
@@ -36,7 +37,8 @@
             {
               "clock": 6
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","create":{"id":"assess-pickup-availability","given":[{"name":"store","type":"string"},{"name":"sku","type":"string"},{"name":"requested","type":"integer"}],"steps":[{"name":"read-inventory","provider":"read-store-inventory","expression":{"op":"object","fields":{"store":{"op":"path","path":"store"},"sku":{"op":"path","path":"sku"}}}}],"outcomes":[],"examples":[{"label":"Exact fit","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":1},"answers":{"read-inventory":{"found":true,"onHand":5,"reserved":4}}},{"label":"Surplus","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":3},"answers":{"read-inventory":{"found":true,"onHand":8,"reserved":2}}},{"label":"Short","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":2},"answers":{"read-inventory":{"found":true,"onHand":5,"reserved":4}}},{"label":"No record","given":{"store":"417","sku":"CAMP-STOVE-2","requested":1},"answers":{"read-inventory":{"found":false}}},{"label":"Fully reserved","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":1},"answers":{"read-inventory":{"found":true,"onHand":4,"reserved":4}}}]}}]
         },
         {
           "id": "stop",
@@ -49,12 +51,13 @@
         },
         {
           "id": "stopped",
-          "say": "It stops at the checkpoint, once the declaration it was writing is done. Nothing after it starts.",
+          "say": "It stops at the checkpoint once the declaration is done. The decision's expression and its three outcomes are on the circuit, and nothing after it starts.",
           "do": [
             {
               "clock": 3
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","step":{"name":"decide","expression":{"op":"let","bindings":{"inventory":{"op":"path","path":"read-inventory"}},"value":{"op":"if","when":{"op":"path","from":"inventory","path":"found"},"then":{"op":"if","when":{"op":"greater-than","left":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}},"right":{"op":"path","path":"requested"}},"then":{"op":"literal","value":"AVAILABLE"},"else":{"op":"literal","value":"SHORT"}},"else":{"op":"literal","value":"UNKNOWN"}}}}},{"source":"assess-pickup-availability","outcome":{"id":"AVAILABLE","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"AVAILABLE"}}}},{"source":"assess-pickup-availability","outcome":{"id":"SHORT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"SHORT"}}}},{"source":"assess-pickup-availability","outcome":{"id":"UNKNOWN","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"UNKNOWN"}}}}]
         },
         {
           "id": "resume",
@@ -88,12 +91,13 @@
         },
         {
           "id": "recovered",
-          "say": "It reconnects from its last cursor and catches up, saying how many updates it recovered.",
+          "say": "It reconnects from its last cursor and catches up. The correction to the decision's expression landed while the screen was away, and it says how many updates it recovered.",
           "do": [
             {
               "net": "up"
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/left","to":{"op":"path","path":"requested"}},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/right","to":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}}},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/then/value","to":"SHORT"},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/else/value","to":"AVAILABLE"}]
         }
       ]
     },
@@ -150,7 +154,7 @@
         },
         {
           "id": "elsewhere",
-          "say": "In the new conversation, a question is answered while the first works on.",
+          "say": "In the new conversation a question is answered. Meanwhile the first conversation's steer changes the decision's expression, so one unit stays on the shelf.",
           "do": [
             {
               "type": "input:prompt",
@@ -162,7 +166,8 @@
             {
               "clock": 3.5
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/right/left","to":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}}},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/right/right","to":{"op":"literal","value":1}}]
         },
         {
           "id": "returned",

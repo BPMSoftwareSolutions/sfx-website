@@ -44,6 +44,17 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "create": {
+                "id": "explain-financial-position",
+                "given": [],
+                "steps": [],
+                "outcomes": []
+              }
+            }
           ]
         },
         {
@@ -86,6 +97,19 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "given": {
+                "name": "ticker",
+                "type": "string",
+                "schema": {
+                  "pattern": "^[A-Z][A-Z.]{0,9}$",
+                  "description": "The company, as its exchange lists it"
+                }
+              }
+            }
           ]
         },
         {
@@ -109,6 +133,21 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "given": {
+                "name": "horizon",
+                "type": "enum",
+                "schema": {
+                  "enum": [
+                    "quarter",
+                    "year"
+                  ]
+                }
+              }
+            }
           ]
         },
         {
@@ -128,55 +167,135 @@
       "beats": [
         {
           "id": "prepare",
-          "say": "We'll begin by reading the database, through the estate's own reader on a declared data source. We write the whole statement right here, so nothing is left for later.",
+          "say": "We begin by reading the database. Typing the request to the estate's reader puts its call on the circuit. One slot composes the request and one slot calls the reader. The statement is written whole, right in the request.",
           "do": [
             {
-              "click": "add:operation"
+              "click": "capability"
             },
             {
-              "click": "opt:step:read"
+              "click": "act:write-step"
             },
             {
-              "type": "input:name",
+              "type": "input:stepName",
               "text": "prepare"
             },
             {
-              "click": "opt:source:sfx-estate-database"
+              "type": "input:stepCall",
+              "text": "sql-database-reader"
             },
             {
-              "type": "input:statement",
-              "text": "SELECT UPPER(JSON_VALUE(@input, N'$.ticker')) AS ticker, SYSUTCDATETIME() AS askedAt FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;"
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"dataSource\":{\"op\":\"literal\",\"value\":\"sfx-estate-database\"},\"statement\":{\"op\":\"literal\",\"value\":\"SELECT UPPER(JSON_VALUE(@input, N'$.ticker')) AS ticker, SYSUTCDATETIME() AS askedAt FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;\"},\"resultColumn\":{\"op\":\"literal\",\"value\":\"value\"},\"input\":{\"op\":\"path\",\"path\":\"\"}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "step": {
+                "name": "prepare",
+                "provider": "sql-database-reader",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "dataSource": {
+                      "op": "literal",
+                      "value": "sfx-estate-database"
+                    },
+                    "statement": {
+                      "op": "literal",
+                      "value": "SELECT UPPER(JSON_VALUE(@input, N'$.ticker')) AS ticker, SYSUTCDATETIME() AS askedAt FOR JSON PATH, WITHOUT_ARRAY_WRAPPER;"
+                    },
+                    "resultColumn": {
+                      "op": "literal",
+                      "value": "value"
+                    },
+                    "input": {
+                      "op": "path",
+                      "path": ""
+                    }
+                  }
+                }
+              }
             }
           ]
         },
         {
           "id": "analyze",
-          "say": "Next we call a capability that's already in the estate, the one that analyzes a financial position. It takes a ticker and ends validated, refused or with no evidence. A step before it composes that request from our own ticker.",
+          "say": "Next we call a capability that's already in the estate, the one that analyzes a financial position. Typing its request from our own ticker puts the call on the circuit. The analysis is bound into the call's slot as its provider.",
           "do": [
             {
-              "click": "add:operation"
+              "click": "capability"
             },
             {
-              "click": "opt:step:invocation"
+              "click": "act:write-step"
             },
             {
-              "type": "input:find",
+              "type": "input:stepName",
               "text": "analyze"
             },
             {
-              "click": "pick:analyze-financial-position"
+              "type": "input:stepCall",
+              "text": "analyze-financial-position"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "step": {
+                "name": "analyze",
+                "provider": "analyze-financial-position",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "ticker": {
+                      "op": "path",
+                      "path": "ticker"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
         {
           "id": "analyze-request",
-          "say": "That request is composed in S E J. It names the capability to call, then hands it the ticker, read from our own input. On McDonald's the preview shows exactly the request that goes out.",
+          "say": "Here's the request the call sends, opened from the circuit. It hands the analysis the ticker, read from our own input. On McDonald's the preview shows exactly what goes out.",
           "do": [
             {
               "click": "operation:analyze-request"
@@ -216,17 +335,47 @@
         },
         {
           "id": "explain",
-          "say": "Now we ask a model to explain the analysis, naming the role and picking the model. System One only answers typed questions, so it isn't offered for writing prose.",
+          "say": "Now we ask a model to explain the analysis. Typing the request to the model capability puts its call on the circuit, and it carries the role that holds the model's instructions. We pick the model for that role next.",
           "do": [
             {
-              "click": "add:operation"
+              "click": "capability"
             },
             {
-              "click": "opt:step:model"
+              "click": "act:write-step"
             },
             {
-              "type": "input:role",
+              "type": "input:stepName",
               "text": "explain-position"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "ask-model"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"modelRole\":{\"op\":\"literal\",\"value\":\"explain-position\"},\"modelRequest\":{\"op\":\"path\",\"path\":\"analyze\"}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\",\"analyze\":{\"status\":\"VALIDATED\"}}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "model:explain-position"
+            },
+            {
+              "click": "act:swap-model"
             },
             {
               "hover": "use:typesafe-ai"
@@ -236,6 +385,28 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "step": {
+                "name": "explain-position",
+                "provider": "ask-model",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "modelRole": {
+                      "op": "literal",
+                      "value": "explain-position"
+                    },
+                    "modelRequest": {
+                      "op": "path",
+                      "path": "analyze"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -261,23 +432,71 @@
         },
         {
           "id": "judge",
-          "say": "Then TypeSafe AI's System One judges the explanation, since it answers typed questions with a probability.",
+          "say": "Then TypeSafe AI's System One judges the explanation, since it answers typed questions with a probability. Typing its request, the explanation as the state to judge, puts the call and its role on the circuit.",
           "do": [
             {
-              "click": "add:operation"
+              "click": "capability"
             },
             {
-              "click": "opt:step:system-one"
+              "click": "act:write-step"
             },
             {
-              "type": "input:role",
+              "type": "input:stepName",
               "text": "grounding-check"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "ask-system-one"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"state\":{\"op\":\"path\",\"path\":\"explain-position\"}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\",\"explain-position\":{\"explanation\":\"Operating cash flow was ten billion.\"}}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "model:grounding-check"
+            },
+            {
+              "click": "act:swap-model"
             },
             {
               "click": "use:typesafe-ai"
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "step": {
+                "name": "grounding-check",
+                "provider": "ask-system-one",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "state": {
+                      "op": "path",
+                      "path": "explain-position"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -305,56 +524,125 @@
       "beats": [
         {
           "id": "explained",
-          "say": "Next we declare how it ends. When the judge holds the explanation grounded, the capability ends as Explained. Each outcome names what selects it, so this one is the judge answering true.",
+          "say": "Next we declare how it ends. Typing what selects Explained puts that outcome on the circuit, wired from the judge's step. It's selected when the judge answers true.",
           "do": [
             {
-              "click": "add:variant"
+              "click": "capability"
             },
             {
-              "type": "input:id",
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
               "text": "EXPLAINED"
             },
             {
-              "click": "opt:wstep:grounding-check"
+              "click": "opt:classification:success"
             },
             {
-              "type": "input:wis",
-              "text": "true"
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"grounding-check.answers.grounding-check\"},\"right\":{\"op\":\"literal\",\"value\":true}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"grounding-check\":{\"answers\":{\"grounding-check\":true}}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "outcome": {
+                "id": "EXPLAINED",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "grounding-check.answers.grounding-check"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
             }
           ]
         },
         {
           "id": "failures",
-          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded. That's the judge answering false.",
+          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded. Typing that selection, the judge answering false, puts the second outcome on the circuit.",
           "do": [
             {
-              "click": "add:variant"
+              "click": "capability"
             },
             {
-              "type": "input:id",
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
               "text": "NOT_GROUNDED"
             },
             {
               "click": "opt:classification:failure"
             },
             {
-              "click": "opt:wstep:grounding-check"
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"grounding-check.answers.grounding-check\"},\"right\":{\"op\":\"literal\",\"value\":false}}"
             },
             {
-              "type": "input:wis",
-              "text": "false"
+              "type": "input:sejInput",
+              "text": "{\"grounding-check\":{\"answers\":{\"grounding-check\":false}}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "outcome": {
+                "id": "NOT_GROUNDED",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "grounding-check.answers.grounding-check"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
             }
           ]
         },
         {
           "id": "explained-sej",
-          "say": "The form wrote what selects each outcome, and here it is. Explained is selected when the judge's answer is true. On a grounded answer the preview says yes for Explained and no for Not grounded.",
+          "say": "Here's what selects each outcome, opened from the circuit. On a grounded answer the preview says yes for Explained and no for Not grounded.",
           "do": [
             {
               "click": "variant:EXPLAINED"
@@ -927,36 +1215,69 @@
         },
         {
           "id": "no-evidence",
-          "say": "Its words also promise a No evidence outcome, which the circuit doesn't declare yet. It's selected when the analysis itself finds no evidence. Once we declare it, the capability can end in a way its page has no view for, and the check says so.",
+          "say": "Its words also promise a No evidence outcome, which the circuit doesn't declare yet. Typing that selection, the analysis reporting no evidence, puts the outcome on the circuit. Once it's there, the capability can end in a way its page has no view for, and the check says so.",
           "do": [
             {
-              "click": "add:variant"
+              "click": "capability"
             },
             {
-              "type": "input:id",
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
               "text": "NO_EVIDENCE"
             },
             {
               "click": "opt:classification:failure"
             },
             {
-              "click": "opt:wstep:analyze"
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"analyze.status\"},\"right\":{\"op\":\"literal\",\"value\":\"NO_EVIDENCE\"}}"
             },
             {
-              "type": "input:wis",
-              "text": "NO_EVIDENCE"
+              "type": "input:sejInput",
+              "text": "{\"analyze\":{\"status\":\"NO_EVIDENCE\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
             },
             {
               "click": "ok"
             },
             {
-              "wait": 1200
+              "wait": 900
+            },
+            {
+              "wait": 300
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "outcome": {
+                "id": "NO_EVIDENCE",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "analyze.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "NO_EVIDENCE"
+                  }
+                }
+              }
             }
           ]
         },
         {
           "id": "no-evidence-sej",
-          "say": "Its selection reads the analysis step's status. On an answer of no evidence the preview says yes.",
+          "say": "Here's what selects it, opened from the circuit. On an answer of no evidence the preview says yes.",
           "do": [
             {
               "click": "variant:NO_EVIDENCE"
@@ -1093,6 +1414,12 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "remove": "/given/horizon"
+            }
           ]
         },
         {
@@ -1128,7 +1455,7 @@
           "say": "The judge is handed the whole input. With the prepare step still there, its answer travels in that input beside the ticker and the analysis.",
           "do": [
             {
-              "click": "operation:grounding-check-ask"
+              "click": "operation:grounding-check-request"
             },
             {
               "click": "act:sej"
@@ -1167,6 +1494,12 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "remove": "/steps/prepare"
+            }
           ]
         },
         {
@@ -1174,7 +1507,7 @@
           "say": "Now the same binding hands the judge an input without the prepare step. The expression is the same, and what it carries is smaller.",
           "do": [
             {
-              "click": "operation:grounding-check-ask"
+              "click": "operation:grounding-check-request"
             },
             {
               "click": "act:sej"
@@ -1307,9 +1640,16 @@
             {
               "hover": "rc-stage:readback"
             }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "drop": true
+            }
           ]
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

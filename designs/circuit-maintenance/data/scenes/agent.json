@@ -119,7 +119,7 @@
         },
         {
           "id": "reuse",
-          "say": "Then it chooses what to reuse. The statements reader comes from the catalogue, and its request is written in S E J from the ticker. Checking the peers reuses this same check, and plain arithmetic is left to expressions, which we'll watch it write below.",
+          "say": "Then it chooses what to reuse. The statements reader comes from the catalogue, and its request is written as an expression from the ticker. Checking the peers reuses this same check, and plain arithmetic is left to expressions, which we'll watch it write below.",
           "do": [
             {
               "turn": "agent"
@@ -132,7 +132,7 @@
         },
         {
           "id": "reuse-sej",
-          "say": "We open the statements reader's step. Its request is written in S E J, read from the ticker, and on McDonald's the preview shows the request it sends.",
+          "say": "We open the statements reader's step. Its request is written as an expression, read from the ticker, and on McDonald's the preview shows the request it sends.",
           "do": [
             {
               "click": "bind:fetch-statements"
@@ -160,7 +160,7 @@
         },
         {
           "id": "written-sej",
-          "say": "Each binding carries that same expression, so the request every step sends is S E J too and the blueprint hides none of it.",
+          "say": "Each binding carries that same expression, so the request every step sends is an expression too and the blueprint hides none of it.",
           "do": [
             {
               "click": "look:bindings"

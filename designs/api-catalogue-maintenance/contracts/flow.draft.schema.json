@@ -18,7 +18,7 @@
         "required": ["id", "panels"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-          "panels": { "type": "array", "minItems": 1, "items": { "enum": ["note-contract", "field-id", "intent", "given", "then", "circuit", "note-write", "providers", "field-expression", "resolve", "said", "resolved", "languages", "fixture-pick", "preview", "fixtures", "checks", "note-bind", "digest", "fractal", "pointers", "bind-sej"] } }
+          "panels": { "type": "array", "minItems": 1, "items": { "enum": ["note-contract", "field-id", "intent", "given", "then", "circuit", "note-write", "providers", "field-expression", "resolve", "said", "resolved", "languages", "fixture-pick", "fixtures", "checks", "note-bind", "digest", "fractal"] } }
         }
       }
     },
@@ -43,6 +43,12 @@
       "additionalProperties": false,
       "required": ["field", "language", "rows", "indent", "match"],
       "properties": { "field": { "type": "string" }, "language": { "type": "string" }, "rows": { "type": "integer", "minimum": 1 }, "indent": { "type": "integer", "minimum": 0 }, "match": { "const": "canonical" } }
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The actions that build or update a circuit by writing its SEJ (naming a capability creates it; each expression typed or pasted writes a step or an outcome): every beat of a scene that does one carries its edits (contracts/scene.draft.schema.json sej), and scripts/check.mjs holds it. An action is its verb and its target.",
+      "items": { "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": { "type": "string" } }
     },
     "lit": { "type": "string", "pattern": "^lt-[a-z]+$", "description": "The circuit engine's light a part the last expression created gets." },
     "stage": { "type": "array", "uniqueItems": true, "items": { "enum": ["written", "providers-staged", "seen:contract", "seen:write", "seen:fixtures", "seen:checks", "seen:bind", "checks-hold"] }, "description": "What must hold before Stage is enabled." }

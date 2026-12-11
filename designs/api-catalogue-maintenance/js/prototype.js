@@ -66,7 +66,7 @@ function render(o = {}) {
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
   // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
   const editorWas = !!app.querySelector('.editor:not([data-inline])');
-  morph(app, view(S, D));
+  morph(app, view(S, D, hooks.strip));
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); if (scroll != null) below.scrollTop = scroll; else below.scrollTop = 0; }
   if (focus) {
@@ -204,7 +204,7 @@ const unpop = () => { popEl.hidden = true; };
 // ------------------------------------------------------------------ commands
 
 /** @type {{ speed: number, guard: ((el: Element) => boolean) | null, onDispatch: ((t: string) => void) | null }} */
-const hooks = { speed: 1, guard: null, onDispatch: null };
+const hooks = { speed: 1, guard: null, onDispatch: null, strip: '' };
 const speed = () => hooks.speed || 1;
 
 /** One command, as a click or a scene sends it. Returns when what it starts (a try's dot) has finished. @param {any} c @param {string} [t] */

@@ -10,7 +10,7 @@ import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
 import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
 import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
-import { profileOf, providerRequestOf, requestOf } from './declaration.js';
+import { configurationOf, profileOf, providerRequestOf, requestOf, selectsOf } from './declaration.js';
 import { rawCommit, rawFormOf, sourcePanelOf } from './raw.js';
 import { sejCommit, sejFormOf, sejStep, sejTyped } from './sejed.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
@@ -18,7 +18,7 @@ import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
 import { stripOf, stripPanelOf } from './strip.js';
-import { writtenOf, slotId } from './from-sej.js';
+import { circuitDocOfSej, slotId, scaffoldSej } from './from-sej.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -166,6 +166,33 @@ export function stepEditsOf(S, D, cap, form, afterOp) {
   return { edits, sel: t.role ? `model:${t.role.id}` : `operation:${t.ops[t.ops.length - 1].name}` };
 }
 
+/**
+ * A step written as its expression: saving it makes the step, the slots it needs (the request composed on one, the call sent from another, a
+ * value worked out on its own, as data/sej.json derives says), what it calls and the role a model's capability holds. Used by the editor's save
+ * and by a scaffold, which writes the expressions the same way.
+ * @param {any} S @param {any} D @param {string} cap @param {string} name @param {string} call @param {string} sejText
+ */
+function writeStep(S, D, cap, name, call, sejText) {
+  const made = stepEditsOf({ ...S, cap }, D, cap, { step: call ? 'invocation' : 'transform', name, target: call || null }, null);
+  const V = D.sej.derives, slotOf = (/** @type {string} */ id) => { const t = V.fromTemplate.find((/** @type {any} */ x) => slotId(x.id, { cap, step: name }) === id); return t ? slotId(V.slots[t.slot], { cap, step: name }) : id; };
+  for (const e of made.edits) { if (e.kind === 'slot') e.value = { ...e.value, id: slotOf(e.value.id) }; if (e.kind === 'operation') e.value = { ...e.value, slot: slotOf(e.value.slot) }; }
+  // A call to a model's capability (a step kind that names it in data/kinds.json `via`) also makes the role that holds its instructions and schema.
+  const asks = call ? D.kinds.steps.find((/** @type {any} */ s) => s.via === call && s.role) : null;
+  if (asks) made.edits.push({ verb: 'add', cap, kind: 'model', value: { ...fillAll(asks.role, { role: name, model: '' }), ops: [`${name}-request`, name], selection: null } });
+  const S1 = edit({ ...S, cap }, made.edits, D);
+  const r = sejCommit({ ...S1, form: { ...S1.form, sej: sejText }, editor: { id: 'sej', key: `op:${call ? `${name}-request` : name}` } }, D);
+  return edit(S1, r.edits, D);
+}
+
+/** An outcome written as the expression that selects it. @param {any} S @param {any} D @param {string} cap @param {string} id @param {string} classification @param {string} sejText */
+function writeOutcome(S, D, cap, id, classification, sejText) {
+  // An outcome the circuit's words name but its Then did not declare is declared by writing it: it leaves the list of names.
+  const named = S.E.circuits[cap]?.then?.named ?? [];
+  const S1 = edit({ ...S, cap }, [{ verb: 'add', cap, kind: 'variant', value: { id, classification } }, ...(named.includes(id) ? [{ verb: 'set', cap, kind: 'then', field: 'named', value: named.filter((/** @type {string} */ n) => n !== id) }] : [])], D);
+  const r = sejCommit({ ...S1, form: { ...S1.form, sej: sejText }, editor: { id: 'sej', key: `when:${id}` } }, D);
+  return edit(S1, r.edits, D);
+}
+
 /** What a commit does for each editor. @param {any} S @param {any} D @returns {any} */
 function commit(S, D) {
   const ed = S.editor, cap = S.cap, f = S.form;
@@ -175,26 +202,19 @@ function commit(S, D) {
     const r = pvCommit(S, D);
     let next = edit(S, r.edits, D);
     for (const w of r.direct) next = { ...next, E: writeDirect(next.E, D, w.kind, w.key, w.patch) };
+    // A new capability is scaffolded in SEJ: its first expressions are written for it (js/from-sej.js scaffoldSej), then saved like any other.
+    if (r.scaffold) { const src = scaffoldSej(r.scaffold); for (const st of src.steps) next = writeStep(next, D, r.open, st.name, st.provider, JSON.stringify(st.expression)); for (const o of src.outcomes) next = writeOutcome(next, D, r.open, o.id, o.classification, JSON.stringify(o.when)); }
     if (r.open) return { ...next, view: 'circuit', cap: r.open, trail: [r.open], from: 'providers', sel: null, editor: null, panel: null, form: {}, toast: r.toast ?? null };
     return { ...next, editor: null, form: {}, sel: r.sel, toast: r.toast ?? null };
   }
   if (isXpEditor(ed.id)) { const r = xpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel }; }
   if (ed.id === 'sej' && ed.key === 'new-step') {
-    // A step is written as its expression: the step, and what it calls, are made by saving it.
-    const name = String(f.stepName).trim(), call = String(f.stepCall ?? '').trim();
-    const made = stepEditsOf(S, D, cap, { step: call ? 'invocation' : 'transform', name, target: call || null }, null);
-    // Each step has the slots its expressions need: the request composed on one, the call sent from another, a value worked out on its own.
-    const V = D.sej.derives, slotOf = (/** @type {string} */ id) => { const t = V.fromTemplate.find((/** @type {any} */ x) => slotId(x.id, { cap, step: name }) === id); return t ? slotId(V.slots[t.slot], { cap, step: name }) : id; };
-    for (const e of made.edits) { if (e.kind === 'slot') e.value = { ...e.value, id: slotOf(e.value.id) }; if (e.kind === 'operation') e.value = { ...e.value, slot: slotOf(e.value.slot) }; }
-    const S1 = edit(S, made.edits, D);
-    const r = sejCommit({ ...S1, editor: { ...ed, key: `op:${call ? `${name}-request` : name}` } }, D);
-    return { ...edit(S1, r.edits, D), editor: null, form: {}, sel: `operation:${name}` };
+    const name = String(f.stepName).trim();
+    return { ...writeStep(S, D, cap, name, String(f.stepCall ?? '').trim(), f.sej), editor: null, form: {}, sel: `operation:${name}` };
   }
   if (ed.id === 'sej' && ed.key === 'new-outcome') {
     const id = String(f.outcomeId).trim();
-    const S1 = edit(S, [{ verb: 'add', cap, kind: 'variant', value: { id, classification: f.classification } }], D);
-    const r = sejCommit({ ...S1, editor: { ...ed, key: `when:${id}` } }, D);
-    return { ...edit(S1, r.edits, D), editor: null, form: {}, sel: `variant:${id}` };
+    return { ...writeOutcome(S, D, cap, id, f.classification, f.sej), editor: null, form: {}, sel: `variant:${id}` };
   }
   if (ed.id === 'sej') { const r = sejCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel ?? S.sel }; }
   if (ed.id === 'raw' || ed.id === 'raw-member') { const r = rawCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: ed.id === 'raw-member' ? S.sel : r.sel }; }
@@ -632,3 +652,54 @@ function editorWrap(S, D) {
   return lensEditor(S2, D);
 }
 import { editorOf as lensEditor } from './lens.js';
+
+// ------------------------------------------------------------------ a capability as its expressions (the engine's reading of the estate; the generic derivation is js/from-sej.js)
+
+/**
+ * The expressions a circuit is written as, read from the circuit as it stands (each step's expression, each outcome's selection, the request's
+ * fields). Nothing here names a capability. @param {any} E @param {any} D @param {string} cap */
+export function sourceOfWritten(E, D, cap) {
+  const c = E.circuits[cap];
+  const ops = (c.operations ?? []).filter(live);
+  const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
+    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
+    return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null };
+  });
+  return {
+    id: cap,
+    given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
+    steps,
+    outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when ? selectsOf(v.when) : null })),
+  };
+}
+
+/**
+ * The circuit its expressions create, for a capability composed here whose every step and outcome is written as an expression; null for any
+ * other. The workbench's marks (what is staged) and the capability's own words are carried over onto it.
+ * @param {any} E @param {any} D @param {string} cap
+ */
+export function writtenOf(E, D, cap) {
+  const c = E.circuits[cap];
+  if (!c || c._state !== 'added') return null;
+  const src = sourceOfWritten(E, D, cap);
+  if (src.steps.some((/** @type {any} */ s) => !s.expression) || src.outcomes.some((/** @type {any} */ o) => !o.when)) return null;
+  const doc = circuitDocOfSej(src, { namespace: c.namespace, derives: D.sej.derives });
+  // Only a circuit whose steps are the ones its expressions create is drawn from them.
+  const mine = (c.operations ?? []).filter(live).map((/** @type {any} */ o) => o.name).sort().join(), theirs = doc.operations.map((/** @type {any} */ o) => o.name).sort().join();
+  if (mine !== theirs) return null;
+  const mark = (/** @type {any[]} */ mine, /** @type {any[]} */ theirs, /** @type {string} */ key) => mine.map((x) => { const t = (theirs ?? []).find((/** @type {any} */ y) => y[key] === x[key] && live(y)); return t?._state ? { ...x, _state: t._state, ...(t._edits ? { _edits: t._edits } : {}) } : x; });
+  return {
+    ...doc,
+    namespace: c.namespace ?? doc.namespace,
+    words: c.words ?? doc.words,
+    event: c.event ?? doc.event,
+    identity: c.identity ?? doc.identity,
+    experience: c.experience ?? null,
+    emblem: c.emblem ?? null,
+    given: { ...doc.given, ...(c.given?.contract ? { contract: c.given.contract } : {}), fields: mark(doc.given.fields, c.given?.fields, 'name') },
+    operations: mark(doc.operations, c.operations, 'name'),
+    slots: mark(doc.slots, c.slots, 'id'),
+    providers: mark(doc.providers, c.providers, 'id'),
+    then: { ...doc.then, ...(c.then?.contract ? { contract: c.then.contract } : {}), named: c.then?.named ?? [], variants: mark(doc.then.variants, c.then?.variants, 'id') },
+  };
+}

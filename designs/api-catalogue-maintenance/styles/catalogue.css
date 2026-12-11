@@ -634,3 +634,6 @@ a.act { text-decoration: none; }
 .cn-ks { display: inline-flex; gap: 12px; flex-wrap: wrap; }
 .cn-ks .cn-k { width: auto; align-items: center; gap: 6px; }
 .cn-ks .cn-k b { font-size: 12.5px; font-weight: 600; }
+
+/* What the beat just played did to the SEJ (circuit maintenance's strip), at the head of the lens, under that beat's work. */
+.below > .sej-strip { margin-bottom: 12px; }

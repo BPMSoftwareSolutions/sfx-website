@@ -141,7 +141,7 @@
         },
         {
           "id": "scaffold",
-          "say": "Then we scaffold the circuit that exposes the port, with its two fields and the ways it ends.",
+          "say": "Then we scaffold the circuit that exposes the port. The scaffold writes the request from its two fields and a selection for each way it ends.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
@@ -149,14 +149,71 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-last-market-session",
+              "scaffold": {
+                "id": "read-last-market-session",
+                "given": [
+                  {
+                    "name": "market",
+                    "type": "string",
+                    "schema": {
+                      "description": "market, as the last session before a date takes it"
+                    }
+                  },
+                  {
+                    "name": "before",
+                    "type": "string",
+                    "schema": {
+                      "description": "before, as the last session before a date takes it"
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "last-session",
+                    "provider": "market-calendar-last-session",
+                    "takes": [
+                      "market",
+                      "before"
+                    ]
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "ANSWERED",
+                    "step": "last-session",
+                    "path": "status",
+                    "is": "ANSWERED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_ANSWERED",
+                    "step": "last-session",
+                    "path": "status",
+                    "is": "NOT_ANSWERED",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "MARKET_UNKNOWN",
+                    "step": "last-session",
+                    "path": "status",
+                    "is": "MARKET_UNKNOWN",
+                    "classification": "failure"
+                  }
+                ]
+              }
+            }
           ]
         },
         {
           "id": "scaffold-request",
-          "say": "The scaffold wrote the step's request in S E J. It reads the market and the date from the capability's input and hands both to the port. On our scenario the preview shows the request the service gets.",
+          "say": "The scaffold wrote the request and put its call on the circuit. One slot composes the request and one slot calls the service. It reads the market and the date from the input. On our scenario the preview shows the request the service gets.",
           "do": [
             {
-              "click": "operation:last-session"
+              "click": "operation:last-session-request"
             },
             {
               "click": "act:sej"
@@ -259,6 +316,12 @@
             {
               "click": "changes:submit"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-last-market-session",
+              "drop": true
+            }
           ]
         }
       ]
@@ -284,7 +347,7 @@
         },
         {
           "id": "carries-before",
-          "say": "Before we take the change, here's what the circuit's result carries now, written in S E J. Each member is read from the step's answer, and none of them is the early close.",
+          "say": "Before we take the change, here's what the circuit's result carries now, written as an expression. Each member is read from the step's answer, and none of them is the early close.",
           "do": [
             {
               "click": "port:market-calendar-last-session-port.v1"
@@ -326,7 +389,7 @@
         },
         {
           "id": "carries-after",
-          "say": "The new answer is carried too. The result's S E J gains one more member, read from the same step's answer, so a caller gets whether the market closes early.",
+          "say": "The new answer is carried too. The result's expression gains one more member, read from the same step's answer, so a caller gets whether the market closes early.",
           "do": [
             {
               "click": "port:market-calendar-last-session-port.v1"
@@ -374,5 +437,6 @@
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

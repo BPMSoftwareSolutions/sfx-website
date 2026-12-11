@@ -7,6 +7,7 @@
   "covers": ["attach", "construct", "call", "sej", "circuit", "parity", "difficulty", "live"],
   "tells": ["request", "progress", "difficulty", "result"],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "attach",
@@ -30,8 +31,9 @@
       "beats": [
         {
           "id": "read",
-          "say": "It reads the file: 58 lines, 19 constructs in triageTicket. One compact line, and a group of what each construct becomes. Nothing opens.",
-          "do": [{ "clock": 2 }]
+          "say": "It reads the file, and the code's returns become the outcomes' expressions. Each one puts an outcome on the circuit, though nothing it reads is written yet.",
+          "do": [{ "clock": 2 }],
+          "sej": [{"source":"triage-ticket","create":{"id":"triage-ticket","given":[{"name":"subject","type":"string"},{"name":"body","type":"string"},{"name":"tier","type":"enum"}],"steps":[],"outcomes":[{"id":"PAGE_ON_CALL","classification":"success","when":{"op":"equals","left":{"op":"path","path":"route-ticket.route"},"right":{"op":"literal","value":"PAGE_ON_CALL"}}},{"id":"QUEUE","classification":"success","when":{"op":"equals","left":{"op":"path","path":"route-ticket.route"},"right":{"op":"literal","value":"QUEUE"}}},{"id":"MANUAL","classification":"success","when":{"op":"equals","left":{"op":"path","path":"route-ticket.route"},"right":{"op":"literal","value":"MANUAL"}}}],"examples":[{"label":"Checkout is down","given":{"subject":"Checkout is down for every customer","body":"Since 09:40 every card payment fails with a 502.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"outage","urgency":"high","confidence":0.94}}}}},{"label":"Invoice export fails, enterprise","given":{"subject":"Invoice export fails for our finance team","body":"Every export since Monday stops at 40% and our month end is Friday.","tier":"enterprise"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"bug","urgency":"high","confidence":0.81}}}}},{"label":"Invoice export fails, standard","given":{"subject":"Invoice export fails","body":"Every export stops at 40%.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"bug","urgency":"high","confidence":0.86}}}}},{"label":"Charged twice","given":{"subject":"Charged twice for March","body":"Two identical charges on the 3rd.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"billing","urgency":"normal","confidence":0.9}}}}},{"label":"A W-9, please","given":{"subject":"Can you send us your W-9?","body":"Our accounts team needs it on file.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"other","urgency":"low","confidence":0.77}}}}},{"label":"Something looks off","given":{"subject":"Something looks off","body":"Not sure what happened, but the numbers seem wrong.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"bug","urgency":"normal","confidence":0.41}}}}},{"label":"The model doesn't answer","given":{"subject":"Password reset email never arrives","body":"Tried three times today.","tier":"standard"},"answers":{"classify-ticket":{"status":"PROVIDER_UNAVAILABLE"}}},{"label":"A blank subject","given":{"subject":"   ","body":"Please help","tier":"standard"},"answers":{}}]}}]
         },
         {
           "id": "code",
@@ -55,8 +57,9 @@
         },
         {
           "id": "bound",
-          "say": "It looks for what can classify a ticket and binds the model call to ask-model. The code's key and prompt leave with it: the host holds the key, and the prompt is the role's instructions.",
-          "do": [{ "clock": 1.9 }]
+          "say": "The model call's expression is written next. It hands the model its role and instructions, and the circuit gains the request slot, the call and the model as its provider. The host holds the key.",
+          "do": [{ "clock": 1.9 }],
+          "sej": [{"source":"triage-ticket","step":{"name":"classify-ticket","provider":"ask-model","expression":{"op":"object","fields":{"modelRequest":{"op":"literal","value":"Read a customer support ticket. Say what it is about, how urgent it is, and how sure you are."},"modelRole":{"op":"literal","value":"classify-ticket"}}}}}]
         },
         {
           "id": "call",
@@ -71,8 +74,9 @@
       "beats": [
         {
           "id": "sej",
-          "say": "It writes the routing rules as SEJ: route-ticket, at revision 1. The engineer opens it: the SEJ as written, beside the code it came from, run on the example.",
-          "do": [{ "clock": 2.5 }, { "click": "open:c1.1/sej1" }]
+          "say": "It writes the routing rules as one expression. It puts the routing step on the transformation port, and every example gets its route. The engineer opens it beside the code it came from.",
+          "do": [{ "clock": 2.5 }, { "click": "open:c1.1/sej1" }],
+          "sej": [{"source":"triage-ticket","step":{"name":"route-ticket","expression":{"op":"let","bindings":{"answered":{"op":"equals","left":{"op":"path","path":"classify-ticket.status"},"right":{"op":"literal","value":"RETURNED"}},"ticket":{"op":"path","path":"classify-ticket.normalizedResponse.structuredValue"}},"value":{"op":"if","when":{"op":"path","from":"answered","path":""},"then":{"op":"let","bindings":{"category":{"op":"path","from":"ticket","path":"category"},"urgency":{"op":"path","from":"ticket","path":"urgency"},"confidence":{"op":"path","from":"ticket","path":"confidence"}},"value":{"op":"if","when":{"op":"greater-than","left":{"op":"literal","value":0.6},"right":{"op":"path","from":"confidence","path":""}},"then":{"op":"object","fields":{"route":{"op":"literal","value":"MANUAL"},"reason":{"op":"literal","value":"unsure"},"category":{"op":"path","from":"category","path":""},"urgency":{"op":"literal","value":null},"queue":{"op":"literal","value":null}}},"else":{"op":"if","when":{"op":"some","from":{"op":"array","items":[{"op":"equals","left":{"op":"path","from":"category","path":""},"right":{"op":"literal","value":"outage"}},{"op":"every","from":{"op":"array","items":[{"op":"equals","left":{"op":"path","from":"urgency","path":""},"right":{"op":"literal","value":"high"}},{"op":"equals","left":{"op":"path","path":"tier"},"right":{"op":"literal","value":"enterprise"}}]},"as":"test","where":{"op":"path","from":"test","path":""}}]},"as":"test","where":{"op":"path","from":"test","path":""}},"then":{"op":"object","fields":{"route":{"op":"literal","value":"PAGE_ON_CALL"},"reason":{"op":"literal","value":null},"category":{"op":"path","from":"category","path":""},"urgency":{"op":"path","from":"urgency","path":""},"queue":{"op":"literal","value":null}}},"else":{"op":"object","fields":{"route":{"op":"literal","value":"QUEUE"},"reason":{"op":"literal","value":null},"category":{"op":"path","from":"category","path":""},"urgency":{"op":"path","from":"urgency","path":""},"queue":{"op":"lookup","value":{"op":"literal","value":{"billing":"BILLING","bug":"ENGINEERING","how-to":"SUPPORT"}},"path":{"op":"path","from":"category","path":""}}}}}}},"else":{"op":"object","fields":{"route":{"op":"literal","value":"MANUAL"},"reason":{"op":"literal","value":"model-failed"},"category":{"op":"literal","value":null},"urgency":{"op":"literal","value":null},"queue":{"op":"literal","value":null}}}}}}}]
         },
         {
           "id": "beside",
@@ -133,8 +137,9 @@
         },
         {
           "id": "edited",
-          "say": "It edits route-ticket: a category the queue table doesn't name goes to SUPPORT. Revision 2. Opened: the SEJ before and after at the pointer that changed, run again on the example that differed.",
-          "do": [{ "clock": 2.1 }, { "click": "open:c1.1/sej2" }]
+          "say": "It edits the routing expression so a category the queue table doesn't name goes to support. That's revision 2, and the circuit keeps the same parts. Opened, the change shows before and after on the example that differed.",
+          "do": [{ "clock": 2.1 }, { "click": "open:c1.1/sej2" }],
+          "sej": [{"source":"triage-ticket","change":"/steps/route-ticket/expression/value/then/value/else/else/fields/queue","to":{"op":"let","bindings":{"queue":{"op":"lookup","value":{"op":"literal","value":{"billing":"BILLING","bug":"ENGINEERING","how-to":"SUPPORT"}},"path":{"op":"path","from":"category","path":""}}},"value":{"op":"if","when":{"op":"equals","left":{"op":"type","value":{"op":"path","from":"queue","path":""}},"right":{"op":"literal","value":"null"}},"then":{"op":"literal","value":"SUPPORT"},"else":{"op":"path","from":"queue","path":""}}}}]
         },
         {
           "id": "same",

@@ -1,4 +1,9 @@
 // node designs/circuit-maintenance/scripts/from-sej-try.mjs [<source.json>]
+// node designs/circuit-maintenance/scripts/from-sej-try.mjs --edits <file.json>
+//   With --edits, replays SEJ edits as data (contracts/sej-edit.draft.schema.json) step by step: the file is { "world": { key: source },
+//   "steps": [{ "name", "edits": [...] }] }, or a scene whose beats carry `sej` edits (each beat a step). For each step it prints what the
+//   shared strip says the step did (js/sej-strip.js stripOfWorld): each source changed, each change at its pointer, what it put on the
+//   circuit (slots, providers, outcomes, bindings) and what each changed expression answers on the source's examples, before and after.
 //   Resolves a capability's expressions into its circuit (js/from-sej.js circuitOfSej and circuitDocOfSej), holds the document to the
 //   circuit contract (contracts/circuit.draft.schema.json), lays it out with the circuit engine (js/layout.js) and prints the parts each
 //   expression created: operations with their slots and providers, the given fields, the event and the outcomes. With no argument it
@@ -49,6 +54,27 @@ const show = (name, doc) => {
     process.exitCode = 1;
   }
 };
+if (process.argv[2] === '--edits') {
+  const { applySejEdits } = await import('../js/from-sej.js');
+  const { stripOfWorld } = await import('../js/sej-strip.js');
+  const D = { sej: JSON.parse(fs.readFileSync(here('../data/sej.json'), 'utf8')) };
+  const file = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+  const steps = file.steps ?? (file.chapters ?? []).flatMap((/** @type {any} */ c) => c.beats ?? c.steps ?? []).filter((/** @type {any} */ b) => b.sej).map((/** @type {any} */ b) => ({ name: b.id, edits: b.sej }));
+  let world = file.world ?? file.sejWorld ?? {};
+  for (const st of steps) {
+    const before = world;
+    world = applySejEdits(world, st.edits);
+    const said = stripOfWorld(before, world, { D });
+    console.log(`${st.name}: ${said.length ? '' : 'changes no expression'}`);
+    for (const x of said) {
+      console.log(`  ${x.cap}${x.isNew ? ' (new)' : x.removed ? ' (removed)' : ''}: ${x.changes.map((c) => c.at + (c.has.before ? '' : ' (written)')).join(', ') || 'no expression changed'}`);
+      const d = x.drawn;
+      if (d) for (const [k, v] of Object.entries(d)) if (v.length) console.log(`    puts on the circuit, ${k}: ${v.map((y) => (typeof y === 'string' ? y : Object.values(y).join(' '))).join('; ')}`);
+      for (const r of x.roots) for (const q of r.runs) console.log(`    ${r.at} on ${JSON.stringify(q.given)}: ${q.before ? JSON.stringify(q.before.value ?? { refused: q.before.refused }) + ' → ' : ''}${JSON.stringify(q.after?.value ?? (q.after ? { refused: q.after.refused } : null))}`);
+    }
+  }
+  process.exit(0);
+}
 const source = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : capital;
 console.log('what each expression creates:', JSON.stringify(circuitOfSej(source)));
 const doc = circuitDocOfSej(source);

@@ -16,6 +16,7 @@ import { estateFindingsOf, fill, get, itemOf, itemsOf, live } from './model.js';
 import { btn, choices, foot, icon, input, partOf } from './lens.js';
 import { chipBox } from './ontology.js';
 import { providerRequestOf } from './declaration.js';
+import { scaffoldSej } from './from-sej.js';
 import { editOf } from '../../coding-agent/js/syntax.js';
 
 /** @param {any} v */
@@ -453,6 +454,21 @@ export function pvEditorOf(S, D) {
 }
 
 /**
+ * What scaffoldSej takes for the capability that exposes a port: its given from the port's, one call step to the port's provider that takes
+ * every field the port does, and an outcome for every way the port ends or refuses.
+ * @param {any} D @param {any} p a port as partsOf gives it @param {string} cap
+ */
+export function scaffoldSpecOf(D, p, cap) {
+  const sel = (/** @type {string} */ id, /** @type {string} */ classification) => ({ id, step: p.op, path: D.authoring.answers.default, is: id, classification });
+  return {
+    id: cap,
+    given: p.given.map((/** @type {any} */ x) => ({ name: x.name, type: x.type, schema: { ...(x.schema ?? {}), description: `${x.name}, as ${p.word.toLowerCase()} takes it` } })),
+    calls: [{ name: p.op, provider: p.provider, takes: p.given.map((/** @type {any} */ x) => x.name) }],
+    outcomes: [...p.ends.map((/** @type {any} */ e) => sel(e.id, e.classification)), ...p.refusals.map((/** @type {string} */ r) => sel(r, 'failure'))],
+  };
+}
+
+/**
  * What an editor's commit does: the edits it stages, the evidence it writes where it is kept (`direct`), what stays open, the circuit it opens
  * and what it says.
  * @param {any} S @param {any} D @returns {{ edits: any[], direct: { kind: string, key: string, patch: any }[], sel: string | null, open?: string, toast?: string }}
@@ -548,27 +564,19 @@ export function pvCommit(S, D) {
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'words.actor', value: 'caller' });
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'identity.domain', value: p.domain ?? o.domain });
     edits.push({ verb: 'set', cap, kind: 'then', field: 'contract', value: p.contract ?? o.contract });
-    for (const x of p.given) edits.push({ verb: 'add', cap, kind: 'field', value: { name: x.name, type: x.type, required: x.required, schema: { ...(x.schema ?? {}), description: `${x.name}, as ${p.word.toLowerCase()} takes it` } } });
-    edits.push({ verb: 'add', cap, kind: 'slot', value: { id: slot, platform: p.id } });
+    for (const x of scaffoldSpecOf(D, p, cap).given) edits.push({ verb: 'add', cap, kind: 'field', value: { ...x, required: p.given.find((/** @type {any} */ y) => y.name === x.name).required } });
     edits.push({ verb: 'add', cap, kind: 'provider', value: { id: p.provider, name: `${dep.name} · ${p.word}`, role: 'platform', declared: true, fixture: false, via: null, emblem: null } });
-    // Its one step is the provider's port, bound by a typed reference to the provider's dependency; the request it sends is the capability's input.
-    const configuration = { providerId: p.provider, platformPort: p.id, dependency: { objectKind: 'DEPENDENCY', namespace: 'sidefx:dependencies', id: dep.id }, authoritySource: 'DATABASE', requestPath: D.authoring.answers.request, resultPath: 'result' };
-    // The request it sends is composed in SEJ: an object of the port's input, each field read from the capability's own input.
-    configuration.expression = { op: 'object', fields: { [D.authoring.answers.request]: { op: 'object', fields: Object.fromEntries(p.given.map((/** @type {any} */ x) => [x.name, { op: 'path', path: x.name }])) } } };
-    edits.push({ verb: 'add', cap, kind: 'operation', value: { name: p.op, kind: 'other', slot, provider: p.provider, calls: null, dispatch: false, language: 'plain', configuration, binding: JSON.stringify(configuration), digest: null } });
-    // Each way it ends is selected by the status the port answers; the result carries every member of its answer.
-    for (const e of p.ends) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: e.id, classification: e.classification, when: { step: p.op, path: D.authoring.answers.default, is: e.id } } });
-    for (const r of p.refusals) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: r, classification: 'failure', when: { step: p.op, path: D.authoring.answers.default, is: r } } });
+    // Its step and its outcomes are written as expressions by the scaffold (js/from-sej.js scaffoldSej), then saved: nothing is drawn before them.
     edits.push({ verb: 'set', cap, kind: 'then', field: 'members', value: p.answers.map((/** @type {any} */ a) => ({ name: a.name, from: p.op, path: a.name })) });
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'inquiries', value: [...(o.inquiries ?? [])] });
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'mcp', value: o.mcp ?? false });
     edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'circuit', value: cap });
-    return { edits, direct, sel: null, open: cap };
+    return { edits, direct, sel: null, open: cap, scaffold: scaffoldSpecOf(D, p, cap) };
   }
   if (ed.id === 'pv-refusal' && p) {
     const code = String(f.code).trim();
     edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'refusals', value: [...p.refusals, code] });
-    if (p.circuit && S.E.circuits[p.circuit]) edits.push({ verb: 'add', cap: p.circuit, kind: 'variant', value: { id: code, classification: 'failure', when: { step: p.op, path: D.authoring.answers.default, is: code } } });
+    if (p.circuit && S.E.circuits[p.circuit]) edits.push({ verb: 'add', cap: p.circuit, kind: 'variant', value: { id: code, classification: 'failure', when: { step: p.op, path: D.authoring.answers.default, is: code, expression: scaffoldSej({ id: p.circuit, given: [], calls: [], outcomes: [{ id: code, step: p.op, path: D.authoring.answers.default, is: code }] }).outcomes[0].when } } });
     direct.push({ kind: 'port', key: p.id, patch: { verdict: null } });
     return { edits, direct, sel: `port:${p.id}` };
   }

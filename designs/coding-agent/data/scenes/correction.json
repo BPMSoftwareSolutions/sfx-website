@@ -7,6 +7,7 @@
   "covers": ["steer", "acknowledge", "branch", "revisions", "compare", "why", "run"],
   "tells": ["request", "progress", "difficulty", "correction", "result"],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "ask",
@@ -14,8 +15,9 @@
       "beats": [
         {
           "id": "ask",
-          "say": "The engineer asks for the pickup check. The agent finds the exact-fit failure, corrects it, and starts checking the correction.",
-          "do": [{ "click": "example:pickup#build" }, { "wait": 400 }, { "click": "act:send" }, { "clock": 15.0 }]
+          "say": "The engineer asks for the pickup check. Its expressions put the inventory read and the decision on the circuit, with the three outcomes. The exact fit fails, so the decision's comparison is corrected and checked again.",
+          "do": [{ "click": "example:pickup#build" }, { "wait": 400 }, { "click": "act:send" }, { "clock": 15.0 }],
+          "sej": [{"source":"assess-pickup-availability","create":{"id":"assess-pickup-availability","given":[{"name":"store","type":"string"},{"name":"sku","type":"string"},{"name":"requested","type":"integer"}],"steps":[{"name":"read-inventory","provider":"read-store-inventory","expression":{"op":"object","fields":{"store":{"op":"path","path":"store"},"sku":{"op":"path","path":"sku"}}}},{"name":"decide","expression":{"op":"let","bindings":{"inventory":{"op":"path","path":"read-inventory"}},"value":{"op":"if","when":{"op":"path","from":"inventory","path":"found"},"then":{"op":"if","when":{"op":"greater-than","left":{"op":"path","path":"requested"},"right":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}}},"then":{"op":"literal","value":"SHORT"},"else":{"op":"literal","value":"AVAILABLE"}},"else":{"op":"literal","value":"UNKNOWN"}}}}],"outcomes":[{"id":"AVAILABLE","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"AVAILABLE"}}},{"id":"SHORT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"SHORT"}}},{"id":"UNKNOWN","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"UNKNOWN"}}}],"examples":[{"label":"Exact fit","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":1},"answers":{"read-inventory":{"found":true,"onHand":5,"reserved":4}}},{"label":"Surplus","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":3},"answers":{"read-inventory":{"found":true,"onHand":8,"reserved":2}}},{"label":"Short","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":2},"answers":{"read-inventory":{"found":true,"onHand":5,"reserved":4}}},{"label":"No record","given":{"store":"417","sku":"CAMP-STOVE-2","requested":1},"answers":{"read-inventory":{"found":false}}},{"label":"Fully reserved","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":1},"answers":{"read-inventory":{"found":true,"onHand":4,"reserved":4}}}]}}]
         }
       ]
     },
@@ -35,8 +37,9 @@
         },
         {
           "id": "branch",
-          "say": "The corrected work follows: the rule edited at revision 3, the examples rechecked, the message and the languages updated. Only the exact-fit example changes.",
-          "do": [{ "clock": 11.8 }]
+          "say": "The steer changes the decision's expression. One unit is now kept back before the request is compared, so the same circuit leaves the exact fit short. The examples, the message and the languages follow, and only the exact fit changes.",
+          "do": [{ "clock": 11.8 }],
+          "sej": [{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/right/left","to":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}}},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/right/right","to":{"op":"literal","value":1}}]
         }
       ]
     },

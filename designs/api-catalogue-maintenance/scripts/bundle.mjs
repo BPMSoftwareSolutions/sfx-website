@@ -49,6 +49,10 @@ export function bundle() {
   D.estate = [...new Set([...circuits, ...tools])].sort();
   // The operators the kernels evaluate (SEJ), as the circuit maintenance design reads them: what a declaration's SEJ is compiled against.
   D.operators = engine('kernel').sej.operators.map((/** @type {any} */ o) => o.op);
+  // What the shared transformation strip reads (circuit maintenance's js/sej-strip.js): the operators an expression may use, where the SEJ in a declaration is and how a list's items are told apart, and what a declaration is composed with.
+  D.engine.kernel = { sej: { operators: engine('kernel').sej.operators } };
+  D.engine.sej = engine('sej');
+  D.engine.authoring = engine('authoring');
   // The capabilities the backend must add, as that design lists them (each need that is one capability, by its ID).
   D.needed = JSON.parse(fs.readFileSync(at('data/needs.json'), 'utf8')).needs.filter((/** @type {any} */ n) => n.capability).map((/** @type {any} */ n) => n.capability);
   // The catalogue's consumers, each with its use cases and needs read where its own design keeps them; the capabilities their commands call
@@ -86,7 +90,9 @@ function consumersOf() {
       ...own.needs.map((/** @type {any} */ n) => ({ id: n.id, word: n.word, what: n.what, where: n.where, via: n.via ?? null, shares: n.shares ?? null, seen: n.seen ?? [], shared: false })),
       ...own.shared.map((/** @type {string} */ id) => { const n = shared.find((/** @type {any} */ x) => x.id === id) ?? { word: id, what: '', kind: 'catalogue' }; return { id, word: n.word, what: n.what, where: n.kind, via: null, shares: null, seen: c.shared[id]?.seen ?? [], shared: true }; }),
     ];
-    out[c.id] = { ...c, cases, needs };
+    // Each declaration's SEJ is kept once, in its source (data/sej): read where the declaration names it.
+    const declarations = (c.declarations ?? []).map((/** @type {any} */ d) => ({ ...d, source: readJson(d.declaration.sej.source) }));
+    out[c.id] = { ...c, declarations, cases, needs };
   }
   return out;
 }

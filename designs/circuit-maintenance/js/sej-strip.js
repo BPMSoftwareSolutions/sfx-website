@@ -21,6 +21,7 @@
  */
 import { selectsOf } from './declaration.js';
 import { preview } from './sej.js';
+import { circuitDocOfSej } from './from-sej.js';
 import { fill } from './model.js';
 
 /** @param {any} s */
@@ -226,10 +227,127 @@ export function stripHtmlOf(item, o) {
     const kind = !ch.has.before || ch.before === null ? W.added : !ch.has.after || ch.after === null ? W.removed : W.changedWord;
     return `<li class="strip-ch" data-at="${esc(ch.at)}"><div class="strip-head"><span class="strip-kind">${esc(kind)}</span>${where ? `<b>${esc(where)}</b>` : ''}<code class="strip-at" data-t="strip-at">${esc(ch.at)}</code></div><div class="strip-cols">${ch.has.before && ch.before !== null ? `<div class="strip-b"><small>${esc(W.before)}</small>${json(ch.before)}</div>` : ''}${ch.has.after && ch.after !== null ? `<div class="strip-a"><small>${esc(W.after)}</small>${json(ch.after)}</div>` : ''}</div></li>`;
   }).join('');
-  const answers = item.example ? `<div class="strip-answers"><small>${esc(W.on)} ${esc(item.example)}</small><ul>${item.roots.map((/** @type {any} */ r) => `<li data-root="${esc(r.at)}"><code class="strip-at">${esc(r.at)}</code><ul>${r.runs.map((/** @type {any} */ x) => `<li><span>${esc(Object.entries(x.given).map(([k, v]) => `${k} ${v}`).join(', '))}</span>${x.before !== null ? `<span>${esc(W.before)}</span>${answered(paint, x.before, W)}` : ''}<span>${esc(W.after)}</span>${answered(paint, x.after, W)}</li>`).join('')}</ul></li>`).join('')}</ul></div>` : `<p class="ed-note">${esc(W.noExample)}</p>`;
+  const answers = item.example ? `<div class="strip-answers"><small>${esc(W.on)} ${esc(item.example)}</small><ul>${item.roots.map((/** @type {any} */ r) => `<li data-root="${esc(r.at)}"><code class="strip-at">${esc(r.at)}</code><ul>${r.runs.map((/** @type {any} */ x) => `<li><span>${esc(Object.entries(x.given).map(([k, v]) => `${k} ${v !== null && typeof v === 'object' ? JSON.stringify(v) : v}`).join(', '))}</span>${x.before !== null ? `<span>${esc(W.before)}</span>${answered(paint, x.before, W)}` : ''}<span>${esc(W.after)}</span>${answered(paint, x.after, W)}</li>`).join('')}</ul></li>`).join('')}</ul></div>` : `<p class="ed-note">${esc(W.noExample)}</p>`;
   const d = item.drawn;
   const line = (/** @type {any[]} */ parts, /** @type {any} */ x) => parts.map((p) => (p.w ? esc(W[p.w]) : p.b ? `<b>${esc(p.b === '.' ? x : x[p.b])}</b>` : `<code>${esc(x[p.code] ?? '')}</code>`)).join(' ');
   const drawn = d && (d.steps.length || d.providers.length || d.outcomes.length) ? `<div class="strip-drawn" data-t="strip-drawn"><small>${esc(W.drawn)}</small><ul>${D.sej.strip.drawn.map((/** @type {any} */ g) => d[g.of].map((/** @type {any} */ x) => `<li${g.t ? ` data-t="${g.t}"` : ''}>${line(g.line, x)}</li>`).join('')).join('')}</ul></div>` : '';
   const blocks = { changes: `<ul class="strip-list" data-t="strip-changes">${rows}</ul>`, drawn, answers };
   return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${D.sej.strip.blocks.map((/** @type {string} */ k) => /** @type {any} */ (blocks)[k]).join('')}</section>`;
+}
+
+/**
+ * What a step did to the SEJ sources on the screen (contracts/sej-source.draft.schema.json), the world before against the world after
+ * (js/from-sej.js applySejEdits): one strip view per source that changed, new or removed, in the same shape stripViewOf gives, so
+ * stripHtmlOf draws it. Each change is the smallest expression node that differs, at its pointer in the source; each expression a change
+ * sits in is previewed on the source's own examples, before and after; `drawn` is what the step put on the circuit, from the circuits the
+ * sources resolve to (circuitDocOfSej), the fractal's bindings among them.
+ *
+ *   stripOfWorld(before, after, o)   before, after: { [key]: source }; o: { D } (D.sej for the slot naming) → [view]
+ *   stripOfSources(before, after, o) one source before (or null when new) and after (or null when removed) → its view
+ *   workedOf(source, example)        the scope an expression is previewed in: given, each call's answer, each value step worked out in order
+ */
+
+/** Where two expressions part, as the smallest nodes that differ, each at its pointer. @param {any} b @param {any} a @param {string} at @returns {{at: string, before: any, after: any}[]} */
+function partsOf(b, a, at) {
+  if (JSON.stringify(b) === JSON.stringify(a)) return [];
+  if (!node(b) || !node(a) || Array.isArray(b) !== Array.isArray(a) || b.op !== a.op) return [{ at, before: b, after: a }];
+  const keys = [...new Set([...Object.keys(b), ...Object.keys(a)])];
+  if (keys.some((k) => !(k in b) || !(k in a))) return [{ at, before: b, after: a }];
+  return keys.flatMap((k) => partsOf(b[k], a[k], at + '/' + k));
+}
+/** @param {any} x @param {any} scope */
+const tried = (x, scope) => (x === undefined ? null : preview(x, scope));
+/**
+ * A source worked out on one example as the kernels would run it: the given fields, each call's answer as the example keeps it, and each
+ * value step evaluated in order on everything before it, so an outcome's selection sees every step's answer.
+ * @param {any} src @param {any} ex
+ */
+export function workedOf(src, ex) {
+  const input = { ...(ex?.given ?? {}) };
+  for (const st of src?.steps ?? []) {
+    if (st.provider) input[st.name] = ex?.answers?.[st.name] ?? null;
+    else {
+      const got = preview(st.expression, { input });
+      input[st.name] = got.refused === undefined ? got.value : null;
+    }
+  }
+  return { input };
+}
+
+/** @param {any} b @param {any} a @param {{ D?: any }} [o] */
+export function stripOfSources(b, a, o = {}) {
+  const s = a ?? b,
+    examples = (a ?? b)?.examples ?? [];
+  const pairs = [
+    ...[...new Set([...(b?.steps ?? []), ...(a?.steps ?? [])].map((x) => x.name))].map((n) => ({
+      root: '/steps/' + n + '/expression',
+      where: { word: 'step', id: n },
+      before: b?.steps?.find((/** @type {any} */ x) => x.name === n)?.expression,
+      after: a?.steps?.find((/** @type {any} */ x) => x.name === n)?.expression,
+    })),
+    ...[...new Set([...(b?.outcomes ?? []), ...(a?.outcomes ?? [])].map((x) => x.id))].map((n) => ({
+      root: '/outcomes/' + n + '/when',
+      where: { word: 'selects', id: n },
+      before: b?.outcomes?.find((/** @type {any} */ x) => x.id === n)?.when,
+      after: a?.outcomes?.find((/** @type {any} */ x) => x.id === n)?.when,
+    })),
+  ];
+  const changed = pairs.filter((p) => JSON.stringify(p.before) !== JSON.stringify(p.after));
+  const changes = changed.flatMap((p) =>
+    (p.before === undefined || p.after === undefined ? [{ at: p.root, before: p.before, after: p.after }] : partsOf(p.before, p.after, p.root)).map((c) => ({
+      at: c.at,
+      via: null,
+      before: c.before ?? null,
+      after: c.after ?? null,
+      root: p.root,
+      has: { before: c.before !== undefined, after: c.after !== undefined },
+      where: p.where,
+    })),
+  );
+  const roots = changed.map((p) => ({
+    at: p.root,
+    runs: examples.map((/** @type {any} */ ex) => ({
+      given: ex.given ?? {},
+      before: tried(p.before, workedOf(b, ex)),
+      after: tried(p.after, workedOf(a, ex)),
+    })),
+  }));
+  const others = [];
+  for (const st of a?.steps ?? []) {
+    const was = b?.steps?.find((/** @type {any} */ x) => x.name === st.name);
+    if (was && (was.provider ?? null) !== (st.provider ?? null)) others.push('provider of ' + st.name);
+  }
+  if (JSON.stringify(b?.given ?? []) !== JSON.stringify(a?.given ?? [])) others.push('inputs');
+  const doc = (/** @type {any} */ x) => (x ? circuitDocOfSej(x, o.D?.sej?.derives ? { derives: o.D.sej.derives } : {}) : null);
+  const d0 = doc(b),
+    d1 = doc(a);
+  const has = (/** @type {any} */ d, /** @type {string} */ k, /** @type {string} */ id) => !!d && d[k].some((/** @type {any} */ x) => (x.name ?? x.id) === id);
+  const drawn = d1
+    ? {
+        steps: d1.operations.filter((/** @type {any} */ x) => !has(d0, 'operations', x.name)).map((/** @type {any} */ x) => ({ name: x.name, slot: x.slot, platform: d1.slots.find((/** @type {any} */ y) => y.id === x.slot)?.platform ?? '' })),
+        bindings: (a?.steps ?? [])
+          .filter((/** @type {any} */ st) => st.provider && b?.steps?.find((/** @type {any} */ x) => x.name === st.name) && (b.steps.find((/** @type {any} */ x) => x.name === st.name).provider ?? null) !== st.provider)
+          .map((/** @type {any} */ st) => ({ provider: st.provider, port: st.provider + '-request.v1', slot: d1.operations.find((/** @type {any} */ x) => x.name === st.name)?.slot ?? '' })),
+        providers: d1.providers.filter((/** @type {any} */ x) => !has(d0, 'providers', x.id)).map((/** @type {any} */ x) => x.id),
+        outcomes: d1.then.variants.filter((/** @type {any} */ x) => !d0?.then.variants.some((/** @type {any} */ y) => y.id === x.id)).map((/** @type {any} */ x) => x.id),
+      }
+    : null;
+  return {
+    cap: s?.id ?? '',
+    changes,
+    roots,
+    example: examples.length ? examples.map((/** @type {any} */ x) => x.label).join(' · ') : null,
+    others,
+    isNew: !b,
+    removed: !a,
+    drawn,
+  };
+}
+
+/** @param {any} before @param {any} after @param {{ D?: any }} [o] */
+export function stripOfWorld(before, after, o = {}) {
+  const keys = [...new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})])];
+  return keys
+    .filter((k) => JSON.stringify(before?.[k] ?? null) !== JSON.stringify(after?.[k] ?? null))
+    .map((k) => stripOfSources(before?.[k] ?? null, after?.[k] ?? null, o));
 }

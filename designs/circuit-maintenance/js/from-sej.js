@@ -73,8 +73,7 @@ export function circuitOfSej(source) {
  *                                of `step`: the invocation's provider is that capability, its port is that capability's given contract,
  *                                and the provider list holds it as a capability. → { doc, binding: { slot, platform, port, provider } }
  */
-import { canonical, sha256, configurationOf, selectsOf } from './declaration.js';
-import { live } from './model.js';
+import { canonical, sha256 } from './declaration.js';
 
 /**
  * Where an expression's step, call and value land: the ports and slots, as data/sej.json derives holds them. Every caller hands the document's
@@ -222,55 +221,6 @@ export function bindAsProvider(doc, step, provider, V = DERIVES) {
 }
 
 /**
- * The expressions a circuit is written as, read from the circuit as it stands (each step's expression, each outcome's selection, the request's
- * fields). Nothing here names a capability. @param {any} E @param {any} D @param {string} cap */
-export function sourceOfWritten(E, D, cap) {
-  const c = E.circuits[cap];
-  const ops = (c.operations ?? []).filter(live);
-  const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
-    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
-    return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null };
-  });
-  return {
-    id: cap,
-    given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
-    steps,
-    outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when ? selectsOf(v.when) : null })),
-  };
-}
-
-/**
- * The circuit its expressions create, for a capability composed here whose every step and outcome is written as an expression; null for any
- * other. The workbench's marks (what is staged) and the capability's own words are carried over onto it.
- * @param {any} E @param {any} D @param {string} cap
- */
-export function writtenOf(E, D, cap) {
-  const c = E.circuits[cap];
-  if (!c || c._state !== 'added') return null;
-  const src = sourceOfWritten(E, D, cap);
-  if (src.steps.some((/** @type {any} */ s) => !s.expression) || src.outcomes.some((/** @type {any} */ o) => !o.when)) return null;
-  const doc = circuitDocOfSej(src, { namespace: c.namespace, derives: D.sej.derives });
-  // Only a circuit whose steps are the ones its expressions create is drawn from them.
-  const mine = (c.operations ?? []).filter(live).map((/** @type {any} */ o) => o.name).sort().join(), theirs = doc.operations.map((/** @type {any} */ o) => o.name).sort().join();
-  if (mine !== theirs) return null;
-  const mark = (/** @type {any[]} */ mine, /** @type {any[]} */ theirs, /** @type {string} */ key) => mine.map((x) => { const t = (theirs ?? []).find((/** @type {any} */ y) => y[key] === x[key] && live(y)); return t?._state ? { ...x, _state: t._state, ...(t._edits ? { _edits: t._edits } : {}) } : x; });
-  return {
-    ...doc,
-    namespace: c.namespace ?? doc.namespace,
-    words: c.words ?? doc.words,
-    event: c.event ?? doc.event,
-    identity: c.identity ?? doc.identity,
-    experience: c.experience ?? null,
-    emblem: c.emblem ?? null,
-    given: { ...doc.given, ...(c.given?.contract ? { contract: c.given.contract } : {}), fields: mark(doc.given.fields, c.given?.fields, 'name') },
-    operations: mark(doc.operations, c.operations, 'name'),
-    slots: mark(doc.slots, c.slots, 'id'),
-    providers: mark(doc.providers, c.providers, 'id'),
-    then: { ...doc.then, ...(c.then?.contract ? { contract: c.then.contract } : {}), named: c.then?.named ?? [], variants: mark(doc.then.variants, c.then?.variants, 'id') },
-  };
-}
-
-/**
  * A new capability's initial body of SEJ, scaffolded so most of its first expressions are written for it: each call step's request is
  * composed field by field (every field the provider's port takes, read from the given field of the same name, or left null for the person
  * to complete), and each outcome's selection is the answer that decides it (the step, the member, the value). The scaffold is SEJ first:
@@ -304,4 +254,64 @@ export function scaffoldSej(spec) {
     when: { op: 'equals', left: { op: 'path', path: o.step + '.' + o.path }, right: { op: 'literal', value: o.is } },
   }));
   return { id: spec.id, ...(spec.intent ? { intent: spec.intent } : {}), given: spec.given ?? [], steps, outcomes, open };
+}
+
+/**
+ * A step's edits applied to the SEJ sources on the screen (contracts/sej-edit.draft.schema.json): the world is the sources by key, and
+ * each edit creates, scaffolds, writes, changes, removes, binds or drops one of them. Pure: the same world and edits give the same world,
+ * so a scene's state at any step is its first world with every earlier step's edits applied, and what a step did is the world before
+ * against the world after (js/sej-strip.js stripOfWorld).
+ *
+ *   applySejEdits(world, edits)   world: { [key]: source }; edits: an SEJ edit list → the next world
+ */
+const KEY = { steps: 'name', outcomes: 'id', given: 'name' };
+/** @param {any} list @param {string} by @param {any} item */
+const upsert = (list, by, item) => {
+  const i = list.findIndex((/** @type {any} */ x) => x[by] === item[by]);
+  if (i < 0) list.push(structuredClone(item));
+  else list[i] = structuredClone(item);
+};
+/** A pointer by names (/steps/<name>/…, /outcomes/<id>/…, /given/<name>/…) to its list, the item's index and what's below it. @param {any} s @param {string} p */
+const byNames = (s, p) => {
+  const [, list, name, ...rest] = p.split('/').map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~'));
+  const items = s[list] ?? [],
+    i = items.findIndex((/** @type {any} */ x) => x[/** @type {keyof typeof KEY} */ (list) in KEY ? KEY[/** @type {keyof typeof KEY} */ (list)] : 'name'] === name);
+  if (i < 0) throw Error('Nothing at ' + p);
+  return { items, i, rest };
+};
+/** @param {any} world @param {any[]} edits */
+export function applySejEdits(world, edits = []) {
+  const next = structuredClone(world ?? {});
+  for (const e of edits) {
+    const k = e.source;
+    if (e.create) next[k] = structuredClone(e.create);
+    else if (e.scaffold) {
+      const { open, ...s } = scaffoldSej(e.scaffold);
+      next[k] = s;
+    } else if (e.drop) delete next[k];
+    else {
+      const s = next[k];
+      if (!s) throw Error('No source ' + k);
+      if (e.given) upsert((s.given ??= []), 'name', e.given);
+      else if (e.step) upsert((s.steps ??= []), 'name', e.step);
+      else if (e.outcome) upsert((s.outcomes ??= []), 'id', e.outcome);
+      else if (e.bind) {
+        const st = (s.steps ?? []).find((/** @type {any} */ x) => x.name === e.bind.step);
+        if (!st) throw Error('No step ' + e.bind.step + ' in ' + k);
+        st.provider = e.bind.provider;
+      } else if (e.remove) {
+        const { items, i } = byNames(s, e.remove);
+        items.splice(i, 1);
+      } else if (e.change) {
+        const { items, i, rest } = byNames(s, e.change);
+        if (!rest.length) items[i] = structuredClone(e.to);
+        else {
+          let v = items[i];
+          for (const part of rest.slice(0, -1)) v = v[part];
+          v[/** @type {string} */ (rest.at(-1))] = structuredClone(e.to);
+        }
+      } else throw Error('Unknown edit ' + JSON.stringify(e));
+    }
+  }
+  return next;
 }

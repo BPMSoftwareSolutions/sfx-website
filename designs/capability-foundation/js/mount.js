@@ -352,7 +352,7 @@ function strip() {
   const side = (word, x) => '<div><small>' + e(word) + '</small>' + (x === null ? '<p>' + e(F.removed) + '</p>' : codeOf(d, x)) + '</div>';
   const shown = z.changes.length
     ? z.changes.map((c) => '<div><em>' + e(c.at) + '</em><div class="sej-pair">' + side(F.before, c.before) + side(F.after, c.after) + '</div></div>')
-    : z.expressions.map(
+    : z.expressions.slice(0, 4).map(
         (x) =>
           '<div><em>' +
           e(x.word) +

@@ -422,13 +422,31 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   }
 }
 
+// ------------------------------------------------------------------ every beat that builds or updates a circuit carries its edits to the SEJ, and they make the world the engine holds
+{
+  const { applySejEdits } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { worldOf } = await import(pathToFileURL(path.join(DESIGN, 'scripts/sej-edits.mjs')).href);
+  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })) }])));
+  for (const id of D.sej.authors) {
+    const found = [];
+    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0;
+    for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
+      for (const a of b.do) S = act(S, a, D);
+      try { world = applySejEdits(world, b.sej ?? []); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); continue; }
+      if (b.sej?.length) edited += 1;
+      if (norm(world) !== norm(worldOf(S, D))) found.push(`beat ${i + 1} (${b.id}): the SEJ its edits make is not what the engine holds`);
+    }
+    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits)`, found);
+  }
+}
+
 // ------------------------------------------------------------------ the expressions come first: they create the circuit
 {
-  const { circuitOfSej, circuitDocOfSej, bindAsProvider } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
-  const { writtenOf, sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { circuitOfSej, circuitDocOfSej, bindAsProvider, scaffoldSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { writtenOf, sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
   // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
-  const FIRST = ['sej', 'kernels'];
+  const FIRST = ['sej', 'kernels', 'compose', 'provider-cloud', 'provider-library', 'provider-scraper', 'provider-service', 'troubleshoot'];
   report('the ports and slots an expression lands on (data/sej.json derives) are the ones js/from-sej.js gives a caller that reads no data', JSON.stringify((await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href)).DERIVES) === JSON.stringify(D.sej.derives) ? [] : ['they differ']);
   const sourceOf_ = (/** @type {any} */ E, /** @type {string} */ cap) => {
     const c = E.circuits[cap];
@@ -447,21 +465,36 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       for (const a of b.do) {
         const S0 = S;
         S = act(S0, a, D);
-        for (const cap of Object.keys(S.E.circuits).filter((c) => !D.circuits[c] && S0.E.circuits[c])) {
-          const had = new Set([...(S0.E.circuits[cap].operations ?? []).filter(live).map((/** @type {any} */ o) => 'step ' + o.name), ...(S0.E.circuits[cap].then?.variants ?? []).filter(live).map((/** @type {any} */ v) => 'outcome ' + v.id)]);
+        const scaffold = !!S0.editor && D.sej.scaffolds.includes(S0.editor.id) && a.click === 'ok';
+        for (const cap of Object.keys(S.E.circuits).filter((c) => (!D.circuits[c] || (S0.editor?.id === 'sej' && a.click === 'ok' && c === S0.cap)) && (S0.E.circuits[c] || scaffold))) {
+          const was = S0.E.circuits[cap] ?? {};
+          const had = new Set([...(was.operations ?? []).filter(live).map((/** @type {any} */ o) => 'step ' + o.name), ...(was.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => 'outcome ' + v.id)]);
           const now = [...(S.E.circuits[cap].operations ?? []).filter(live).map((/** @type {any} */ o) => 'step ' + o.name), ...(S.E.circuits[cap].then?.variants ?? []).filter(live).map((/** @type {any} */ v) => 'outcome ' + v.id)];
           const added = now.filter((n) => !had.has(n));
           if (!added.length) continue;
           made += added.length;
-          if (!(S0.editor?.id === 'sej' && a.click === 'ok')) found.push(`beat ${i + 1} (${b.id}): ${added.join(', ')} made by something other than saving the expression that writes it`);
+          if (!((S0.editor?.id === 'sej' && a.click === 'ok') || scaffold)) found.push(`beat ${i + 1} (${b.id}): ${added.join(', ')} made by something other than saving the expression that writes it`);
           const src = sourceOf_(S.E, cap), drawn = circuitOfSej(src);
-          for (const s of src.steps) if (!s.expression) found.push(`beat ${i + 1} (${b.id}): step ${s.name} has no expression`);
-          for (const o of src.outcomes) if (!o.when) found.push(`beat ${i + 1} (${b.id}): outcome ${o.id} has no expression`);
-          const stepNames = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => o.name);
-          if (JSON.stringify(drawn.steps.map((x) => x.name)) !== JSON.stringify(stepNames)) found.push(`beat ${i + 1} (${b.id}): the circuit's steps are not the ones its expressions create`);
-          if (JSON.stringify(drawn.outcomes.map((x) => x.id)) !== JSON.stringify(src.outcomes.map((x) => x.id))) found.push(`beat ${i + 1} (${b.id}): the circuit's outcomes are not the ones its expressions create`);
-          const call = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => o.dispatch).map((/** @type {any} */ o) => o.name).sort().join();
-          if (drawn.steps.filter((x) => x.kind === 'invocation').map((x) => x.name).sort().join() !== call) found.push(`beat ${i + 1} (${b.id}): the steps that call a provider are not the ones its expressions create`);
+          // A scaffold writes the expressions scaffoldSej gives for what the port declares, and they are the ones saved.
+          if (scaffold) {
+            const P = await import(pathToFileURL(path.join(DESIGN, 'js/providers.js')).href), p = P.partsOf(S0, D).ports.find((/** @type {any} */ x) => `port:${x.id}` === S0.sel);
+            if (!p) found.push(`beat ${i + 1} (${b.id}): the scaffold's port is not the selected one`);
+            else {
+              const want = scaffoldSej(S0.editor.id === 'pv-scaffold' ? P.scaffoldSpecOf(D, p, cap) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] });
+              for (const st of want.steps) if (JSON.stringify(src.steps.find((x) => x.name === st.name)?.expression) !== JSON.stringify(st.expression)) found.push(`beat ${i + 1} (${b.id}): step ${st.name} is not the expression scaffoldSej writes`);
+              for (const o of want.outcomes) if (JSON.stringify(src.outcomes.find((x) => x.id === o.id)?.when) !== JSON.stringify(o.when)) found.push(`beat ${i + 1} (${b.id}): outcome ${o.id} is not the selection scaffoldSej writes`);
+            }
+          }
+          // A capability the estate already declares is not rebuilt from its expressions: what a save wrote into it is the expression, held above.
+          if (!D.circuits[cap]) {
+            for (const s of src.steps) if (!s.expression) found.push(`beat ${i + 1} (${b.id}): step ${s.name} has no expression`);
+            for (const o of src.outcomes) if (!o.when) found.push(`beat ${i + 1} (${b.id}): outcome ${o.id} has no expression`);
+            const stepNames = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => o.name);
+            if (JSON.stringify(drawn.steps.map((x) => x.name)) !== JSON.stringify(stepNames)) found.push(`beat ${i + 1} (${b.id}): the circuit's steps are not the ones its expressions create`);
+            if (JSON.stringify(drawn.outcomes.map((x) => x.id)) !== JSON.stringify(src.outcomes.map((x) => x.id))) found.push(`beat ${i + 1} (${b.id}): the circuit's outcomes are not the ones its expressions create`);
+            const call = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => o.dispatch).map((/** @type {any} */ o) => o.name).sort().join();
+            if (drawn.steps.filter((x) => x.kind === 'invocation').map((x) => x.name).sort().join() !== call) found.push(`beat ${i + 1} (${b.id}): the steps that call a provider are not the ones its expressions create`);
+          }
         }
       }
       // What is on the screen at the end of the beat: the circuit its saved expressions create, part for part.
@@ -506,7 +539,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   const { layoutCircuit } = await import(pathToFileURL(path.join(DESIGN, 'js/layout.js')).href);
   const { drawCircuit, esc } = await import(pathToFileURL(path.join(DESIGN, 'js/draw.js')).href);
   const { routeOf, lightsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/lights.js')).href);
-  const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   const { replay } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
   const KN = D.kernels, runs = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/coding-agent/data/code-runs.json'), 'utf8')).programs;
   {
@@ -595,6 +628,26 @@ for (const id of D.story.scenes) report(`scene ${id}: its narration reads as spe
 {
   const r = spawnSync(process.execPath, [path.join(DESIGN, 'scripts/seed.mjs'), '--check'], { encoding: 'utf8', cwd: ROOT });
   report('data/circuits and data/run.json are what scripts/seed.mjs reads now', r.status === 0 ? [] : (r.stdout + r.stderr).trim().split('\n'));
+}
+
+// ------------------------------------------------------------------ a circuit that played a run is never faded
+{
+  const found = [];
+  let lit = 0;
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    if (!JSON.stringify(scene).includes('run:go')) continue;
+    let S = initial(D, scene.start);
+    for (const [i, b] of beatsOf(scene).entries()) {
+      for (const a of b.do) S = act(S, a, D);
+      if (S.view !== 'circuit' || !S.run) continue;
+      for (const m of view(S, D).matchAll(/<(?:g|path)[^>]*class="([^"]*)"/g)) {
+        const cls = m[1].split(/\s+/);
+        if (!cls.includes('part') && !cls.includes('w')) continue;
+        if (cls.some((x) => /^lt-(ok|via|in|in-field|fail|current|busy|out)$/.test(x)) || cls.includes('w-lit')) { lit += 1; if (cls.includes('is-dim')) found.push(`scene ${id} beat ${i + 1} (${b.id}): a part the run lit is drawn faded`); }
+      }
+    }
+  }
+  report(`a circuit that played a run lights its parts at full strength, whatever is selected (${lit} lit parts and wires seen, none faded)`, [...new Set(found)]);
 }
 
 console.log(failed ? `${failed} check(s) found something.` : 'Everything holds.');

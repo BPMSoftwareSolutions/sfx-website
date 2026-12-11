@@ -150,11 +150,9 @@
             "given": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["contract", "fields"],
-              "properties": {
-                "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$" },
-                "fields": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["name", "type", "required", "schema"], "properties": { "name": { "type": "string" }, "type": { "enum": ["string", "number", "boolean", "object", "array"] }, "required": { "type": "boolean" }, "schema": { "type": "object" } } } }
-              }
+              "required": ["contract"],
+              "description": "The given contract the capability is declared with; its fields (each name, type and schema) are its source's inputs.",
+              "properties": { "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$" } }
             },
             "then": {
               "type": "object",
@@ -168,19 +166,11 @@
             "sej": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["steps", "outcomes"],
+              "required": ["source", "providers"],
+              "description": "Where the capability's SEJ is kept: its source (circuit maintenance's contracts/sej-source.draft.schema.json), one file in data/sej holding its inputs, each step's expression with the provider it calls, what selects each outcome, and the examples every expression is previewed and its fixtures run on. Kept once, there; the declaration names it and says what kind of provider each call step binds.",
               "properties": {
-                "steps": {
-                  "type": "array",
-                  "minItems": 1,
-                  "items": {
-                    "oneOf": [
-                      { "type": "object", "additionalProperties": false, "required": ["name", "kind", "expression"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "transformation" }, "expression": { "$ref": "#/$defs/expression" } } },
-                      { "type": "object", "additionalProperties": false, "required": ["name", "kind", "provider", "calls", "expression"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "invocation" }, "expression": { "$ref": "#/$defs/expression" }, "calls": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "provider": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["platform", "estate", "catalogue"] }, "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } } } }
-                    ]
-                  }
-                },
-                "outcomes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "classification", "when"], "properties": { "id": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" }, "classification": { "enum": ["success", "failure"] }, "when": { "$ref": "#/$defs/expression" } } } }
+                "source": { "type": "string", "pattern": "^data/sej/[a-z][a-z0-9-]*\\.json$" },
+                "providers": { "type": "object", "description": "Each call step, by name, and the kind of provider it binds: installed on the host (platform), an estate capability, or one the catalogue declares.", "additionalProperties": { "enum": ["platform", "estate", "catalogue"] } }
               }
             }
           }
@@ -188,11 +178,12 @@
         "fixtures": {
           "type": "array",
           "minItems": 1,
+          "description": "The outcome each of its source's examples must end at, in the examples' order: an example is a fixture, its input and each call's answer kept in the source, its label the beat it comes from.",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["from", "input", "answers", "outcome"],
-            "properties": { "from": { "$ref": "#/$defs/from" }, "input": { "type": "object" }, "answers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/expression" } }, "outcome": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" } }
+            "required": ["outcome"],
+            "properties": { "outcome": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" } }
           }
         },
         "run": {

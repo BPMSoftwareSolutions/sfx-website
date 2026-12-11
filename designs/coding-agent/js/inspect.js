@@ -10,12 +10,21 @@
  *   factsOf(object, ctx)  -> the values a compact line's words are filled from
  */
 import { sha256 } from '../../circuit-maintenance/js/declaration.js';
-import { run, traceOf, diffOf, nodeAt, rulesOf } from './sej.js';
+import { run, traceOf, nodeAt, rulesOf } from './sej.js';
+import { stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { icon as wbIcon } from '../../../src/views/workbench/icons.js';
 import { PROGRAM_KINDS, programFacts, programNode } from './program.js';
 import { REPO_KINDS, repoFacts, repoNode } from './repo.js';
 import { REUSE_KINDS, reuseFacts, reuseNode } from './reuse.js';
-import { codeOf, inlineOf, lineOf, listOf } from './syntax.js';
+import { codeOf, inlineOf, lineOf, listOf, paintOf } from './syntax.js';
+
+/**
+ * What a step did to a capability's SEJ, drawn by circuit maintenance's shared strip (js/sej-strip.js), the only strip: each strip view it is
+ * handed (stripOfWorld, or stripOfSources of two versions of a source the bundle keeps, D.sej). @param {any} D @param {any[]} items
+ */
+export const stripHtml = (D, items) => `<div class="ca-bp"><section class="sej-strip" data-t="strip" aria-label="${esc(D.cm.strip.title)}">${items.map((it) => stripHtmlOf(it, { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) })).join('')}</section></div>`;
+/** Two versions of a source compared by the shared strip. @param {any} D @param {any} before @param {any} after */
+export const sejChangeOf = (D, before, after) => stripOfSources(before, after, { D: D.cm });
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -203,17 +212,15 @@ function dividendTry(D, ref) {
 
 /**
  * An expression step's SEJ as written, run on the example the way the kernels evaluate it: the expression in colour, what it is given, and its
- * answer. With the try before it, the pointers that changed, before and after.
+ * answer. What changed from the try before it is the shared strip's (the selection's `changed` relation).
  * @param {any} D @param {string} ref a pointer to the session's expressions, or to one of them @param {string} step @param {number} k the try
  */
 function sejSheet(D, ref, step, k) {
   const list = sourceAt(D, ref.replace(/\/\d+(\/tries\/\d+)?$/, '').replace(/\/build\/expressions$/, '') + '/build/expressions');
   const e = list.find((/** @type {any} */ x) => x.step === step);
   if (!e) return '';
-  const W = D.surface.inspect.selection, t = e.tries[k], prev = k > 0 ? e.tries[k - 1] : null, res = run(t.expression, { input: e.on });
-  const d = prev ? diffOf(prev.expression, t.expression) : [];
-  const changed = d.map((/** @type {string} */ x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(prev.expression, x))}</div><div>${codeOf(D, nodeAt(t.expression, x))}</div></div>`).join('');
-  return `${p(fill(W.written, { step }))}${codeOf(D, t.expression)}${changed}<p class="ca-p"><b>${esc(W.on)}</b></p>${codeOf(D, e.on)}<p class="ca-p"><b>${esc(fill(W.worked, { step }))}</b></p>${res.refused ? p(res.refused, 'ca-warn') : codeOf(D, res.value)}`;
+  const W = D.surface.inspect.selection, t = e.tries[k], res = run(t.expression, { input: e.on });
+  return `${p(fill(W.written, { step }))}${codeOf(D, t.expression)}<p class="ca-p"><b>${esc(W.on)}</b></p>${codeOf(D, e.on)}<p class="ca-p"><b>${esc(fill(W.worked, { step }))}</b></p>${res.refused ? p(res.refused, 'ca-warn') : codeOf(D, res.value)}`;
 }
 
 /** A run the session keeps, worked out: each step answered as the session says, the ratios and the verdict by the session's own final expressions. @param {any} D @param {string} ref */
@@ -298,13 +305,13 @@ export function nodeOf(o, ctx) {
     case 'selection': {
       if (s) {
         const after = revOf(s, n), before = revOf(s, o.base ?? n - 1);
-        const ptrs = diffOf(before.selection, after.selection);
+        const changed = sejChangeOf(D, D.sej.subject[before.n], D.sej.subject[after.n]);
         const failing = s.examples.find((/** @type {any} */ x) => x.id === (o.example ?? s.experience.example));
         const affected = s.examples.filter((/** @type {any} */ x) => outcomeOf(s, before.n, x) !== outcomeOf(s, after.n, x));
         return {
           body: `${p(after.note)}${beforeAfter(D, before, after)}`,
           more: [
-            rel('pointer', fill(W.selection.pointer, { ptr: ptrs.join(', ') }), () => ({ body: ptrs.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(before.selection, x))}</div><div>${codeOf(D, nodeAt(after.selection, x))}</div></div>`).join(''), more: [] })),
+            rel('pointer', fill(W.selection.pointer, { ptr: changed.changes.map((/** @type {any} */ c) => c.at).join(', ') }), () => ({ body: stripHtml(D, [changed]), more: [] })),
             rel('tree', fill(W.selection.tree, { n: after.n }), () => ({ body: codeOf(D, after.selection), more: [] })),
             rel('operands', fill(W.selection.operands, { example: failing.label }), () => ({ body: traceList(D, s, after.n, failing), more: [rel('was', fill(W.selection.was, { n: before.n }), () => ({ body: traceList(D, s, before.n, failing), more: [] }))] })),
             rel('affected', fill(W.selection.affected, { n: affected.length }), () => ({ body: affected.length ? ul(affected.map((/** @type {any} */ x) => `<b>${esc(x.label)}</b> ${esc(outcomeOf(s, before.n, x))} → ${esc(outcomeOf(s, after.n, x))}`)) : p(W.selection.none), more: [] })),
@@ -316,12 +323,11 @@ export function nodeOf(o, ctx) {
         };
       }
       const t = dividendTry(D, o.from);
-      const d = t.prev ? diffOf(t.prev.expression, t.t.expression) : [];
       return {
         body: `${t.t.finds ? p(t.t.finds, 'ca-warn') : ''}${sejSheet(D, o.from, t.step, t.k)}`,
         more: [
           rel('sej', W.selection.sej, () => ({ body: codeOf(D, t.t.expression), more: [] })),
-          ...(t.prev ? [rel('changed', fill(W.selection.changedFrom, { k: t.k }), () => ({ body: d.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(t.prev.expression, x))}</div><div>${codeOf(D, nodeAt(t.t.expression, x))}</div></div>`).join(''), more: [] }))] : []),
+          ...(t.prev ? [rel('changed', fill(W.selection.changedFrom, { k: t.k }), () => ({ body: stripHtml(D, [sejChangeOf(D, D.sej.dividend[t.i][t.k - 1], D.sej.dividend[t.i][t.k])]), more: [] }))] : []),
           rel('on', W.selection.on, () => ({ body: codeOf(D, t.on), more: [] })),
           ...cm,
         ],

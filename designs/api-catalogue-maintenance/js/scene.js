@@ -6,9 +6,14 @@
  * Ctrl extends or adds to a grid's selection, as a person's does. A query a click starts runs to its end before the next action, unless the
  * click says not to wait (await: false): then waits move it on, so a scene can cancel it while it runs. The state before any beat is the start replayed through every beat before it: the player steps
  * back and forward with it, the review page draws its screens with it, and scripts/check.mjs holds every beat with it. The circuit
- * maintenance design's scene grammar, replayed through these screens' own step.
+ * maintenance design's scene grammar, replayed through these screens' own step. What a beat does to the SEJ is data too (its `sej` edits, circuit
+ * maintenance's contracts/sej-edit): the SEJ on the screen after k beats is the scene's start world with the first k beats' edits applied, and
+ * what beat k did is the world before it against the world after it, drawn by circuit maintenance's strip under that beat's work.
  */
 import { initial, step, view } from './app.js';
+import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
+import { stripHtmlOf, stripOfWorld } from '../../circuit-maintenance/js/sej-strip.js';
+import { paintOf } from '../../coding-agent/js/syntax.js';
 
 /** Every beat of a scene in order, each with its chapter. @param {any} scene */
 export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ ch, /** @type {number} */ ci) => ch.beats.map((/** @type {any} */ b) => ({ ...b, chapter: ci })));
@@ -94,4 +99,14 @@ export function replay(D, scene, upTo) {
   const end = upTo == null ? beats.length : Math.min(upTo, beats.length);
   for (let i = 0; i < end; i += 1) for (const a of beats[i].do) S = act(S, a, D);
   return S;
+}
+
+/** The SEJ sources on the screen after the first k beats: the scene's start world with each beat's edits applied (js/from-sej.js applySejEdits). @param {any} scene @param {number} k */
+export const worldAt = (scene, k) => beatsOf(scene).slice(0, k).reduce((w, /** @type {any} */ b) => applySejEdits(w, b.sej), scene.sejWorld ?? {});
+
+/** What beat k did to the SEJ, drawn (js/sej-strip.js stripOfWorld, stripHtmlOf), or '' when it changes no expression. @param {any} D @param {any} scene @param {number} k */
+export function stripAt(D, scene, k) {
+  if (!beatsOf(scene)[k]?.sej) return '';
+  const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
+  return stripOfWorld(worldAt(scene, k), worldAt(scene, k + 1), { D: D.engine }).map((v) => stripHtmlOf(v, { D: D.engine, W: D.surface.strip, paint })).join('');
 }

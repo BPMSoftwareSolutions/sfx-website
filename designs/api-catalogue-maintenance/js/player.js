@@ -6,11 +6,12 @@
  * hovers to open what a part says; a query a press starts runs on the page's own clock, and the press waits for it unless the beat says not
  * to; each beat's words are its caption. Step back
  * and forward (each state is the scene replayed to there, js/scene.js replay), restart, change the speed, turn captions off, or take your turn:
- * the player cues each part and waits for your own click. Its words and timing are data (surface.json player, look.json player).
+ * the player cues each part and waits for your own click. What a beat did to the SEJ (its edits, js/scene.js stripAt) is drawn under its work
+ * as soon as it is done. Its words and timing are data (surface.json player, look.json player).
  *
  *   ?scene=<id>&at=<beat, 0 the start>&play=0 (paused)&guided=1 (your turn)    keys: Space play or pause, ← →, R restart, C captions, Esc leave
  */
-import { beatsOf, replay } from './scene.js';
+import { beatsOf, replay, stripAt } from './scene.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
@@ -180,6 +181,8 @@ export function mount(cm, q) {
       }
       await sleep(P.gap / speed(), t);
     }
+    cm.hooks.strip = stripAt(D, scene, k);
+    cm.render({ glide: false });
     const words = String(b.say).split(/\s+/).length;
     const rest = Math.max(P.hold, words * P.perWord) - (performance.now() - t0) * speed();
     if (playing) await sleep(Math.max(P.gap, rest) / speed(), t);
@@ -194,6 +197,7 @@ export function mount(cm, q) {
     cm.hooks.guard = null; cm.hooks.onDispatch = null; hint.hidden = true;
     cur = Math.max(-1, Math.min(beats.length - 1, k));
     cm.follow();
+    cm.hooks.strip = cur >= 0 ? stripAt(D, scene, cur) : '';
     cm.setState(replay(D, scene, cur + 1));
     draw();
   }
@@ -234,7 +238,7 @@ export function mount(cm, q) {
 
   function leave() {
     tok += 1;
-    cm.hooks.guard = null; cm.hooks.onDispatch = null; cm.hooks.speed = 1;
+    cm.hooks.guard = null; cm.hooks.onDispatch = null; cm.hooks.speed = 1; cm.hooks.strip = '';
     bar.remove(); ghost.remove(); hint.remove();
     document.body.classList.remove('has-player');
     removeEventListener('keydown', keys, true);

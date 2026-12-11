@@ -1085,8 +1085,9 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 .ag-calls li code::before { content: "⏺ "; color: var(--green); }
 
 /* The transformation strip: what the last step did to the expression, before beside after. */
-.strip .strip-item { margin: 8px 0 14px; }
-.strip h3 { font-size: 13px; margin: 0 0 6px; color: var(--ink2); }
+.sej-strip { display: block; margin-bottom: calc(var(--player-h, 128px) + 16px); }
+.sej-strip .strip-item { margin: 8px 0 14px; }
+.sej-strip h3 { font-size: 13px; margin: 0 0 6px; color: var(--ink2); }
 .strip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .strip-ch { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg2); }
 .strip-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; font-size: 12px; }

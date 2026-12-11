@@ -5,7 +5,7 @@
   "description": "data/sej.json: where an expression's step, call and value land on the circuit it creates (the ports and slots), where each kind of part keeps its expression and what a click on it reveals, how a pointer is said in words, what tells list items apart when two declarations are compared, and the blocks the transformation strip shows with what each line of the circuit it draws says. The engine (js/from-sej.js, js/strip.js, js/app.js) reads it; nothing here is a word shown (those are data/surface.json panels).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "identity", "derives", "holders", "reveals", "where", "strip"],
+  "required": ["$schema", "about", "authors", "scaffolds", "identity", "derives", "holders", "reveals", "where", "strip"],
   "$defs": {
     "template": { "type": "string", "minLength": 1, "maxLength": 80 },
     "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" }
@@ -13,6 +13,8 @@
   "properties": {
     "$schema": { "const": "../contracts/sej.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 1200 },
+    "authors": { "type": "array", "items": { "type": "string" }, "description": "Scenes whose beats carry sej edits." },
+    "scaffolds": { "type": "array", "items": { "type": "string" }, "description": "The editors whose save scaffolds expressions." },
     "identity": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/name" } },
     "derives": {
       "type": "object",

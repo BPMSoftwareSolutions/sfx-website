@@ -169,7 +169,7 @@
         },
         {
           "id": "scaffold",
-          "say": "Nothing exposes the port yet, so we scaffold its circuit. One step calls the port through its provider, and each way it ends becomes an outcome.",
+          "say": "Nothing exposes the port yet, so we scaffold its circuit. The scaffold writes the request to the port's provider, and a selection for each way it ends.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
@@ -177,14 +177,71 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "render-web-page",
+              "scaffold": {
+                "id": "render-web-page",
+                "given": [
+                  {
+                    "name": "url",
+                    "type": "string",
+                    "schema": {
+                      "description": "url, as render a page takes it"
+                    }
+                  },
+                  {
+                    "name": "waitFor",
+                    "type": "string",
+                    "schema": {
+                      "description": "waitFor, as render a page takes it"
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "render",
+                    "provider": "headless-browser-render",
+                    "takes": [
+                      "url",
+                      "waitFor"
+                    ]
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "RENDERED",
+                    "step": "render",
+                    "path": "status",
+                    "is": "RENDERED",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_RENDERED",
+                    "step": "render",
+                    "path": "status",
+                    "is": "NOT_RENDERED",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "NAVIGATION_TIMEOUT",
+                    "step": "render",
+                    "path": "status",
+                    "is": "NAVIGATION_TIMEOUT",
+                    "classification": "failure"
+                  }
+                ]
+              }
+            }
           ]
         },
         {
           "id": "scaffold-request",
-          "say": "The scaffold wrote the step's request in S E J. It reads the page's address and what to wait for from the capability's input, and hands both to the port. On our page the preview shows the request it sends.",
+          "say": "The scaffold wrote the request and put its call on the circuit. One slot composes the request and one slot calls the provider. It reads the page's address and what to wait for from the input. On our page the preview shows the request it sends.",
           "do": [
             {
-              "click": "operation:render"
+              "click": "operation:render-request"
             },
             {
               "click": "act:sej"
@@ -283,6 +340,12 @@
             {
               "click": "changes:submit"
             }
+          ],
+          "sej": [
+            {
+              "source": "render-web-page",
+              "drop": true
+            }
           ]
         }
       ]
@@ -369,5 +432,6 @@
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

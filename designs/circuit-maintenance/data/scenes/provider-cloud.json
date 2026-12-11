@@ -180,7 +180,7 @@
         },
         {
           "id": "scaffold",
-          "say": "Then we scaffold the circuit that reads an object. Its refusals become outcomes, so a missing object or a refused identity ends declared.",
+          "say": "Then we scaffold the circuit that reads an object. The scaffold writes the request and a selection for each refusal, so a missing object or a refused identity ends declared.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
@@ -188,14 +188,78 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-bucket-object",
+              "scaffold": {
+                "id": "read-bucket-object",
+                "given": [
+                  {
+                    "name": "bucket",
+                    "type": "string",
+                    "schema": {
+                      "description": "bucket, as read an object takes it"
+                    }
+                  },
+                  {
+                    "name": "object",
+                    "type": "string",
+                    "schema": {
+                      "description": "object, as read an object takes it"
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "name": "read-object",
+                    "provider": "cloud-storage-read-object",
+                    "takes": [
+                      "bucket",
+                      "object"
+                    ]
+                  }
+                ],
+                "outcomes": [
+                  {
+                    "id": "READ",
+                    "step": "read-object",
+                    "path": "status",
+                    "is": "READ",
+                    "classification": "success"
+                  },
+                  {
+                    "id": "NOT_READ",
+                    "step": "read-object",
+                    "path": "status",
+                    "is": "NOT_READ",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "OBJECT_NOT_FOUND",
+                    "step": "read-object",
+                    "path": "status",
+                    "is": "OBJECT_NOT_FOUND",
+                    "classification": "failure"
+                  },
+                  {
+                    "id": "ACCESS_DENIED",
+                    "step": "read-object",
+                    "path": "status",
+                    "is": "ACCESS_DENIED",
+                    "classification": "failure"
+                  }
+                ]
+              }
+            }
           ]
         },
         {
           "id": "scaffold-request",
-          "say": "The scaffold wrote the step's request in S E J. It reads the bucket and the object from the capability's input and hands both to the port. On our scenario's own values the preview shows the request the port gets.",
+          "say": "The scaffold wrote the request and put its call on the circuit. One slot composes the request and one slot calls the port's provider. It reads the bucket and the object from the input. On our scenario's own values the preview shows the request the port gets.",
           "do": [
             {
-              "click": "operation:read-object"
+              "click": "operation:read-object-request"
             },
             {
               "click": "act:sej"
@@ -298,6 +362,12 @@
             {
               "click": "changes:submit"
             }
+          ],
+          "sej": [
+            {
+              "source": "read-bucket-object",
+              "drop": true
+            }
           ]
         }
       ]
@@ -374,5 +444,6 @@
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

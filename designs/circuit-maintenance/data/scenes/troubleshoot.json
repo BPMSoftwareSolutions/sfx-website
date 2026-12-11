@@ -147,22 +147,223 @@
         },
         {
           "id": "declare",
-          "say": "So we declare them all, and each gets classified by what its word says. The model response obtained outcome is a success and the other six are failures.",
+          "say": "So we declare them all. Typing what selects each one puts that outcome on the circuit, wired from the normalizing step. The model response obtained outcome is a success and the other six are failures.",
           "do": [
             {
-              "click": "act:declare-named"
+              "click": "capability"
             },
             {
-              "wait": 1400
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "MODEL_RESPONSE_OBTAINED"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"MODEL_RESPONSE_OBTAINED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"MODEL_RESPONSE_OBTAINED\"}}"
+            },
+            {
+              "wait": 500
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "RESPONSE_FORMAT_NOT_SATISFIED"
+            },
+            {
+              "click": "opt:classification:failure"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"RESPONSE_FORMAT_NOT_SATISFIED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"RESPONSE_FORMAT_NOT_SATISFIED\"}}"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "MODEL_RESPONSE_EMPTY"
+            },
+            {
+              "click": "opt:classification:failure"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"MODEL_RESPONSE_EMPTY\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"MODEL_RESPONSE_EMPTY\"}}"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "PROVIDER_RATE_LIMITED"
+            },
+            {
+              "click": "opt:classification:failure"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"PROVIDER_RATE_LIMITED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"PROVIDER_RATE_LIMITED\"}}"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "PROVIDER_UNAUTHORIZED"
+            },
+            {
+              "click": "opt:classification:failure"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"PROVIDER_UNAUTHORIZED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"PROVIDER_UNAUTHORIZED\"}}"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "PROVIDER_UNAVAILABLE"
+            },
+            {
+              "click": "opt:classification:failure"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"PROVIDER_UNAVAILABLE\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"PROVIDER_UNAVAILABLE\"}}"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "PROVIDER_REQUEST_REJECTED"
+            },
+            {
+              "click": "opt:classification:failure"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"normalize.status\"},\"right\":{\"op\":\"literal\",\"value\":\"PROVIDER_REQUEST_REJECTED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"PROVIDER_REQUEST_REJECTED\"}}"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 400
             }
           ]
         },
         {
           "id": "declare-selected",
-          "say": "Each outcome it declared is selected by what the normalizing step answers. The list shows all seven in S E J. We open the one the failed call needed, and on that run's answer the preview says yes.",
+          "say": "Each outcome it declared is selected by what the normalizing step answers. We open the one the failed call needed, and on that run's answer the preview says yes.",
           "do": [
             {
               "click": "then"

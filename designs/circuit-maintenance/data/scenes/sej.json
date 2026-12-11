@@ -38,6 +38,17 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "create": {
+                "id": "assess-capital-intensity",
+                "given": [],
+                "steps": [],
+                "outcomes": []
+              }
+            }
           ]
         }
       ]
@@ -70,6 +81,19 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "given": {
+                "name": "ticker",
+                "type": "string",
+                "schema": {
+                  "pattern": "^[A-Z][A-Z.]{0,9}$",
+                  "description": "The company, as its exchange lists it"
+                }
+              }
             }
           ]
         }
@@ -129,6 +153,24 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "step": {
+                "name": "read-statements",
+                "provider": "read-yahoo-financial-statements",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "ticker": {
+                      "op": "path",
+                      "path": "ticker"
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -180,6 +222,54 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "step": {
+                "name": "work-share",
+                "expression": {
+                  "op": "let",
+                  "bindings": {
+                    "cfo": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.operatingCashFlow.0"
+                    },
+                    "capex": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "read-statements.cashFlow.capitalExpenditure.0"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "divide",
+                    "left": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "path",
+                        "from": "capex",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 10000
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "cfo",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            }
           ]
         }
       ]
@@ -228,6 +318,26 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "outcome": {
+                "id": "CAPITAL_LIGHT",
+                "classification": "success",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "literal",
+                    "value": 4000
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "work-share"
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -269,6 +379,26 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "outcome": {
+                "id": "CAPITAL_HEAVY",
+                "classification": "success",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "path",
+                    "path": "work-share"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 4000
+                  }
+                }
+              }
             }
           ]
         }
@@ -371,7 +501,7 @@
       "beats": [
         {
           "id": "declaration",
-          "say": "The declaration is composed whole, and its S E J is in it, every expression as it was written.",
+          "say": "The declaration is composed whole, and every expression is in it as it was written.",
           "do": [
             {
               "click": "top:changes"
@@ -392,7 +522,7 @@
         },
         {
           "id": "submitted",
-          "say": "Submit hands it to the catalogue. The catalogue compiles the S E J and composes the declaration. Then it mints the digest, and the estate stores the declaration and reads it back by that digest.",
+          "say": "Submit hands it to the catalogue. The catalogue compiles the expressions and composes the declaration. Then it mints the digest, and the estate stores the declaration and reads it back by that digest.",
           "do": [
             {
               "click": "top:changes"
@@ -408,6 +538,12 @@
             },
             {
               "hover": "rc-stage:readback"
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "drop": true
             }
           ]
         }
@@ -555,6 +691,17 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "screen-capital-light-company",
+              "create": {
+                "id": "screen-capital-light-company",
+                "given": [],
+                "steps": [],
+                "outcomes": []
+              }
+            }
           ]
         },
         {
@@ -581,6 +728,19 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "screen-capital-light-company",
+              "given": {
+                "name": "ticker",
+                "type": "string",
+                "schema": {
+                  "pattern": "^[A-Z][A-Z.]{0,9}$",
+                  "description": "The company, as its exchange lists it"
+                }
+              }
             }
           ]
         },
@@ -622,6 +782,24 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "screen-capital-light-company",
+              "step": {
+                "name": "intensity",
+                "provider": "assess-capital-intensity",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "ticker": {
+                      "op": "path",
+                      "path": "ticker"
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -661,6 +839,26 @@
             {
               "wait": 900
             }
+          ],
+          "sej": [
+            {
+              "source": "screen-capital-light-company",
+              "outcome": {
+                "id": "LIGHT",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "intensity.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "CAPITAL_LIGHT"
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -699,6 +897,37 @@
             },
             {
               "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "screen-capital-light-company",
+              "outcome": {
+                "id": "NOT_LIGHT",
+                "classification": "success",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "intensity.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "CAPITAL_LIGHT"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": false
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
             }
           ]
         },
@@ -769,9 +998,16 @@
             {
               "wait": 1500
             }
+          ],
+          "sej": [
+            {
+              "source": "screen-capital-light-company",
+              "drop": true
+            }
           ]
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

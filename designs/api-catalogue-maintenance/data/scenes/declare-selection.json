@@ -15,6 +15,61 @@
   "start": {
     "after": "declare-parity"
   },
+  "sejWorld": {
+    "send-agent-message": {
+      "id": "send-agent-message",
+      "given": [
+        {
+          "name": "conversationId"
+        },
+        {
+          "name": "text"
+        },
+        {
+          "name": "as"
+        }
+      ],
+      "steps": [
+        {
+          "name": "call",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "conversationId": {
+                "op": "path",
+                "path": "conversationId"
+              },
+              "text": {
+                "op": "path",
+                "path": "text"
+              },
+              "as": {
+                "op": "path",
+                "path": "as"
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "RETURNED",
+          "classification": "success",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "call.outcome"
+            },
+            "right": {
+              "op": "literal",
+              "value": "FULFILLED"
+            }
+          }
+        }
+      ]
+    }
+  },
   "chapters": [
     {
       "id": "gap",
@@ -55,11 +110,80 @@
         },
         {
           "id": "name",
-          "say": "Its name is what the selection will call. It's given the objective with its obligations. It answers all met or unmet.",
+          "say": "Its name is what the selection will call. Naming it creates the capability with no expression yet. It's given the objective with its obligations. It answers all met or unmet.",
           "do": [
             {
               "type": "input:cap",
               "text": "establish-fulfillment"
+            }
+          ],
+          "sej": [
+            {
+              "source": "establish-fulfillment",
+              "create": {
+                "id": "establish-fulfillment",
+                "given": [
+                  {
+                    "name": "objective",
+                    "type": "object",
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "obligations"
+                      ]
+                    }
+                  }
+                ],
+                "steps": [],
+                "outcomes": [],
+                "examples": [
+                  {
+                    "label": "coding-agent/question#ask",
+                    "given": {
+                      "objective": {
+                        "obligations": [
+                          {
+                            "id": "question-asked",
+                            "met": true
+                          },
+                          {
+                            "id": "difference-drawn",
+                            "met": false
+                          },
+                          {
+                            "id": "answer-cited",
+                            "met": false
+                          }
+                        ]
+                      }
+                    },
+                    "answers": {}
+                  },
+                  {
+                    "label": "coding-agent/question#answered",
+                    "given": {
+                      "objective": {
+                        "obligations": [
+                          {
+                            "id": "question-asked",
+                            "met": true
+                          },
+                          {
+                            "id": "difference-drawn",
+                            "met": true
+                          },
+                          {
+                            "id": "answer-cited",
+                            "met": true
+                          }
+                        ]
+                      }
+                    },
+                    "answers": {}
+                  }
+                ]
+              },
+              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
             }
           ]
         },
@@ -77,6 +201,34 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "establish-fulfillment",
+              "step": {
+                "name": "met",
+                "expression": {
+                  "op": "every",
+                  "from": {
+                    "op": "path",
+                    "path": "objective.obligations"
+                  },
+                  "as": "o",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "met",
+                      "from": "o"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -89,6 +241,34 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "establish-fulfillment",
+              "step": {
+                "name": "unmet",
+                "expression": {
+                  "op": "find",
+                  "from": {
+                    "op": "path",
+                    "path": "objective.obligations"
+                  },
+                  "as": "o",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "met",
+                      "from": "o"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -103,6 +283,27 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "establish-fulfillment",
+              "step": {
+                "name": "verdict",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "fulfilled": {
+                      "op": "path",
+                      "path": "met"
+                    },
+                    "unmet": {
+                      "op": "path",
+                      "path": "unmet"
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -116,6 +317,26 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "establish-fulfillment",
+              "outcome": {
+                "id": "ALL_MET",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -128,6 +349,26 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "establish-fulfillment",
+              "outcome": {
+                "id": "UNMET",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
             }
           ]
         },
@@ -193,11 +434,206 @@
         },
         {
           "id": "name-sel",
-          "say": "Its name is the target the command already calls, so we type it. It's given the objective and the candidates, each saying whether it was read and what it answers. It answers selected, fulfilled or no candidate.",
+          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given the objective and the candidates, each saying whether it was read and what it answers. It answers selected, fulfilled or no candidate.",
           "do": [
             {
               "type": "input:cap",
               "text": "select-capability-for-objective"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "create": {
+                "id": "select-capability-for-objective",
+                "given": [
+                  {
+                    "name": "objective",
+                    "type": "object",
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "obligations"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "candidates",
+                    "type": "array",
+                    "schema": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "read",
+                          "answers"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "steps": [],
+                "outcomes": [],
+                "examples": [
+                  {
+                    "label": "coding-agent/question#ask",
+                    "given": {
+                      "objective": {
+                        "obligations": [
+                          {
+                            "id": "question-asked",
+                            "met": true
+                          },
+                          {
+                            "id": "difference-drawn",
+                            "met": false
+                          },
+                          {
+                            "id": "answer-cited",
+                            "met": false
+                          }
+                        ]
+                      },
+                      "candidates": [
+                        {
+                          "id": "read-run-evidence",
+                          "read": true,
+                          "answers": []
+                        },
+                        {
+                          "id": "run-analysis-lease",
+                          "read": false,
+                          "answers": [
+                            "difference-drawn",
+                            "answer-cited"
+                          ]
+                        },
+                        {
+                          "id": "run-analysis-lock",
+                          "read": false,
+                          "answers": [
+                            "difference-drawn",
+                            "answer-cited"
+                          ]
+                        },
+                        {
+                          "id": "run-analysis-index",
+                          "read": false,
+                          "answers": []
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "close": {
+                        "fulfilled": false,
+                        "unmet": {
+                          "id": "difference-drawn",
+                          "met": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "label": "coding-agent/question#answered",
+                    "given": {
+                      "objective": {
+                        "obligations": [
+                          {
+                            "id": "question-asked",
+                            "met": true
+                          },
+                          {
+                            "id": "difference-drawn",
+                            "met": true
+                          },
+                          {
+                            "id": "answer-cited",
+                            "met": true
+                          }
+                        ]
+                      },
+                      "candidates": [
+                        {
+                          "id": "read-run-evidence",
+                          "read": true,
+                          "answers": []
+                        },
+                        {
+                          "id": "run-analysis-lease",
+                          "read": false,
+                          "answers": [
+                            "difference-drawn",
+                            "answer-cited"
+                          ]
+                        },
+                        {
+                          "id": "run-analysis-lock",
+                          "read": false,
+                          "answers": [
+                            "difference-drawn",
+                            "answer-cited"
+                          ]
+                        },
+                        {
+                          "id": "run-analysis-index",
+                          "read": false,
+                          "answers": []
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "close": {
+                        "fulfilled": true,
+                        "unmet": null
+                      }
+                    }
+                  },
+                  {
+                    "label": "coding-agent/question#why",
+                    "given": {
+                      "objective": {
+                        "obligations": [
+                          {
+                            "id": "question-asked",
+                            "met": true
+                          },
+                          {
+                            "id": "difference-drawn",
+                            "met": false
+                          },
+                          {
+                            "id": "answer-cited",
+                            "met": false
+                          }
+                        ]
+                      },
+                      "candidates": [
+                        {
+                          "id": "read-run-evidence",
+                          "read": true,
+                          "answers": []
+                        },
+                        {
+                          "id": "run-analysis-index",
+                          "read": false,
+                          "answers": []
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "close": {
+                        "fulfilled": false,
+                        "unmet": {
+                          "id": "difference-drawn",
+                          "met": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
             }
           ]
         },
@@ -215,6 +651,43 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "held",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "candidates"
+                    },
+                    "as": "c",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "read",
+                        "from": "c"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    }
+                  },
+                  "as": "c",
+                  "value": {
+                    "op": "path",
+                    "path": "id",
+                    "from": "c"
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -227,6 +700,24 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "close",
+                "provider": "establish-fulfillment",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "objective": {
+                      "op": "path",
+                      "path": "objective"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -241,6 +732,43 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "choose",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "candidates"
+                    },
+                    "as": "c",
+                    "where": {
+                      "op": "includes",
+                      "in": {
+                        "op": "path",
+                        "path": "answers",
+                        "from": "c"
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "close.unmet.id"
+                      }
+                    }
+                  },
+                  "as": "c",
+                  "value": {
+                    "op": "path",
+                    "path": "id",
+                    "from": "c"
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -253,6 +781,78 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "passed",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "filter",
+                    "from": {
+                      "op": "path",
+                      "path": "candidates"
+                    },
+                    "as": "c",
+                    "where": {
+                      "op": "equals",
+                      "left": {
+                        "op": "includes",
+                        "in": {
+                          "op": "path",
+                          "path": "choose"
+                        },
+                        "value": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "c"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    }
+                  },
+                  "as": "c",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "path": "id",
+                        "from": "c"
+                      },
+                      "why": {
+                        "op": "if",
+                        "when": {
+                          "op": "includes",
+                          "in": {
+                            "op": "path",
+                            "path": "held"
+                          },
+                          "value": {
+                            "op": "path",
+                            "path": "id",
+                            "from": "c"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "already read"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "answers no obligation that is unmet"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -267,6 +867,31 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "turn",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "chosen": {
+                      "op": "path",
+                      "path": "choose"
+                    },
+                    "passed": {
+                      "op": "path",
+                      "path": "passed"
+                    },
+                    "fulfilled": {
+                      "op": "path",
+                      "path": "close.fulfilled"
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -279,6 +904,26 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "outcome": {
+                "id": "FULFILLED",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "close.fulfilled"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
             }
           ]
         },
@@ -293,6 +938,40 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "outcome": {
+                "id": "SELECTED",
+                "classification": "success",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "close.fulfilled"
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": false
+                  },
+                  "else": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "choose"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -305,6 +984,40 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "outcome": {
+                "id": "NO_CANDIDATE",
+                "classification": "failure",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "close.fulfilled"
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": false
+                  },
+                  "else": {
+                    "op": "equals",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "choose"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -346,10 +1059,20 @@
         },
         {
           "id": "bind-sel",
-          "say": "Binding happens twice here. Fulfillment arrives in the close step's slot through its port, and then the selection arrives as the provider of the command's call step. Each is drawn before and after, and the command is pinned to the digest.",
+          "say": "Fulfillment arrived in the close step's slot when that step's expression named it. Now the command's call step names the selection the same way, so it arrives through its port. Each is drawn before and after, and the command is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
+            }
+          ],
+          "sej": [
+            {
+              "source": "send-agent-message",
+              "bind": {
+                "step": "call",
+                "provider": "select-capability-for-objective"
+              },
+              "note": "The capability arrives in the command’s call slot through its own request port."
             }
           ]
         },

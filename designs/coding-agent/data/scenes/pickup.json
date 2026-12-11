@@ -26,6 +26,7 @@
     "result"
   ],
   "start": {},
+  "sejWorld": {},
   "chapters": [
     {
       "id": "ask",
@@ -75,12 +76,13 @@
         },
         {
           "id": "bound",
-          "say": "The answer comes back, and the wait gives way to the binding.",
+          "say": "The answer comes back, and the read's expression is written. It hands the store and the item to the inventory reader, so the circuit gains the read and its provider.",
           "do": [
             {
               "clock": 1.6
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","create":{"id":"assess-pickup-availability","given":[{"name":"store","type":"string"},{"name":"sku","type":"string"},{"name":"requested","type":"integer"}],"steps":[{"name":"read-inventory","provider":"read-store-inventory","expression":{"op":"object","fields":{"store":{"op":"path","path":"store"},"sku":{"op":"path","path":"sku"}}}}],"outcomes":[],"examples":[{"label":"Exact fit","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":1},"answers":{"read-inventory":{"found":true,"onHand":5,"reserved":4}}},{"label":"Surplus","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":3},"answers":{"read-inventory":{"found":true,"onHand":8,"reserved":2}}},{"label":"Short","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":2},"answers":{"read-inventory":{"found":true,"onHand":5,"reserved":4}}},{"label":"No record","given":{"store":"417","sku":"CAMP-STOVE-2","requested":1},"answers":{"read-inventory":{"found":false}}},{"label":"Fully reserved","given":{"store":"417","sku":"TRAIL-RUNNER-9","requested":1},"answers":{"read-inventory":{"found":true,"onHand":4,"reserved":4}}}]}}]
         }
       ]
     },
@@ -90,12 +92,13 @@
       "beats": [
         {
           "id": "created",
-          "say": "It declares the check. One line: Created assess-pickup-availability.",
+          "say": "It declares the check. The decision's expression puts its step on the circuit, and the three outcomes are selected on what it decides.",
           "do": [
             {
               "clock": 2.5
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","step":{"name":"decide","expression":{"op":"let","bindings":{"inventory":{"op":"path","path":"read-inventory"}},"value":{"op":"if","when":{"op":"path","from":"inventory","path":"found"},"then":{"op":"if","when":{"op":"greater-than","left":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}},"right":{"op":"path","path":"requested"}},"then":{"op":"literal","value":"AVAILABLE"},"else":{"op":"literal","value":"SHORT"}},"else":{"op":"literal","value":"UNKNOWN"}}}}},{"source":"assess-pickup-availability","outcome":{"id":"AVAILABLE","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"AVAILABLE"}}}},{"source":"assess-pickup-availability","outcome":{"id":"SHORT","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"SHORT"}}}},{"source":"assess-pickup-availability","outcome":{"id":"UNKNOWN","classification":"success","when":{"op":"equals","left":{"op":"path","path":"decide"},"right":{"op":"literal","value":"UNKNOWN"}}}}]
         },
         {
           "id": "failed",
@@ -108,12 +111,13 @@
         },
         {
           "id": "edited",
-          "say": "The correction lands: Edited, outcome selection, at revision 2. The agent goes on to check it.",
+          "say": "The correction lands in the decision's expression. Its comparison now lets the last unit go, at revision 2, and the agent goes on to check it.",
           "do": [
             {
               "clock": 2.5
             }
-          ]
+          ],
+          "sej": [{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/left","to":{"op":"path","path":"requested"}},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/when/right","to":{"op":"subtract","left":{"op":"path","from":"inventory","path":"onHand"},"right":{"op":"path","from":"inventory","path":"reserved"}}},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/then/value","to":"SHORT"},{"source":"assess-pickup-availability","change":"/steps/decide/expression/value/then/else/value","to":"AVAILABLE"}]
         }
       ]
     },

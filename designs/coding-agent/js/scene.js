@@ -11,8 +11,15 @@
  * another destination and back); the world's time and connection still move as they do with details open.
  *
  *   { click: t } | { type: t, text, append? } | { key: "Enter" } | { hover: t } | { clock: seconds } | { net: "down" | "up" } | { wait: ms }
+ *
+ * What a beat does to the expressions is data too: the scene's starting SEJ sources (`sejWorld`) and each beat's `sej` edits (circuit
+ * maintenance's contracts). The sources after beat k are the start with every edit up to it applied (worldAt), and what the beat did is drawn
+ * by circuit maintenance's shared strip, the world before it against the world after (stripAt), under the beat's work while it plays.
  */
 import { initial, step, view, threadOf, keyCmd } from './app.js';
+import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
+import { stripOfWorld } from '../../circuit-maintenance/js/sej-strip.js';
+import { stripHtml } from './inspect.js';
 
 /** Every beat of a scene in order, each with its chapter. @param {any} scene */
 export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ ch, /** @type {number} */ ci) => ch.beats.map((/** @type {any} */ b) => ({ ...b, chapter: ci })));
@@ -88,3 +95,9 @@ export function replay(D, scene, upTo, opts = {}) {
   for (let i = 0; i < end; i += 1) for (const a of beats[i].do) if (!(opts.closed && leftOut(a, beats[i]))) S = act(S, a, D);
   return S;
 }
+
+/** The SEJ sources after beat k (−1: the scene's start). @param {any} scene @param {number} k */
+export const worldAt = (scene, k) => beatsOf(scene).slice(0, k + 1).reduce((w, /** @type {any} */ b) => applySejEdits(w, b.sej ?? []), scene.sejWorld ?? {});
+
+/** What beat k did to the expressions, drawn by the shared strip, or nothing when it changed none. @param {any} D @param {any} scene @param {number} k */
+export const stripAt = (D, scene, k) => (beatsOf(scene)[k]?.sej?.length ? stripHtml(D, stripOfWorld(worldAt(scene, k - 1), worldAt(scene, k), { D: D.cm })) : '');

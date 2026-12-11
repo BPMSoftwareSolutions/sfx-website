@@ -81,7 +81,7 @@ export function stripPanelOf(S, D) {
   const items = (S.strip?.items ?? []).filter((/** @type {any} */ i) => S.view === 'agent' || i.cap === S.cap);
   if (!items.length) return '';
   const body = items.map((/** @type {any} */ it) => stripHtmlOf(it, { D, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) })).join('');
-  return `<section class="lens panel strip" aria-label="${esc(W.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(W.title)}</h2></div></header>${body}</section>`;
+  return `<section class="lens panel sej-strip" aria-label="${esc(W.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(W.title)}</h2></div></header>${body}</section>`;
 }
 
 

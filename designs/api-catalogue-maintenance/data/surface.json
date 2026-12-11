@@ -1570,7 +1570,7 @@
         },
         "request": "{name}: the request it hands to {provider}", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
         "circuit": "The circuit these expressions resolve into", "empty": "Nothing is on the circuit yet but its input and what it answers: each expression adds its parts as it is resolved.",
-        "previewOn": "Worked out on", "fixture": "Fixture {n} · {outcome}", "sej": "The expression of {id}, worked out on the fixture"
+        "previewOn": "The fixture whose languages are shown", "fixture": "Fixture {n} · {outcome}"
       },
     "fixtures": {
         "note": "Each fixture is an input, the answer each call would give as SEJ over what the run holds so far, and the outcome the SEJ must select. A file one reads is held by its SHA-256.",
@@ -1614,16 +1614,13 @@
       "bind": {
         "note": "{command} is pinned to {id} by its identity and its digest, so the command runs exactly this declaration. Here is its circuit before and after, at each pointer that changed.",
         "digest": "The digest it is pinned to",
-        "pointers": "Where {command}'s circuit changes",
-        "fixture": "{command} gains this fixture, which ends at {outcome}, so activation runs it too.",
         "noteProvider": "{id} is not pinned on the command: {by} binds it as the provider of its step {step}, through its port into that step's slot. Here is its circuit, ready to arrive there.",
         "arrives": "It arrives in slot {slot} of {platform}, through its port {port}, as the provider {provider}.",
         "fractal": {
           "command": "{provider} becomes the provider of {of}'s call step {step}",
           "inner": "{provider} becomes the provider of {of}'s step {step}",
           "ready": "{id} is ready to be bound as the provider of {by}'s step {step}"
-        },
-        "sej": "The expression of {command}, before and after, worked out on its fixture"
+        }
       },
       "run": {
         "title": "Run {command} on its fixture",
@@ -1638,5 +1635,42 @@
       "founded": "{word} staged. Waiting to be published: {staged}",
       "authored": "{id} authored by {by}, {outcome}: the estate stored it as {digest}"
     }
+  },
+  "strip": {
+      "title": "What this step did to the SEJ",
+      "of": "The SEJ of",
+      "none": "No expression changed in this step: the circuit's SEJ is as it was.",
+      "changed": "What it changed is only its",
+      "noExample": "This circuit keeps no example, so there is nothing to work the change out on.",
+      "on": "What each changed expression answers on",
+      "before": "before",
+      "after": "after",
+      "noAnswer": "no answer",
+      "refused": "refused with",
+      "added": "written",
+      "removed": "taken out",
+      "changedWord": "rewritten",
+      "step": "the expression of step",
+      "selects": "what selects outcome",
+      "result": "what the result carries",
+      "uncalled": "nothing calls it yet, so it answers nothing",
+      "drawn": "What the SEJ put on the circuit",
+      "newStep": "a step",
+      "newOutcome": "an outcome",
+      "reads": "reading",
+      "wire": "a wire from",
+      "newProvider": "a provider",
+      "on2": "in slot",
+      "of2": "on",
+      "binds": "the call is bound to",
+      "through": "through its port",
+      "gone": "It is no longer in the circuit, so every expression it held is taken out.",
+      "scope": {
+          "working": "In the change set",
+          "served": "As the active generation serves it",
+          "candidate": "As the candidate generation holds it",
+          "contract": "The language every circuit is written in",
+          "new": "A capability being written, as its expressions create it"
+      }
   }
 }

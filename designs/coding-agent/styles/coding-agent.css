@@ -304,6 +304,12 @@ td > .ca-guides-row { margin: 0; }
 .pl-key kbd { font: 600 15px/1 var(--mono); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-2); border-bottom-width: 3px; background: var(--panel); color: var(--text); }
 .pl-key span { color: var(--muted-2); }
 .pl-key em { font-style: normal; color: var(--muted); margin-left: 8px; font-size: 13px; }
+.pl-strip { position: fixed; z-index: 85; right: 18px; top: 64px; bottom: calc(var(--player-h, 140px) + 58px); width: min(460px, 40vw); overflow: auto; padding: 10px 14px; border-radius: 12px; background: rgba(var(--bg-rgb), .96); border: 1px solid var(--line-2); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.pl-strip[hidden] { display: none; }
+.pl-strip .ca-bp .sej-strip { margin-bottom: 0; }
+.pl-strip h2 { margin: 0 0 6px; font-size: 13px; color: var(--text); }
+.pl-strip pre, .pl-strip code.ca-paint { white-space: pre-wrap; font-size: 11px; }
+@media (max-width: 760px) { .pl-strip { left: 8px; right: 8px; width: auto; top: auto; max-height: 38vh; } }
 .pl-clock { position: fixed; z-index: 91; right: 18px; bottom: calc(var(--player-h, 140px) + 14px); display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--raise); border: 1px solid var(--line-2); color: var(--muted); font: 500 12px var(--mono); }
 .has-player .is-cue { outline: 2px solid var(--gold); outline-offset: 2px; animation: ca-cue 1.1s ease-in-out infinite; }
 .has-player .is-press { outline: 2px solid var(--gold); outline-offset: 1px; }

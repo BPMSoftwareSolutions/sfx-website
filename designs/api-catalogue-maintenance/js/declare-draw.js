@@ -2,14 +2,13 @@
 /**
  * Authoring a capability behind a command, on the screens. The editor opens from a need whose command calls a capability the catalogue does
  * not declare yet, and stands on five tabs the person goes through in order: its contract (its id typed, its given fields each with their
- * schema, its outcomes), its steps (each provider bound, every request and value in SEJ, previewed on a fixture with the outcome its SEJ
- * selects), its fixtures, its checks (everything held before anything is staged), and the binding of the command (its circuit before and
- * after, at the pointer that changed). Stage puts the declaration and the pin in the change set; publishing and activating serve them; the
+ * schema, its outcomes), its steps (each provider bound, every request and value in SEJ, each resolved into the circuit it creates), its
+ * fixtures, its checks (everything held before anything is staged), and the binding of the command (bindAsProvider: the capability arriving
+ * in the call step's slot through its port). What each step did to the SEJ is circuit maintenance's strip, drawn under the step's work. Stage puts the declaration and the pin in the change set; publishing and activating serve them; the
  * command is then run on its fixture again, and a run block shows each step as the kernels' evaluator works it out. Every word is
  * surface.json's, every declaration is the consumer's data, and the engine here names none of them.
  */
 import { esc, cut } from '../../circuit-maintenance/js/draw.js';
-import { apply } from '../../circuit-maintenance/js/model.js';
 import { btn, icon, input } from '../../circuit-maintenance/js/lens.js';
 import { codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
@@ -18,7 +17,7 @@ import { picHtml } from './art.js';
 import { commandOf, edit, short } from './model.js';
 import { programOfCircuit, sejOf, trialOfCircuit } from './sej-view.js';
 import { fill } from './sql.js';
-import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, declBehind, checksOf, commandRun, declOf, declStatus, digestOf, fixtureRun, pinnedOf, pointersOf, programOf, providersOf } from './declare.js';
+import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, declBehind, checksOf, commandRun, declOf, declStatus, digestOf, fixtureRun, providersOf } from './declare.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);
@@ -87,7 +86,7 @@ const PANELS = {
   'note-contract': ({ W }) => `<p class="ed-note">${esc(W.contract.note)}</p>`,
   'field-id': ({ S, W }) => input(S, 'cap', W.contract.id, { mono: true, hint: W.contract.idHint }),
   intent: ({ W, d }) => `<div class="fld"><span>${esc(W.contract.intent)}</span><p class="ed-note">${esc(d.intent)}</p></div>`,
-  given: ({ D, W, d }) => `<div class="fld"><span>${esc(fill(W.contract.given, { contract: d.given.contract }))}</span><ul class="cn-proves">${d.given.fields.map((/** @type {any} */ f) => `<li>${icon('braces')}<b>${esc(f.name)}</b><span>${esc(f.type)} · ${esc(f.required ? W.contract.required : W.contract.optional)}</span>${inlineOf(D, f.schema)}</li>`).join('')}</ul></div>`,
+  given: ({ D, W, d, dec }) => `<div class="fld"><span>${esc(fill(W.contract.given, { contract: d.given.contract }))}</span><ul class="cn-proves">${dec.source.given.map((/** @type {any} */ f) => `<li>${icon('braces')}<b>${esc(f.name)}</b><span>${esc(f.type)} · ${esc(W.contract.required)}</span>${inlineOf(D, f.schema)}</li>`).join('')}</ul></div>`,
   then: ({ D, W, d }) => `<div class="fld"><span>${esc(fill(W.contract.then, { contract: d.then.contract }))}</span><ul class="cn-proves">${d.then.variants.map((/** @type {any} */ v) => `<li>${icon(D.engine.kinds.outcomes[v.classification])}<b>${esc(v.id)}</b><span>${esc(v.about)}</span></li>`).join('')}</ul></div>`,
   circuit: ({ D, W, dec, k }) => circuitPanel(D, W, dec, k),
   'note-write': ({ W }) => `<p class="ed-note">${esc(W.write.note)}</p>`,
@@ -95,13 +94,12 @@ const PANELS = {
   'field-expression': ({ S, D, W, k, all }) => input(S, D.flow.expression.field, k >= all.length ? W.write.done : W.write.field, { area: true, lang: D.flow.expression.language, D, rows: D.flow.expression.rows, hint: W.write.hint }),
   resolve: ({ W, k, all }) => `<div class="fld">${btn('decl:resolve', { declResolve: true }, `${icon('braces')}<span>${esc(W.write.resolve)}</span>`, 'act primary', k >= all.length)}</div>`,
   said: ({ W, ed }) => (ed.said ? `<p class="ed-note">${icon('alert')}${esc(W.write.said[ed.said])}</p>` : ''),
-  resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon('check-circle')}${esc(last.step ? fill(last.step.kind === 'invocation' ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider?.id ?? '' }) : fill(W.write.selection, { id: last.outcome.id }))}</p>` : ''),
-  languages: ({ D, W, k, f }) => (k ? languageRow(D, W, [f.input, f.answers]) : ''),
+  resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon('check-circle')}${esc(last.step ? fill(last.step.provider ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider ?? '' }) : fill(W.write.selection, { id: last.outcome.id }))}</p>` : ''),
+  languages: ({ D, W, k, f }) => (k ? languageRow(D, W, [f.given, f.answers]) : ''),
   'fixture-pick': ({ W, ed, dec, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${dec.fixtures.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.outcome }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
-  preview: ({ D, W, dec, k, f }) => (k ? sejOf(D, { program: programOf(D.flow, dec, k), input: f.input, answers: f.answers, handed: 'author', title: fill(W.write.sej, { id: dec.id }) }) : ''),
   fixtures: ({ D, W, dec }) => `<p class="ed-note">${esc(W.fixtures.note)}</p><ol class="cn-fixtures">${dec.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => {
-    const r = fixtureRun(dec, i);
-    return `<li>${languageRow(D, W, [f.input, f.answers])}<span class="cn-from">${icon('external')}<span>${esc(fill(W.fixtures.from, { at: f.from }))}</span></span><div class="fld"><span>${esc(W.fixtures.input)}</span>${inlineOf(D, f.input)}</div>${Object.entries(f.answers).map(([k, v]) => `<div class="fld"><span>${esc(fill(W.fixtures.answer, { step: k }))}</span>${inlineOf(D, v)}</div>`).join('')}<b class="cn-out">${icon(r.ok ? 'check-circle' : 'alert')}<span>${esc(fill(r.ok ? W.fixtures.ends : W.fixtures.differs, { outcome: f.outcome, got: r.selected ?? '' }))}</span></b></li>`;
+    const r = fixtureRun(dec, i), ex = dec.source.examples[i];
+    return `<li>${languageRow(D, W, [ex.given, ex.answers])}<span class="cn-from">${icon('external')}<span>${esc(fill(W.fixtures.from, { at: ex.label }))}</span></span><div class="fld"><span>${esc(W.fixtures.input)}</span>${inlineOf(D, ex.given)}</div>${Object.entries(ex.answers ?? {}).map(([k, v]) => `<div class="fld"><span>${esc(fill(W.fixtures.answer, { step: k }))}</span>${inlineOf(D, v)}</div>`).join('')}<b class="cn-out">${icon(r.ok ? 'check-circle' : 'alert')}<span>${esc(fill(r.ok ? W.fixtures.ends : W.fixtures.differs, { outcome: f.outcome, got: r.selected ?? '' }))}</span></b></li>`;
   }).join('')}</ol>`,
   checks: ({ W, checks }) => `<p class="ed-note">${esc(W.checks.note)}</p><ul class="cn-proves">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${icon(c.ok ? 'check-circle' : 'alert', c.ok ? 'tone-ok' : 'tone-warn')}<span>${esc(fill(W.checks[c.id][c.ok ? 'ok' : 'no'], c.found))}</span></li>`).join('')}</ul>`,
   'note-bind': ({ W, dec }) => `<p class="ed-note">${esc(dec.bind ? fill(W.bind.note, { command: dec.command, id: dec.id }) : fill(W.bind.noteProvider, { id: dec.id, by: dec.providerOf.declaration, step: dec.providerOf.step }))}</p>`,
@@ -110,23 +108,13 @@ const PANELS = {
     const fr = bindingsOf(S, D, dec);
     return [...(fr.length ? [] : [`<div class="fld ac-fractal" data-fractal="ready"><span>${icon('connect')}${esc(fill(W.bind.fractal.ready, { id: dec.id, by: dec.providerOf?.declaration ?? '', step: dec.providerOf?.step ?? '' }))}</span><div class="ac-pair"><figure>${engineSvg(D, docOf(D.flow, dec))}</figure></div></div>`]), ...fr.map((x) => fractalOf(D, W, x))];
   },
-  pointers: ({ S, D, W, dec }) => {
-    if (!dec.bind) return '';
-    const before = S.E.circuits[dec.command], after = pinnedOf(S, D, dec, apply), moved = pointersOf(before, after), added = bindEdits(S, D, dec).some((e) => e.kind === 'command');
-    return `<div class="fld sej-edit"><span>${icon('pencil')}${esc(fill(W.bind.pointers, { command: dec.command }))}</span><ul>${moved.map((m) => `<li><code class="sej-at">${esc(m.at)}</code><span class="sej-was"><i>${esc(D.surface.editors.sej.before)}</i><s>${inlineOf(D, m.was)}</s></span><span class="sej-now"><i>${esc(D.surface.editors.sej.after)}</i>${inlineOf(D, m.now)}</span></li>`).join('')}</ul></div>${added ? `<p class="ed-note">${icon('info')}${esc(fill(W.bind.fixture, { command: dec.command, outcome: dec.run.outcome }))}</p>` : ''}`;
-  },
-  'bind-sej': ({ S, D, W, dec }) => {
-    if (!dec.bind) return '';
-    const before = S.E.circuits[dec.command], after = pinnedOf(S, D, dec, apply);
-    return sejOf(D, { program: programOfCircuit(after), was: programOfCircuit(before), input: dec.run.input, answers: commandRun(D, after, dec, true).answers, handed: 'bind', title: fill(W.bind.sej, { command: dec.command }) });
-  },
 };
 
 /** The editor open on a declaration: the tabs and, for the open one, the panels data/flow.json gives it. @param {any} S @param {any} D */
 export function declareEditorOf(S, D) {
   const W = D.surface.consumer.declare, ed = S.editor, dec = declOf(D, ed.declare), F = D.flow;
   const all = writingsOf(F, dec), k = Math.min(ed.wrote, all.length);
-  const x = { S, D, W, ed, dec, d: dec.declaration, checks: checksOf(D, dec, String(S.form.cap ?? '').trim()), k, all, f: dec.fixtures[ed.fx] ?? dec.fixtures[0], last: all[k - 1] };
+  const x = { S, D, W, ed, dec, d: dec.declaration, checks: checksOf(D, dec, String(S.form.cap ?? '').trim()), k, all, f: dec.source.examples[ed.fx] ?? dec.source.examples[0], last: all[k - 1] };
   const tabs = `<div class="opts" role="tablist">${tabsOf(D).map((t) => btn(`decl:tab:${t}`, { declTab: t }, `${icon(W.tabs[t].glyph)}<span>${esc(W.tabs[t].word)}</span>`, `opt${ed.tab === t ? ' on' : ''}`)).join('')}</div>`;
   const body = F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).panels.flatMap((/** @type {string} */ p) => PANELS[p](x));
   const off = !stageable(S, D);

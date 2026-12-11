@@ -2,7 +2,8 @@
 /**
  * styles/blueprint.css, made from circuit maintenance's own stylesheet (its styles/circuit.css), so a circuit drawn in a conversation looks as
  * Circuit Maintenance draws it: that design's dark colours and tones, its blueprint rules and its estate rules (the section from its blueprint
- * heading to its lens heading: a circuit group's chips and the arrows between them are drawn as its estate view draws them), every rule scoped to .ca-bp, the element js/program.js draws a circuit in, and every animation renamed under it, so nothing of it
+ * heading to its lens heading: a circuit group's chips and the arrows between them are drawn as its estate view draws them) and its
+ * transformation strip's rules (what a scene's step did to the expressions, js/sej-strip.js, under STRIP's heading), every rule scoped to .ca-bp, the element js/program.js draws a circuit in, and every animation renamed under it, so nothing of it
  * reaches the Workbench around the drawing. The Workbench is dark, so only the dark colours are taken. Generated, never edited by hand.
  *
  *   node designs/coding-agent/scripts/blueprint-css.mjs           write styles/blueprint.css
@@ -16,6 +17,8 @@ const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FROM = path.join(DESIGN, '../circuit-maintenance/styles/circuit.css');
 const OUT = path.join(DESIGN, 'styles/blueprint.css');
 const SCOPE = '.ca-bp';
+/** The heading circuit.css opens its transformation strip's rules with; they run to the next comment. */
+const STRIP = '/* The transformation strip';
 
 /** The rules of a stretch of CSS, each `{ head, body }`, an at-rule's body kept whole. @param {string} css */
 function rulesOf(css) {
@@ -55,7 +58,10 @@ export function blueprintCss() {
     `${SCOPE} {\n  ${tokens.join(';\n  ')};\n}`,
     ...tones.map((r) => `${scoped(r.head)} { ${r.body} }`),
   ];
-  for (const r of rulesOf(section)) {
+  const s0 = src.indexOf(STRIP);
+  if (s0 < 0) throw new Error('circuit.css has no transformation strip');
+  const s1 = src.indexOf('*/', s0) + 2, strip = src.slice(s1, src.indexOf('/*', s1));
+  for (const r of [...rulesOf(section), ...rulesOf(strip)]) {
     if (r.head.startsWith('@keyframes')) { lines.push(`@keyframes ca-bp-${r.head.split(/\s+/)[1]} { ${r.body} }`); continue; }
     const head = r.head.split(',').map((s) => `${SCOPE} ${s.trim()}`).join(', ');
     lines.push(`${head} { ${renamed(r.body)} }`);

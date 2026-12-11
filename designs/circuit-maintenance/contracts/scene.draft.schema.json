@@ -166,11 +166,22 @@
                     "agent"
                   ],
                   "description": "Whose beat it is: the person (the default), who presses, types and hovers; or the authoring agent, which only takes its turns (its work, done with the engine's own edits, the workbench following it) and waits. The agent never works the person's controls."
+                },
+                "sej": {
+                  "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json",
+                  "description": "What the beat does to the SEJ sources (contracts/sej-edit.draft.schema.json), applied by applySejEdits to the scene's world: a typed step is a step edit with exactly the typed expression, a scaffold a scaffold edit, a mend a change, a binding a bind. scripts/check.mjs holds the engine's sources after each beat equal to the world these edits make."
                 }
               }
             }
           }
         }
+      }
+    },
+    "sejWorld": {
+      "type": "object",
+      "description": "The SEJ sources on the screen when the scene starts, by key (contracts/sej-source.draft.schema.json). Empty when the scene writes everything it shows.",
+      "additionalProperties": {
+        "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json"
       }
     }
   },

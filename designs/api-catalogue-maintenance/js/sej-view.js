@@ -34,12 +34,13 @@ export function programOfCircuit(c) {
   return { steps, outcomes };
 }
 
-/** A declaration's SEJ (its `sej`) as steps and outcomes. @param {any} d */
+/** A declaration's SEJ (its `sej`), or a source's (data/sej: a step that names a provider calls it), as steps and outcomes. @param {any} d */
 export function programOfDeclaration(d) {
+  const x = d?.sej?.steps ? d.sej : d;
   /** @type {Step[]} */
-  const steps = (d?.sej?.steps ?? []).map((/** @type {any} */ s) => ({ name: s.name, kind: s.kind, expr: s.expression ?? null, calls: s.calls ?? null, raw: null }));
+  const steps = (x?.steps ?? []).map((/** @type {any} */ s) => ({ name: s.name, kind: s.kind ?? (s.provider ? 'invocation' : 'transformation'), expr: s.expression ?? null, calls: s.calls ?? s.provider ?? null, raw: null }));
   /** @type {Outcome[]} */
-  const outcomes = (d?.sej?.outcomes ?? []).map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification, expr: o.when ?? null }));
+  const outcomes = (x?.outcomes ?? []).map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification, expr: o.when ?? null }));
   return { steps, outcomes };
 }
 

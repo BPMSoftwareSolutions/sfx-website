@@ -34,6 +34,11 @@
  *   - a scene that makes a consumer's needs ends with them served: its commands active with their fixtures, its foundations in the active
  *     generation, its stores installed, its authored capability stored, nothing left staged, more use cases ready than it started with, and the
  *     last scene of a chain (a scene starts where another ends, start.after) has every use case ready;
+ *   - every capability's SEJ is kept once, in its source (data/sej, circuit maintenance's sej-source contract), and every beat of every scene
+ *     that builds or updates a circuit (data/flow.json builds) carries its SEJ edits (sej-edit): they apply to the world the scene has at that
+ *     beat (its sejWorld with every earlier beat's edits), each changes something, the shared strip (js/sej-strip.js) draws what it did under
+ *     the beat's work, what the beat types or pastes is exactly its edits' expressions, the circuit the editor draws is circuitDocOfSej of the
+ *     scene's own world at that beat, and a declare scene's edits end at each capability's source with it bound into its command's call step;
  *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check), and data/platform.json is what
  *     scripts/platform-read.mjs reads (platform-read.mjs --check).
  */
@@ -46,7 +51,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, artNamed, bundle } from './bundle.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
-const { beatsOf, act, targetIn, startOf } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+const { beatsOf, act, targetIn, startOf, worldAt, stripAt } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { consumerOf, caseFacts, statusOf } = await import(pathToFileURL(path.join(DESIGN, 'js/consumer.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { activeOf, commandOf, findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
@@ -67,7 +72,7 @@ const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
 const ENGINE = path.join(ROOT, 'designs/circuit-maintenance');
-ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, 'contracts/circuit.draft.schema.json'), 'utf8')));
+for (const c of ['circuit', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();
@@ -92,6 +97,13 @@ const validators = new Map();
     if (!v(doc)) for (const e of v.errors ?? []) found.push(`${rel(file)}${e.instancePath}: ${e.message}`);
   }
   report(`every one of the ${files.length} data files holds its contract`, found);
+}
+{
+  // Every capability's SEJ is kept once, in its source (data/sej), under circuit maintenance's sej-source contract.
+  const found = [], v = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json'));
+  const files = fs.readdirSync(path.join(DESIGN, 'data/sej')).filter((f) => f.endsWith('.json'));
+  for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); if (doc.id !== f.slice(0, -5)) found.push(`data/sej/${f}: holds ${doc.id}`); if (!v(doc)) for (const e of v.errors ?? []) found.push(`data/sej/${f}${e.instancePath}: ${e.message}`); }
+  report(`every one of the ${files.length} SEJ sources holds circuit maintenance's sej-source contract`, found);
 }
 
 const D = bundle();
@@ -254,6 +266,7 @@ const K = D.kinds;
 // ------------------------------------------------------------------ the circuit a declaration's expressions resolve into
 const { circuitDocOfSej, circuitOfSej, bindAsProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
 const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+const { stripOfWorld } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
 /** The parts a circuit document lays out as, sorted: what the circuit engine draws for it. @param {any} doc */
 const partsOf = (doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).parts.map((/** @type {any} */ p) => p.t).sort();
 /** The parts, wires and the binding a drawn svg holds, read from its markup. @param {string} svg */
@@ -263,17 +276,16 @@ const drawnCircuit = (html) => {
   const block = /data-circuit-of="[^"]*" data-written="\d+"[\s\S]*?<svg class="bp[\s\S]*?<\/svg>/.exec(html)?.[0] ?? '';
   return { ...drawnParts(block), found: !!block };
 };
-/** The circuit the first k expressions of a declaration resolve into, derived here from its declaration. @param {any} dec @param {number} k */
-const createdBy = (dec, k) => {
-  const d = dec.declaration, ns = d.sej.steps.length;
-  const doc = circuitDocOfSej({ id: dec.id, intent: d.intent, given: d.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, schema: f.schema })), steps: d.sej.steps.slice(0, k).map((/** @type {any} */ s) => ({ name: s.name, provider: s.kind === 'invocation' ? s.provider.id : null, expression: s.expression })), outcomes: d.sej.outcomes.slice(0, Math.max(0, k - ns)).map((/** @type {any} */ o) => ({ id: o.id, when: o.when, classification: o.classification })) });
+/** The circuit a source creates (circuitDocOfSej), as the circuit engine lays it out. @param {any} source */
+const createdBy = (source) => {
+  const doc = circuitDocOfSej(source);
   const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false });
   return { doc, parts: partsOf(doc), wires: lay.wires.map((/** @type {any} */ w) => `${w.from}>${w.to}`).sort() };
 };
 
 // ------------------------------------------------------------------ the capabilities a consumer has declared behind its commands
 {
-  const { declsOf, checksOf, commandRun, digestOf, fixtureRun, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+  const { declsOf, checksOf, commandRun, digestOf, fixtureRun, docOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
   const { apply } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/model.js')).href);
   const found = [];
   const vc = validators.get(path.join(CONTRACTS, 'circuit.draft.schema.json'));
@@ -282,30 +294,32 @@ const createdBy = (dec, k) => {
     const w = (/** @type {string} */ s) => found.push(`${dec.id}: ${s}`);
     if (!m) { w(`its command ${dec.command} is not a command the consumer makes`); continue; }
     // The circuit it resolves into is its expressions' circuit document, and holds the circuit contract.
-    { const doc = circuitDocOfSej(sourceOf(D.flow, dec)); if (!vc(doc)) for (const e of vc.errors ?? []) w(`its circuit document${e.instancePath}: ${e.message}`); }
+    { const doc = docOf(D.flow, dec); if (!vc(doc)) for (const e of vc.errors ?? []) w(`its circuit document${e.instancePath}: ${e.message}`); }
     if (dec.providerOf) {
       // A provider of another's call step: authored first, bound by that declaration into its step.
-      const tgt = C.declarations.find((/** @type {any} */ x) => x.id === dec.providerOf.declaration), at = tgt?.declaration.sej.steps.find((/** @type {any} */ s) => s.name === dec.providerOf.step);
+      const tgt = C.declarations.find((/** @type {any} */ x) => x.id === dec.providerOf.declaration), at = tgt?.source.steps.find((/** @type {any} */ s) => s.name === dec.providerOf.step);
       if (!tgt || tgt.command !== dec.command) w(`it is the provider of ${dec.providerOf.declaration}, which is not a declaration behind ${dec.command}`);
-      else if (!at || at.kind !== 'invocation' || at.provider.id !== dec.id) w(`${dec.providerOf.declaration}'s step ${dec.providerOf.step} does not call it`);
+      else if (!at || at.provider !== dec.id) w(`${dec.providerOf.declaration}'s step ${dec.providerOf.step} does not call it`);
       else if (C.declarations.indexOf(tgt) < C.declarations.indexOf(dec)) w(`it is authored after ${tgt.id}, which binds it`);
       if (dec.run || dec.bind) w('a provider of a call step has no run and no bind of its own');
       if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
-      if (!dec.declaration.sej.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
+      if (!dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
       for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
       dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${i + 1} selects ${r.selected ?? 'no outcome'} on the kernels' evaluator, not ${f.outcome}`); });
       continue;
     }
     // Every capability that is the provider of one of its call steps is declared behind the same command, before it.
-    for (const s of dec.declaration.sej.steps.filter((/** @type {any} */ x) => x.kind === 'invocation' && x.provider.kind === 'catalogue')) {
-      const p = C.declarations.find((/** @type {any} */ x) => x.id === s.provider.id);
-      if (p && p.command === dec.command && (p.providerOf?.declaration !== dec.id || p.providerOf?.step !== s.name)) w(`${s.provider.id} is declared, but not as the provider of its step ${s.name}`);
+    for (const s of dec.source.steps.filter((/** @type {any} */ x) => x.provider && dec.declaration.sej.providers[x.name] === 'catalogue')) {
+      const p = C.declarations.find((/** @type {any} */ x) => x.id === s.provider);
+      if (p && p.command === dec.command && (p.providerOf?.declaration !== dec.id || p.providerOf?.step !== s.name)) w(`${s.provider} is declared, but not as the provider of its step ${s.name}`);
     }
     if (C.declarations.filter((/** @type {any} */ x) => x.command === dec.command && !x.providerOf).length !== 1) w('more than one capability behind its command is the one the command calls');
     if (dec.declaration.id !== dec.id) w(`its declaration is named ${dec.declaration.id}`);
     if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
-    if (!dec.declaration.sej.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
-    for (const f of [...dec.fixtures, dec.run]) {
+    if (!dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
+    if (dec.source.id !== dec.id) w(`its source is named ${dec.source.id}`);
+    if (dec.source.examples?.length !== dec.fixtures.length) w(`its source keeps ${dec.source.examples?.length ?? 0} examples for its ${dec.fixtures.length} fixtures`);
+    for (const f of [...(dec.source.examples ?? []).map((/** @type {any} */ e) => ({ from: e.label, input: e.given })), dec.run]) {
       const [design, rest] = f.from.split('/'), [scene, beat] = rest.split('#');
       const file = path.join(ROOT, 'designs', design, 'data/scenes', `${scene}.json`);
       if (!fs.existsSync(file) || !JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))).includes(`"id":"${beat}"`)) w(`a fixture comes from ${f.from}, which no scene holds`);
@@ -329,13 +343,13 @@ const createdBy = (dec, k) => {
     const { openDeclare, declareEditorOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
     const S0 = initial(D);
     for (const dec of declsOf(D)) {
-      const n = dec.declaration.sej.steps.length + dec.declaration.sej.outcomes.length;
+      const n = dec.source.steps.length + dec.source.outcomes.length;
       const S1 = openDeclare(S0, dec.id, D); S1.editor = { ...S1.editor, tab: 'write', wrote: n };
-      const drawn = drawnCircuit(declareEditorOf(S1, D)), made = createdBy(dec, n);
+      const drawn = drawnCircuit(declareEditorOf(S1, D)), made = createdBy(dec.source);
       if (!drawn.found || JSON.stringify({ parts: drawn.parts, wires: drawn.wires }) !== JSON.stringify({ parts: made.parts, wires: made.wires })) found.push(`${dec.id}: the circuit its editor draws is not the circuit its expressions resolve into`);
-      const shape = circuitOfSej(sourceOf(D.flow, dec)).wires.map((w) => `${w.from}>${w.to}`);
-      if (!shape.length || dec.declaration.sej.outcomes.some((/** @type {any} */ o) => !shape.some((w) => w.endsWith(`>variant:${o.id}`)))) found.push(`${dec.id}: an outcome is selected by an expression that reads no answer, so nothing is wired to it`);
-      if (!dec.declaration.sej.steps.some((/** @type {any} */ s) => made.parts.includes(`provider:${s.provider?.id}`) || s.kind !== 'invocation')) found.push(`${dec.id}: a provider is bound in no slot of its circuit`);
+      const shape = circuitOfSej(dec.source).wires.map((w) => `${w.from}>${w.to}`);
+      if (!shape.length || dec.source.outcomes.some((/** @type {any} */ o) => !shape.some((w) => w.endsWith(`>variant:${o.id}`)))) found.push(`${dec.id}: an outcome is selected by an expression that reads no answer, so nothing is wired to it`);
+      if (!dec.source.steps.some((/** @type {any} */ s) => made.parts.includes(`provider:${s.provider}`) || !s.provider)) found.push(`${dec.id}: a provider is bound in no slot of its circuit`);
     }
   }
   report('every capability a consumer declares behind a command holds: its checks, its fixtures on the kernels\' evaluator, its pin on the command\'s circuit, and the command holding before it and ending at its outcome after', found);
@@ -372,6 +386,33 @@ const createdBy = (dec, k) => {
     report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
     if (!found.length) report(`scene ${id}: every command it adds and every capability it authors shows its SEJ, in colour, where it does it`, sejFound);
     if (found.length) continue;
+    // Every step that builds or updates a circuit shows its SEJ transformation, as data: each beat whose action writes SEJ (data/flow.json builds)
+    // carries its edits, they apply to the world before it, each changes what it says it does and is drawn under its work by the shared strip,
+    // and a typed or pasted expression is exactly its edit's.
+    {
+      const bad = [], builds = (/** @type {any} */ a) => D.flow.builds.some((/** @type {any} */ v) => Object.entries(v).every(([k, t]) => a[k] === t));
+      const typed = (/** @type {any} */ e) => { const x = e.step ?? e.outcome, get = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o); return JSON.stringify(Object.fromEntries(Object.entries(D.flow.written[e.step ? 'step' : 'outcome']).map(([k, p]) => [k, get(x, /** @type {string} */ (p))]).filter(([, v]) => v !== undefined)), null, D.flow.expression.indent); };
+      for (const [i, b] of beats.entries()) {
+        if (b.do.some(builds) && !b.sej) bad.push(`beat ${b.id} builds a circuit and carries no edits`);
+        if (!b.sej) continue;
+        let views = [];
+        try { views = stripOfWorld(worldAt(scene, i), worldAt(scene, i + 1), { D: D.engine }); } catch (e) { bad.push(`beat ${b.id}: its edits do not apply: ${/** @type {Error} */ (e).message}`); continue; }
+        if (!views.length) bad.push(`beat ${b.id} carries edits that change nothing`);
+        const html = stripAt(D, scene, i), drawn = view(after[b.id], D, html);
+        if ([...html.matchAll(/class="strip-item" data-strip="([^"]*)"/g)].map((m) => m[1]).join() !== views.map((/** @type {any} */ v) => v.cap).join() || !drawn.includes('data-t="strip"')) bad.push(`beat ${b.id} does not show the strip its edits make under its work`);
+        const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text), written = b.sej.filter((/** @type {any} */ e) => e.step || e.outcome).map(typed);
+        if (texts.join('\u0000') !== written.join('\u0000')) bad.push(`beat ${b.id}: what it types or pastes is not its edits' expressions`);
+      }
+      if (scene.covers.includes('declare')) {
+        // The scene's SEJ ends as each capability it authors is kept (data/sej), and each one its command calls is bound into the command's call step.
+        const end = worldAt(scene, beats.length), sorted = (/** @type {any} */ x) => JSON.stringify(x, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([p], [q]) => (p < q ? -1 : 1))) : v));
+        for (const dec of Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []).filter((/** @type {any} */ d) => end[d.id])) {
+          if (sorted(end[dec.id]) !== sorted(dec.source)) bad.push(`its edits leave ${dec.id} other than its source, ${dec.declaration.sej.source}`);
+          if (dec.bind && end[dec.command]?.steps.find((/** @type {any} */ x) => x.name === dec.bind.step)?.provider !== dec.id) bad.push(`its edits never bind ${dec.id} into ${dec.command}'s ${dec.bind.step} step`);
+        }
+      }
+      report(`scene ${id}: every beat that builds or updates a circuit carries its SEJ edits, each applies and is shown under its work by the shared strip, and what is typed is its edit`, bad);
+    }
     // A consumer's scene ends complete: everything it makes is served (commands with their fixtures), nothing is left staged, more of the
     // consumer's use cases can run than when it started, and the last scene of a chain ends with every one ready.
     if (scene.covers.includes('consumer')) {
@@ -409,8 +450,9 @@ const createdBy = (dec, k) => {
           if (ed.wrote > prev && !beats[i].do.some((a) => a.type || a.paste)) bad.push(`beat ${beats[i].id} resolves an expression that was never typed or pasted`);
           prev = ed.wrote;
           if (ed.tab === 'contract' || ed.tab === 'write') {
-            const drawn = drawnCircuit(view(s, D)), made = createdBy(dec, k);
-            if (JSON.stringify({ parts: drawn.parts, wires: drawn.wires }) !== JSON.stringify({ parts: made.parts, wires: made.wires })) bad.push(`beat ${beats[i].id} draws a circuit the ${k} expressions resolved so far do not create`);
+            // The circuit drawn is the one the scene's own SEJ creates at that beat: its start world with every beat's edits so far applied.
+            const src = worldAt(scene, i + 1)[dec.id], drawn = drawnCircuit(view(s, D)), made = src ? createdBy(src) : null;
+            if (made && JSON.stringify({ parts: drawn.parts, wires: drawn.wires }) !== JSON.stringify({ parts: made.parts, wires: made.wires })) bad.push(`beat ${beats[i].id} draws a circuit the ${k} expressions its edits wrote so far do not create`);
           }
           if (ed.tab === 'bind') {
             const html = view(s, D), expected = bindingsOf(s, D, dec);

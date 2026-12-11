@@ -15,6 +15,68 @@
   "start": {
     "after": "declare-application"
   },
+  "sejWorld": {
+    "propose-repository-change": {
+      "id": "propose-repository-change",
+      "given": [
+        {
+          "name": "repository"
+        },
+        {
+          "name": "path"
+        },
+        {
+          "name": "base"
+        },
+        {
+          "name": "credential"
+        }
+      ],
+      "steps": [
+        {
+          "name": "call",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "repository": {
+                "op": "path",
+                "path": "repository"
+              },
+              "path": {
+                "op": "path",
+                "path": "path"
+              },
+              "base": {
+                "op": "path",
+                "path": "base"
+              },
+              "credential": {
+                "op": "path",
+                "path": "credential"
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "RETURNED",
+          "classification": "success",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "call.outcome"
+            },
+            "right": {
+              "op": "literal",
+              "value": "OPENED"
+            }
+          }
+        }
+      ]
+    }
+  },
   "chapters": [
     {
       "id": "gap",
@@ -55,11 +117,240 @@
         },
         {
           "id": "name",
-          "say": "Its name is what the pull request capability will call. It's given the repository and its folder, the commit it started from and the codebase's own tests. It answers parity or differs.",
+          "say": "Its name is what the pull request capability will call. Naming it creates the capability with no expression yet. It's given the repository and its folder, the commit it started from and the codebase's own tests. It answers parity or differs.",
           "do": [
             {
               "type": "input:cap",
               "text": "show-behavioral-parity"
+            }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "create": {
+                "id": "show-behavioral-parity",
+                "given": [
+                  {
+                    "name": "repository",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "name": "folder",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "name": "base",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{7,40}$"
+                    }
+                  },
+                  {
+                    "name": "tests",
+                    "type": "array",
+                    "schema": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "steps": [],
+                "outcomes": [],
+                "examples": [
+                  {
+                    "label": "coding-agent/reuse#proposed",
+                    "given": {
+                      "repository": "sfx-platform",
+                      "folder": "live-circuit",
+                      "base": "dca3fb7",
+                      "tests": [
+                        {
+                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                        },
+                        {
+                          "id": "a live run is named by the channel record itself, before any graph is captured"
+                        },
+                        {
+                          "id": "a run joined part-way is listed by its own identity and never as held"
+                        },
+                        {
+                          "id": "live and retained rows merge by run, live state first, newest first"
+                        },
+                        {
+                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                        },
+                        {
+                          "id": "a run ID names its capability only through its own retained record"
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "was": {
+                        "runtime": "Node 20.19.0",
+                        "results": [
+                          {
+                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a live run is named by the channel record itself, before any graph is captured",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run joined part-way is listed by its own identity and never as held",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "live and retained rows merge by run, live state first, newest first",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run ID names its capability only through its own retained record",
+                            "outcome": "PASSED"
+                          }
+                        ]
+                      },
+                      "replaced": {
+                        "runtime": "Node 20.19.0",
+                        "results": [
+                          {
+                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a live run is named by the channel record itself, before any graph is captured",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run joined part-way is listed by its own identity and never as held",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "live and retained rows merge by run, live state first, newest first",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run ID names its capability only through its own retained record",
+                            "outcome": "PASSED"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "label": "coding-agent/reuse#tests",
+                    "given": {
+                      "repository": "sfx-platform",
+                      "folder": "live-circuit",
+                      "base": "dca3fb7",
+                      "tests": [
+                        {
+                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                        },
+                        {
+                          "id": "a live run is named by the channel record itself, before any graph is captured"
+                        },
+                        {
+                          "id": "a run joined part-way is listed by its own identity and never as held"
+                        },
+                        {
+                          "id": "live and retained rows merge by run, live state first, newest first"
+                        },
+                        {
+                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                        },
+                        {
+                          "id": "a run ID names its capability only through its own retained record"
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "was": {
+                        "runtime": "Node 20.19.0",
+                        "results": [
+                          {
+                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a live run is named by the channel record itself, before any graph is captured",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run joined part-way is listed by its own identity and never as held",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "live and retained rows merge by run, live state first, newest first",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run ID names its capability only through its own retained record",
+                            "outcome": "PASSED"
+                          }
+                        ]
+                      },
+                      "replaced": {
+                        "runtime": "Node 20.19.0",
+                        "results": [
+                          {
+                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a live run is named by the channel record itself, before any graph is captured",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run joined part-way is listed by its own identity and never as held",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "live and retained rows merge by run, live state first, newest first",
+                            "outcome": "FAILED"
+                          },
+                          {
+                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "outcome": "PASSED"
+                          },
+                          {
+                            "id": "a run ID names its capability only through its own retained record",
+                            "outcome": "PASSED"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
             }
           ]
         },
@@ -77,6 +368,70 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "step": {
+                "name": "was",
+                "provider": "run-in-sandbox",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "repository": {
+                      "op": "path",
+                      "path": "repository"
+                    },
+                    "folder": {
+                      "op": "path",
+                      "path": "folder"
+                    },
+                    "commit": {
+                      "op": "path",
+                      "path": "base"
+                    },
+                    "language": {
+                      "op": "literal",
+                      "value": "node"
+                    },
+                    "network": {
+                      "op": "literal",
+                      "value": "none"
+                    },
+                    "code": {
+                      "op": "literal",
+                      "value": "as it was"
+                    },
+                    "tests": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "path": "tests"
+                      },
+                      "as": "t",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "id": {
+                            "op": "path",
+                            "path": "id",
+                            "from": "t"
+                          },
+                          "args": {
+                            "op": "literal",
+                            "value": {}
+                          },
+                          "answers": {
+                            "op": "literal",
+                            "value": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -89,6 +444,70 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "step": {
+                "name": "replaced",
+                "provider": "run-in-sandbox",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "repository": {
+                      "op": "path",
+                      "path": "repository"
+                    },
+                    "folder": {
+                      "op": "path",
+                      "path": "folder"
+                    },
+                    "commit": {
+                      "op": "path",
+                      "path": "base"
+                    },
+                    "language": {
+                      "op": "literal",
+                      "value": "node"
+                    },
+                    "network": {
+                      "op": "literal",
+                      "value": "none"
+                    },
+                    "code": {
+                      "op": "literal",
+                      "value": "as replaced"
+                    },
+                    "tests": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "path": "tests"
+                      },
+                      "as": "t",
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "id": {
+                            "op": "path",
+                            "path": "id",
+                            "from": "t"
+                          },
+                          "args": {
+                            "op": "literal",
+                            "value": {}
+                          },
+                          "answers": {
+                            "op": "literal",
+                            "value": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -103,6 +522,78 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "step": {
+                "name": "paired",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "was.results"
+                  },
+                  "as": "t",
+                  "value": {
+                    "op": "let",
+                    "bindings": {
+                      "r": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "path": "replaced.results"
+                        },
+                        "as": "x",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "id",
+                            "from": "x"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "id",
+                            "from": "t"
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "name": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "t"
+                        },
+                        "code": {
+                          "op": "object",
+                          "fields": {
+                            "outcome": {
+                              "op": "path",
+                              "path": "outcome",
+                              "from": "t"
+                            }
+                          }
+                        },
+                        "replaced": {
+                          "op": "object",
+                          "fields": {
+                            "outcome": {
+                              "op": "path",
+                              "path": "outcome",
+                              "from": "r"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -115,6 +606,35 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "step": {
+                "name": "parity",
+                "expression": {
+                  "op": "every",
+                  "from": {
+                    "op": "path",
+                    "path": "paired"
+                  },
+                  "as": "t",
+                  "where": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "code.outcome",
+                      "from": "t"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "replaced.outcome",
+                      "from": "t"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -129,6 +649,27 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "step": {
+                "name": "verdict",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "parity": {
+                      "op": "path",
+                      "path": "parity"
+                    },
+                    "paired": {
+                      "op": "path",
+                      "path": "paired"
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -142,6 +683,19 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "outcome": {
+                "id": "PARITY",
+                "classification": "success",
+                "when": {
+                  "op": "path",
+                  "path": "parity"
+                }
+              }
+            }
           ]
         },
         {
@@ -154,6 +708,26 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "show-behavioral-parity",
+              "outcome": {
+                "id": "DIFFERS",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "parity"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
             }
           ]
         },
@@ -219,11 +793,366 @@
         },
         {
           "id": "name-pr",
-          "say": "Its name is the target the command already calls, so we type it. It's given the repository and folder, the base commit and the tests, plus the vault credential for pull requests. It answers opened, opened as a draft or refused.",
+          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given the repository and folder, the base commit and the tests, plus the vault credential for pull requests. It answers opened, opened as a draft or refused.",
           "do": [
             {
               "type": "input:cap",
               "text": "open-pull-request"
+            }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "create": {
+                "id": "open-pull-request",
+                "given": [
+                  {
+                    "name": "repository",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "name": "folder",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  {
+                    "name": "base",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{7,40}$"
+                    }
+                  },
+                  {
+                    "name": "credential",
+                    "type": "string",
+                    "schema": {
+                      "type": "string",
+                      "pattern": "^vault:[a-z-]+$"
+                    }
+                  },
+                  {
+                    "name": "tests",
+                    "type": "array",
+                    "schema": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "steps": [],
+                "outcomes": [],
+                "examples": [
+                  {
+                    "label": "coding-agent/reuse#proposed",
+                    "given": {
+                      "repository": "sfx-platform",
+                      "folder": "live-circuit",
+                      "base": "dca3fb7",
+                      "credential": "vault:repository-pull-requests",
+                      "tests": [
+                        {
+                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                        },
+                        {
+                          "id": "a live run is named by the channel record itself, before any graph is captured"
+                        },
+                        {
+                          "id": "a run joined part-way is listed by its own identity and never as held"
+                        },
+                        {
+                          "id": "live and retained rows merge by run, live state first, newest first"
+                        },
+                        {
+                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                        },
+                        {
+                          "id": "a run ID names its capability only through its own retained record"
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "proof": {
+                        "parity": true,
+                        "paired": [
+                          {
+                            "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a live run is named by the channel record itself, before any graph is captured",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a run joined part-way is listed by its own identity and never as held",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "live and retained rows merge by run, live state first, newest first",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a run ID names its capability only through its own retained record",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          }
+                        ]
+                      },
+                      "open": {
+                        "status": 201,
+                        "body": {
+                          "number": 412,
+                          "branch": "sidefx/run-rows-as-capabilities",
+                          "draft": false,
+                          "parity": true
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "label": "coding-agent/reuse#tests",
+                    "given": {
+                      "repository": "sfx-platform",
+                      "folder": "live-circuit",
+                      "base": "dca3fb7",
+                      "credential": "vault:repository-pull-requests",
+                      "tests": [
+                        {
+                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                        },
+                        {
+                          "id": "a live run is named by the channel record itself, before any graph is captured"
+                        },
+                        {
+                          "id": "a run joined part-way is listed by its own identity and never as held"
+                        },
+                        {
+                          "id": "live and retained rows merge by run, live state first, newest first"
+                        },
+                        {
+                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                        },
+                        {
+                          "id": "a run ID names its capability only through its own retained record"
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "proof": {
+                        "parity": false,
+                        "paired": [
+                          {
+                            "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a live run is named by the channel record itself, before any graph is captured",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a run joined part-way is listed by its own identity and never as held",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "live and retained rows merge by run, live state first, newest first",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "FAILED"
+                            }
+                          },
+                          {
+                            "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a run ID names its capability only through its own retained record",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          }
+                        ]
+                      },
+                      "open": {
+                        "status": 201,
+                        "body": {
+                          "number": 412,
+                          "branch": "sidefx/run-rows-as-capabilities",
+                          "draft": true,
+                          "parity": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "label": "coding-agent/reuse#pr",
+                    "given": {
+                      "repository": "sfx-platform",
+                      "folder": "live-circuit",
+                      "base": "dca3fb7",
+                      "credential": "vault:repository-pull-requests",
+                      "tests": [
+                        {
+                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                        },
+                        {
+                          "id": "a live run is named by the channel record itself, before any graph is captured"
+                        },
+                        {
+                          "id": "a run joined part-way is listed by its own identity and never as held"
+                        },
+                        {
+                          "id": "live and retained rows merge by run, live state first, newest first"
+                        },
+                        {
+                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                        },
+                        {
+                          "id": "a run ID names its capability only through its own retained record"
+                        }
+                      ]
+                    },
+                    "answers": {
+                      "proof": {
+                        "parity": true,
+                        "paired": [
+                          {
+                            "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a live run is named by the channel record itself, before any graph is captured",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a run joined part-way is listed by its own identity and never as held",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "live and retained rows merge by run, live state first, newest first",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          },
+                          {
+                            "name": "a run ID names its capability only through its own retained record",
+                            "code": {
+                              "outcome": "PASSED"
+                            },
+                            "replaced": {
+                              "outcome": "PASSED"
+                            }
+                          }
+                        ]
+                      },
+                      "open": {
+                        "status": 403,
+                        "body": {
+                          "message": "Resource not accessible by the credential"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
             }
           ]
         },
@@ -241,6 +1170,36 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "step": {
+                "name": "proof",
+                "provider": "show-behavioral-parity",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "repository": {
+                      "op": "path",
+                      "path": "repository"
+                    },
+                    "folder": {
+                      "op": "path",
+                      "path": "folder"
+                    },
+                    "base": {
+                      "op": "path",
+                      "path": "base"
+                    },
+                    "tests": {
+                      "op": "path",
+                      "path": "tests"
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -253,6 +1212,81 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "step": {
+                "name": "open",
+                "provider": "http-exchange",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "method": {
+                      "op": "literal",
+                      "value": "POST"
+                    },
+                    "path": {
+                      "op": "format",
+                      "template": "/repos/{repository}/pulls",
+                      "values": {
+                        "repository": {
+                          "op": "path",
+                          "path": "repository"
+                        }
+                      }
+                    },
+                    "credential": {
+                      "op": "path",
+                      "path": "credential"
+                    },
+                    "body": {
+                      "op": "object",
+                      "fields": {
+                        "title": {
+                          "op": "literal",
+                          "value": "Call the run-row capabilities in place of their functions"
+                        },
+                        "head": {
+                          "op": "literal",
+                          "value": "sidefx/run-rows-as-capabilities"
+                        },
+                        "base": {
+                          "op": "path",
+                          "path": "base"
+                        },
+                        "folder": {
+                          "op": "path",
+                          "path": "folder"
+                        },
+                        "draft": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "proof.parity"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "parity": {
+                          "op": "path",
+                          "path": "proof.parity"
+                        },
+                        "tests": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "proof.paired"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -267,6 +1301,77 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "step": {
+                "name": "opened",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "repository": {
+                      "op": "path",
+                      "path": "repository"
+                    },
+                    "folder": {
+                      "op": "path",
+                      "path": "folder"
+                    },
+                    "base": {
+                      "op": "path",
+                      "path": "base"
+                    },
+                    "number": {
+                      "op": "path",
+                      "path": "open.body.number"
+                    },
+                    "branch": {
+                      "op": "path",
+                      "path": "open.body.branch"
+                    },
+                    "draft": {
+                      "op": "path",
+                      "path": "open.body.draft"
+                    },
+                    "parity": {
+                      "op": "path",
+                      "path": "proof.parity"
+                    },
+                    "tests": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "proof.paired"
+                      }
+                    },
+                    "passed": {
+                      "op": "length",
+                      "value": {
+                        "op": "filter",
+                        "from": {
+                          "op": "path",
+                          "path": "proof.paired"
+                        },
+                        "as": "t",
+                        "where": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "replaced.outcome",
+                            "from": "t"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "PASSED"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -279,6 +1384,37 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "outcome": {
+                "id": "OPENED",
+                "classification": "success",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "open.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 201
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "proof.parity"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
             }
           ]
         },
@@ -293,6 +1429,44 @@
             {
               "click": "decl:resolve"
             }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "outcome": {
+                "id": "OPENED_AS_DRAFT",
+                "classification": "success",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "open.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 201
+                    }
+                  },
+                  "then": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "proof.parity"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            }
           ]
         },
         {
@@ -305,6 +1479,33 @@
             },
             {
               "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "outcome": {
+                "id": "REFUSED",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "open.status"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 201
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
             }
           ]
         },
@@ -346,10 +1547,20 @@
         },
         {
           "id": "bind-pr",
-          "say": "Binding happens twice here. The proof of parity arrives in the proof step's slot through its port, and then this capability arrives as the provider of the command's call step. Each is drawn before and after, and the command is pinned to the digest.",
+          "say": "The proof of parity arrived in the proof step's slot when that step's expression named it. Now the command's call step names this capability the same way, so it arrives through its port. Each is drawn before and after, and the command is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
+            }
+          ],
+          "sej": [
+            {
+              "source": "propose-repository-change",
+              "bind": {
+                "step": "call",
+                "provider": "open-pull-request"
+              },
+              "note": "The capability arrives in the command’s call slot through its own request port."
             }
           ]
         },

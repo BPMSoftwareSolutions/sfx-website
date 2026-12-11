@@ -50,7 +50,8 @@ export function drawCircuit(lay, x) {
   const passed = (/** @type {string} */ t) => /lt-(ok|via|in|fail|current|busy|out)/.test(lights.get(t) ?? '');
   for (const w of lay.wires) {
     const lit = passed(w.from) && passed(w.to) ? ' w-lit' : '';
-    const dim = dimming && !(rel.has(w.from) && rel.has(w.to)) ? ' is-dim' : '';
+    // A circuit that played a run lights its parts at full strength whatever is selected (the owner: “the circuits should not be dimmed out”).
+    const dim = dimming && !lit && !(rel.has(w.from) && rel.has(w.to)) ? ' is-dim' : '';
     out.push(`<path class="w w-${w.kind}${lit}${dim}" d="${w.d}" data-from="${esc(w.from)}" data-to="${esc(w.to)}"/>`);
   }
   for (const p of lay.parts) out.push(partOf(p, x, { W, K, dimming, sel, rel, found, lights, cap, c }));
@@ -66,7 +67,7 @@ function partOf(p, x, o) {
   if (p.state) cls.push(`st-${p.state}`);
   if (sel === p.t) cls.push('is-sel');
   else if (rel.has(p.t)) cls.push('is-rel');
-  else if (dimming) cls.push('is-dim');
+  else if (dimming && !lights.get(p.t)) cls.push('is-dim');
   const lt = lights.get(p.t);
   if (lt) cls.push(lt);
   const sev = found.get(p.t);
