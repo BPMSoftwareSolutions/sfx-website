@@ -210,7 +210,7 @@ export function verifyOf(S, D, id) {
   for (const did of snap.declared ?? []) {
     const dec = declOf(D, did);
     if (!dec) continue;
-    dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i, D); fixtures.push({ cmd: did, i, expect: f.expect?.outcome ?? f.expect?.caught?.step ?? 'none', got: r.selected ?? r.caught?.step ?? 'none', ok: r.ok }); });
+    dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i, D); fixtures.push({ cmd: did, i, expect: f.expect.outcome, got: r.selected ?? 'none', ok: r.ok }); });
     if (!dec.run) continue;
     const run = commandRun(D, snap.circuits[dec.command], dec, true);
     fixtures.push({ cmd: dec.command, i: snap.commands.find((/** @type {any} */ c) => c.id === dec.command)?.fixtures.length - 1, expect: dec.run.outcome, got: run.selected ?? 'none', ok: run.selected === dec.run.outcome && !run.holds });

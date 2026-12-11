@@ -9,6 +9,7 @@
       "where": "",
       "many": false,
       "actions": [
+        "graph",
         "run",
         "feature",
         "write-step",
@@ -34,6 +35,7 @@
         "steps-none"
       ],
       "actions": [
+        "graph",
         "write-step",
         "feature",
         "write-outcome",
@@ -428,6 +430,10 @@
     "transformation": {
       "word": "transformation",
       "glyph": "derive"
+    },
+    "invoke-scenario": {
+      "word": "runs a scenario",
+      "glyph": "stages"
     },
     "other": {
       "word": "platform port",

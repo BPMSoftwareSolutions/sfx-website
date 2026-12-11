@@ -4,7 +4,7 @@
   "short": "Regression",
   "title": "Explain a regression",
   "question": "The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain?",
-  "about": "Every run of the executive financial report, both revisions, measured by its 95th percentile. You brush from the day the new revision appeared, see the contributors by revision and by operation, align the same operation across the two revisions, read its provider testimony, fork the slow run with one binding changed, execute it and compare all three. Operation 3 comes back with its binding; operation 2's extra seconds had no configuration difference and stay unexplained. Simulated: the history is the design's fixture and the fork is laid out by it, so no model is called and no run is admitted.",
+  "about": "Every run of the executive financial report, both revisions, measured by its 95th percentile. You brush from the day the new revision appeared, see the contributors by revision and by operation, align the same operation across the two revisions and read its provider testimony. The agent repairs how the report picks its outcome, then you fork the slow run with one binding changed, run it on the slow run's recorded answers through the kernel, execute it and compare all three. Operation 3 comes back with its binding; operation 2's extra seconds had no configuration difference and stay unexplained. Simulated: the history is the design's fixture and the fork is laid out by it, so no model is called and no run is admitted.",
   "covers": [
     "search",
     "suggest",
@@ -191,94 +191,12 @@
       ]
     },
     {
-      "id": "fork",
-      "title": "One binding changed",
-      "beats": [
-        {
-          "id": "open",
-          "say": "That's a lead, and it isn't proof yet. Fork the slow run from the comparison, and every setting arrives inherited from its source.",
-          "do": [
-            {
-              "click": "fork:64e1cc81"
-            }
-          ]
-        },
-        {
-          "id": "bind",
-          "say": "Change one thing, the model operation 3 is bound to. Only that step's provider changes, and the new model arrives through its port into the slot. Its feature spec changes with it, so the providers table now names the new model and the spec it's held to.",
-          "do": [
-            {
-              "choose": "nr:bind:operation.3",
-              "value": "deepseek-flash"
-            }
-          ],
-          "sej": [
-            {
-              "source": "generate-executive-financial-report-v13",
-              "bind": {
-                "step": "operation.3",
-                "provider": "deepseek-flash"
-              }
-            }
-          ]
-        },
-        {
-          "id": "run",
-          "say": "Before anything is admitted, the fork runs on the slow run's fixture, with every provider mocked by the status that run testified. Then submit it and let it execute. It finishes in about twelve seconds, against nearly thirty-three for the run it was forked from.",
-          "do": [
-            {
-              "click": "nr:submit"
-            },
-            {
-              "clock": 30
-            }
-          ]
-        },
-        {
-          "id": "three",
-          "say": "Take the new run back into the comparison and align across revisions again. Now there are three runs, the typical one as the baseline.",
-          "do": [
-            {
-              "click": "nr:compare"
-            },
-            {
-              "click": "align:revision"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "left",
-      "title": "What remains unexplained",
-      "beats": [
-        {
-          "id": "explained",
-          "say": "With its binding back, operation 3 lands within a second of the old revision. That part of the slowdown is explained by the binding.",
-          "do": [
-            {
-              "hover": "acct:e890ae1f"
-            }
-          ]
-        },
-        {
-          "id": "unexplained",
-          "say": "Operation 2 is another story. In the slow run it took almost seven seconds longer at the same provider. Nothing in its configuration changed, so the evidence leaves that part unexplained.",
-          "do": [
-            {
-              "click": "diff:generate-executive-financial-report/operation.2>ask-system-one/exchange>http-exchange#exchange@1"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "repair",
-      "title": "The agent repairs what the circuits disagree on",
+      "title": "The agent repairs the circuit before the fork",
       "beats": [
         {
           "id": "ask",
-          "say": "Before you hand this on, open the agent beside the comparison. It lists where version thirteen's spec and its expressions disagree.",
+          "say": "Before you fork the slow run, open the agent beside the comparison. It lists where version thirteen's spec and its expressions disagree.",
           "do": [
             {
               "click": "top:agent"
@@ -288,7 +206,7 @@
         {
           "id": "write",
           "by": "repair",
-          "say": "The agent takes the first one, an outcome picked by status. It writes the selection the way the estate picks it, and the proof clears the finding without raising another.",
+          "say": "The agent takes the first one, an outcome picked by status. It writes the selection on the status the last call answers, the way the estate picks it. The proof clears the finding without raising another.",
           "do": [
             {
               "click": "rp-open:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0"
@@ -324,10 +242,92 @@
         },
         {
           "id": "done",
-          "say": "Close the agent, and the comparison is back as it was, with nothing left open.",
+          "say": "Close the agent, and the comparison is back as it was, with the repaired circuit ready to fork.",
           "do": [
             {
               "click": "rp-close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "title": "One binding changed",
+      "beats": [
+        {
+          "id": "open",
+          "say": "That's a lead, and it isn't proof yet. Fork the slow run from the comparison, and every setting arrives inherited from its source.",
+          "do": [
+            {
+              "click": "fork:64e1cc81"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Change one thing, the model operation 3 is bound to. Only that step's provider changes, and the new model arrives through its port into the slot. Its feature spec changes with it, so the providers table now names the new model and the spec it's held to.",
+          "do": [
+            {
+              "choose": "nr:bind:operation.3",
+              "value": "deepseek-flash"
+            }
+          ],
+          "sej": [
+            {
+              "source": "generate-executive-financial-report-v13",
+              "bind": {
+                "step": "operation.3",
+                "provider": "deepseek-flash"
+              }
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Before anything is admitted, the fork runs through the kernel on the slow run's fixture. Each call is answered as that run recorded it, and it reaches the outcome that run returned. Then submit it and let it execute. It finishes in about twelve seconds, against nearly thirty-three for the run it was forked from.",
+          "do": [
+            {
+              "click": "nr:submit"
+            },
+            {
+              "clock": 30
+            }
+          ]
+        },
+        {
+          "id": "three",
+          "say": "Take the new run back into the comparison and align across revisions again. Now there are three runs, the typical one as the baseline.",
+          "do": [
+            {
+              "click": "nr:compare"
+            },
+            {
+              "click": "align:revision"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "title": "What remains unexplained",
+      "beats": [
+        {
+          "id": "explained",
+          "say": "With its binding back, operation 3 lands within a second of the old revision. That part of the slowdown is explained by the binding.",
+          "do": [
+            {
+              "hover": "acct:105536fb"
+            }
+          ]
+        },
+        {
+          "id": "unexplained",
+          "say": "Operation 2 is another story. In the slow run it took almost seven seconds longer at the same provider. Nothing in its configuration changed, so the evidence leaves that part unexplained.",
+          "do": [
+            {
+              "click": "diff:generate-executive-financial-report/operation.2>ask-system-one/exchange>http-exchange#exchange@1"
             }
           ]
         }

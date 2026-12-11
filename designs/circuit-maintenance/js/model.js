@@ -8,6 +8,43 @@
 import { kernelFindingsOf } from './source.js';
 import { specFindingsOf } from './app.js';
 import { entryFindingsOf } from './providers.js';
+import { circuitDocOfSej } from './from-sej.js';
+
+/** The scenario graph a circuit belongs to (data/graphs): the capability's whole graph, and the scenario the circuit draws. @param {any} D @param {string | null} id */
+export function graphOf(D, id) {
+  for (const g of Object.values(D.graphs ?? {})) { const sc = (/** @type {any} */ (g).scenarios ?? []).find((/** @type {any} */ x) => x.id === id); if (sc && (/** @type {any} */ (g).sej?.[id])) return { g: /** @type {any} */ (g), sc }; }
+  return null;
+}
+
+/**
+ * Which scenario a circuit draws, and its capability's: the capability, the scenario, all its scenarios, whether its whole graph is read (so it
+ * opens as one) and the scenarios the kept run passed through. From the graph once laid out, else data/capability-scenarios.json; a circuit the
+ * estate does not declare is its own one scenario. @param {any} D @param {any} E @param {string | null} id
+ */
+export function scenarioOf(D, E, id) {
+  const c = E?.circuits?.[id ?? ''], cap = c?.graph ?? id ?? '', x = D['capability-scenarios']?.capabilities?.[cap];
+  const g = c?.graph ? D.graphs?.[c.graph] : null;
+  const scenarios = g ? g.scenarios.map((/** @type {any} */ s) => ({ id: s.id, listed: s.listed })) : x?.scenarios ?? [{ id: cap, listed: true }];
+  return { cap, scenario: c?.graph ? id : x?.draws ?? cap, scenarios, whole: !!g || (!!x?.whole && !!D.graphs?.[cap]?.sej), laid: !!g, passed: x?.passed ?? [] };
+}
+
+/**
+ * A capability laid out as its whole scenario graph (the edit verb `graph`): every scenario a circuit of its own keyed by its id, created from its
+ * SEJ as the estate keeps it (one operation per declared operation), the root as the capability's own; each model role moved onto the scenario
+ * that holds its steps. @param {any} E the estate, changed in place @param {string} cap @param {any} D
+ */
+function graphInto(E, cap, D) {
+  const g = D.graphs?.[cap];
+  if (!g?.sej) throw new Error(`no graph with SEJ for ${cap}`);
+  for (const sc of g.scenarios) {
+    const src = g.sej[sc.id];
+    if (!src) continue;
+    const doc = circuitDocOfSej(src, { estate: true, derives: D.sej?.derives, namespace: `sidefx:capability:${cap}`, file: `data/graphs/${cap}.json` });
+    const { $schema, ...body } = doc;
+    E.circuits[sc.id] = { ...body, name: sc.id, words: { ...body.words, intent: sc.says.join(' ') }, given: { ...body.given, contract: sc.input ?? body.given.contract }, then: { ...body.then, contract: sc.outcome ?? body.then.contract }, event: { id: `${sc.id}-requested`, state: 'resolved' }, graph: cap, ...(sc.id === cap ? {} : { scenarioOf: cap }) };
+  }
+  for (const r of E.roles ?? []) if (r.capability === cap) { const to = g.scenarios.find((/** @type {any} */ sc) => r.ops.every((/** @type {string} */ n) => (E.circuits[sc.id]?.operations ?? []).some((/** @type {any} */ o) => o.name === n))); if (to) r.capability = to.id; }
+}
 
 /** A port's entries against what its provider's kind runs in: none yet, or one a resolver would refuse. @param {any} p @param {any} E @param {any} D @param {string} is */
 function entriesTest(p, E, D, is) {
@@ -93,6 +130,7 @@ export function blankOf(id, D) {
 export function apply(E, e, D) {
   const K = kindsOf(D);
   const next = { ...E, circuits: { ...E.circuits } };
+  if (e.verb === 'graph') { next.roles = clone(E.roles); graphInto(next, e.cap, D); return { estate: next, changes: [] }; }
   if (e.verb === 'create') {
     next.circuits[e.cap] = blankOf(e.cap, D);
     return { estate: next, changes: [{ cap: e.cap, kind: 'capability', key: e.cap, verb: 'create', field: null, before: null, after: e.cap }] };

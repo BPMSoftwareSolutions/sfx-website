@@ -1,14 +1,32 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/run-analysis/forks.draft.json",
-  "title": "The synthetic fixture a fork runs on before it is submitted",
-  "description": "For each capability a fork can be made of, the fixture it runs on with every provider mocked (data/forks.json, read by js/views/newrun.js): synthetic inputs, and each call's mocked answer, shaped so the carrier it becomes holds what the next provider takes. Each answer's status is overlaid with the status the source run's evidence testifies for that call. The shape is circuit maintenance's SEJ source example (contracts/sej-source.draft.schema.json examples). Values are synthetic and hold no personal data.",
+  "title": "The fixture a fork runs on before it is submitted",
+  "description": "For each capability a fork can be made of, the fixture it runs on, through the kernel, with every provider's answer mocked (data/forks.json, read by js/views/newrun.js). A mock is data: the answer the source run's evidence recorded for that call, as recorded, and for a call the source run never made, an answer made up for the fork, holding its provider's answer contract and marked as made up. A call's execution status (completed, failed, refused) is evidence about the call, shown beside it, and is never written into its answer. The fixture holds only at its declared outcome, the one the source run returned. Values are synthetic and hold no personal data.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "about", "forks"],
   "properties": {
     "$schema": { "const": "../contracts/forks.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
-    "forks": { "type": "object", "description": "By capability id.", "additionalProperties": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json#/properties/examples/items" } }
+    "forks": {
+      "type": "object",
+      "description": "By capability id.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run", "answered", "fixture"],
+        "properties": {
+          "run": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "description": "The source run whose evidence recorded the answers marked recorded." },
+          "answered": {
+            "type": "object",
+            "description": "Where each answer comes from, by step: recorded (the source run's evidence, verbatim) or made-up (a call the source run never made, or made and got no answer from, answered by the fork's own data). Every answer in the fixture is named here.",
+            "minProperties": 1,
+            "additionalProperties": { "enum": ["recorded", "made-up"] }
+          },
+          "fixture": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json#/properties/examples/items" }
+        }
+      }
+    }
   }
 }

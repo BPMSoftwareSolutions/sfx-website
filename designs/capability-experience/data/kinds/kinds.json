@@ -164,6 +164,18 @@
    "label": "Dispatch",
    "acts": "The work is sent to the runtime that carries it out.",
    "glyph": "flight"
+  },
+  {
+   "id": "enter",
+   "label": "Enter a scenario",
+   "acts": "The scenario it runs opens under it, and its own beats light inside it in their order.",
+   "glyph": "nest"
+  },
+  {
+   "id": "repeat",
+   "label": "Repeat over items",
+   "acts": "Its body runs once for each item, and the count beside it turns up to its bound.",
+   "glyph": "refresh"
   }
  ],
  "derive": {
@@ -187,6 +199,69 @@
    "statement": "statement",
    "transformation": "transform",
    "invocation": "hand-off"
+  },
+  "operations": {
+   "invoke-port": {
+    "beat": "exchange",
+    "places": "Its beat is the call it made in a kept run, else its port's platform (platforms), else its declared kind (kinds), else this one: a call through its port.",
+    "unplaced": "operation-unbound"
+   },
+   "invoke-scenario": {
+    "beat": "enter",
+    "places": "A beat that enters the scenario it runs (the read's targetScenarioId), every beat of that scenario folded under it.",
+    "unplaced": "scenario-call-unread"
+   },
+   "for-each": {
+    "beat": "repeat",
+    "places": "Its body's beat, repeated over the items, its bound shown beside it.",
+    "unplaced": "operation-unread"
+   },
+   "project-state": {
+    "beat": "transform",
+    "places": "The state it projects for the next step, as a beat of its own."
+   }
+  },
+  "findings": {
+   "scenario-call-unread": {
+    "glyph": "nest",
+    "short": "Scenario call unread",
+    "says": "It runs another scenario, and the read did not say which.",
+    "act": "read",
+    "route": "The reader keeps the scenario read's targetScenarioId.",
+    "lands": "sfx-platform's capability document builder (console-documents.js), changed in sfx-platform."
+   },
+   "graph-partial": {
+    "glyph": "stages",
+    "short": "Graph read in part",
+    "says": "It was read as one scenario, and the capability lists more.",
+    "act": "read",
+    "route": "Read every scenario the capability lists.",
+    "lands": "The reader, in sfx-platform. Nothing is authored."
+   },
+   "operation-unread": {
+    "glyph": "eye-off",
+    "short": "Operation read in part",
+    "says": "The read gives its id and position, and not its body.",
+    "act": "author",
+    "route": "The API catalogue authors a read that publishes operations whole, then the reader reads it.",
+    "lands": "A new API catalogue generation, then sfx-platform's reader."
+   },
+   "operation-unbound": {
+    "glyph": "unbind",
+    "short": "Operation bound to nothing",
+    "says": "It calls through a port, and it is bound to none.",
+    "act": "author",
+    "route": "author-capability binds it to its provider.",
+    "lands": "In the capability's own designation: an estate capability's repair is composed by author-capability and stored by the estate there; an API catalogue capability's repair is a new catalogue generation."
+   },
+   "boundary-unpublished": {
+    "glyph": "contract",
+    "short": "Boundary unpublished",
+    "says": "Its input and outcome contracts are not published, so it could not be read.",
+    "act": "author",
+    "route": "author-capability declares its boundary from its feature spec.",
+    "lands": "In the capability's own designation: an estate capability's repair is composed by author-capability and stored by the estate there; an API catalogue capability's repair is a new catalogue generation."
+   }
   },
   "child": "tile",
   "ends": {
@@ -215,34 +290,192 @@
   }
  },
  "shows": [
-  { "id": "words", "meaning": "One line of words, beside the step that makes it known.", "glyph": "pilcrow", "stands": "beside", "line": 22, "cells": 2 },
-  { "id": "number", "meaning": "A number, large, beside the step that makes it known.", "glyph": "calc", "stands": "beside", "line": 24, "cells": 1 },
-  { "id": "badge", "meaning": "A status as a pill, beside the step that makes it known.", "glyph": "badge", "stands": "beside", "line": 22, "cells": 1 },
-  { "id": "long", "meaning": "Several lines, clamped, in a band under the steps; it scrolls within its box.", "glyph": "pilcrow", "stands": "band", "h": 96 },
-  { "id": "document", "meaning": "A whole document the capability delivers, set as a document (its headings, paragraphs, lists and tables) in a reading frame of its own.", "glyph": "page", "stands": "reading", "h": 520 },
-  { "id": "facts", "meaning": "A panel of facts, each a value with its label and glyph, read from the output or picked from a document's table.", "glyph": "blocks", "stands": "panel", "h": 64 },
-  { "id": "sections", "meaning": "A panel of sections of a document the capability writes, set as written: commentary, findings, lists and tables.", "glyph": "heading", "stands": "panel", "h": 400 },
-  { "id": "table", "meaning": "A panel holding one table of a document, its rows picked by a column's value and its columns chosen.", "glyph": "rows", "stands": "panel", "h": 300 },
-  { "id": "chart", "meaning": "A panel holding a chart of figures the output carries (one of the charts below), each mark saying its figure on hover or focus, and the figures as a table under it.", "glyph": "trend", "stands": "panel", "h": 380 }
+  {
+   "id": "words",
+   "meaning": "One line of words, beside the step that makes it known.",
+   "glyph": "pilcrow",
+   "stands": "beside",
+   "line": 22,
+   "cells": 2
+  },
+  {
+   "id": "number",
+   "meaning": "A number, large, beside the step that makes it known.",
+   "glyph": "calc",
+   "stands": "beside",
+   "line": 24,
+   "cells": 1
+  },
+  {
+   "id": "badge",
+   "meaning": "A status as a pill, beside the step that makes it known.",
+   "glyph": "badge",
+   "stands": "beside",
+   "line": 22,
+   "cells": 1
+  },
+  {
+   "id": "long",
+   "meaning": "Several lines, clamped, in a band under the steps; it scrolls within its box.",
+   "glyph": "pilcrow",
+   "stands": "band",
+   "h": 96
+  },
+  {
+   "id": "document",
+   "meaning": "A whole document the capability delivers, set as a document (its headings, paragraphs, lists and tables) in a reading frame of its own.",
+   "glyph": "page",
+   "stands": "reading",
+   "h": 520
+  },
+  {
+   "id": "facts",
+   "meaning": "A panel of facts, each a value with its label and glyph, read from the output or picked from a document's table.",
+   "glyph": "blocks",
+   "stands": "panel",
+   "h": 64
+  },
+  {
+   "id": "sections",
+   "meaning": "A panel of sections of a document the capability writes, set as written: commentary, findings, lists and tables.",
+   "glyph": "heading",
+   "stands": "panel",
+   "h": 400
+  },
+  {
+   "id": "table",
+   "meaning": "A panel holding one table of a document, its rows picked by a column's value and its columns chosen.",
+   "glyph": "rows",
+   "stands": "panel",
+   "h": 300
+  },
+  {
+   "id": "chart",
+   "meaning": "A panel holding a chart of figures the output carries (one of the charts below), each mark saying its figure on hover or focus, and the figures as a table under it.",
+   "glyph": "trend",
+   "stands": "panel",
+   "h": 380
+  }
  ],
  "statuses": [
-  { "id": "good", "meaning": "A result that holds (a check passed): drawn in the theme's green, always with its glyph and its word." },
-  { "id": "warn", "meaning": "A result to look at (a warning): drawn in the theme's gold, always with its glyph and its word." },
-  { "id": "bad", "meaning": "A result that does not hold (a check failed): drawn in the theme's red, always with its glyph and its word." }
+  {
+   "id": "good",
+   "meaning": "A result that holds (a check passed): drawn in the theme's green, always with its glyph and its word."
+  },
+  {
+   "id": "warn",
+   "meaning": "A result to look at (a warning): drawn in the theme's gold, always with its glyph and its word."
+  },
+  {
+   "id": "bad",
+   "meaning": "A result that does not hold (a check failed): drawn in the theme's red, always with its glyph and its word."
+  }
  ],
  "charts": [
-  { "id": "gauge", "reads": "rows", "needs": ["label", "value", "max"], "under": "part", "meaning": "One figure against its maximum, as an arc: the figure large in its middle, what it is of under it and its note (a grade) under that. For a headline score.", "glyph": "gauge" },
-  { "id": "radar", "reads": "rows", "needs": ["label", "value", "max"], "under": "part", "meaning": "A profile: each row of a table a spoke, its figure's share of its own maximum, the shape the shares make over rings at even shares. For the dimensions of one score.", "glyph": "hexagons" },
-  { "id": "meters", "reads": "rows", "needs": ["label", "value"], "under": "part", "meaning": "A meter for each row of a table: its figure against its own maximum, or against its rule with the rule marked and the row's result beside it in its tone, glyph and word.", "glyph": "gauge" },
-  { "id": "bars", "reads": "items", "under": "figures", "meaning": "A bar for each figure named, on one scale from zero, its figure at its tip; a figure the output does not have stands as it is written, with no bar. For amounts side by side.", "glyph": "trend" },
-  { "id": "dots", "reads": "items", "under": "figures", "meaning": "A dot for each figure named on a scale with round ticks, a stem from zero, its figure beside it; one the output does not have stands as written. For ratios read against a scale.", "glyph": "measure" },
-  { "id": "bridge", "reads": "items", "steps": true, "under": "figures", "meaning": "How one figure becomes another: a whole, what is added or taken away, and the whole it comes to, each bar starting where the last ended.", "glyph": "waterfall" },
-  { "id": "funnel", "reads": "items", "under": "figures", "meaning": "How much of the first figure each next one keeps (revenue to gross profit to cash): centred bars narrowing, joined by necks, each with its share of the first.", "glyph": "funnel" },
-  { "id": "rings", "reads": "items", "under": "figures", "meaning": "Shares of a whole (margins), each a ring of its own round one centre, the first outermost, each named with its figure in a list beside them.", "glyph": "target" },
-  { "id": "range", "reads": "items", "roles": true, "under": "figures", "meaning": "Where a figure stands in a span: the span between its low and high ends, the marks inside it named above, and the figure now as a dot named under it.", "glyph": "measure" },
-  { "id": "diverge", "reads": "items", "under": "figures", "meaning": "Figures that may fall either side of zero (growth, returns): each a bar from a centre line, above zero in the accent, below it in the warm hue.", "glyph": "difference" },
-  { "id": "donut", "reads": "count", "under": "figures", "meaning": "A whole and its parts: a table's rows counted by one column, each value a slice in its tone, the whole in the middle, a legend with each part's count and share.", "glyph": "cluster" },
-  { "id": "waffle", "reads": "rows", "needs": ["label", "result"], "under": "part", "meaning": "Every row of a table its own cell in its result's tone, grouped by one column, each cell's tip the row itself. For a set of checks where each one counts.", "glyph": "blocks" }
+  {
+   "id": "gauge",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "value",
+    "max"
+   ],
+   "under": "part",
+   "meaning": "One figure against its maximum, as an arc: the figure large in its middle, what it is of under it and its note (a grade) under that. For a headline score.",
+   "glyph": "gauge"
+  },
+  {
+   "id": "radar",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "value",
+    "max"
+   ],
+   "under": "part",
+   "meaning": "A profile: each row of a table a spoke, its figure's share of its own maximum, the shape the shares make over rings at even shares. For the dimensions of one score.",
+   "glyph": "hexagons"
+  },
+  {
+   "id": "meters",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "value"
+   ],
+   "under": "part",
+   "meaning": "A meter for each row of a table: its figure against its own maximum, or against its rule with the rule marked and the row's result beside it in its tone, glyph and word.",
+   "glyph": "gauge"
+  },
+  {
+   "id": "bars",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "A bar for each figure named, on one scale from zero, its figure at its tip; a figure the output does not have stands as it is written, with no bar. For amounts side by side.",
+   "glyph": "trend"
+  },
+  {
+   "id": "dots",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "A dot for each figure named on a scale with round ticks, a stem from zero, its figure beside it; one the output does not have stands as written. For ratios read against a scale.",
+   "glyph": "measure"
+  },
+  {
+   "id": "bridge",
+   "reads": "items",
+   "steps": true,
+   "under": "figures",
+   "meaning": "How one figure becomes another: a whole, what is added or taken away, and the whole it comes to, each bar starting where the last ended.",
+   "glyph": "waterfall"
+  },
+  {
+   "id": "funnel",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "How much of the first figure each next one keeps (revenue to gross profit to cash): centred bars narrowing, joined by necks, each with its share of the first.",
+   "glyph": "funnel"
+  },
+  {
+   "id": "rings",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "Shares of a whole (margins), each a ring of its own round one centre, the first outermost, each named with its figure in a list beside them.",
+   "glyph": "target"
+  },
+  {
+   "id": "range",
+   "reads": "items",
+   "roles": true,
+   "under": "figures",
+   "meaning": "Where a figure stands in a span: the span between its low and high ends, the marks inside it named above, and the figure now as a dot named under it.",
+   "glyph": "measure"
+  },
+  {
+   "id": "diverge",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "Figures that may fall either side of zero (growth, returns): each a bar from a centre line, above zero in the accent, below it in the warm hue.",
+   "glyph": "difference"
+  },
+  {
+   "id": "donut",
+   "reads": "count",
+   "under": "figures",
+   "meaning": "A whole and its parts: a table's rows counted by one column, each value a slice in its tone, the whole in the middle, a legend with each part's count and share.",
+   "glyph": "cluster"
+  },
+  {
+   "id": "waffle",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "result"
+   ],
+   "under": "part",
+   "meaning": "Every row of a table its own cell in its result's tone, grouped by one column, each cell's tip the row itself. For a set of checks where each one counts.",
+   "glyph": "blocks"
+  }
  ],
  "stage": {
   "width": 1600,
@@ -306,10 +539,22 @@
    "tipLine": 17,
    "chars": 12,
    "compact": [
-    { "at": 1000000000000, "suffix": "T" },
-    { "at": 1000000000, "suffix": "B" },
-    { "at": 1000000, "suffix": "M" },
-    { "at": 1000, "suffix": "K" }
+    {
+     "at": 1000000000000,
+     "suffix": "T"
+    },
+    {
+     "at": 1000000000,
+     "suffix": "B"
+    },
+    {
+     "at": 1000000,
+     "suffix": "M"
+    },
+    {
+     "at": 1000,
+     "suffix": "K"
+    }
    ]
   },
   "value": {
@@ -405,6 +650,8 @@
   "vocabularyLabel": "The vocabulary every UI/UX contract is written in",
   "notRead": "Not read",
   "noValue": "Not in the output",
-  "panelHandle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back"
+  "panelHandle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back",
+  "otherScenario": "Scenario {scenario} is not drawn by this contract ({n} operations); a run entering it draws them by derive's rules.",
+  "inScenario": "{kind} · scenario {scenario}"
  }
 }

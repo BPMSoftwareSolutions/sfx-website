@@ -34,6 +34,8 @@ All of the following was asked for on 2026-12-10 and 2026-12-11. Each rule is re
 - **Fixtures resolve through a kernel.** “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
 - **Security.** “there is one important (extremely important) element of the application and use cases that we missed: security. We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
 - **No frozen panels.** “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
+- **A fixture never passes on a refusal.** “We also need to ensure that the fixture runs are real executions through the kernel with data mocks. This strategy is to be applied in testing the API catalogue and the estate database capabilities. We should never get a refusal in testing mocks. This is important because the frontier models (or at least some) like to use refusals as positive validation points of progress and then stop achieving the overall goal because a refusal was detected, assuming that's a win (very silly but it happens).”
+- **No ambiguity about repairs and discrepancies.** After a sweep of the estate came back with refusals and “decisions” no scene had shown: “the design needs to clear close out any ambiguity on how to address repairs, discrepancies with capabilities, etc.” And: “Make sure the scenes covers cases 1 through 6”. Decisions 9 and 10 are those cases.
 
 ## What you are building
 
@@ -67,9 +69,11 @@ Each decision is made. Its reason follows it.
 | `contracts/repairs.draft.schema.json`, `data/repairs.json` | `contracts/repairs.schema.json`, `data/repairs.json` | A recipe per finding, the stability threshold, the learned examples, the held reasons |
 | `contracts/kernels.draft.schema.json`, `data/kernels.json` | `contracts/kernels.schema.json`, `data/kernels.json` | The runtime kernels (Node, .NET, Java, Python) and each provider's profile, the kernel that resolves it (decision 5) |
 | `contracts/panels.draft.schema.json` | `contracts/panels.schema.json` | A page's resizable panels |
+| `contracts/graph.draft.schema.json` | `contracts/graph.schema.json` | A capability's whole scenario graph (decision 9) |
+| `contracts/sweep.draft.schema.json` | `contracts/sweep.schema.json` | A sweep across both designations: counts, findings by class, worked sources (decision 10) |
 | `contracts/sej-vectors.draft.schema.json`, `data/sej-vectors.json` | `contracts/sej-vectors.schema.json`, `data/sej-vectors.json` | The vectors that hold the evaluator to the kernels' |
 | `js/sej.js` | `js/sej.js` | SEJ evaluated as the kernels evaluate it |
-| `js/from-sej.js` | `js/from-sej.js` | `circuitDocOfSej`, `scaffoldSej`, `bindAsProvider`, `applySejEdits` (keeps a source's spec in step after every edit), `fixtureRunOf`, `readsOf` |
+| `js/from-sej.js` | `js/from-sej.js` | `circuitDocOfSej`, `scaffoldSej`, `bindAsProvider`, `applySejEdits` (keeps a source's spec in step after every edit), `fixtureRunOf`, `readsOf`, `stepOfPath` |
 | `js/feature.js` | `js/feature.js` | `gherkinOf`, `featureOfGherkin`, `formatGherkin`, `structureOfGherkin`, `scaffoldOfFeature`, `undecidedOf`, `featureOfSource`, `telemetryOf`, `documentOf`, `specOfPart`, `featureFindingsOf`, `toolOfFeature` |
 | `js/sej-strip.js` | `js/sej-strip.js` | `stripOfWorld`, `stripOfSources`, `stripOfPairs`, `stripHtmlOf`, `workedOf`, `revealOfDoc`, `fixtureHtmlOf`, `linkedRevealHtmlOf` |
 | `js/repair.js` | `js/repair.js` | `repairOf`, `proveRepair`, `repairPlanOf` |
@@ -92,12 +96,12 @@ A page whose design declares SEJ operators of its own (the coding agent's `js/op
 
 The source holds everything a capability's circuit is made of:
 - **its inputs** (`given`);
-- **its steps:** each an `expression`, a call naming its `provider`, a conditional call (`when`), a call for each item of a list (`each`, `as`, `limit`), a model step's `role` (its model's `selection`, `instructions` and answer schema), or a `statement` held as written;
+- **its steps:** each an `expression`, a call naming its `provider`, a conditional call (`when`), a call for each item of a list (`each`, `as`, `limit`), a model step's `role` (its model's `selection`, `instructions` and answer schema), a `statement` held as written, or a step that `runs` another scenario of its own capability (decision 9);
 - **its outcomes**, each with the expression that selects it;
 - **its named transformations** (`named`);
 - **the later scenarios it continues into** (`continues`, each later scenario a source of its own, drawn as a circuit of its own);
 - **its providers' contracts** (`providers`), and what it hands back (`answer`);
-- **its fixtures** (`examples`, each with `expect`);
+- **its fixtures** (`examples`), each with `expect.outcome`, the declared outcome its run must reach (decision 5);
 - **its canonical feature spec** (`feature`).
 
 A step's edits are data. They are applied with `applySejEdits`, and the strip (`stripOfWorld`, drawn by `stripHtmlOf`) shows each change before and after: the spec lines it changed and the telemetry it changed, or that each is unchanged.
@@ -127,25 +131,28 @@ Every circuit a page draws opens a clicked part's piece of the spec (`specOfPart
 ### 5. Fixtures test the circuit virtually
 
 Running a capability's fixtures calls `fixtureRunOf(source, fixture, {world, kernels, kernel})` for each one, and `fixtureHtmlOf` draws the result. Every provider is mocked by the fixture's answer.
-- Each request a step composes is held to its provider's contract. A request that breaks it stops the run there, and the provider is never called.
+- **A fixture holds only when its run reaches the outcome it declares** (`expect.outcome`, required by the contract). A run caught at a contract, sent a call no fixture answers, refused by an expression, or ending at no outcome is a failure, drawn red, and never holds. No fixture is written to be caught: a case that must fail is a failure outcome the capability declares and its SEJ selects, reached through the kernel like any other (a `when` guard so a call is not made with a request that would not hold, or a selection over the provider's own declared failure answer). This holds for every capability, the API catalogue's and the estate's. A scene that shows a run caught shows it red, repairs the SEJ before and after, and runs it again until it holds.
+- Each request a step composes is held to its provider's contract. A request that breaks it stops the run there (a failure), and the provider is never called.
 - Each mocked answer is held to the contract of what that provider answers.
 - A provider that is a capability in `world` is held to what its SEJ takes (its `given`, each by its schema) and answers its `answer`. Any other provider's contracts are the source's own `providers`.
 - A conditional call whose condition doesn't hold is shown as not called.
 - A statement step is answered by the fixture in its place.
+- **A step that runs another scenario of its own capability** (`runs`) is executed, never mocked: the kernel enters that scenario's source (the world's, under the scenario's id), sent the step's request, through the same kernel, and only that scenario's own providers answer from the fixture's entry for the step (`answers[step] = {answers, expect}`). Its result (its last step's value) is the step's answer. A nested run that fails makes the run fail.
 - **The run is resolved through a kernel, as a real run is.**
   - `kernels` is `sej/data/kernels.json`: its `kernels` and its `profiles`.
   - The run's kernel is `kernel`, the one the capability's profile selects. With none given, it is the first of `kernels`. The answer names it as `kernel`.
   - A provider with a profile is resolved by that profile's kernel, entry and code digest (`resolution`: `kernel`, `profile`, `entry`, `digest`), and only its answer is the fixture's.
   - Any other provider is invoked by the run's kernel through the generic capability invocation (`resolution`: `kernel`, `through: "generic-capability-invocation"`).
   - `fixtureHtmlOf` draws the kernel that resolved the run and each call's resolution.
-- **The carrier.** A step may declare `carrier: {request, result?}` (the `sej-source` contract). The run's carrier starts as the fixture's input. A carrier step that writes no expression is sent the carrier at `request` (`.` is the whole carrier). Its answer then replaces the carrier, or is bound into it at `result`. A step called for each item of a list never changes the carrier. `sourceOfCircuit` reads the carrier from the estate's own binding: a step whose binding has no expression, `resultMode: "replace-carrier"` and a `requestPath` gets `carrier: {request: requestPath, result: resultPath}`.
+- **The carrier.** A step may declare `carrier: {request, result?}` (the `sej-source` contract). The run's carrier starts as the fixture's input. A carrier step that writes no expression is sent the carrier at `request` (`.` is the whole carrier). Its answer then replaces the carrier, or is bound into it at `result`. A step called for each item of a list never changes the carrier. `sourceOfCircuit` reads the carrier from the estate's own binding: a step whose binding has no expression and a `requestPath`, with `resultMode: "replace-carrier"` or a `resultPath`, gets `carrier: {request: requestPath, result: resultPath}`. A statement passes the carrier the same way: its answer is carried on as its binding says. An operation with no expression of its own that names a provider (a platform's dispatch through `ScenarioKernel.NodePlatform`, say) is read as a call to that provider, never as a value with nothing in it.
+- **Step names the estate writes with dots** (`operation.7`, as a promoted composition names its steps) are read whole. `stepOfPath` takes the longest dotted prefix of a path that names a step, so `operation.7.status` reads step `operation.7`, and `readsOf` and the circuit's wires do the same. A fixture run keeps such a step's answer nested as well, so a path reaches it as it reaches any other.
 - **Optional inputs.** A source's `given` field and a spec's input field may say `required: false`. Left out, the input is required.
   - The Gherkin's type cell reads `string (optional)`; `gherkinOf` writes it and `featureOfGherkin` reads it back as `required: false`.
   - What a capability takes requires only the rest: as a provider's request contract in a fixture run, and as its MCP tool's `inputSchema` (`toolOfFeature`).
   - API catalogue maintenance's `run-in-sandbox` is the case in the design: it takes either its module inputs or its repository inputs.
-- The circuit lights along the run, its kernels included. A caught request lights its port red and leaves the provider dark.
+- The circuit lights along the run, its kernels included. A caught request lights its port red, leaves the provider dark, and the run is marked as not holding.
 
-**Reason:** the contracts and payloads are tested before anything runs for real, and the run's integrity is the kernel's. The carrier is read from the estate's binding so that a promoted composition's calls pass it as the estate does, and a fixture's mocked answer is what the next call is sent. The owner, 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.”
+**Reason:** the contracts and payloads are tested before anything runs for real, and the run's integrity is the kernel's. A refusal counted as a pass is how an agent stops short of the goal while reporting progress, so a fixture's only pass is its outcome. The carrier is read from the estate's binding so that a promoted composition's calls pass it as the estate does, and a fixture's mocked answer is what the next call is sent. The owner, 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.”
 
 ### 6. Findings, and the repair agent on every screen
 
@@ -215,6 +222,60 @@ Every panel and sidebar on every page is declared as data under `sej/contracts/p
 
 **Reason:** the owner, 2026-12-11: “We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
 
+### 9. A capability's circuit is all its scenarios, and every operation is read by its kind
+
+A capability's circuit is its whole scenario graph: the root and every scenario it lists, joined by the steps that run another scenario and by its transitions. A UI/UX contract aligns against that graph with no run, and a run lights the path it took through it.
+- **Reading.** Read every scenario a capability lists. Read each operation by its kind, as the kernels declare it:
+  - `invoke-port`: by its port's platform;
+  - `invoke-scenario`: by the `targetScenarioId` the scenario read publishes. `console-documents.js` keeps that field today's builder drops (a change made in sfx-platform). The step is drawn as one operation of kind `invoke-scenario`, calling that scenario's circuit;
+  - `for-each`: by its declared collection, element, body and bound, which is an SEJ step with `each`, `as`, its provider call and `limit`;
+  - `project-state`.
+- **No refusals.** Nothing a reader can't place is refused. It is a finding with its route (decision 10).
+- **The graph.** `graphOf` (design `js/model.js`; its home in sfx-platform is `sej/js/`, beside `fill` and `live`) lays a capability out as its graph: every scenario a chip holding its own circuit, drawn from its SEJ by `circuitDocOfSej(source, {estate: true})` (one operation per declared operation, as the estate keeps it), an arrow for each `runs` step and each transition, and the open scenario lit. The `graph` edit verb opens it.
+- **The data.** The graph's view data is under `contracts/graph.draft.schema.json` (sfx-platform: `sej/contracts/graph.schema.json`): ids, kinds, ports, targets and digests, and one SEJ source per scenario with its fixtures. Never a declaration copied whole.
+- **The worked example.** The design's `data/graphs/request-capability-from-objective-v3.json` is OV3 with nine scenarios: the six its current version lists, plus the three its steps run (each the root scenario of a capability of its own, recorded as `declaredBy`). Its 16-step UI/UX contract lines up against the graph with no run. Its ten fixtures run through the scenarios nested and each holds at its declared outcome.
+- **The scene.** The design's scene `scenarios` (`prototype.html?scene=scenarios`) plays cases 1 to 3: the whole graph, a step that runs a scenario followed into it, and a for-each drawn whole from its declared authority.
+
+**Reason:** a sweep that read each capability as its first scenario found 17 alignment problems in OV3 and 493 steps it could not place. The owner: “the design needs to clear close out any ambiguity”.
+
+### 10. Declaration findings: one route each, and where a repair lands
+
+The repair agent repairs what the estate and the catalogue really hold, not only where a spec and its SEJ disagree. Each declaration finding is a class in `sej/data/repairs.json` `classes`. Each class has one route (`routes`: `read` or `author`) and one landing (`landings`: the capability's `designation`, a catalogue `generation`, or the `reader`).
+
+| Class | What it is | Route | Lands |
+|---|---|---|---|
+| `scenario-call-unread` | A step runs another scenario of its own capability, and the reader dropped its target | Read: keep `targetScenarioId` | The reader, in sfx-platform. Settled with no approval |
+| `graph-partial` | A capability read as one scenario of several | Read: every scenario it lists | The reader. Settled with no approval |
+| `operation-unread` | A for-each or project-state the published read gives only by id and position | Author in the API catalogue: the read `read-capability-operations` (a route the host serves, its provider the estate's `read-capability-authority`, so viewing admits nothing) publishes operations whole; then read | A new catalogue generation, then the reader. The design's need `operations-whole-read` |
+| `operation-unbound` | An invoke-port bound to no port | Author: `author-capability` binds it to the provider its feature spec names | The capability's designation |
+| `boundary-unpublished` | A capability with no scenario event, input or outcome a reader can publish | Author: `author-capability` composes its boundary from its feature spec | The capability's designation |
+
+- **Designations.** Every capability and every finding carries its designation, drawn as an icon with a popup.
+  - The estate's `sidefx:capabilities` and `sidefx:platform-capabilities` are read through `/workspace/circuits`.
+  - The API catalogue's generation is read through `/workspace/host-catalog/active`.
+  - "Repair across the estate" sweeps both.
+- **Where a repair lands.**
+  - An estate capability's repair is composed by `author-capability` (an API catalogue capability) and stored by the estate in that capability's own designation.
+  - An API catalogue capability's repair is a new catalogue generation, published by the catalogue's own publishing, never stored through the estate.
+  - The approval says which.
+- **The proof.** Every authored repair shows its SEJ before and after and its spec piece beside it, and holds on its fixtures through a kernel at their declared outcomes. It is approved by class, and a stable class can go on autopilot.
+- **What the 112 are.** sfx-platform's sweep found 112 unreadable capabilities on staging; the estate's current model holds 113.
+  - 106 are in `sidefx:platform-capabilities`. Each is a provider's platform implementation registered as a capability (provider role PLATFORM, e.g. `semver-satisfies-port.v1` for `npm-semver`), with no scenario event, input or outcome.
+  - 7 are in `sidefx:capabilities`, each with an input contract or execution authority the estate never resolved.
+  - Their route is author, because there is nothing for a reader to read.
+- **The dock module** gains `sweepRepairOf(world, kernels)` (a class's worked repair, proved) and `sweepViewOf(sweep, o)` (the sweep's section at the top of "Repair across the estate": the designations, the operation kinds placed by kind, each class with its route and landing).
+- **The data.** The sweep is `contracts/sweep.draft.schema.json` and `data/sweep.json`: counts per designation, findings by class with examples by id and digest, and one worked source per class. The design reads it with `scripts/sweep-read.mjs`. sfx-platform computes it from its own reads, at the sweep, and keeps nothing.
+- **The scene.** The design's scene `sweep` (`prototype.html?scene=sweep`) plays cases 4 to 6:
+  - the sweep of both designations;
+  - an unreadable capability's boundary authored and proved;
+  - the read classes settled;
+  - the catalogue read declared and landing as generation 55;
+  - an unbound operation bound;
+  - approval by class, then autopilot;
+  - where each repair lands.
+
+**Reason:** a refusal or an unrouted finding goes back to the owner as a decision, and the owner wants none. Every case now has its route, its proof and its landing in the data, so nothing in a sweep is for the owner to decide.
+
 ## Step 1: the governing documents, in sfx-platform
 
 1. **`docs/sla/product-contract.md`:** under the shell, add that every page draws circuits, strips, reveals, fixture runs, findings and repairs with `live-circuit/circuit/sej/`, that every page has the repair agent's dock, and that no panel is frozen.
@@ -247,7 +308,7 @@ All of these are driven by the contracts and the data; none types an expected wo
    - `circuitDocOfSej` of every kept source holds the circuit contract;
    - `applySejEdits` of every scene's edits applies, and the spec it carries equals `featureOfSource`;
    - every kept spec round-trips through `gherkinOf` and `featureOfGherkin`, and `formatGherkin` is idempotent;
-   - every fixture of every kept source ends as its `expect` says;
+   - every fixture of every kept source reaches its `expect.outcome` through a kernel, and none is caught;
    - every call of every fixture run has a `resolution`: by its profile's kernel, entry and digest where `kernels.json` profiles the provider, else through the run's kernel's generic capability invocation;
    - every carrier step of every kept source is sent the carrier at its `request`, and the next call is sent what its mocked answer made the carrier;
    - for every input with `required: false`, what its capability takes (`toolOfFeature`'s `inputSchema`, a provider's request contract in a fixture run) doesn't require it, and its Gherkin type cell round-trips;
@@ -274,7 +335,8 @@ All of these are driven by the contracts and the data; none types an expected wo
 - `sej.test.mjs` passes, and every test that passed before still passes.
 - Every page uses `sej/` and keeps no copy of its own.
 - Every page in decision 6's table has Agent and the dock, through its own adapter, and no frozen panel, in both clients and both themes.
-- Every fixture run resolves through a kernel, carries the carrier as the estate does, and holds optional inputs as optional.
+- Every fixture run resolves through a kernel, carries the carrier as the estate does, and holds optional inputs as optional. Every fixture names its declared outcome and holds only by reaching it, and no fixture is caught.
+- Every capability is drawn as its whole scenario graph, every operation is placed by its kind, and the sweep across both designations ends with every finding routed and nothing refused.
 - `classified-to-model` blocks, its `redact` repair clears it, and no secret value reaches anything a model or agent reads.
 - The owner has used it locally and given the word to push.
 

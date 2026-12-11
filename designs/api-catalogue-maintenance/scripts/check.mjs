@@ -345,11 +345,11 @@ const createdBy = (source) => {
     if (dec.source.id !== dec.id) w(`its source is named ${dec.source.id}`);
     if (dec.source.examples.some((/** @type {any} */ e) => !e.expect)) w('a fixture of its source expects nothing');
     for (const p of dec.pasted ?? []) if (!dec.source.examples.some((/** @type {any} */ e) => e.label === p)) w(`it pastes ${p}, which its source keeps no fixture of`);
-    for (const f of [...(dec.source.examples ?? []).map((/** @type {any} */ e) => ({ from: dec.fixturesFrom?.[e.label] ?? e.label, input: e.given, caught: !!e.expect?.caught })), dec.run]) {
+    for (const f of [...(dec.source.examples ?? []).map((/** @type {any} */ e) => ({ from: dec.fixturesFrom?.[e.label] ?? e.label, input: e.given })), dec.run]) {
       const [design, rest] = f.from.split('/'), [scene, beat] = rest.split('#');
       const file = path.join(ROOT, 'designs', design, 'data/scenes', `${scene}.json`);
       if (!fs.existsSync(file) || !JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))).includes(`"id":"${beat}"`)) w(`a fixture comes from ${f.from}, which no scene holds`);
-      if (f.input.file && f.input.sha256 && !f.caught) { const file2 = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file2) || createHash('sha256').update(fs.readFileSync(file2)).digest('hex') !== f.input.sha256) w(`its fixture names ${f.input.file} by a digest it does not have`); }
+      if (f.input.file && f.input.sha256) { const file2 = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file2) || createHash('sha256').update(fs.readFileSync(file2)).digest('hex') !== String(f.input.sha256).replace(/^sha256:/, '')) w(`its fixture names ${f.input.file} by a digest it does not have`); }
     }
     for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
     dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i, D); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
@@ -381,10 +381,10 @@ const createdBy = (source) => {
       const fx = declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'fixtures' } }, D), paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
       // Where its spec and its SEJ disagree is drawn on its checks tab, each finding featureFindingsOf raises.
       if (dec.source.feature) { const ck = declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'checks' } }, D); if ([...ck.matchAll(/data-rule="([^"]+)"/g)].map((m) => m[1]).join() !== specFindingsOf(D, dec).map((/** @type {any} */ x) => x.rule).join() || !ck.includes('data-t="feature-findings"')) found.push(`${dec.id}: its checks tab draws other findings than featureFindingsOf raises`); }
-      // Its paste field stands on the fixtures tab only while a fixture it pastes is still to be written.
+      // Its paste field stands on the fixtures tab only while a fixture it pastes is the next to be written (a repair it calls for is written after it).
       const field = `data-form="${D.flow.expression.field}"`, pasteAt = (/** @type {number} */ k) => declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'fixtures', wrote: k } }, D).includes(field);
       if (!dec.pasted?.length && [0, n].some(pasteAt)) found.push(`${dec.id}: pastes no fixture, and its fixtures tab draws a paste field`);
-      if (dec.pasted?.length && (!pasteAt(n - dec.pasted.length) || pasteAt(n))) found.push(`${dec.id}: its fixtures tab draws its paste field other than while a fixture it pastes is still to be written`);
+      if (dec.pasted?.length && (writingsOf(D.flow, dec).some((/** @type {any} */ x, /** @type {number} */ j) => !!x.example !== pasteAt(j)) || pasteAt(n))) found.push(`${dec.id}: its fixtures tab draws its paste field other than while a fixture it pastes is still to be written`);
       for (const l of Object.keys(dec.fixturesFrom ?? {})) if (!dec.source.examples.some((/** @type {any} */ e) => e.label === l)) found.push(`${dec.id}: says where ${l} comes from, which its source keeps no fixture of`);
       for (const ex of dec.source.examples) if (!fx.includes(fixtureView(D, runOf(D, dec.source, ex))) || !fx.includes('fx-run-kernel')) found.push(`${dec.id}: its fixtures tab does not draw the run of ${ex.label}`);
       if (!drawn.found || JSON.stringify({ parts: drawn.parts, wires: drawn.wires }) !== JSON.stringify({ parts: made.parts, wires: made.wires })) found.push(`${dec.id}: the circuit its editor draws is not the circuit its expressions resolve into`);

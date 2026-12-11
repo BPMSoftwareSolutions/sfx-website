@@ -16,10 +16,11 @@ Feature: Open the pull request on the proof of parity
       | tests      | array  | The codebase's own tests, by their names | {"type":"array","minItems":1,"items":{"type":"object","required":["id"]}} |
     When parity is proved, then the pull request is opened through the exchange
     Then it ends at one of its outcomes in open-pull-request-result.v1
-      | outcome         | classification | what it means                                                            | decided by |
-      | OPENED          | success        | Every test ends alike and the pull request is created ready for review.  |            |
-      | OPENED_AS_DRAFT | success        | The pull request is created as a draft, because a test ends differently. |            |
-      | REFUSED         | failure        | The exchange did not create the pull request.                            |            |
+      | outcome         | classification | what it means                                                              | decided by |
+      | OPENED          | success        | Every test ends alike and the pull request is created ready for review.    |            |
+      | OPENED_AS_DRAFT | success        | The pull request is created as a draft, because a test ends differently.   |            |
+      | ALREADY_OPEN    | failure        | A pull request for the branch is already open, so no second one is opened. |            |
+      | REFUSED         | failure        | The exchange did not create the pull request.                              |            |
     And it calls its providers
       | step  | provider               | kind       | takes                           | spec                   | what it is asked for                                                   |
       | proof | show-behavioral-parity | capability | repository, folder, base, tests | show-behavioral-parity | the proof that every test ends alike                                   |
@@ -55,13 +56,13 @@ Feature: Open the pull request on the proof of parity
       | fixture                             |
       | The exchange refuses the credential |
 
-  @scenario:contract-caught @status:proposed-for-review
-  Scenario: An answer the exchange can't give is caught
-    Given the exchange mocked with an answer that has no status
-    When the fixture runs with every provider mocked
-    Then it is caught at the exchange's answer
-    And nothing is opened
+  @scenario:already-open @status:proposed-for-review
+  Scenario: A branch that already has a pull request opens no second one
+    Given the exchange answers 422, a pull request already exists for the branch
+    When the pull request is opened on the exchange
+    Then nothing new is opened
+    And it ends ALREADY_OPEN
 
     Examples: the fixtures that prove it
-      | fixture                               |
-      | The exchange answering with no status |
+      | fixture                                       |
+      | A pull request for the branch is already open |

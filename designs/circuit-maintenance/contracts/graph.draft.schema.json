@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/graph.draft.json",
+  "title": "A capability's whole scenario graph",
+  "description": "A capability's circuit is all its scenarios: the root and every scenario its current version lists, every scenario one of their steps runs (invoke-scenario), joined by those steps and by its transitions. data/graphs/<capability>.json, read by scripts/graph.mjs from the estate database (SELECT only) as view data, each part named by its identity and digest, never a declaration copied whole. `sej` holds the design's SEJ source of each scenario (contracts/sej-source.draft.schema.json): the expressions that create each scenario's circuit, and its fixtures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "capability", "read", "root", "scenarios", "transitions"],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 160 },
+    "digest": { "anyOf": [{ "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }, { "type": "null" }] },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "operationId", "kind", "port", "read"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "operationId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": { "enum": ["invoke-port", "invoke-scenario", "for-each", "project-state"], "description": "How the kernels run it: through a port to its provider, into another scenario, once for each item of a collection, or a projection of the run's state." },
+        "port": { "anyOf": [{ "type": "string", "maxLength": 200 }, { "type": "null" }] },
+        "through": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["digest", "platform", "provider"],
+          "description": "The port as the reader reads it: its digest, the platform it runs on and the provider its configuration names.",
+          "properties": { "digest": { "$ref": "#/$defs/digest" }, "platform": { "type": ["string", "null"] }, "provider": { "type": ["string", "null"] } }
+        },
+        "read": { "enum": ["scenario-read", "declared-first"], "description": "Its route: scenario-read, what the published scenario read already gives (an invoke-port by its port's platform, an invoke-scenario by targetScenarioId); declared-first, a read the API catalogue declares first (a for-each's collection, element, body and bound are only in its execution authority; data/needs.json graph-operations-read)." },
+        "targetScenarioId": { "$ref": "#/$defs/id" },
+        "forEach": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["collection", "element", "body", "provider", "bound"],
+          "description": "A for-each as its execution authority declares it: the collection it walks, where each element names its call, the body each element runs, the provider that runs it and the bound.",
+          "properties": {
+            "collection": { "type": ["string", "null"] },
+            "element": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
+            "body": { "type": ["string", "null"] },
+            "provider": { "type": ["string", "null"] },
+            "bound": { "type": ["integer", "null"] },
+            "lineage": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "invoke-scenario" } } }, "then": { "required": ["targetScenarioId"] } },
+        { "if": { "properties": { "kind": { "const": "for-each" } } }, "then": { "required": ["forEach"] } }
+      ]
+    }
+  },
+  "properties": {
+    "$schema": { "const": "../../contracts/graph.draft.schema.json" },
+    "capability": { "type": "object", "additionalProperties": false, "required": ["id", "digest"], "properties": { "id": { "$ref": "#/$defs/id" }, "digest": { "$ref": "#/$defs/digest" } } },
+    "read": { "type": "object", "additionalProperties": false, "required": ["at", "model", "version"], "properties": { "at": { "type": "string", "format": "date-time" }, "model": { "type": "integer" }, "version": { "type": "integer" } } },
+    "root": { "$ref": "#/$defs/id" },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "listed", "declaredBy", "digest", "input", "ends", "outcome", "terminal", "says", "authority", "operations", "outcomes"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "listed": { "type": "boolean", "description": "Listed by the capability's current version; false for a scenario only reached because one of its steps runs it." },
+          "declaredBy": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+          "digest": { "$ref": "#/$defs/digest" },
+          "input": { "type": ["string", "null"] },
+          "ends": { "type": ["string", "null"], "description": "The scenario's outcome declaration." },
+          "outcome": { "type": ["string", "null"] },
+          "terminal": { "type": "boolean" },
+          "says": { "type": "array", "items": { "type": "string", "maxLength": 600 } },
+          "authority": { "type": "object", "additionalProperties": false, "required": ["id", "digest"], "properties": { "id": { "type": ["string", "null"] }, "digest": { "$ref": "#/$defs/digest" } } },
+          "operations": { "type": "array", "items": { "$ref": "#/$defs/operation" } },
+          "outcomes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "classification"], "properties": { "id": { "type": "string" }, "classification": { "enum": ["success", "failure", null] } } } }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "variant", "to", "kind"],
+        "properties": { "id": { "type": "string" }, "from": { "$ref": "#/$defs/id" }, "variant": { "type": "string" }, "to": { "$ref": "#/$defs/id" }, "kind": { "enum": ["selection", "recurrence", "fan-out", "join"] }, "group": { "type": "string" } }
+      }
+    },
+    "experience": { "type": "object", "additionalProperties": false, "required": ["file", "digest"], "description": "Its UI/UX contract, by reference: where the capability experience keeps it, and its digest.", "properties": { "file": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" } } },
+    "sej": {
+      "type": "object",
+      "description": "The SEJ source of each scenario, by its id: the expressions that create its circuit (the SEJ creates the circuit, in that order), its outcomes as declared, its fixtures.",
+      "additionalProperties": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json" }
+    }
+  }
+}

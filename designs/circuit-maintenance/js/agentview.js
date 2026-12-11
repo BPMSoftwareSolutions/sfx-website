@@ -548,7 +548,7 @@ const plans = new WeakMap();
 /** The estate's repair plan (js/repair.js repairPlanOf), once per estate. @param {any} S @param {any} D */
 export const planOf = (S, D) => { if (!plans.has(S.E)) plans.set(S.E, repairPlanOf(keptWorldOf(S, D), { recipes: recipesOf(S, D), specs: specsOf(D) })); return plans.get(S.E); };
 /** What the dock is given, from this design's data and state: the recipes, the specs, what was learned, the words, what a block holds back. @param {any} S @param {any} D */
-const dockOf = (S, D) => ({ recipes: recipesOf(S, D), specs: specsOf(D), learned: [...(D.repairs.learned ?? []), ...(S.repair?.learned ?? [])], stable: D.repairs.stable, drafts: D.surface.agent.repair.drafts, noStep: D.surface.agent.repair.noStep, state: S.repair ?? {}, plan: planOf(S, D), blocked: (/** @type {string} */ k) => findingsOf(S.E, k, D).some((f) => f.rule.severity === 'danger') });
+const dockOf = (S, D) => ({ recipes: recipesOf(S, D), specs: specsOf(D), learned: [...(D.repairs.learned ?? []), ...(S.repair?.learned ?? [])], stable: D.repairs.stable, drafts: D.surface.agent.repair.drafts, noStep: D.surface.agent.repair.noStep, state: S.repair ?? {}, plan: planOf(S, D), blocked: (/** @type {string} */ k) => findingsOf(S.E, k, D).some((f) => f.rule.severity === 'danger'), sweep: D.sweep, classes: D.repairs.classes, kernels: D.kernels, designation: (/** @type {string} */ k) => S.E.circuits[k]?.namespace ?? null });
 /** The helpers the dock draws with: this design's words, colour, icons and buttons. @param {any} S @param {any} D */
 const drawOf = (S, D) => ({ D, W: D.surface.agent.repair, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, btn, form: S.form, rules: Object.fromEntries(D.checks.rules.filter((/** @type {any} */ r) => r.test.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: D.kinds.kinds[r.kind]?.glyph ?? 'wand' }])), entries: D.review.review.figures.entries, chips: D.look.agent.checks * 2 });
 
@@ -584,6 +584,8 @@ export function repairStep(S, T, D, c) {
   if (c.open !== undefined) return { ...T, repair: { ...R, open: c.open === 'toggle' ? !R.open : c.open } };
   if (c.estate) return { ...T, view: 'review', cap: null, sel: null, editor: null, panel: 'repairs', repair: { ...R, open: false } };
   if (c.visit) return { ...T, repair: { ...R, at: c.visit } };
+  // The sweep across both designations: a class opened, read, approved as a pattern, or put on autopilot (js/dock.js sweepViewOf).
+  if (c.sweep) return { ...T, repair: { ...R, sweep: { ...R.sweep, [c.sweep.act]: { ...R.sweep?.[c.sweep.act], [c.sweep.cls]: true } } } };
   if (c.inspect) return { ...step(S, { open: c.inspect }, D), repair: { ...R, open: true } };
   if (c.approveRule) {
     // The proved repairs of one rule on this capability, approved as one.

@@ -9,14 +9,15 @@ Feature: Pick what meets the objective, and stop when it's met
   Background:
     Given the input select-capability-for-objective-request.v1
       | field      | type   | what it is                                                                              | schema                                                                        |
-      | objective  | object | The objective, with each obligation and whether it is met                               | {"type":"object","required":["obligations"]}                                  |
+      | objective  | object | The objective, with each obligation and whether it is met                               | {"type":"object"}                                                             |
       | candidates | array  | Each candidate capability, whether its evidence is read, and the obligations it answers | {"type":"array","items":{"type":"object","required":["id","read","answers"]}} |
     When fulfillment is checked, the candidates are chosen and the rest passed over
     Then it ends at one of its outcomes in select-capability-for-objective-result.v1
-      | outcome      | classification | what it means                                               | decided by |
-      | FULFILLED    | success        | Every obligation is met, so the turn stops.                 |            |
-      | SELECTED     | success        | An obligation is unmet and the chosen candidates answer it. |            |
-      | NO_CANDIDATE | failure        | An obligation is unmet and no candidate answers it.         |            |
+      | outcome         | classification | what it means                                                    | decided by |
+      | INVALID_REQUEST | failure        | The objective has no obligations, so fulfillment is never asked. |            |
+      | FULFILLED       | success        | Every obligation is met, so the turn stops.                      |            |
+      | SELECTED        | success        | An obligation is unmet and the chosen candidates answer it.      |            |
+      | NO_CANDIDATE    | failure        | An obligation is unmet and no candidate answers it.              |            |
     And it calls its providers
       | step  | provider              | kind       | takes     | spec                  | what it is asked for                                              |
       | close | establish-fulfillment | capability | objective | establish-fulfillment | whether the objective is met, and the first obligation that isn't |
@@ -51,13 +52,13 @@ Feature: Pick what meets the objective, and stop when it's met
       | fixture                                  |
       | No candidate answers the open obligation |
 
-  @scenario:contract-caught @status:proposed-for-review
-  Scenario: A verdict fulfillment can't give is caught
-    Given fulfillment mocked with a verdict that has no fulfilled in it
-    When the fixture runs with its provider mocked
-    Then it is caught at the verdict
-    And no candidate is chosen
+  @scenario:invalid-request @status:proposed-for-review
+  Scenario: An objective with no obligations asks fulfillment nothing
+    Given an objective with no obligations in it
+    When the objective is read
+    Then fulfillment is never asked
+    And it ends INVALID_REQUEST
 
     Examples: the fixtures that prove it
-      | fixture                             |
-      | The verdict with no fulfilled in it |
+      | fixture                          |
+      | An objective with no obligations |

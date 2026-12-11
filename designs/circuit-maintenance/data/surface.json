@@ -80,6 +80,7 @@
       }
     ],
     "boundary": "Capability boundary",
+    "scenarioBoundary": "One of its {n} scenarios",
     "experience": "UI/UX contract",
     "none": "none",
     "declaredProvider": "DECLARED PROVIDER",
@@ -160,6 +161,18 @@
   },
   "lens": {
     "aria": "The open part",
+    "scenarios": {
+      "only": "Its one scenario",
+      "of": "{scenario} · one of {n} scenarios",
+      "title": "{cap} is {n} scenarios",
+      "only1": "{cap} is this one scenario: its circuit is the whole capability.",
+      "here": " (this circuit)",
+      "run": " (run by a step)",
+      "passed": " (the run {run} passed through it)",
+      "open": "Open its whole graph, this scenario lit",
+      "kept": "Open its whole graph, the scenarios run {run} passed through lit",
+      "unread": "Its whole graph is read with scripts/graph.mjs before it opens here"
+    },
     "opTitle": "Operation {n} · {name}",
     "repairWith": "Repair: {word}",
     "tiles": {
@@ -939,6 +952,11 @@
         "word": "Its feature spec",
         "glyph": "file",
         "panel": "feature"
+      },
+      "graph": {
+        "word": "Its scenarios",
+        "glyph": "nest",
+        "panel": "graph"
       }
     },
     "values": {
@@ -1320,22 +1338,15 @@
     },
     "fixture": {
       "title": "A fixture",
-      "note": "Its inputs, the answer each call's provider would give, and how the run must end. Running it mocks every provider and holds each request and each answer to its provider's contracts.",
+      "note": "Its inputs, the answer each call's provider would give, and the outcome the run must reach. Running it executes the circuit through a kernel with every provider mocked, holds each request and each answer to its provider's contracts, and holds only when the run reaches that outcome: a run a contract catches is a failure to repair, never a pass.",
       "label": "What it tries",
       "labelHint": "a few words, told apart from the others",
       "fx-given": "Its inputs, as JSON",
       "fx-given-hint": "{\"ticker\": \"MCD\"}",
       "fx-answers": "Each call's mocked answer, by its step, as JSON",
       "fx-answers-hint": "{\"read-statements\": { … }}",
-      "outcome": "The outcome it ends at",
+      "outcome": "The outcome it must reach",
       "outcomeHint": "an outcome's id",
-      "step": "Or the step a contract catches it at",
-      "stepHint": "a step's name",
-      "side": "Caught at",
-      "sides": {
-        "request": "its request",
-        "answer": "its answer"
-      },
       "ok": "Keep the fixture",
       "proves": "The scenario of its spec it proves"
     }
@@ -1628,6 +1639,39 @@
       "skipped": "Not called: its condition doesn't hold, so it answers nothing.",
       "statementMocked": "its answer, from the fixture"
     },
+    "graph": {
+      "title": "{cap}, its whole scenario graph",
+    "keptEnd": "run {run}",
+    "keptNote": "Run {run} passed through {n} of its scenarios, lit with the steps between them: {list}.",
+      "sub": "{n} scenarios: {listed} it lists, the rest run by its steps; {runs} steps run another scenario, {transitions} transitions",
+      "chipPop": "{ops} operations · outcomes {outcomes} · declared by {by} · {listed} {in}",
+      "listed": "listed by the capability",
+      "invoked": "run by a step of the capability",
+      "noInbound": "· entered by no transition the capability declares",
+      "aligns": "Its UI/UX contract against the whole graph, with no run: {found} of {n} steps found in their scenarios",
+      "foundIn": "found in {scenario}",
+      "notFound": "in no scenario of the graph",
+      "run": "Run this scenario's fixtures",
+      "all": "Run every scenario's fixtures",
+      "allHold": "Every fixture run holds at its declared outcome, each through the kernel ({n} run).",
+      "someBreak": "Not every one of the {n} fixture runs holds.",
+      "endsAt": "ends at {outcome}, through the {kernel} kernel",
+      "nested": "{step} runs {scenario}: executed through the {kernel} kernel, never mocked",
+      "sejOf": "Its SEJ, as its scenario's source holds it",
+      "runsWord": "Runs",
+      "runs": "the scenario {scenario}, a circuit of its own (targetScenarioId, as the scenario read keeps it)",
+      "follow": "Follow it into {scenario}",
+      "collection": "Collection",
+      "element": "Element",
+      "body": "Body",
+      "bodyIs": "{body}, run by {provider} for the capability each element names",
+      "bound": "Bound",
+      "readWord": "Read from",
+      "read": {
+        "scenario-read": "the published scenario read, as it is today",
+        "declared-first": "the execution authority: a read the API catalogue declares first"
+      }
+    },
     "reveal": {
       "title": "The expression {part} holds",
       "none": "{part} holds no expression",
@@ -1665,6 +1709,8 @@
       "unmatched": "No declared outcome matched · {id}"
     },
     "chipAria": "{id}: {end}. Open its circuit.",
+    "scenario": "{scenario}, one of {n} scenarios of {cap}",
+    "scenarioName": "{scenario} · one of {n} scenarios",
     "maintain": "Maintain ↗",
     "one": "1 distinct execution",
     "many": "{n} distinct executions"

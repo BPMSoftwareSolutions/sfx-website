@@ -78,6 +78,9 @@
               "target": "run-in-sandbox",
               "returned": true
             }
+          },
+          "expect": {
+            "outcome": "RETURNED"
           }
         }
       ],
@@ -179,11 +182,11 @@
         },
         {
           "id": "spec",
-          "say": "Paste the spec as Gherkin and resolve it. Its inputs, its call to the language port and both outcomes land on the circuit, scaffolded from the spec. The request is composed from what the port takes, and the outcomes are left to write.",
+          "say": "Paste the spec as Gherkin and resolve it. Its inputs, its call to the language port and its four outcomes land on the circuit, scaffolded from the spec. The request is composed from what the port takes, and the outcomes are left to write.",
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:run-in-sandbox @status:proposed-for-review\nFeature: A file runs in its own language on each of its examples, sandboxed, and what each did is kept\n  As a coding agent checking code it was handed\n  I want the file run in its own language on each of its examples, with no network\n  So that what each example returned or raised is kept, held by the file's digest and the runtime that ran it\n\n  Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.\n\n  Background:\n    Given the input run-in-sandbox-request.v1\n      | field      | type              | what it is                                                               | schema                                                                                     |\n      | file       | string (optional) | The file to run, by its name                                             | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+$\"}                                            |\n      | sha256     | string (optional) | The file's digest, which holds it to exactly this code                   | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{64}$\"}                                               |\n      | language   | string            | The language the file is written in                                      | {\"enum\":[\"node\",\"python\",\"csharp\",\"java\"]}                                                 |\n      | export     | string (optional) | The function the file exports that each example calls                    | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | examples   | array (optional)  | Each example, its arguments and the answer every outside call gives      | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\",\"args\",\"answers\"]}} |\n      | repository | string (optional) | The repository to run, when it runs a repository's tests                 | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | folder     | string (optional) | The folder in it the code is in                                          | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | commit     | string (optional) | The commit the repository is run at                                      | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                                             |\n      | code       | string (optional) | Which code is run: as it was, or as replaced                             | {\"enum\":[\"as it was\",\"as replaced\"]}                                                       |\n      | tests      | array (optional)  | The repository's own tests, each run in place of an example              | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}}                  |\n      | network    | string            | none: nothing it calls leaves the sandbox                                | {\"const\":\"none\"}                                                                           |\n      | database   | string (optional) | How the application's database is seeded, when it runs as an application | {\"type\":\"string\",\"minLength\":1}                                                            |\n    When each example is run on the language port with no network, and how each one ended is worked out\n    Then it ends at one of its outcomes in run-in-sandbox-result.v1\n      | outcome | classification | what it means                                                       | decided by |\n      | RAN     | success        | Every example ended, returned or raised, and what each did is kept. |            |\n      | NOT_RUN | failure        | An example did not end, so the file is not held to what it did.     |            |\n    And it calls its providers\n      | step  | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |\n      | run   | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |\n      | tests | sfx-api-run-language-port.v1 | platform |                                                      | run-language-port | each of the repository's tests run in its own language with no network                                  |\n\n  @scenario:ran @status:proposed-for-review\n  Scenario: Every example ends, so the run is kept\n    Given the triage file in Node, held by its digest, with its eight examples\n    When each example is run on the language port\n    Then seven return and one raises a type error\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                               |\n      | The triage file on its eight examples |\n\n  @scenario:not-run @status:proposed-for-review\n  Scenario: An example that never ends leaves the file unheld\n    Given the same file with one example that times out\n    When each example is run on the language port\n    Then it ends NOT_RUN\n\n    Examples: the fixtures that prove it\n      | fixture                    |\n      | An example that never ends |\n\n  @scenario:repository-tests @status:proposed-for-review\n  Scenario: A repository's own tests run on its code, as it was or as replaced\n    Given a repository at a commit, with the tests it keeps\n    When each test is run in the repository's language with no network\n    Then every test ends\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                                        |\n      | The live circuit's tests on its code as it was |\n\n  @scenario:application @status:proposed-for-review\n  Scenario: A repository runs as its own application on each example\n    Given a service's archive held by its digest, its database seeded from each example\n    When each example is sent to it with no network\n    Then every example answers\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                                          |\n      | The warehouse service run as its own application |\n\n  @scenario:contract-caught @status:proposed-for-review\n  Scenario: A contract the port can't take is caught before it runs\n    Given a request or an answer that breaks the port's contract\n    When the fixture runs with the port mocked\n    Then it is caught at that side\n    And the port is never called\n\n    Examples: the fixtures that prove it\n      | fixture                            |\n      | The digest pasted with its prefix  |\n      | The port answering with no runtime |\n\n  @slo:run-time\n  Scenario: its run-time service level is met\n    Given the service level:\n      | SLI                                                             | SLO target                    | baseline | measures |\n      | p95 time of the run step, from its request to the port's answer | under 30 s for eight examples | proposed | step:run |\n"
+              "text": "@capability:run-in-sandbox @status:proposed-for-review\nFeature: A file runs in its own language on each of its examples, sandboxed, and what each did is kept\n  As a coding agent checking code it was handed\n  I want the file run in its own language on each of its examples, with no network\n  So that what each example returned or raised is kept, held by the file's digest and the runtime that ran it\n\n  Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.\n\n  Background:\n    Given the input run-in-sandbox-request.v1\n      | field      | type              | what it is                                                               | schema                                                                                     |\n      | file       | string (optional) | The file to run, by its name                                             | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+$\"}                                            |\n      | sha256     | string (optional) | The file's digest, which holds it to exactly this code                   | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | language   | string            | The language the file is written in                                      | {\"enum\":[\"node\",\"python\",\"csharp\",\"java\"]}                                                 |\n      | export     | string (optional) | The function the file exports that each example calls                    | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | examples   | array (optional)  | Each example, its arguments and the answer every outside call gives      | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\",\"args\",\"answers\"]}} |\n      | repository | string (optional) | The repository to run, when it runs a repository's tests                 | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | folder     | string (optional) | The folder in it the code is in                                          | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | commit     | string (optional) | The commit the repository is run at                                      | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                                             |\n      | code       | string (optional) | Which code is run: as it was, or as replaced                             | {\"enum\":[\"as it was\",\"as replaced\"]}                                                       |\n      | tests      | array (optional)  | The repository's own tests, each run in place of an example              | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}}                  |\n      | network    | string            | none: nothing it calls leaves the sandbox                                | {\"const\":\"none\"}                                                                           |\n      | database   | string (optional) | How the application's database is seeded, when it runs as an application | {\"type\":\"string\",\"minLength\":1}                                                            |\n    When each example is run on the language port with no network, and how each one ended is worked out\n    Then it ends at one of its outcomes in run-in-sandbox-result.v1\n      | outcome         | classification | what it means                                                               | decided by |\n      | INVALID_REQUEST | failure        | The digest is not one the file can be held by, so the port is never called. |            |\n      | PORT_FAILED     | failure        | The port could not start the runtime, so nothing ran.                       |            |\n      | RAN             | success        | Every example ended, returned or raised, and what each did is kept.         |            |\n      | NOT_RUN         | failure        | An example did not end, so the file is not held to what it did.             |            |\n    And it calls its providers\n      | step  | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |\n      | run   | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |\n      | tests | sfx-api-run-language-port.v1 | platform |                                                      | run-language-port | each of the repository's tests run in its own language with no network                                  |\n\n  @scenario:ran @status:proposed-for-review\n  Scenario: Every example ends, so the run is kept\n    Given the triage file in Node, held by its digest, with its eight examples\n    When each example is run on the language port\n    Then seven return and one raises a type error\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                               |\n      | The triage file on its eight examples |\n\n  @scenario:not-run @status:proposed-for-review\n  Scenario: An example that never ends leaves the file unheld\n    Given the same file with one example that times out\n    When each example is run on the language port\n    Then it ends NOT_RUN\n\n    Examples: the fixtures that prove it\n      | fixture                    |\n      | An example that never ends |\n\n  @scenario:repository-tests @status:proposed-for-review\n  Scenario: A repository's own tests run on its code, as it was or as replaced\n    Given a repository at a commit, with the tests it keeps\n    When each test is run in the repository's language with no network\n    Then every test ends\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                                        |\n      | The live circuit's tests on its code as it was |\n\n  @scenario:application @status:proposed-for-review\n  Scenario: A repository runs as its own application on each example\n    Given a service's archive held by its digest, its database seeded from each example\n    When each example is sent to it with no network\n    Then every example answers\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                                          |\n      | The warehouse service run as its own application |\n\n  @scenario:invalid-request @status:proposed-for-review\n  Scenario: A digest the file can't be held by ends before the port is called\n    Given the triage file with its digest pasted with its sha256: prefix\n    When the digest is read\n    Then the port is never called\n    And it ends INVALID_REQUEST\n\n    Examples: the fixtures that prove it\n      | fixture                           |\n      | The digest pasted with its prefix |\n\n  @scenario:port-failed @status:proposed-for-review\n  Scenario: A runtime the port can't start leaves nothing run\n    Given the port answers that it could not start the runtime\n    When each example is run on the language port\n    Then no example ran\n    And it ends PORT_FAILED\n\n    Examples: the fixtures that prove it\n      | fixture                          |\n      | The port can't start its runtime |\n\n  @slo:run-time\n  Scenario: its run-time service level is met\n    Given the service level:\n      | SLI                                                             | SLO target                    | baseline | measures |\n      | p95 time of the run step, from its request to the port's answer | under 30 s for eight examples | proposed | step:run |\n"
             },
             {
               "click": "decl:resolve"
@@ -219,7 +222,7 @@
                       "says": "The file's digest, which holds it to exactly this code",
                       "schema": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{64}$"
+                        "minLength": 1
                       },
                       "required": false
                     },
@@ -348,6 +351,16 @@
                 },
                 "outcomes": [
                   {
+                    "id": "INVALID_REQUEST",
+                    "classification": "failure",
+                    "says": "The digest is not one the file can be held by, so the port is never called."
+                  },
+                  {
+                    "id": "PORT_FAILED",
+                    "classification": "failure",
+                    "says": "The port could not start the runtime, so nothing ran."
+                  },
+                  {
                     "id": "RAN",
                     "classification": "success",
                     "says": "Every example ended, returned or raised, and what each did is kept."
@@ -455,22 +468,39 @@
                     ]
                   },
                   {
-                    "id": "contract-caught",
-                    "title": "A contract the port can't take is caught before it runs",
                     "status": "proposed-for-review",
+                    "id": "invalid-request",
+                    "title": "A digest the file can't be held by ends before the port is called",
                     "given": [
-                      "a request or an answer that breaks the port's contract"
+                      "the triage file with its digest pasted with its sha256: prefix"
                     ],
                     "when": [
-                      "the fixture runs with the port mocked"
+                      "the digest is read"
                     ],
                     "then": [
-                      "it is caught at that side",
-                      "the port is never called"
+                      "the port is never called",
+                      "it ends INVALID_REQUEST"
                     ],
                     "fixtures": [
-                      "The digest pasted with its prefix",
-                      "The port answering with no runtime"
+                      "The digest pasted with its prefix"
+                    ]
+                  },
+                  {
+                    "status": "proposed-for-review",
+                    "id": "port-failed",
+                    "title": "A runtime the port can't start leaves nothing run",
+                    "given": [
+                      "the port answers that it could not start the runtime"
+                    ],
+                    "when": [
+                      "each example is run on the language port"
+                    ],
+                    "then": [
+                      "no example ran",
+                      "it ends PORT_FAILED"
+                    ],
+                    "fixtures": [
+                      "The port can't start its runtime"
                     ]
                   }
                 ],
@@ -1367,7 +1397,7 @@
             },
             {
               "paste": "input:expr",
-              "text": "{\n \"provider\": \"sfx-api-run-language-port.v1\",\n \"request\": {\n  \"type\": \"array\",\n  \"minItems\": 1,\n  \"items\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"language\",\n    \"entry\",\n    \"digest\",\n    \"arguments\",\n    \"network\",\n    \"answers\"\n   ],\n   \"properties\": {\n    \"language\": {\n     \"enum\": [\n      \"node\",\n      \"python\",\n      \"csharp\",\n      \"java\"\n     ]\n    },\n    \"entry\": {\n     \"type\": \"object\",\n     \"additionalProperties\": false,\n     \"required\": [\n      \"module\",\n      \"export\"\n     ],\n     \"properties\": {\n      \"module\": {\n       \"type\": \"string\",\n       \"pattern\": \"^[A-Za-z0-9_.-]+$\"\n      },\n      \"export\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      }\n     }\n    },\n    \"digest\": {\n     \"type\": \"string\",\n     \"pattern\": \"^[0-9a-f]{7,64}$\"\n    },\n    \"arguments\": {\n     \"type\": \"object\"\n    },\n    \"network\": {\n     \"const\": \"none\"\n    },\n    \"answers\": {\n     \"type\": \"object\"\n    },\n    \"code\": {\n     \"enum\": [\n      \"as it was\",\n      \"as replaced\"\n     ]\n    }\n   }\n  }\n },\n \"answer\": {\n  \"type\": \"object\",\n  \"required\": [\n   \"runtime\",\n   \"results\"\n  ],\n  \"properties\": {\n   \"runtime\": {\n    \"type\": \"string\",\n    \"minLength\": 1\n   },\n   \"results\": {\n    \"type\": \"array\",\n    \"items\": {\n     \"type\": \"object\",\n     \"required\": [\n      \"id\"\n     ],\n     \"properties\": {\n      \"id\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      },\n      \"raised\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      },\n      \"message\": {\n       \"type\": \"string\"\n      },\n      \"timedOut\": {\n       \"type\": \"boolean\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+              "text": "{\n \"provider\": \"sfx-api-run-language-port.v1\",\n \"request\": {\n  \"type\": \"array\",\n  \"minItems\": 1,\n  \"items\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"language\",\n    \"entry\",\n    \"digest\",\n    \"arguments\",\n    \"network\",\n    \"answers\"\n   ],\n   \"properties\": {\n    \"language\": {\n     \"enum\": [\n      \"node\",\n      \"python\",\n      \"csharp\",\n      \"java\"\n     ]\n    },\n    \"entry\": {\n     \"type\": \"object\",\n     \"additionalProperties\": false,\n     \"required\": [\n      \"module\",\n      \"export\"\n     ],\n     \"properties\": {\n      \"module\": {\n       \"type\": \"string\",\n       \"pattern\": \"^[A-Za-z0-9_.-]+$\"\n      },\n      \"export\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      }\n     }\n    },\n    \"digest\": {\n     \"type\": \"string\",\n     \"pattern\": \"^[0-9a-f]{7,64}$\"\n    },\n    \"arguments\": {\n     \"type\": \"object\"\n    },\n    \"network\": {\n     \"const\": \"none\"\n    },\n    \"answers\": {\n     \"type\": \"object\"\n    },\n    \"code\": {\n     \"enum\": [\n      \"as it was\",\n      \"as replaced\"\n     ]\n    }\n   }\n  }\n },\n \"answer\": {\n  \"type\": \"object\",\n  \"required\": [\n   \"runtime\",\n   \"results\"\n  ],\n  \"properties\": {\n   \"runtime\": {\n    \"type\": \"string\",\n    \"minLength\": 1\n   },\n   \"results\": {\n    \"type\": \"array\",\n    \"items\": {\n     \"type\": \"object\",\n     \"required\": [\n      \"id\"\n     ],\n     \"properties\": {\n      \"id\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      },\n      \"raised\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      },\n      \"message\": {\n       \"type\": \"string\"\n      },\n      \"timedOut\": {\n       \"type\": \"boolean\"\n      }\n     }\n    }\n   },\n   \"failed\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"code\",\n     \"message\"\n    ],\n    \"properties\": {\n     \"code\": {\n      \"enum\": [\n       \"RUNTIME_UNAVAILABLE\"\n      ]\n     },\n     \"message\": {\n      \"type\": \"string\",\n      \"minLength\": 1\n     }\n    }\n   }\n  }\n }\n}"
             },
             {
               "click": "decl:resolve"
@@ -1474,6 +1504,24 @@
                           "timedOut": {
                             "type": "boolean"
                           }
+                        }
+                      }
+                    },
+                    "failed": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "RUNTIME_UNAVAILABLE"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "minLength": 1
                         }
                       }
                     }
@@ -1875,7 +1923,7 @@
         },
         {
           "id": "sel-not-run",
-          "say": "Pasting what selects not run decides the second one. Now every outcome the spec names has its selection.",
+          "say": "Pasting what selects not run decides the second one. The spec's two failure outcomes, invalid request and port failed, have no selection yet: the fixtures that need them come next.",
           "do": [
             {
               "paste": "input:expr",
@@ -1951,11 +1999,11 @@
         },
         {
           "id": "broken",
-          "say": "Now paste a fixture whose digest still carries its prefix. Its request breaks what the port takes, so it's caught right there and the port is never called. The circuit lights that request in red, a bad payload found without running anything. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
+          "say": "Now paste a fixture whose digest still carries its prefix, expecting invalid request. It runs red. The run step still composes its request from that digest, the request breaks what the port takes, and the run is caught there. A caught run reaches no outcome, so it's a failure to repair, never a pass. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
           "do": [
             {
               "paste": "input:expr",
-              "text": "{\n \"label\": \"The digest pasted with its prefix\",\n \"given\": {\n  \"file\": \"triage-ticket.mjs\",\n  \"sha256\": \"sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55\",\n  \"language\": \"node\",\n  \"export\": \"triageTicket\",\n  \"examples\": [\n   {\n    \"id\": \"outage\",\n    \"label\": \"Checkout is down\",\n    \"args\": {\n     \"subject\": \"Checkout is down for every customer\",\n     \"body\": \"Since 09:40 every card payment fails with a 502.\",\n     \"tier\": \"standard\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"outage\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.94\n       }\n      }\n     }\n    }\n   },\n   {\n    \"id\": \"enterprise\",\n    \"label\": \"Invoice export fails, enterprise\",\n    \"args\": {\n     \"subject\": \"Invoice export fails for our finance team\",\n     \"body\": \"Every export since Monday stops at 40% and our month end is Friday.\",\n     \"tier\": \"enterprise\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"bug\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.81\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"answers\": {},\n \"expect\": {\n  \"caught\": {\n   \"step\": \"run\",\n   \"side\": \"request\"\n  }\n }\n}"
+              "text": "{\n \"label\": \"The digest pasted with its prefix\",\n \"given\": {\n  \"file\": \"triage-ticket.mjs\",\n  \"sha256\": \"sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55\",\n  \"language\": \"node\",\n  \"export\": \"triageTicket\",\n  \"examples\": [\n   {\n    \"id\": \"outage\",\n    \"label\": \"Checkout is down\",\n    \"args\": {\n     \"subject\": \"Checkout is down for every customer\",\n     \"body\": \"Since 09:40 every card payment fails with a 502.\",\n     \"tier\": \"standard\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"outage\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.94\n       }\n      }\n     }\n    }\n   },\n   {\n    \"id\": \"enterprise\",\n    \"label\": \"Invoice export fails, enterprise\",\n    \"args\": {\n     \"subject\": \"Invoice export fails for our finance team\",\n     \"body\": \"Every export since Monday stops at 40% and our month end is Friday.\",\n     \"tier\": \"enterprise\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"bug\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.81\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"answers\": {},\n \"expect\": {\n  \"outcome\": \"INVALID_REQUEST\"\n }\n}"
             },
             {
               "click": "decl:resolve"
@@ -2021,9 +2069,129 @@
                 },
                 "answers": {},
                 "expect": {
-                  "caught": {
-                    "step": "run",
-                    "side": "request"
+                  "outcome": "INVALID_REQUEST"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "guard-run",
+          "say": "Repair it in the SEJ. Paste the run step again, now made only when the digest is one the file can be held by, so the port is never called with one it can't take. The strip shows the step before and after.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"run\",\n \"calls\": \"sfx-api-run-language-port.v1\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"type\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"examples\"\n    }\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"array\"\n   }\n  },\n  \"then\": {\n   \"op\": \"if\",\n   \"when\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"type\",\n     \"value\": {\n      \"op\": \"path\",\n      \"path\": \"sha256\"\n     }\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": \"string\"\n    }\n   },\n   \"then\": {\n    \"op\": \"matches\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"sha256\"\n    },\n    \"pattern\": \"^[0-9a-f]{64}$\"\n   },\n   \"else\": {\n    \"op\": \"literal\",\n    \"value\": true\n   }\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n },\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"examples\"\n  },\n  \"as\": \"example\",\n  \"value\": {\n   \"op\": \"object\",\n   \"fields\": {\n    \"language\": {\n     \"op\": \"path\",\n     \"path\": \"language\"\n    },\n    \"entry\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"module\": {\n       \"op\": \"path\",\n       \"path\": \"file\"\n      },\n      \"export\": {\n       \"op\": \"path\",\n       \"path\": \"export\"\n      }\n     }\n    },\n    \"digest\": {\n     \"op\": \"path\",\n     \"path\": \"sha256\"\n    },\n    \"arguments\": {\n     \"op\": \"path\",\n     \"from\": \"example\",\n     \"path\": \"args\"\n    },\n    \"network\": {\n     \"op\": \"literal\",\n     \"value\": \"none\"\n    },\n    \"answers\": {\n     \"op\": \"path\",\n     \"from\": \"example\",\n     \"path\": \"answers\"\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "step": {
+                "name": "run",
+                "provider": "sfx-api-run-language-port.v1",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "examples"
+                  },
+                  "as": "example",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "language": {
+                        "op": "path",
+                        "path": "language"
+                      },
+                      "entry": {
+                        "op": "object",
+                        "fields": {
+                          "module": {
+                            "op": "path",
+                            "path": "file"
+                          },
+                          "export": {
+                            "op": "path",
+                            "path": "export"
+                          }
+                        }
+                      },
+                      "digest": {
+                        "op": "path",
+                        "path": "sha256"
+                      },
+                      "arguments": {
+                        "op": "path",
+                        "from": "example",
+                        "path": "args"
+                      },
+                      "network": {
+                        "op": "literal",
+                        "value": "none"
+                      },
+                      "answers": {
+                        "op": "path",
+                        "from": "example",
+                        "path": "answers"
+                      }
+                    }
+                  }
+                },
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "examples"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "sha256"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "matches",
+                      "value": {
+                        "op": "path",
+                        "path": "sha256"
+                      },
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
                   }
                 }
               }
@@ -2031,12 +2199,170 @@
           ]
         },
         {
-          "id": "no-runtime",
-          "say": "One more fixture mocks an answer with no runtime in it. The request holds, but the answer breaks what the port answers. It's caught at the answer, and the circuit lights the call in red.",
+          "id": "guard-ended",
+          "say": "With no call made there's nothing to read, so the step that works out how each example ended now reads an empty list then, rather than failing on nothing.",
           "do": [
             {
               "paste": "input:expr",
-              "text": "{\n \"label\": \"The port answering with no runtime\",\n \"given\": {\n  \"file\": \"triage-ticket.mjs\",\n  \"sha256\": \"1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55\",\n  \"language\": \"node\",\n  \"export\": \"triageTicket\",\n  \"examples\": [\n   {\n    \"id\": \"outage\",\n    \"label\": \"Checkout is down\",\n    \"args\": {\n     \"subject\": \"Checkout is down for every customer\",\n     \"body\": \"Since 09:40 every card payment fails with a 502.\",\n     \"tier\": \"standard\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"outage\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.94\n       }\n      }\n     }\n    }\n   },\n   {\n    \"id\": \"enterprise\",\n    \"label\": \"Invoice export fails, enterprise\",\n    \"args\": {\n     \"subject\": \"Invoice export fails for our finance team\",\n     \"body\": \"Every export since Monday stops at 40% and our month end is Friday.\",\n     \"tier\": \"enterprise\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"bug\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.81\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"answers\": {\n  \"run\": {\n   \"results\": [\n    {\n     \"id\": \"outage\",\n     \"returned\": {\n      \"route\": \"PAGE_ON_CALL\",\n      \"category\": \"outage\",\n      \"urgency\": \"high\"\n     }\n    },\n    {\n     \"id\": \"enterprise\",\n     \"returned\": {\n      \"route\": \"PAGE_ON_CALL\",\n      \"category\": \"bug\",\n      \"urgency\": \"high\"\n     }\n    }\n   ]\n  }\n },\n \"expect\": {\n  \"caught\": {\n   \"step\": \"run\",\n   \"side\": \"answer\"\n  }\n }\n}"
+              "text": "{\n \"name\": \"ended\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"if\",\n   \"when\": {\n    \"op\": \"path\",\n    \"path\": \"ran\"\n   },\n   \"then\": {\n    \"op\": \"path\",\n    \"path\": \"ran.results\"\n   },\n   \"else\": {\n    \"op\": \"literal\",\n    \"value\": []\n   }\n  },\n  \"as\": \"ran\",\n  \"value\": {\n   \"op\": \"object\",\n   \"fields\": {\n    \"id\": {\n     \"op\": \"path\",\n     \"from\": \"ran\",\n     \"path\": \"id\"\n    },\n    \"outcome\": {\n     \"op\": \"if\",\n     \"when\": {\n      \"op\": \"path\",\n      \"from\": \"ran\",\n      \"path\": \"timedOut\"\n     },\n     \"then\": {\n      \"op\": \"literal\",\n      \"value\": \"TIMED_OUT\"\n     },\n     \"else\": {\n      \"op\": \"if\",\n      \"when\": {\n       \"op\": \"equals\",\n       \"left\": {\n        \"op\": \"type\",\n        \"value\": {\n         \"op\": \"path\",\n         \"from\": \"ran\",\n         \"path\": \"raised\"\n        }\n       },\n       \"right\": {\n        \"op\": \"literal\",\n        \"value\": \"null\"\n       }\n      },\n      \"then\": {\n       \"op\": \"literal\",\n       \"value\": \"RETURNED\"\n      },\n      \"else\": {\n       \"op\": \"literal\",\n       \"value\": \"RAISED\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "step": {
+                "name": "ended",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "ran"
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "ran.results"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": []
+                    }
+                  },
+                  "as": "ran",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "from": "ran",
+                        "path": "id"
+                      },
+                      "outcome": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "ran",
+                          "path": "timedOut"
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "TIMED_OUT"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "ran",
+                                "path": "raised"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "null"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "RETURNED"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "RAISED"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "sel-invalid",
+          "say": "Then paste what selects invalid request: a digest the file can't be held by picks it, ahead of the others. The spec named the outcome, and now its SEJ decides it.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"INVALID_REQUEST\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"if\",\n   \"when\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"type\",\n     \"value\": {\n      \"op\": \"path\",\n      \"path\": \"sha256\"\n     }\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": \"string\"\n    }\n   },\n   \"then\": {\n    \"op\": \"matches\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"sha256\"\n    },\n    \"pattern\": \"^[0-9a-f]{64}$\"\n   },\n   \"else\": {\n    \"op\": \"literal\",\n    \"value\": true\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "outcome": {
+                "id": "INVALID_REQUEST",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "sha256"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "matches",
+                      "value": {
+                        "op": "path",
+                        "path": "sha256"
+                      },
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "broken-holds",
+          "say": "Back on the fixtures, it runs through the kernel again and holds. The port is never called, and it ends at invalid request, as it expects.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            },
+            {
+              "click": "decl:fx:4"
+            }
+          ]
+        },
+        {
+          "id": "port-failed",
+          "say": "One more fixture mocks the port's own declared failure. It couldn't start the runtime, so it answers no results and why. The answer holds the port's contract, but nothing selects port failed yet, so the run ends at ran, not where it expects, and goes red.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"label\": \"The port can't start its runtime\",\n \"given\": {\n  \"file\": \"triage-ticket.mjs\",\n  \"sha256\": \"1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55\",\n  \"language\": \"node\",\n  \"export\": \"triageTicket\",\n  \"examples\": [\n   {\n    \"id\": \"outage\",\n    \"label\": \"Checkout is down\",\n    \"args\": {\n     \"subject\": \"Checkout is down for every customer\",\n     \"body\": \"Since 09:40 every card payment fails with a 502.\",\n     \"tier\": \"standard\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"outage\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.94\n       }\n      }\n     }\n    }\n   },\n   {\n    \"id\": \"enterprise\",\n    \"label\": \"Invoice export fails, enterprise\",\n    \"args\": {\n     \"subject\": \"Invoice export fails for our finance team\",\n     \"body\": \"Every export since Monday stops at 40% and our month end is Friday.\",\n     \"tier\": \"enterprise\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"bug\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.81\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"answers\": {\n  \"run\": {\n   \"runtime\": \"Node 20.19.0\",\n   \"results\": [],\n   \"failed\": {\n    \"code\": \"RUNTIME_UNAVAILABLE\",\n    \"message\": \"The Node 20.19.0 image could not be started on the sandbox host.\"\n   }\n  }\n },\n \"expect\": {\n  \"outcome\": \"PORT_FAILED\"\n }\n}"
             },
             {
               "click": "decl:resolve"
@@ -2049,7 +2375,7 @@
             {
               "source": "run-in-sandbox",
               "example": {
-                "label": "The port answering with no runtime",
+                "label": "The port can't start its runtime",
                 "given": {
                   "file": "triage-ticket.mjs",
                   "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
@@ -2102,33 +2428,69 @@
                 },
                 "answers": {
                   "run": {
-                    "results": [
-                      {
-                        "id": "outage",
-                        "returned": {
-                          "route": "PAGE_ON_CALL",
-                          "category": "outage",
-                          "urgency": "high"
-                        }
-                      },
-                      {
-                        "id": "enterprise",
-                        "returned": {
-                          "route": "PAGE_ON_CALL",
-                          "category": "bug",
-                          "urgency": "high"
-                        }
-                      }
-                    ]
+                    "runtime": "Node 20.19.0",
+                    "results": [],
+                    "failed": {
+                      "code": "RUNTIME_UNAVAILABLE",
+                      "message": "The Node 20.19.0 image could not be started on the sandbox host."
+                    }
                   }
                 },
                 "expect": {
-                  "caught": {
-                    "step": "run",
-                    "side": "answer"
+                  "outcome": "PORT_FAILED"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "sel-port-failed",
+          "say": "Repair it: paste what selects port failed, picked when the port's answer carries its failure.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"PORT_FAILED\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"type\",\n   \"value\": {\n    \"op\": \"path\",\n    \"path\": \"ran.failed\"\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": \"object\"\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "outcome": {
+                "id": "PORT_FAILED",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "ran.failed"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "object"
                   }
                 }
               }
+            }
+          ]
+        },
+        {
+          "id": "port-failed-holds",
+          "say": "Run again on the fixtures, it holds at port failed. Every fixture now ends at the declared outcome it expects, each one a real run through the kernel with only the port's answer mocked.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            },
+            {
+              "click": "decl:fx:5"
             }
           ]
         }
@@ -2140,7 +2502,7 @@
       "beats": [
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, and every fixture ends at the outcome it expects, then the digest.",
           "do": [
             {
               "click": "decl:tab:checks"

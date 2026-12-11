@@ -17,8 +17,8 @@ import { esc, icon, btn } from './ui.js';
 import { activeOf, worldOf } from './app.js';
 
 const bases = new WeakMap(), worlds = new WeakMap(), plans = new WeakMap();
-/** Every circuit the design draws that has a kept spec, as its SEJ source with its spec. @param {any} D */
-const baseOf = (D) => { if (!bases.has(D)) bases.set(D, dock.worldOfCircuits(Object.fromEntries(Object.keys(D.features).filter((k) => D.circuits[k]).map((k) => [k, D.circuits[k]])), { features: D.features, D: D.cm })); return bases.get(D); };
+/** Every circuit the design draws that has a kept spec, as its SEJ source with its spec, read whole. @param {any} D */
+const baseOf = (D) => { if (!bases.has(D)) bases.set(D, Object.fromEntries(Object.entries(dock.worldOfCircuits(Object.fromEntries(Object.keys(D.features).filter((k) => D.circuits[k]).map((k) => [k, D.circuits[k]])), { features: D.features, D: D.cm })))); return bases.get(D); };
 const NONE = /** @type {any[]} */ ([]);
 /** @param {any} S @param {any} D */
 export const repairWorldOf = (S, D) => { const ed = S.repair?.applied ?? NONE; if (!ed.length) return baseOf(D); if (!worlds.has(ed)) worlds.set(ed, applySejEdits(baseOf(D), ed)); return worlds.get(ed); };

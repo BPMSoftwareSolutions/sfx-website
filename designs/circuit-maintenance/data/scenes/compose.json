@@ -2124,63 +2124,8 @@
           ]
         },
         {
-          "id": "fx-number",
-          "say": "Our last fixture sends the ticker as a number. It expects to be caught at the analysis's request, before the analysis is ever called.",
-          "do": [
-            {
-              "click": "fx:add"
-            },
-            {
-              "wait": 500
-            },
-            {
-              "type": "input:label",
-              "text": "A ticker sent as a number"
-            },
-            {
-              "type": "input:fx-given",
-              "text": "{\"ticker\":42}"
-            },
-            {
-              "type": "input:fx-answers",
-              "text": "{}"
-            },
-            {
-              "type": "input:fx-step",
-              "text": "analyze"
-            },
-            {
-              "click": "opt:fx-side:request"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "wait": 700
-            }
-          ],
-          "sej": [
-            {
-              "source": "explain-financial-position",
-              "example": {
-                "label": "A ticker sent as a number",
-                "given": {
-                  "ticker": 42
-                },
-                "answers": {},
-                "expect": {
-                  "caught": {
-                    "step": "analyze",
-                    "side": "request"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
           "id": "fx-run",
-          "say": "Now we run the fixtures. Every request is held to its provider's contract and every mocked answer to its own. Three end where their scenarios say, and the number is caught at the analysis's request.",
+          "say": "Now we run the fixtures, each through the kernel with only the providers' answers mocked. Every request is held to its provider's contract and every mocked answer to its own. All three end at the outcomes their scenarios declare.",
           "do": [
             {
               "click": "fx:run"
@@ -2194,11 +2139,11 @@
           ]
         },
         {
-          "id": "fx-caught",
-          "say": "Open the one that was caught. The circuit lights up to the analysis's port in red, and the analysis stays dark, because it was never called.",
+          "id": "fx-failure",
+          "say": "Open the one with no evidence. It's a failure the capability decides itself. The analysis answers that it found nothing, and the run ends at no evidence, just as its scenario says.",
           "do": [
             {
-              "click": "fx:a-ticker-sent-as-a-number"
+              "click": "fx:no-evidence"
             },
             {
               "wait": 2200

@@ -5,37 +5,245 @@
  "description": "Which rule the agent repairs, where the shared words are kept (circuit maintenance's surface, agent.repair), and each state of the walk in order: who acts in it (the agent, by: repair, or the person) and what is said, held to the production policy's speech rules. scripts/dock.mjs lays out every state for every capability.",
  "type": "object",
  "additionalProperties": false,
- "required": ["$schema", "about", "rule", "from", "states", "words"],
+ "required": [
+  "$schema",
+  "about",
+  "rule",
+  "from",
+  "states",
+  "words"
+ ],
  "properties": {
-  "$schema": { "type": "string" },
-  "about": { "type": "string", "minLength": 1 },
-  "rule": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spec rule whose repairs the agent writes and the person approves as one pattern (circuit maintenance's data/repairs.json recipes)." },
-  "from": { "type": "string", "pattern": "^designs/.+\\.json$", "description": "The surface whose agent.repair words the dock says." },
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "rule": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The spec rule whose repairs the agent writes and the person approves as one pattern (circuit maintenance's data/repairs.json recipes)."
+  },
+  "from": {
+   "type": "string",
+   "pattern": "^designs/.+\\.json$",
+   "description": "The surface whose agent.repair words the dock says."
+  },
   "states": {
    "type": "array",
    "minItems": 2,
-   "prefixItems": [{ "type": "object", "properties": { "id": { "const": "closed" } } }],
+   "prefixItems": [
+    {
+     "type": "object",
+     "properties": {
+      "id": {
+       "const": "closed"
+      }
+     }
+    }
+   ],
    "items": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["id", "label"],
+    "required": [
+     "id",
+     "label"
+    ],
     "properties": {
-     "id": { "enum": ["closed", "open", "written", "approved", "estate", "done"] },
-     "label": { "type": "string", "minLength": 1, "maxLength": 40 },
-     "by": { "enum": ["repair", "person"], "description": "repair: the agent acts in this state (its own colour); person: the person does." },
-     "say": { "type": "string", "minLength": 1, "maxLength": 400, "description": "What is said as the state is reached, written to be heard." }
+     "id": {
+      "enum": [
+       "closed",
+       "open",
+       "written",
+       "approved",
+       "estate",
+       "done"
+      ]
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+     },
+     "by": {
+      "enum": [
+       "repair",
+       "person"
+      ],
+      "description": "repair: the agent acts in this state (its own colour); person: the person does."
+     },
+     "say": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "What is said as the state is reached, written to be heard."
+     }
     }
    }
   },
   "words": {
    "type": "object",
    "additionalProperties": false,
-   "required": ["by", "strip", "before", "after"],
+   "required": [
+    "by",
+    "strip",
+    "before",
+    "after"
+   ],
    "properties": {
-    "by": { "type": "object", "additionalProperties": false, "required": ["repair", "person"], "properties": { "repair": { "type": "string" }, "person": { "type": "string" } } },
-    "strip": { "type": "string" },
-    "before": { "type": "string" },
-    "after": { "type": "string" }
+    "by": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "repair",
+      "person"
+     ],
+     "properties": {
+      "repair": {
+       "type": "string"
+      },
+      "person": {
+       "type": "string"
+      }
+     }
+    },
+    "strip": {
+     "type": "string"
+    },
+    "before": {
+     "type": "string"
+    },
+    "after": {
+     "type": "string"
+    }
+   }
+  },
+  "sweep": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "say",
+    "goal",
+    "from",
+    "designations",
+    "findings",
+    "words"
+   ],
+   "description": "The sweep across both designations, drawn across the estate: each designation with the read it is listed by and its count, and the findings by class, each with its count; each class's route and where its repair lands are the vocabulary's (data/kinds/kinds.json derive.findings). The sweep's goal is that every capability in both designations is drawn and every finding has its route; it takes no refusal as progress, since derive refuses nothing.",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "say": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "description": "What is said, written to be heard."
+    },
+    "goal": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "from": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400,
+     "description": "Where the counts were read, and when."
+    },
+    "designations": {
+     "type": "array",
+     "minItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "glyph",
+       "count",
+       "read"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       },
+       "glyph": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "read": {
+        "type": "string",
+        "pattern": "^/"
+       }
+      }
+     }
+    },
+    "findings": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "class",
+       "count",
+       "of"
+      ],
+      "properties": {
+       "class": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "description": "One of derive.findings."
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "of": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+       }
+      }
+     }
+    },
+    "words": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "read",
+      "author",
+      "lands"
+     ],
+     "properties": {
+      "read": {
+       "type": "string"
+      },
+      "author": {
+       "type": "string"
+      },
+      "lands": {
+       "type": "string"
+      }
+     }
+    }
    }
   }
  }

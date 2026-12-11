@@ -138,6 +138,9 @@
                         "target": "ask-model",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -288,6 +291,9 @@
                         "target": "run-in-sandbox",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],

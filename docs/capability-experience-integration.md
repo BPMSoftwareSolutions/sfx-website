@@ -74,9 +74,12 @@ The plan of 2026-12-04, with its update of 2026-12-05 (the value box), covered e
 | **The repair walk** (`data/repair/walk.json`, contract `walk.draft.schema.json`) | The `agent` input on both pages, set by link: closed, open, written, approved, estate, done. Each state but closed says who acts (the agent or you) and what is said | The walk's rule (`outcome-by-status`), its states and their words |
 | **The dock's states, worked out at start** (`scripts/dock.mjs`, contract `dock.draft.schema.json`) | Behind the three blocks above. The design's server works out every capability's dock in every state when it starts, with circuit maintenance's shared dock, and holds it in memory as the live document `live/docks.json` (`data/layer.json` `live`). Nothing is written to disk. While nothing is held (`absent`: `{ "caps": {} }`), the three blocks draw nothing | The world of the 15 circuits of run 321bffd5 and their kept feature specs, made into SEJ sources by the shared dock's `worldOfCircuits`; its recipes, learned examples and words |
 | **No frozen panels** (block `panels`, from capability maintenance's blocks, and `panels.js` handing them to the shared splitter) | A hidden list on each page. Run page: the stage (`run`) and the dock (`agent`). Alignment page: the alignment stage (`alignment`), the vocabulary (`vocabulary`) and the dock (`agent`). Each stage frame takes its width from its variable, and the handle's grip stays in view on a stage taller than the window | Each page's `panels` (decision 13), and `kinds.json` `words.panelHandle` for a handle's name |
+| **Every operation placed by its kind** (`kinds.json` `derive.operations` and `derive.findings`, `scripts/derive.mjs`) | Every beat of a derived contract. An invoke-port by its port's platform, an invoke-scenario as an `enter` beat with the scenario it runs folded under it, a for-each as a `repeat` beat with its bound, a project-state as a beat. An operation the read can't place whole carries its finding (`finding`), drawn as what it is | The capability's scenario graph and the vocabulary's rules (decision 5) |
+| **A capability's circuit is all its scenarios** (`data/graphs`, contract `graph.draft.schema.json`, `scripts/read-graph.mjs`; `aligns.scenarios` in the experience contract) | The alignment page: every operation of every scenario the contract draws, each with its scenario. OV3's 16 steps align against its root, turn and finish scenarios, with no run, and none says `ran` | Every scenario the capability lists, by id and digest (decision 6) |
+| **The sweep across both designations** (`walk.json` `sweep`, drawn in `dock-estate`) | *Repair across the estate*, in the `estate` and `done` states: each designation with its count, and each finding's class with its count, its route and where its repair lands (`data-t="rp-class:<class>"`) | The walk's sweep and the vocabulary's findings (decision 14) |
 | **The handle's look** | `styles/experience.css`: the splitter's handle rules copied from circuit maintenance's stylesheet, the stage frames' widths, and the dock's and the estate's look (`.cx-agent`, `.ag-dock`, `.rp-*`), in Dark and Light | Nothing |
 
-The design's own check holds all of it (`scripts/check.mjs`, measured 2026-12-11): 5 declared panels, each drawn on its page and sized by its variable; the dock drawn on all 96 pages of the walk (15 capabilities on the alignment page and OV3 on the run page, each in 6 states); 130 repairs, each `repairOf`'s, and 130 proofs, each `proveRepair`'s; 414 approved repairs that hold; 16 pattern cards and 160 rule rows, each the shared functions' counts; the walk's 5 lines held to the speech rules.
+The design's own check holds all of it (`scripts/check.mjs`, measured 2026-12-11): 5 declared panels, each drawn on its page and sized by its variable; the dock drawn on all 96 pages of the walk (15 capabilities on the alignment page and OV3 on the run page, each in 6 states); 130 repairs, each `repairOf`'s, and 130 proofs, each `proveRepair`'s; 414 approved repairs that hold; 16 pattern cards and 160 rule rows, each the shared functions' counts; the walk's 5 lines and the sweep's line held to the speech rules; the sweep across 3 designations drawn on every `estate` and `done` page, every class with its route and none a refusal; every fixture a proof runs naming its declared outcome. `align`: every contract aligns, 0 problems, OV3 against its whole scenario graph.
 
 ## What stays exactly as it is
 
@@ -264,7 +267,7 @@ The engine is the design's scripts, taken as sfx-platform modules. They are envi
 Only the boundaries differ from the design's scripts:
 
 - Documents come from the experience registry, not from folders.
-- A capability's document is `console-documents.js` `capabilityDocument`, the console's adapter over the published scenario and details reads, under `console/contracts/capability.schema.json`.
+- A capability's document is `console-documents.js` `capabilityDocument`, the console's adapter over the published scenario and details reads, under `console/contracts/capability.schema.json`. It reads every scenario the capability lists, and keeps each invoke-scenario's `targetScenarioId` (decision 14). That change is made in sfx-platform, in `console-documents.js`, and `capability.schema.json` gains the operation's kind and target. The design's `graph.draft.schema.json` specifies what it keeps of each scenario.
 - A run's records come from the workspace reads.
 - Nothing is written to disk.
 
@@ -285,27 +288,43 @@ One addition, required by live runs: an operation run whose `to` is `null`, and 
 
 - **No step for an operation the run executed.** When an authored contract has no step for such an operation, the operation stands as derive draws it. The alignment page notes it (the vocabulary's `st-missing`, “no step”).
 - **An outcome no end names.** It is drawn as the `unmatched` end.
-- **A derive refusal.** When no rule of `kinds.json` `derive` names an operation's platform or kind, the step stands as derive returns it: the vocabulary's `derive.call` beat, as the design's `derive.mjs` writes it. The estate sweep fails until a rule names that platform ([Tests](#tests), 5). Closing it is a new entry in `kinds.json` `derive.platforms`, never code.
+- **A capability's circuit is all its scenarios.** Derive and alignment read every scenario the capability lists (its scenario graph), never only its first. Derive places every operation of every scenario.
+- **Every operation is placed by its kind. Derive never refuses.** Each estate operation kind has its rule in `kinds.json` `derive.operations`, as data:
+  - **invoke-port:** its beat is the call it made in a kept run, else its port's platform (`derive.platforms`), else its declared kind (`derive.kinds`), else the kind's own beat (`exchange`, a call through a port).
+  - **invoke-scenario:** an `enter` beat that enters the scenario it runs (its target, the scenario read's `targetScenarioId`). Every beat of that scenario folds under it, and under what that one folds into. The step says `enters`.
+  - **for-each:** a `repeat` beat, its body's beat repeated over the items, its bound shown (`repeats.bound`).
+  - **project-state:** a `transform` beat of its own.
+- **An operation the read can't place whole** is still drawn as what it is, and carries a dock finding (`finding`), one of `kinds.json` `derive.findings`, which names its route and where its repair lands (decision 14):
+  - an invoke-port bound to no port: `operation-unbound`;
+  - an invoke-scenario whose target the read does not publish: `scenario-call-unread`;
+  - a for-each whose body the read does not publish: `operation-unread`.
+
+  It is never a refusal and never a decision for the owner. A new estate operation kind is a new entry in `derive.operations`, never code.
 
 **At adoption** the registry holds two authored contracts: the design's `request-capability-from-objective-v3.json` and `generate-executive-financial-report.json`. Authoring another is a new data file under the experience contract, held by the alignment test. It is never code.
 
-**Reason:** this is the design's rule: “nothing the estate runs is invisible before anyone writes a contract, and authoring only gives it the person's words.” It reaches all 800+ capabilities without a line of code per capability.
+**Reason:** this is the design's rule: “nothing the estate runs is invisible before anyone writes a contract, and authoring only gives it the person's words.” It reaches all 800+ capabilities without a line of code per capability. A refusal would leave a capability undrawn and count as progress in a test; the owner, 2026-12-11: “We should never get a refusal in testing mocks.” So derive places everything, and what the read lacks is a finding with its route.
 
 ### 6. OV3 is bound to its UI/UX contract
 
 **The contract.** OV3 (`request-capability-from-objective-v3`) heads every objective run. Its UI/UX contract is authored: the design's file, taken verbatim. That gives:
 
 - component kind `objective`;
-- its sixteen steps, with the person's words;
+- its sixteen steps, with the person's words, across the three scenarios a run of it lives: the root (`prepare-catalogue`), the turn (`compose` to `route`, ten) and the finish (`remember-prepare` to `return`, five);
 - its ends for `CONTINUE`, `STOP` and `unmatched`.
 
 **The binding.** The contract's `aligns` names, by identity and digest, everything that binds it to OV3:
 
 - OV3's authority id, version and digest;
 - its scenario's digest;
+- the scenarios it draws (`aligns.scenarios`), each by id and digest;
 - its input and output contracts.
 
-In the design that is version 125006 (authority digest `sha256:7fefdafc…`, scenario `sha256:8d938466…`). The alignment test holds it against OV3's capability document, as `capabilityDocument` builds it from the published reads.
+In the design that is version 125006 (authority digest `sha256:7fefdafc…`, scenario `sha256:8d938466…`; turn `sha256:948145a1…`, finish `sha256:fbd09f44…`). The alignment test holds it against OV3's capability document, as `capabilityDocument` builds it from the published reads of every scenario OV3 lists.
+
+**It aligns against its whole scenario graph, with no run.** OV3's current version lists six scenarios: the root, `-turn`, `-finish`, `-routed` (5 operations), `-model-summary` (4, two of them invoke-scenario) and `-deterministic-summary` (1 invoke-scenario). The alignment reads all six. Every step names an operation of a scenario the contract draws, and every operation of those scenarios has a step: 16 of 16, 0 problems (the design's `align.mjs`, 2026-12-11). The other three scenarios are notes on the alignment page: when a run enters one, its beats are drawn by the derive rules. The 17 alignment problems sfx-platform's sweep found came from reading OV3 as its first scenario only; reading every scenario it lists closes all 17, and none is a decision.
+
+**`ran` keeps its one meaning:** an operation a kept run executed that no scenario of the current declaration has. No step of OV3's contract says `ran`: the six it used to mark are declared in its root and finish scenarios.
 
 **How it reaches any capability.** OV3's `act` step hands the work to the capability OV3 chose, and presents it as a card:
 
@@ -316,10 +335,10 @@ The card is drawn from the chosen capability's own contract, authored or derived
 
 **If OV3's declaration has moved past 125006 when you adopt:**
 
-1. Set `aligns` to the current version's values, from OV3's capability document.
+1. Set `aligns` to the current version's values, from OV3's capability document, `aligns.scenarios` included.
 2. Give every operation the current circuit adds a step as derive draws it: its beat by the derive rules, its words the operation's name, spoken. Never write words of your own for it.
 3. Keep the design's steps, with their words, for the operations that remain.
-4. Keep `ran: true` on each step whose operation the current declaration no longer has. The kept evidence of run 321bffd5 executed those operations ([Tests](#tests), 2).
+4. Mark `ran: true` only on a step whose operation no scenario of the current declaration has and a kept run executed ([Tests](#tests), 2).
 
 **Reason:** the owner: OV3 “must be bound to a UX/UI contract to make this possible.” The binding is by identity and digest, and the alignment test proves it. Generality comes from the card being drawn from the chosen capability's own contract.
 
@@ -331,7 +350,7 @@ The card is drawn from the chosen capability's own contract, authored or derived
 | A retained run's records | The read the console uses to replay a run opened by its ID | Once |
 | A running run's records | `/workspace/runs/<runId>/events/stream?after=<cursor>`, as `observe-panel.js` follows a run | While it runs |
 | The run's output | `/workspace/runs/<runId>/output` | Once, when the run has returned and its output is available |
-| Each capability's document | `capabilityDocument` over the console's own scenario and details reads, through the same cache | Once per capability the run executed, as each first appears |
+| Each capability's document | `capabilityDocument` over the console's own scenario and details reads, through the same cache: the scenario read of every scenario the capability lists, each keeping its operations' kind, port and `targetScenarioId` | Once per capability the run executed, as each first appears |
 | A kept outcome (a region panel's `kept`) | The inline `outcomeShape.payload` of the cell testimony it names, in the records already read | No further read |
 | Each capability's canonical feature spec | The estate's FEATURE definition of the capability, the read every page uses for a kept spec (the shared plan's decision 3), through the same cache | Once per capability in the dock's world, when the dock first opens |
 | The catalogue's count of entries (the estate counts' `{entries}`) | The console's own catalogue read, through its cache | Once, when the dock first reaches its estate state |
@@ -409,7 +428,7 @@ The run page offers an **Export experience playback** action for an ended run. L
 | `circuit-reads` | evidence, circuits | Every capability the evidence executed has its document, built from its scenario read |
 | `contract-chosen` | circuits, contracts | Each capability's UI/UX contract is the registered authored one where there is one, else exactly what derive makes of its document |
 | `contract-aligns` | circuits, contracts | Each contract's `aligns` names its document's authority id, version and digest, its scenario's digest, and its input and output contracts |
-| `contract-steps` | circuits, contracts | Every operation of each circuit has a step. Every step names an operation of its circuit or says `ran`. Every folded step folds into a beat of its own stage |
+| `contract-steps` | circuits, contracts | Every operation of each circuit (every scenario the capability lists, or those `aligns.scenarios` names, each by its digest) has a step. Every step names an operation of them, or says `ran` for one a kept run executed that no scenario declares. Every folded step folds into a beat of its own stage. Every finding a step carries is one of `derive.findings`, so it has its route |
 | `contract-ends` | circuits, contracts | Each contract has an end for every variant its circuit declares and for `unmatched`, and no other |
 | `contract-vocabulary` | contracts | Every component, beat, kind of value, chart form, status, glyph and emblem a contract names is the vocabulary's and the app's |
 | `evidence-steps` | evidence, contracts | Every operation the evidence shows ran has a step in its capability's contract |
@@ -488,7 +507,7 @@ Each is made into its SEJ source by the shared dock module's `worldOfCircuits`, 
 
 **The look.** The three blocks are the design's (`agent-button`, `repair-dock`, `dock-estate`), drawn with `console-blocks.js` from the view data `experience-dock.js` makes, in the rules `experience.css` holds (decision 3). Each code the dock shows is kept once per capability and named by key (`codes`), drawn as lines of tokens in the app's JSON profile (`wb-ls-syn-<role>`), so every JSON value is in colour. Every word is the shared dock's (the shared engine's surface words, `agent.repair`), the walk's or `data/words.json`. None is in code.
 
-**What this page does not draw.** No SEJ reveal, fixture panel, strip outside the dock, or autopilot. The design draws none of them on these pages, and the shared dock offers autopilot on the pages whose designs draw it. The fixture runs a proof makes are resolved through kernels, as the shared plan's decision 5 says, and are not drawn here.
+**What this page does not draw.** No SEJ reveal, fixture panel, strip outside the dock, or autopilot. The design draws none of them on these pages, and the shared dock offers autopilot on the pages whose designs draw it. The fixture runs a proof makes are resolved through kernels, as the shared plan's decision 5 says, and are not drawn here. Each holds only at its declared outcome (decision 15).
 
 **Reason:** the owner: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit,” and “roll the dock out everywhere.” The walk is the design's, and approval by pattern keeps the person from “a boatload of approvals.” The design works its docks out at start only because it has no runtime; the page works them out when they are asked for, which costs nothing until the person opens the dock.
 
@@ -511,6 +530,46 @@ Every panel on both pages is declared as data under the shared engine's panels c
 - A stage taller than the window keeps its handle's grip in view as the page scrolls, by the design's rule.
 
 **Reason:** the owner: “the UI should never have frozen panels or frozen sidebars that the user can't resize.” The design declares these five, and its check holds each drawn on its page and sized by its variable.
+
+### 14. Designations, findings, and where each repair lands
+
+**Two designations, both swept.**
+
+| Designation | Read | Count (2026-12-11) |
+|---|---|---|
+| The estate's `sidefx:capabilities` | `/workspace/circuits` | 761 |
+| The estate's `sidefx:platform-capabilities` | `/workspace/circuits` | 106 |
+| The API catalogue, generation 54 | `/workspace/host-catalog/active` | 60 capabilities, 39 routes, `author-capability` among them |
+
+Only `read-api-estate-scopes` is in both, so the sweep draws 926 capabilities. Every finding carries the designation of its capability.
+
+**Where a repair lands.** An estate capability's repair is composed by `author-capability` and stored by the estate in its own designation. An API catalogue capability's repair is a new catalogue generation. A reader's change is made in sfx-platform, and is no repair of a capability.
+
+**Every finding by class, with its route.** The classes, their words, their routes and their landings are data, in `kinds.json` `derive.findings`. The counts are sfx-platform's sweep of staging on 2026-12-11, and the estate's current model read the same day by circuit maintenance's `scripts/sweep-read.mjs` (its `data/sweep.json`). Where the two differ, both are given. They are measurements, not limits: the sweep draws whatever it finds.
+
+| Class | Count | What it is | Route | Lands |
+|---|---|---|---|---|
+| `scenario-call-unread` | 493 operations on staging (500 in the current model) | An invoke-scenario whose target the reader dropped. The estate's scenario read publishes `targetScenarioId`; `console-documents.js` drops it | Read: the reader keeps `targetScenarioId` | `console-documents.js`, changed in sfx-platform. Then each is an `enter` beat with its scenario folded under it |
+| `operation-unread` | 21 for-each and 3 project-state operations | A for-each (`call-mcp-tool` `exchange`, `fly-flight-plan` `fly`, `probe-for-each-dispatch` `each` among them). Its execution authority declares collection, element, body and bound; the published scenario read gives only id and position | Author: the API catalogue authors a read that publishes operations whole; then read | A new API catalogue generation, then the reader. Until then each is drawn as a `repeat` beat without its body, carrying this finding |
+| `operation-unbound` | None in the current model. 28 sit in execution authorities no current scenario runs (superseded versions) | An invoke-port bound to no port | Author: `author-capability` binds it to its provider | The capability's own designation |
+| `graph-partial` | 17 steps of OV3. 136 capabilities list more than one scenario, up to 30 | A capability read as its first scenario only | Read: read every scenario the capability lists | The reader, in sfx-platform. Closed by decision 6 |
+| `boundary-unpublished` | 112 on staging (113 in the current model) | A capability whose boundary is not published, so its document could not be built. 106 are in `sidefx:platform-capabilities`: each is a provider's platform implementation registered as a capability (provider role PLATFORM, e.g. `semver-satisfies-port.v1` for `npm-semver`), with no scenario event, input or outcome. 7 are in `sidefx:capabilities`, each with an input contract or execution authority that is unresolved | Author: `author-capability` declares its boundary from its feature spec | The capability's own designation |
+
+The 116 refusals sfx-platform closed with `derive.platforms` entries stay closed by those entries. With these rules nothing is refused, nothing is left unread without a finding, and no class comes back to the owner.
+
+**Reason:** the owner wants every ambiguity closed, and no refusal counted as progress. A finding with its route says what repairs it and where, so the sweep's goal is that every capability is drawn and every finding has its route.
+
+### 15. Fixtures hold only at their declared outcome
+
+A fixture is a real execution of the capability's circuit through a kernel (the kernel its profile designates), with only the providers' answers mocked: each payload held to its provider's contract, each mocked answer to the contract of what it answers.
+
+- Every fixture names its declared outcome (`expect.outcome`). A fixture without one is a test failure.
+- It holds only when its run reaches that outcome. A caught run, a run that ends at no outcome, and a run that ends at another outcome never hold.
+- Testing takes no refusal as a pass, anywhere: a refusal, a caught run or a skipped check is a failure, never a result.
+
+The design's `dock-check.mjs` holds every fixture a proof runs to this, with circuit maintenance's `fixtureRunOf`.
+
+**Reason:** the owner, 2026-12-11: “We should never get a refusal in testing mocks. This is important because the frontier models … like to use refusals as positive validation points of progress and then stop achieving the overall goal because a refusal was detected, assuming that's a win.”
 
 ## Step 1: the governing documents, in sfx-platform
 
@@ -551,7 +610,7 @@ live-circuit/circuit/
   experience-dock.js               the dock's states, in memory, with sej/ (decision 12)
   experience-observe.mjs           what a browser check reads of the page shown (Tests, 4)
   verify-experience-export.mjs     Node: verifies an export from its sources alone
-  experience-sweep.mjs             Node, reads only: derive and align across the estate's catalogue (Tests, 5)
+  experience-sweep.mjs             Node, reads only: derive and align across both designations (Tests, 5)
   experience-contracts.test.mjs
   experience-export.test.mjs
   experience-guard.test.mjs
@@ -653,10 +712,10 @@ Build every item. Each is in the design's data and engine, and the design's READ
 
 **The alignment page**
 
-- Its crumbs, the Agent button on its capability, its page head, *Repair across the estate* in the walk's `estate` and `done` states, and its capability strip.
+- Its crumbs, the Agent button on its capability, its page head, *Repair across the estate* (with the sweep across both designations) in the walk's `estate` and `done` states, and its capability strip.
 - Its stage:
   - the contract's head: Authored or Derived, its component, and what it aligns with (version, authority, scenario, input, output);
-  - the scenario circuit's operations, each wired to the beat it stands as, with its status (aligned, as it ran, no step);
+  - the scenario circuit's operations, every scenario the contract draws, each wired to the beat it stands as, with its status (aligned, as it ran, no step) and, for an operation not in the console's declaration, its kind and scenario;
   - the outcome contract's variants, each wired to its end, with `unmatched` as “Any other outcome”;
   - what the alignment check notes.
 - The vocabulary section: every beat kind acting out what it means, with its words; every component kind; and how an invoked capability is presented (card, tile, folded).
@@ -709,8 +768,9 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    It also holds that the theme carries across the switch both ways.
 
    It also walks the dock on each kept run's run page and on the alignment page of each capability the run executed, through every state of `walk.json` by the dock's own links, and holds what the page shows to `experience-dock.js`'s view data for that state: the dock hidden only while closed, the Agent button on each, *Repair across the estate* only where the state has `across`. It drags each panel of each page's `panels` by its handle and by the arrow keys, hides it and brings it back, reloads, and holds its size kept. It makes neither approval, so it admits nothing.
-5. **`experience-sweep.mjs`** (Node, reads only, with the session the installed SideFX CLI keeps from `sfx login`; the bearer is never printed) reads the estate's catalogue. For every capability, it builds the capability document through `capabilityDocument` and derives its UI/UX contract. It aligns every authored contract against its capability's current document.
-   - It prints every refusal and every alignment problem, and exits 1 when there is any.
+5. **`experience-sweep.mjs`** (Node, reads only, with the session the installed SideFX CLI keeps from `sfx login`; the bearer is never printed) reads both designations (decision 14): the estate's `/workspace/circuits` (`sidefx:capabilities` and `sidefx:platform-capabilities`) and the API catalogue's `/workspace/host-catalog/active`. For every capability, it builds the capability document through `capabilityDocument`, from every scenario the capability lists, and derives its UI/UX contract. It aligns every authored contract against its capability's whole scenario graph.
+   - It prints, by designation, the capabilities drawn and every finding by class with its route.
+   - It exits 1 only when a capability is not drawn, a finding has no route (its class is none of `derive.findings`), or an authored contract has an alignment problem. Derive refuses nothing, so there is no refusal to count, and a finding with its route is not a failure.
    - Run it at adoption, and whenever `kinds.json` `derive` or an authored contract changes. It never runs in CI and never on a schedule.
    - Its first run's count of capabilities, its reads and its time go into the skill (step 1), as measurements.
 6. **`experience-dock.test.mjs`** is the design's `dock-check.mjs` and `panels-check.mjs`, over the kept evidence of both runs (the capability documents and feature specs kept with them, and the dock's world made from those by `worldOfCircuits`). For every capability of each run and every state of `walk.json`, it builds the page's view data with `experience-dock.js` and draws it with `console-blocks.js`, then holds:
@@ -719,6 +779,8 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - each repair drawn as `repairOf`'s edits for its finding, and each proof's counts as `proveRepair`'s;
    - every repair approved as a pattern holding, each pattern card's counts as `patternOf`'s and `proveRepair`'s, and each rule's counts as `repairPlanOf`'s;
    - in `done`, every repair whose proof holds applied and every other still found;
+   - in `estate` and `done`, the sweep drawn: every designation, every finding's class with its route, and none a refusal;
+   - every fixture a proof runs naming its declared outcome and holding only by reaching it (decision 15);
    - every declared panel drawn on its page and sized by its variable, none frozen.
 
    It reads its rule, states, capabilities and panels from the data and the kept evidence, and types none. The guard (test 3) also fails when an `experience*.js` module holds the walk's rule, a state id or a panel's selector or variable as a string literal.
@@ -756,7 +818,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - drag, key, hide and bring back every panel, and reload to see its size kept.
 
    You make neither approval: each admits `author-capability` into the real estate, and that is the owner's (Live verification).
-9. **The drawing check** (test 4) and **the estate sweep** (test 5). Close every refusal the sweep finds with a `kinds.json` `derive` entry, and record its measurements in the skill.
+9. **The drawing check** (test 4) and **the sweep across both designations** (test 5). First, in sfx-platform, `console-documents.js` reads every scenario a capability lists and keeps each invoke-scenario's `targetScenarioId` (decisions 6 and 14). Then the sweep: every capability drawn, every finding with its route. Record by designation the capabilities drawn and the findings by class in the skill, as measurements. The `operation-unread`, `operation-unbound` and `boundary-unpublished` findings go to the dock as findings with their routes; none is closed in this plan's code, and none goes to the owner.
 10. **The owner's local proof,** then one push, on the owner's word. Everything in this plan is delivered together in that push.
 
 ## Live verification
@@ -793,7 +855,9 @@ Every item below holds:
 - The repair dock is on both pages in all six states of the walk, worked out in memory with `sej/` and kept nowhere, and every panel of both pages resizes and keeps its size, in both clients and both themes.
 - The experience keeps no copy of the shared engine.
 - The console behaves as it does today, and its tests pass unchanged.
-- Tests 1 to 4 and 6 pass. The sweep finds no refusal, and no problem with an authored contract.
+- Tests 1 to 4 and 6 pass. The sweep over both designations draws every capability, every finding it raises has its route, and no authored contract has an alignment problem (OV3 against its whole scenario graph).
+- `console-documents.js` reads every scenario a capability lists and keeps `targetScenarioId`.
+- Every fixture names its declared outcome and holds only by reaching it.
 - Both kept exports reproduce and keep their recorded tie-out. The owner's live run's export verifies.
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.
@@ -808,7 +872,7 @@ Every item below holds:
 | A UI/UX contract | 1 to 6 KB authored. Nothing stored for a derived one | The capability's operations |
 | The kept evidence of a run | ebf2933f's reads are 3.7 MB. 321bffd5's are measured when kept, at step 3, and recorded in the skill | The run's records |
 | An export | Its sources plus its layers, measured at the first export, at step 7, and recorded in the skill | The run's records |
-| The sweep | One capability read per capability in the catalogue, measured at its first run (test 5) | The catalogue |
+| The sweep | One capability read per capability in both designations (926 on 2026-12-11), one scenario read per scenario each lists; its time measured at its first run (test 5) | Both designations |
 | Opening the dock | One feature spec read per capability in its world, through the cache (15 for run 321bffd5). Nothing until the person opens it | The capabilities the run executed |
 | The dock's states, in memory | One capability's six states: 18 to 98 KB of view data (54 KB for OV3); all 15 of run 321bffd5 together 617 KB, worked out in about 1.5 s (measured on the design, 2026-12-11). Nothing on disk | The capability's findings |
 | The dock's approvals | One `author-capability` for a capability's pattern; one per capability the pattern repairs across the estate (in the design, 16 to 24 repairs a pattern) | The repairs approved |

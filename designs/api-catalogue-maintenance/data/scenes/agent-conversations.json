@@ -177,6 +177,9 @@
                         "target": "manage-conversation",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -321,6 +324,9 @@
                         "target": "manage-conversation",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -465,6 +471,9 @@
                         "target": "open-api-run-stream",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -609,6 +618,9 @@
                         "target": "select-capability-for-objective",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -753,6 +765,9 @@
                         "target": "manage-conversation",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -897,6 +912,9 @@
                         "target": "run-conversation-turn",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -1041,6 +1059,9 @@
                         "target": "run-conversation-turn",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -1185,6 +1206,9 @@
                         "target": "manage-conversation",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -1329,6 +1353,9 @@
                         "target": "manage-conversation",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -1536,6 +1563,9 @@
                         "target": "read-declared-capability-document",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -1680,6 +1710,9 @@
                         "target": "compare-kernel-evidence",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],

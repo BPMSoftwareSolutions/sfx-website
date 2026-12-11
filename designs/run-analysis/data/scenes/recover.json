@@ -4,7 +4,7 @@
   "short": "Lost response",
   "title": "Recover an uncertain submission",
   "question": "I submitted a run and the answer never came back. Did it run, and can I attach to it without running it twice?",
-  "about": "A fork of the statements read the lease turned away, submitted again with its response lost on the way back. You find the original admission by its correlation id, submit again under the same idempotency key without a second execution, attach to the live run, drop your connection and resume without a duplicated event, then see a real refusal beside it. Simulated: the submission is drawn from the design's admission and no run is admitted.",
+  "about": "The statements read the lease turned away. The agent repairs how the read picks its outcome, and you fork it: the fork runs through the kernel on the lost run's recorded answer and the fork's own data for every call that run never made, and reaches its declared outcome. Submitted again, its response is lost on the way back. You find the original admission by its correlation id, submit again under the same idempotency key without a second execution, attach to the live run, drop your connection and resume without a duplicated event, then see a real refusal beside it. Simulated: the submission is drawn from the design's admission and no run is admitted.",
   "covers": [
     "newrun",
     "fork",
@@ -15,13 +15,14 @@
     "live",
     "reconnect",
     "refusal",
-    "control"
+    "control",
+    "repair"
   ],
   "start": {
     "tabs": [
       {
-        "kind": "newrun",
-        "source": "c41d8a27-93be-4f10-b5c6-2d7e8f0a1b93"
+        "kind": "run",
+        "run": "c41d8a27-93be-4f10-b5c6-2d7e8f0a1b93"
       }
     ]
   },
@@ -30,12 +31,70 @@
   },
   "chapters": [
     {
+      "id": "repair",
+      "title": "The agent repairs the circuit before the fork",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "The lease turned this statements read away. Before you fork it, open the agent beside the run. It lists where the read's spec and its expressions disagree.",
+          "do": [
+            {
+              "click": "top:agent"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "by": "repair",
+          "say": "The agent takes the first one, an outcome picked by status. It writes the selection on the status the last call answers, the way the estate picks it. The proof clears the finding without raising another.",
+          "do": [
+            {
+              "click": "rp-open:read-yahoo-financial-statements:outcome-by-status:.outcomes.0"
+            }
+          ]
+        },
+        {
+          "id": "approve",
+          "say": "Once you approve it, the edit lands on the expressions. The strip under the panel shows the selection before and after.",
+          "do": [
+            {
+              "click": "rp-approve:read-yahoo-financial-statements:outcome-by-status:.outcomes.0"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "say": "The read's other outcomes are picked the same way. Open the estate view and approve the pattern once, and every repair whose proof holds is applied together.",
+          "do": [
+            {
+              "click": "rp-estate"
+            },
+            {
+              "click": "rp-auto:outcome-by-status"
+            }
+          ]
+        },
+        {
+          "id": "fork-it",
+          "say": "Close the agent and fork the run. It runs through the kernel first, on the answer the lost run recorded and the fork's own data for the rest. It reaches the outcome it declares.",
+          "do": [
+            {
+              "click": "rp-close"
+            },
+            {
+              "click": "fork"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "lost",
       "title": "The answer that never came",
       "beats": [
         {
           "id": "fork",
-          "say": "The lease turned the third statements read away, so you fork it to try again now the lease is free. Every request carries a correlation id and an idempotency key of its own.",
+          "say": "The lease is free now, so the fork is ready to try again. Every request carries a correlation id and an idempotency key of its own.",
           "do": [
             {
               "hover": "nr:submit"
@@ -99,12 +158,20 @@
         {
           "id": "prepare-step",
           "say": "Click the prepare step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
-          "do": [{"click":"operation:prepare"}]
+          "do": [
+            {
+              "click": "operation:prepare"
+            }
+          ]
         },
         {
           "id": "platform-binding",
           "say": "Then click the platform provider. The same panel answers for the binding, with what it holds and what the run recorded for it.",
-          "do": [{"click":"provider:ScenarioKernel.NodePlatform"}]
+          "do": [
+            {
+              "click": "provider:ScenarioKernel.NodePlatform"
+            }
+          ]
         },
         {
           "id": "drop",
@@ -130,17 +197,32 @@
         {
           "id": "credential-step",
           "say": "The run reads the page through a scrape circuit nested in it. Open it and click the credential step. The step exists because of the expression the panel shows in colour.",
-          "do": [{"click":"exec:5"},{"click":"operation:prepare-credential"}]
+          "do": [
+            {
+              "click": "exec:5"
+            },
+            {
+              "click": "operation:prepare-credential"
+            }
+          ]
         },
         {
           "id": "credential-binding",
           "say": "Then click its binding. The panel answers with the same expression and what the run recorded for it.",
-          "do": [{"click":"slot:scrape-web-page-prepare-credential"}]
+          "do": [
+            {
+              "click": "slot:scrape-web-page-prepare-credential"
+            }
+          ]
         },
         {
           "id": "reveal-back",
           "say": "Then go back to the run's own circuit from the path above it, and the run carries on where it was.",
-          "do": [{"click":"exec:root"}]
+          "do": [
+            {
+              "click": "exec:root"
+            }
+          ]
         }
       ]
     },
@@ -153,7 +235,7 @@
           "say": "A refusal looks different. A request without its ticker is refused at admission with its code, the request is kept, and no run exists at all.",
           "do": [
             {
-              "click": "tab:t1"
+              "click": "tab:t2"
             },
             {
               "click": "nr:new-id"

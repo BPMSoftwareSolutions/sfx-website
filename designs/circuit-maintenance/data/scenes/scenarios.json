@@ -1,0 +1,136 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "scenarios",
+  "short": "Scenarios",
+  "title": "A capability is its whole scenario graph: steps that run a scenario, and a for-each drawn whole",
+  "about": "OV3 opens as its whole scenario graph, read from the estate: nine scenarios, each a chip holding its own circuit drawn from its SEJ, an arrow for every step that runs another scenario and every transition. Its UI/UX contract lines up against the whole graph with no run, every step found in its scenario. A step that runs a scenario is followed into that scenario's circuit, and its fixture executes the nested scenarios through the kernel to its declared outcome. call-mcp-tool's for-each exchange is drawn whole from its execution authority (collection, element, body, bound), as one each-step in its SEJ, with the catalogue read it needs; its fixture runs each item through the kernel. Every fixture of the graph holds at its declared outcome.",
+  "covers": [
+    "capability",
+    "operation",
+    "source",
+    "run"
+  ],
+  "start": {
+    "settled": [
+      { "verb": "graph", "cap": "request-capability-from-objective-v3" },
+      { "verb": "graph", "cap": "call-mcp-tool" }
+    ],
+    "cap": "request-capability-from-objective-v3"
+  },
+  "chapters": [
+    {
+      "id": "whole",
+      "title": "Its whole graph",
+      "beats": [
+        {
+          "id": "open",
+          "say": "We open OV3, the capability that pursues a person's objective. Its root scenario does one thing, it prepares the catalogue and hands the objective on.",
+          "do": [{ "click": "capability" }, { "wait": 900 }]
+        },
+        {
+          "id": "graph",
+          "say": "Its scenarios show the whole capability. There are nine, the six it lists and three that its steps run, and each one is a circuit of its own.",
+          "do": [{ "click": "act:graph" }, { "wait": 1500 }]
+        },
+        {
+          "id": "turns",
+          "say": "The root carries the objective into the turn, and the turn comes back round until the work is done. When it stops, the finish scenario replies.",
+          "do": [{ "hover": "graph:request-capability-from-objective-v3-turn" }, { "wait": 1200 }, { "hover": "graph:request-capability-from-objective-v3-finish" }, { "wait": 1000 }]
+        },
+        {
+          "id": "unreached",
+          "say": "Three of the scenarios it lists have no transition leading in. The graph still draws each of them whole, so nothing about them is hidden.",
+          "do": [{ "hover": "graph:request-capability-from-objective-v3-routed" }, { "wait": 1200 }]
+        },
+        {
+          "id": "aligns",
+          "say": "Its UI/UX contract lines up against the whole graph with no run at all. All sixteen steps are found in their own scenarios, and not one is marked as run.",
+          "do": [{ "hover": "graph-aligns" }, { "wait": 1500 }]
+        }
+      ]
+    },
+    {
+      "id": "runs",
+      "title": "A step that runs a scenario",
+      "beats": [
+        {
+          "id": "summary",
+          "say": "We open the model summary scenario from its chip. Its circuit is drawn from its own expressions, four steps in order.",
+          "do": [{ "click": "graph:request-capability-from-objective-v3-model-summary" }, { "wait": 1200 }]
+        },
+        {
+          "id": "prepare",
+          "say": "Its first step runs another scenario instead of calling a provider. Its expression names that scenario, which is the target the scenario read publishes and the reader keeps.",
+          "do": [{ "click": "operation:prepare-summary" }, { "wait": 1200 }, { "hover": "graph-facts" }, { "wait": 1000 }]
+        },
+        {
+          "id": "follow",
+          "say": "We follow it into the scenario it runs. That scenario is a circuit of its own, one read that prepares what the model is asked.",
+          "do": [{ "click": "follow:prepare-objective-result-summary" }, { "wait": 1400 }]
+        },
+        {
+          "id": "back",
+          "say": "Back on the model summary, we run its fixture. Both scenarios its steps run are executed through the Node kernel, and only their providers are mocked.",
+          "do": [{ "click": "crumb:1" }, { "wait": 600 }, { "click": "capability" }, { "click": "act:graph" }, { "wait": 600 }, { "click": "graph:run" }, { "wait": 1500 }]
+        },
+        {
+          "id": "held",
+          "say": "The run ends at returned, the outcome the scenario declares, so the fixture holds. Each scenario it passed through lights on the graph.",
+          "do": [{ "hover": "graph-held" }, { "wait": 1200 }, { "hover": "nested:finalize-objective-result-summary" }, { "wait": 1000 }]
+        }
+      ]
+    },
+    {
+      "id": "each",
+      "title": "A step for each item",
+      "beats": [
+        {
+          "id": "tool",
+          "say": "Now a step that runs once for each item. We open the capability that calls one tool on an MCP server.",
+          "do": [{ "click": "top:catalogue" }, { "wait": 600 }, { "click": "cat:call-mcp-tool" }, { "wait": 1200 }]
+        },
+        {
+          "id": "exchange",
+          "say": "Its exchange step walks a list. Its execution authority declares the collection, what each element names, the body each element runs and a bound of four.",
+          "do": [{ "click": "operation:exchange" }, { "wait": 1200 }, { "hover": "graph-facts" }, { "wait": 1200 }]
+        },
+        {
+          "id": "need",
+          "say": "The published scenario read gives this step only its name and position. So the API catalogue declares a read that publishes operations whole, and the reader reads that.",
+          "do": [{ "hover": "need:operations-whole-read" }, { "wait": 1400 }]
+        },
+        {
+          "id": "each-step",
+          "say": "In its expressions the whole step is one call made for each item. It walks the steps the plan lifted, hands each one to the body, and never goes past four.",
+          "do": [{ "hover": "graph-sej" }, { "wait": 1400 }]
+        },
+        {
+          "id": "each-run",
+          "say": "We run its fixture. Each item is called through the kernel with its own mocked answer, and every request and answer holds its contract.",
+          "do": [{ "click": "capability" }, { "click": "act:graph" }, { "wait": 600 }, { "click": "graph:run" }, { "wait": 1500 }]
+        },
+        {
+          "id": "answered",
+          "say": "The run ends at answered, the outcome the capability declares, so the fixture holds.",
+          "do": [{ "hover": "graph-held" }, { "wait": 1200 }]
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "title": "Every fixture holds",
+      "beats": [
+        {
+          "id": "all",
+          "say": "Back on OV3, we run every scenario's fixtures at once. Each executes through the kernel, and a step that runs a scenario executes it nested.",
+          "do": [{ "click": "crumb:0" }, { "wait": 600 }, { "click": "capability" }, { "click": "act:graph" }, { "wait": 600 }, { "click": "graph:all" }, { "wait": 1600 }]
+        },
+        {
+          "id": "done",
+          "say": "All ten fixture runs hold at their declared outcomes, and nothing is refused. Every scenario of the graph is lit by the run it took.",
+          "do": [{ "hover": "graph-held" }, { "wait": 1500 }]
+        }
+      ]
+    }
+  ]
+}

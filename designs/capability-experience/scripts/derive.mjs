@@ -1,37 +1,49 @@
 // @ts-check
 /**
  * Drafts a UI/UX contract (contracts/experience.draft.schema.json) for every capability that has none, from its declared operations
- * alone, so every capability has an experience before anyone authors one: each operation a beat of its own, its beat read from the rules in
- * data/kinds/kinds.json derive (a call in a kept run's graph, then the platform of the port it is bound through, then its declared kind; an
- * operation none of them names is refused, never given a beat by guess), its words the operation's name, each capability it invokes a tile,
- * and an end for every variant its outcome contract declares, toned by the variant's classification, and the end no variant matches.
- * A derived contract says origin: derived. An authored contract is never written over.
+ * alone, so every capability has an experience before anyone authors one. Its circuit is all its scenarios (model.mjs circuitOf), and every
+ * operation is placed by its kind, never refused, by the rules in data/kinds/kinds.json derive.operations: an invoke-port by the call it made
+ * in a kept run, else its port's platform, else its declared kind, else the kind's own beat; an invoke-scenario as a beat that enters the
+ * scenario it runs, that scenario's beats folded under it; a for-each as its body's beat repeated, its bound shown; a project-state as a
+ * beat. An operation the read cannot place whole (an invoke-port bound to no port, an invoke-scenario whose target is unread, a for-each whose
+ * body is unread) is drawn as what it is and carries its dock finding (derive.findings), which names its route. Its words are the operation's
+ * name, each capability it invokes a tile, and an end for every variant its outcome contract declares, toned by the variant's
+ * classification, and the end no variant matches. A derived contract says origin: derived. An authored contract is never written over.
  *
  *   node designs/capability-experience/scripts/derive.mjs            draft every capability a kept run executed that has no contract, and redraft derived ones
- *   node designs/capability-experience/scripts/derive.mjs --check    write nothing; exit 1 when a derived contract is not what its capability derives
+ *   node designs/capability-experience/scripts/derive.mjs --check    write nothing; exit 1 when a derived contract is not what its capability derives,
+ *                                                                    or a capability a kept run executed is not drawn
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { load, declared, executionsOf, spoken, emblemOf, ROOT } from './model.mjs';
+import { load, circuitOf, executionsOf, spoken, emblemOf, ROOT } from './model.mjs';
 
 const check = process.argv.includes('--check');
 const M = load();
 const K = M.kinds;
-/** @type {string[]} */
-const refused = [];
+/** A capability that is not drawn: the only failure, besides a contract that is not what it derives. @type {string[]} */
+const undrawn = [];
 let wrote = 0, differ = 0;
 const ids = [...new Set([...M.timelines.values()].flatMap((t) => t.executions.map((/** @type {any} */ x) => x.capability)))].sort();
 for (const id of ids) {
   const had = M.experiences.get(id);
   if (had?.origin === 'authored') continue;
   const cap = M.capabilities.get(id);
-  if (!cap) { refused.push(`${id}: a kept run executed it, and no capability document of the console's holds it`); continue; }
+  if (!cap) { undrawn.push(`${id}: a kept run executed it, and no capability document of the console's holds it`); continue; }
   const calls = new Set(executionsOf(M, id).flatMap(({ x }) => x.operations.filter((/** @type {any} */ o) => o.role === 'call').map((/** @type {any} */ o) => o.id)));
-  const steps = declared(cap).map((/** @type {any} */ o) => {
-    const call = calls.has(o.name);
-    const beat = call ? K.derive.call : K.derive.platforms[o.platform] ?? K.derive.kinds[o.kind];
-    if (!beat) refused.push(`${id} ${o.name}: no rule of kinds.json derive names its platform (${o.platform}) or its kind (${o.kind})`);
-    return { operation: o.name, beat: beat ?? K.derive.call, say: { doing: spoken(o.name), done: spoken(o.name) }, presents: 'beat', ...(call ? { child: { as: K.derive.child } } : {}) };
+  const ops = circuitOf(M, cap), graph = M.graphs.get(id);
+  // A scenario an invoke-scenario runs folds under it (and under what that one folds into).
+  const enters = new Map(ops.filter((o) => o.does === 'invoke-scenario' && o.runs).map((o) => [o.runs, o]));
+  const host = (/** @type {any} */ o) => { let h = enters.get(o.scenario), n = 0; while (h && enters.get(h.scenario) && n++ < ops.length) h = enters.get(h.scenario); return h; };
+  const steps = ops.map((/** @type {any} */ o) => {
+    const call = calls.has(o.name), rule = K.derive.operations[o.does], into = host(o);
+    const unplaced = (o.does === 'invoke-port' && !o.port) || (o.does === 'invoke-scenario' && !o.runs) || (o.does === 'for-each' && !o.body);
+    const beat = o.does === 'invoke-port' ? (call ? K.derive.call : K.derive.platforms[o.platform] ?? K.derive.kinds[o.kind] ?? rule.beat) : rule.beat;
+    return {
+      operation: o.name, beat, say: { doing: spoken(o.name), done: spoken(o.name) }, ...(into ? { presents: 'folded', into: into.name } : { presents: 'beat' }),
+      ...(call ? { child: { as: K.derive.child } } : {}), ...(o.runs ? { enters: o.runs } : {}), ...(o.does === 'for-each' ? { repeats: { bound: o.bound ?? null } } : {}),
+      ...(unplaced ? { finding: rule.unplaced } : {}),
+    };
   });
   const tone = (/** @type {string} */ c) => K.tones[c === 'success' ? 'success' : 'failure'];
   const ends = [
@@ -46,6 +58,7 @@ for (const id of ids) {
       experience: cap.words?.experience?.id ?? null,
       authority: { id: cap.authority.id, version: cap.authority.version, digest: cap.authority.digest },
       scenario: cap.scenario.digest,
+      ...(graph && graph.scenarios.length > 1 ? { scenarios: graph.scenarios.map((/** @type {any} */ g) => ({ id: g.id, digest: g.digest })) } : {}),
       input: cap.contracts.input,
       output: cap.contracts.output,
     },
@@ -60,6 +73,6 @@ for (const id of ids) {
   fs.writeFileSync(file, text);
   wrote++;
 }
-for (const r of refused) console.log(`derive.mjs: refused: ${r}`);
+for (const r of undrawn) console.log(`derive.mjs: not drawn: ${r}`);
 if (!check) console.log(`derive.mjs: ${wrote} derived contract${wrote === 1 ? '' : 's'} written, ${ids.length} capabilities in the kept runs`);
-process.exit(refused.length || differ ? 1 : 0);
+process.exit(undrawn.length || differ ? 1 : 0);

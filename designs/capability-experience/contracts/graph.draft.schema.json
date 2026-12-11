@@ -1,0 +1,131 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "designs/capability-experience/contracts/graph.draft.schema.json",
+ "title": "A capability's scenario graph (draft)",
+ "description": "Every scenario a capability's current version lists, read from the estate by scripts/read-graph.mjs: each scenario by its id and definition digest, and each operation of its execution authority in order, by its name within the capability, its operation kind, the port an invoke-port is bound through and the scenario an invoke-scenario runs. A capability's circuit is all its scenarios: derive places every operation of the graph, and align holds a contract against it with no run. Identity and digest only: no declaration, configuration or payload is copied.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "capability",
+  "version",
+  "read",
+  "scenarios"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../../contracts/graph.draft.schema.json"
+  },
+  "capability": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "The capability; the document's file name."
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "The capability version the scenarios were listed from (model.capability_version)."
+  },
+  "read": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "by"
+   ],
+   "properties": {
+    "at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "by": {
+     "type": "string",
+     "maxLength": 200
+    }
+   }
+  },
+  "scenarios": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "digest",
+     "operations"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "root": {
+      "const": true,
+      "description": "The scenario the capability's own event starts."
+     },
+     "operations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "kind"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "description": "The operation's name within the capability."
+        },
+        "kind": {
+         "enum": [
+          "invoke-port",
+          "invoke-scenario",
+          "for-each",
+          "project-state"
+         ],
+         "description": "The estate's operation kind; data/kinds/kinds.json derive.operations places each."
+        },
+        "port": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "The port an invoke-port is bound through; null when it is bound to none."
+        },
+        "runs": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "The scenario an invoke-scenario runs (the read's targetScenarioId); null when the read does not publish it."
+        },
+        "body": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "For a for-each: the operation its body runs, once a read publishes it (the execution authority declares collection, element, body and bound; the scenario read publishes only id and position). Until then null, and derive draws the for-each without its body, carrying the operation-unread finding."
+        },
+        "bound": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 120,
+         "description": "For a for-each: the bound its execution authority declares, once a read publishes it."
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

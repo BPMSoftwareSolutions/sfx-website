@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['repairs', 'kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index', 'kernels', 'sej'];
+export const DOCUMENTS = ['repairs', 'kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index', 'kernels', 'sej', 'sweep', 'capability-scenarios'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */
@@ -34,6 +34,10 @@ export function bundle(opts = {}) {
   // The MCP catalogue as the estate declares it (data/mcp, read by scripts/mcp-read.mjs).
   D.mcp = readJson('data/mcp/catalogue.json');
   D.scenes = folder('data/scenes');
+  // Each capability's whole scenario graph and the SEJ of its scenarios (data/graphs, read by scripts/graph.mjs), by its id.
+  D.graphs = fs.existsSync(path.join(DESIGN, 'data/graphs')) ? folder('data/graphs') : {};
+  // The steps of each graph's UI/UX contract, read where it is kept (its operation and what it says when done), to line them up against the graph.
+  for (const g of Object.values(D.graphs)) if (g.experience && fs.existsSync(path.join(ROOT, g.experience.file))) g.aligns = JSON.parse(fs.readFileSync(path.join(ROOT, g.experience.file), 'utf8')).steps.map((/** @type {any} */ s) => ({ operation: s.operation, done: s.say?.done ?? null }));
   // Every capability's canonical feature spec, as its Gherkin (data/features, scripts/features-read.mjs), by its id.
   D.features = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature')).sort().map((f) => [f.slice(0, -8), fs.readFileSync(path.join(DESIGN, 'data/features', f), 'utf8')]));
   // The authoring agent's simulated sessions (data/agent/sessions), each with the description the person gave, as it is kept beside them.

@@ -1528,7 +1528,7 @@
         "previewOn": "The fixture whose languages are shown", "fixture": "Fixture {n} · {outcome}"
       },
     "fixtures": {
-        "note": "Each fixture runs the circuit virtually: every provider is mocked by the answer the fixture gives, each request is held to what its provider takes and each mocked answer to what it answers, and the run ends where the fixture expects, so the contracts and payloads are tested before anything runs for real.", "caught": "caught at {step}", "circuit": "The circuit, run on {label}"
+        "note": "Each fixture is a real run through a kernel with only each provider's answer mocked: every request is held to what its provider takes and every mocked answer to what it answers. It holds only when it ends at the declared outcome it expects. A run caught at a contract reaches no outcome, so it's a failure to repair, never a pass.", "circuit": "The circuit, run on {label}"
       },
       "checks": {
         "note": "Held before anything is staged.",

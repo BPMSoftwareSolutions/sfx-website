@@ -6,10 +6,7 @@
       "name": "objective",
       "type": "object",
       "schema": {
-        "type": "object",
-        "required": [
-          "obligations"
-        ]
+        "type": "object"
       }
     },
     {
@@ -39,6 +36,20 @@
             "op": "path",
             "path": "objective"
           }
+        }
+      },
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "objective.obligations"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": "array"
         }
       }
     },
@@ -195,6 +206,31 @@
     }
   ],
   "outcomes": [
+    {
+      "id": "INVALID_REQUEST",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "path": "objective.obligations"
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": "array"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    },
     {
       "id": "FULFILLED",
       "classification": "success",
@@ -435,24 +471,9 @@
       }
     },
     {
-      "label": "The verdict with no fulfilled in it",
+      "label": "An objective with no obligations",
       "given": {
-        "objective": {
-          "obligations": [
-            {
-              "id": "question-asked",
-              "met": true
-            },
-            {
-              "id": "difference-drawn",
-              "met": false
-            },
-            {
-              "id": "answer-cited",
-              "met": false
-            }
-          ]
-        },
+        "objective": {},
         "candidates": [
           {
             "id": "read-run-evidence",
@@ -482,19 +503,9 @@
           }
         ]
       },
-      "answers": {
-        "close": {
-          "unmet": {
-            "id": "difference-drawn",
-            "met": false
-          }
-        }
-      },
+      "answers": {},
       "expect": {
-        "caught": {
-          "step": "close",
-          "side": "answer"
-        }
+        "outcome": "INVALID_REQUEST"
       }
     }
   ],
@@ -546,10 +557,7 @@
           "type": "object",
           "says": "The objective, with each obligation and whether it is met",
           "schema": {
-            "type": "object",
-            "required": [
-              "obligations"
-            ]
+            "type": "object"
           }
         },
         {
@@ -575,6 +583,11 @@
       "responsibility": "fulfillment is checked, the candidates are chosen and the rest passed over"
     },
     "outcomes": [
+      {
+        "id": "INVALID_REQUEST",
+        "classification": "failure",
+        "says": "The objective has no obligations, so fulfillment is never asked."
+      },
       {
         "id": "FULFILLED",
         "classification": "success",
@@ -656,21 +669,21 @@
         ]
       },
       {
-        "id": "contract-caught",
-        "title": "A verdict fulfillment can't give is caught",
         "status": "proposed-for-review",
+        "id": "invalid-request",
+        "title": "An objective with no obligations asks fulfillment nothing",
         "given": [
-          "fulfillment mocked with a verdict that has no fulfilled in it"
+          "an objective with no obligations in it"
         ],
         "when": [
-          "the fixture runs with its provider mocked"
+          "the objective is read"
         ],
         "then": [
-          "it is caught at the verdict",
-          "no candidate is chosen"
+          "fulfillment is never asked",
+          "it ends INVALID_REQUEST"
         ],
         "fixtures": [
-          "The verdict with no fulfilled in it"
+          "An objective with no obligations"
         ]
       }
     ],

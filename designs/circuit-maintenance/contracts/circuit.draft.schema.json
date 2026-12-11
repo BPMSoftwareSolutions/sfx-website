@@ -1009,6 +1009,7 @@
               "statement",
               "invocation",
               "transformation",
+              "invoke-scenario",
               "other"
             ]
           },

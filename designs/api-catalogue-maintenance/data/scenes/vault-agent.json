@@ -287,6 +287,21 @@
           }
         },
         {
+          "id": "ALREADY_OPEN",
+          "classification": "failure",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "open.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": 422
+            }
+          }
+        },
+        {
           "id": "REFUSED",
           "classification": "failure",
           "when": {
@@ -614,7 +629,7 @@
           }
         },
         {
-          "label": "The exchange answering with no status",
+          "label": "A pull request for the branch is already open",
           "given": {
             "repository": "sfx-platform",
             "folder": "live-circuit",
@@ -702,19 +717,14 @@
               ]
             },
             "open": {
+              "status": 422,
               "body": {
-                "number": 412,
-                "branch": "sidefx/run-rows-as-capabilities",
-                "draft": false,
-                "parity": true
+                "message": "A pull request already exists for sidefx/run-rows-as-capabilities."
               }
             }
           },
           "expect": {
-            "caught": {
-              "step": "open",
-              "side": "answer"
-            }
+            "outcome": "ALREADY_OPEN"
           }
         }
       ],
@@ -850,6 +860,11 @@
             "says": "The pull request is created as a draft, because a test ends differently."
           },
           {
+            "id": "ALREADY_OPEN",
+            "classification": "failure",
+            "says": "A pull request for the branch is already open, so no second one is opened."
+          },
+          {
             "id": "REFUSED",
             "classification": "failure",
             "says": "The exchange did not create the pull request."
@@ -936,21 +951,21 @@
             ]
           },
           {
-            "id": "contract-caught",
-            "title": "An answer the exchange can't give is caught",
             "status": "proposed-for-review",
+            "id": "already-open",
+            "title": "A branch that already has a pull request opens no second one",
             "given": [
-              "the exchange mocked with an answer that has no status"
+              "the exchange answers 422, a pull request already exists for the branch"
             ],
             "when": [
-              "the fixture runs with every provider mocked"
+              "the pull request is opened on the exchange"
             ],
             "then": [
-              "it is caught at the exchange's answer",
-              "nothing is opened"
+              "nothing new is opened",
+              "it ends ALREADY_OPEN"
             ],
             "fixtures": [
-              "The exchange answering with no status"
+              "A pull request for the branch is already open"
             ]
           }
         ],
@@ -1331,7 +1346,7 @@
             {
               "source": "open-pull-request",
               "example": {
-                "label": "The exchange answering with no status",
+                "label": "A pull request for the branch is already open",
                 "given": {
                   "repository": "sfx-platform",
                   "folder": "live-circuit",
@@ -1418,19 +1433,14 @@
                     ]
                   },
                   "open": {
+                    "status": 422,
                     "body": {
-                      "number": 412,
-                      "branch": "sidefx/run-rows-as-capabilities",
-                      "draft": false,
-                      "parity": true
+                      "message": "A pull request already exists for sidefx/run-rows-as-capabilities."
                     }
                   }
                 },
                 "expect": {
-                  "caught": {
-                    "step": "open",
-                    "side": "answer"
-                  }
+                  "outcome": "ALREADY_OPEN"
                 }
               },
               "note": "The agent binds the reference in the step, and the input the caller picked it with leaves the inputs, the spec and the fixtures."

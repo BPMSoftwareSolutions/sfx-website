@@ -35,7 +35,7 @@ import { shownOf, conversationOf } from '../js/stream.js';
 import { workedOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { featureOfSource, featureOfGherkin, gherkinOf } from '../../circuit-maintenance/js/feature.js';
-import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
+import { applySejEdits, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P_ = (/** @type {string} */ p, /** @type {string} */ from) => ({ op: 'path', ...(from ? { from } : {}), path: p });
@@ -58,9 +58,12 @@ function programSource(id, n, only, scaffold) {
 function bare(id, n, only, scaffold) {
   const P = D.programs[id], rev = P.revisions.find((/** @type {any} */ r) => r.n === n) ?? P.revisions.at(-1), R = P.built.revisions[rev.n];
   const c = R.circuit, given = P.specification.scenarios[0].given.fields;
-  // Each example is a fixture: it expects the outcome the code ends at (the last revision's run, the same as the code's on every example).
+  // Each example the capability runs is a fixture: a real execution through its kernel with only its providers' answers mocked, expecting the
+  // declared outcome the code ends at (the last revision's run, the same as the code's on every example). An example the input contract
+  // refuses at admission never reaches a kernel: it stays the code's test of that contract (its parity), and is no fixture, since a fixture
+  // holds only at a declared outcome and testing takes no refusal as a pass.
   const L = P.built.revisions[P.revisions.at(-1).n].runs;
-  const examples = P.examples.map((/** @type {any} */ ex) => ({ label: ex.label, given: ex.given, answers: R.runs[ex.id]?.answers ?? {}, ...(L[ex.id]?.admitted && L[ex.id].outcome?.id ? { expect: { outcome: L[ex.id].outcome.id } } : {}) }));
+  const examples = P.examples.filter((/** @type {any} */ ex) => L[ex.id]?.admitted && L[ex.id].outcome?.id).map((/** @type {any} */ ex) => ({ label: ex.label, given: ex.given, answers: R.runs[ex.id]?.answers ?? {}, expect: { outcome: L[ex.id].outcome.id } }));
   /** @type {any[]} */
   const steps = [];
   for (const o of c.operations) {
@@ -72,10 +75,10 @@ function bare(id, n, only, scaffold) {
     // given fields of the same name.
     const sent = P.examples.map((/** @type {any} */ ex) => R.runs[ex.id]?.requests?.[o.name]).find((/** @type {any} */ x) => x && typeof x === 'object') ?? {};
     const prev = steps.at(-1);
-    const worksIt = prev && !prev.provider && P.examples.every((/** @type {any} */ ex, /** @type {number} */ i) => {
+    const worksIt = prev && !prev.provider && P.examples.every((/** @type {any} */ ex) => {
       const r = R.runs[ex.id]?.requests?.[o.name];
       if (r === undefined || r === null) return true;
-      const got = preview(prev.expression, workedOf({ steps }, examples[i]));
+      const got = preview(prev.expression, workedOf({ steps }, { given: ex.given, answers: R.runs[ex.id]?.answers ?? {} }));
       return got.refused === undefined && same(got.value, r);
     });
     const names = new Set(given.map((/** @type {any} */ f) => f.name));
@@ -175,8 +178,13 @@ function dividendSource(tries) {
   const src = dividendBare(tries);
   return dividendSpec ? { ...src, feature: featureOfSource(dividendSpec, src) } : src;
 }
-/** @param {Record<number, number>} tries */
-function dividendBare(tries) {
+/** The declared outcome each kept run reaches on the capability as built (every expression at its last try): what its fixture expects. */
+const dividendEnds = (() => {
+  const built = dividendBare(Object.fromEntries(dividend.build.expressions.map((/** @type {any} */ e, /** @type {number} */ i) => [i, e.tries.length - 1])), null);
+  return built.examples.map((/** @type {any} */ ex) => fixtureRunOf(built, ex).outcome);
+})();
+/** @param {Record<number, number>} tries @param {(string|null)[]|null} [ends] */
+function dividendBare(tries, ends = dividendEnds) {
   const spec = dividend.drafts[0].specification, sc = spec.scenarios[0];
   const given = sc.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type }));
   const values = new Map(dividend.build.expressions.map((/** @type {any} */ e, /** @type {number} */ i) => [e.step, i]));
@@ -196,7 +204,7 @@ function dividendBare(tries) {
       const p = o.path ?? (authoring.byTarget?.[provider] ?? authoring.default).replace('{step}', o.step);
       return { id: o.id, ...(o.classification ? { classification: o.classification } : {}), when: selects(o.step, p, typed(o.is)) };
     }),
-    examples: dividend.runs.map((/** @type {any} */ r) => ({ label: r.given.ticker, given: r.given, answers: r.answers })),
+    examples: dividend.runs.map((/** @type {any} */ r, /** @type {number} */ i) => ({ label: r.given.ticker, given: r.given, answers: r.answers, ...(ends ? { expect: { outcome: /** @type {string} */ (ends[i]) } } : {}) })),
   };
 }
 

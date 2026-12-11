@@ -51,7 +51,7 @@ Each capability has one: `data/experiences/<capability>.json`, under [contracts/
 The vocabulary those contracts are written in is [data/kinds/kinds.json](data/kinds/kinds.json), under [its contract](contracts/kinds.draft.schema.json):
 
 - 3 component kinds;
-- 24 beat kinds, each with the motion it acts out;
+- 26 beat kinds, each with the motion it acts out;
 - 9 kinds of value a contract shows, each with where it stands, its glyph and how tall it is. A value beside its step declares its value line, and its box is derived around that line (below);
 - 12 charts, each with what it reads (rows of a table, figures, or a count), the columns it needs and what stands under it: gauge, radar and meters (a figure against its maximum or rule), bars and dots (figures on one scale), bridge (a total built from additions and deductions), funnel (each figure a share of the first), rings (percentages as concentric arcs), range (a span with marks and a figure now), diverge (bars either side of zero), donut (a count by category) and waffle (a cell per row, grouped);
 - the statuses a result takes (good, warn, bad);
@@ -67,8 +67,13 @@ A new beat kind, component kind or kind of value is a new entry there and its lo
 
 **The other thirteen are derived** from what their capability declares (`scripts/derive.mjs`):
 
-- every operation becomes a beat;
-- its kind comes from the call it made in a kept run, or else from its port's platform, or else from its declared kind (an operation none of these names is refused, never guessed);
+- its circuit is all its scenarios: every scenario the capability lists, read from the estate into `data/graphs` (`scripts/read-graph.mjs`, [its contract](contracts/graph.draft.schema.json), identity and digest only), or its declaration's operations where no graph is read;
+- every operation becomes a beat, placed by its kind with the rules in `kinds.json` `derive.operations`, and none is refused:
+  - an invoke-port by the call it made in a kept run, or else its port's platform, or else its declared kind, or else the kind's own beat;
+  - an invoke-scenario as an `enter` beat for the scenario it runs, that scenario's beats folded under it;
+  - a for-each as a `repeat` beat, its bound shown;
+  - a project-state as a beat of its own;
+- an operation the read can't place whole (an invoke-port bound to no port, an invoke-scenario whose target is unread, a for-each whose body is unread) is drawn as what it is and carries its finding, one of `kinds.json` `derive.findings`, each with its route and where its repair lands;
 - its words are the operation's name;
 - every capability it invoked becomes a tile;
 - every declared variant gets an end, toned by its classification.
@@ -80,7 +85,7 @@ So nothing the estate runs is invisible before anyone writes a contract, and aut
 `scripts/align.mjs` holds every UI/UX contract to what it must align with. Anything it finds fails the check (`scripts/check.mjs`).
 
 - **The capability's contract:** the same authority version and digest, scenario digest, and input and outcome contracts. Every input field it names is one the input contract has. There is an end for every variant and for `unmatched`, and no end for anything else.
-- **The scenario circuit:** a step for every declared operation, and none for an operation the circuit lacks. The exception is a step marked `ran`, for an operation a kept run executed that the declaration no longer has. Every folded step folds into a beat in the same stage.
+- **The scenario circuit, which is all its scenarios:** a step for every operation of the scenarios the contract draws (`aligns.scenarios`, each by id and digest, else every scenario of its graph), and none for an operation they lack. The exception is a step marked `ran`, for an operation a kept run executed that no scenario of the declaration has. Every folded step folds into a beat in the same stage. Every finding a step carries is one of the vocabulary's, so it has its route. No run is needed.
 - **Every kept run:** a step for every operation that ran. A step whose operation the run's graph made a call says how the invoked capability appears; a step that called nothing says nothing.
 - **The vocabulary:** every beat, component and value kind is declared, every glyph is one of the app's, and every emblem is retained artwork.
 - **Where each value stands:** a panel stands under a stage or in a region, a region's panel waits for a capability the region gathers (and, with `by`, for one an operation of a kept run invoked), a document's part is selected only where a part is drawn, and a cell only for a fact or a chart's item.
@@ -89,7 +94,7 @@ So nothing the estate runs is invisible before anyone writes a contract, and aut
 
 What the estate says that a contract draws as it is goes on the capability's alignment page as a note, beside its circuit. In run 321bffd5:
 
-- The objective executed six operations that its current declaration (version 125006) no longer has, and it returned `RETURNED`, which its outcome contract does not declare.
+- The objective's contract draws three of its six scenarios (the root, the turn and the finish), and all 16 steps align with them. The other three (routed, model summary, deterministic summary) are noted: a run that enters one draws its beats by the derive rules. It returned `RETURNED`, which its outcome contract does not declare.
 - Four invoked capabilities returned outcomes their contracts do not declare: `COMMITTED`, `MODEL_RESPONSE_OBTAINED`, `DELIVERED` and `completed`.
 
 ## How it is drawn
@@ -147,14 +152,14 @@ Building a page reads these files, plus one read of the run's output when the se
 
 ## Files
 
-- `contracts/`: the vocabulary, the UI/UX contract, a run's timeline, a stage, and the live values.
+- `contracts/`: the vocabulary, the UI/UX contract, a capability's scenario graph, a run's timeline, a stage, and the live values.
 - `data/kinds`, `data/experiences`, `data/timelines`, `data/stages`: what the contracts hold.
 - `data/blocks`: the `stage` and `cap-strip` block types.
 - `data/workspaces`: the two pages.
 - `scripts/`:
   - `model.mjs` reads it all;
   - `derive.mjs`, `align.mjs` and `stage.mjs` derive, check and lay out;
-  - `read-timeline.mjs` and `live.mjs` read the run, `document.mjs` sets a document's selected parts as blocks, and `chart.mjs` lays out its charts;
+  - `read-graph.mjs` reads a capability's scenario graph (`data/graphs`), read-only; `read-timeline.mjs` and `live.mjs` read the run, `document.mjs` sets a document's selected parts as blocks, and `chart.mjs` lays out its charts;
   - `serve.mjs` and `check.mjs` serve and check it.
 - `styles/experience.css`: how it looks and moves, in Dark and Light.
 
@@ -163,8 +168,8 @@ Building a page reads these files, plus one read of the run's output when the se
 The owner, 2026-12-11: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And, after circuit maintenance's repair scenes: “roll the dock out everywhere”. This design has no scene player, so the dock stands on its pages and the repair is walked by their links.
 
 - **The world** is the circuits this design draws, read where [circuit maintenance](../circuit-maintenance/README.md#adding-the-dock-to-a-design) keeps them (its `data/circuits`, the 15 capabilities of run 321bffd5) with its kept feature specs (`data/features`), made into SEJ sources by its shared dock (`js/dock.js` `worldOfCircuits`). Its recipes, words (`surface.json` `agent.repair`) and JSON profile are read there too.
-- **The walk** (`data/repair/walk.json`, [its contract](contracts/walk.draft.schema.json)) is the `agent` input, set by link: closed, open (the findings), written (the agent opens every `outcome-by-status` repair of the capability, with its edits, its proof and the strip before and after), approved (the person approves them as one pattern), across the estate (the rule's counts, each pattern a card with a sample before and after), and done (the pattern approved across the estate: each repair whose proof holds is applied, the rest left with their reason). Each state says who acts and what is said, held to the speech rules.
+- **The walk** (`data/repair/walk.json`, [its contract](contracts/walk.draft.schema.json)) is the `agent` input, set by link: closed, open (the findings), written (the agent opens every `outcome-by-status` repair of the capability, with its edits, its proof and the strip before and after), approved (the person approves them as one pattern), across the estate (the rule's counts, each pattern a card with a sample before and after), and done (the pattern approved across the estate: each repair whose proof holds is applied, the rest left with their reason). Across the estate also draws **the sweep across both designations** (`walk.json` `sweep`): the estate's `sidefx:capabilities` (761) and `sidefx:platform-capabilities` (106) and the API catalogue's generation 54 (60), and every finding by class with its count, its route and where its repair lands (an estate capability's repair composed by author-capability and stored in its designation, a catalogue capability's a new generation, a reader's change made in sfx-platform). Its goal: every capability in both designations drawn, and every finding with its route. Each state says who acts and what is said, held to the speech rules.
 - **Worked out when the server starts.** `scripts/dock.mjs` is a live reader (`data/layer.json` `live`, `live/docks.json`, [its contract](contracts/dock.draft.schema.json)): it works out every capability's dock in every state with the shared dock's own functions (`dockViewOf`, `estateViewOf`, `patternOf`, `proveRepair`, `stripOfSources`), each code once as lines of tokens in the app's palette (`wb-ls-syn-<role>`), and the server holds it in memory; nothing is written. Its example (every part the walk draws, hidden) is what the layer's check draws. The `repair-dock`, `dock-estate` and `agent-button` blocks draw it with no code, and draw nothing while it is not held. The pages still have no runtime but the shared splitter.
 - **On every page.** The Agent button is in the top bar of both pages; the dock is drawn on the right edge (hidden while closed) and declared as a resizable panel (`agent`, `.ag-dock`, `--dock-w`) in each page's `panels`, sized by the shared splitter.
-- **Held** by `scripts/dock-check.mjs` (part of `scripts/check.mjs`): every page of every capability in every state is built and read back; the dock is drawn with its button on each and declared as a panel; each repair drawn is `repairOf`'s and each proof `proveRepair`'s; every repair approved as a pattern holds, each card's counts are `patternOf`'s and each rule's `repairPlanOf`'s; the walk's lines read as speech. 
+- **Held** by `scripts/dock-check.mjs` (part of `scripts/check.mjs`): every page of every capability in every state is built and read back; the dock is drawn with its button on each and declared as a panel; each repair drawn is `repairOf`'s and each proof `proveRepair`'s; every repair approved as a pattern holds, each card's counts are `patternOf`'s and each rule's `repairPlanOf`'s; the sweep is drawn with every designation and every class's route, and draws no refusal; every fixture a proof runs names its declared outcome (`expect.outcome`) and holds only by reaching it, through circuit maintenance's `fixtureRunOf` (a caught run never holds); the walk's lines read as speech. 
 - **Cost:** nothing on disk. The server works the docks out once at start (about 2 s, about 940 KB in memory for 15 capabilities, growing with their findings); a page reads one capability's state; the check builds 96 pages in about 16 s.

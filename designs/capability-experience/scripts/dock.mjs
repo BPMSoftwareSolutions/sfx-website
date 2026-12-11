@@ -10,6 +10,8 @@
  * repairs and proofs dockViewOf answers, the estate's rows and pattern cards estateViewOf answers, the strip stripOfSources answers. The person's
  * steps are circuit maintenance's own (js/agentview.js repairStep): the agent opens every repair of the walk's rule (proved), the person approves
  * them as one, then approves the pattern across the estate (every repair of the rule whose proof holds is applied, and the rest are left).
+ * Across the estate it also draws the sweep across both designations (walk.json sweep), each finding's class with its route and where its
+ * repair lands, the vocabulary's (data/kinds/kinds.json derive.findings).
  * Every word is the shared surface's (circuit maintenance's surface.json agent.repair), filled as js/dock.js fills it; code is classified by the
  * JSON profile its bundle draws code with (wb-ls-syn-<role> spans).
  *
@@ -96,6 +98,14 @@ export function docksOf() {
     };
   };
 
+  // The sweep across both designations: each class's route and landing the vocabulary's.
+  const S = walk.sweep, F = read('data/kinds/kinds.json').derive.findings;
+  const sweep = {
+    title: S.title, goal: S.goal, from: S.from,
+    designations: S.designations.map((/** @type {any} */ d) => ({ id: d.id, label: d.label, glyph: d.glyph, n: String(d.count), read: d.read })),
+    classes: S.findings.map((/** @type {any} */ x) => ({ class: x.class, glyph: F[x.class].glyph, short: F[x.class].short, n: String(x.count), about: `${x.count} ${x.of}`, says: F[x.class].says, act: S.words[F[x.class].act], actGlyph: F[x.class].act === 'read' ? 'eye' : 'pencil', route: F[x.class].route, lands: F[x.class].lands, landsLabel: S.words.lands })),
+  };
+
   /** The estate in one state (js/dock.js estateHtmlOf). @param {any} w @param {any} R */
   const estateOf = (w, R) => {
     const v = dock.estateViewOf(w, { ...o, learned: [...o.learned, ...(R.learned ?? [])], state: R }), rl = (/** @type {string} */ r) => rules[r] ?? { short: r, glyph: 'wand' };
@@ -116,6 +126,7 @@ export function docksOf() {
       chips: v.keys.map((/** @type {string} */ k) => ({ cap: k, n: String(v.plan.items.filter((/** @type {any} */ x) => x.key === k).length) })),
       queueTitle: W.queue, queue: v.queue.map((/** @type {any} */ it) => rowOf(it, 'estate')),
       ...(v.learned.length ? { learnedTitle: W.learned, learned: codeOf(v.learned) } : {}),
+      sweep,
     };
   };
 

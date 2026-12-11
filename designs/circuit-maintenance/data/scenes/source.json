@@ -489,8 +489,8 @@
           ]
         },
         {
-          "id": "fx-kept",
-          "say": "Now we test the source virtually. A fixture gives McDonald's and what each step answered on its kept run, so nothing is called. The analysis answers validated, but no expression selects an outcome yet.",
+          "id": "select-validated",
+          "say": "The estate picks this capability's outcome from the status its last step answers, so no expression selects one yet. A fixture would end at no outcome, and that never passes. So we write the selection as an expression. It's validated when the analysis answers validated.",
           "do": [
             {
               "click": "crumb:0"
@@ -498,6 +498,64 @@
             {
               "wait": 500
             },
+            {
+              "click": "variant:VALIDATED"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"analyze.status\"},\"right\":{\"op\":\"literal\",\"value\":\"VALIDATED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"analyze\":{\"status\":\"VALIDATED\"}}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-financial-position",
+              "outcome": {
+                "id": "VALIDATED",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "analyze.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "VALIDATED"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-kept",
+          "say": "Now we test the source virtually. A fixture gives McDonald's and what each step answered on its kept run, so nothing is called. It expects validated, the outcome the analysis's answer now selects.",
+          "do": [
             {
               "click": "top:run"
             },
@@ -521,6 +579,10 @@
             {
               "type": "input:fx-answers",
               "text": "{\"prepare\":{\"peers\":[{\"ticker\":\"YUM\"},{\"ticker\":\"QSR\"},{\"ticker\":\"SBUX\"}]},\"score\":{\"status\":\"VALIDATED\",\"score\":78},\"analyze\":{\"status\":\"VALIDATED\"}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "VALIDATED"
             },
             {
               "click": "ok"
@@ -561,7 +623,7 @@
                   }
                 },
                 "expect": {
-                  "outcome": null
+                  "outcome": "VALIDATED"
                 }
               }
             }
@@ -569,7 +631,7 @@
         },
         {
           "id": "fx-run",
-          "say": "Running the fixture mocks both statements and the scoring call. It ends with no outcome selected, because the estate picks the outcome from the status. That's the gap its spec flags, still a warning for the capability's owner.",
+          "say": "Running the fixture mocks both statements and the scoring call, each resolved through its kernel. The analysis answers validated, and the run ends at validated, the outcome it expects.",
           "do": [
             {
               "click": "fx:run"

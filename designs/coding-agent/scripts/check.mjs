@@ -691,6 +691,9 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   for (const [at, src] of drawn) {
     if (!src) continue;
     const rs = runsOf(ctx, src), html = fixturesHtml(ctx, rs), want = kernelOfSource(ctx, src);
+    // As each capability is kept (its last revision), every fixture holds at the declared outcome it expects: none is caught, none ends at no outcome.
+    const kept = at === 'dividend' || at === `subject r${Object.keys(D.sej.subject).at(-1)}` || Object.values(D.programs).some((/** @type {any} */ P) => at === `${P.id} r${P.revisions.at(-1).n}`);
+    if (kept) for (const r of rs) if (!r.holds) found.push(`${at}: its fixture ${r.label} ends at ${r.caught ? 'a catch at ' + r.caught.step : r.outcome ?? 'no outcome'}, not the declared outcome ${r.expect?.outcome ?? '(none)'} it expects`);
     if (rs.length && !html.includes(D.surface.fixture.synthetic)) found.push(`${at}: its fixtures don't say their values are synthetic`);
     for (const r of rs) {
       runs += 1;
@@ -713,7 +716,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
       for (const x of f) leaked.push(`${id}: ends with ${key}'s ${x.vars.field} (${x.vars.class}) reaching the model at ${x.vars.step} unredacted`);
     }
   }
-  report(`every fixture run drawn (${runs} runs, ${calls} calls) names the kernel that resolved it and each call its resolution, under the word that its values are synthetic`, found);
+  report(`every fixture run drawn (${runs} runs, ${calls} calls) names the kernel that resolved it and each call its resolution, under the word that its values are synthetic, and every kept capability's fixtures hold at their declared outcomes`, found);
   report('no scene ends with a classified input reaching a model unredacted', leaked);
 }
 

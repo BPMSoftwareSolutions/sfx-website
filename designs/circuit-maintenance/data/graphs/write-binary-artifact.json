@@ -1,0 +1,357 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": {
+  "id": "write-binary-artifact",
+  "digest": "sha256:2d06e74998a9845fcae32808139f01a73254c6bae758e643a339d171e3f9b900"
+ },
+ "read": {
+  "at": "2026-12-11T22:32:22.400Z",
+  "model": 34,
+  "version": 219
+ },
+ "root": "write-binary-artifact",
+ "scenarios": [
+  {
+   "id": "write-binary-artifact",
+   "listed": true,
+   "declaredBy": "write-binary-artifact",
+   "digest": "sha256:2525b296882a1ff77708bbb1189b3a374cfede8b53f1c067377539aa57e0af75",
+   "input": "binary-artifact-write-request.v1",
+   "ends": "binary-artifact-write-outcome",
+   "outcome": "binary-artifact-write-outcome.v2",
+   "terminal": false,
+   "says": [
+    "Given the successor parent request {contractId: binary-artifact-write-request.v1, payload: {encoding: base64, bytesBase64: complete WAV carrier}}",
+    "When pre-effect validation accepts the carrier and the admitted sda-filesystem-artifact-store.v1 stages a bounded write and atomically renames it",
+    "Then derive a bounded destination from the decoded-byte SHA-256, read the destination bytes, and require byte length and SHA-256 equality before SUCCEEDED"
+   ],
+   "authority": {
+    "id": "materialize-governed-artifact.v1",
+    "digest": null
+   },
+   "operations": [
+    {
+     "id": "write-binary-artifact-port",
+     "operationId": "write-binary-artifact-port",
+     "kind": "invoke-port",
+     "port": "write-binary-artifact-port",
+     "through": {
+      "digest": "sha256:d116bff70f4af17306bd84577b1fef3c365e2a798b7c6855a5f8cae44ee217d2",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": []
+  },
+  {
+   "id": "validate-binary-artifact-write-request",
+   "listed": true,
+   "declaredBy": "write-binary-artifact",
+   "digest": "sha256:37ad6e94da319f49ba0c868b2b252474de174986c9392371f5a9af0bf95bd8dd",
+   "input": "binary-artifact-write-request.v1",
+   "ends": "binary-artifact-write-validation",
+   "outcome": "binary-artifact-write-validation.v1",
+   "terminal": false,
+   "says": [
+    "Given a request whose encoding, base64 syntax, bounded destination safety, and collision policy can be checked without writing",
+    "When the pre-effect validation boundary evaluates the request",
+    "Then ACCEPTED proceeds to the provider or REJECTED terminates without filesystem descent"
+   ],
+   "authority": {
+    "id": "validate-binary-artifact-write-request.v1",
+    "digest": "sha256:37b506dbeaea58d4f841a44fd8fd6b3d0e062f4b4e383ceedf0b720bcc44ce51"
+   },
+   "operations": [
+    {
+     "id": "validate-binary-artifact-write-request-port",
+     "operationId": "validate-binary-artifact-write-request-port",
+     "kind": "invoke-port",
+     "port": "validate-binary-artifact-write-request-port",
+     "through": {
+      "digest": "sha256:f727f36a1b50f5b175ff29c320f8dcea89ac08989175fb2087f8a0ec2fc14ade",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "classification": null
+    },
+    {
+     "id": "REJECTED",
+     "classification": null
+    }
+   ]
+  },
+  {
+   "id": "observe-binary-artifact-write-result",
+   "listed": true,
+   "declaredBy": "write-binary-artifact",
+   "digest": "sha256:64fd034290f3936cb24c8dd0f27755865ef610baf2c9617405f2b8044963bbf1",
+   "input": "binary-artifact-write-observation.v1",
+   "ends": "binary-artifact-write-result",
+   "outcome": "binary-artifact-write-result.v1",
+   "terminal": false,
+   "says": [
+    "Given one admitted filesystem write attempt and its bounded write receipt",
+    "When the write effect returns to the capability evidence boundary",
+    "Then WRITE_ESTABLISHED alone may descend to read-back, while WRITE_FAILED or HELD terminate locally"
+   ],
+   "authority": {
+    "id": "observe-binary-artifact-write-result.v1",
+    "digest": "sha256:120d054877a6718b9a3c5443abe38ea4a96d89334b0299b39d2d4ff93b862b7c"
+   },
+   "operations": [
+    {
+     "id": "observe-binary-artifact-write-result-port",
+     "operationId": "observe-binary-artifact-write-result-port",
+     "kind": "invoke-port",
+     "port": "observe-binary-artifact-write-result-port",
+     "through": {
+      "digest": "sha256:b5d9af68e1070f4c0c94b5c2317c0b0370c3adda6d7873350cc369393099a7dc",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "WRITE_ESTABLISHED",
+     "classification": null
+    },
+    {
+     "id": "WRITE_FAILED",
+     "classification": null
+    },
+    {
+     "id": "HELD",
+     "classification": null
+    }
+   ]
+  },
+  {
+   "id": "verify-binary-artifact-readback",
+   "listed": true,
+   "declaredBy": "write-binary-artifact",
+   "digest": "sha256:ab86a94a82d4439d6b9c9f0db4ea49a8fc261ea29b161bedb52d24899e0cff4c",
+   "input": "binary-artifact-readback-observation.v2",
+   "ends": "binary-artifact-write-outcome",
+   "outcome": "binary-artifact-write-outcome.v2",
+   "terminal": false,
+   "says": [
+    "Given one bounded write effect and one physical byte read-back observation",
+    "When decoded-byte length and SHA-256 are compared with the candidate expectation",
+    "Then SUCCEEDED or HELD is selected by the declared read-back evidence"
+   ],
+   "authority": {
+    "id": "verify-binary-artifact-readback.v1",
+    "digest": "sha256:f62735d72968201ab3bde673b269cdf2b0a38b719fe37b5b7bde791676819eac"
+   },
+   "operations": [
+    {
+     "id": "verify-binary-artifact-readback-port",
+     "operationId": "verify-binary-artifact-readback-port",
+     "kind": "invoke-port",
+     "port": "verify-binary-artifact-readback-port",
+     "through": {
+      "digest": "sha256:20e5b51376c4bf3098ca2b176186887c8ff518e9101b7f820ecc82871ff0b220",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SUCCEEDED",
+     "classification": null
+    },
+    {
+     "id": "HELD",
+     "classification": null
+    }
+   ]
+  }
+ ],
+ "transitions": [],
+ "sej": {
+  "write-binary-artifact": {
+   "id": "write-binary-artifact",
+   "intent": "When pre-effect validation accepts the carrier and the admitted sda-filesystem-artifact-store.v1 stages a bounded write and atomically renames it",
+   "given": [],
+   "steps": [
+    {
+     "name": "write-binary-artifact-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "BINARY_ARTIFACT_WRITE_OUTCOME",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "write-binary-artifact-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "BINARY_ARTIFACT_WRITE_OUTCOME"
+      }
+     }
+    }
+   ]
+  },
+  "validate-binary-artifact-write-request": {
+   "id": "validate-binary-artifact-write-request",
+   "intent": "When the pre-effect validation boundary evaluates the request",
+   "given": [],
+   "steps": [
+    {
+     "name": "validate-binary-artifact-write-request-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ACCEPTED",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "validate-binary-artifact-write-request-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "ACCEPTED"
+      }
+     }
+    },
+    {
+     "id": "REJECTED",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "validate-binary-artifact-write-request-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "REJECTED"
+      }
+     }
+    }
+   ]
+  },
+  "observe-binary-artifact-write-result": {
+   "id": "observe-binary-artifact-write-result",
+   "intent": "When the write effect returns to the capability evidence boundary",
+   "given": [],
+   "steps": [
+    {
+     "name": "observe-binary-artifact-write-result-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "WRITE_ESTABLISHED",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "observe-binary-artifact-write-result-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "WRITE_ESTABLISHED"
+      }
+     }
+    },
+    {
+     "id": "WRITE_FAILED",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "observe-binary-artifact-write-result-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "WRITE_FAILED"
+      }
+     }
+    },
+    {
+     "id": "HELD",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "observe-binary-artifact-write-result-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "HELD"
+      }
+     }
+    }
+   ]
+  },
+  "verify-binary-artifact-readback": {
+   "id": "verify-binary-artifact-readback",
+   "intent": "When decoded-byte length and SHA-256 are compared with the candidate expectation",
+   "given": [],
+   "steps": [
+    {
+     "name": "verify-binary-artifact-readback-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SUCCEEDED",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "verify-binary-artifact-readback-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SUCCEEDED"
+      }
+     }
+    },
+    {
+     "id": "HELD",
+     "classification": null,
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "verify-binary-artifact-readback-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "HELD"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

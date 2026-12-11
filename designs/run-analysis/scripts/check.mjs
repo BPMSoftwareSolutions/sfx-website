@@ -350,13 +350,15 @@ if (on('fixtures')) {
           if (!r || !kernels.has(r)) found.push(`${id}#${b.id}: a call of ${m[1]} (${li.match(/<b>([^<]*)<\/b>/)?.[1]}) names no kernel that resolved it`);
         }
         if (!html.includes('data-t="nr:synthetic"')) found.push(`${id}#${b.id}: the fixture run ${m[1]} doesn't say its values are synthetic`);
+        // A fixture is a real execution through a kernel: it holds only at the declared outcome it expects, and no refusal or catch passes.
+        if (!/data-holds="true"/.test(m[0].slice(0, 300))) found.push(`${id}#${b.id}: the fixture run ${m[1]} does not end at the declared outcome it expects`);
       }
     }
     // No scene ends with a classified (pii, phi) input reaching a model step unredacted.
     for (const [k, src] of Object.entries(worldAt(scene, beats.length))) for (const f of /** @type {any} */ (src).feature ? featureFindingsOf(/** @type {any} */ (src).feature, src).filter((/** @type {any} */ x) => x.rule === 'classified-to-model') : []) found.push(`${id} ends with ${k}'s ${f.vars.field} reaching ${f.vars.step} unredacted`);
   }
   if (!runs) found.push('no scene draws a fixture run');
-  report(`every fixture run the scenes draw (${runs}, ${calls} calls) names the kernel that resolved it and each call's resolution, on synthetic values, and no scene ends with a classified input reaching a model unredacted`, found);
+  report(`every fixture run the scenes draw (${runs}, ${calls} calls) names the kernel that resolved it and each call's resolution, ends at the declared outcome it expects, on synthetic values, and no scene ends with a classified input reaching a model unredacted`, found);
 }
 
 // ------------------------------------------------------------------ the repair agent's dock

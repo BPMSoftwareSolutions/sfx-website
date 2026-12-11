@@ -8,7 +8,7 @@ import { drawCircuit, esc, cut } from './draw.js';
 import { drawEstate, estateRunOf } from './estate.js';
 import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
-import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
+import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf, scenarioOf } from './model.js';
 import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, featurePanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
 import { configurationOf, profileOf, providerRequestOf, requestOf, schemaOf, selectsOf } from './declaration.js';
 import { rawCommit, rawFormOf, sourcePanelOf } from './raw.js';
@@ -450,7 +450,8 @@ function commit(S, D) {
     }
     case 'fixture': {
       const j = (/** @type {string} */ t) => JSON.parse(String(t ?? '').trim() || '{}'), fx = S.E.circuits[cap].fixtures ?? {};
-      const ex = { label: String(f.label).trim(), given: j(f['fx-given']), ...(String(f['fx-answers'] ?? '').trim() ? { answers: j(f['fx-answers']) } : {}), expect: f['fx-step'] ? { caught: { step: f['fx-step'], ...(f['fx-side'] ? { side: f['fx-side'] } : {}) } } : { outcome: f['fx-outcome'] || null } };
+      const ex = { label: String(f.label).trim(), given: j(f['fx-given']), ...(String(f['fx-answers'] ?? '').trim() ? { answers: j(f['fx-answers']) } : {}), expect: { outcome: String(f['fx-outcome'] ?? '').trim() } };
+      // A fixture holds only at the declared outcome it names: a run caught off a contract is a failure to repair, never an expectation.
       // A fixture that proves a scenario of the spec is named in that scenario's Examples.
       const sp = S.E.circuits[cap].feature, sc = (sp?.scenarios ?? []).findIndex((/** @type {any} */ x) => x.id === f['fx-proves']);
       const proves = sc < 0 ? [] : [{ verb: 'set', cap, kind: 'capability', field: 'feature', value: { ...sp, scenarios: sp.scenarios.map((/** @type {any} */ x, /** @type {number} */ i) => (i === sc ? { ...x, fixtures: [...new Set([...(x.fixtures ?? []), ex.label])] } : x)) } }];
@@ -553,6 +554,12 @@ function stepOf(S, c, D) {
   if (c.compare) { const has = S.compare.includes(c.compare); return { ...T, compare: has ? S.compare.filter((/** @type {string} */ x) => x !== c.compare) : [...S.compare, c.compare].slice(-2) }; }
   if (c.level) return { ...T, level: S.level === c.level ? null : c.level };
   if (c.keep) return { ...T, keep: { ...S.keep, [c.keep.rule]: c.keep.on } };
+  // Its scenarios: the capability laid out as its whole graph (the edit verb `graph`), the scenario the circuit drew open in it; `kept` lights the
+  // scenarios the kept run passed through.
+  if (c.whole) {
+    const x = scenarioOf(D, S.E, c.whole), L = x.laid ? T : edit(T, [{ verb: 'graph', cap: x.cap }], D), at = x.laid ? (S.E.circuits[S.cap ?? '']?.graph === x.cap ? S.cap : x.cap) : x.scenario;
+    return { ...L, view: 'circuit', cap: at, trail: at === x.cap ? [x.cap] : [x.cap, at], from: S.view === 'estate' ? 'estate' : S.from, sel: null, editor: null, panel: c.kept ? 'graph-kept' : 'graph', form: {} };
+  }
   if (c.open) {
     if (!S.E.circuits[c.open]) return T;
     const i = S.trail.indexOf(c.open);
@@ -758,7 +765,7 @@ export function view(S, D, cache = {}) {
   if (fromReview && S.check) { const r = D.review.checks.rules.find((/** @type {any} */ x) => x.id === S.check); crumbs.push(btn('crumb:check', { go: 'review', check: S.check }, `${icon(D.checks.severity[r.severity].glyph)}<span>${esc(r.short)}</span>`, `crumb${S.view === 'review' ? ' here' : ''}`)); }
   if (S.view === 'mcp' && S.sel) crumbs.push(`<span class="crumb here">${esc(crumbOf(S, D))}</span>`);
   if (S.view === 'providers' && S.sel) crumbs.push(`<span class="crumb here">${esc(pvCrumbOf(S, D))}</span>`);
-  if (ofCap) S.trail.forEach((/** @type {string} */ cap, /** @type {number} */ i) => crumbs.push(btn(`crumb:${i}`, { crumb: i }, `${icon(K.capability.glyph)}<span>${esc(cap)}</span>`, `crumb${i === S.trail.length - 1 && !S.sel && !S.panel && S.view === 'circuit' ? ' here' : ''}`)));
+  if (ofCap) S.trail.forEach((/** @type {string} */ cap, /** @type {number} */ i) => crumbs.push(btn(`crumb:${i}`, { crumb: i }, `${icon(K.capability.glyph)}<span>${esc(scenarioOf(D, S.E, cap).scenario ?? cap)}</span>`, `crumb${i === S.trail.length - 1 && !S.sel && !S.panel && S.view === 'circuit' ? ' here' : ''}`)));
   if (ofCap && S.view !== 'circuit') crumbs.push(`<span class="crumb here">${esc(V[S.view])}</span>`);
   if (ofCap && (S.sel || S.panel)) { const { kind, key } = partOf(S.sel); const word = S.panel ? D.surface.panels[S.panel]?.crumb : `${(K[kind ?? ''] ?? K[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability']).label}${key ? ` · ${key}` : ''}`; crumbs.push(`<span class="crumb here">${esc(word)}</span>`); }
   const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${ofCap && S.E.circuits[S.cap ?? '']?.feature ? btn('top:feature', { act: 'feature' }, `${icon('file')}<span>${esc(T.spec)}</span>`, `tb${S.panel === 'feature' ? ' on' : ''}`) : ''}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(D.surface.agent.repair.open)}</span>`, `tb${S.repair?.open ? ' on' : ''}`)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;

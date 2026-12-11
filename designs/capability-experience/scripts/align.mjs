@@ -3,8 +3,9 @@
  * Holds every capability's UI/UX contract (data/experiences) to what it must align with:
  *   - the capability's contract, as its document keeps it: the experience, authority (id, version, digest), scenario digest, input and
  *     outcome contracts it names; every input field it names; an end for every variant the outcome contract declares, and for unmatched;
- *   - its scenario circuit: a beat for every operation the circuit declares, none for an operation it lacks (unless a kept run executed it,
- *     and the step says ran), every folded step folding into a beat of its own contract, every stage and region it names its component's;
+ *   - its scenario circuit, which is all its scenarios (data/graphs, read with no run; the scenarios the contract names, else every one): a beat
+ *     for every operation of them, none for an operation they lack (unless a kept run executed it, and the step says ran), every scenario it
+ *     names one of its graph's by digest, every finding a step carries one of the vocabulary's (so it has its route), every folded step folding into a beat of its own contract, every stage and region it names its component's;
  *   - every kept run of it (data/timelines): a step for every operation that ran, a child for every call the run's graph made and none for a
  *     step that called nothing;
  *   - the vocabulary (data/kinds): every component and beat kind, and every glyph one of the app's, every emblem an artwork asset the
@@ -16,7 +17,7 @@
  *   import { align, pointers } from './align.mjs';
  *   const A = align(load());   // { problems: string[], notes: Map<capability, string[]>, steps: Map<capability, Map<operation, status>> }
  */
-import { declared, executionsOf } from './model.mjs';
+import { circuitOf, executionsOf } from './model.mjs';
 
 /** @param {ReturnType<typeof import('./model.mjs').load>} M */
 export function align(M) {
@@ -104,7 +105,10 @@ export function align(M) {
       for (const v of r.shows ?? []) show(c, `region ${r.id} shows ${v.label}`, v, { gathers: r.gathers });
     }
     // Its scenario circuit and every kept run of it.
-    const ops = new Map(declared(cap).map((/** @type {any} */ o) => [o.name, o]));
+    const graph = M.graphs.get(c), spans = E.aligns.scenarios?.map((/** @type {any} */ s) => s.id);
+    for (const s of E.aligns.scenarios ?? []) if (graph?.scenarios.find((/** @type {any} */ g) => g.id === s.id)?.digest !== s.digest) problems.push(`${c}: aligns scenario ${s.id} ${s.digest.slice(7, 19)}, which is no scenario of its graph by that digest`);
+    for (const g of graph?.scenarios ?? []) if (spans && !spans.includes(g.id)) note(c, M.kinds.words.otherScenario.replace('{scenario}', g.id).replace('{n}', String(g.operations.length)));
+    const ops = new Map(circuitOf(M, cap, spans).map((/** @type {any} */ o) => [o.name, o]));
     const runs = executionsOf(M, c);
     const ran = new Map(runs.flatMap(({ run, x }) => x.operations.map((/** @type {any} */ o) => [o.id, { run, role: o.role }])));
     const calls = new Set(runs.flatMap(({ x }) => x.operations.filter((/** @type {any} */ o) => o.role === 'call').map((/** @type {any} */ o) => o.id)));
@@ -113,6 +117,7 @@ export function align(M) {
     const named = new Map(E.steps.map((/** @type {any} */ s) => [s.operation, s]));
     if (named.size !== E.steps.length) problems.push(`${c}: a step names an operation twice`);
     for (const s of E.steps) {
+      if (s.finding) { const F = M.kinds.derive.findings[s.finding]; if (F) note(c, `${s.operation}: ${F.says} ${F.route}`); else problems.push(`${c} ${s.operation}: finding ${s.finding} is none of the vocabulary's, so it has no route`); }
       if (!beats.has(s.beat)) problems.push(`${c} ${s.operation}: beat ${s.beat} is none of the vocabulary's`);
       if (ops.has(s.operation)) { if (s.ran) problems.push(`${c} ${s.operation}: says ran, and the declaration has it`); status.set(s.operation, { status: 'holds', says: 'declared' }); }
       else if (s.ran && ran.has(s.operation)) { status.set(s.operation, { status: 'ran', says: `run ${ran.get(s.operation)?.run.short}` }); note(c, `Run ${ran.get(s.operation)?.run.short} executed ${s.operation}, which the current declaration (version ${cap.authority.version}) no longer has. Its beat stands for the run as it ran.`); }

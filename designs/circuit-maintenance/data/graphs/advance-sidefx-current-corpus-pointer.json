@@ -1,0 +1,228 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": {
+  "id": "advance-sidefx-current-corpus-pointer",
+  "digest": "sha256:ea951f2bd2f62f19f31f92d4c91794ddfe64113c4129f65ec64270569f97aae9"
+ },
+ "read": {
+  "at": "2026-12-11T22:32:10.061Z",
+  "model": 34,
+  "version": 12
+ },
+ "root": "advance-sidefx-current-corpus-pointer",
+ "scenarios": [
+  {
+   "id": "advance-sidefx-current-corpus-pointer",
+   "listed": true,
+   "declaredBy": "advance-sidefx-current-corpus-pointer",
+   "digest": "sha256:e2dd71bf5dbc31064a2b6384bb78ae80f8fb5d7056927f6c7ba9eb3ce92a3c89",
+   "input": "sidefx-current-pointer-advancement-record.v1",
+   "ends": "sidefx-current-pointer-advancement-record",
+   "outcome": "sidefx-current-pointer-advancement-record.v1",
+   "terminal": true,
+   "says": [
+    "Given a closed snapshot candidate, the complete expected-current pointer state, and the authority-supplied proposed-next pointer state for one declared scope",
+    "When the current corpus pointer is advanced",
+    "Then exactly the proposed next generation is established or the observed winner is reported without mutation, and generation identity remains authority-owned"
+   ],
+   "authority": {
+    "id": "advance-sidefx-current-corpus-pointer.v1",
+    "digest": "sha256:79db956439a8b5b3ca3f91fe4f4b5203c6a4c83c681cc0e07c9c229126056a3c"
+   },
+   "operations": [
+    {
+     "id": "advance-sidefx-current-corpus-pointer-port",
+     "operationId": "advance-sidefx-current-corpus-pointer-port",
+     "kind": "invoke-port",
+     "port": "advance-sidefx-current-corpus-pointer-port",
+     "through": {
+      "digest": "sha256:1491a1bd6bde0b89e7e782a022db793fcdee7803a8850486b3344de430940c75",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "operation.1",
+     "operationId": "advance-sidefx-current-corpus-pointer.operation.1",
+     "kind": "invoke-scenario",
+     "port": null,
+     "read": "scenario-read",
+     "targetScenarioId": "report-pointer-conflict-without-mutation"
+    },
+    {
+     "id": "operation.2",
+     "operationId": "advance-sidefx-current-corpus-pointer.operation.2",
+     "kind": "invoke-scenario",
+     "port": null,
+     "read": "scenario-read",
+     "targetScenarioId": "refuse-open-pointer-advancement"
+    }
+   ],
+   "outcomes": []
+  },
+  {
+   "id": "report-pointer-conflict-without-mutation",
+   "listed": true,
+   "declaredBy": "advance-sidefx-current-corpus-pointer",
+   "digest": "sha256:9b65ed77b74f5917c7817dd1028649670620b0e5fbe59b7b5440e8be84026db1",
+   "input": "sidefx-current-pointer-advancement-record.v1",
+   "ends": "sidefx-current-pointer-advancement-record",
+   "outcome": "sidefx-current-pointer-advancement-record.v1",
+   "terminal": true,
+   "says": [
+    "Given an expected state that no longer matches the current pointer",
+    "When the advance is attempted",
+    "Then the observed winning generation and snapshot are reported and no state changes"
+   ],
+   "authority": {
+    "id": "report-sidefx-current-pointer-conflict.v1",
+    "digest": null
+   },
+   "operations": [
+    {
+     "id": "report-pointer-conflict-without-mutation-port",
+     "operationId": "report-pointer-conflict-without-mutation-port",
+     "kind": "invoke-port",
+     "port": "report-pointer-conflict-without-mutation-port",
+     "through": {
+      "digest": "sha256:34d731df1bcdb312838f5e022d2c42b80353c42dd2e7c71da5cf45b989ba83b3",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": []
+  },
+  {
+   "id": "refuse-open-pointer-advancement",
+   "listed": true,
+   "declaredBy": "advance-sidefx-current-corpus-pointer",
+   "digest": "sha256:e9b053f1ad90c7cfc6fe7c419d61f7894a830be8a9d74ec4e31f4546eb245276",
+   "input": "sidefx-current-pointer-advancement-record.v1",
+   "ends": "sidefx-current-pointer-advancement-record",
+   "outcome": "sidefx-current-pointer-advancement-record.v1",
+   "terminal": true,
+   "says": [
+    "Given a candidate that is missing, corrupted, open, rejected, or bound to a stale closure receipt",
+    "When the pointer advancement is requested",
+    "Then the current pointer is unchanged and every missing, stale, or rejected subject is returned as a named finding"
+   ],
+   "authority": {
+    "id": "refuse-open-sidefx-pointer-advancement.v1",
+    "digest": null
+   },
+   "operations": [
+    {
+     "id": "refuse-open-pointer-advancement-port",
+     "operationId": "refuse-open-pointer-advancement-port",
+     "kind": "invoke-port",
+     "port": "refuse-open-pointer-advancement-port",
+     "through": {
+      "digest": "sha256:d5671cb1015a1d7b54e9d6eff875b1b3f1117bb0cb3ed2389ae42f76b12882c6",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": []
+  }
+ ],
+ "transitions": [],
+ "sej": {
+  "advance-sidefx-current-corpus-pointer": {
+   "id": "advance-sidefx-current-corpus-pointer",
+   "intent": "When the current corpus pointer is advanced",
+   "given": [],
+   "steps": [
+    {
+     "name": "advance-sidefx-current-corpus-pointer-port",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "operation.1",
+     "runs": "report-pointer-conflict-without-mutation"
+    },
+    {
+     "name": "operation.2",
+     "runs": "refuse-open-pointer-advancement"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SIDEFX_CURRENT_POINTER_ADVANCEMENT_RECORD",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "operation.2.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SIDEFX_CURRENT_POINTER_ADVANCEMENT_RECORD"
+      }
+     }
+    }
+   ]
+  },
+  "report-pointer-conflict-without-mutation": {
+   "id": "report-pointer-conflict-without-mutation",
+   "intent": "When the advance is attempted",
+   "given": [],
+   "steps": [
+    {
+     "name": "report-pointer-conflict-without-mutation-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SIDEFX_CURRENT_POINTER_ADVANCEMENT_RECORD",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "report-pointer-conflict-without-mutation-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SIDEFX_CURRENT_POINTER_ADVANCEMENT_RECORD"
+      }
+     }
+    }
+   ]
+  },
+  "refuse-open-pointer-advancement": {
+   "id": "refuse-open-pointer-advancement",
+   "intent": "When the pointer advancement is requested",
+   "given": [],
+   "steps": [
+    {
+     "name": "refuse-open-pointer-advancement-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "SIDEFX_CURRENT_POINTER_ADVANCEMENT_RECORD",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "refuse-open-pointer-advancement-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "SIDEFX_CURRENT_POINTER_ADVANCEMENT_RECORD"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

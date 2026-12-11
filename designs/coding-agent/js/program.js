@@ -154,7 +154,8 @@ export const kernelOfSource = (ctx, src) => {
 export const runsOf = (ctx, src) => {
   const world = Object.fromEntries(Object.values(ctx.D.programs).map((/** @type {any} */ Q) => [Q.id, sourceAtRev(ctx, Q, Q.revisions.at(-1).n)]));
   const o = { world, kernels: ctx.D.kernels, kernel: kernelOfSource(ctx, src) };
-  return (src.examples ?? []).filter((/** @type {any} */ e) => e.expect || !src.examples.some((/** @type {any} */ x) => x.expect)).map((/** @type {any} */ e) => fixtureRunOf(src, e, o));
+  // Every fixture is a real execution through the kernel and names the declared outcome it holds at; a caught run never holds.
+  return (src.examples ?? []).map((/** @type {any} */ e) => fixtureRunOf(src, e, o));
 };
 /** @param {any} ctx @param {any} P @param {number} n */
 const fixturesOf = (ctx, P, n) => runsOf(ctx, sourceAtRev(ctx, P, n));

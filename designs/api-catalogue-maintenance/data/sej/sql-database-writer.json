@@ -135,6 +135,9 @@
           "rolledBack": false,
           "refused": null
         }
+      },
+      "expect": {
+        "outcome": "WRITTEN"
       }
     }
   ],

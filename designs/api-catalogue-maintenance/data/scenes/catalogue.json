@@ -253,6 +253,9 @@
                         "target": "read-mcp-catalog",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],

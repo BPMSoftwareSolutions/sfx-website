@@ -78,6 +78,9 @@
               "target": "compare-kernel-evidence",
               "returned": true
             }
+          },
+          "expect": {
+            "outcome": "RETURNED"
           }
         }
       ],

@@ -289,8 +289,10 @@
             "add",
             "set",
             "remove",
-            "create"
-          ]
+            "create",
+            "graph"
+          ],
+          "description": "graph: the capability laid out as its whole scenario graph (data/graphs), every scenario a circuit of its own created from its SEJ."
         },
         "cap": {
           "type": "string",

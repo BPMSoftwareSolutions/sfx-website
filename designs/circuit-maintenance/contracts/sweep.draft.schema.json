@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/sweep.draft.json",
+  "title": "The repair agent's sweep across both designations",
+  "description": "data/sweep.json, read by scripts/sweep-read.mjs: each designation a capability lives in (the estate database's, read through /workspace/circuits, and the API catalogue's, read through /workspace/host-catalog/active), how many capabilities it holds and how its operations are placed by kind, and each declaration finding class (data/repairs.json classes) with its count per designation and real examples by identity and digest. View data only. `worked` is what the design authors beside the read: the source of one example per class, the piece of its feature spec a repair is scaffolded from, and its fixtures, so a repair is shown as SEJ before and after and proved through a kernel. The owner, 2026-12-11: “Make sure the scenes covers cases 1 through 6 as well as 'What the design needs'”.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "read", "designations", "findings", "unbound", "worked"],
+  "properties": {
+    "$schema": { "const": "../contracts/sweep.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "at", "from"],
+      "properties": { "tool": { "type": "string" }, "at": { "type": "string", "format": "date" }, "from": { "type": "array", "items": { "type": "string" } } }
+    },
+    "designations": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "store", "capabilities"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "store": { "enum": ["estate", "catalogue"] },
+          "capabilities": { "type": "integer", "minimum": 0 },
+          "operations": { "type": "object", "description": "The current model's operations by kind; invoke-port-unbound an invoke-port bound to no port.", "additionalProperties": { "type": "integer", "minimum": 0 } },
+          "generation": { "type": "integer", "minimum": 1 },
+          "routes": { "type": "integer", "minimum": 0 },
+          "shared": { "type": "array", "description": "Capabilities that are in this designation and an estate one too.", "items": { "type": "string" } }
+        },
+        "if": { "properties": { "store": { "const": "catalogue" } } },
+        "then": { "required": ["generation", "routes"] }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["class", "designation", "count", "examples"],
+        "properties": {
+          "class": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "designation": { "type": "string" },
+          "count": { "type": "integer", "minimum": 1 },
+          "examples": { "type": "array", "items": { "$ref": "#/$defs/example" } },
+          "platform": { "type": "integer", "description": "How many are a provider's platform implementation registered as a capability." },
+          "noScenario": { "type": "integer", "description": "How many hold no scenario at all." },
+          "unresolved": { "type": "integer", "description": "How many name an input contract or execution authority the estate never resolved." },
+          "most": { "type": "integer", "description": "The most scenarios one capability lists." }
+        }
+      }
+    },
+    "unbound": {
+      "type": "array",
+      "description": "Every invoke-port the estate keeps bound to no port, by its execution authority: none is in a current capability.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["authority", "namespace", "digest", "operation"],
+        "properties": { "authority": { "type": "string" }, "namespace": { "type": "string" }, "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "operation": { "type": ["string", "null"] } }
+      }
+    },
+    "worked": {
+      "type": "object",
+      "description": "One worked repair per class, by the class.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "designation"],
+        "properties": {
+          "key": { "type": "string" },
+          "designation": { "type": "string" },
+          "before": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json", "description": "The capability's source as the estate holds it." },
+          "spec": { "type": "string", "minLength": 1, "description": "The piece of its canonical feature spec the repair is scaffolded from, as Gherkin." },
+          "scaffold": { "type": "object", "description": "That piece, as js/from-sej.js scaffoldSej takes it: given, calls, outcomes." },
+          "providers": { "type": "array", "items": { "type": "object" } },
+          "fixtures": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["label", "given", "expect"] } },
+          "at": { "type": "array", "minItems": 1, "description": "Where the finding stands in the source: pointers that are empty while it stands.", "items": { "type": "string", "pattern": "^/" } },
+          "read": { "type": "object", "additionalProperties": false, "required": ["before", "after"], "description": "What the read publishes today, and once the reader reads the field.", "properties": { "before": {}, "after": {} } },
+          "drawn": { "type": "object", "description": "The SEJ the rule draws from what is read." }
+        },
+        "dependentRequired": { "scaffold": ["before", "spec", "fixtures", "at"] }
+      }
+    }
+  },
+  "$defs": {
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "digest"],
+      "properties": {
+        "id": { "type": "string" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "operation": { "type": "string" },
+        "provider": { "type": "string" },
+        "scenarios": { "type": "integer" }
+      }
+    }
+  }
+}

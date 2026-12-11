@@ -1286,79 +1286,8 @@
           ]
         },
         {
-          "id": "fx-sku",
-          "say": "The third sends the stock number as a number. It expects to be caught at the Java provider's request, so that class is never called.",
-          "do": [
-            {
-              "click": "fx:add"
-            },
-            {
-              "wait": 500
-            },
-            {
-              "type": "input:label",
-              "text": "A stock number sent as a number"
-            },
-            {
-              "type": "input:fx-given",
-              "text": "{\"subject\":\"Charged twice for March\",\"body\":\"Two identical charges on the 3rd.\",\"invoiceId\":\"in_3QvB8nTx2LkP\",\"sku\":10442,\"ticker\":\"MCD\"}"
-            },
-            {
-              "type": "input:fx-answers",
-              "text": "{\"triage\":{\"route\":\"QUEUE\",\"queue\":\"BILLING\",\"category\":\"billing\",\"urgency\":\"normal\"},\"late-fee\":{\"Status\":\"FeeDue\",\"Fee\":15.45,\"Owed\":1858.05}}"
-            },
-            {
-              "type": "input:fx-step",
-              "text": "reorder"
-            },
-            {
-              "click": "opt:fx-side:request"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "wait": 700
-            }
-          ],
-          "sej": [
-            {
-              "source": "review-customer-account",
-              "example": {
-                "label": "A stock number sent as a number",
-                "given": {
-                  "subject": "Charged twice for March",
-                  "body": "Two identical charges on the 3rd.",
-                  "invoiceId": "in_3QvB8nTx2LkP",
-                  "sku": 10442,
-                  "ticker": "MCD"
-                },
-                "answers": {
-                  "triage": {
-                    "route": "QUEUE",
-                    "queue": "BILLING",
-                    "category": "billing",
-                    "urgency": "normal"
-                  },
-                  "late-fee": {
-                    "Status": "FeeDue",
-                    "Fee": 15.45,
-                    "Owed": 1858.05
-                  }
-                },
-                "expect": {
-                  "caught": {
-                    "step": "reorder",
-                    "side": "request"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
           "id": "fx-run",
-          "say": "Now we run the fixtures. Every request is held to its provider's contract and every mocked answer to its own. Two end where their scenarios say, and the third is caught at the Java request.",
+          "say": "Now we run the fixtures, each through the kernels with only the providers' answers mocked. Every request is held to its provider's contract and every mocked answer to its own. Both end at the outcomes their scenarios declare.",
           "do": [
             {
               "click": "fx:run"
@@ -1372,11 +1301,11 @@
           ]
         },
         {
-          "id": "fx-caught",
-          "say": "Open the one that was caught. The circuit lights up to the Java provider's port in red, and the provider stays dark.",
+          "id": "fx-kernels",
+          "say": "Open the one where nothing is due. Each call goes out through its port to the kernel that resolves it, Java's among them. The run ends standard, as its scenario says.",
           "do": [
             {
-              "click": "fx:a-stock-number-sent-as-a-number"
+              "click": "fx:nothing-due"
             },
             {
               "wait": 2200

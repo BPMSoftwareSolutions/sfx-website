@@ -59,22 +59,28 @@ export function newrunView(S, D, t) {
     const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false });
     out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);
   }
-  // A fork runs first on its source run's fixture, virtually, in the dock's world (js/dock.js), so each provider that is a capability there holds
-  // the request it is sent to what it takes: this form's bindings, each call answered with the status that run's evidence testifies for it.
+  // A fork runs first on its source run's fixture, virtually, in the dock's world (js/dock.js), its approved repairs applied, so each provider
+  // that is a capability there holds the request it is sent to what it takes: this form's bindings, each call answered from data/forks.json.
   const RW = repairWorldOf(S, D);
   if (sub.c && sub.src && RW[sub.cap]) {
     const ops = inspected(S, D, sub.src.id, S.now).execs[0]?.ops ?? [];
     // Its source is the dock's world's (each step's provider and carrier), with this form's bindings over the providers.
     const source = { ...RW[sub.cap], steps: RW[sub.cap].steps.map((/** @type {any} */ s) => ({ ...s, provider: sub.bindings[s.name] ?? s.provider })) };
-    // Its synthetic fixture (data/forks.json), each answer's status the one the source run testified for that call.
-    const F = D.forks?.forks?.[sub.cap] ?? { given: sub.src.input ?? {}, answers: {} };
+    // Its fixture (data/forks.json): each answer as the source run recorded it, or made up for a call that run never made, verbatim. Each
+    // call's execution status is the evidence's, shown beside its answer, never written into it.
+    const F = D.forks?.forks?.[sub.cap] ?? { answered: {}, fixture: { given: sub.src.input ?? {}, answers: {} } };
     const testified = Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, o.event.payload.status]));
     // Resolved through a kernel, as a real run is: the one this form pins, else the one its providers' profiles select, else the first the host keeps.
     const K = D.cm.kernels, pin = String(S.form[`nr:kernel:${t.id}`] ?? '').trim().toLowerCase();
     const kernel = K.kernels.find((/** @type {any} */ k) => pin && (k.id === pin || k.word.toLowerCase() === pin))?.id
       ?? source.steps.map((/** @type {any} */ s) => K.profiles?.[s.provider]?.kernel).find(Boolean);
-    const run = fixtureRunOf(source, { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: F.given, answers: Object.fromEntries(Object.entries(testified).map(([k, status]) => [k, { ...(F.answers?.[k] ?? {}), status }])) }, { kernels: K, kernel, world: RW });
-    out.push(`<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(D.cm.fixture.title)}</h4><p class="note tone-cyan" data-t="nr:synthetic">${icon('flask')}${esc(N.fixtureSynthetic)}</p>${fixtureHtmlOf(run, { D: D.cm, W: D.cm.fixture, paint: (l, x) => paintOf(D, l, x), icon, kernels: K.kernels })}</div>`);
+    // It is a real execution through the kernel, only the providers' answers mocked, and it holds only at a declared outcome: the one the source
+    // run's evidence testifies it returned, else the fixture's own. A run caught off a contract never holds; testing takes no refusal as a pass.
+    const ended = W.byId.get(sub.src.id)?.outcome?.variant;
+    const expect = ended && (source.outcomes ?? []).some((/** @type {any} */ o) => o.id === ended) ? { outcome: ended } : F.fixture.expect;
+    const run = fixtureRunOf(source, { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: F.fixture.given, answers: F.fixture.answers ?? {}, expect }, { kernels: K, kernel, world: RW });
+    const beside = source.steps.map((/** @type {any} */ s) => `<li><code>${esc(s.name)}</code>${testified[s.name] ? pill(testified[s.name], toneOf(testified[s.name])) : pill(N.notCalled, 'plain')}${F.answered?.[s.name] ? pill(N.answered[F.answered[s.name]], F.answered[s.name] === 'recorded' ? 'cyan' : 'amber') : ''}</li>`).join('');
+    out.push(`<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(D.cm.fixture.title)}</h4><p class="note tone-cyan" data-t="nr:synthetic">${icon('flask')}${esc(N.fixtureSynthetic)}</p><h5>${icon('rows')}${esc(N.testimony)}</h5><ul class="nr-testimony" data-t="nr:testimony">${beside}</ul>${fixtureHtmlOf(run, { D: D.cm, W: D.cm.fixture, paint: (l, x) => paintOf(D, l, x), icon, kernels: K.kernels })}</div>`);
   }
   out.push(`<div class="nr-go">${t.mode === 'play' ? btn('nr:play', { play: true }, `${icon('play')}<span>${esc(N.modes.play.word)}</span>`, 'tb primary', { off: !t.source }) : t.mode === 'replay' ? btn('nr:replay', { replay: true }, `${icon('replay')}<span>${esc(N.modes.replay.word)}</span>`, 'tb primary', { off: !t.source }) : btn('nr:submit', { submit: true }, `${icon('play')}<span>${esc(N.modes[t.mode].word)}</span>`, 'tb primary', { off: !sub.cap || !!sub.parseError, key: 'Ctrl+Enter' })}
     <label class="chk" data-t="nr:lose-l">${btn('nr:lose', { lose: !t.lose }, icon(t.lose ? 'check' : 'minus'), `ck-b${t.lose ? ' on' : ''}`, { pressed: !!t.lose, title: N.loseTitle })}<span>${esc(N.lose)}</span></label>

@@ -78,6 +78,9 @@
               "target": "verify-application-behavior",
               "returned": true
             }
+          },
+          "expect": {
+            "outcome": "RETURNED"
           }
         }
       ],

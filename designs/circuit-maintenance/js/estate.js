@@ -7,7 +7,7 @@
  */
 import { drawCircuit, esc, cut, glyph } from './draw.js';
 import { layoutCircuit } from './layout.js';
-import { fill, flatten, live, runOf } from './model.js';
+import { fill, flatten, live, runOf, scenarioOf } from './model.js';
 import { lightsOf } from './lights.js';
 
 /** @param {any} v */
@@ -94,11 +94,13 @@ export function drawEstate(S, D) {
     const own = c ? worst.r : null;
     const lights = own && ch.lay ? lightsOf(S.E, D, ch.cap, own, null) : new Map();
     const words = W.ends[ch.end];
-    out.push(`<g class="chip end-${ch.end}" style="--i:${i}" data-t="chip:${esc(ch.cap)}" data-cmd="${cmd({ open: ch.cap })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { id: ch.cap, end: fill(words, { id: own ? own.outcome.id : first.outcome.id }) }))}">`);
+    // The chip names the scenario its circuit draws when its capability has more than one, and how many.
+    const sx = scenarioOf(D, S.E, ch.cap), many = sx.scenarios.length > 1, said = many ? fill(W.scenario, { scenario: sx.scenario, n: sx.scenarios.length, cap: sx.cap }) : ch.cap;
+    out.push(`<g class="chip end-${ch.end}" style="--i:${i}" data-t="chip:${esc(ch.cap)}" data-cmd="${cmd({ open: ch.cap })}" tabindex="0" role="button" aria-label="${esc(fill(W.chipAria, { id: said, end: fill(words, { id: own ? own.outcome.id : first.outcome.id }) }))}">${many ? `<title>${esc(said)}</title>` : ''}`);
     out.push(`<rect class="chip-box" x="${ch.x}" y="${ch.y}" width="${ch.w}" height="${ch.h}" rx="12"/>`);
     if (c?.emblem) out.push(`<image href="${esc(fill(D.look.art, { sha256: c.emblem.sha256 }))}" x="${ch.x + 10}" y="${ch.y + 7}" width="22" height="22"/>`);
     else out.push(glyph(D.kinds.kinds.capability.glyph, ch.x + 12, ch.y + 9, 18, 'chip-g'));
-    out.push(`<text class="chip-name" x="${ch.x + 40}" y="${ch.y + 23}">${esc(cut(ch.cap, ch.w - 140, 14))}</text>`);
+    out.push(`<text class="chip-name" x="${ch.x + 40}" y="${ch.y + 23}">${esc(cut(many ? fill(W.scenarioName, { scenario: sx.scenario, n: sx.scenarios.length }) : ch.cap, ch.w - 140, 14))}</text>`);
     out.push(`<text class="chip-go" x="${ch.x + ch.w - 12}" y="${ch.y + 22}" text-anchor="end">${esc(W.maintain)}</text>`);
     if (ch.lay) out.push(`<svg x="${ch.x + L.chip.inset}" y="${ch.y + L.chip.head}" width="${ch.w - L.chip.inset * 2}" height="${L.chip.body}" viewBox="0 0 ${ch.lay.w} ${ch.lay.h}" preserveAspectRatio="xMidYMid meet">${drawCircuit(ch.lay, { D, c, cap: ch.cap, mini: true, lights }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>`);
     const endId = own ? own.outcome.id : first.outcome.id;

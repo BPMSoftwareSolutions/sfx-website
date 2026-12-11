@@ -44,13 +44,31 @@
             },
             {
               "type": "input:feature",
-              "text": "      | CAPITAL_HEAVY | success        | 40 percent or more of operating cash goes to capital spending   |            |\n    And it calls its providers\n      | step            | provider                        | kind       | takes  | spec                            | what it is asked for                                        |\n      | read-statements | read-yahoo-financial-statements | capability | ticker | read-yahoo-financial-statements | the company's balance sheet, income statement and cash flow |\n\n  @scenario:light @status:proposed-for-review\n",
+              "text": "      | CAPITAL_HEAVY | success        | 40 percent or more of operating cash goes to capital spending   |            |\n      | NO_STATEMENTS | failure        | The reader holds no statements for the company                  |            |\n",
               "paste": true,
               "append": true
             },
             {
               "type": "input:feature",
-              "text": "  Scenario: A company that funds itself is capital light\n    Given McDonald's latest annual statements\n    When capital spending is worked out as a share of operating cash\n    Then the share is 3034 basis points\n    And it ends CAPITAL_LIGHT\n\n  @slo:statements-read\n  Scenario: its statements-read service level is met\n    Given the service level:\n      | SLI                                                          | SLO target | baseline | measures             |\n      | p95 time of the statements read, from the call to its answer | under 8 s  | proposed | step:read-statements |\n",
+              "text": "    And it calls its providers\n      | step            | provider                        | kind       | takes  | spec                            | what it is asked for                                        |\n      | read-statements | read-yahoo-financial-statements | capability | ticker | read-yahoo-financial-statements | the company's balance sheet, income statement and cash flow |\n\n  @scenario:light @status:proposed-for-review\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "  Scenario: A company that funds itself is capital light\n    Given McDonald's latest annual statements\n    When capital spending is worked out as a share of operating cash\n    Then the share is 3034 basis points\n    And it ends CAPITAL_LIGHT\n\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "  @scenario:unlisted @status:proposed-for-review\n  Scenario: A company the reader holds no statements for ends without a share\n    Given a ticker the reader holds no statements for\n    When its latest statements are read\n    Then the reader answers that it has none\n    And it ends NO_STATEMENTS\n\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "  @slo:statements-read\n  Scenario: its statements-read service level is met\n    Given the service level:\n      | SLI                                                          | SLO target | baseline | measures             |\n      | p95 time of the statements read, from the call to its answer | under 8 s  | proposed | step:read-statements |\n",
               "paste": true,
               "append": true
             },
@@ -61,7 +79,7 @@
         },
         {
           "id": "name",
-          "say": "Resolving it scaffolds the first expressions from the spec. The circuit appears with the reader's call and the two outcomes it still has to decide.",
+          "say": "Resolving it scaffolds the first expressions from the spec. The circuit appears with the reader's call and the three outcomes it still has to decide.",
           "do": [
             {
               "click": "ok"
@@ -105,6 +123,11 @@
                     "id": "CAPITAL_HEAVY",
                     "classification": "success",
                     "says": "40 percent or more of operating cash goes to capital spending"
+                  },
+                  {
+                    "id": "NO_STATEMENTS",
+                    "classification": "failure",
+                    "says": "The reader holds no statements for the company"
                   }
                 ],
                 "providers": [
@@ -133,6 +156,21 @@
                     "then": [
                       "the share is 3034 basis points",
                       "it ends CAPITAL_LIGHT"
+                    ]
+                  },
+                  {
+                    "id": "unlisted",
+                    "title": "A company the reader holds no statements for ends without a share",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "a ticker the reader holds no statements for"
+                    ],
+                    "when": [
+                      "its latest statements are read"
+                    ],
+                    "then": [
+                      "the reader answers that it has none",
+                      "it ends NO_STATEMENTS"
                     ]
                   }
                 ],
@@ -456,6 +494,64 @@
           ]
         },
         {
+          "id": "none-add",
+          "say": "The third outcome is a failure the spec names. The reader declares an answer for a company it holds no statements for, and we decide on that.",
+          "do": [
+            {
+              "click": "variant:NO_STATEMENTS"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "say": "It's selected when the reader's status says it has no statements. On that answer the preview is true, so the failure is the capability's own decision.",
+          "do": [
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"read-statements.status\"},\"right\":{\"op\":\"literal\",\"value\":\"NO_STATEMENTS\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"read-statements\":{\"status\":\"NO_STATEMENTS\"}}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "change": "/outcomes/NO_STATEMENTS/when",
+              "to": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "read-statements.status"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "NO_STATEMENTS"
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "spec-link",
           "say": "Click the light outcome and its expression opens beside the line of the spec it comes from. That's the link from what the spec says to what the expression decides.",
           "do": [
@@ -514,7 +610,7 @@
             },
             {
               "type": "input:outcome",
-              "text": "CAPITAL_LIGHT or CAPITAL_HEAVY, with the share in basis points."
+              "text": "CAPITAL_LIGHT or CAPITAL_HEAVY, with the share in basis points, or NO_STATEMENTS when the reader holds none."
             },
             {
               "type": "input:inquiry-1",
@@ -810,8 +906,8 @@
           ]
         },
         {
-          "id": "fx-number",
-          "say": "The second sends the ticker as a number. Its request has to be caught at the reader's contract, before the reader is ever called.",
+          "id": "fx-unlisted",
+          "say": "The second is a ticker the reader holds no statements for. Its mocked answer is the reader's own failure answer, and it expects the no statements outcome. We run it and it goes red, because the share step refuses to divide by nothing.",
           "do": [
             {
               "click": "fx:add"
@@ -821,135 +917,174 @@
             },
             {
               "type": "input:label",
-              "text": "A ticker sent as a number"
+              "text": "A ticker with no statements"
             },
             {
               "type": "input:fx-given",
-              "text": "{\"ticker\": 42}"
+              "text": "{\"ticker\": \"ZZZZ\"}"
             },
             {
               "type": "input:fx-answers",
-              "text": "{}"
+              "text": "{\"read-statements\":{\"status\":\"NO_STATEMENTS\",\"ticker\":\"ZZZZ\",\"companyName\":\"\",\"currency\":\"USD\",\"periods\":[],\"income\":{\"netIncome\":[]},\"cashFlow\":{\"operatingCashFlow\":[],\"capitalExpenditure\":[],\"dividendsPaid\":[]},\"sources\":[]}}"
             },
             {
-              "type": "input:fx-step",
-              "text": "read-statements"
+              "type": "input:fx-outcome",
+              "text": "NO_STATEMENTS"
             },
             {
-              "click": "opt:fx-side:request"
+              "click": "opt:fx-proves:unlisted"
             },
             {
               "click": "ok"
             },
             {
               "wait": 700
-            }
-          ],
-          "sej": [
+            },
             {
-              "source": "assess-capital-intensity",
-              "example": {
-                "label": "A ticker sent as a number",
-                "given": {
-                  "ticker": 42
-                },
-                "answers": {},
-                "expect": {
-                  "caught": {
-                    "step": "read-statements",
-                    "side": "request"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "fx-short",
-          "say": "The third mocks an answer with no capital spending in it. That payload breaks what the reader answers, so it has to be caught at the answer.",
-          "do": [
+              "click": "fx:run"
+            },
             {
-              "click": "fx:add"
+              "wait": 2200
+            },
+            {
+              "click": "fx:a-ticker-with-no-statements"
+            },
+            {
+              "wait": 2200
+            },
+            {
+              "click": "operation:work-share"
             },
             {
               "wait": 500
             },
             {
-              "type": "input:label",
-              "text": "An answer with no capital spending"
+              "click": "act:sej"
             },
             {
-              "type": "input:fx-given",
-              "text": "{\"ticker\": \"MCD\"}"
+              "wait": 600
             },
             {
-              "type": "input:fx-answers",
-              "text": "{\"read-statements\": {\"status\": \"STATEMENTS_READ\", \"ticker\": \"MCD\", \"companyName\": \"McDonald's Corporation\", \"currency\": \"USD\", \"periods\": [\"FY2025\", \"FY2024\", \"FY2023\"], \"income\": {\"netIncome\": [8560000000, 8223000000, 8469000000]}, \"cashFlow\": {\"operatingCashFlow\": [10050000000, 9447000000, 9612000000], \"dividendsPaid\": [-5010000000, -4870000000, -4533000000]}, \"sources\": [\"Income statement FY2025\", \"Cash flow statement FY2025\", \"Balance sheet FY2025\"]}}"
+              "type": "input:sej",
+              "text": "{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"read-statements.status\"},\"right\":{\"op\":\"literal\",\"value\":\"STATEMENTS_READ\"}},\"then\":{\"op\":\"let\",\"bindings\":{\"cfo\":{\"op\":\"path\",\"path\":\"read-statements.cashFlow.operatingCashFlow.0\"},\"capex\":{\"op\":\"subtract\",\"left\":{\"op\":\"literal\",\"value\":0},\"right\":{\"op\":\"path\",\"path\":\"read-statements.cashFlow.capitalExpenditure.0\"}}},\"value\":{\"op\":\"divide\",\"left\":{\"op\":\"multiply\",\"left\":{\"op\":\"path\",\"from\":\"capex\",\"path\":\"\"},\"right\":{\"op\":\"literal\",\"value\":10000}},\"right\":{\"op\":\"path\",\"from\":\"cfo\",\"path\":\"\"}}},\"else\":{\"op\":\"literal\",\"value\":null}}"
             },
             {
-              "type": "input:fx-step",
-              "text": "read-statements"
+              "type": "input:sejInput",
+              "text": "{\"read-statements\":{\"status\":\"NO_STATEMENTS\",\"cashFlow\":{\"operatingCashFlow\":[],\"capitalExpenditure\":[]}}}"
             },
             {
-              "click": "opt:fx-side:answer"
+              "wait": 1500
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "hover": "sej-before"
             },
             {
               "click": "ok"
             },
             {
-              "wait": 700
+              "wait": 900
             }
           ],
           "sej": [
             {
               "source": "assess-capital-intensity",
               "example": {
-                "label": "An answer with no capital spending",
+                "label": "A ticker with no statements",
                 "given": {
-                  "ticker": "MCD"
+                  "ticker": "ZZZZ"
                 },
                 "answers": {
                   "read-statements": {
-                    "status": "STATEMENTS_READ",
-                    "ticker": "MCD",
-                    "companyName": "McDonald's Corporation",
+                    "status": "NO_STATEMENTS",
+                    "ticker": "ZZZZ",
+                    "companyName": "",
                     "currency": "USD",
-                    "periods": [
-                      "FY2025",
-                      "FY2024",
-                      "FY2023"
-                    ],
+                    "periods": [],
                     "income": {
-                      "netIncome": [
-                        8560000000,
-                        8223000000,
-                        8469000000
-                      ]
+                      "netIncome": []
                     },
                     "cashFlow": {
-                      "operatingCashFlow": [
-                        10050000000,
-                        9447000000,
-                        9612000000
-                      ],
-                      "dividendsPaid": [
-                        -5010000000,
-                        -4870000000,
-                        -4533000000
-                      ]
+                      "operatingCashFlow": [],
+                      "capitalExpenditure": [],
+                      "dividendsPaid": []
                     },
-                    "sources": [
-                      "Income statement FY2025",
-                      "Cash flow statement FY2025",
-                      "Balance sheet FY2025"
-                    ]
+                    "sources": []
                   }
                 },
                 "expect": {
-                  "caught": {
-                    "step": "read-statements",
-                    "side": "answer"
+                  "outcome": "NO_STATEMENTS"
+                }
+              }
+            },
+            {
+              "source": "assess-capital-intensity",
+              "change": "/feature/scenarios/1/fixtures",
+              "to": [
+                "A ticker with no statements"
+              ]
+            },
+            {
+              "source": "assess-capital-intensity",
+              "change": "/steps/work-share/expression",
+              "to": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "read-statements.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "STATEMENTS_READ"
                   }
+                },
+                "then": {
+                  "op": "let",
+                  "bindings": {
+                    "cfo": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.operatingCashFlow.0"
+                    },
+                    "capex": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "read-statements.cashFlow.capitalExpenditure.0"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "divide",
+                    "left": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "path",
+                        "from": "capex",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 10000
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "cfo",
+                      "path": ""
+                    }
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": null
                 }
               }
             }
@@ -957,8 +1092,14 @@
         },
         {
           "id": "fx-run",
-          "say": "Now we run all three with every provider mocked. McDonald's goes out through the reader's port, comes back with its mocked answer and ends light. Each request and each answer is held to the reader's contracts.",
+          "say": "We mended the share so it only works out a share once the statements are read. Now we run both again through the kernel, with only the reader's answer mocked. Each request and answer is held to the reader's contracts.",
           "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
             {
               "click": "fx:run"
             },
@@ -971,11 +1112,11 @@
           ]
         },
         {
-          "id": "fx-caught",
-          "say": "Here's the run on the number. Its request breaks what the reader takes, so its port lights red and the reader stays dark. All three fixtures end the way we expected.",
+          "id": "fx-held",
+          "say": "Here's the ticker with no statements again. The reader's failure answer holds its contract, and the share is left empty. The run ends at no statements, the failure it expects, so both fixtures hold.",
           "do": [
             {
-              "click": "fx:a-ticker-sent-as-a-number"
+              "click": "fx:a-ticker-with-no-statements"
             },
             {
               "wait": 2200

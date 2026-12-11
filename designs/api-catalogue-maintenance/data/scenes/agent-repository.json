@@ -245,6 +245,9 @@
                         "target": "derive-circuit-group",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -389,6 +392,9 @@
                         "target": "verify-application-behavior",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -533,6 +539,9 @@
                         "target": "open-pull-request",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],

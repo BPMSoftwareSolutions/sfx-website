@@ -387,6 +387,16 @@
               "id": "NOT_RUN",
               "classification": "failure",
               "about": "An example did not end, so the file is not held to what it did."
+            },
+            {
+              "id": "INVALID_REQUEST",
+              "classification": "failure",
+              "about": "The digest is not one the file can be held by, so the port is never called."
+            },
+            {
+              "id": "PORT_FAILED",
+              "classification": "failure",
+              "about": "The port could not start the runtime, so nothing ran."
             }
           ]
         },
@@ -399,13 +409,13 @@
       },
       "pasted": [
         "The digest pasted with its prefix",
-        "The port answering with no runtime"
+        "The port can't start its runtime"
       ],
       "fixturesFrom": {
         "The triage file on its eight examples": "coding-agent/node#differs",
         "An example that never ends": "coding-agent/node#differs",
         "The digest pasted with its prefix": "coding-agent/node#differs",
-        "The port answering with no runtime": "coding-agent/node#differs",
+        "The port can't start its runtime": "coding-agent/node#differs",
         "The warehouse service run as its own application": "coding-agent/repository#same",
         "The live circuit's tests on its code as it was": "coding-agent/reuse#proposed"
       },
@@ -582,7 +592,156 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
-      }
+      },
+      "repairs": [
+        {
+          "after": "The digest pasted with its prefix",
+          "parts": [
+            {
+              "step": "run",
+              "was": {
+                "name": "run",
+                "provider": "sfx-api-run-language-port.v1",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "examples"
+                  },
+                  "as": "example",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "language": {
+                        "op": "path",
+                        "path": "language"
+                      },
+                      "entry": {
+                        "op": "object",
+                        "fields": {
+                          "module": {
+                            "op": "path",
+                            "path": "file"
+                          },
+                          "export": {
+                            "op": "path",
+                            "path": "export"
+                          }
+                        }
+                      },
+                      "digest": {
+                        "op": "path",
+                        "path": "sha256"
+                      },
+                      "arguments": {
+                        "op": "path",
+                        "from": "example",
+                        "path": "args"
+                      },
+                      "network": {
+                        "op": "literal",
+                        "value": "none"
+                      },
+                      "answers": {
+                        "op": "path",
+                        "from": "example",
+                        "path": "answers"
+                      }
+                    }
+                  }
+                },
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "examples"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "array"
+                  }
+                }
+              }
+            },
+            {
+              "step": "ended",
+              "was": {
+                "name": "ended",
+                "expression": {
+                  "op": "map",
+                  "from": {
+                    "op": "path",
+                    "path": "ran.results"
+                  },
+                  "as": "ran",
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "id": {
+                        "op": "path",
+                        "from": "ran",
+                        "path": "id"
+                      },
+                      "outcome": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "from": "ran",
+                          "path": "timedOut"
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "TIMED_OUT"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "from": "ran",
+                                "path": "raised"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "null"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "RETURNED"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": "RAISED"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "outcome": "INVALID_REQUEST"
+            }
+          ]
+        },
+        {
+          "after": "The port can't start its runtime",
+          "parts": [
+            {
+              "outcome": "PORT_FAILED"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "compare-kernel-evidence",
@@ -844,6 +1003,11 @@
               "id": "REFUSED",
               "classification": "failure",
               "about": "The exchange did not create the pull request."
+            },
+            {
+              "id": "ALREADY_OPEN",
+              "classification": "failure",
+              "about": "A pull request for the branch is already open, so no second one is opened."
             }
           ]
         },
@@ -881,10 +1045,20 @@
         "Parity holds and the exchange creates it": "coding-agent/reuse#proposed",
         "A test ends differently, so it opens as a draft": "coding-agent/reuse#tests",
         "The exchange refuses the credential": "coding-agent/reuse#pr",
-        "The exchange answering with no status": "coding-agent/reuse#proposed"
+        "A pull request for the branch is already open": "coding-agent/reuse#proposed"
       },
       "pasted": [
-        "The exchange answering with no status"
+        "A pull request for the branch is already open"
+      ],
+      "repairs": [
+        {
+          "after": "A pull request for the branch is already open",
+          "parts": [
+            {
+              "outcome": "ALREADY_OPEN"
+            }
+          ]
+        }
       ]
     },
     {
@@ -957,6 +1131,11 @@
               "id": "NO_CANDIDATE",
               "classification": "failure",
               "about": "An obligation is unmet and no candidate answers it."
+            },
+            {
+              "id": "INVALID_REQUEST",
+              "classification": "failure",
+              "about": "The objective has no obligations, so fulfillment is never asked."
             }
           ]
         },
@@ -992,10 +1171,36 @@
         "One obligation open, two candidates answer it": "coding-agent/question#ask",
         "Every obligation met": "coding-agent/question#answered",
         "No candidate answers the open obligation": "coding-agent/question#why",
-        "The verdict with no fulfilled in it": "coding-agent/question#ask"
+        "An objective with no obligations": "coding-agent/question#ask"
       },
       "pasted": [
-        "The verdict with no fulfilled in it"
+        "An objective with no obligations"
+      ],
+      "repairs": [
+        {
+          "after": "An objective with no obligations",
+          "parts": [
+            {
+              "step": "close",
+              "was": {
+                "name": "close",
+                "provider": "establish-fulfillment",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "objective": {
+                      "op": "path",
+                      "path": "objective"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "outcome": "INVALID_REQUEST"
+            }
+          ]
+        }
       ]
     }
   ],

@@ -78,6 +78,9 @@
               "target": "derive-circuit-group",
               "returned": true
             }
+          },
+          "expect": {
+            "outcome": "RETURNED"
           }
         }
       ],

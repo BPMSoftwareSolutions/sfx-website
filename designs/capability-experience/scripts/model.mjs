@@ -6,7 +6,8 @@
  * reference: nothing is copied). Each folder is found by the contract the layer holds it to, so no folder is named here.
  *
  *   import { load } from './model.mjs';
- *   const M = load();   // { layer, kinds, capabilities, experiences, timelines, stages, icons, emblems, folders }
+ *   const M = load();   // { layer, kinds, capabilities, experiences, timelines, stages, graphs, icons, emblems, folders }
+ *   circuitOf(M, cap)   // every operation of the capability's circuit: all the scenarios its graph lists (data/graphs), else its declaration's
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,6 +36,7 @@ export function load() {
     experiences: foldersOf(layer, own('experience'))[0],
     timelines: foldersOf(layer, own('timeline'))[0],
     stages: foldersOf(layer, own('stage'))[0],
+    graphs: foldersOf(layer, own('graph'))[0],
     capabilities: foldersOf(layer, CAPABILITY),
   };
   const kinds = Object.values(folder(folders.kinds))[0];
@@ -44,12 +46,27 @@ export function load() {
   const experiences = new Map(Object.entries(folder(folders.experiences)));
   const timelines = new Map(Object.entries(folder(folders.timelines)));
   const stages = folders.stages && fs.existsSync(path.join(ROOT, folders.stages)) ? new Map(Object.entries(folder(folders.stages))) : new Map();
+  const graphs = folders.graphs && fs.existsSync(path.join(ROOT, folders.graphs)) ? new Map(Object.entries(folder(folders.graphs))) : new Map();
   const emblems = new Set(Object.keys(json(path.join(ROOT, EMBLEMS)).assets ?? {}));
-  return { layer, kinds, capabilities, experiences, timelines, stages, icons: new Set(iconNames), emblems, folders };
+  return { layer, kinds, capabilities, experiences, timelines, stages, graphs, icons: new Set(iconNames), emblems, folders };
 }
 
 /** A capability's operations as its current declaration has them, by name. @param {any} cap @returns {any[]} */
 export const declared = (cap) => cap?.authority?.operations ?? [];
+
+/**
+ * A capability's circuit is all its scenarios: every operation of each scenario its graph lists (data/graphs, read from the estate), or only
+ * those `only` names in its order, each with its scenario, the estate's operation kind (`does`), the port it is bound through, the scenario it runs, and the
+ * declaration's platform and kind where the console's document has it. With no graph read, the declaration's own operations, each an invoke-port.
+ * @param {ReturnType<typeof load>} M @param {any} cap @param {string[]} [only] @returns {any[]}
+ */
+export const circuitOf = (M, cap, only) => {
+  const g = M.graphs.get(cap.id), by = new Map(declared(cap).map((o) => [o.name, o]));
+  if (!g) return declared(cap).map((o) => ({ ...o, does: 'invoke-port', scenario: cap.scenario.id }));
+  return (only ? only.map((id) => g.scenarios.find((/** @type {any} */ s) => s.id === id)).filter(Boolean) : g.scenarios).flatMap((/** @type {any} */ s) => s.operations.map((/** @type {any} */ o) => ({
+    kind: null, platform: null, ...by.get(o.name), name: o.name, does: o.kind, scenario: s.id, port: o.port ?? null, ...(o.kind === 'invoke-scenario' ? { runs: o.runs } : {}), ...(o.kind === 'for-each' ? { body: o.body ?? null, bound: o.bound ?? null } : {}),
+  })));
+};
 
 /** Every execution of a capability across the kept runs, with its run. @param {ReturnType<typeof load>} M @param {string} id */
 export const executionsOf = (M, id) => [...M.timelines.values()].flatMap((t) => t.executions.filter((/** @type {any} */ x) => x.capability === id).map((/** @type {any} */ x) => ({ run: t, x })));

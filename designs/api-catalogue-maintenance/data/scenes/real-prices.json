@@ -155,6 +155,9 @@
                         "target": "http-exchange",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],
@@ -342,6 +345,9 @@
                         "target": "read-gcp-sku-prices",
                         "returned": true
                       }
+                    },
+                    "expect": {
+                      "outcome": "RETURNED"
                     }
                   }
                 ],

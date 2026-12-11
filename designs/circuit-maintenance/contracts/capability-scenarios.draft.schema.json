@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/capability-scenarios.draft.json",
+  "title": "The scenario each drawn circuit is, and its capability's scenarios",
+  "description": "A capability's circuit is all its scenarios; a circuit draws one. For every capability the design draws (data/circuits) that the estate declares: the scenario its kept circuit draws (by its event), all its scenarios (its whole graph where data/graphs keeps it, else what its current version lists) and the scenarios the kept run passed through. data/capability-scenarios.json, written by scripts/graph.mjs --index (SELECT only), view data by identity only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "read", "capabilities"],
+  "properties": {
+    "$schema": { "const": "../contracts/capability-scenarios.draft.schema.json" },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "model", "run"],
+      "properties": { "at": { "type": "string", "format": "date-time" }, "model": { "type": "integer" }, "run": { "type": "string", "pattern": "^[0-9a-f]{8}$" } }
+    },
+    "capabilities": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["draws", "whole", "scenarios"],
+        "properties": {
+          "draws": { "$ref": "#/$defs/id", "description": "The scenario the kept circuit draws." },
+          "whole": { "type": "boolean", "description": "Its whole graph is read (data/graphs/<capability>.json), so it opens as one." },
+          "scenarios": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "listed"], "properties": { "id": { "$ref": "#/$defs/id" }, "listed": { "type": "boolean", "description": "Listed by the capability's current version, or only run by one of its steps." } } }
+          },
+          "passed": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "The scenarios the kept run passed through: it executed one of each one's operations." }
+        }
+      }
+    }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 160 } }
+}

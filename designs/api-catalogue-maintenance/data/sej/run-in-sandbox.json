@@ -16,7 +16,7 @@
       "type": "string",
       "schema": {
         "type": "string",
-        "pattern": "^[0-9a-f]{64}$"
+        "minLength": 1
       },
       "required": false
     },
@@ -229,6 +229,24 @@
                 }
               }
             }
+          },
+          "failed": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "RUNTIME_UNAVAILABLE"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
         }
       }
@@ -287,17 +305,53 @@
         }
       },
       "when": {
-        "op": "equals",
-        "left": {
-          "op": "type",
-          "value": {
-            "op": "path",
-            "path": "examples"
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "op": "path",
+              "path": "examples"
+            }
+          },
+          "right": {
+            "op": "literal",
+            "value": "array"
           }
         },
-        "right": {
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "sha256"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": "string"
+            }
+          },
+          "then": {
+            "op": "matches",
+            "value": {
+              "op": "path",
+              "path": "sha256"
+            },
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "else": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "else": {
           "op": "literal",
-          "value": "array"
+          "value": false
         }
       }
     },
@@ -395,8 +449,19 @@
       "expression": {
         "op": "map",
         "from": {
-          "op": "path",
-          "path": "ran.results"
+          "op": "if",
+          "when": {
+            "op": "path",
+            "path": "ran"
+          },
+          "then": {
+            "op": "path",
+            "path": "ran.results"
+          },
+          "else": {
+            "op": "literal",
+            "value": []
+          }
         },
         "as": "ran",
         "value": {
@@ -492,6 +557,64 @@
     }
   ],
   "outcomes": [
+    {
+      "id": "INVALID_REQUEST",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "sha256"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": "string"
+            }
+          },
+          "then": {
+            "op": "matches",
+            "value": {
+              "op": "path",
+              "path": "sha256"
+            },
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "else": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "PORT_FAILED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "type",
+          "value": {
+            "op": "path",
+            "path": "ran.failed"
+          }
+        },
+        "right": {
+          "op": "literal",
+          "value": "object"
+        }
+      }
+    },
     {
       "id": "RAN",
       "classification": "success",
@@ -1450,14 +1573,11 @@
       },
       "answers": {},
       "expect": {
-        "caught": {
-          "step": "run",
-          "side": "request"
-        }
+        "outcome": "INVALID_REQUEST"
       }
     },
     {
-      "label": "The port answering with no runtime",
+      "label": "The port can't start its runtime",
       "given": {
         "file": "triage-ticket.mjs",
         "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
@@ -1510,31 +1630,16 @@
       },
       "answers": {
         "run": {
-          "results": [
-            {
-              "id": "outage",
-              "returned": {
-                "route": "PAGE_ON_CALL",
-                "category": "outage",
-                "urgency": "high"
-              }
-            },
-            {
-              "id": "enterprise",
-              "returned": {
-                "route": "PAGE_ON_CALL",
-                "category": "bug",
-                "urgency": "high"
-              }
-            }
-          ]
+          "runtime": "Node 20.19.0",
+          "results": [],
+          "failed": {
+            "code": "RUNTIME_UNAVAILABLE",
+            "message": "The Node 20.19.0 image could not be started on the sandbox host."
+          }
         }
       },
       "expect": {
-        "caught": {
-          "step": "run",
-          "side": "answer"
-        }
+        "outcome": "PORT_FAILED"
       }
     }
   ],
@@ -1565,7 +1670,7 @@
           "says": "The file's digest, which holds it to exactly this code",
           "schema": {
             "type": "string",
-            "pattern": "^[0-9a-f]{64}$"
+            "minLength": 1
           },
           "required": false
         },
@@ -1694,6 +1799,16 @@
     },
     "outcomes": [
       {
+        "id": "INVALID_REQUEST",
+        "classification": "failure",
+        "says": "The digest is not one the file can be held by, so the port is never called."
+      },
+      {
+        "id": "PORT_FAILED",
+        "classification": "failure",
+        "says": "The port could not start the runtime, so nothing ran."
+      },
+      {
         "id": "RAN",
         "classification": "success",
         "says": "Every example ended, returned or raised, and what each did is kept."
@@ -1801,22 +1916,39 @@
         ]
       },
       {
-        "id": "contract-caught",
-        "title": "A contract the port can't take is caught before it runs",
         "status": "proposed-for-review",
+        "id": "invalid-request",
+        "title": "A digest the file can't be held by ends before the port is called",
         "given": [
-          "a request or an answer that breaks the port's contract"
+          "the triage file with its digest pasted with its sha256: prefix"
         ],
         "when": [
-          "the fixture runs with the port mocked"
+          "the digest is read"
         ],
         "then": [
-          "it is caught at that side",
-          "the port is never called"
+          "the port is never called",
+          "it ends INVALID_REQUEST"
         ],
         "fixtures": [
-          "The digest pasted with its prefix",
-          "The port answering with no runtime"
+          "The digest pasted with its prefix"
+        ]
+      },
+      {
+        "status": "proposed-for-review",
+        "id": "port-failed",
+        "title": "A runtime the port can't start leaves nothing run",
+        "given": [
+          "the port answers that it could not start the runtime"
+        ],
+        "when": [
+          "each example is run on the language port"
+        ],
+        "then": [
+          "no example ran",
+          "it ends PORT_FAILED"
+        ],
+        "fixtures": [
+          "The port can't start its runtime"
         ]
       }
     ],

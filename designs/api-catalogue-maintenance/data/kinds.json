@@ -78,7 +78,7 @@
           { "id": "RETURNED", "classification": "success", "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":200}} }
         ],
         "examples": [
-          { "label": "An example request", "given": { "example": "request" }, "answers": { "call": { "target": "{target}", "returned": true } } }
+          { "label": "An example request", "given": { "example": "request" }, "answers": { "call": { "target": "{target}", "returned": true } }, "expect": { "outcome": "RETURNED" } }
         ],
         "feature": {
           "id": "{id}",
@@ -356,6 +356,9 @@
                 "status": "STORED",
                 "digest": "sha256:65469b6549f4f2e5e174fe402d0ae18fc39f33a62fd64358dc674fa1d97c0bc3"
               }
+            },
+            "expect": {
+              "outcome": "AUTHORED"
             }
           }
         ],

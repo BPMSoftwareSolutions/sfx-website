@@ -23,7 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { load, declared, spoken, emblemOf, ROOT } from './model.mjs';
+import { load, circuitOf, spoken, emblemOf, ROOT } from './model.mjs';
 import { align } from './align.mjs';
 
 /** @typedef {{ values: string, keyTimes: string }} Clocked */
@@ -470,8 +470,8 @@ export function stages(M) {
     });
     word('cx-stage-name', m, top, 16, W.circuitHead);
     word('cx-stage-name', L.right, top, 16, W.contractHead);
-    // The circuit's operations as the declaration has them, then those a run executed that it no longer has.
-    const ops = [...declared(cap).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
+    // The circuit's operations, every scenario the contract draws (its graph's, else the declaration's), then those a run executed that it no longer has.
+    const ops = [...circuitOf(M, cap, E.aligns.scenarios?.map((/** @type {any} */ g) => g.id)).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform, does: o.does, scenario: o.scenario })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
     /** @type {Map<string, number>} */
     const rowY = new Map();
     ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
@@ -482,7 +482,7 @@ export function stages(M) {
       const k = step ? beatKind(step.beat) : null;
       D.glyphs.push({ class: `cx-op-glyph cx-st-${st}`, name: k?.glyph ?? 'alert', x: m + 10, y: y + (L.row - 8) / 2 - 10, size: 20 });
       word('cx-op-name', m + 40, y + 19, 14, o.name);
-      word('cx-variant', m + 40, y + 35, 11, o.kind ? `${o.kind} · ${o.platform}` : W.ranNotDeclared);
+      word('cx-variant', m + 40, y + 35, 11, o.kind ? `${o.kind} · ${o.platform}` : o.does ? fill(W.inScenario, { kind: o.does, scenario: o.scenario }) : W.ranNotDeclared);
       word(`cx-st-word cx-st-${st}`, m + L.opW - 12, y + 26, 11, W[`st-${st}`]);
     });
     // The contract's beats, each beside the operation it stands as, the folded ones wired into it.
@@ -523,7 +523,7 @@ export function stages(M) {
     if (notes.length) {
       word('cx-stage-name', m, ny, 16, W.notesHead);
       ny += 10;
-      for (const note of notes) for (const t of wrap(note, 150)) { ny += 18; word('cx-note', m, ny, 13, t); }
+      for (const note of notes) for (const t of wrap(note, 120)) { ny += 18; word('cx-note', m, ny, 13, t); }
       ny += 10;
     }
     out[`align-${id}`] = {

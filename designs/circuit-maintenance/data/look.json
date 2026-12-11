@@ -3,6 +3,7 @@
   "about": "How the workbench looks and moves: the blueprint's sizes in the drawing's own units (laid out by js/layout.js), the estate view's chips and gutters, the camera (the margin round what it frames, the closest it comes in screen pixels per drawing unit, the least it shows a whole drawing at before it opens on the run's page instead, its glide in ms, the wheel's zoom per pixel, the drag that takes it over), the pickers, the run's pace (ms per hop between parts, the dwell at a step, the dwell at the outcome) and the scene player's timing in ms (the cursor's least and most travel, a press, characters typed per second, a hover, the least hold after a step, the hold per word said, the gap between actions, the speeds offered, the player's height in px). The colours are the stylesheet's custom properties, in dark and light. The MCP catalogue (mcp): its margins and rows, the circuit and stage chips, each server with its tool pips, the estate's tools as dots by verb, the model chips, how many tiles a lens shows, and the page sizes a role can choose.",
   "art": "/designs/infographic-layer/data/artwork/{sha256}.png",
   "layout": {
+    "graph": { "w": 264, "h": 150, "gapX": 96, "gapY": 16 },
     "pad": 16,
     "head": 42,
     "gap": 26,

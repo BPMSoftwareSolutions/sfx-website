@@ -78,6 +78,9 @@
               "target": "select-capability-for-objective",
               "returned": true
             }
+          },
+          "expect": {
+            "outcome": "RETURNED"
           }
         }
       ],
@@ -589,11 +592,11 @@
         },
         {
           "id": "spec-sel",
-          "say": "Paste its spec as Gherkin and resolve it. The call to fulfillment and all three outcomes land on the circuit, scaffolded from the spec. The objective is already wired into the request, so that call is whole.",
+          "say": "Paste its spec as Gherkin and resolve it. The call to fulfillment and all four outcomes land on the circuit, scaffolded from the spec. The objective is already wired into the request, so that call is whole.",
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:select-capability-for-objective @status:proposed-for-review\nFeature: Pick what meets the objective, and stop when it's met\n  As the coding agent's turn\n  I want the candidates chosen whose answers meet the first unmet obligation\n  So that the turn stops once the objective is met, and says why it passed each other over\n\n  Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled.\n\n  Background:\n    Given the input select-capability-for-objective-request.v1\n      | field      | type   | what it is                                                                              | schema                                                                        |\n      | objective  | object | The objective, with each obligation and whether it is met                               | {\"type\":\"object\",\"required\":[\"obligations\"]}                                  |\n      | candidates | array  | Each candidate capability, whether its evidence is read, and the obligations it answers | {\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"id\",\"read\",\"answers\"]}} |\n    When fulfillment is checked, the candidates are chosen and the rest passed over\n    Then it ends at one of its outcomes in select-capability-for-objective-result.v1\n      | outcome      | classification | what it means                                               | decided by |\n      | FULFILLED    | success        | Every obligation is met, so the turn stops.                 |            |\n      | SELECTED     | success        | An obligation is unmet and the chosen candidates answer it. |            |\n      | NO_CANDIDATE | failure        | An obligation is unmet and no candidate answers it.         |            |\n    And it calls its providers\n      | step  | provider              | kind       | takes     | spec                  | what it is asked for                                              |\n      | close | establish-fulfillment | capability | objective | establish-fulfillment | whether the objective is met, and the first obligation that isn't |\n\n  @scenario:selected @status:proposed-for-review\n  Scenario: The candidates that answer the open obligation are chosen\n    Given the difference not yet drawn, and the lease and lock analyses answering it\n    When fulfillment is checked and the candidates weighed\n    Then it ends SELECTED\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | One obligation open, two candidates answer it |\n\n  @scenario:fulfilled @status:proposed-for-review\n  Scenario: A met objective stops the turn\n    Given every obligation met\n    When fulfillment is checked\n    Then it ends FULFILLED\n\n    Examples: the fixtures that prove it\n      | fixture              |\n      | Every obligation met |\n\n  @scenario:no-candidate @status:proposed-for-review\n  Scenario: No candidate that answers it is said\n    Given the difference not drawn, and only the index analysis left\n    When fulfillment is checked and the candidates weighed\n    Then it ends NO_CANDIDATE\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | No candidate answers the open obligation |\n\n  @scenario:contract-caught @status:proposed-for-review\n  Scenario: A verdict fulfillment can't give is caught\n    Given fulfillment mocked with a verdict that has no fulfilled in it\n    When the fixture runs with its provider mocked\n    Then it is caught at the verdict\n    And no candidate is chosen\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The verdict with no fulfilled in it |\n"
+              "text": "@capability:select-capability-for-objective @status:proposed-for-review\nFeature: Pick what meets the objective, and stop when it's met\n  As the coding agent's turn\n  I want the candidates chosen whose answers meet the first unmet obligation\n  So that the turn stops once the objective is met, and says why it passed each other over\n\n  Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled.\n\n  Background:\n    Given the input select-capability-for-objective-request.v1\n      | field      | type   | what it is                                                                              | schema                                                                        |\n      | objective  | object | The objective, with each obligation and whether it is met                               | {\"type\":\"object\"}                                                             |\n      | candidates | array  | Each candidate capability, whether its evidence is read, and the obligations it answers | {\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"id\",\"read\",\"answers\"]}} |\n    When fulfillment is checked, the candidates are chosen and the rest passed over\n    Then it ends at one of its outcomes in select-capability-for-objective-result.v1\n      | outcome         | classification | what it means                                                    | decided by |\n      | INVALID_REQUEST | failure        | The objective has no obligations, so fulfillment is never asked. |            |\n      | FULFILLED       | success        | Every obligation is met, so the turn stops.                      |            |\n      | SELECTED        | success        | An obligation is unmet and the chosen candidates answer it.      |            |\n      | NO_CANDIDATE    | failure        | An obligation is unmet and no candidate answers it.              |            |\n    And it calls its providers\n      | step  | provider              | kind       | takes     | spec                  | what it is asked for                                              |\n      | close | establish-fulfillment | capability | objective | establish-fulfillment | whether the objective is met, and the first obligation that isn't |\n\n  @scenario:selected @status:proposed-for-review\n  Scenario: The candidates that answer the open obligation are chosen\n    Given the difference not yet drawn, and the lease and lock analyses answering it\n    When fulfillment is checked and the candidates weighed\n    Then it ends SELECTED\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | One obligation open, two candidates answer it |\n\n  @scenario:fulfilled @status:proposed-for-review\n  Scenario: A met objective stops the turn\n    Given every obligation met\n    When fulfillment is checked\n    Then it ends FULFILLED\n\n    Examples: the fixtures that prove it\n      | fixture              |\n      | Every obligation met |\n\n  @scenario:no-candidate @status:proposed-for-review\n  Scenario: No candidate that answers it is said\n    Given the difference not drawn, and only the index analysis left\n    When fulfillment is checked and the candidates weighed\n    Then it ends NO_CANDIDATE\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | No candidate answers the open obligation |\n\n  @scenario:invalid-request @status:proposed-for-review\n  Scenario: An objective with no obligations asks fulfillment nothing\n    Given an objective with no obligations in it\n    When the objective is read\n    Then fulfillment is never asked\n    And it ends INVALID_REQUEST\n\n    Examples: the fixtures that prove it\n      | fixture                          |\n      | An objective with no obligations |\n"
             },
             {
               "click": "decl:resolve"
@@ -618,10 +621,7 @@
                       "type": "object",
                       "says": "The objective, with each obligation and whether it is met",
                       "schema": {
-                        "type": "object",
-                        "required": [
-                          "obligations"
-                        ]
+                        "type": "object"
                       }
                     },
                     {
@@ -647,6 +647,11 @@
                   "responsibility": "fulfillment is checked, the candidates are chosen and the rest passed over"
                 },
                 "outcomes": [
+                  {
+                    "id": "INVALID_REQUEST",
+                    "classification": "failure",
+                    "says": "The objective has no obligations, so fulfillment is never asked."
+                  },
                   {
                     "id": "FULFILLED",
                     "classification": "success",
@@ -728,21 +733,21 @@
                     ]
                   },
                   {
-                    "id": "contract-caught",
-                    "title": "A verdict fulfillment can't give is caught",
                     "status": "proposed-for-review",
+                    "id": "invalid-request",
+                    "title": "An objective with no obligations asks fulfillment nothing",
                     "given": [
-                      "fulfillment mocked with a verdict that has no fulfilled in it"
+                      "an objective with no obligations in it"
                     ],
                     "when": [
-                      "the fixture runs with its provider mocked"
+                      "the objective is read"
                     ],
                     "then": [
-                      "it is caught at the verdict",
-                      "no candidate is chosen"
+                      "fulfillment is never asked",
+                      "it ends INVALID_REQUEST"
                     ],
                     "fixtures": [
-                      "The verdict with no fulfilled in it"
+                      "An objective with no obligations"
                     ]
                   }
                 ],
@@ -1292,7 +1297,7 @@
         },
         {
           "id": "sel-none",
-          "say": "Pasting what selects no candidate puts the third outcome on the circuit. An obligation is unmet and nothing answers it.",
+          "say": "Pasting what selects no candidate puts the third outcome on the circuit. An obligation is unmet and nothing answers it. Invalid request, the spec's other failure, has no selection yet.",
           "do": [
             {
               "paste": "input:expr",
@@ -1365,12 +1370,12 @@
           ]
         },
         {
-          "id": "no-verdict",
-          "say": "Now paste a fixture that mocks fulfillment answering with no verdict in it. The request holds, but the answer breaks what fulfillment answers, so it's caught there and no candidate is chosen. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
+          "id": "no-obligations",
+          "say": "Now paste a fixture whose objective has no obligations, expecting invalid request. It runs red. The close step still asks fulfillment, the request breaks what fulfillment takes, and the run is caught there. A caught run is a failure to repair, never a pass. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
           "do": [
             {
               "paste": "input:expr",
-              "text": "{\n \"label\": \"The verdict with no fulfilled in it\",\n \"given\": {\n  \"objective\": {\n   \"obligations\": [\n    {\n     \"id\": \"question-asked\",\n     \"met\": true\n    },\n    {\n     \"id\": \"difference-drawn\",\n     \"met\": false\n    },\n    {\n     \"id\": \"answer-cited\",\n     \"met\": false\n    }\n   ]\n  },\n  \"candidates\": [\n   {\n    \"id\": \"read-run-evidence\",\n    \"read\": true,\n    \"answers\": []\n   },\n   {\n    \"id\": \"run-analysis-lease\",\n    \"read\": false,\n    \"answers\": [\n     \"difference-drawn\",\n     \"answer-cited\"\n    ]\n   },\n   {\n    \"id\": \"run-analysis-lock\",\n    \"read\": false,\n    \"answers\": [\n     \"difference-drawn\",\n     \"answer-cited\"\n    ]\n   },\n   {\n    \"id\": \"run-analysis-index\",\n    \"read\": false,\n    \"answers\": []\n   }\n  ]\n },\n \"answers\": {\n  \"close\": {\n   \"unmet\": {\n    \"id\": \"difference-drawn\",\n    \"met\": false\n   }\n  }\n },\n \"expect\": {\n  \"caught\": {\n   \"step\": \"close\",\n   \"side\": \"answer\"\n  }\n }\n}"
+              "text": "{\n \"label\": \"An objective with no obligations\",\n \"given\": {\n  \"objective\": {},\n  \"candidates\": [\n   {\n    \"id\": \"read-run-evidence\",\n    \"read\": true,\n    \"answers\": []\n   },\n   {\n    \"id\": \"run-analysis-lease\",\n    \"read\": false,\n    \"answers\": [\n     \"difference-drawn\",\n     \"answer-cited\"\n    ]\n   },\n   {\n    \"id\": \"run-analysis-lock\",\n    \"read\": false,\n    \"answers\": [\n     \"difference-drawn\",\n     \"answer-cited\"\n    ]\n   },\n   {\n    \"id\": \"run-analysis-index\",\n    \"read\": false,\n    \"answers\": []\n   }\n  ]\n },\n \"answers\": {},\n \"expect\": {\n  \"outcome\": \"INVALID_REQUEST\"\n }\n}"
             },
             {
               "click": "decl:resolve"
@@ -1383,24 +1388,9 @@
             {
               "source": "select-capability-for-objective",
               "example": {
-                "label": "The verdict with no fulfilled in it",
+                "label": "An objective with no obligations",
                 "given": {
-                  "objective": {
-                    "obligations": [
-                      {
-                        "id": "question-asked",
-                        "met": true
-                      },
-                      {
-                        "id": "difference-drawn",
-                        "met": false
-                      },
-                      {
-                        "id": "answer-cited",
-                        "met": false
-                      }
-                    ]
-                  },
+                  "objective": {},
                   "candidates": [
                     {
                       "id": "read-run-evidence",
@@ -1430,18 +1420,56 @@
                     }
                   ]
                 },
-                "answers": {
-                  "close": {
-                    "unmet": {
-                      "id": "difference-drawn",
-                      "met": false
+                "answers": {},
+                "expect": {
+                  "outcome": "INVALID_REQUEST"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "guard-close",
+          "say": "Repair it in the SEJ. Paste the close step, now asking fulfillment only when the objective has obligations. The strip shows it before and after. The run now reaches an outcome, but no candidate, not the one it expects.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"close\",\n \"calls\": \"establish-fulfillment\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"type\",\n   \"value\": {\n    \"op\": \"path\",\n    \"path\": \"objective.obligations\"\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": \"array\"\n  }\n },\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"objective\": {\n    \"op\": \"path\",\n    \"path\": \"objective\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "close",
+                "provider": "establish-fulfillment",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "objective": {
+                      "op": "path",
+                      "path": "objective"
                     }
                   }
                 },
-                "expect": {
-                  "caught": {
-                    "step": "close",
-                    "side": "answer"
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "objective.obligations"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "array"
                   }
                 }
               }
@@ -1449,8 +1477,63 @@
           ]
         },
         {
+          "id": "sel-invalid-sel",
+          "say": "Then paste what selects invalid request, picked first when the objective holds no obligations.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"INVALID_REQUEST\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"type\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"objective.obligations\"\n    }\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"array\"\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "outcome": {
+                "id": "INVALID_REQUEST",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "objective.obligations"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "no-obligations-holds",
+          "say": "Run again on the fixtures, it holds at invalid request. Fulfillment is never asked, and no candidate is chosen.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            },
+            {
+              "click": "decl:fx:3"
+            }
+          ]
+        },
+        {
           "id": "checks-sel",
-          "say": "Every check runs again for the selection. The spec and its expressions agree, and the pasted fixture is caught where it should be. The operators, providers and contracts hold.",
+          "say": "Every check runs again for the selection. The spec and its expressions agree, and every fixture ends at the outcome it expects. The operators, providers and contracts hold.",
           "do": [
             {
               "click": "decl:tab:checks"

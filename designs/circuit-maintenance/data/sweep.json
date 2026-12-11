@@ -1,0 +1,733 @@
+{
+  "$schema": "../contracts/sweep.draft.schema.json",
+  "about": "The repair agent's sweep across both designations: the estate database's (/workspace/circuits) and the API catalogue's (/workspace/host-catalog/active). Counts and examples are read from the estate's current model by scripts/sweep-read.mjs; the catalogue's active generation is as its route answered on staging. worked holds one worked repair per class, authored beside the read.",
+  "read": {
+    "tool": "designs/circuit-maintenance/scripts/sweep-read.mjs",
+    "at": "2026-12-11",
+    "from": [
+      "estate database (current model)",
+      "/workspace/host-catalog/active"
+    ]
+  },
+  "designations": [
+    {
+      "id": "sidefx:capabilities",
+      "store": "estate",
+      "capabilities": 761,
+      "operations": {
+        "for-each": 21,
+        "invoke-port": 3781,
+        "invoke-scenario": 500,
+        "project-state": 3
+      }
+    },
+    {
+      "id": "sidefx:platform-capabilities",
+      "store": "estate",
+      "capabilities": 106,
+      "operations": {}
+    },
+    {
+      "id": "api-catalogue",
+      "store": "catalogue",
+      "generation": 54,
+      "capabilities": 60,
+      "routes": 39,
+      "shared": [
+        "read-api-estate-scopes"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "class": "boundary-unpublished",
+      "designation": "sidefx:capabilities",
+      "count": 7,
+      "examples": [
+        {
+          "id": "author-canonical-feature",
+          "digest": "978cec056116be2602b6e06b37f29da23f3fd79824421fcc009572fe9906d01a"
+        },
+        {
+          "id": "author-tooling-capability-candidate",
+          "digest": "f86cca76bf229a41aa5808f4b7a008c0190ccb39be6d419478eadbe6c276d17e"
+        },
+        {
+          "id": "extract-semantic-carrier-graph",
+          "digest": "a61364df45c123d2bf063e919317619333f6f90ccc8c93fe4630b86dba08e3cd"
+        }
+      ],
+      "unresolved": 7
+    },
+    {
+      "class": "boundary-unpublished",
+      "designation": "sidefx:platform-capabilities",
+      "count": 106,
+      "examples": [
+        {
+          "id": "cpython-wheel-memory-v1-port.v1",
+          "digest": "72adfc7db3306f0ef155122c1ca3d3b2ed23155ed0e1c99f769edc85c09c15ee",
+          "provider": "cpython-wheel-memory-v1"
+        },
+        {
+          "id": "opentofu-plan-port.v1",
+          "digest": "3482584860bab6278e19d85d1db249a8d9309ebeec0aed6b981ce89cee359a5a",
+          "provider": "opentofu-cli-plan"
+        },
+        {
+          "id": "semver-satisfies-port.v1",
+          "digest": "9c3752be9a759c4a6827dd4d753dfc5afe6bbbfa7f681485c48c63c27a0044f0",
+          "provider": "npm-semver"
+        }
+      ],
+      "platform": 105,
+      "noScenario": 68
+    },
+    {
+      "class": "scenario-call-unread",
+      "designation": "sidefx:capabilities",
+      "count": 500,
+      "examples": [
+        {
+          "id": "adapt-job-market-intelligence-evidence",
+          "digest": "525ff629eb9301ee0571ba0fdf966ec5ae67ee6dbfc81eb312d14746888a3560",
+          "operation": "adapt-job-market-intelligence-evidence.operation.1"
+        }
+      ]
+    },
+    {
+      "class": "graph-partial",
+      "designation": "sidefx:capabilities",
+      "count": 136,
+      "examples": [
+        {
+          "id": "author-capability-scenario-conveyor",
+          "digest": "a518ad7fe50fcd854433edd053210f1bcfcbe1d7ed4c310523253840accda667",
+          "scenarios": 30
+        }
+      ],
+      "most": 30
+    },
+    {
+      "class": "operation-unread",
+      "designation": "sidefx:capabilities",
+      "count": 24,
+      "examples": [
+        {
+          "id": "analyze-provider-bindings",
+          "digest": "298df070d3a2a1931352cd78fed3936b48280fac1c31240b0a8dc6575cb47379",
+          "operation": "analyze-provider-bindings.apply"
+        },
+        {
+          "id": "execute-governed-serial-tooling-migration",
+          "digest": "980d8966096d2f38f2753f8e0ba215171c1aa3fd102f3faa4db900139aaf2f27"
+        }
+      ]
+    }
+  ],
+  "unbound": [
+    {
+      "authority": "altitude-10-fixtures-proof.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "8e25091e2cf7190c6606376a1b3abf2e079e945cd7d1fe0e4cbd58bd5f46abd2",
+      "operation": "altitude-10-fixtures-proof.stub"
+    },
+    {
+      "authority": "altitude-10-fixtures-proof.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "5d745078666e4b86bf848d4f680714b9f7464a1494f36233caafc7c2b76679d5",
+      "operation": null
+    },
+    {
+      "authority": "altitude-11-alignment-evaluation.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "6d7ac470987aa7715eaadad03e35833be67777e712f075eb0c71c84987ed8a88",
+      "operation": null
+    },
+    {
+      "authority": "altitude-11-alignment-evaluation.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "b1e6333d7e7a36e55c4b8f4adcfa659a34bdcb835ab00221eb20bee2094d1cc4",
+      "operation": "altitude-11-alignment-evaluation.stub"
+    },
+    {
+      "authority": "altitude-2-capability-meaning.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "960d156634de08e41ed0e1e060c7ac35eda90b65b46bfa2db71976be37457576",
+      "operation": "altitude-2-capability-meaning.stub"
+    },
+    {
+      "authority": "altitude-2-capability-meaning.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "db2e982ab99dcd7829d0fedf6c4fc7b8c1fd39fdf05c2158ee21827c23276c8b",
+      "operation": null
+    },
+    {
+      "authority": "altitude-3-scenario-io.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "c553d980de2337415e16fb2c4dd39f9bed27d6df86cfa3c25f121f0c101fb0f5",
+      "operation": null
+    },
+    {
+      "authority": "altitude-3-scenario-io.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "596dc031dbd6f87644fd7235289ee999340908481f79262d1a1e884beb4cc093",
+      "operation": "altitude-3-scenario-io.stub"
+    },
+    {
+      "authority": "altitude-4-contracts-schemas.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "7a878da1d696b87908fd90f8be6659ebdec1fdedcf903a72c3e2f0fde96344a1",
+      "operation": "altitude-4-contracts-schemas.stub"
+    },
+    {
+      "authority": "altitude-4-contracts-schemas.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "4333205e6620949edcec96ba055abb6091734710af7eb273bda0b60c58bb55c4",
+      "operation": null
+    },
+    {
+      "authority": "altitude-5-semantic-authority-envelope.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "28fb996c61e845b5b04497f9dbcf587fe5b229c2a5dbbb9ebfe90180e6df143a",
+      "operation": null
+    },
+    {
+      "authority": "altitude-5-semantic-authority-envelope.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "d4626ebfe7ac0ba2a8a10c73700796bf791836756f0cf9b5a1d493d44bee08a2",
+      "operation": "altitude-5-semantic-authority-envelope.stub"
+    },
+    {
+      "authority": "altitude-6-transformation-ast.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "c377f94c4526870d0c50c7e545583e0122cfb38d5510c44cd1a759538c5c4427",
+      "operation": "altitude-6-transformation-ast.stub"
+    },
+    {
+      "authority": "altitude-6-transformation-ast.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "062dbaecc5ba326ca0348f527a85482a12689f145efb9d71d179c49bb89cf7c1",
+      "operation": null
+    },
+    {
+      "authority": "altitude-7-execution-authorities-ports.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "5f78361e4474aec3c8e70d462e2cf98aecdeb93378683ca94ab1bf17967322a5",
+      "operation": null
+    },
+    {
+      "authority": "altitude-7-execution-authorities-ports.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "f778873eda1a8223fac9cbe4a19b77c447de3e6826e4470d7da7613d6425b26f",
+      "operation": "altitude-7-execution-authorities-ports.stub"
+    },
+    {
+      "authority": "altitude-8-providers-bindings-overlays.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "adeed3efc5ccb89c7b672c2c8ccb0f8220e530503d98f7dd2fdc0eb82d3d457b",
+      "operation": "altitude-8-providers-bindings-overlays.stub"
+    },
+    {
+      "authority": "altitude-8-providers-bindings-overlays.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "c75456a6a1c6720b9d0091a74ee98ae40502e64bacd6c9a89973e98aeaed9a36",
+      "operation": null
+    },
+    {
+      "authority": "altitude-9-interface-cli-display.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "c5dc2bf55964ca6e168434e55b63ed021f1f700ff3b2f73f39bdfcda597f1acc",
+      "operation": null
+    },
+    {
+      "authority": "altitude-9-interface-cli-display.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "45204b3507de2f20a0a6c365c47e012cf56861ad5334323d4512f05b56ed6735",
+      "operation": "altitude-9-interface-cli-display.stub"
+    },
+    {
+      "authority": "authoring-altitude-model-stubs.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "4a4098e7164cfb84a4e47814ebfb901ba9bd1aeadd6a80a4cab231aa5dd7c393",
+      "operation": null
+    },
+    {
+      "authority": "authoring-altitude-model-stubs.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "cb0c45bd4a3e465019570b6c519389bd69224558e58bed4c2593b4b85a1e3e15",
+      "operation": null
+    },
+    {
+      "authority": "authoring-altitude-model-stubs.v1",
+      "namespace": "sidefx:capability:authoring-altitude-model-stubs",
+      "digest": "3320c99b2334d4b4721aa8c470c97ea60ef0035d6a2acbd7c0d40252adba40a0",
+      "operation": "altitude-1-feature-parse.stub"
+    },
+    {
+      "authority": "request-capability-from-objective-v2.v1",
+      "namespace": "sidefx:capability:request-capability-from-objective-v2",
+      "digest": "b6e5b96ad8b564eabaf197954f10db870ef671d735175fb765564c0202f57881",
+      "operation": "request-capability-from-objective-v2.shape"
+    },
+    {
+      "authority": "request-capability-from-objective-v2.v1",
+      "namespace": "sidefx:capability:request-capability-from-objective-v2",
+      "digest": "bc80eb7c8d38931afa6508808d0943416ae7d9125e674992b76165dc2e5135a5",
+      "operation": "request-capability-from-objective-v2.9.obtain-summary"
+    },
+    {
+      "authority": "request-capability-from-objective-v3.v1",
+      "namespace": "sidefx:capability:request-capability-from-objective-v3",
+      "digest": "e9b59fa1a32e64b2810fdce623f7046578881d3e8f97ecd2997fe7b81b2feed2",
+      "operation": "request-capability-from-objective-v3.operation.4"
+    },
+    {
+      "authority": "request-capability-from-objective-v3.v1",
+      "namespace": "sidefx:capability:request-capability-from-objective-v3",
+      "digest": "e9b59fa1a32e64b2810fdce623f7046578881d3e8f97ecd2997fe7b81b2feed2",
+      "operation": "request-capability-from-objective-v3.operation.10"
+    },
+    {
+      "authority": "simulate-financial-provider-streams.v1",
+      "namespace": "sidefx:capability:simulate-financial-provider-streams",
+      "digest": "13ca8581c7a6c1da4142363c21a61446672db2ca80032011eb418cc0e291a7a4",
+      "operation": null
+    }
+  ],
+  "worked": {
+    "boundary-unpublished": {
+      "key": "semver-satisfies-port.v1",
+      "designation": "sidefx:platform-capabilities",
+      "before": {
+        "id": "semver-satisfies-port",
+        "given": [],
+        "steps": [],
+        "outcomes": []
+      },
+      "spec": "Feature: semver-satisfies-port.v1\n  As a release that takes a package\n  I want npm-semver to say whether a version satisfies a range\n  So that a release only takes the versions it allows\n\n  Background:\n    Given the input version and range\n    When satisfies is requested of npm-semver\n    Then the outcome is Satisfied when it answers true, and NotSatisfied when it answers false\n\n  Scenario: A version inside its range\n    Given version 1.4.2 and range ^1.2.0\n    Then the outcome is Satisfied\n\n  Scenario: A version outside its range\n    Given version 2.0.0 and range ^1.2.0\n    Then the outcome is NotSatisfied",
+      "scaffold": {
+        "id": "semver-satisfies-port",
+        "given": [
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "range",
+            "type": "string"
+          }
+        ],
+        "calls": [
+          {
+            "name": "satisfies",
+            "provider": "npm-semver",
+            "takes": [
+              "version",
+              "range"
+            ]
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "Satisfied",
+            "step": "satisfies",
+            "path": "satisfies",
+            "is": true,
+            "classification": "success"
+          },
+          {
+            "id": "NotSatisfied",
+            "step": "satisfies",
+            "path": "satisfies",
+            "is": false,
+            "classification": "failure"
+          }
+        ]
+      },
+      "providers": [
+        {
+          "id": "npm-semver",
+          "request": {
+            "type": "object",
+            "required": [
+              "version",
+              "range"
+            ],
+            "properties": {
+              "version": {
+                "type": "string"
+              },
+              "range": {
+                "type": "string"
+              }
+            }
+          },
+          "answer": {
+            "type": "object",
+            "required": [
+              "satisfies"
+            ],
+            "properties": {
+              "satisfies": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "label": "1.4.2 inside ^1.2.0",
+          "given": {
+            "version": "1.4.2",
+            "range": "^1.2.0"
+          },
+          "answers": {
+            "satisfies": {
+              "satisfies": true
+            }
+          },
+          "expect": {
+            "outcome": "Satisfied"
+          }
+        },
+        {
+          "label": "2.0.0 outside ^1.2.0",
+          "given": {
+            "version": "2.0.0",
+            "range": "^1.2.0"
+          },
+          "answers": {
+            "satisfies": {
+              "satisfies": false
+            }
+          },
+          "expect": {
+            "outcome": "NotSatisfied"
+          }
+        }
+      ],
+      "at": [
+        "/given",
+        "/outcomes"
+      ]
+    },
+    "scenario-call-unread": {
+      "key": "adapt-job-market-intelligence-evidence",
+      "designation": "sidefx:capabilities",
+      "read": {
+        "before": {
+          "operationId": "adapt-job-market-intelligence-evidence.operation.1",
+          "kind": "invoke-scenario",
+          "ordinal": 1
+        },
+        "after": {
+          "operationId": "adapt-job-market-intelligence-evidence.operation.1",
+          "kind": "invoke-scenario",
+          "ordinal": 1,
+          "targetScenarioId": "verify-jmi-record-binding"
+        }
+      },
+      "drawn": {
+        "name": "operation.1",
+        "runs": "verify-jmi-record-binding"
+      }
+    },
+    "graph-partial": {
+      "key": "author-capability-scenario-conveyor",
+      "designation": "sidefx:capabilities",
+      "read": {
+        "before": {
+          "capabilityId": "author-capability-scenario-conveyor",
+          "scenarioId": "author-capability-scenario-conveyor"
+        },
+        "after": {
+          "capabilityId": "author-capability-scenario-conveyor",
+          "scenarioCount": 30,
+          "scenarios": [
+            "admit-one-scenario-authority-fragment",
+            "assemble-closed-capability-source-bundle-from-scenario-fragments",
+            "author-capability-scenario-conveyor",
+            "author-single-scenario-capability-through-conveyor"
+          ]
+        }
+      }
+    },
+    "operation-unread": {
+      "key": "read-capability-operations",
+      "designation": "api-catalogue",
+      "before": {
+        "id": "read-capability-operations",
+        "given": [],
+        "steps": [],
+        "outcomes": []
+      },
+      "spec": "Feature: read-capability-operations\n  As sfx-platform's reader\n  I want a capability's operations published whole, as its execution authority declares them\n  So that every for-each and project-state is drawn as what it does\n\n  Background:\n    Given the input capabilityId\n    When the operations are read through read-capability-authority\n    Then the outcome is Read when it answers read, and NotDeclared when it answers not-declared\n\n  Scenario: A capability the estate declares\n    Given capabilityId analyze-provider-bindings\n    Then the outcome is Read\n\n  Scenario: A capability the estate doesn't declare\n    Given capabilityId no-such-capability\n    Then the outcome is NotDeclared",
+      "scaffold": {
+        "id": "read-capability-operations",
+        "given": [
+          {
+            "name": "capabilityId",
+            "type": "string"
+          }
+        ],
+        "calls": [
+          {
+            "name": "authority",
+            "provider": "read-capability-authority",
+            "takes": [
+              "capabilityId"
+            ]
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "Read",
+            "step": "authority",
+            "path": "status",
+            "is": "read",
+            "classification": "success"
+          },
+          {
+            "id": "NotDeclared",
+            "step": "authority",
+            "path": "status",
+            "is": "not-declared",
+            "classification": "failure"
+          }
+        ]
+      },
+      "providers": [
+        {
+          "id": "read-capability-authority",
+          "request": {
+            "type": "object",
+            "required": [
+              "capabilityId"
+            ],
+            "properties": {
+              "capabilityId": {
+                "type": "string"
+              }
+            }
+          },
+          "answer": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "read",
+                  "not-declared"
+                ]
+              },
+              "operations": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "label": "analyze-provider-bindings, declared",
+          "given": {
+            "capabilityId": "analyze-provider-bindings"
+          },
+          "answers": {
+            "authority": {
+              "status": "read",
+              "operations": [
+                {
+                  "operationId": "analyze-provider-bindings.apply",
+                  "kind": "for-each",
+                  "ordinal": 7,
+                  "items": "lift-steps",
+                  "as": "step"
+                }
+              ]
+            }
+          },
+          "expect": {
+            "outcome": "Read"
+          }
+        },
+        {
+          "label": "a capability the estate doesn't declare",
+          "given": {
+            "capabilityId": "no-such-capability"
+          },
+          "answers": {
+            "authority": {
+              "status": "not-declared"
+            }
+          },
+          "expect": {
+            "outcome": "NotDeclared"
+          }
+        }
+      ],
+      "at": [
+        "/given",
+        "/outcomes"
+      ],
+      "read": {
+        "before": {
+          "operationId": "analyze-provider-bindings.apply",
+          "kind": "for-each",
+          "ordinal": 7
+        },
+        "after": {
+          "operationId": "analyze-provider-bindings.apply",
+          "kind": "for-each",
+          "ordinal": 7,
+          "items": "lift-steps",
+          "as": "step"
+        }
+      }
+    },
+    "operation-unbound": {
+      "key": "simulate-financial-provider-streams",
+      "designation": "sidefx:capabilities",
+      "before": {
+        "id": "simulate-financial-provider-streams",
+        "given": [
+          {
+            "name": "symbol",
+            "type": "string"
+          }
+        ],
+        "steps": [
+          {
+            "name": "ask",
+            "provider": null,
+            "expression": {
+              "op": "object",
+              "fields": {
+                "symbol": {
+                  "op": "path",
+                  "path": "symbol"
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "Streamed",
+            "classification": "success",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "ask.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "streamed"
+              }
+            }
+          }
+        ],
+        "examples": [
+          {
+            "label": "a quote stream for ACME",
+            "given": {
+              "symbol": "ACME"
+            },
+            "answers": {
+              "ask": {
+                "status": "streamed",
+                "quotes": 3
+              }
+            },
+            "expect": {
+              "outcome": "Streamed"
+            }
+          }
+        ]
+      },
+      "spec": "  Background:\n    Given the input symbol\n    When the quote stream is asked of stream-quote-ask\n    Then the outcome is Streamed when it answers streamed",
+      "scaffold": {
+        "id": "simulate-financial-provider-streams",
+        "given": [
+          {
+            "name": "symbol",
+            "type": "string"
+          }
+        ],
+        "calls": [
+          {
+            "name": "ask",
+            "provider": "stream-quote-ask",
+            "takes": [
+              "symbol"
+            ]
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "Streamed",
+            "step": "ask",
+            "path": "status",
+            "is": "streamed",
+            "classification": "success"
+          }
+        ]
+      },
+      "providers": [
+        {
+          "id": "stream-quote-ask",
+          "request": {
+            "type": "object",
+            "required": [
+              "symbol"
+            ],
+            "properties": {
+              "symbol": {
+                "type": "string"
+              }
+            }
+          },
+          "answer": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "quotes": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ],
+      "fixtures": [
+        {
+          "label": "a quote stream for ACME",
+          "given": {
+            "symbol": "ACME"
+          },
+          "answers": {
+            "ask": {
+              "status": "streamed",
+              "quotes": 3
+            }
+          },
+          "expect": {
+            "outcome": "Streamed"
+          }
+        }
+      ],
+      "at": [
+        "/steps/ask/provider"
+      ]
+    }
+  }
+}

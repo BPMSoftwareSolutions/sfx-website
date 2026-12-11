@@ -1,0 +1,276 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": {
+  "id": "admit-capability-authority",
+  "digest": null
+ },
+ "read": {
+  "at": "2026-12-11T22:32:06.213Z",
+  "model": 34,
+  "version": 3
+ },
+ "root": "admit-capability-authority",
+ "scenarios": [
+  {
+   "id": "evaluate-capability-authority-admission",
+   "listed": true,
+   "declaredBy": "admit-capability-authority",
+   "digest": "sha256:27e93bf3ae265e3986a142e915d4f9ab84721eba669f0d01c98380c31fa53ae8",
+   "input": "capability-authority-admission-context.v1",
+   "ends": "admission-classified",
+   "outcome": "capability-authority-admission-result.v1",
+   "terminal": false,
+   "says": [
+    "Given one exact reviewed and proof-complete target-neutral capability candidate",
+    "When capability authority admission is evaluated against exact review and proof lineage",
+    "Then the candidate is classified as admitted or held"
+   ],
+   "authority": {
+    "id": "admit-capability-authority.v1",
+    "digest": null
+   },
+   "operations": [
+    {
+     "id": "admit-capability-authority-port",
+     "operationId": "admit-capability-authority-port",
+     "kind": "invoke-port",
+     "port": "admit-capability-authority-port",
+     "through": {
+      "digest": "sha256:fded940e77b7f9ecdbaa05ad45f9b2d4d9b73eb72eb8c0c3b78f61535c728c1c",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPABILITY_AUTHORITY_ADMITTED",
+     "classification": "success"
+    },
+    {
+     "id": "CAPABILITY_AUTHORITY_HELD",
+     "classification": "failure"
+    }
+   ]
+  },
+  {
+   "id": "return-admission-hold",
+   "listed": true,
+   "declaredBy": "admit-capability-authority",
+   "digest": "sha256:4490c423d08b6ca5a9baee18eaefbdc1928f3dbe9b5585ef0e3a4e6d664185dd",
+   "input": "capability-authority-admission-result.v1",
+   "ends": "capability-authority-held",
+   "outcome": "capability-authority-admission-result.v1",
+   "terminal": true,
+   "says": [
+    "Given an exact held capability-authority admission classification",
+    "When the held admission receipt is bound",
+    "Then CAPABILITY_AUTHORITY_HELD is returned"
+   ],
+   "authority": {
+    "id": "bind-admission-hold.v1",
+    "digest": null
+   },
+   "operations": [
+    {
+     "id": "bind-admission-hold-port",
+     "operationId": "bind-admission-hold-port",
+     "kind": "invoke-port",
+     "port": "bind-admission-hold-port",
+     "through": {
+      "digest": "sha256:7ce34ea68e0cefcfbcec3d764766e672387de33e2f85e448d19062fa417752ce",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPABILITY_AUTHORITY_ADMITTED",
+     "classification": "success"
+    },
+    {
+     "id": "CAPABILITY_AUTHORITY_HELD",
+     "classification": "failure"
+    }
+   ]
+  },
+  {
+   "id": "return-admitted-authority",
+   "listed": true,
+   "declaredBy": "admit-capability-authority",
+   "digest": "sha256:03621df246ba84f914cc8f677cdbba208fa71367b8390db0f473dd2da24079ba",
+   "input": "capability-authority-admission-result.v1",
+   "ends": "capability-authority-admitted",
+   "outcome": "capability-authority-admission-result.v1",
+   "terminal": true,
+   "says": [
+    "Given an exact successful capability-authority admission classification",
+    "When the admitted authority receipt is bound",
+    "Then CAPABILITY_AUTHORITY_ADMITTED is returned"
+   ],
+   "authority": {
+    "id": "bind-admitted-authority.v1",
+    "digest": null
+   },
+   "operations": [
+    {
+     "id": "bind-admitted-authority-port",
+     "operationId": "bind-admitted-authority-port",
+     "kind": "invoke-port",
+     "port": "bind-admitted-authority-port",
+     "through": {
+      "digest": "sha256:a04b8a4b609f6d804e9f887f80d6bd6d0cc80731ad2ae14e7d5c4e4f82ec73e1",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPABILITY_AUTHORITY_ADMITTED",
+     "classification": "success"
+    },
+    {
+     "id": "CAPABILITY_AUTHORITY_HELD",
+     "classification": "failure"
+    }
+   ]
+  }
+ ],
+ "transitions": [],
+ "sej": {
+  "evaluate-capability-authority-admission": {
+   "id": "evaluate-capability-authority-admission",
+   "intent": "When capability authority admission is evaluated against exact review and proof lineage",
+   "given": [],
+   "steps": [
+    {
+     "name": "admit-capability-authority-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPABILITY_AUTHORITY_ADMITTED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "admit-capability-authority-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CAPABILITY_AUTHORITY_ADMITTED"
+      }
+     }
+    },
+    {
+     "id": "CAPABILITY_AUTHORITY_HELD",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "admit-capability-authority-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CAPABILITY_AUTHORITY_HELD"
+      }
+     }
+    }
+   ]
+  },
+  "return-admission-hold": {
+   "id": "return-admission-hold",
+   "intent": "When the held admission receipt is bound",
+   "given": [],
+   "steps": [
+    {
+     "name": "bind-admission-hold-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPABILITY_AUTHORITY_ADMITTED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "bind-admission-hold-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CAPABILITY_AUTHORITY_ADMITTED"
+      }
+     }
+    },
+    {
+     "id": "CAPABILITY_AUTHORITY_HELD",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "bind-admission-hold-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CAPABILITY_AUTHORITY_HELD"
+      }
+     }
+    }
+   ]
+  },
+  "return-admitted-authority": {
+   "id": "return-admitted-authority",
+   "intent": "When the admitted authority receipt is bound",
+   "given": [],
+   "steps": [
+    {
+     "name": "bind-admitted-authority-port",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CAPABILITY_AUTHORITY_ADMITTED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "bind-admitted-authority-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CAPABILITY_AUTHORITY_ADMITTED"
+      }
+     }
+    },
+    {
+     "id": "CAPABILITY_AUTHORITY_HELD",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "bind-admitted-authority-port.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CAPABILITY_AUTHORITY_HELD"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

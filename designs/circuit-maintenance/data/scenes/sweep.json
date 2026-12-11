@@ -1,0 +1,275 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "sweep",
+  "short": "Sweep both designations",
+  "title": "Every declaration finding, in both designations, with one route each",
+  "about": "From the ontology review, Repair across the estate sweeps the estate database's designations and the API catalogue's together. Every operation is placed by its kind or is a finding of a class, and every class has one route: read (sfx-platform's reader carries the field, and a rule draws it) or author (author-capability, or the catalogue, declares what's missing, and it lands in its designation). A capability that can't be read has its boundary authored from its feature spec, proved on fixtures through a kernel, and stored in its designation; the read the catalogue needs lands as a new catalogue generation; a call bound to no port is bound by author-capability. Classes are approved by pattern, a stable one goes on autopilot, and nothing comes back to the owner as a decision.",
+  "covers": [
+    "review",
+    "estate",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "both",
+      "title": "Repair across the estate",
+      "beats": [
+        {
+          "id": "review",
+          "say": "Repair across the estate starts from the ontology review. This time the agent sweeps both designations, the estate database's and the API catalogue's.",
+          "do": [
+            { "click": "view:review" },
+            { "wait": 900 },
+            { "hover": "rv:repair-estate" }
+          ]
+        },
+        {
+          "id": "counts",
+          "say": "The estate database keeps seven hundred sixty one capabilities in one designation and a hundred and six platform ones in another. The catalogue's active generation declares sixty, and only one capability lives in both.",
+          "do": [
+            { "click": "rv:repair-estate" },
+            { "wait": 1500 },
+            { "hover": "sweep-des:sidefx:capabilities" },
+            { "wait": 900 },
+            { "hover": "sweep-des:sidefx:platform-capabilities" },
+            { "wait": 900 },
+            { "hover": "sweep-des:api-catalogue" }
+          ]
+        },
+        {
+          "id": "placed",
+          "say": "Every operation is placed by its kind. A call through a port is drawn by its port's platform, and a call into its own scenario is drawn nested.",
+          "do": [
+            { "hover": "sweep-kind:invoke-port" },
+            { "wait": 900 },
+            { "hover": "sweep-kind:invoke-scenario" }
+          ]
+        },
+        {
+          "id": "classes",
+          "say": "Whatever isn't placed is a finding of a class, and each class has exactly one route. Either the reader reads a field, or something is authored and lands in its designation.",
+          "do": [
+            { "hover": "sweep-class:boundary-unpublished" },
+            { "wait": 900 },
+            { "hover": "sweep-route:boundary-unpublished" },
+            { "wait": 900 },
+            { "hover": "sweep-route:scenario-call-unread" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unreadable",
+      "title": "A capability that can't be read",
+      "beats": [
+        {
+          "id": "state",
+          "say": "A hundred and thirteen capabilities can't be read. The hundred and six platform ones are each a provider's platform implementation, registered with no event, input or outcome. The other seven name a contract or an authority the estate never resolved.",
+          "do": [
+            { "hover": "sweep-class:boundary-unpublished" },
+            { "wait": 900 },
+            { "hover": "sweep-ex:boundary-unpublished:semver-satisfies-port.v1" },
+            { "wait": 900 },
+            { "hover": "sweep-ex:boundary-unpublished:author-canonical-feature" }
+          ]
+        },
+        {
+          "id": "authored",
+          "say": "The route is to author its boundary. Its feature spec says what it takes, what it calls and how each outcome is picked. The S E J is scaffolded from that piece. After the repair it takes a version and a range and asks the semver provider.",
+          "do": [
+            { "click": "sweep-open:boundary-unpublished" },
+            { "wait": 1200 },
+            { "hover": "sweep-spec:boundary-unpublished" },
+            { "wait": 900 },
+            { "hover": "sweep-before:boundary-unpublished" },
+            { "wait": 900 },
+            { "hover": "sweep-after:boundary-unpublished" }
+          ]
+        },
+        {
+          "id": "proved",
+          "say": "Each fixture runs through the node kernel with only the provider's answer mocked. One reaches satisfied and the other reaches not satisfied, each the outcome it declares.",
+          "do": [
+            { "hover": "sweep-fixture:boundary-unpublished:1" },
+            { "wait": 900 },
+            { "hover": "sweep-proof:boundary-unpublished" }
+          ]
+        },
+        {
+          "id": "stored",
+          "say": "We approve the class as one pattern. The catalogue's author capability composes each missing boundary from its spec, and the estate stores it in the platform designation.",
+          "do": [
+            { "click": "sweep-approve:boundary-unpublished" },
+            { "wait": 1200 },
+            { "hover": "sweep-lands:boundary-unpublished" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "What the reader reads",
+      "beats": [
+        {
+          "id": "target",
+          "say": "Five hundred steps run another scenario of their own capability, and the read drops which one. The scenario read already publishes the target, so the reader keeps it and a rule draws the nested call.",
+          "do": [
+            { "click": "sweep-open:scenario-call-unread" },
+            { "wait": 1200 },
+            { "hover": "sweep-read-after:scenario-call-unread" },
+            { "wait": 900 },
+            { "hover": "sweep-drawn:scenario-call-unread" }
+          ]
+        },
+        {
+          "id": "settle",
+          "say": "Nothing is authored or approved here, because the declaration was right all along. Once the reader carries the field, the class settles.",
+          "do": [
+            { "click": "sweep-read:scenario-call-unread" },
+            { "wait": 900 },
+            { "hover": "sweep-settled:scenario-call-unread" }
+          ]
+        },
+        {
+          "id": "graph",
+          "say": "A hundred and thirty six capabilities list several scenarios, and the read drew only one of them. The reader reads every scenario listed, and that class settles the same way.",
+          "do": [
+            { "click": "sweep-read:graph-partial" },
+            { "wait": 1200 },
+            { "hover": "sweep-read-after:graph-partial" },
+            { "wait": 900 },
+            { "hover": "sweep-settled:graph-partial" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalogue",
+      "title": "The read the catalogue declares",
+      "beats": [
+        {
+          "id": "declare",
+          "say": "Twenty four for-each and project-state steps come with only their id and position. So the catalogue declares a read the host serves, which publishes each operation whole from its execution authority.",
+          "do": [
+            { "click": "sweep-open:operation-unread" },
+            { "wait": 1200 },
+            { "hover": "sweep-spec:operation-unread" },
+            { "wait": 900 },
+            { "hover": "sweep-need:operation-unread" }
+          ]
+        },
+        {
+          "id": "provider",
+          "say": "It composes the estate's authority read as its provider, so the route admits it once per read and viewing a circuit admits nothing. Both of its fixtures reach their declared outcomes through the kernel.",
+          "do": [
+            { "hover": "sweep-after:operation-unread" },
+            { "wait": 900 },
+            { "hover": "sweep-fixture:operation-unread:1" },
+            { "wait": 900 },
+            { "hover": "sweep-proof:operation-unread" }
+          ]
+        },
+        {
+          "id": "generation",
+          "say": "Approved, it lands as catalogue generation fifty five, published by the catalogue's own publishing. From then on the class is read, and every for-each is drawn whole.",
+          "do": [
+            { "click": "sweep-approve:operation-unread" },
+            { "wait": 1200 },
+            { "hover": "sweep-lands:operation-unread" },
+            { "wait": 900 },
+            { "click": "sweep-read:operation-unread" },
+            { "wait": 900 },
+            { "hover": "sweep-settled:operation-unread" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unbound",
+      "title": "A call bound to no port",
+      "beats": [
+        {
+          "id": "found",
+          "say": "No current capability holds a call that's bound to no port. Twenty eight sit in execution authorities no current scenario runs, superseded or never referenced, and the route is the same for each.",
+          "do": [
+            { "hover": "sweep-class:operation-unbound" },
+            { "wait": 900 },
+            { "click": "sweep-open:operation-unbound" },
+            { "wait": 1200 },
+            { "hover": "sweep-edits:operation-unbound" }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "The author capability binds the call to the provider its feature spec names. Before the binding the fixture reached no outcome, and after it the fixture reaches streamed through the kernel.",
+          "do": [
+            { "hover": "sweep-before:operation-unbound" },
+            { "wait": 900 },
+            { "hover": "sweep-after:operation-unbound" },
+            { "wait": 900 },
+            { "hover": "sweep-fixture:operation-unbound:1" }
+          ]
+        },
+        {
+          "id": "kept",
+          "say": "We approve the class, and the estate stores each binding in its capability's own designation.",
+          "do": [
+            { "click": "sweep-approve:operation-unbound" },
+            { "wait": 1200 },
+            { "hover": "sweep-lands:operation-unbound" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "By pattern, then on autopilot",
+      "beats": [
+        {
+          "id": "pilot",
+          "say": "Approval is always by pattern, one class at a time. The boundary class held on every fixture, so it's stable and we put it on autopilot. From here only an exception comes back.",
+          "do": [
+            { "hover": "sweep-approved:boundary-unpublished" },
+            { "wait": 900 },
+            { "click": "sweep-pilot:boundary-unpublished" },
+            { "wait": 1200 },
+            { "hover": "sweep-on-pilot:boundary-unpublished" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lands",
+      "title": "Where each repair lands",
+      "beats": [
+        {
+          "id": "where",
+          "say": "A repair to an estate capability is composed by the catalogue and stored by the estate in its designation. A repair to a catalogue capability is a new generation that the catalogue publishes itself, never stored through the estate.",
+          "do": [
+            { "hover": "sweep-lands:boundary-unpublished" },
+            { "wait": 1200 },
+            { "hover": "sweep-lands:operation-unread" },
+            { "wait": 1200 },
+            { "hover": "sweep-des:api-catalogue" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "title": "Nothing left open",
+      "beats": [
+        {
+          "id": "done",
+          "say": "Every class has its route, and every fixture reached the outcome it declares. Nothing was refused or left open, and nothing comes back to the owner as a decision.",
+          "do": [
+            { "hover": "sweep-done" },
+            { "wait": 1500 },
+            { "hover": "repairs" }
+          ]
+        }
+      ]
+    }
+  ]
+}

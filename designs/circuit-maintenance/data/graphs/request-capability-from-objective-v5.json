@@ -1,0 +1,968 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": {
+  "id": "request-capability-from-objective-v5",
+  "digest": "sha256:df05d44beacb7e446e00a72a18376b2183595c85451570137b0ad0a0c9883640"
+ },
+ "read": {
+  "at": "2026-12-11T22:32:15.152Z",
+  "model": 34,
+  "version": 4942499
+ },
+ "root": "request-capability-from-objective-v5",
+ "scenarios": [
+  {
+   "id": "request-capability-from-objective-v5-model-summary",
+   "listed": true,
+   "declaredBy": "request-capability-from-objective-v5",
+   "digest": "sha256:2ed0238ed14d0516828dd16c1376cab799ec4c0b12da57bfc00c8b6b27e7de81",
+   "input": "objective-summary-route.v1",
+   "ends": "request-capability-from-objective-v5-model-summary-outcome",
+   "outcome": "objective-capability-result.v1",
+   "terminal": true,
+   "says": [
+    "Given the routed dispatch result of a capability that declares generate_summary",
+    "When prepare the summary context, let the model summarize the retained child evidence and classify the result",
+    "Then return RETURNED, REFUSED, FAILED or unknown evidence with the model summary; model completion does not establish objective fulfillment"
+   ],
+   "authority": {
+    "id": "request-capability-from-objective-v5-model-summary.v1",
+    "digest": "sha256:641ae11db742a2c28e223cf20abdb3480dfd365b72f854b8f4046d54a363a12a"
+   },
+   "operations": [
+    {
+     "id": "prepare-summary",
+     "operationId": "request-capability-from-objective-v5.prepare-summary",
+     "kind": "invoke-scenario",
+     "port": null,
+     "read": "scenario-read",
+     "targetScenarioId": "prepare-objective-result-summary"
+    },
+    {
+     "id": "compose-summary",
+     "operationId": "request-capability-from-objective-v5.compose-summary",
+     "kind": "invoke-port",
+     "port": "compose-governed-model-invocation-port",
+     "through": {
+      "digest": "sha256:12daa00043704183b72d363314e81356a0dce32966dbe14868ba0df42097993f",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "summarize",
+     "operationId": "request-capability-from-objective-v5.summarize",
+     "kind": "invoke-port",
+     "port": "summarize-results-model-port",
+     "through": {
+      "digest": "sha256:954030fc9faac32b7d864c788d4a7d9f97fe85a4847b7d3a01269d32fade8555",
+      "platform": "sda-projected-capability-invocation-port.v2",
+      "provider": "google/gemini-summary"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "return-result",
+     "operationId": "request-capability-from-objective-v5.return-result",
+     "kind": "invoke-scenario",
+     "port": null,
+     "read": "scenario-read",
+     "targetScenarioId": "finalize-objective-result-summary"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success"
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure"
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure"
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure"
+    },
+    {
+     "id": "NO_DISPATCH_EVIDENCE",
+     "classification": "failure"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v5-deterministic-summary",
+   "listed": true,
+   "declaredBy": "request-capability-from-objective-v5",
+   "digest": "sha256:5770f3696b9a0a34275a98312ee5942bb026a56fbaabd4268b599d3573cf2b10",
+   "input": "objective-summary-route.v1",
+   "ends": "request-capability-from-objective-v5-deterministic-summary-outcome",
+   "outcome": "objective-capability-result.v1",
+   "terminal": true,
+   "says": [
+    "Given the routed dispatch result of a capability that does not declare generate_summary",
+    "When classify the child evidence and build the summary from the child result itself",
+    "Then return RETURNED, REFUSED, FAILED or unknown evidence with the deterministic summary; no model call"
+   ],
+   "authority": {
+    "id": "request-capability-from-objective-v5-deterministic-summary.v1",
+    "digest": "sha256:e814bda8bc7a984ff36c8449ebb7e2eec521e797007868dcaccdfb6953638153"
+   },
+   "operations": [
+    {
+     "id": "finalize-deterministic",
+     "operationId": "request-capability-from-objective-v5.finalize-deterministic",
+     "kind": "invoke-scenario",
+     "port": null,
+     "read": "scenario-read",
+     "targetScenarioId": "finalize-objective-result-deterministic"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success"
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure"
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure"
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure"
+    },
+    {
+     "id": "NO_DISPATCH_EVIDENCE",
+     "classification": "failure"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v5",
+   "listed": true,
+   "declaredBy": "request-capability-from-objective-v5",
+   "digest": "sha256:e12c7a1a4589ca50882334fc28cf8630b59de1b88760cda08a6b7218742d5eca",
+   "input": "objective-pursuit-request.v1",
+   "ends": "request-capability-from-objective-v5-outcome",
+   "outcome": "objective-pursuit-request.v1",
+   "terminal": false,
+   "says": [
+    "Given a person's objective, or the carrier of the previous turn",
+    "When the model is asked for the next action with every earlier turn's actual result, the action it chooses is taken, and the turn is retained with its result",
+    "Then the carrier with route CONTINUE for the next turn, or STOP once the person is answered"
+   ],
+   "authority": {
+    "id": "request-capability-from-objective-v5.v1",
+    "digest": "sha256:21979e26c7daad42142159d3758c3757c94aa19e2fe2a8277491ceaa729028f2"
+   },
+   "operations": [
+    {
+     "id": "compose",
+     "operationId": "request-capability-from-objective-v5.compose",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-compose-port",
+     "through": {
+      "digest": "sha256:65be69ff5762ade7acc2460fbe6df63808ace04580fdac71a57137dcac241783",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "compose-model",
+     "operationId": "request-capability-from-objective-v5.compose-model",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-compose-model-port",
+     "through": {
+      "digest": "sha256:3f2c6607f854dd7486aa4f189b0e637159d129a6e9d89a89ac9ec05d21622efa",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "model",
+     "operationId": "request-capability-from-objective-v5.model",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-model-port",
+     "through": {
+      "digest": "sha256:3a36e4c30461faac1486d772f104e60333c64bf517aeef50498247ab8a46ec67",
+      "platform": "generic-capability-invocation.v1",
+      "provider": "ScenarioKernel.NodePlatform"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "decide",
+     "operationId": "request-capability-from-objective-v5.decide",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-decide-port",
+     "through": {
+      "digest": "sha256:394e65e6e6975de33c47b87221715f9476088ac24553773aea8962d64ee2c199",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "act",
+     "operationId": "request-capability-from-objective-v5.act",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-dispatch-port",
+     "through": {
+      "digest": "sha256:dbc07a3bae3b19d3403afe24b5d90f2e6944433f9b8cb727ab2a68c95203fe25",
+      "platform": "sda-node-consumer-runtime.v1",
+      "provider": "ScenarioKernel.NodePlatform"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "observe",
+     "operationId": "request-capability-from-objective-v5.observe",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-observe-port",
+     "through": {
+      "digest": "sha256:54677350fb37bd78ff29a7e0b0a2d0922543a51f0a68070cae52f67509fbf591",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "retain",
+     "operationId": "request-capability-from-objective-v5.retain",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-dispatch-port",
+     "through": {
+      "digest": "sha256:dbc07a3bae3b19d3403afe24b5d90f2e6944433f9b8cb727ab2a68c95203fe25",
+      "platform": "sda-node-consumer-runtime.v1",
+      "provider": "ScenarioKernel.NodePlatform"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "route",
+     "operationId": "request-capability-from-objective-v5.route",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-route-port",
+     "through": {
+      "digest": "sha256:0061f62eaa44dcacfa2ccb7a21a4462e7a92fd1a2386aa913b03d9eba033b81f",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CONTINUE",
+     "classification": "success"
+    },
+    {
+     "id": "STOP",
+     "classification": "success"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v5-finish",
+   "listed": true,
+   "declaredBy": "request-capability-from-objective-v5",
+   "digest": "sha256:caa1e463aa96c4598a9d38576033fc55697762d3923a6344be38a9d17ec40ee3",
+   "input": "objective-pursuit-request.v1",
+   "ends": "request-capability-from-objective-v5-finish-outcome",
+   "outcome": "objective-pursuit.v1",
+   "terminal": true,
+   "says": [
+    "Given the last turn of the conversation",
+    "When what the model learned is remembered for the person and the conversation is retained",
+    "Then the reply to the person with the last call and every turn"
+   ],
+   "authority": {
+    "id": "request-capability-from-objective-v5-finish.v1",
+    "digest": "sha256:f25f5ff19e77913a3fa5ade8da56a6118b270f0befb687c5b028908a768b128d"
+   },
+   "operations": [
+    {
+     "id": "remember-prepare",
+     "operationId": "request-capability-from-objective-v5.remember-prepare",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-remember-port",
+     "through": {
+      "digest": "sha256:8cb540817c16b69265dfb3395e1afd44f46ed9640695acf483fbc5259ebc94cd",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "remember",
+     "operationId": "request-capability-from-objective-v5.remember",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-finish-dispatch-port",
+     "through": {
+      "digest": "sha256:e15121f2624f2acad4078d0e9004b8a3610158ee743f1a9bd559ef24056f36a3",
+      "platform": "sda-node-consumer-runtime.v1",
+      "provider": "ScenarioKernel.NodePlatform"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "record-prepare",
+     "operationId": "request-capability-from-objective-v5.record-prepare",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-record-port",
+     "through": {
+      "digest": "sha256:7fd1eb676cc3118f71261f2f02590a1188047bea0e38ebdb662e3d38f04cef2c",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "record",
+     "operationId": "request-capability-from-objective-v5.record",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-finish-dispatch-port",
+     "through": {
+      "digest": "sha256:e15121f2624f2acad4078d0e9004b8a3610158ee743f1a9bd559ef24056f36a3",
+      "platform": "sda-node-consumer-runtime.v1",
+      "provider": "ScenarioKernel.NodePlatform"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "return",
+     "operationId": "request-capability-from-objective-v5.return",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v5-return-port",
+     "through": {
+      "digest": "sha256:b7c9a76409e9093b8128b781e6482f033d549898aea246c89dfccfbe4aff9094",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success"
+    }
+   ]
+  },
+  {
+   "id": "prepare-objective-result-summary",
+   "listed": false,
+   "declaredBy": "prepare-objective-result-summary",
+   "digest": "sha256:339de972c3d68573d278d373225a104dc5addd2a467c7c13f5b64b9379c050a8",
+   "input": "objective-dispatch-result.v1",
+   "ends": "objective-model-request",
+   "outcome": "objective-model-request.v1",
+   "terminal": true,
+   "says": [
+    "Given the preceding objective circuit carrier conforming to objective-dispatch-result.v1",
+    "When retain actual dispatch evidence and construct a bounded summary request",
+    "Then return objective-model-request.v1 or a named admission refusal; no truncation or assumed fulfillment"
+   ],
+   "authority": {
+    "id": "prepare-objective-result-summary.v1",
+    "digest": "sha256:c05a39279ad6a27bea27fdc28dd2a4b2517da65fb1e493dd6290f6fa22b20d9e"
+   },
+   "operations": [
+    {
+     "id": "read",
+     "operationId": "prepare-objective-result-summary.read",
+     "kind": "invoke-port",
+     "port": "prepare-objective-result-summary-port",
+     "through": {
+      "digest": "sha256:4a7042ec7e3c48347371a6a70c1f2d437d23888c1e2db6cd491f310a6c9c5238",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": []
+  },
+  {
+   "id": "finalize-objective-result-summary",
+   "listed": false,
+   "declaredBy": "finalize-objective-result-summary",
+   "digest": "sha256:c74c765beaf79cf5ad40e60dcc5a9c2ce55983b67e1dfb5efb354d693ee91717",
+   "input": "objective-model-response.v1",
+   "ends": "objective-capability-result",
+   "outcome": "objective-capability-result.v1",
+   "terminal": true,
+   "says": [
+    "Given the preceding objective circuit carrier conforming to objective-model-response.v1",
+    "When interpret child terminal evidence separately from model summary success and retain the full dispatch result",
+    "Then return objective-capability-result.v1 or a named admission refusal; no truncation or assumed fulfillment"
+   ],
+   "authority": {
+    "id": "finalize-objective-result-summary.v1",
+    "digest": "sha256:0255dbcd46263b42b539edebff518b949d264862e33d9c68596058a36714a50d"
+   },
+   "operations": [
+    {
+     "id": "read",
+     "operationId": "finalize-objective-result-summary.read",
+     "kind": "invoke-port",
+     "port": "finalize-objective-result-summary-port",
+     "through": {
+      "digest": "sha256:7d170fb5887764045f4abcaff351ca1c0ef74af5e2fc68fb0384c501626e707d",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success"
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure"
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure"
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure"
+    },
+    {
+     "id": "NO_DISPATCH_EVIDENCE",
+     "classification": "failure"
+    }
+   ]
+  },
+  {
+   "id": "finalize-objective-result-deterministic",
+   "listed": false,
+   "declaredBy": "finalize-objective-result-deterministic",
+   "digest": "sha256:c51ed102cb0a31cc8faf4f61bd2943a6883bd8e3424888b3fffb2ee7a3dd5798",
+   "input": "objective-summary-route.v1",
+   "ends": "finalize-objective-result-deterministic-outcome",
+   "outcome": "objective-capability-result.v1",
+   "terminal": true,
+   "says": [
+    "Given the routed Objective V3 dispatch result whose capability does not request a model summary",
+    "When the shared assessment classifies the child evidence and the summary is built from the child result itself",
+    "Then objective-capability-result.v1 with the classified disposition, the deterministic summary and the full dispatch result"
+   ],
+   "authority": {
+    "id": "finalize-objective-result-deterministic.v1",
+    "digest": "sha256:6f9a603f8703ccb37634b32732976d14360402bda0acb8cc0ca1ab01c87c5caf"
+   },
+   "operations": [
+    {
+     "id": "read",
+     "operationId": "finalize-objective-result-deterministic.read",
+     "kind": "invoke-port",
+     "port": "finalize-objective-result-deterministic-port",
+     "through": {
+      "digest": "sha256:077aa147f02e380d5e0165d1d2e1882d1113f01b8c69d2c5b3ae9f5d2613b616",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": "sda-declared-read-graph-provider.v1"
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success"
+    }
+   ]
+  }
+ ],
+ "transitions": [
+  {
+   "id": "route-request-capability-from-objective-v5-STOP",
+   "from": "request-capability-from-objective-v5",
+   "variant": "STOP",
+   "to": "request-capability-from-objective-v5-finish",
+   "kind": "selection"
+  },
+  {
+   "id": "recur-request-capability-from-objective-v5",
+   "from": "request-capability-from-objective-v5",
+   "variant": "CONTINUE",
+   "to": "request-capability-from-objective-v5",
+   "kind": "recurrence",
+   "group": "request-capability-from-objective-v5.recur-request-capability-from-objective-v5"
+  }
+ ],
+ "sej": {
+  "request-capability-from-objective-v5-model-summary": {
+   "id": "request-capability-from-objective-v5-model-summary",
+   "intent": "When prepare the summary context, let the model summarize the retained child evidence and classify the result",
+   "given": [],
+   "steps": [
+    {
+     "name": "prepare-summary",
+     "runs": "prepare-objective-result-summary"
+    },
+    {
+     "name": "compose-summary",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "summarize",
+     "provider": "google/gemini-summary"
+    },
+    {
+     "name": "return-result",
+     "runs": "finalize-objective-result-summary"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return-result.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "RETURNED"
+      }
+     }
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return-result.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "REFUSED"
+      }
+     }
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return-result.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FAILED"
+      }
+     }
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return-result.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNKNOWN"
+      }
+     }
+    },
+    {
+     "id": "NO_DISPATCH_EVIDENCE",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return-result.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NO_DISPATCH_EVIDENCE"
+      }
+     }
+    }
+   ]
+  },
+  "request-capability-from-objective-v5-deterministic-summary": {
+   "id": "request-capability-from-objective-v5-deterministic-summary",
+   "intent": "When classify the child evidence and build the summary from the child result itself",
+   "given": [],
+   "steps": [
+    {
+     "name": "finalize-deterministic",
+     "runs": "finalize-objective-result-deterministic"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "finalize-deterministic.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "RETURNED"
+      }
+     }
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "finalize-deterministic.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "REFUSED"
+      }
+     }
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "finalize-deterministic.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FAILED"
+      }
+     }
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "finalize-deterministic.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNKNOWN"
+      }
+     }
+    },
+    {
+     "id": "NO_DISPATCH_EVIDENCE",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "finalize-deterministic.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NO_DISPATCH_EVIDENCE"
+      }
+     }
+    }
+   ]
+  },
+  "request-capability-from-objective-v5": {
+   "id": "request-capability-from-objective-v5",
+   "intent": "When the model is asked for the next action with every earlier turn's actual result, the action it chooses is taken, and the turn is retained with its result",
+   "given": [],
+   "steps": [
+    {
+     "name": "compose",
+     "provider": "sda-declared-read-graph-provider.v1"
+    },
+    {
+     "name": "compose-model",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "model",
+     "provider": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "name": "decide",
+     "provider": "sda-declared-read-graph-provider.v1"
+    },
+    {
+     "name": "act",
+     "provider": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "name": "observe",
+     "provider": "sda-declared-read-graph-provider.v1"
+    },
+    {
+     "name": "retain",
+     "provider": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "name": "route",
+     "provider": "sda-declared-read-graph-provider.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "CONTINUE",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "route.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "CONTINUE"
+      }
+     }
+    },
+    {
+     "id": "STOP",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "route.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "STOP"
+      }
+     }
+    }
+   ],
+   "continues": [
+    {
+     "outcome": "STOP",
+     "scenario": "request-capability-from-objective-v5-finish"
+    },
+    {
+     "outcome": "CONTINUE",
+     "scenario": "request-capability-from-objective-v5",
+     "group": "request-capability-from-objective-v5-recur-request-capability-from-objective-v5"
+    }
+   ]
+  },
+  "request-capability-from-objective-v5-finish": {
+   "id": "request-capability-from-objective-v5-finish",
+   "intent": "When what the model learned is remembered for the person and the conversation is retained",
+   "given": [],
+   "steps": [
+    {
+     "name": "remember-prepare",
+     "provider": "sda-declared-read-graph-provider.v1"
+    },
+    {
+     "name": "remember",
+     "provider": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "name": "record-prepare",
+     "provider": "sda-declared-read-graph-provider.v1"
+    },
+    {
+     "name": "record",
+     "provider": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "name": "return",
+     "provider": "sda-declared-read-graph-provider.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "RETURNED"
+      }
+     }
+    }
+   ]
+  },
+  "prepare-objective-result-summary": {
+   "id": "prepare-objective-result-summary",
+   "intent": "When retain actual dispatch evidence and construct a bounded summary request",
+   "given": [],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "sda-declared-read-graph-provider.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "OBJECTIVE_MODEL_REQUEST",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "OBJECTIVE_MODEL_REQUEST"
+      }
+     }
+    }
+   ]
+  },
+  "finalize-objective-result-summary": {
+   "id": "finalize-objective-result-summary",
+   "intent": "When interpret child terminal evidence separately from model summary success and retain the full dispatch result",
+   "given": [],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "sda-declared-read-graph-provider.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "RETURNED"
+      }
+     }
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "REFUSED"
+      }
+     }
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FAILED"
+      }
+     }
+    },
+    {
+     "id": "UNKNOWN",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNKNOWN"
+      }
+     }
+    },
+    {
+     "id": "NO_DISPATCH_EVIDENCE",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NO_DISPATCH_EVIDENCE"
+      }
+     }
+    }
+   ]
+  },
+  "finalize-objective-result-deterministic": {
+   "id": "finalize-objective-result-deterministic",
+   "intent": "When the shared assessment classifies the child evidence and the summary is built from the child result itself",
+   "given": [],
+   "steps": [
+    {
+     "name": "read",
+     "provider": "sda-declared-read-graph-provider.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "RETURNED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "RETURNED"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -72,7 +72,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp', 'data/agent/sessions', 'data/trials'].filter((d) => fs.existsSync(path.join(DESIGN, d))).flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp', 'data/agent/sessions', 'data/trials', 'data/graphs'].filter((d) => fs.existsSync(path.join(DESIGN, d))).flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -97,7 +97,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
   };
-  for (const n of ['kinds', 'checks', 'models', 'surface', 'story', 'providers']) walk(D[n], n);
+  for (const n of ['kinds', 'checks', 'models', 'surface', 'story', 'providers', 'repairs']) walk(D[n], n);
   for (const [k, g] of Object.entries(K.outcomes)) if (!known.has(g)) found.push(`kinds.outcomes.${k}: ${g}`);
   for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
     const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
@@ -780,6 +780,17 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     }
     report(`scene ${id}: every repair drawn is repairOf's (${n.repairs}), every proof proveRepair's (${n.proofs}), every rule's counts repairPlanOf's (${n.rows}), every repair approved as a pattern or on autopilot holds (${n.auto}), every draft cites the examples it came from (${n.drafts}), and no pattern card is empty, each proved count proveRepair's and each words card's words written (${n.cards})`, found);
   }
+}
+// ------------------------------------------------------------------ the sweep across both designations: one route per class, every repair proved
+{
+  const { sweepViewOf } = await import(pathToFileURL(path.join(DESIGN, 'js/dock.js')).href), { replay } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+  const found = [], v = sweepViewOf(D.sweep, { classes: D.repairs.classes, state: {}, kernels: D.kernels });
+  // Every class the sweep finds has a route, and every author-route class's worked repair clears its finding with every fixture at its declared outcome.
+  for (const f of D.sweep.findings) if (!D.repairs.classes.some((/** @type {any} */ c) => c.class === f.class)) found.push(`${f.class}: no class in data/repairs.json`);
+  for (const c of v.classes) { if (c.route === 'author' && !c.r?.holds) found.push(`${c.class}: its worked repair does not hold`); if (c.need && !D.needs.needs.some((/** @type {any} */ n) => n.id === c.need)) found.push(`${c.class}: no need ${c.need}`); if (c.w && !D.sweep.designations.some((/** @type {any} */ d) => d.id === c.w.designation)) found.push(`${c.class}: no designation ${c.w.designation}`); }
+  // The scene ends with every class settled: read, or approved and landed.
+  if (D.story.scenes.includes('sweep')) { const end = replay(D, D.scenes.sweep); if (!sweepViewOf(D.sweep, { classes: D.repairs.classes, state: end.repair?.sweep ?? {}, kernels: D.kernels }).done) found.push('the sweep scene ends with a class still open'); }
+  report(`the sweep: each of the ${v.classes.length} declaration classes has one route, every authored repair clears its finding with every fixture at its declared outcome through a kernel, and the scene ends with nothing open`, found);
 }
 
 // ------------------------------------------------------------------ every beat shows the spec and the SEJ it touches (scripts/spec-audit.mjs)

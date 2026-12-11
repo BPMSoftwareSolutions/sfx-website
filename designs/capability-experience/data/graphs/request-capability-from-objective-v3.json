@@ -1,0 +1,178 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": "request-capability-from-objective-v3",
+ "version": 5253189,
+ "read": {
+  "at": "2026-12-11T21:52:17.730Z",
+  "by": "designs/capability-experience/scripts/read-graph.mjs"
+ },
+ "scenarios": [
+  {
+   "id": "request-capability-from-objective-v3",
+   "digest": "sha256:8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5",
+   "root": true,
+   "operations": [
+    {
+     "name": "prepare-catalogue",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-prepare-catalogue"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v3-deterministic-summary",
+   "digest": "sha256:b243db16135ae5d4a72a105b7a3b9674f6192a47afc62d91d27cb52189869ac7",
+   "operations": [
+    {
+     "name": "finalize-deterministic",
+     "kind": "invoke-scenario",
+     "runs": "finalize-objective-result-deterministic"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v3-finish",
+   "digest": "sha256:fbd09f449275698597126e9e64b26b4815a646a04246f07a1caa3ce8ea96e24b",
+   "operations": [
+    {
+     "name": "remember-prepare",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-remember-port"
+    },
+    {
+     "name": "remember",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-finish-dispatch-port"
+    },
+    {
+     "name": "record-prepare",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-record-port"
+    },
+    {
+     "name": "record",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-finish-dispatch-port"
+    },
+    {
+     "name": "return",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-return-port"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v3-model-summary",
+   "digest": "sha256:4ad626527f4118fd1689d45dfe781ad3f44bd95ec001996bad2c1edbf3cea06d",
+   "operations": [
+    {
+     "name": "prepare-summary",
+     "kind": "invoke-scenario",
+     "runs": "prepare-objective-result-summary"
+    },
+    {
+     "name": "compose-summary",
+     "kind": "invoke-port",
+     "port": "compose-governed-model-invocation-port"
+    },
+    {
+     "name": "summarize",
+     "kind": "invoke-port",
+     "port": "summarize-results-model-port"
+    },
+    {
+     "name": "return-result",
+     "kind": "invoke-scenario",
+     "runs": "finalize-objective-result-summary"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v3-routed",
+   "digest": "sha256:52740bc10019b24035ad2540fc8e7ed17036f8d11b5b21a59fbd3d3fbf0f6745",
+   "operations": [
+    {
+     "name": "routed-fly",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-routed-fly"
+    },
+    {
+     "name": "routed-vault",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-routed-vault"
+    },
+    {
+     "name": "routed-credential",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-routed-credential"
+    },
+    {
+     "name": "routed-open",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-routed-open"
+    },
+    {
+     "name": "routed-reply",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-routed-reply"
+    }
+   ]
+  },
+  {
+   "id": "request-capability-from-objective-v3-turn",
+   "digest": "sha256:948145a180acbd9769c88c5e35dc71d8935d98f710c680967a255355f4954539",
+   "operations": [
+    {
+     "name": "compose",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-compose-port"
+    },
+    {
+     "name": "select",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-dispatch-port"
+    },
+    {
+     "name": "prepare-variation",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-prepare-variation-port"
+    },
+    {
+     "name": "compose-model",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-compose-model-port"
+    },
+    {
+     "name": "model",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-model-port"
+    },
+    {
+     "name": "decide",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-decide-port"
+    },
+    {
+     "name": "act",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-dispatch-port"
+    },
+    {
+     "name": "observe",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-observe-port"
+    },
+    {
+     "name": "retain",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-dispatch-port"
+    },
+    {
+     "name": "route",
+     "kind": "invoke-port",
+     "port": "request-capability-from-objective-v3-route-port"
+    }
+   ]
+  }
+ ]
+}

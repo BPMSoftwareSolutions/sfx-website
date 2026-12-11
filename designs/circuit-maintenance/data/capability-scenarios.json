@@ -1,0 +1,633 @@
+{
+ "$schema": "../contracts/capability-scenarios.draft.schema.json",
+ "read": {
+  "at": "2026-12-11T22:33:03.867Z",
+  "model": 34,
+  "run": "321bffd5"
+ },
+ "capabilities": {
+  "accept-worker-handoff": {
+   "draws": "accept-worker-handoff",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "accept-worker-handoff",
+     "listed": true
+    }
+   ]
+  },
+  "admit-capability-authority": {
+   "draws": "return-admitted-authority",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "evaluate-capability-authority-admission",
+     "listed": true
+    },
+    {
+     "id": "return-admission-hold",
+     "listed": true
+    },
+    {
+     "id": "return-admitted-authority",
+     "listed": true
+    }
+   ]
+  },
+  "advance-sidefx-current-corpus-pointer": {
+   "draws": "report-pointer-conflict-without-mutation",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "advance-sidefx-current-corpus-pointer",
+     "listed": true
+    },
+    {
+     "id": "report-pointer-conflict-without-mutation",
+     "listed": true
+    },
+    {
+     "id": "refuse-open-pointer-advancement",
+     "listed": true
+    }
+   ]
+  },
+  "analysis-draw-seeded-range": {
+   "draws": "analysis-draw-seeded-range",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "analysis-draw-seeded-range",
+     "listed": true
+    }
+   ]
+  },
+  "analyze-financial-position": {
+   "draws": "analyze-financial-position",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "analyze-financial-position",
+     "listed": true
+    }
+   ]
+  },
+  "apply-declared-change": {
+   "draws": "apply-declared-change",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "apply-declared-change",
+     "listed": true
+    }
+   ]
+  },
+  "argv-provider": {
+   "draws": "argv-provider",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "argv-provider",
+     "listed": true
+    }
+   ]
+  },
+  "ask-model": {
+   "draws": "ask-model",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "ask-model",
+     "listed": true
+    }
+   ]
+  },
+  "ask-system-one": {
+   "draws": "ask-system-one",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "ask-system-one",
+     "listed": true
+    }
+   ]
+  },
+  "author-provider-configuration-change": {
+   "draws": "author-provider-configuration-change",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "author-provider-configuration-change",
+     "listed": true
+    }
+   ]
+  },
+  "authoring-sla-assess-fulfillment-v1": {
+   "draws": "authoring-sla-assess-fulfillment-v1",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "authoring-sla-assess-fulfillment-v1",
+     "listed": true
+    }
+   ]
+  },
+  "authority-read-provider": {
+   "draws": "authority-read-provider",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "authority-read-provider",
+     "listed": true
+    }
+   ]
+  },
+  "call-mcp-tool": {
+   "draws": "call-mcp-tool",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "call-mcp-tool",
+     "listed": true
+    }
+   ]
+  },
+  "connect-mcp-server": {
+   "draws": "connect-mcp-server",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "connect-mcp-server",
+     "listed": true
+    }
+   ]
+  },
+  "deliver-estate-artifact": {
+   "draws": "deliver-estate-artifact",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "deliver-estate-artifact",
+     "listed": true
+    }
+   ]
+  },
+  "download-artifact": {
+   "draws": "download-artifact",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "download-artifact",
+     "listed": true
+    }
+   ]
+  },
+  "fetch-finance15-module": {
+   "draws": "fetch-finance15-module",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "fetch-finance15-module",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v10": {
+   "draws": "generate-executive-financial-report-v10",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v10",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v11": {
+   "draws": "generate-executive-financial-report-v11",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v11",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v12": {
+   "draws": "generate-executive-financial-report-v12",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v12",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v13": {
+   "draws": "generate-executive-financial-report-v13",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v13",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v14": {
+   "draws": "generate-executive-financial-report-v14",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v14",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v15": {
+   "draws": "generate-executive-financial-report-v15",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v15",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v17": {
+   "draws": "generate-executive-financial-report-v17",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v17",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v2": {
+   "draws": "generate-executive-financial-report-v2",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v2",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v3": {
+   "draws": "generate-executive-financial-report-v3",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v3",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v4": {
+   "draws": "generate-executive-financial-report-v4",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v4",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v5": {
+   "draws": "generate-executive-financial-report-v5",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v5",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v6": {
+   "draws": "generate-executive-financial-report-v6",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v6",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v7": {
+   "draws": "generate-executive-financial-report-v7",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v7",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v8": {
+   "draws": "generate-executive-financial-report-v8",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v8",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report-v9": {
+   "draws": "generate-executive-financial-report-v9",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report-v9",
+     "listed": true
+    }
+   ]
+  },
+  "generate-executive-financial-report": {
+   "draws": "generate-executive-financial-report",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "generate-executive-financial-report",
+     "listed": true
+    }
+   ]
+  },
+  "http-exchange": {
+   "draws": "http-exchange",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "http-exchange",
+     "listed": true
+    }
+   ]
+  },
+  "list-providers": {
+   "draws": "list-providers",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "list-providers",
+     "listed": true
+    }
+   ]
+  },
+  "normalize-financial-position": {
+   "draws": "normalize-financial-position",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "normalize-financial-position",
+     "listed": true
+    }
+   ]
+  },
+  "open-api-run-stream": {
+   "draws": "open-api-run-stream",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "open-api-run-stream",
+     "listed": true
+    }
+   ]
+  },
+  "orchestrate-scoped-worker-flights": {
+   "draws": "orchestrate-scoped-worker-flights",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "orchestrate-scoped-worker-flights",
+     "listed": true
+    }
+   ]
+  },
+  "project-flow-composition": {
+   "draws": "project-flow-composition",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "project-flow-composition",
+     "listed": true
+    }
+   ]
+  },
+  "read-capability-meaning": {
+   "draws": "read-capability-meaning",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "read-capability-meaning",
+     "listed": true
+    }
+   ]
+  },
+  "read-dsl-authoring-fingerprint": {
+   "draws": "read-dsl-authoring-fingerprint",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "read-dsl-authoring-fingerprint",
+     "listed": true
+    }
+   ]
+  },
+  "read-mcp-catalog": {
+   "draws": "read-mcp-catalog",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "read-mcp-catalog",
+     "listed": true
+    }
+   ]
+  },
+  "read-yahoo-financial-statements": {
+   "draws": "read-yahoo-financial-statements",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "read-yahoo-financial-statements",
+     "listed": true
+    }
+   ]
+  },
+  "request-capability-from-objective-v2": {
+   "draws": "request-capability-from-objective-v2",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "request-capability-from-objective-v2",
+     "listed": true
+    }
+   ]
+  },
+  "request-capability-from-objective-v3": {
+   "draws": "request-capability-from-objective-v3-turn",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "request-capability-from-objective-v3-model-summary",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v3-deterministic-summary",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v3-finish",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v3-routed",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v3",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v3-turn",
+     "listed": true
+    },
+    {
+     "id": "prepare-objective-result-summary",
+     "listed": false
+    },
+    {
+     "id": "finalize-objective-result-summary",
+     "listed": false
+    },
+    {
+     "id": "finalize-objective-result-deterministic",
+     "listed": false
+    }
+   ],
+   "passed": [
+    "request-capability-from-objective-v3-finish",
+    "request-capability-from-objective-v3",
+    "request-capability-from-objective-v3-turn"
+   ]
+  },
+  "request-capability-from-objective-v4": {
+   "draws": "request-capability-from-objective-v4",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "request-capability-from-objective-v4",
+     "listed": true
+    }
+   ]
+  },
+  "request-capability-from-objective-v5": {
+   "draws": "request-capability-from-objective-v5",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "request-capability-from-objective-v5-model-summary",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v5-deterministic-summary",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v5",
+     "listed": true
+    },
+    {
+     "id": "request-capability-from-objective-v5-finish",
+     "listed": true
+    },
+    {
+     "id": "prepare-objective-result-summary",
+     "listed": false
+    },
+    {
+     "id": "finalize-objective-result-summary",
+     "listed": false
+    },
+    {
+     "id": "finalize-objective-result-deterministic",
+     "listed": false
+    }
+   ]
+  },
+  "request-capability-from-objective": {
+   "draws": "refuse-proposed-capability",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "request-capability-from-objective",
+     "listed": true
+    },
+    {
+     "id": "refuse-proposed-capability",
+     "listed": true
+    }
+   ]
+  },
+  "score-financial-performance": {
+   "draws": "score-financial-performance",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "score-financial-performance",
+     "listed": true
+    }
+   ]
+  },
+  "scrape-web-page": {
+   "draws": "scrape-web-page",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "scrape-web-page",
+     "listed": true
+    }
+   ]
+  },
+  "serve-api-request": {
+   "draws": "serve-api-request",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "serve-api-request",
+     "listed": true
+    }
+   ]
+  },
+  "sql-database-reader": {
+   "draws": "sql-database-reader",
+   "whole": false,
+   "scenarios": [
+    {
+     "id": "sql-database-reader",
+     "listed": true
+    }
+   ]
+  },
+  "write-binary-artifact": {
+   "draws": "verify-binary-artifact-readback",
+   "whole": true,
+   "scenarios": [
+    {
+     "id": "write-binary-artifact",
+     "listed": true
+    },
+    {
+     "id": "validate-binary-artifact-write-request",
+     "listed": true
+    },
+    {
+     "id": "observe-binary-artifact-write-result",
+     "listed": true
+    },
+    {
+     "id": "verify-binary-artifact-readback",
+     "listed": true
+    }
+   ]
+  }
+ }
+}

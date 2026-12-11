@@ -105,7 +105,7 @@ const PANELS = {
   said: ({ W, ed, open }) => (open && ed.said ? `<p class="ed-note">${icon('alert')}${esc(W.write.said[ed.said])}</p>` : ''),
   resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon('check-circle')}${esc(last.step ? fill(last.step.provider ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider ?? '' }) : last.outcome ? fill(W.write.selection, { id: last.outcome.id }) : fill(W.write[Object.keys(last)[0]], Object.values(last)[0]))}</p>` : ''),
   languages: ({ D, W, k, f }) => (k ? languageRow(D, W, [f.given, f.answers]) : ''),
-  'fixture-pick': ({ W, ed, w, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${w.examples.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.expect?.outcome ?? fill(W.fixtures.caught, x.expect?.caught ?? {}) }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
+  'fixture-pick': ({ W, ed, w, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${w.examples.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.expect.outcome }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
   // The circuit lit along the picked fixture's run: each call's port and provider as its request and mocked answer held, a break lit where it was caught.
   'fixture-circuit': ({ D, W, w, ed }) => {
     if (!w) return '';
@@ -119,7 +119,8 @@ const PANELS = {
       lit.set(`operation:${op.request}`, side === 'request' ? L.breaks : L.holds);
       if (side !== 'request') for (const t of [`operation:${op.name}`, `provider:${op.provider}`]) lit.set(t, side ? L.breaks : L.holds);
     }
-    if (r.outcome) lit.set(`variant:${r.outcome}`, L.holds);
+    // An outcome reached is lit as it holds: the one the fixture expects, or a break where it ends elsewhere.
+    if (r.outcome) lit.set(`variant:${r.outcome}`, r.holds ? L.holds : L.breaks);
     return `<div class="fld ac-circuit" data-fixture-circuit="${esc(ex.label)}"><span>${esc(fill(W.fixtures.circuit, { label: ex.label }))}</span>${engineSvg(D, doc, lit, false, kernels)}</div>`;
   },
   fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${(w?.examples ?? []).map((/** @type {any} */ ex) => fixtureView(D, runOf(D, w, ex))).join('')}`,

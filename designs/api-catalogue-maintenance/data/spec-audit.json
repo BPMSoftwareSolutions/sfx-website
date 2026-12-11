@@ -2305,8 +2305,62 @@
   },
   {
    "scene": "declare-sandbox",
-   "beat": "no-runtime",
+   "beat": "guard-run",
    "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "guard-ended",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "sel-invalid",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "broken-holds",
+   "kind": "b",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "port-failed",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "sel-port-failed",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "port-failed-holds",
+   "kind": "b",
    "ids": [
     "run-in-sandbox"
    ],
@@ -3282,8 +3336,26 @@
   },
   {
    "scene": "declare-parity",
-   "beat": "no-status",
+   "beat": "already-open",
    "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "sel-already-open",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "already-open-holds",
+   "kind": "b",
    "ids": [
     "open-pull-request"
    ],
@@ -3650,8 +3722,35 @@
   },
   {
    "scene": "declare-selection",
-   "beat": "no-verdict",
+   "beat": "no-obligations",
    "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "guard-close",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "sel-invalid-sel",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "no-obligations-holds",
+   "kind": "b",
    "ids": [
     "select-capability-for-objective"
    ],

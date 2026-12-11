@@ -1,0 +1,297 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": {
+  "id": "request-capability-from-objective",
+  "digest": "sha256:edf2185f058d1c19332bd34e8f558da22afe8c5debf8af009d0ec841524211f4"
+ },
+ "read": {
+  "at": "2026-12-11T22:32:18.740Z",
+  "model": 34,
+  "version": 1551341
+ },
+ "root": "request-capability-from-objective",
+ "scenarios": [
+  {
+   "id": "request-capability-from-objective",
+   "listed": true,
+   "declaredBy": "request-capability-from-objective",
+   "digest": "sha256:5bf2bd1204183b0d0ff4fc10941099c97b2f679e78e98a7393a8d41f8d363322",
+   "input": "agent-objective-request.v1",
+   "ends": "invoke-database-capability-result",
+   "outcome": "invoke-database-capability-result.v1",
+   "terminal": true,
+   "says": [
+    "Given one objective and the capabilities the invocation can see",
+    "When the governed model proposes one capability request and the declared estate validates it",
+    "Then the admitted proposed capability is invoked through invoke-database-capability and its governed result returns to the caller"
+   ],
+   "authority": {
+    "id": "request-capability-from-objective.v1",
+    "digest": "sha256:d69c89284a7cc268408ec8dd6209a2e7970670eef0ee1dfbf58c45ddc7474c74"
+   },
+   "operations": [
+    {
+     "id": "relevance",
+     "operationId": "request-capability-from-objective.relevance",
+     "kind": "invoke-port",
+     "port": "assemble-agent-relevance-port",
+     "through": {
+      "digest": "sha256:18713613d9af2fab4c9983ca53151c43a81fe1a194125c2ffbaae3bf20c4917c",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "build",
+     "operationId": "request-capability-from-objective.build",
+     "kind": "invoke-port",
+     "port": "build-agent-model-request-port",
+     "through": {
+      "digest": "sha256:9ba67e9ef29d61c4ba07fe3fc6d7c80c9fca25c577e7b12fb8fa2a97d1c81f60",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "compose",
+     "operationId": "request-capability-from-objective.compose",
+     "kind": "invoke-port",
+     "port": "compose-governed-model-invocation-port",
+     "through": {
+      "digest": "sha256:12daa00043704183b72d363314e81356a0dce32966dbe14868ba0df42097993f",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "propose",
+     "operationId": "request-capability-from-objective.propose",
+     "kind": "invoke-port",
+     "port": "obtain-governed-model-response-port",
+     "through": {
+      "digest": "sha256:95ee832186c12afea6e2ccab8c3a9c08bf441e8d70c6b598812f1af879f4dcd5",
+      "platform": "sda-projected-capability-invocation-port.v2",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "resolve",
+     "operationId": "request-capability-from-objective.resolve",
+     "kind": "invoke-port",
+     "port": "resolve-proposed-capability-port",
+     "through": {
+      "digest": "sha256:de35c10af329105f5cba31716994fa22264f8f90cf4b02422d3c249b04ea32a9",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "decide",
+     "operationId": "request-capability-from-objective.decide",
+     "kind": "invoke-port",
+     "port": "decide-agent-route-inner-port",
+     "through": {
+      "digest": "sha256:09a9e7055a27ab0f4879ea13953644785491903ec513e91ebfc98cd435fb8aa7",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "invoke",
+     "operationId": "request-capability-from-objective.invoke",
+     "kind": "invoke-port",
+     "port": "invoke-database-capability-port",
+     "through": {
+      "digest": "sha256:c649475ba3df5faa6ece4d811e8a996f9faf5edd8fc3419e3fd4fb3feb2e7404",
+      "platform": "sda-embodiment-plan-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "shape",
+     "operationId": "request-capability-from-objective.shape",
+     "kind": "invoke-port",
+     "port": "shape-objective-invocation-result-port",
+     "through": {
+      "digest": "sha256:0c2849af12fdb22ae4951c2abcb873bc73ca26aa47adf270f5f4b832fab99726",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ADMITTED",
+     "classification": "success"
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure"
+    },
+    {
+     "id": "PROVIDER_UNAVAILABLE",
+     "classification": "failure"
+    }
+   ]
+  },
+  {
+   "id": "refuse-proposed-capability",
+   "listed": true,
+   "declaredBy": "request-capability-from-objective",
+   "digest": "sha256:add6d02ce40e594d2f17deff7ac9e55013404adc504d3646476f8bd527ee1ed7",
+   "input": "agent-route.v1",
+   "ends": "agent-refusal-evidence",
+   "outcome": "agent-refusal-evidence.v1",
+   "terminal": true,
+   "says": [
+    "Given the declared route refused the proposed capability",
+    "When the refusal evidence is shaped",
+    "Then no provider is reached and no effect occurs"
+   ],
+   "authority": {
+    "id": "refuse-proposed-capability.v1",
+    "digest": "sha256:a0ca8568001fdeb96236aef946e5c5c53dc29d46df6b59d7d0f4eb173b226b71"
+   },
+   "operations": [
+    {
+     "id": "shape",
+     "operationId": "refuse-proposed-capability.shape",
+     "kind": "invoke-port",
+     "port": "shape-agent-refusal-evidence-port",
+     "through": {
+      "digest": "sha256:dd7c894a555df31b92d54e0e5fb43a466d18a8a8d2c8460089138cea755eafed",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": []
+  }
+ ],
+ "transitions": [],
+ "sej": {
+  "request-capability-from-objective": {
+   "id": "request-capability-from-objective",
+   "intent": "When the governed model proposes one capability request and the declared estate validates it",
+   "given": [],
+   "steps": [
+    {
+     "name": "relevance",
+     "provider": "sda-embodiment-plan-port.v1"
+    },
+    {
+     "name": "build",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "compose",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "propose",
+     "provider": "sda-projected-capability-invocation-port.v2"
+    },
+    {
+     "name": "resolve",
+     "provider": "sda-embodiment-plan-port.v1"
+    },
+    {
+     "name": "decide",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "invoke",
+     "provider": "sda-embodiment-plan-port.v1"
+    },
+    {
+     "name": "shape",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ADMITTED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "shape.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "ADMITTED"
+      }
+     }
+    },
+    {
+     "id": "REFUSED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "shape.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "REFUSED"
+      }
+     }
+    },
+    {
+     "id": "PROVIDER_UNAVAILABLE",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "shape.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "PROVIDER_UNAVAILABLE"
+      }
+     }
+    }
+   ]
+  },
+  "refuse-proposed-capability": {
+   "id": "refuse-proposed-capability",
+   "intent": "When the refusal evidence is shaped",
+   "given": [],
+   "steps": [
+    {
+     "name": "shape",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "AGENT_REFUSAL_EVIDENCE",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "shape.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "AGENT_REFUSAL_EVIDENCE"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

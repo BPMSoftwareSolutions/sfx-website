@@ -5,20 +5,21 @@
  * tiles and actions a kind shows, and every word and glyph, are data (kinds.json, surface.json); a tile's value is read from the staged
  * estate. Returns markup strings.
  */
-import { esc, cut } from './draw.js';
-import { estateFindingsOf, fill, findingsOf, impactOf, itemOf, itemsOf, live, modelsOf, outside, pointersIn, roleAt, roleOf, targetOf } from './model.js';
+import { esc, cut, drawCircuit } from './draw.js';
+import { estateFindingsOf, fill, findingsOf, graphOf, impactOf, itemOf, itemsOf, live, modelsOf, outside, pointersIn, roleAt, roleOf, scenarioOf, targetOf } from './model.js';
 import { rawEditorOf } from './raw.js';
 import { sejEditorOf } from './sejed.js';
 import { capabilityNeedsOf, providerNeedsOf } from './needs.js';
 import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, requestOf, retainedOf, returnOf, schemaOf, selectsOf } from './declaration.js';
-import { shortPort } from './layout.js';
+import { layoutCircuit, shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { revealOf } from './strip.js';
-import { fixtureHtmlOf } from './sej-strip.js';
+import { fixtureHtmlOf, linkedRevealHtmlOf } from './sej-strip.js';
+import { fixtureRunOf } from './from-sej.js';
 import { documentOf, featureOfGherkin, formatGherkin, gherkinOf, structureOfGherkin, telemetryOf } from './feature.js';
 import { renderMarkdown } from '../../../src/lib/markdown.js';
-import { sourceOfWritten } from './app.js';
+import { kernelsOf, sourceOfWritten } from './app.js';
 import { codeOf, editOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
@@ -238,10 +239,23 @@ function actionsOf(S, D, kind, key) {
     crossing: () => kind === 'operation' && !!item?.calls && item.kind === 'invocation',
     'move-up': () => kind === 'operation' && !!item && !item.for && (c.operations ?? []).filter((/** @type {any} */ o) => live(o) && !o.for).indexOf(item) > 0,
     'move-down': () => kind === 'operation' && !!item && !item.for && (() => { const heads = (c.operations ?? []).filter((/** @type {any} */ o) => live(o) && !o.for); return heads.indexOf(item) < heads.length - 1; })(),
+    graph: () => !!c?.graph && !!graphOf(D, cap),
     reread: () => kind === 'operation' && findingsOf(E, cap, D).some((f) => f.kind === 'operation' && f.key === key && f.rule.repair.editor === 'reread'),
   });
   const A = D.surface.lens.actions;
   return (D.kinds.kinds[kind]?.actions ?? []).filter((/** @type {string} */ id) => !when[id] || when[id]()).map((/** @type {string} */ id) => btn(`act:${id}`, { act: id }, `${icon(A[id].glyph)}<span>${esc(A[id].word)}</span>`, `act${A[id].danger ? ' danger' : ''}`));
+}
+
+/**
+ * Which scenario a circuit is and how many its capability has, as an icon guide: its popup names every scenario, and where the whole graph is
+ * read the chip opens it, this scenario lit (or, in the kept run, every scenario the run passed through). @param {any} D @param {any} E @param {string} id
+ */
+export function scenarioChipOf(D, E, id) {
+  const x = scenarioOf(D, E, id), W = D.surface.lens.scenarios, n = x.scenarios.length, run = D.run?.short ?? '', kept = !x.laid && x.passed.length > 0;
+  const names = x.scenarios.map((/** @type {any} */ s) => `<li>${esc(s.id)}${esc(s.id === x.scenario ? W.here : '')}${esc(s.listed ? '' : W.run)}${esc(kept && x.passed.includes(s.id) ? fill(W.passed, { run }) : '')}</li>`).join('');
+  const pop = `<span class="pop" role="tooltip"><b>${esc(fill(W.title, { cap: x.cap, n }))}</b>${n > 1 ? `<ol class="sg-names">${names}</ol><em>${esc(x.whole ? fill(kept ? W.kept : W.open, { run }) : W.unread)}</em>` : `<span>${esc(fill(W.only1, { cap: x.cap }))}</span>`}</span>`;
+  const inner = `${icon('stages')}<span>${esc(n > 1 ? fill(W.of, { n, scenario: x.scenario }) : W.only)}</span>${pop}`;
+  return n > 1 && x.whole ? btn(`scenarios:${x.cap}`, { whole: x.cap, ...(kept ? { kept: true } : {}) }, inner, 'chip') : `<span class="chip" tabindex="0" data-t="scenario:${esc(x.scenario)}">${inner}</span>`;
 }
 
 /** The head of the lens. @param {any} S @param {any} D @param {string} kind @param {string | null} key */
@@ -250,13 +264,16 @@ function headOf(S, D, kind, key) {
   const item = itemOf(E, cap, kind, key, D);
   const k = K[kind];
   let title = k.label, sub = '';
-  if (kind === 'capability') { title = c.name; sub = c.id; }
+  const sx = kind === 'capability' || kind === 'scenario' ? scenarioOf(D, E, cap) : null;
+  if (kind === 'capability' && sx?.scenario !== cap) { title = sx?.scenario ?? cap; sub = fill(W.values.scenarioSub, { root: sx?.cap }); }
+  else if (kind === 'capability') { title = c.name; sub = c.id; }
   else if (kind === 'scenario') { title = c.id; sub = fill(W.values.scenarioSub, { root: c.scenarioOf }); }
   else if (kind === 'operation') { title = fill(W.opTitle, { n: (c.operations ?? []).indexOf(item) + 1, name: key }); sub = item.slot ?? ''; }
   else if (key) { title = `${k.label} · ${key}`; sub = kind === 'model' ? fill(W.values.via, { id: item.via }) : kind === 'field' ? c.given.contract : kind === 'variant' ? c.then.contract : kind === 'slot' ? item.platform : kind === 'provider' ? item.name : ''; }
   else { sub = item?.contract ?? item?.id ?? ''; }
   const found = findingsOf(E, cap, D).filter((f) => f.kind === kind && f.key === key);
   const chips = [];
+  if (sx) chips.push(scenarioChipOf(D, E, cap));
   if (item?._state) chips.push(`<span class="chip st-${item._state}">${icon(D.surface.states[item._state].glyph)}${esc(D.surface.states[item._state].word)}</span>`);
   for (const f of found) chips.push(btn(`finding:${f.rule.id}`, { fix: { rule: f.rule.id, key } }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(fill(f.rule.short, { n: (c.then?.named ?? []).length }))}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}</span><em>${esc(fill(W.repairWith, { word: f.rule.repair.word }))}</em></span>`, `chip sev-${f.rule.severity}`));
   const art = kind === 'capability' ? c.emblem : kind === 'provider' ? item?.emblem : null;
@@ -288,6 +305,7 @@ function roleSejOf(S, D, key) {
 
 /** The lens of the open part (or the circuit's own when nothing is open). @param {any} S @param {any} D */
 export function lensOf(S, D) {
+  if (String(S.panel ?? '').startsWith('graph') && S.E.circuits[S.cap]?.graph && graphOf(D, S.cap)) return graphPanelOf(S, D);
   const { kind, key } = partOf(S.sel ?? 'capability');
   // A circuit a capability's source declares as a later scenario stands as that scenario, never as a capability of its own.
   const k = ['named', 'unmatched'].includes(kind ?? '') ? 'then' : kind === 'capability' && S.E.circuits[S.cap]?.scenarioOf ? 'scenario' : /** @type {string} */ (kind);
@@ -297,7 +315,7 @@ export function lensOf(S, D) {
   // The UI/UX contract's lens leads with the page it composes; a part's lens shows the page below its tiles, its own view lit.
   const page = S.editor ? '' : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null);
   const first = k === 'experience' ? page : '';
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? '' : revealOf(S, D)}${k === 'then' && !S.editor ? thenSejOf(S, D) : ''}${k === 'model' && !S.editor ? roleSejOf(S, D, key) : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? '' : graphRevealOf(S, D, k, key) + revealOf(S, D)}${k === 'then' && !S.editor ? thenSejOf(S, D) : ''}${k === 'model' && !S.editor ? roleSejOf(S, D, key) : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
 }
 
 // -------------------------------------------------------------------- editors
@@ -548,12 +566,12 @@ export function editorOf(S, D) {
       const V = W.fixture, json = (/** @type {string} */ k) => { try { JSON.parse(String(S.form[k] ?? '').trim() || '{}'); return true; } catch { return false; } };
       body.push(head(V.title, D.sej.fixture.glyphs.fixture), `<p class="ed-note">${esc(V.note)}</p>`, input(S, 'label', V.label, { hint: V.labelHint }));
       for (const k of ['fx-given', 'fx-answers']) body.push(input(S, k, V[k], { area: true, lang: 'json', D, hint: V[`${k}-hint`] }));
-      body.push(input(S, 'fx-outcome', V.outcome, { mono: true, hint: V.outcomeHint }), input(S, 'fx-step', V.step, { mono: true, hint: V.stepHint }));
-      body.push(`<div class="fld"><span>${esc(V.side)}</span>${choices(S, 'fx-side', Object.entries(V.sides).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: D.sej.fixture.glyphs[value === 'request' ? 'request' : 'mocked'] })))}</div>`);
+      // The outcome it must reach: a fixture holds only there, so a run a contract catches is a failure, never an expectation.
+      body.push(input(S, 'fx-outcome', V.outcome, { mono: true, hint: V.outcomeHint }));
       // The scenario of its feature spec it proves, named in that scenario's Examples.
       const scs = c.feature?.scenarios ?? [];
       if (scs.length) body.push(`<div class="fld"><span>${esc(V.proves)}</span>${choices(S, 'fx-proves', scs.map((/** @type {any} */ x) => ({ value: x.id, word: x.title, glyph: D.sej.fixture.glyphs.fixture })))}</div>`);
-      body.push(foot(D, V.ok, !String(S.form.label ?? '').trim() || !json('fx-given') || !json('fx-answers')));
+      body.push(foot(D, V.ok, !String(S.form.label ?? '').trim() || !json('fx-given') || !json('fx-answers') || !/^[A-Za-z][A-Za-z0-9_]*$/.test(String(S.form['fx-outcome'] ?? '').trim())));
       break;
     }
     case 'new': {
@@ -849,3 +867,94 @@ export function catalogueOf(S, D) {
 }
 
 export { itemsOf };
+
+// -------------------------------------------------------------------- a capability's whole scenario graph
+
+/** Each scenario's fixtures, run through the kernel with only its providers mocked; a step that runs a scenario executes it nested. @param {any} g @param {string} id @param {any} D */
+const graphRunsOf = (g, id, D) => (g.sej[id]?.examples ?? []).map((/** @type {any} */ fx) => fixtureRunOf(g.sej[id], fx, { world: g.sej, kernels: D.kernels }));
+/** The scenarios a run passed through: its own, and each it ran nested, with the outcome each ended at. @param {any} r @param {string} id @param {Map<string, any>} [m] */
+const passedOf = (r, id, m = new Map()) => { m.set(id, r); for (const st of r.steps) if (st.run) passedOf(st.run, st.scenario, m); return m; };
+
+/** A fixture run drawn, each step that runs a scenario followed by that scenario's own run, nested. @param {any} D @param {any} r */
+function graphFixtureHtmlOf(D, r) {
+  const W = D.surface.panels.graph, o = { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, kernels: D.kernels.kernels };
+  const flat = { ...r, steps: r.steps.map((/** @type {any} */ st) => (st.kind === 'scenario' ? { name: st.name, kind: 'value', value: st.run?.result ?? null } : st)) };
+  const nested = r.steps.filter((/** @type {any} */ st) => st.run).map((/** @type {any} */ st) => `<div class="fx-nested" data-t="nested:${esc(st.scenario)}"><p class="fx-kernel">${icon('stages')}${esc(fill(W.nested, { step: st.name, scenario: st.scenario, kernel: st.run.kernel ?? '' }))}</p>${graphFixtureHtmlOf(D, st.run)}</div>`).join('');
+  return fixtureHtmlOf(flat, o) + nested;
+}
+
+/**
+ * The capability's circuit as its whole scenario graph: every scenario a chip holding its own blueprint (the engine's own drawing), in columns by
+ * how far it is from where nothing leads in; an arrow for each step that runs another scenario and each transition; the open one lit. Its UI/UX
+ * contract lined up against the whole graph with no run. With a fixture run (panel graph-run: the open scenario's; graph-all: every scenario's),
+ * the scenarios each run passed through light at the outcome it reached. @param {any} S @param {any} D
+ */
+export function graphPanelOf(S, D) {
+  const W = D.surface.panels.graph, { g } = /** @type {any} */ (graphOf(D, S.cap)), L = D.look.layout.graph;
+  const edges = [...g.scenarios.flatMap((/** @type {any} */ sc) => sc.operations.filter((/** @type {any} */ o) => o.targetScenarioId).map((/** @type {any} */ o) => ({ from: sc.id, to: o.targetScenarioId, word: o.id, kind: 'runs' }))), ...g.transitions.map((/** @type {any} */ t) => ({ from: t.from, to: t.to, word: t.variant, kind: t.kind }))];
+  /** @type {Record<string, number>} */ const col = {};
+  const depth = (/** @type {string} */ id, /** @type {string[]} */ seen = []) => (col[id] ??= Math.max(0, ...edges.filter((e) => e.to === id && e.from !== id && !seen.includes(e.from)).map((e) => depth(e.from, [...seen, id]) + 1)));
+  const order = [g.root, ...g.scenarios.map((/** @type {any} */ x) => x.id).filter((/** @type {string} */ x) => x !== g.root)];
+  order.forEach((id) => depth(id));
+  /** @type {Record<string, { x: number, y: number }>} */ const at = {};
+  const rows = /** @type {number[]} */ ([]);
+  for (const id of order) { const c = col[id]; rows[c] = (rows[c] ?? 0) + 1; at[id] = { x: c * (L.w + L.gapX), y: (rows[c] - 1) * (L.h + L.gapY) }; }
+  const w = Math.max(...Object.values(at).map((p) => p.x)) + L.w, h = Math.max(...Object.values(at).map((p) => p.y)) + L.h;
+  const runs = S.panel === 'graph-run' ? graphRunsOf(g, S.cap, D) : S.panel === 'graph-all' ? g.scenarios.flatMap((/** @type {any} */ sc) => graphRunsOf(g, sc.id, D).map((/** @type {any} */ r) => ({ ...r, of: sc.id }))) : [];
+  /** @type {Map<string, any>} */ const passed = new Map();
+  for (const r of runs) passedOf(r, r.of ?? S.cap, passed);
+  // In the kept run: every scenario the run passed through lit, and the steps between them.
+  const kept = S.panel === 'graph-kept' ? D['capability-scenarios']?.capabilities?.[g.capability.id]?.passed ?? [] : [];
+  for (const id of kept) passed.set(id, { holds: true, outcome: fill(W.keptEnd, { run: D.run.short }), steps: [] });
+  const roles = (/** @type {string} */ id) => (S.E.roles ?? []).filter((/** @type {any} */ r) => r.capability === id);
+  const chips = order.map((id) => {
+    const sc = g.scenarios.find((/** @type {any} */ x) => x.id === id), c = S.E.circuits[id], p = at[id], r = passed.get(id), tone = r ? (r.holds || r.outcome ? 'green' : 'red') : id === S.cap ? 'blue' : 'plain';
+    const lay = c ? layoutCircuit(c, roles(id), D.look.layout, { kernels: kernelsOf(S.E, D) }) : null;
+    const mini = lay ? `<svg class="sg-bp" style="width:100%;flex:1;min-height:0" viewBox="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${drawCircuit(lay, { D, c, cap: id, mini: true, lights: new Map() }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>` : '';
+    const inbound = edges.some((e) => e.to === id && e.from !== id);
+    const pop = `<span class="pop" role="tooltip"><b>${esc(id)}</b><span>${esc(sc.says.join('\n'))}</span><em>${esc(fill(W.chipPop, { ops: sc.operations.length, outcomes: sc.outcomes.map((/** @type {any} */ x) => x.id).join(', ') || sc.ends, by: sc.declaredBy, listed: sc.listed ? W.listed : W.invoked, in: inbound || id === g.root ? '' : W.noInbound }))}</em></span>`;
+    const head = `<span class="sg-h" style="display:flex;gap:6px;align-items:center;font-size:12.5px">${icon(id === g.root ? 'cube' : 'stages')}<b>${esc(id === g.root ? id : id.replace(`${g.root}-`, ''))}</b>${r ? `<small class="sg-end">${esc(r.outcome ?? '')}</small>` : ''}</span>`;
+    return btn(`graph:${id}`, { open: id, panel: S.panel ?? 'graph' }, `${head}${mini}${pop}`, `chip sg-chip tone-${tone}${id === S.cap ? ' on' : ''}`).replace('<button ', `<button style="position:absolute;left:${p.x}px;top:${p.y}px;width:${L.w}px;height:${L.h}px;display:flex;flex-direction:column;gap:4px;padding:8px;text-align:left;border-radius:12px;background:var(--panel);border:${id === S.cap || r ? 2 : 1}px solid ${r ? 'var(--green)' : id === S.cap ? 'var(--blue)' : 'var(--line2)'}" `);
+  }).join('');
+  const lit = (/** @type {any} */ e) => passed.has(e.from) && passed.has(e.to);
+  const arrows = edges.map((e) => {
+    const a = at[e.from], b = at[e.to];
+    if (!a || !b) return '';
+    const d = e.from === e.to ? `M${a.x + L.w * 0.35} ${a.y} C${a.x + L.w * 0.35} ${a.y - 34} ${a.x + L.w * 0.65} ${a.y - 34} ${a.x + L.w * 0.65} ${a.y}` : `M${a.x + L.w} ${a.y + L.h / 2} C${a.x + L.w + L.gapX / 2} ${a.y + L.h / 2} ${b.x - L.gapX / 2} ${b.y + L.h / 2} ${b.x} ${b.y + L.h / 2}`;
+    const tx = e.from === e.to ? a.x + L.w / 2 : (a.x + L.w + b.x) / 2, ty = e.from === e.to ? a.y - 30 : (a.y + b.y + L.h) / 2 - 6;
+    return `<g class="sg-edge k-${esc(e.kind)}${lit(e) ? ' lit' : ''}"><path d="${d}" fill="none" stroke="var(--${e.kind === 'runs' ? 'violet' : lit(e) ? 'green' : 'line2'})" stroke-width="${lit(e) ? 2.6 : 1.8}" stroke-dasharray="${e.kind === 'runs' ? '5 4' : e.kind === 'recurrence' ? '2 3' : ''}" marker-end="url(#sg-arrow)"/><text x="${tx}" y="${ty}" text-anchor="middle" font-size="11" fill="var(--ink2)">${esc(e.word)}</text></g>`;
+  }).join('');
+  const svg = `<svg class="sg-edges" width="${w}" height="${h + 40}" viewBox="0 -40 ${w} ${h + 40}" style="position:absolute;left:0;top:-40px;pointer-events:none" aria-hidden="true"><defs><marker id="sg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>${arrows}</svg>`;
+  // The UI/UX contract, each step found in the scenario that declares its operation: lined up with no run, none marked as run.
+  const found = (g.aligns ?? []).map((/** @type {any} */ a, /** @type {number} */ i) => { const sc = g.scenarios.find((/** @type {any} */ x) => x.operations.some((/** @type {any} */ o) => o.id === a.operation)); return `<li class="${sc ? 'sg-found' : 'sg-lost'}" data-t="aligns:${esc(a.operation)}"><i>${i + 1}</i>${icon(sc ? 'check-circle' : 'alert')}<b>${esc(a.operation)}</b><small>${esc(sc ? fill(W.foundIn, { scenario: sc.id }) : W.notFound)}</small></li>`; }).join('');
+  const aligns = found ? `<div class="fld" data-t="graph-aligns"><span>${icon('page')}${esc(fill(W.aligns, { n: g.aligns.length, found: g.aligns.filter((/** @type {any} */ a) => g.scenarios.some((/** @type {any} */ x) => x.operations.some((/** @type {any} */ o) => o.id === a.operation))).length }))}</span><ol class="sg-aligns" style="columns:2">${found}</ol></div>` : '';
+  const heldAll = runs.length && runs.every((/** @type {any} */ r) => r.holds);
+  const verdict = kept.length ? `<p class="ed-note" data-t="graph-kept">${icon('route')}${esc(fill(W.keptNote, { run: D.run.short, n: kept.length, list: kept.join(', ') }))}</p>` : runs.length ? `<p class="ed-note" data-t="graph-held">${icon(heldAll ? 'check-circle' : 'alert')}${esc(fill(heldAll ? W.allHold : W.someBreak, { n: runs.length }))}</p>` : '';
+  const table = S.panel === 'graph-all' ? `<ol class="sg-held">${runs.map((/** @type {any} */ r) => `<li data-t="held:${esc(r.of)}">${icon(r.holds ? 'check-circle' : 'alert')}<b>${esc(r.of)}</b> ${esc(r.label)} <small>${esc(fill(W.endsAt, { outcome: r.outcome ?? '', kernel: r.kernel ?? '' }))}</small></li>`).join('')}</ol>` : runs.map((/** @type {any} */ r) => graphFixtureHtmlOf(D, r)).join('');
+  const acts = [btn('graph:run', { panel: 'graph-run' }, `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary', !(g.sej[S.cap]?.examples ?? []).length), btn('graph:all', { panel: 'graph-all' }, `${icon('fixture')}<span>${esc(W.all)}</span>`, 'act')].join('');
+  const sub = fill(W.sub, { n: g.scenarios.length, listed: g.scenarios.filter((/** @type {any} */ x) => x.listed).length, runs: edges.filter((e) => e.kind === 'runs').length, transitions: g.transitions.length });
+  return `<section class="lens panel" data-t="graph" aria-label="${esc(fill(W.title, { cap: g.capability.id }))}"><header class="lens-head tone-blue"><span class="medal">${icon('nest')}</span><div class="lens-title"><h2>${esc(fill(W.title, { cap: g.capability.id }))}</h2><p>${esc(sub)}</p></div></header><div class="sg-graph chips" style="position:relative;width:${w}px;height:${h}px;margin:48px 0 12px">${svg}${chips}</div>${aligns}<div class="acts">${acts}</div>${verdict}${table}</section>`;
+}
+
+/**
+ * A part of a scenario read from its capability's graph, revealed: its piece of the spec (the scenario's own Given, When and Then) beside its
+ * SEJ as the scenario's source holds it, linked; a step that runs a scenario with the target the reader keeps; a for-each drawn whole from its
+ * declared authority, with the read it comes from. Empty for any other circuit. @param {any} S @param {any} D @param {string} kind @param {string | null} key
+ */
+function graphRevealOf(S, D, kind, key) {
+  const at = S.E.circuits[S.cap]?.graph ? graphOf(D, S.cap) : null;
+  if (!at || !S.sel) return '';
+  const W = D.surface.panels.graph, src = at.g.sej[S.cap], op = kind === 'operation' ? at.sc.operations.find((/** @type {any} */ o) => o.id === key) : null;
+  const sej = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key) : kind === 'variant' ? src.outcomes.find((/** @type {any} */ x) => x.id === key) : kind === 'capability' || kind === 'scenario' ? src : null;
+  if (!sej) return '';
+  /** @type {[string, string, string][]} */ const rows = [];
+  if (op?.targetScenarioId) rows.push(['stages', W.runsWord, fill(W.runs, { scenario: op.targetScenarioId })]);
+  if (op?.forEach) { const F = op.forEach; rows.push(['parallel', W.collection, F.collection], ['braces', W.element, Object.entries(F.element).filter(([, v]) => v).map(([k, v]) => `${k} ← ${v}`).join(' · ')], ['binding', W.body, fill(W.bodyIs, { body: F.body, provider: F.provider })], ['gauge', W.bound, String(F.bound)]); }
+  if (op) rows.push(['catalog', W.readWord, W.read[op.read]]);
+  const facts = rows.length ? `<dl class="sg-facts" data-t="graph-facts">${rows.map(([gl, a, b]) => `<dt>${icon(gl)}${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : '';
+  const follow = op?.targetScenarioId ? btn(`follow:${op.targetScenarioId}`, { open: op.targetScenarioId, panel: 'graph' }, `${icon('stages')}<span>${esc(fill(W.follow, { scenario: op.targetScenarioId }))}</span>`, 'act') : '';
+  const need = op?.read === 'declared-first' ? needsLineOf(S, D, D.needs.needs.filter((/** @type {any} */ n) => n.detect === 'graph').map((/** @type {any} */ n) => ({ need: n, details: [] }))) : '';
+  const html = `${facts}${follow}${need}<div class="fld" data-t="graph-sej"><span>${esc(W.sejOf)}</span><pre class="sej-out">${paintOf(D, 'json', JSON.stringify(sej, null, 2))}</pre></div>`;
+  const spec = { part: S.sel, at: `${at.g.capability.id} › ${S.cap}`, says: null, lines: at.sc.says, levels: [], scenarios: (src.examples ?? []).map((/** @type {any} */ x) => x.label), spec: null };
+  return linkedRevealHtmlOf(spec, html, { D, W: D.surface.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon });
+}

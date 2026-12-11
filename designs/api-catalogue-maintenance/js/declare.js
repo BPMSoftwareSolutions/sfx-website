@@ -47,7 +47,17 @@ export function declStatus(S, id) {
 export function writingsOf(F, dec) {
   // A step its feature spec already scaffolds as it is kept is nothing to write.
   const kept = dec.source.feature ? applySejEdits({}, [{ source: dec.id, feature: dec.source.feature }])[dec.id].steps.map(canonical) : [];
-  return F.writings.flatMap((/** @type {any} */ w) => [].concat(dec.source[w.from] ?? []).filter((/** @type {any} */ x) => (!w.only || (dec[w.only] ?? []).includes(x.label)) && !kept.includes(canonical(x))).map((/** @type {any} */ x) => ({ [w.as]: x })));
+  // A repair (the declaration's `repairs`): a pasted fixture runs red, a failure no fixture may pass on, until the parts it names are written
+  // as they are kept, right after it. Before then each is written as it `was`, or not at all.
+  const later = new Map((dec.repairs ?? []).flatMap((/** @type {any} */ r) => r.parts.map((/** @type {any} */ p) => [p.step ? `step:${p.step}` : `outcome:${p.outcome}`, p])));
+  const keyOf = (/** @type {string} */ as, /** @type {any} */ x) => `${as}:${as === 'outcome' ? x.id : x.name}`;
+  const kept2 = (/** @type {string} */ as, /** @type {string} */ name) => (as === 'step' ? dec.source.steps.find((/** @type {any} */ s) => s.name === name) : dec.source.outcomes.find((/** @type {any} */ o) => o.id === name));
+  return F.writings.flatMap((/** @type {any} */ w) => [].concat(dec.source[w.from] ?? []).filter((/** @type {any} */ x) => (!w.only || (dec[w.only] ?? []).includes(x.label)) && !kept.includes(canonical(x))).flatMap((/** @type {any} */ x) => {
+    const p = later.get(keyOf(w.as, x));
+    if (p) return p.was && !kept.includes(canonical(p.was)) ? [{ [w.as]: p.was }] : [];
+    const r = w.as === 'example' ? (dec.repairs ?? []).find((/** @type {any} */ y) => y.after === x.label) : null;
+    return [{ [w.as]: x }, ...(r ? r.parts.map((/** @type {any} */ q) => (q.step ? { step: kept2('step', q.step) } : { outcome: kept2('outcome', q.outcome) })) : [])];
+  }));
 }
 
 /**

@@ -1,14 +1,14 @@
 {
   "$schema": "../contracts/spec-audit.draft.schema.json",
   "about": "Each beat of every scene, classed by what it does, and what it shows of the feature spec and the SEJ (scripts/spec-audit.mjs).",
-  "beats": 393,
+  "beats": 431,
   "byKind": {
     "none": {
-      "beats": 92,
+      "beats": 110,
       "short": 0
     },
     "capability": {
-      "beats": 97,
+      "beats": 98,
       "short": 0
     },
     "part": {
@@ -16,11 +16,11 @@
       "short": 0
     },
     "change": {
-      "beats": 89,
+      "beats": 88,
       "short": 0
     },
     "ontology": {
-      "beats": 16,
+      "beats": 36,
       "short": 0
     },
     "mcp": {
@@ -520,13 +520,6 @@
           ]
         },
         {
-          "id": "fx-number",
-          "kind": "change",
-          "capabilities": [
-            "explain-financial-position"
-          ]
-        },
-        {
           "id": "fx-run",
           "kind": "capability",
           "capabilities": [
@@ -534,7 +527,7 @@
           ]
         },
         {
-          "id": "fx-caught",
+          "id": "fx-failure",
           "kind": "capability",
           "capabilities": [
             "explain-financial-position"
@@ -1578,6 +1571,13 @@
           ]
         },
         {
+          "id": "select-validated",
+          "kind": "change",
+          "capabilities": [
+            "analyze-financial-position"
+          ]
+        },
+        {
           "id": "fx-kept",
           "kind": "change",
           "capabilities": [
@@ -1964,6 +1964,20 @@
           ]
         },
         {
+          "id": "none-add",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "none",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
           "id": "spec-link",
           "kind": "part",
           "capabilities": [
@@ -2006,14 +2020,7 @@
           ]
         },
         {
-          "id": "fx-number",
-          "kind": "change",
-          "capabilities": [
-            "assess-capital-intensity"
-          ]
-        },
-        {
-          "id": "fx-short",
+          "id": "fx-unlisted",
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
@@ -2027,7 +2034,7 @@
           ]
         },
         {
-          "id": "fx-caught",
+          "id": "fx-held",
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
@@ -2258,13 +2265,6 @@
           ]
         },
         {
-          "id": "fx-sku",
-          "kind": "change",
-          "capabilities": [
-            "review-customer-account"
-          ]
-        },
-        {
           "id": "fx-run",
           "kind": "capability",
           "capabilities": [
@@ -2272,7 +2272,7 @@
           ]
         },
         {
-          "id": "fx-caught",
+          "id": "fx-kernels",
           "kind": "capability",
           "capabilities": [
             "review-customer-account"
@@ -2427,7 +2427,9 @@
           "kind": "change",
           "capabilities": [
             "accept-worker-handoff",
+            "analysis-draw-seeded-range",
             "analyze-financial-position",
+            "apply-declared-change",
             "ask-model",
             "ask-system-one",
             "authoring-sla-assess-fulfillment-v1",
@@ -2448,8 +2450,16 @@
             "generate-executive-financial-report-v5",
             "generate-executive-financial-report-v8",
             "generate-executive-financial-report-v9",
+            "http-exchange",
             "normalize-financial-position",
-            "request-capability-from-objective-v3"
+            "orchestrate-scoped-worker-flights",
+            "read-mcp-catalog",
+            "read-yahoo-financial-statements",
+            "request-capability-from-objective-v3",
+            "request-capability-from-objective-v5",
+            "score-financial-performance",
+            "scrape-web-page",
+            "sql-database-reader"
           ]
         },
         {
@@ -2483,6 +2493,168 @@
         {
           "id": "done",
           "kind": "ontology"
+        }
+      ]
+    },
+    {
+      "scene": "sweep",
+      "beats": [
+        {
+          "id": "review",
+          "kind": "ontology"
+        },
+        {
+          "id": "counts",
+          "kind": "ontology"
+        },
+        {
+          "id": "placed",
+          "kind": "ontology"
+        },
+        {
+          "id": "classes",
+          "kind": "ontology"
+        },
+        {
+          "id": "state",
+          "kind": "ontology"
+        },
+        {
+          "id": "authored",
+          "kind": "ontology"
+        },
+        {
+          "id": "proved",
+          "kind": "ontology"
+        },
+        {
+          "id": "stored",
+          "kind": "ontology"
+        },
+        {
+          "id": "target",
+          "kind": "ontology"
+        },
+        {
+          "id": "settle",
+          "kind": "ontology"
+        },
+        {
+          "id": "graph",
+          "kind": "ontology"
+        },
+        {
+          "id": "declare",
+          "kind": "ontology"
+        },
+        {
+          "id": "provider",
+          "kind": "ontology"
+        },
+        {
+          "id": "generation",
+          "kind": "ontology"
+        },
+        {
+          "id": "found",
+          "kind": "ontology"
+        },
+        {
+          "id": "bind",
+          "kind": "ontology"
+        },
+        {
+          "id": "kept",
+          "kind": "ontology"
+        },
+        {
+          "id": "pilot",
+          "kind": "ontology"
+        },
+        {
+          "id": "where",
+          "kind": "ontology"
+        },
+        {
+          "id": "done",
+          "kind": "ontology"
+        }
+      ]
+    },
+    {
+      "scene": "scenarios",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "none"
+        },
+        {
+          "id": "graph",
+          "kind": "none"
+        },
+        {
+          "id": "turns",
+          "kind": "none"
+        },
+        {
+          "id": "unreached",
+          "kind": "none"
+        },
+        {
+          "id": "aligns",
+          "kind": "none"
+        },
+        {
+          "id": "summary",
+          "kind": "none"
+        },
+        {
+          "id": "prepare",
+          "kind": "none"
+        },
+        {
+          "id": "follow",
+          "kind": "none"
+        },
+        {
+          "id": "back",
+          "kind": "none"
+        },
+        {
+          "id": "held",
+          "kind": "none"
+        },
+        {
+          "id": "tool",
+          "kind": "none"
+        },
+        {
+          "id": "exchange",
+          "kind": "none"
+        },
+        {
+          "id": "need",
+          "kind": "none"
+        },
+        {
+          "id": "each-step",
+          "kind": "none"
+        },
+        {
+          "id": "each-run",
+          "kind": "none"
+        },
+        {
+          "id": "answered",
+          "kind": "none"
+        },
+        {
+          "id": "all",
+          "kind": "none"
+        },
+        {
+          "id": "done",
+          "kind": "none"
         }
       ]
     }

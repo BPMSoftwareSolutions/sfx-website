@@ -1,0 +1,465 @@
+{
+ "$schema": "../../contracts/graph.draft.schema.json",
+ "capability": {
+  "id": "call-mcp-tool",
+  "digest": "sha256:3fd75151b7e52bb635c03e114fcc5d146191762c11df39295e085b2d92bd0dc2"
+ },
+ "read": {
+  "at": "2026-12-11T21:59:18.791Z",
+  "model": 34,
+  "version": 4962728
+ },
+ "root": "call-mcp-tool",
+ "scenarios": [
+  {
+   "id": "call-mcp-tool",
+   "listed": true,
+   "declaredBy": "call-mcp-tool",
+   "digest": "sha256:d8b5154ba7ff3d72d3960cea4cb5152766639bcd42a5fbf03e324b27a5673cfb",
+   "input": "mcp-tool-call-request.v1",
+   "ends": "call-mcp-tool-outcome",
+   "outcome": "mcp-tool-result.v1",
+   "terminal": true,
+   "says": [
+    "Given a PROVIDER_CONNECTION to an MCP server over Streamable HTTP, sql-database-reader on sfx-estate-database, and http-exchange-public or http-exchange",
+    "When the tool is called with the arguments",
+    "Then the call returns the tool's answer, or the outcome that names why there is none"
+   ],
+   "authority": {
+    "id": "call-mcp-tool.v1",
+    "digest": "sha256:a7cf663fb45e22b4036214cdff631260fadc2c56763d023cd37535a89b9a8ffb"
+   },
+   "operations": [
+    {
+     "id": "plan-request",
+     "operationId": "call-mcp-tool.plan-request",
+     "kind": "invoke-port",
+     "port": "call-mcp-tool-plan-request",
+     "through": {
+      "digest": "sha256:b603f66401c40b6fc242102862700e90a5baa2fc820efd4f8c216b54fdaa6221",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "plan",
+     "operationId": "call-mcp-tool.plan",
+     "kind": "invoke-port",
+     "port": "call-mcp-tool-plan",
+     "through": {
+      "digest": "sha256:c41f2f0ebaf411c95a40d282fbd7d1f1d8da0a88c62518a83c5f2af69b723658",
+      "platform": "generic-capability-invocation.v1",
+      "provider": "sql-database-reader"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "lift",
+     "operationId": "call-mcp-tool.lift",
+     "kind": "invoke-port",
+     "port": "call-mcp-tool-lift",
+     "through": {
+      "digest": "sha256:8ee400a4723badb7f8a6a53625cb4fc64a35073af61c325888b08e293aa34969",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "exchange",
+     "operationId": "call-mcp-tool.exchange",
+     "kind": "for-each",
+     "port": "call-mcp-tool-exchange",
+     "read": "declared-first",
+     "forEach": {
+      "collection": "steps",
+      "element": {
+       "capability": "executionTarget",
+       "request": "dispatchRequest",
+       "namespace": "executionNamespace",
+       "scenario": "executionScenario",
+       "result": "result"
+      },
+      "body": "generic-capability-invocation.v1",
+      "provider": "ScenarioKernel.NodePlatform",
+      "bound": 4,
+      "lineage": "retain-nested-execution"
+     }
+    },
+    {
+     "id": "read-request",
+     "operationId": "call-mcp-tool.read-request",
+     "kind": "invoke-port",
+     "port": "call-mcp-tool-read-request",
+     "through": {
+      "digest": "sha256:72a31fa593d7d8e5df66ed4597509ebfe1cd4d4f71a70372afc393946e69c02f",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "read",
+     "operationId": "call-mcp-tool.read",
+     "kind": "invoke-port",
+     "port": "call-mcp-tool-read",
+     "through": {
+      "digest": "sha256:1468bdabdecda151e7dd84cace2a59cac7e9d97f7c3317dd7099ec7cc221d649",
+      "platform": "generic-capability-invocation.v1",
+      "provider": "sql-database-reader"
+     },
+     "read": "scenario-read"
+    },
+    {
+     "id": "return",
+     "operationId": "call-mcp-tool.return",
+     "kind": "invoke-port",
+     "port": "call-mcp-tool-return",
+     "through": {
+      "digest": "sha256:1be3e247fbe7b96348bbcacc0cd49f45c823f34cf6c188150d45f4b794b3f606",
+      "platform": "sda-authority-transformation-port.v1",
+      "provider": null
+     },
+     "read": "scenario-read"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ANSWERED",
+     "classification": "success"
+    },
+    {
+     "id": "TOOL_ERROR",
+     "classification": "failure"
+    },
+    {
+     "id": "RPC_ERROR",
+     "classification": "failure"
+    },
+    {
+     "id": "HTTP_ERROR",
+     "classification": "failure"
+    },
+    {
+     "id": "NO_ANSWER",
+     "classification": "failure"
+    },
+    {
+     "id": "NOT_REACHED",
+     "classification": "failure"
+    },
+    {
+     "id": "NOT_CONNECTED",
+     "classification": "failure"
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure"
+    }
+   ]
+  }
+ ],
+ "transitions": [],
+ "sej": {
+  "call-mcp-tool": {
+   "id": "call-mcp-tool",
+   "intent": "When the tool is called with the arguments",
+   "given": [],
+   "steps": [
+    {
+     "name": "plan-request",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "plan",
+     "provider": "sql-database-reader"
+    },
+    {
+     "name": "lift",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "exchange",
+     "provider": "generic-capability-invocation.v1",
+     "expression": {
+      "op": "path",
+      "from": "step",
+      "path": ""
+     },
+     "each": {
+      "op": "path",
+      "path": "lift.steps"
+     },
+     "as": "step",
+     "limit": 4
+    },
+    {
+     "name": "read-request",
+     "provider": "sda-authority-transformation-port.v1"
+    },
+    {
+     "name": "read",
+     "provider": "sql-database-reader"
+    },
+    {
+     "name": "return",
+     "provider": "sda-authority-transformation-port.v1"
+    }
+   ],
+   "outcomes": [
+    {
+     "id": "ANSWERED",
+     "classification": "success",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "ANSWERED"
+      }
+     }
+    },
+    {
+     "id": "TOOL_ERROR",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "TOOL_ERROR"
+      }
+     }
+    },
+    {
+     "id": "RPC_ERROR",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "RPC_ERROR"
+      }
+     }
+    },
+    {
+     "id": "HTTP_ERROR",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "HTTP_ERROR"
+      }
+     }
+    },
+    {
+     "id": "NO_ANSWER",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NO_ANSWER"
+      }
+     }
+    },
+    {
+     "id": "NOT_REACHED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NOT_REACHED"
+      }
+     }
+    },
+    {
+     "id": "NOT_CONNECTED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NOT_CONNECTED"
+      }
+     }
+    },
+    {
+     "id": "FAILED",
+     "classification": "failure",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "return.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FAILED"
+      }
+     }
+    }
+   ],
+   "providers": [
+    {
+     "id": "generic-capability-invocation.v1",
+     "request": {
+      "type": "object",
+      "required": [
+       "executionTarget",
+       "dispatchRequest"
+      ],
+      "properties": {
+       "executionTarget": {
+        "type": "string"
+       },
+       "dispatchRequest": {
+        "type": "object"
+       },
+       "executionNamespace": {
+        "type": "string"
+       },
+       "executionScenario": {
+        "type": "string"
+       }
+      }
+     },
+     "answer": {
+      "type": "object",
+      "required": [
+       "result"
+      ],
+      "properties": {
+       "result": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    {
+     "id": "sda-authority-transformation-port.v1",
+     "answer": {
+      "type": "object"
+     }
+    },
+    {
+     "id": "sql-database-reader",
+     "answer": {
+      "type": "object"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "label": "the forecast tool answers",
+     "given": {
+      "server": "weather",
+      "tool": "get-forecast",
+      "arguments": {
+       "city": "Austin"
+      }
+     },
+     "answers": {
+      "plan-request": {
+       "statement": "plan"
+      },
+      "plan": {
+       "connection": "weather",
+       "listed": true,
+       "admitted": true
+      },
+      "lift": {
+       "steps": [
+        {
+         "executionTarget": "sql-database-reader",
+         "executionNamespace": "sidefx:capabilities",
+         "executionScenario": "sql-database-reader",
+         "dispatchRequest": {
+          "statement": "echo context"
+         }
+        },
+        {
+         "executionTarget": "http-exchange-public",
+         "executionNamespace": "sidefx:capabilities",
+         "executionScenario": "http-exchange-public",
+         "dispatchRequest": {
+          "method": "POST",
+          "url": "https://weather.example/mcp",
+          "body": {
+           "jsonrpc": "2.0",
+           "method": "tools/call"
+          }
+         }
+        }
+       ]
+      },
+      "exchange": [
+       {
+        "result": {
+         "echoed": true
+        }
+       },
+       {
+        "result": {
+         "status": 200,
+         "body": {
+          "result": {
+           "content": [
+            {
+             "type": "text",
+             "text": "Sunny, 31 C"
+            }
+           ]
+          }
+         }
+        }
+       }
+      ],
+      "read-request": {
+       "statement": "read"
+      },
+      "read": {
+       "framing": "json"
+      },
+      "return": {
+       "status": "ANSWERED",
+       "content": "Sunny, 31 C"
+      }
+     },
+     "expect": {
+      "outcome": "ANSWERED"
+     }
+    }
+   ]
+  }
+ }
+}

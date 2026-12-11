@@ -23,6 +23,10 @@
    "contract": "designs/capability-experience/contracts/timeline.draft.schema.json"
   },
   {
+   "folder": "designs/capability-experience/data/graphs",
+   "contract": "designs/capability-experience/contracts/graph.draft.schema.json"
+  },
+  {
    "folder": "designs/capability-experience/data/stages",
    "contract": "designs/capability-experience/contracts/stage.draft.schema.json"
   },
