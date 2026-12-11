@@ -15,6 +15,7 @@ import { beatsOf, replay, leftOut, stripAt } from './scene.js';
 import { step, keyCmd } from './app.js';
 import { esc, icon, fill } from './inspect.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
+import { resizable } from '../../circuit-maintenance/js/splitter.js';
 
 class Cancel extends Error {}
 
@@ -94,6 +95,8 @@ export function mount(ca, q) {
       + pb('guided', G.guided, W.guided, guided ? 'on' : '', `<span>${esc(W.guided)}</span>`)
       + pb('close', G.close, W.close)
       + '</div>');
+    // The bar and the expressions beside it are resized like every panel (look.json panels), again after each redraw.
+    resizable(document.body, D.look.panels.player, { key: 'ca-panels', words: D.surface.split });
   }
 
   // ---------------------------------------------------------------- the cursor

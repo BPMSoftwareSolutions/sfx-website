@@ -353,7 +353,10 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
           const was = declOf(S0.E, it.cap), now = declOf(S.E, it.cap);
           // Sound: every SEJ leaf that differs lies inside one change; each change's before and after are what the declarations hold there.
           const lb = was ? leaves(was, '', false, new Map()) : new Map(), la = leaves(now, '', false, new Map());
-          for (const p of new Set([...lb.keys(), ...la.keys()])) if (lb.get(p) !== la.get(p) && !it.changes.some((/** @type {any} */ ch) => p === ch.via || p.startsWith(ch.via + '/') || p.startsWith(ch.via + '[') || p.startsWith(ch.via + '#') || (/#(keys|length)$/.test(p) && ch.via.startsWith(p.replace(/#(keys|length)$/, ''))))) found.push(`beat ${i + 1} (${b.id}): ${it.cap} ${p} changed and the strip does not show it`);
+          // A change named by its place in a list (portBindings/3) is the same place as the item named by its identity.
+          const canon = (/** @type {string} */ via) => { let v = now, out = ''; for (const m of via.matchAll(/\/([^/[]+)|\[([^\]]+)\]/g)) { const k = Array.isArray(v) && m[1] !== undefined && /^\d+$/.test(m[1]) ? IDS.find((n) => v.length && v.every((y) => y && typeof y[n] === 'string')) : null; out += k ? `[${v[Number(m[1])][k]}]` : m[0]; v = v == null ? v : m[1] !== undefined ? v[m[1]] : Array.isArray(v) ? v.find((y) => IDS.some((n) => y?.[n] === m[2])) : undefined; } return out; };
+          const vias = it.changes.map((/** @type {any} */ ch) => ({ ...ch, via: canon(ch.via) }));
+          for (const p of new Set([...lb.keys(), ...la.keys()])) if (lb.get(p) !== la.get(p) && !vias.some((/** @type {any} */ ch) => p === ch.via || p.startsWith(ch.via + '/') || p.startsWith(ch.via + '[') || p.startsWith(ch.via + '#') || (/#(keys|length)$/.test(p) && ch.via.startsWith(p.replace(/#(keys|length)$/, ''))))) found.push(`beat ${i + 1} (${b.id}): ${it.cap} ${p} changed and the strip does not show it`);
           for (const ch of it.changes) {
             const b0 = was ? lookup(was, ch.via) : undefined, a0 = lookup(now, ch.via);
             if (JSON.stringify(b0 ?? null) !== JSON.stringify(ch.before) || JSON.stringify(a0 ?? null) !== JSON.stringify(ch.after)) found.push(`beat ${i + 1} (${b.id}): ${it.cap} ${ch.at} is not what the declarations hold there`);
@@ -717,6 +720,47 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     for (const b of beatsOf(D.scenes[id])) for (const a of b.do) { const S0 = S; S = act(S0, a, D); if (a.click === 'ok' && S0.editor?.id === 'new' && String(S0.form.feature ?? '').trim()) { const t = formatGherkin(S0.form.feature), cap = featureOfGherkin(t).spec?.id; made.push(...(t === D.features[cap] ? [] : [`${cap}: the spec pasted is not data/features/${cap}.feature`])); } }
     const caps = Object.keys(S.E.circuits).filter((c) => !D.circuits[c] && !S.E.circuits[c].scenarioOf);
     report(`scene ${id}: every capability it creates (${caps.join(', ') || 'none'}) begins from its feature spec and keeps it`, [...made, ...caps.filter((c) => !S.E.circuits[c].feature).map((c) => `${c} has no feature spec`)]);
+  }
+}
+
+// ------------------------------------------------------------------ the repair agent: what it draws is js/repair.js's
+{
+  const { repairOf, proveRepair, repairPlanOf } = await import(pathToFileURL(path.join(DESIGN, 'js/repair.js')).href);
+  const { keptWorldOf, draftOf, stableOf } = await import(pathToFileURL(path.join(DESIGN, 'js/agentview.js')).href);
+  const { specsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+  const { featureFindingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
+  const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+  const unesc = (/** @type {string} */ s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  for (const id of ['repair', 'repair-estate']) {
+    const found = [], n = { repairs: 0, proofs: 0, rows: 0, auto: 0, drafts: 0 };
+    let S = initial(D, D.scenes[id].start);
+    for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
+      for (const a of b.do) {
+        const S0 = S;
+        S = act(S0, a, D);
+        // Every repair approved at once holds: its finding cleared, nothing new raised, the fixtures as they were.
+        const rule = /^rp-(?:auto|pilot):(.+)$/.exec(a.click ?? '')?.[1], pilot = /^rp-pilot:/.test(a.click ?? '');
+        // Autopilot runs only a stable pattern, and applies only the repairs whose proof holds.
+        if (pilot && !stableOf(S0, D, rule)) found.push(`beat ${i + 1} (${b.id}): ${rule} went on autopilot before it was stable`);
+        if (rule) { const recipes = D.repairs.recipes.map((/** @type {any} */ r) => (S0.repair?.auto?.[r.rule] ? { ...r, auto: true } : r)), w = keptWorldOf(S0, D), P = repairPlanOf(w, { recipes, specs: specsOf(D) }); for (const it of P.items.filter((x) => x.finding.rule === rule && x.auto)) { n.auto += 1; if (!it.proof?.holds) found.push(`beat ${i + 1} (${b.id}): ${it.key}'s ${rule} was approved at once and does not hold`); }
+          // A rule promoted from what was learned: each drafted word, proved the same way.
+          for (const it of P.items.filter((x) => x.finding.rule === rule && pilot && x.repair.recipe?.kind === 'say' && !findingsOf(S0.E, x.key, D).some((f) => f.rule.severity === 'danger'))) { const words = draftOf(S0, D, { ...it, id: '' }).words, still = featureFindingsOf(keptWorldOf(S, D)[it.key].feature, keptWorldOf(S, D)[it.key], { specs: specsOf(D) }).some((f) => f.rule === rule && f.at === it.finding.at); if (still) continue; n.auto += 1; if (!proveRepair(w, it.key, [{ source: it.key, change: `/feature${it.finding.at}/says`, to: words }], { specs: specsOf(D) }).holds) found.push(`beat ${i + 1} (${b.id}): autopilot applied ${it.key}'s ${rule}, whose proof does not hold`); } }
+      }
+      const html = view(S, D), w = keptWorldOf(S, D), recipes = D.repairs.recipes.map((/** @type {any} */ r) => (S.repair?.auto?.[r.rule] ? { ...r, auto: true } : r));
+      for (const m of html.matchAll(/data-t="rp:([^"]+)"[^]*?(?=data-t="rp:|<\/ol>)/g)) {
+        const [key, r, at] = m[1].split(':'), f = w[key]?.feature ? featureFindingsOf(w[key].feature, w[key], { specs: specsOf(D) }).find((x) => x.rule === r && String(x.at).replace(/\//g, '.') === at) : null;
+        if (!f) continue;
+        const want = repairOf(f, w[key], { recipes, world: w });
+        if (want.edits.length) { n.repairs += 1; if (!m[0].includes(paintOf(D, 'json', JSON.stringify(want.edits, null, 2)))) found.push(`beat ${i + 1} (${b.id}): the repair drawn for ${m[1]} is not repairOf's`); const p = proveRepair(w, key, want.edits, { specs: specsOf(D) }); n.proofs += 1; if (!m[0].includes(`data-proof="${p.cleared.length}:${p.raised.length}:${p.fixtures.changed.length}"`)) found.push(`beat ${i + 1} (${b.id}): the proof drawn for ${m[1]} is not proveRepair's`); }
+        // Every draft cites the examples of its rule it came from.
+        const cites = /data-cites="([^"]*)"/.exec(m[0]);
+        if (cites) { n.drafts += 1; const want = [...(D.repairs.learned ?? []), ...(S.repair?.learned ?? [])].filter((x) => x.rule === r && x.words).map((x) => x.id).join(' '); if (unesc(cites[1]) !== want) found.push(`beat ${i + 1} (${b.id}): the draft for ${m[1]} cites ${cites[1] || 'nothing'}, not ${want || 'nothing'}`); }
+      }
+      // The batch counts are repairPlanOf's.
+      const rows = [...html.matchAll(/data-t="rp-rule:([^"]+)" data-counts="(\d+):(\d+):(\d+):(\d+)"/g)];
+      if (rows.length) { const P = repairPlanOf(w, { recipes, specs: specsOf(D) }); for (const [, r, ...c] of rows) { n.rows += 1; const x = P.byRule[r]; if (!x || c.join(':') !== [x.found, x.proved, x.auto, x.held].join(':')) found.push(`beat ${i + 1} (${b.id}): the counts of ${r} are not repairPlanOf's`); } }
+    }
+    report(`scene ${id}: every repair drawn is repairOf's (${n.repairs}), every proof proveRepair's (${n.proofs}), every rule's counts repairPlanOf's (${n.rows}), every repair approved as a pattern or on autopilot holds (${n.auto}), every draft cites the examples it came from (${n.drafts})`, found);
   }
 }
 

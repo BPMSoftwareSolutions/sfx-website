@@ -163,9 +163,10 @@
                 "by": {
                   "enum": [
                     "person",
-                    "agent"
+                    "agent",
+                    "repair"
                   ],
-                  "description": "Whose beat it is: the person (the default), who presses, types and hovers; or the authoring agent, which only takes its turns (its work, done with the engine's own edits, the workbench following it) and waits. The agent never works the person's controls."
+                  "description": "Whose beat it is: the person (the default), who presses, types and hovers; or the authoring agent, which only takes its turns (its work, done with the engine's own edits, the workbench following it) and waits. The agent never works the person's controls. Or the repair agent (`repair`), which works the screens the way a person would, RPA-style, with a cursor of its own the person can tell apart, and leaves each repair for the person to approve."
                 },
                 "sej": {
                   "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json",

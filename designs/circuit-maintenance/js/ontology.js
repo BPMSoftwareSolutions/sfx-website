@@ -137,6 +137,8 @@ export function drawReview(S, D) {
   for (const row of rows) {
     const lv = W.levels[row.level];
     out.push(`<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${row.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${row.h + 16}" rx="14"/>${glyph(lv.glyph, L.pad + 4, row.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${row.top + 27}">${esc(lv.word)}</text><text class="lvl-n" x="${L.pad + 4}" y="${row.top + 54}">${esc(row.chips.length ? fill(W.levelN, { n: row.chips.length }) : W.clean)}</text></g>`);
+    // The spec and SEJ row leads to the repair agent across the estate (js/agentview.js repairsPanelOf).
+    if (row.level === 'spec') out.push(`<g class="chip rv rp-go" data-t="rv:repair-estate" data-cmd="${cmd({ repair: { estate: true } })}" tabindex="0" role="button"><rect x="${L.pad}" y="${row.top + 66}" width="${L.head - 16}" height="30" rx="9"/>${glyph('sparkle', L.pad + 8, row.top + 73, 16, 'rv-g')}<text class="chip-n" x="${L.pad + 30}" y="${row.top + 86}">${esc(cut(D.surface.agent.repair.estate, L.head - 50, 12))}</text></g>`);
     for (const ch of row.chips) out.push(/** @type {any} */ (ch).spec ? specChipOf(S, D, ch, i++) : chipOf(S, D, ch, i++));
   }
   out.push('</svg>');

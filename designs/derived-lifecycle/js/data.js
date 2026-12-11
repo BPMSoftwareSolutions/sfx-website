@@ -59,5 +59,12 @@ window.DL_DATA = (() => {
     ].map(([fact, a, b]) => ({ fact, source: a, run: b, same: JSON.stringify(a) === JSON.stringify(b) })),
   };
   const v16 = { capability: 'generate-executive-financial-report-v16', version: '5274xxx', documentDigest: 'sha256:… (sample)', sample: true };
-  return { draft, sourceTree, v14, compare, v16 };
+  // The panels a person resizes (contract ../circuit-maintenance/contracts/panels.draft.schema.json; the shared splitter reads them, and
+  // ../derived-wiring/css/derived-wiring.css lays them out from their variables).
+  const panels = [
+    { id: 'sidebar', selector: '.wb-side', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 },
+    { id: 'inspector', selector: '.oc-insp', edge: 'left', variable: '--dw-insp-w', min: 260, max: 640, size: 344 },
+  ];
+  const words = { split: { handle: 'Drag to resize the {panel}; double click or Enter hides it and brings it back', collapsed: 'hidden' } };
+  return { draft, sourceTree, v14, compare, v16, panels, words };
 })();

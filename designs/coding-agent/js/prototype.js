@@ -13,6 +13,7 @@ import { initial, step, view, threadOf, keyCmd, transcriptOf } from './app.js';
 import { busyOf } from './stream.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
 import { reach } from './operators.js';
+import { resizable } from '../../circuit-maintenance/js/splitter.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -55,6 +56,8 @@ function render() {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   morph(app, view(S, D));
+  // Every panel the shell draws can be resized, hidden and brought back (look.json panels, the designs' one splitter), again after each redraw.
+  resizable(document.body, D.look.panels.app, { key: 'ca-panels', words: D.surface.split });
   if (focus) {
     const el = /** @type {HTMLTextAreaElement | null} */ (app.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
     if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* no caret */ } }

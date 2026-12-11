@@ -278,10 +278,66 @@
     "kernels",
     "agent",
     "provider-model",
-    "source"
+    "source",
+    "repair"
   ],
   "feature": {
-    "rules": {"no-spec": {"level": "block"}, "outcome-unwritten": {"level": "block"}, "outcome-by-status": {"level": "warn"}, "outcome-undecided": {"level": "block"}, "outcome-unsaid": {"level": "warn"}, "outcome-decided-elsewhere": {"level": "warn"}, "field-unread": {"level": "block"}, "field-unsaid": {"level": "warn"}, "provider-uncalled": {"level": "block"}, "provider-unsaid": {"level": "warn"}, "provider-unspecced": {"level": "warn"}, "provider-spec-missing": {"level": "warn"}, "provider-takes-unsent": {"level": "block"}, "provider-takes-unknown": {"level": "block"}, "level-signal-gone": {"level": "block"}, "scenario-unproved": {"level": "warn"}, "scenario-fixture-gone": {"level": "block"}, "scenario-ends-elsewhere": {"level": "block"}}
+    "rules": {
+      "no-spec": {
+        "level": "block"
+      },
+      "outcome-unwritten": {
+        "level": "block"
+      },
+      "outcome-by-status": {
+        "level": "warn"
+      },
+      "outcome-undecided": {
+        "level": "block"
+      },
+      "outcome-unsaid": {
+        "level": "warn"
+      },
+      "outcome-decided-elsewhere": {
+        "level": "warn"
+      },
+      "field-unread": {
+        "level": "block"
+      },
+      "field-unsaid": {
+        "level": "warn"
+      },
+      "provider-uncalled": {
+        "level": "block"
+      },
+      "provider-unsaid": {
+        "level": "warn"
+      },
+      "provider-unspecced": {
+        "level": "warn"
+      },
+      "provider-spec-missing": {
+        "level": "warn"
+      },
+      "provider-takes-unsent": {
+        "level": "block"
+      },
+      "provider-takes-unknown": {
+        "level": "block"
+      },
+      "level-signal-gone": {
+        "level": "block"
+      },
+      "scenario-unproved": {
+        "level": "warn"
+      },
+      "scenario-fixture-gone": {
+        "level": "block"
+      },
+      "scenario-ends-elsewhere": {
+        "level": "block"
+      }
+    }
   },
   "fixture": {
     "glyphs": {

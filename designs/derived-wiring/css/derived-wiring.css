@@ -88,3 +88,20 @@
   .dw-ol details > summary > .oc-kind, .dw-ol .dw-li > .oc-kind { grid-column: 3; justify-self: start; }
   .dw-outline-head { font-size: 12px; }
 }
+
+/* ------------------------------------------------------------------ no frozen panels: the sidebar and the inspector take the sizes
+   the shared splitter sets (../circuit-maintenance/js/splitter.js; the panels are data in js/data.js). Handle rules copied from
+   ../circuit-maintenance/styles/circuit.css (its end), which this page does not load. */
+.oc-stage { grid-template-columns: minmax(0, 1fr) var(--dw-insp-w, 344px); }
+.wb-side, .oc-insp { position: relative; }
+.wb-side { overflow: visible; }
+.wb-side-inner { overflow: hidden; }
+body.is-resizing .wb-app { transition: none; }
+.split-handle { position: absolute; z-index: 30; background: transparent; touch-action: none; }
+.split-handle:hover, .split-handle:focus-visible, body.is-resizing .split-handle { background: color-mix(in srgb, var(--accent) 45%, transparent); outline: none; }
+.split-right { top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; }
+.split-left { top: 0; left: -3px; width: 6px; height: 100%; cursor: col-resize; }
+.split-bottom { left: 0; bottom: -3px; height: 6px; width: 100%; cursor: row-resize; }
+.split-top { left: 0; top: -3px; height: 6px; width: 100%; cursor: row-resize; }
+body.is-resizing { user-select: none; }
+.is-collapsed > :not(.split-handle) { display: none; }

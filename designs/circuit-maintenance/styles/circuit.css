@@ -1169,3 +1169,25 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 .lk-arrow small { white-space: nowrap; }
 .lk-arrow { max-width: none; }
 .fx-skip { margin: 0; font-size: 12px; color: var(--ink3); display: flex; align-items: center; gap: 6px; }
+/* The repair agent: its own cursor, its panel on every screen, and the estate's repairs. */
+.ghost.is-agent path { fill: var(--violet, #a78bfa); stroke: #1e1036; }
+.ghost.is-agent::after { content: "agent"; position: absolute; left: 20px; top: 18px; font: 600 10px/1 system-ui; padding: 2px 5px; border-radius: 6px; background: var(--violet, #a78bfa); color: #1e1036; }
+.rp-dock { overflow: auto; }
+.rp-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.rp-item { border: 1px solid var(--line2); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; background: var(--bg2); }
+.rp-item.is-done { border-color: color-mix(in srgb, var(--green) 50%, var(--line)); }
+.rp-item input { font: 12px/1.4 var(--mono, monospace); padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); }
+.rp-proof { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink2); }
+.rp-head { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); }
+.rp-done { display: inline-flex; gap: 5px; align-items: center; color: var(--green); font-size: 12px; }
+.rp-caps { flex-wrap: wrap; max-height: 180px; overflow: auto; }
+.rp-go rect { fill: color-mix(in srgb, var(--violet, #a78bfa) 22%, transparent); stroke: var(--violet, #a78bfa); cursor: pointer; }
+/* The one splitter every design shares (js/splitter.js): a handle on the edge it drags, wide enough to grab, lit on hover and focus. */
+.split-handle { position: absolute; z-index: 30; background: transparent; touch-action: none; }
+.split-handle:hover, .split-handle:focus-visible, body.is-resizing .split-handle { background: color-mix(in srgb, var(--blue) 45%, transparent); outline: none; }
+.split-right { top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; }
+.split-left { top: 0; left: -3px; width: 6px; height: 100%; cursor: col-resize; }
+.split-bottom { left: 0; bottom: -3px; height: 6px; width: 100%; cursor: row-resize; }
+.split-top { left: 0; top: -3px; height: 6px; width: 100%; cursor: row-resize; }
+body.is-resizing { user-select: none; }
+.is-collapsed > :not(.split-handle) { display: none; }

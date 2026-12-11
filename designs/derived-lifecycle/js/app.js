@@ -357,7 +357,10 @@
     const i = ORDER.indexOf(key);
     main.innerHTML = s.render() + `<nav class="gx-bar" aria-label="Prototype"><a href="#">Screens</a><a href="#${ORDER[(i + ORDER.length - 1) % ORDER.length]}">‹ Previous</a><span class="gx-where">${i + 1} / ${ORDER.length} · ${esc(s.t)}</span><a href="#${ORDER[(i + 1) % ORDER.length]}">Next ›</a></nav>`;
     document.title = `${s.t} · Option C lifecycle`;
+    split.then((m) => m?.resizable(document.body, L.panels, { key: 'derived-lifecycle.panels', words: L.words.split }));
   }
+  // No frozen panels: circuit maintenance's shared splitter, over the panels this design declares (js/data.js).
+  const split = import('../../circuit-maintenance/js/splitter.js').catch(() => null);
   window.DL = { screens: S, order: ORDER };
   document.body.insertAdjacentHTML('afterbegin', ART.sprite);
   window.addEventListener('hashchange', route);

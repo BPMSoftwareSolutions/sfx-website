@@ -124,6 +124,8 @@ export function mount(cm, q) {
   async function playBeat(k, t) {
     const b = beats[k];
     busy = k; draw();
+    // The repair agent works the screens with a cursor of its own.
+    ghost.classList.toggle('is-agent', b.by === 'repair');
     const t0 = performance.now();
     for (const a of b.do) {
       live(t);

@@ -731,5 +731,9 @@
       "change": "The change, function by function",
       "tests_": "The tests on the replaced code"
     }
+  },
+  "split": {
+    "handle": "Drag to resize the {panel} panel · arrow keys move it · double click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double click or Enter to bring it back"
   }
 }

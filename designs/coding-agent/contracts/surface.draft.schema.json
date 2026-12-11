@@ -5,7 +5,7 @@
   "description": "The words, by section, so no word is a literal in the code; a word may carry {name} slots the code fills from data. A glyph is one of the app's sprite (the check holds it). Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "brand", "tag", "product", "agent", "simulation", "rail", "side", "top", "thread", "composer", "away", "sej", "results", "findings", "inspect", "player", "program", "projects", "repo", "reuse", "transcript"],
+  "required": ["$schema", "about", "brand", "tag", "product", "agent", "simulation", "rail", "side", "top", "thread", "composer", "away", "sej", "results", "findings", "inspect", "player", "program", "projects", "repo", "reuse", "transcript", "split"],
   "properties": {
     "$schema": { "type": "string" },
     "about": { "type": "string", "minLength": 1 },
@@ -43,7 +43,8 @@
     "projects": { "$ref": "#/$defs/words", "description": "The words of a project's page: its source, its circuit group and its conversations." },
     "repo": { "$ref": "#/$defs/words", "description": "The words of what a line about a repository opens onto (js/repo.js): the repository, where it is entered, how much of it was read by rule, its circuit group, a learned rule, and every circuit beside the code." },
     "reuse": { "$ref": "#/$defs/words", "description": "The words of what a line about a codebase whose members become capabilities opens onto (js/reuse.js): the graph of files the start imports, every member weighed by what it does, the members replaced by calls of their capabilities, and the codebase's own tests on its code as it is and as replaced." },
-    "transcript": { "$ref": "#/$defs/words" }
+    "transcript": { "$ref": "#/$defs/words" },
+    "split": { "type": "object", "additionalProperties": false, "required": ["handle", "collapsed"], "description": "The shared splitter’s words: a handle’s title ({panel} is the panel’s id) and what a hidden panel says.", "properties": { "handle": { "type": "string", "minLength": 1 }, "collapsed": { "type": "string", "minLength": 1 } } }
   },
   "$defs": {
     "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },

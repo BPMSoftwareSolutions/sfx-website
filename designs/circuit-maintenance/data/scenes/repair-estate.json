@@ -1,0 +1,233 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "repair-estate",
+  "short": "Repair the estate",
+  "title": "The whole estate, repaired by rule",
+  "about": "From the ontology review's spec and SEJ row, the repair agent plans a repair for every finding of every kept capability, proves each, and counts them by rule. Patterns are approved as cards, never one repair at a time. A person writes what one outcome means, a second settlement agrees, and that stable pattern goes on autopilot, its digest kept and only exceptions returned. What's held waits with its reason, and the approved change sets go to the catalogue.",
+  "covers": [
+    "review",
+    "capability",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "plan",
+      "title": "The plan",
+      "beats": [
+        {
+          "id": "review",
+          "say": "The ontology review holds every circuit's feature spec to its expressions in one row. From there, the agent can repair across the estate.",
+          "do": [
+            {
+              "click": "view:review"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "rv:repair-estate"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "It plans a repair for every finding of every kept capability, and proves each one before it's offered. Each rule gets a row with its findings and its proofs. It also counts the repairs that may go at once and the ones held.",
+          "do": [
+            {
+              "click": "rv:repair-estate"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rp-rule:outcome-by-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auto",
+      "title": "A whole rule at once",
+      "beats": [
+        {
+          "id": "approve-all",
+          "say": "You approve a pattern, never one repair at a time. This card holds every outcome the estate picks by status, with a sample and the proof totals, and we approve it as one.",
+          "do": [
+            {
+              "hover": "rp-card:outcome-by-status"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "rp-auto:outcome-by-status"
+            },
+            {
+              "wait": 1200
+            }
+          ]
+        },
+        {
+          "id": "working",
+          "by": "repair",
+          "say": "The agent works through the capabilities, writing each selection with the engine's own edits, and the counts run to done.",
+          "do": [
+            {
+              "click": "rp-cap:ask-system-one"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "rp-cap:call-mcp-tool"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "rp-cap:connect-mcp-server"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "rp-rule:outcome-by-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learn",
+      "title": "Words it learns from you",
+      "beats": [
+        {
+          "id": "first",
+          "say": "What an outcome means is a person's to say. We write the first one ourselves, and the agent keeps it as an example.",
+          "do": [
+            {
+              "type": "input:rp-accept-worker-handoff:outcome-unsaid:.outcomes.0",
+              "text": "Selected when store answers recorded."
+            },
+            {
+              "click": "rp-approve:accept-worker-handoff:outcome-unsaid:.outcomes.0"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "say": "The next outcome's draft comes from that example and cites it. It reads right, so we settle it unchanged, and now two settlements agree.",
+          "do": [
+            {
+              "hover": "input:rp-accept-worker-handoff:outcome-unsaid:.outcomes.1"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "rp-approve:accept-worker-handoff:outcome-unsaid:.outcomes.1"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "pilot",
+          "say": "With two settlements agreeing, the pattern is stable. We put it on autopilot, and the agent repairs the rest without asking. Its digest says what it did, and only the exceptions come back.",
+          "do": [
+            {
+              "hover": "rp-card:outcome-unsaid"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "rp-pilot:outcome-unsaid"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rp-digest"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "held",
+      "title": "What waits for a person",
+      "beats": [
+        {
+          "id": "queue",
+          "say": "The rest waits in the queue, each with its reason. A field's meaning, a scenario with no fixture and an outcome with no call to select on need a person. So do the capabilities a block-level circuit check stands on.",
+          "do": [
+            {
+              "hover": "rp:accept-worker-handoff:field-unsaid:.input.fields.0"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "rp:analyze-financial-position:scenario-unproved:.scenarios.0"
+            },
+            {
+              "hover": "rp-blocked"
+            }
+          ]
+        },
+        {
+          "id": "pause",
+          "say": "Autopilot can be paused at any time. We pause it before the change sets go, so nothing more runs unseen.",
+          "do": [
+            {
+              "click": "rp-pause:outcome-unsaid"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "submitted",
+          "say": "The approved repairs go to the catalogue's author-capability as change sets. The estate only stores what it composed.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "Back in the repairs, what's done and what's held both stand. Every repaired finding is counted, and every held one is shown with why.",
+          "do": [
+            {
+              "click": "rv:repair-estate"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "repairs"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

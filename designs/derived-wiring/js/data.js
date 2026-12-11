@@ -151,5 +151,11 @@ window.DW_DATA = (() => {
     },
   };
 
-  return { caps, run, ops, nested, inside: Object.fromEntries(Object.entries(nested).map(([op, list]) => [op, countIn(list)])), proofs, options, root: ROOT, me: { name: 'Sidney Jones' }, drafts: { derived: 'mcie4vckvq7qu', runOnly: 'mnzt87txjelwk' } };
+  return { caps, run, ops, nested, inside: Object.fromEntries(Object.entries(nested).map(([op, list]) => [op, countIn(list)])), proofs, options, root: ROOT, me: { name: 'Sidney Jones' }, drafts: { derived: 'mcie4vckvq7qu', runOnly: 'mnzt87txjelwk' },
+    // The panels a person resizes (contract ../circuit-maintenance/contracts/panels.draft.schema.json; the shared splitter reads them).
+    panels: [
+      { id: 'sidebar', selector: '.wb-side', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 },
+      { id: 'inspector', selector: '.oc-insp', edge: 'left', variable: '--dw-insp-w', min: 260, max: 640, size: 344 },
+    ],
+    words: { split: { handle: 'Drag to resize the {panel}; double click or Enter hides it and brings it back', collapsed: 'hidden' } } };
 })();

@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/look.draft.schema.json",
-  "about": "The coding agent's sizes and timings, so none is a literal in the code: the pickup circuit's lane, how often simulated time moves while a person works with the screens, and the scene player's pace (the run analysis design's).",
+  "about": "The coding agent's sizes and timings, so none is a literal in the code: the pickup circuit's lane, how often simulated time moves while a person works with the screens, and the scene player's pace (the run analysis design's), and every panel the person can resize (the shared splitter, circuit maintenance js/splitter.js).",
   "lane": {
     "pad": 12,
     "w": 156,
@@ -40,6 +40,57 @@
       "green",
       "indigo",
       "orchid"
+    ]
+  },
+  "panels": {
+    "app": [
+      {
+        "id": "rail",
+        "selector": ".wb-rail",
+        "edge": "right",
+        "variable": "--rail-w",
+        "min": 48,
+        "max": 120,
+        "size": 64
+      },
+      {
+        "id": "conversations",
+        "selector": ".wb-side",
+        "edge": "right",
+        "variable": "--side-w",
+        "min": 200,
+        "max": 520,
+        "size": 276
+      },
+      {
+        "id": "conversation",
+        "selector": ".wb-thread",
+        "edge": "right",
+        "variable": "--thread-w",
+        "min": 480,
+        "max": 1400,
+        "size": 800
+      }
+    ],
+    "player": [
+      {
+        "id": "player",
+        "selector": ".player",
+        "edge": "top",
+        "variable": "--player-h",
+        "min": 96,
+        "max": 420,
+        "size": 140
+      },
+      {
+        "id": "expressions",
+        "selector": ".pl-strip",
+        "edge": "left",
+        "variable": "--strip-w",
+        "min": 280,
+        "max": 1000,
+        "size": 460
+      }
     ]
   }
 }

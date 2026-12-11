@@ -18,7 +18,10 @@ import { configurationOf } from './declaration.js';
 import { preview } from './sej.js';
 import { codeOf } from '../../coding-agent/js/syntax.js';
 import { layoutOf, runBuilt, buildEditsOf } from './agent.js';
-import { circuitOf, step, laterSync } from './app.js';
+import { circuitOf, step, laterSync, sourceOfWritten, specsOf, applyRepair } from './app.js';
+import { repairOf, proveRepair, repairPlanOf } from './repair.js';
+import { featureFindingsOf } from './feature.js';
+import { paintOf } from '../../coding-agent/js/syntax.js';
 import { sejFormOf } from './sejed.js';
 import { offerOf } from './mcp.js';
 import { previewOf, named } from './experience.js';
@@ -531,4 +534,125 @@ export function simulatedRunOf(S, D, cap) {
     return { result: ran.result, outcome: ran.result?.status ?? null, worked: Object.fromEntries(ran.steps.filter((/** @type {any} */ x) => x.kind === 'transform' && x.state === 'done').map((/** @type {any} */ x) => [x.op, ran.state[x.op]])) };
   }
   return null;
+}
+
+// ------------------------------------------------------------------ the repair agent, on every screen (js/repair.js)
+
+/** A finding's identity on the screen. @param {string} key @param {any} f */
+const rid = (key, f) => `${key}:${f.rule}:${String(f.at ?? f.part).replace(/\//g, '.')}`;
+/** A value as words: NO_EVIDENCE as no evidence. @param {any} v */
+const said = (v) => String(v ?? '').toLowerCase().replace(/_/g, ' ');
+/** Every kept capability as its SEJ source, once per estate. */
+const worlds = new WeakMap();
+/** @param {any} S @param {any} D */
+export const keptWorldOf = (S, D) => { if (!worlds.has(S.E)) worlds.set(S.E, Object.fromEntries(Object.keys(S.E.circuits).filter((k) => D.circuits[k] || S.E.circuits[k]._state === 'added').map((k) => [k, sourceOfWritten(S.E, D, k)]))); return worlds.get(S.E); };
+const plans = new WeakMap();
+/** The estate's repair plan (js/repair.js repairPlanOf), once per estate. @param {any} S @param {any} D */
+export const planOf = (S, D) => { if (!plans.has(S.E)) plans.set(S.E, repairPlanOf(keptWorldOf(S, D), { recipes: recipesOf(S, D), specs: specsOf(D) })); return plans.get(S.E); };
+/** The recipes, with the rules the person promoted to auto-approve. @param {any} S @param {any} D */
+const recipesOf = (S, D) => D.repairs.recipes.map((/** @type {any} */ r) => (S.repair?.auto?.[r.rule] ? { ...r, auto: true } : r));
+/** A capability a block-level circuit check stands on: nothing is approved on it until a person repairs that. @param {any} S @param {any} D @param {string} key */
+const blockedOf = (S, D, key) => findingsOf(S.E, key, D).some((f) => f.rule.severity === 'danger');
+
+/** A stable pattern: its repairs proved every time, or the person's settlements of it agreeing (data/repairs.json stable). @param {any} S @param {any} D @param {string} rule */
+export const stableOf = (S, D, rule) => { const its = planOf(S, D).items.filter((x) => x.finding.rule === rule), T = D.repairs.stable; return (its.filter((x) => x.proof?.holds).length >= T.proved && !its.some((x) => x.proof && !x.proof.holds)) || learnedOf(S, D).filter((x) => x.rule === rule && x.words).length >= T.agreeing; };
+
+/** What the agent has learned: the kept examples (data/repairs.json learned) and those settled here. @param {any} S @param {any} D */
+const learnedOf = (S, D) => [...(D.repairs.learned ?? []), ...(S.repair?.learned ?? [])];
+
+/**
+ * Words only a person can give, drafted: from the examples of the same rule a person settled (each cited, its values swapped for this finding's),
+ * else from the data (surface.json agent.repair.drafts). @param {any} S @param {any} D @param {any} it
+ */
+export function draftOf(S, D, it) {
+  const ex = learnedOf(S, D).filter((x) => x.rule === it.finding.rule && x.words), raw = varsOf(S, D, it);
+  const vars = { ...raw, outcome: said(raw.outcome), field: said(raw.field) };
+  if (!ex.length) return { words: fill(D.surface.agent.repair.drafts[it.finding.rule] ?? '', vars), cites: [] };
+  const last = ex[ex.length - 1];
+  const words = Object.entries(last.vars).reduce((w, [k, v]) => (v && vars[k] ? w.split(said(v)).join(vars[k]).split(String(v)).join(String(raw[k])) : w), last.words);
+  return { words, cites: ex.map((x) => x.id) };
+}
+
+/** A finding's values, with the step whose answer selects its outcome, read from the SEJ. @param {any} S @param {any} D @param {any} it */
+const varsOf = (S, D, it) => { const w = keptWorldOf(S, D)[it.key]?.outcomes?.find((/** @type {any} */ o) => o.id === it.finding.vars.outcome)?.when; return { ...it.finding.vars, ...(it.finding.vars.outcome ? { step: w?.left?.path?.split('.')[0] ?? D.surface.agent.repair.noStep } : {}) }; };
+
+/** The edit that writes a person's words where the finding sits in the spec. @param {any} it @param {string} words */
+const wordsOf = (it, words) => [{ source: it.key, change: `/feature${it.finding.at}/says`, to: words }];
+
+/** A capability's repairs: each spec finding with its repair and proof, and its circuit checks a repair fixes. @param {any} S @param {any} D @param {string} cap */
+export function repairsOf(S, D, cap) {
+  const world = keptWorldOf(S, D), src = world[cap];
+  const spec = (src?.feature ? featureFindingsOf(src.feature, src, { specs: specsOf(D) }) : []).map((f) => {
+    const repair = repairOf(f, src, { recipes: recipesOf(S, D), world }), p = repair.edits.length ? proveRepair(world, cap, repair.edits, { specs: specsOf(D) }) : null;
+    return { id: rid(cap, f), key: cap, finding: f, repair, proof: p ? { cleared: p.cleared.length, raised: p.raised.length, changed: p.fixtures.changed, holds: p.holds } : null };
+  });
+  const circuit = findingsOf(S.E, cap, D).filter((f) => !f.rule.test?.spec && f.rule.repair?.edit);
+  return { spec, circuit };
+}
+
+/** One repair as the panel draws it: what it found, the edits in colour, the proof, why it's held, and the person's part. @param {any} S @param {any} D @param {any} it */
+function repairRowOf(S, D, it) {
+  const W = D.surface.agent.repair, R = S.repair ?? {}, done = R.items?.[it.id]?.state === 'approved', held = it.repair.held && D.repairs.held[it.repair.held];
+  const proof = it.proof ? `<p class="rp-proof" data-proof="${it.proof.cleared}:${it.proof.raised}:${it.proof.changed.length}">${icon(it.proof.holds ? 'check-circle' : 'alert')}${esc(fill(W.proof, { cleared: it.proof.cleared, raised: it.proof.raised, fixtures: it.proof.changed.length ? W.fixturesChanged : W.fixturesSame }))}</p>` : '';
+  const d = it.repair.recipe?.kind === 'say' || [].concat(it.repair.recipe?.kind).includes('say') ? draftOf(S, D, it) : null;
+  const words = d ? `<p class="ed-note" data-cites="${esc(d.cites.join(' '))}">${icon('sparkle')}${esc(fill(W.draft, { from: d.cites.length ? fill(W.fromExamples, { n: d.cites.length }) : W.fromData }))}</p><input data-t="input:rp-${esc(it.id)}" data-form="rp-${esc(it.id)}" value="${esc(S.form?.[`rp-${it.id}`] ?? d.words)}">` : '';
+  const acts = done ? `<span class="rp-done">${icon('check')}${esc(W.approved)}</span>` : `${it.repair.edits.length ? btn(`rp-open:${it.id}`, { repair: { start: it.id } }, `${icon('route')}<span>${esc(W.start)}</span>`, 'act') : ''}${it.repair.edits.length || d ? btn(`rp-approve:${it.id}`, { repair: { approve: it.id } }, `${icon('check')}<span>${esc(d ? W.settle : W.approve)}</span>`, 'act primary') : ''}`;
+  return `<li class="rp-item${done ? ' is-done' : ''}" data-t="rp:${esc(it.id)}"><b>${esc(it.finding.rule)}</b> <small>${esc(fill(it.repair.recipe?.does ?? '', it.finding.vars))}</small>${it.repair.edits.length ? `<pre class="sej-out" data-repair="${esc(it.id)}">${paintOf(D, 'json', JSON.stringify(it.repair.edits, null, 2))}</pre>` : ''}${proof}${held && !d ? `<p class="ed-note">${esc(fill(W.held, { why: held }))}</p>` : ''}${words}<span class="opts">${acts}</span></li>`;
+}
+
+/** The agent's panel, reached from the top bar on every view: the open capability's repairs, and the way to the estate's. @param {any} S @param {any} D */
+export function repairDockOf(S, D) {
+  if (!S.repair?.open) return '';
+  const W = D.surface.agent.repair, cap = S.cap, R = cap ? repairsOf(S, D, cap) : { spec: [], circuit: [] };
+  // A repair the agent opened stays listed once its finding clears, until the person approves it.
+  R.spec = [...Object.values(S.repair.items ?? {}).filter((x) => x.key === cap && !R.spec.some((y) => y.id === x.id)), ...R.spec];
+  const fixes = R.circuit.map((f) => `<li class="rp-item" data-t="rp:${esc(cap)}:${esc(f.rule.id)}"><b>${esc(f.rule.title)}</b><span class="opts">${btn(`rp-fix:${f.rule.id}`, { fix: { rule: f.rule.id, key: f.key ?? null } }, `${icon('wand')}<span>${esc(W.fix)}</span>`, 'act primary')}</span></li>`).join('');
+  const list = R.spec.length || fixes ? `<ol class="rp-list">${R.spec.map((it) => repairRowOf(S, D, it)).join('')}${fixes ? `<li class="rp-head">${esc(W.structural)}</li>${fixes}` : ''}</ol>` : `<p class="ag-clean">${icon('check-circle')}<span>${esc(W.none)}</span></p>`;
+  return `<aside class="ag-dock rp-dock" aria-label="${esc(W.panel)}"><header>${icon('sparkle')}<div><b>${esc(cap ? fill(W.title, { cap }) : W.panel)}</b><small>${esc(W.ask)}</small></div>${btn('rp-close', { repair: { open: false } }, icon('x'), 'tb icon-only')}</header>${cap ? list : ''}${btn('rp-estate', { repair: { estate: true } }, `${icon('network')}<span>${esc(W.estate)}</span>`, 'act')}</aside>`;
+}
+
+/** Across the estate: a row per rule from repairPlanOf, the capabilities as chips, the held queue and what was learned. @param {any} S @param {any} D */
+export function repairsPanelOf(S, D) {
+  const W = D.surface.agent.repair, R = S.repair ?? {}, P = planOf(S, D), done = R.done ?? {};
+  const rows = Object.entries(P.byRule).map(([rule, b]) => {
+    return `<tr data-t="rp-rule:${esc(rule)}" data-counts="${b.found}:${b.proved}:${b.auto}:${b.held}"><td>${esc(rule)}</td><td>${b.found}</td><td>${b.proved}</td><td>${b.auto}</td><td>${b.held}</td><td>${done[rule] ?? 0}</td></tr>`; }).join('');
+  // A pattern is approved as one card: its count, a sample, the proof totals; once stable it can go on autopilot, and be paused.
+  const cards = Object.entries(P.byRule).filter(([rule, b]) => b.auto || stableOf(S, D, rule) || R.pilot?.[rule]).map(([rule, b]) => { const its = P.items.filter((x) => x.finding.rule === rule && !blockedOf(S, D, x.key)), fails = its.filter((x) => x.proof && !x.proof.holds).length, sample = its.slice(0, 2).map((x) => (x.repair.edits.length ? x.repair.edits : wordsOf(x, draftOf(S, D, { ...x, id: '' }).words)));
+    return `<li class="rp-item" data-t="rp-card:${esc(rule)}"><b>${esc(fill(W.card, { rule, n: its.length, caps: new Set(its.map((x) => x.key)).size }))}</b><p class="rp-proof">${icon(fails ? 'alert' : 'check-circle')}${esc(fill(W.totals, { holds: its.filter((x) => x.proof?.holds).length, fails }))}</p><pre class="sej-out">${paintOf(D, 'json', JSON.stringify(sample.flat(), null, 2))}</pre><span class="opts">${b.auto && !done[rule] ? btn(`rp-auto:${rule}`, { repair: { auto: rule } }, `${icon('check')}<span>${esc(fill(W.autoAll, { n: b.auto }))}</span>`, 'act primary') : ''}${stableOf(S, D, rule) && !R.pilot?.[rule] ? btn(`rp-pilot:${rule}`, { repair: { pilot: rule } }, `${icon('sparkle')}<span>${esc(W.pilot)}</span>`, 'act primary') : ''}${R.pilot?.[rule] ? btn(`rp-pause:${rule}`, { repair: { pause: rule } }, `${icon('x')}<span>${esc(W.pause)}</span>`, 'act') : ''}</span></li>`; }).join('');
+  const chips = Object.keys(keptWorldOf(S, D)).map((k) => btn(`rp-cap:${k}`, { repair: { visit: k } }, `${icon('route')}<span>${esc(k)}</span><i class="count">${P.items.filter((x) => x.key === k).length}</i>`, `chip${R.at === k ? ' on' : ''}`)).join('');
+  const queue = P.items.filter((it) => !it.auto && !R.items?.[rid(it.key, it.finding)]).filter((it, i, l) => l.findIndex((x) => x.finding.rule === it.finding.rule) === i).map((it) => repairRowOf(S, D, { ...it, id: rid(it.key, it.finding) })).join('');
+  const learned = learnedOf(S, D), blocked = Object.keys(keptWorldOf(S, D)).filter((k) => blockedOf(S, D, k));
+  const promoted = Object.keys(R.auto ?? {}).map((rule) => `<pre class="sej-out" data-t="rp-promoted:${esc(rule)}">${paintOf(D, 'json', JSON.stringify({ rule, auto: true }, null, 2))}</pre>`).join('');
+  const total = Object.values(done).reduce((a, b) => a + Number(b), 0);
+  return `<section class="lens panel rp-estate" data-t="repairs"><header class="lens-head tone-violet"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(W.estate)}</h2><p>${esc(fill(W.counts, { caps: Object.keys(keptWorldOf(S, D)).length, entries: D.review.review.figures.entries, done: total, held: P.items.length }))}</p></div></header><p class="ed-note">${esc(W.submitNote)}</p><table class="lk-table"><thead><tr>${W.rows.map((/** @type {string} */ x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><ol class="rp-list rp-cards">${cards}</ol>${(R.digest ?? []).length ? `<h3>${esc(W.digest)}</h3><pre class="sej-out" data-t="rp-digest">${paintOf(D, 'json', JSON.stringify(R.digest, null, 2))}</pre>` : ''}<div class="chips rp-caps">${chips}</div>${blocked.length ? `<p class="ed-note" data-t="rp-blocked">${icon('alert')}${esc(fill(W.blocked, { n: blocked.length, caps: blocked.join(', ') }))}</p>` : ''}<h3>${esc(W.queue)}</h3><ol class="rp-list">${queue}</ol>${learned.length ? `<h3>${esc(W.learned)}</h3><pre class="sej-out" data-t="rp-learned">${paintOf(D, 'json', JSON.stringify(learned, null, 2))}</pre>` : ''}${promoted}</section>`;
+}
+
+/** What the person or the agent does with a repair. @param {any} S @param {any} T @param {any} D @param {any} c */
+export function repairStep(S, T, D, c) {
+  const R = { items: {}, learned: [], auto: {}, done: {}, ...(S.repair ?? {}) };
+  if (c.open !== undefined) return { ...T, repair: { ...R, open: c.open === 'toggle' ? !R.open : c.open } };
+  if (c.estate) return { ...T, view: 'review', cap: null, sel: null, editor: null, panel: 'repairs', repair: { ...R, open: false } };
+  if (c.visit) return { ...T, repair: { ...R, at: c.visit } };
+  if (c.pause) return { ...T, repair: { ...R, pilot: { ...R.pilot, [c.pause]: false } } };
+  const all = [...(S.cap ? repairsOf(S, D, S.cap).spec : []), ...planOf(S, D).items.map((x) => ({ ...x, id: rid(x.key, x.finding) }))];
+  if (c.start) { const it = all.find((x) => x.id === c.start); return { ...T, sel: it.finding.part, editor: null, panel: null, repair: { ...R, items: { ...R.items, [it.id]: { ...it, state: 'proved' } } } }; }
+  if (c.approve) {
+    const it = R.items[c.approve] ?? all.find((x) => x.id === c.approve), d = it.repair.edits.length ? null : String(S.form?.[`rp-${it.id}`] ?? draftOf(S, D, it).words);
+    const next = applyRepair(T, D, it.key, d ? wordsOf(it, d) : it.repair.edits);
+    const ex = { id: `learned-${R.learned.length + (D.repairs.learned ?? []).length + 1}`, rule: it.finding.rule, vars: varsOf(S, D, it), edits: d ? wordsOf(it, d) : it.repair.edits, ...(d ? { words: d } : {}), by: 'person' };
+    return { ...next, repair: { ...R, items: { ...R.items, [it.id]: { ...it, state: 'approved' } }, learned: [...R.learned, ex] } };
+  }
+  if (c.auto || c.pilot) {
+    // A pattern approved as one, or on autopilot: every repair of the rule whose proof holds (words drafted from what it learned), applied with
+    // the engine's own edits; a repair whose proof fails is an exception, left for the person. Autopilot keeps a digest of what it did.
+    const rule = c.auto ?? c.pilot, pilot = !!c.pilot && stableOf(S, D, rule), w = keptWorldOf(S, D);
+    let next = T, n = 0, out = 0; const caps = new Set();
+    for (const it of planOf(S, D).items.filter((x) => x.finding.rule === rule && !blockedOf(S, D, x.key) && (x.auto || (pilot && x.repair.recipe?.kind === 'say')))) {
+      const edits = it.repair.edits.length ? it.repair.edits : wordsOf(it, draftOf(S, D, { ...it, id: '' }).words);
+      if (!it.auto && !proveRepair(w, it.key, edits, { specs: specsOf(D) }).holds) { out += 1; continue; }
+      next = applyRepair(next, D, it.key, edits); n += 1; caps.add(it.key);
+    }
+    return { ...next, repair: { ...R, done: { ...R.done, [rule]: (R.done[rule] ?? 0) + n }, ...(pilot ? { auto: { ...R.auto, [rule]: true }, pilot: { ...R.pilot, [rule]: true }, digest: [...(R.digest ?? []), { rule, repaired: n, capabilities: caps.size, exceptions: out }] } : {}) } };
+  }
+  return T;
 }

@@ -21,7 +21,7 @@ import { stripOf, stripPanelOf, exampleOf } from './strip.js';
 import { stripOfSources } from './sej-strip.js';
 import { circuitDocOfSej, slotId, scaffoldSej, fixtureRunOf, applySejEdits } from './from-sej.js';
 import { featureOfGherkin, featureOfSource, featureFindingsOf, formatGherkin } from './feature.js';
-import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
+import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf, repairDockOf, repairsPanelOf, repairStep } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
 const OF_CAP = ['circuit', 'around', 'versions'];
@@ -125,6 +125,20 @@ function openEditor(S, D, id, o = {}) {
 }
 
 /** Apply edits, stage what they change, and lay out each later scenario the source bundle now declares (laterSync). @param {any} S @param {any[]} edits @param {any} D */
+/**
+ * A repair's SEJ and spec edits (js/repair.js) made by the engine's own writes, as a person's editors make them: each selection saved as the
+ * expression editor saves it, each request as a step is written, an input added, the spec set. @param {any} S @param {any} D @param {string} cap @param {any[]} edits
+ */
+export function applyRepair(S, D, cap, edits) {
+  const was = sourceOfWritten(S.E, D, cap), now = applySejEdits({ [cap]: was }, edits)[cap], at = S.cap;
+  let next = { ...S, cap };
+  for (const o of now.outcomes) { const w = was.outcomes.find((/** @type {any} */ x) => x.id === o.id), t = JSON.stringify(o.when); if (JSON.stringify(w?.when) === t) continue; next = w ? edit(next, sejCommit({ ...next, form: { ...next.form, sej: t }, editor: { id: 'sej', key: `when:${o.id}` } }, D).edits, D) : writeOutcome(next, D, cap, o.id, o.classification, t).S; }
+  for (const s of now.steps) if (s.expression && JSON.stringify(was.steps.find((/** @type {any} */ x) => x.name === s.name)?.expression) !== JSON.stringify(s.expression)) next = writeStep(next, D, cap, s.name, s.provider ?? '', JSON.stringify(s.expression)).S;
+  for (const g of now.given) if (!was.given.some((/** @type {any} */ x) => x.name === g.name)) next = edit(next, [{ verb: 'add', cap, kind: 'field', value: { ...g, required: true } }], D);
+  if (JSON.stringify(now.feature) !== JSON.stringify(was.feature)) next = edit(next, [{ verb: 'set', cap, kind: 'capability', field: 'feature', value: now.feature }], D);
+  return { ...next, cap: at };
+}
+
 function edit(S, edits, D) {
   let E = S.E, changes = S.changes;
   for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); }
@@ -513,6 +527,7 @@ function stepOf(S, c, D) {
   if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {}, from: 'estate' };
   if (c.go === 'agent') return { ...T, view: 'agent', cap: null, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'agent', agent: { at: 'ready', ...(S.agent ?? {}), open: null } };
   if (c.agent) return agentStep(S, T, D, c.agent);
+  if (c.repair) return repairStep(S, T, D, c.repair);
   if (c.go === 'review') return { ...T, view: 'review', check: c.check !== undefined ? c.check : S.check, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'review' };
   if (c.go === 'mcp' || c.mcp !== undefined) {
     const sel = c.mcp ?? null;
@@ -742,7 +757,7 @@ export function view(S, D, cache = {}) {
   if (ofCap) S.trail.forEach((/** @type {string} */ cap, /** @type {number} */ i) => crumbs.push(btn(`crumb:${i}`, { crumb: i }, `${icon(K.capability.glyph)}<span>${esc(cap)}</span>`, `crumb${i === S.trail.length - 1 && !S.sel && !S.panel && S.view === 'circuit' ? ' here' : ''}`)));
   if (ofCap && S.view !== 'circuit') crumbs.push(`<span class="crumb here">${esc(V[S.view])}</span>`);
   if (ofCap && (S.sel || S.panel)) { const { kind, key } = partOf(S.sel); const word = S.panel ? D.surface.panels[S.panel]?.crumb : `${(K[kind ?? ''] ?? K[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability']).label}${key ? ` · ${key}` : ''}`; crumbs.push(`<span class="crumb here">${esc(word)}</span>`); }
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:catalogue', { act: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, 'tb')}${btn('top:cleanup', { act: 'cleanup' }, `${icon('wand')}<span>${esc(T.cleanup)}</span>${found ? `<i class="count warn">${found}</i>` : ''}`, `tb${S.panel === 'cleanup' ? ' on' : ''}`, !ofCap)}${btn('top:changes', { act: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:run', { act: 'run' }, `${icon('play')}<span>${esc(T.run_it)}</span>`, `tb primary${S.panel === 'run' ? ' on' : ''}`, !ofCap)}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(D.surface.agent.repair.open)}</span>`, `tb${S.repair?.open ? ' on' : ''}`)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = S.cap ?? S.trail[0] ?? D.run.root;
   // Framed, the holding page's shell draws the switch between the three ways in (the estate, the review, the MCP catalogue); the workbench keeps a circuit's own views.
   const segs = [...(S.framed ? [] : [['estate', { go: 'estate' }, 'network'], ['review', { go: 'review' }, 'finding'], ['mcp', { go: 'mcp' }, 'plug'], ['providers', { go: 'providers' }, 'cluster'], ['agent', { go: 'agent' }, 'sparkle']]), ['circuit', S.cap ? { go: 'circuit' } : { open: cap }, 'route'], ['around', { go: 'around' }, 'connect'], ['versions', { go: 'versions' }, 'layers']];
@@ -754,7 +769,7 @@ export function view(S, D, cache = {}) {
     below = over || (S.panel === 'cleanup' ? cleanupOf(S, D) : S.panel === 'declaration' ? declarationPanelOf(S, D) : S.panel === 'source' ? sourcePanelOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.panel === 'run' ? runPanelOf(S, D) : S.panel === 'feature' ? featurePanelOf(S, D) : S.panel === 'trace' ? traceOf(S, D) + (S.editor ? `<section class="lens">${lensEditor(S, D)}</section>` : '') : S.view === 'versions' && !S.sel ? versionsLensOf(S, D, S.editor ? lensEditor(S, D) : '') : lensOf(S, D));
   } else if (S.view === 'review') {
     canvas = drawReview(S, D).svg;
-    below = over || reviewLensOf(S, D);
+    below = over || (S.panel === 'repairs' ? repairsPanelOf(S, D) : reviewLensOf(S, D));
   } else if (S.view === 'mcp') {
     canvas = drawMcp(S, D).svg;
     below = over || mcpLensOf(S, D);
@@ -769,7 +784,7 @@ export function view(S, D, cache = {}) {
     below = over;
   }
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  const dock = agentDockOf(S, D);
+  const dock = agentDockOf(S, D) || repairDockOf(S, D);
   const strip = stripPanelOf(S, D);
   if (strip) below = `${below}${strip}`;
   return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}${dock ? ' has-dock' : ''}"><div class="canvas" data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}${dock}</main>${toast}`;

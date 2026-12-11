@@ -3594,6 +3594,52 @@
     "request": {
       "written": "The request of {step}, written in SEJ",
       "previewed": "What it comes to on the example {given}"
+    },
+    "repair": {
+      "open": "Agent",
+      "panel": "The repair agent",
+      "title": "Repairs on {cap}",
+      "ask": "Ask it to repair what this screen shows, or to author.",
+      "none": "Nothing here needs repair.",
+      "estate": "Repair across the estate",
+      "start": "Open it",
+      "approve": "Approve",
+      "approved": "Approved",
+      "settle": "Approve the words",
+      "proof": "Proof: clears {cleared}, raises {raised}, fixtures {fixtures}",
+      "fixturesSame": "unchanged",
+      "fixturesChanged": "changed",
+      "held": "Held for a person: {why}",
+      "draft": "Drafted from {from}",
+      "fromData": "the data",
+      "fromExamples": "{n} settled examples",
+      "structural": "Circuit checks",
+      "fix": "Repair it",
+      "rows": [
+        "Rule",
+        "Found",
+        "Proved",
+        "Auto",
+        "Held",
+        "Done"
+      ],
+      "autoAll": "Approve the pattern ({n})",
+      "queue": "Held for a person, with why",
+      "learned": "What it learned from you",
+      "counts": "{caps} kept capabilities, read beside the catalogue's {entries} entries. {done} findings repaired here, and {held} still stand, each held for its reason below.",
+      "submitNote": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
+      "drafts": {
+        "outcome-unsaid": "Selected when {step} answers {outcome}.",
+        "field-unsaid": "The {field} it takes.",
+        "provider-unsaid": "What {step} asks {provider} for."
+      },
+      "noStep": "its last call",
+      "blocked": "{n} capabilities wait on a block-level circuit check a person has to repair first, so nothing is approved on them yet: {caps}.",
+      "card": "{rule}: {n} repairs on {caps} capabilities",
+      "totals": "{holds} proved, {fails} failing",
+      "pilot": "Put it on autopilot",
+      "pause": "Pause autopilot",
+      "digest": "What autopilot did"
     }
   }
 }

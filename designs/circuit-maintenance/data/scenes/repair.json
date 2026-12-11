@@ -1,0 +1,454 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "repair",
+  "short": "Repair agent",
+  "title": "One capability, repaired by the agent as you watch",
+  "about": "The repair agent, opened from the top bar, repairs a kept capability whose spec and SEJ disagree. It works the same screens a person would, with its own cursor: each outcome the estate picks by status gets the selection its recipe writes, in the expression editor, with the strip and the proof. The words only a person can give are drafted, edited and approved, the next drafted from the first. One circuit check is repaired too, and the change set goes to the catalogue.",
+  "covers": [
+    "variant",
+    "capability",
+    "field",
+    "changes"
+  ],
+  "start": {},
+  "sejWorld": {
+    "fetch-finance15-module": {
+      "id": "fetch-finance15-module",
+      "given": [
+        {
+          "name": "ticker",
+          "type": "string"
+        },
+        {
+          "name": "module",
+          "type": "enum"
+        }
+      ],
+      "steps": [
+        {
+          "name": "exchange",
+          "provider": "ScenarioKernel.NodePlatform"
+        }
+      ],
+      "outcomes": [],
+      "feature": {
+        "id": "fetch-finance15-module",
+        "title": "Fetch finance15 module",
+        "story": {
+          "as": "caller",
+          "want": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location",
+          "soThat": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location"
+        },
+        "input": {
+          "contract": "fetch-finance15-module-request.v1",
+          "fields": [
+            {
+              "name": "ticker",
+              "type": "string"
+            },
+            {
+              "name": "module",
+              "type": "enum"
+            }
+          ]
+        },
+        "event": {
+          "id": "fetch-finance15-module-requested",
+          "responsibility": "the named HTTP capability receives the module request and performs its vault-held credential exchange"
+        },
+        "outcomes": [],
+        "providers": [
+          {
+            "step": "exchange",
+            "id": "ScenarioKernel.NodePlatform",
+            "kind": "platform",
+            "spec": null
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "fetch-finance15-module",
+            "title": "Fetch finance15 module",
+            "given": [
+              "the estate-native http-exchange capability and the RAPID_API_KEY vault credential are configured"
+            ],
+            "when": [
+              "the named HTTP capability receives the module request and performs its vault-held credential exchange"
+            ],
+            "then": [
+              "the parsed provider response with its testimony, or the explicit transport failure"
+            ]
+          }
+        ],
+        "levels": [],
+        "outcomeContract": "fetch-finance15-module-result.v1",
+        "purpose": "The provider response is returned with its binding, endpoint digest and response hash; transport failure is explicit with the redirect location"
+      }
+    }
+  },
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "Ask the agent",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Let's open the capability that fetches a finance module. The spec and the expressions disagree in several places, and the circuit raises two checks of its own.",
+          "do": [
+            {
+              "click": "chip:fetch-finance15-module"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "agent",
+          "say": "The agent sits on every screen, one press away in the top bar. It lists each repair with its edits in colour and the proof that the finding clears, raises nothing new and leaves the fixtures alone.",
+          "do": [
+            {
+              "click": "top:agent"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rp:fetch-finance15-module:outcome-by-status:.outcomes.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "title": "Selections, written in the editor",
+      "beats": [
+        {
+          "id": "fetched",
+          "by": "repair",
+          "say": "The estate picks Fetched from the status the exchange answers, and nothing in the expressions selects it. The agent opens it and writes the selection in the expression editor, as you would.",
+          "do": [
+            {
+              "click": "rp-open:fetch-finance15-module:outcome-by-status:.outcomes.0"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"exchange.status\"},\"right\":{\"op\":\"literal\",\"value\":\"FETCHED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"exchange\":{\"status\":\"FETCHED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 1200
+            }
+          ],
+          "sej": [
+            {
+              "source": "fetch-finance15-module",
+              "outcome": {
+                "id": "FETCHED",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "exchange.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "FETCHED"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fetched-ok",
+          "say": "Under the circuit, the strip shows the selection the agent wrote. Beside it are the spec line it brought in step and the count the circuit now emits. The proof held, so we approve it.",
+          "do": [
+            {
+              "hover": "rp:fetch-finance15-module:outcome-by-status:.outcomes.0"
+            },
+            {
+              "click": "rp-approve:fetch-finance15-module:outcome-by-status:.outcomes.0"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "failed",
+          "by": "repair",
+          "say": "Then Failed, the same way. Its selection reads the exchange's status as failed.",
+          "do": [
+            {
+              "click": "rp-open:fetch-finance15-module:outcome-by-status:.outcomes.1"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"exchange.status\"},\"right\":{\"op\":\"literal\",\"value\":\"FAILED\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"exchange\":{\"status\":\"FAILED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 1200
+            }
+          ],
+          "sej": [
+            {
+              "source": "fetch-finance15-module",
+              "outcome": {
+                "id": "FAILED",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "exchange.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "FAILED"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "failed-ok",
+          "say": "The proof held again, and we approve it.",
+          "do": [
+            {
+              "click": "rp-approve:fetch-finance15-module:outcome-by-status:.outcomes.1"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "Words only a person can give",
+      "beats": [
+        {
+          "id": "fetched-words",
+          "say": "What Fetched means is ours to say. The agent drafted it from the data, and we sharpen it before we approve.",
+          "do": [
+            {
+              "hover": "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.0"
+            },
+            {
+              "type": "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.0",
+              "text": "Selected when exchange answers fetched."
+            },
+            {
+              "click": "rp-approve:fetch-finance15-module:outcome-unsaid:.outcomes.0"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "fetch-finance15-module",
+              "change": "/feature/outcomes/0/says",
+              "to": "Selected when exchange answers fetched."
+            }
+          ]
+        },
+        {
+          "id": "failed-words",
+          "say": "The agent kept that as an example. The draft for Failed comes from it and cites it, so we approve the draft unchanged.",
+          "do": [
+            {
+              "hover": "input:rp-fetch-finance15-module:outcome-unsaid:.outcomes.1"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "rp-approve:fetch-finance15-module:outcome-unsaid:.outcomes.1"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "fetch-finance15-module",
+              "change": "/feature/outcomes/1/says",
+              "to": "Selected when exchange answers failed."
+            }
+          ]
+        },
+        {
+          "id": "fields",
+          "say": "The two inputs get their meaning the same way. We write the ticker's. The module's comes drafted from it, and we correct it before we approve.",
+          "do": [
+            {
+              "type": "input:rp-fetch-finance15-module:field-unsaid:.input.fields.0",
+              "text": "The ticker, as its exchange lists it."
+            },
+            {
+              "click": "rp-approve:fetch-finance15-module:field-unsaid:.input.fields.0"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "type": "input:rp-fetch-finance15-module:field-unsaid:.input.fields.1",
+              "text": "The fundamentals module to fetch."
+            },
+            {
+              "click": "rp-approve:fetch-finance15-module:field-unsaid:.input.fields.1"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "fetch-finance15-module",
+              "change": "/feature/input/fields/0/says",
+              "to": "The ticker, as its exchange lists it."
+            },
+            {
+              "source": "fetch-finance15-module",
+              "change": "/feature/input/fields/1/says",
+              "to": "The fundamentals module to fetch."
+            }
+          ]
+        },
+        {
+          "id": "provider-words",
+          "say": "And we say what the exchange step asks its platform for. The scenario stays held, because no fixture ends where it says, and one has to be written.",
+          "do": [
+            {
+              "type": "input:rp-fetch-finance15-module:provider-unsaid:.providers.0",
+              "text": "The module, fetched over HTTP with the vault-held key."
+            },
+            {
+              "click": "rp-approve:fetch-finance15-module:provider-unsaid:.providers.0"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "rp:fetch-finance15-module:scenario-unproved:.scenarios.0"
+            }
+          ],
+          "sej": [
+            {
+              "source": "fetch-finance15-module",
+              "change": "/feature/providers/0/says",
+              "to": "The module, fetched over HTTP with the vault-held key."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "A circuit check",
+      "beats": [
+        {
+          "id": "stale",
+          "by": "repair",
+          "say": "Its label is stale, a circuit check with a repair of its own. The agent presses that repair, the same one Clean up would make.",
+          "do": [
+            {
+              "click": "rp-fix:label-stale"
+            },
+            {
+              "wait": 1200
+            }
+          ]
+        },
+        {
+          "id": "spec-link",
+          "say": "Click Fetched, and its new selection opens beside the line of the spec that now says what it means.",
+          "do": [
+            {
+              "click": "variant:FETCHED"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "title": "To the catalogue",
+      "beats": [
+        {
+          "id": "submitted",
+          "say": "The change set goes to the catalogue's authoring, which composes it. The estate only stores what it composed.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
