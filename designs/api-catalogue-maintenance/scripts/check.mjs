@@ -394,6 +394,19 @@ const createdBy = (source) => {
   report('every capability a consumer declares behind a command holds: its checks, its fixtures on the kernels\' evaluator, its pin on the command\'s circuit, and the command holding before it and ending at its outcome after', found);
 }
 
+// Every capability a consumer authors and every command template carries its feature spec, each scenario names the fixtures that prove it,
+// every source a scene creates carries one, and a capability a scene authors begins from it (its first edit is its spec).
+{
+  const bad = [], decls = Object.values(D.consumers).flatMap((/** @type {any} */ c) => [...(c.declarations ?? []), ...c.makes.filter((/** @type {any} */ m) => m.source)]);
+  for (const [id, s] of [...decls.map((d) => [d.id, d.source]), ...D.kinds.templates.map((/** @type {any} */ t) => [t.id, t.source])]) for (const sc of s.feature?.scenarios ?? [{ title: 'none: it carries no spec' }]) if (!sc.fixtures?.length) bad.push(`${id}: scenario ${sc.title} names no fixture`);
+  for (const sc of /** @type {any[]} */ (Object.values(D.scenes))) {
+    const first = /** @type {Record<string, any>} */ ({});
+    for (const b of beatsOf(sc)) for (const e of b.sej ?? []) { first[e.source] ??= e; if (e.create && !e.create.feature) bad.push(`${sc.id} ${b.id}: creates ${e.source} with no feature spec`); }
+    for (const d of decls) if (first[d.id] && !first[d.id].feature && !first[d.id].create) bad.push(`${sc.id}: ${d.id} begins from no spec`);
+  }
+  report('every capability authored and every command template carries its feature spec, each scenario names its fixtures, and every one a scene creates or authors begins from its spec', bad);
+}
+
 // ------------------------------------------------------------------ the scenes, played
 {
   const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;

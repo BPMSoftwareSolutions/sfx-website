@@ -15,6 +15,7 @@ import { writeSej } from './app.js';
 import { deriveOf } from './experience.js';
 import { configurationOf, returnOf } from './declaration.js';
 import { preview } from './sej.js';
+import { featureOfGherkin } from './feature.js';
 
 /** @param {string} s @param {Record<string, unknown>} v */
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -113,7 +114,8 @@ export function layoutOf(S, D, spec) {
   const edit = (/** @type {any[]} */ edits) => { let E = T.E, changes = T.changes; for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); } T = { ...T, E, changes }; groups[groups.length - 1]?.edits.push(...edits); };
   const part = (/** @type {string} */ where, /** @type {() => void} */ f) => { groups.push({ where, edits: [] }); try { f(); } catch (e) { findings.push(fill(D.surface.agent.layout, { where, why: /** @type {Error} */ (e).message })); } };
 
-  part('the capability', () => edit([{ verb: 'create', cap }]));
+  // It begins with the feature spec the agent wrote first (data/features): the canonical spec its turns write the SEJ from.
+  part('the capability', () => edit([{ verb: 'create', cap }, ...(D.features?.[cap] ? [{ verb: 'set', cap, kind: 'capability', field: 'feature', value: /** @type {any} */ (featureOfGherkin(D.features[cap])).spec }] : [])]));
   if (findings.length) return { S: T, findings, groups };
   part('its words', () => edit([...['promise', 'intent', 'outcome'].map((k) => ({ verb: 'set', cap, kind: 'capability', field: `words.${k}`, value: spec.capability[k] })),
     { verb: 'set', cap, kind: 'capability', field: 'inquiries', value: spec.capability.inquiries }, { verb: 'set', cap, kind: 'capability', field: 'mcp', value: spec.capability.offered },

@@ -26,7 +26,7 @@
       "beats": [
         {
           "id": "new",
-          "say": "Let's compose a new capability, one that explains a company's financial position in plain words, grounded in the estate's own analysis.",
+          "say": "Let's compose a new capability, one that explains a company's financial position in plain words, grounded in the estate's own analysis. It begins with its feature spec.",
           "do": [
             {
               "click": "top:new"
@@ -34,60 +34,232 @@
           ]
         },
         {
-          "id": "name",
-          "say": "We name it with its input, the ticker, and a first step that reads the database. The scaffold writes that step's request. The expression puts the request and the call on the circuit, with the estate's reader bound as its provider.",
+          "id": "paste",
+          "say": "We paste its feature spec. It names the ticker and the horizon, four providers and three outcomes, and it proposes two service levels. The editor lays out the Gherkin in colour, with its outline beside it.",
           "do": [
             {
-              "type": "input:id",
-              "text": "explain-financial-position"
+              "type": "input:feature",
+              "text": "@capability:explain-financial-position @status:proposed-for-review\nFeature: A company's financial position is explained in plain words, every figure grounded in its analysis\n  As an analyst reading a company for the first time\n  I want its financial position explained in plain words, from the estate's own analysis\n  So that I can trust every figure, because each one is checked against that analysis\n\n  It analyzes the company's financial position with the estate's own analysis, asks a model to explain it in plain words, and has System One judge whether every figure in the explanation is taken from the analysis.\n\n  Background:\n    Given the input explain-financial-position-request.v1\n      | field   | type   | what it is                            | schema                      |\n      | ticker  | string | The company, as its exchange lists it |                             |\n      | horizon | enum   | A quarter or a year                   | {\"enum\":[\"quarter\",\"year\"]} |\n    When the position is analyzed, explained by a model and judged grounded by System One\n    Then it ends at one of its outcomes in explain-financial-position-result.v1\n      | outcome      | classification | what it means                                              | decided by |\n",
+              "paste": true
             },
             {
-              "type": "input:inputs",
-              "text": "ticker"
+              "type": "input:feature",
+              "text": "      | NO_EVIDENCE  | failure        | The analysis finds no evidence for the company             |            |\n      | EXPLAINED    | success        | Every figure in the explanation is taken from the analysis |            |\n      | NOT_GROUNDED | failure        | The explanation cites a figure the analysis doesn't hold   |            |\n    And it calls its providers\n      | step             | provider                   | kind       | takes                                      | spec                       | what it is asked for                                               |\n      | prepare          | sql-database-reader        | capability | dataSource, statement, resultColumn, input | sql-database-reader        | the ticker as the estate database reads it                         |\n      | analyze          | analyze-financial-position | capability | ticker                                     | analyze-financial-position | the company's financial position, scored and valued                |\n      | explain-position | ask-model                  | model      | modelRole, modelRequest                    | ask-model                  | an explanation of the analysis in plain words                      |\n",
+              "paste": true,
+              "append": true
             },
             {
-              "type": "input:stepName",
-              "text": "prepare"
+              "type": "input:feature",
+              "text": "      | grounding-check  | ask-system-one             | model      | state, questions                           | ask-system-one             | whether every figure in the explanation is taken from the analysis |\n\n  @scenario:explained @status:proposed-for-review\n  Scenario: A grounded explanation\n    Given McDonald's analysis, scored and valued\n    When a model explains it and System One judges every figure taken from the analysis\n    Then it ends EXPLAINED\n\n  @scenario:not-grounded @status:proposed-for-review\n  Scenario: An explanation with a figure the analysis doesn't hold\n    Given McDonald's analysis, scored and valued\n    When System One judges a figure of the explanation not taken from the analysis\n    Then it ends NOT_GROUNDED\n\n  @scenario:no-evidence @status:proposed-for-review\n  Scenario: A company the analysis finds no evidence for\n",
+              "paste": true,
+              "append": true
             },
             {
-              "type": "input:stepCall",
-              "text": "sql-database-reader"
+              "type": "input:feature",
+              "text": "    Given a ticker the analysis finds no evidence for\n    When the position is analyzed\n    Then it ends NO_EVIDENCE\n\n  @slo:explained\n  Scenario: its explained service level is met\n    Given the service level:\n      | SLI                                                  | SLO target | baseline | measures |\n      | p95 time of the run, from the request to its outcome | under 20 s | proposed | run      |\n\n  @slo:analysis\n  Scenario: its analysis service level is met\n    Given the service level:\n      | SLI                                                        | SLO target | baseline | measures     |\n      | p95 time of the analysis call, from the call to its answer | under 8 s  | proposed | step:analyze |\n",
+              "paste": true,
+              "append": true
             },
+            {
+              "wait": 1500
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Resolving it scaffolds the first expressions from the spec. The circuit appears with a call for each provider, and the three outcomes it still has to decide.",
+          "do": [
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
             }
           ],
           "sej": [
             {
               "source": "explain-financial-position",
-              "scaffold": {
+              "feature": {
                 "id": "explain-financial-position",
-                "given": [
+                "title": "A company's financial position is explained in plain words, every figure grounded in its analysis",
+                "story": {
+                  "as": "an analyst reading a company for the first time",
+                  "want": "its financial position explained in plain words, from the estate's own analysis",
+                  "soThat": "I can trust every figure, because each one is checked against that analysis"
+                },
+                "input": {
+                  "contract": "explain-financial-position-request.v1",
+                  "fields": [
+                    {
+                      "name": "ticker",
+                      "type": "string",
+                      "says": "The company, as its exchange lists it"
+                    },
+                    {
+                      "name": "horizon",
+                      "type": "enum",
+                      "says": "A quarter or a year",
+                      "schema": {
+                        "enum": [
+                          "quarter",
+                          "year"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "event": {
+                  "id": "explain-financial-position-requested",
+                  "responsibility": "the position is analyzed, explained by a model and judged grounded by System One"
+                },
+                "outcomes": [
                   {
-                    "name": "ticker",
-                    "type": "string"
+                    "id": "NO_EVIDENCE",
+                    "classification": "failure",
+                    "says": "The analysis finds no evidence for the company"
+                  },
+                  {
+                    "id": "EXPLAINED",
+                    "classification": "success",
+                    "says": "Every figure in the explanation is taken from the analysis"
+                  },
+                  {
+                    "id": "NOT_GROUNDED",
+                    "classification": "failure",
+                    "says": "The explanation cites a figure the analysis doesn't hold"
                   }
                 ],
-                "calls": [
+                "providers": [
                   {
-                    "name": "prepare",
-                    "provider": "sql-database-reader",
+                    "step": "prepare",
+                    "id": "sql-database-reader",
+                    "kind": "capability",
                     "takes": [
                       "dataSource",
                       "statement",
                       "resultColumn",
                       "input"
+                    ],
+                    "spec": "sql-database-reader",
+                    "says": "the ticker as the estate database reads it"
+                  },
+                  {
+                    "step": "analyze",
+                    "id": "analyze-financial-position",
+                    "kind": "capability",
+                    "takes": [
+                      "ticker"
+                    ],
+                    "spec": "analyze-financial-position",
+                    "says": "the company's financial position, scored and valued"
+                  },
+                  {
+                    "step": "explain-position",
+                    "id": "ask-model",
+                    "kind": "model",
+                    "takes": [
+                      "modelRole",
+                      "modelRequest"
+                    ],
+                    "spec": "ask-model",
+                    "says": "an explanation of the analysis in plain words"
+                  },
+                  {
+                    "step": "grounding-check",
+                    "id": "ask-system-one",
+                    "kind": "model",
+                    "takes": [
+                      "state",
+                      "questions"
+                    ],
+                    "spec": "ask-system-one",
+                    "says": "whether every figure in the explanation is taken from the analysis"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "explained",
+                    "title": "A grounded explanation",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "McDonald's analysis, scored and valued"
+                    ],
+                    "when": [
+                      "a model explains it and System One judges every figure taken from the analysis"
+                    ],
+                    "then": [
+                      "it ends EXPLAINED"
+                    ]
+                  },
+                  {
+                    "id": "not-grounded",
+                    "title": "An explanation with a figure the analysis doesn't hold",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "McDonald's analysis, scored and valued"
+                    ],
+                    "when": [
+                      "System One judges a figure of the explanation not taken from the analysis"
+                    ],
+                    "then": [
+                      "it ends NOT_GROUNDED"
+                    ]
+                  },
+                  {
+                    "id": "no-evidence",
+                    "title": "A company the analysis finds no evidence for",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "a ticker the analysis finds no evidence for"
+                    ],
+                    "when": [
+                      "the position is analyzed"
+                    ],
+                    "then": [
+                      "it ends NO_EVIDENCE"
                     ]
                   }
                 ],
-                "outcomes": []
+                "levels": [
+                  {
+                    "id": "explained",
+                    "sli": "p95 time of the run, from the request to its outcome",
+                    "slo": "under 20 s",
+                    "baseline": "proposed",
+                    "measures": "run"
+                  },
+                  {
+                    "id": "analysis",
+                    "sli": "p95 time of the analysis call, from the call to its answer",
+                    "slo": "under 8 s",
+                    "baseline": "proposed",
+                    "measures": "step:analyze"
+                  }
+                ],
+                "status": "proposed-for-review",
+                "outcomeContract": "explain-financial-position-result.v1",
+                "purpose": "It analyzes the company's financial position with the estate's own analysis, asks a model to explain it in plain words, and has System One judge whether every figure in the explanation is taken from the analysis."
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/explain-position/role",
+              "to": {
+                "selection": null
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/grounding-check/role",
+              "to": {
+                "selection": null
               }
             }
           ]
         },
         {
           "id": "lacks",
-          "say": "The reader takes four fields and none of them is an input of ours, so the scaffold leaves them open. Clean up lists what's still missing.",
+          "say": "The reader takes four fields and none of them is an input of ours, so the scaffold leaves them open. Clean up lists what's still missing, the spec's findings with it.",
           "do": [
             {
               "click": "top:cleanup"
@@ -137,46 +309,8 @@
           ]
         },
         {
-          "id": "horizon",
-          "say": "Then we add a horizon, so you can ask for a quarter or a year. It's a choice, so we list its two values right in its schema.",
-          "do": [
-            {
-              "click": "add:field"
-            },
-            {
-              "type": "input:name",
-              "text": "horizon"
-            },
-            {
-              "click": "opt:type:enum"
-            },
-            {
-              "type": "input:f-enum",
-              "text": "quarter, year"
-            },
-            {
-              "click": "ok"
-            }
-          ],
-          "sej": [
-            {
-              "source": "explain-financial-position",
-              "given": {
-                "name": "horizon",
-                "type": "enum",
-                "schema": {
-                  "enum": [
-                    "quarter",
-                    "year"
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        {
           "id": "event",
-          "say": "The circuit names its event from the capability's id, and that event starts the first step.",
+          "say": "Its event takes its name from the capability's id, and that event starts the first step.",
           "do": [
             {
               "click": "event"
@@ -250,70 +384,6 @@
           ]
         },
         {
-          "id": "analyze",
-          "say": "Next we call a capability that's already in the estate, the one that analyzes a financial position. Typing its request from our own ticker puts the call on the circuit. The analysis is bound into the call's slot as its provider.",
-          "do": [
-            {
-              "click": "capability"
-            },
-            {
-              "click": "act:write-step"
-            },
-            {
-              "type": "input:stepName",
-              "text": "analyze"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "analyze-financial-position"
-            },
-            {
-              "type": "input:sej",
-              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"}}}"
-            },
-            {
-              "type": "input:sejInput",
-              "text": "{\"ticker\":\"MCD\"}"
-            },
-            {
-              "wait": 900
-            },
-            {
-              "hover": "sej-result"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "wait": 900
-            }
-          ],
-          "sej": [
-            {
-              "source": "explain-financial-position",
-              "step": {
-                "name": "analyze",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "ticker": {
-                      "op": "path",
-                      "path": "ticker"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "source": "explain-financial-position",
-              "bind": {
-                "step": "analyze",
-                "provider": "analyze-financial-position"
-              }
-            }
-          ]
-        },
-        {
           "id": "analyze-request",
           "say": "Here's the request the call sends, opened from the circuit. It hands the analysis the ticker, read from our own input. On McDonald's the preview shows exactly what goes out.",
           "do": [
@@ -355,21 +425,16 @@
         },
         {
           "id": "explain",
-          "say": "Now we ask a model to explain the analysis. Typing the request to the model capability puts its call on the circuit, and it carries the role that holds the model's instructions. We pick the model for that role next.",
+          "say": "Now the model's call. The scaffold sent it fields of our input that don't exist, so we write its request. It carries the role that holds the model's instructions and the analysis to explain. Then we pick the model for that role.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:explain-position-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "explain-position"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "ask-model"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -410,32 +475,21 @@
           "sej": [
             {
               "source": "explain-financial-position",
-              "step": {
-                "name": "explain-position",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "modelRole": {
-                      "op": "literal",
-                      "value": "explain-position"
-                    },
-                    "modelRequest": {
-                      "op": "path",
-                      "path": "analyze"
-                    }
-                  }
-                },
-                "role": {
-                  "selection": "openai"
-                }
+              "change": "/steps/explain-position/expression/fields/modelRole/value",
+              "to": "explain-position"
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/explain-position/expression/fields/modelRequest",
+              "to": {
+                "op": "path",
+                "path": "analyze"
               }
             },
             {
               "source": "explain-financial-position",
-              "bind": {
-                "step": "explain-position",
-                "provider": "ask-model"
-              }
+              "change": "/steps/explain-position/role/selection",
+              "to": "openai"
             }
           ]
         },
@@ -471,29 +525,24 @@
         },
         {
           "id": "judge",
-          "say": "Then TypeSafe AI's System One judges the explanation, since it answers typed questions with a probability. Typing its request, the explanation as the state to judge, puts the call and its role on the circuit.",
+          "say": "Then TypeSafe AI's System One judges the explanation, since it answers typed questions with a probability. Its request takes the explanation's text as the state and one question, so it holds System One's own contract. Then we pick System One for its role.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:grounding-check-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "grounding-check"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "ask-system-one"
+              "wait": 600
             },
             {
               "type": "input:sej",
-              "text": "{\"op\":\"object\",\"fields\":{\"state\":{\"op\":\"path\",\"path\":\"explain-position\"}}}"
+              "text": "{\"op\":\"object\",\"fields\":{\"state\":{\"op\":\"path\",\"path\":\"explain-position.text\"},\"questions\":{\"op\":\"object\",\"fields\":{\"grounding-check\":{\"op\":\"literal\",\"value\":\"Is every figure in the explanation taken from the analysis?\"}}}}}"
             },
             {
               "type": "input:sejInput",
-              "text": "{\"ticker\":\"MCD\",\"explain-position\":{\"explanation\":\"Operating cash flow was ten billion.\"}}"
+              "text": "{\"ticker\":\"MCD\",\"explain-position\":{\"text\":\"Operating cash flow was ten billion.\"}}"
             },
             {
               "wait": 900
@@ -523,28 +572,29 @@
           "sej": [
             {
               "source": "explain-financial-position",
-              "step": {
-                "name": "grounding-check",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "state": {
-                      "op": "path",
-                      "path": "explain-position"
-                    }
+              "change": "/steps/grounding-check/expression/fields/state",
+              "to": {
+                "op": "path",
+                "path": "explain-position.text"
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/grounding-check/expression/fields/questions",
+              "to": {
+                "op": "object",
+                "fields": {
+                  "grounding-check": {
+                    "op": "literal",
+                    "value": "Is every figure in the explanation taken from the analysis?"
                   }
-                },
-                "role": {
-                  "selection": "typesafe-ai"
                 }
               }
             },
             {
               "source": "explain-financial-position",
-              "bind": {
-                "step": "grounding-check",
-                "provider": "ask-system-one"
-              }
+              "change": "/steps/grounding-check/role/selection",
+              "to": "typesafe-ai"
             }
           ]
         },
@@ -582,20 +632,19 @@
       "beats": [
         {
           "id": "explained",
-          "say": "Next we declare how it ends. Typing what selects Explained puts that outcome on the circuit, wired from the judge's step. It's selected when the judge answers true.",
+          "say": "Next we decide how it ends. The spec names Explained, and nothing selects it yet. Writing its selection wires it from the judge's step, so it's selected when the judge answers true.",
           "do": [
             {
-              "click": "capability"
+              "click": "variant:EXPLAINED"
             },
             {
-              "click": "act:write-outcome"
+              "wait": 500
             },
             {
-              "type": "input:outcomeId",
-              "text": "EXPLAINED"
+              "click": "act:sej"
             },
             {
-              "click": "opt:classification:success"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -621,19 +670,16 @@
           "sej": [
             {
               "source": "explain-financial-position",
-              "outcome": {
-                "id": "EXPLAINED",
-                "classification": "success",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "grounding-check.answers.grounding-check"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": true
-                  }
+              "change": "/outcomes/EXPLAINED/when",
+              "to": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "grounding-check.answers.grounding-check"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
                 }
               }
             }
@@ -641,20 +687,19 @@
         },
         {
           "id": "failures",
-          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded. Typing that selection, the judge answering false, puts the second outcome on the circuit.",
+          "say": "And when the judge doesn't hold it grounded, it ends as Not grounded. Writing that selection, the judge answering false, decides the second outcome.",
           "do": [
             {
-              "click": "capability"
+              "click": "variant:NOT_GROUNDED"
             },
             {
-              "click": "act:write-outcome"
+              "wait": 500
             },
             {
-              "type": "input:outcomeId",
-              "text": "NOT_GROUNDED"
+              "click": "act:sej"
             },
             {
-              "click": "opt:classification:failure"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -680,19 +725,16 @@
           "sej": [
             {
               "source": "explain-financial-position",
-              "outcome": {
-                "id": "NOT_GROUNDED",
-                "classification": "failure",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "grounding-check.answers.grounding-check"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": false
-                  }
+              "change": "/outcomes/NOT_GROUNDED/when",
+              "to": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "grounding-check.answers.grounding-check"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
                 }
               }
             }
@@ -745,6 +787,21 @@
             },
             {
               "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "spec-link",
+          "say": "Click Explained, and its selection opens beside the line of the spec it comes from. That's the link from what the spec says it means to the expression that decides it.",
+          "do": [
+            {
+              "click": "variant:EXPLAINED"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
             }
           ]
         }
@@ -1273,20 +1330,19 @@
         },
         {
           "id": "no-evidence",
-          "say": "Its words also promise a No evidence outcome, which the circuit doesn't declare yet. Typing that selection, the analysis reporting no evidence, puts the outcome on the circuit. Once it's there, the capability can end in a way its page has no view for, and the check says so.",
+          "say": "The spec also names a No evidence outcome, and nothing selects it yet. Writing its selection, the analysis reporting no evidence, decides it. Now the capability can end in a way its page has no view for, and the check says so.",
           "do": [
             {
-              "click": "capability"
+              "click": "variant:NO_EVIDENCE"
             },
             {
-              "click": "act:write-outcome"
+              "wait": 500
             },
             {
-              "type": "input:outcomeId",
-              "text": "NO_EVIDENCE"
+              "click": "act:sej"
             },
             {
-              "click": "opt:classification:failure"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -1307,27 +1363,21 @@
             },
             {
               "wait": 900
-            },
-            {
-              "wait": 300
             }
           ],
           "sej": [
             {
               "source": "explain-financial-position",
-              "outcome": {
-                "id": "NO_EVIDENCE",
-                "classification": "failure",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "analyze.status"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": "NO_EVIDENCE"
-                  }
+              "change": "/outcomes/NO_EVIDENCE/when",
+              "to": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "analyze.status"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "NO_EVIDENCE"
                 }
               }
             }
@@ -1640,6 +1690,482 @@
             },
             {
               "hover": "xp:panel:explain-position:2"
+            }
+          ]
+        },
+        {
+          "id": "contracts",
+          "say": "Before we test it, the source takes in the contracts of the three capabilities it calls. Each request contract is the capability's own input, and each answer comes from what its kept run returned.",
+          "do": [
+            {
+              "click": "provider:analyze-financial-position"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "provider:ask-model"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "provider:ask-system-one"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 800
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "provider": {
+                "id": "analyze-financial-position",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "ticker"
+                  ],
+                  "properties": {
+                    "ticker": {
+                      "type": "string"
+                    },
+                    "scenarioCount": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "score",
+                    "valuation"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number"
+                    },
+                    "valuation": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "provider": {
+                "id": "ask-model",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "modelRequest"
+                  ],
+                  "properties": {
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "requestLineage": {
+                      "type": "array"
+                    },
+                    "modelRequest": {
+                      "type": "object"
+                    },
+                    "modelRole": {
+                      "type": "string"
+                    },
+                    "modelProvider": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "provider": {
+                "id": "ask-system-one",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "questions"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "questions": {
+                      "type": "object"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "context": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "answers"
+                  ],
+                  "properties": {
+                    "answers": {
+                      "type": "object",
+                      "required": [
+                        "grounding-check"
+                      ],
+                      "properties": {
+                        "grounding-check": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-explained",
+          "say": "Fixtures test the circuit with every provider mocked. The first is McDonald's, with what the analysis, the model and System One answered on its kept run. It proves the spec's grounded scenario.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "McDonald's"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"analyze\":{\"status\":\"VALIDATED\",\"score\":78,\"valuation\":\"FAIR\"},\"explain-position\":{\"text\":\"McDonald's earns more than it spends and its valuation sits near fair.\"},\"grounding-check\":{\"answers\":{\"grounding-check\":true}}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "EXPLAINED"
+            },
+            {
+              "click": "opt:fx-proves:explained"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "example": {
+                "label": "McDonald's",
+                "given": {
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "analyze": {
+                    "status": "VALIDATED",
+                    "score": 78,
+                    "valuation": "FAIR"
+                  },
+                  "explain-position": {
+                    "text": "McDonald's earns more than it spends and its valuation sits near fair."
+                  },
+                  "grounding-check": {
+                    "answers": {
+                      "grounding-check": true
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "EXPLAINED"
+                }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "McDonald's"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-not-grounded",
+          "say": "The second is the same analysis, with System One finding a figure that isn't in it. It proves the scenario that ends not grounded.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "A figure not in the analysis"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"analyze\":{\"status\":\"VALIDATED\",\"score\":78,\"valuation\":\"FAIR\"},\"explain-position\":{\"text\":\"McDonald's earns more than it spends and its valuation sits near fair.\"},\"grounding-check\":{\"answers\":{\"grounding-check\":false}}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "NOT_GROUNDED"
+            },
+            {
+              "click": "opt:fx-proves:not-grounded"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "example": {
+                "label": "A figure not in the analysis",
+                "given": {
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "analyze": {
+                    "status": "VALIDATED",
+                    "score": 78,
+                    "valuation": "FAIR"
+                  },
+                  "explain-position": {
+                    "text": "McDonald's earns more than it spends and its valuation sits near fair."
+                  },
+                  "grounding-check": {
+                    "answers": {
+                      "grounding-check": false
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "NOT_GROUNDED"
+                }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/feature/scenarios/1/fixtures",
+              "to": [
+                "A figure not in the analysis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-no-evidence",
+          "say": "The third is a company the analysis finds no evidence for. It proves the scenario that ends with no evidence.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "No evidence"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\":\"ZZZZ\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"analyze\":{\"status\":\"NO_EVIDENCE\",\"score\":0,\"valuation\":\"NONE\"},\"explain-position\":{\"text\":\"There is no evidence to explain.\"},\"grounding-check\":{\"answers\":{\"grounding-check\":true}}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "NO_EVIDENCE"
+            },
+            {
+              "click": "opt:fx-proves:no-evidence"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "example": {
+                "label": "No evidence",
+                "given": {
+                  "ticker": "ZZZZ"
+                },
+                "answers": {
+                  "analyze": {
+                    "status": "NO_EVIDENCE",
+                    "score": 0,
+                    "valuation": "NONE"
+                  },
+                  "explain-position": {
+                    "text": "There is no evidence to explain."
+                  },
+                  "grounding-check": {
+                    "answers": {
+                      "grounding-check": true
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "NO_EVIDENCE"
+                }
+              }
+            },
+            {
+              "source": "explain-financial-position",
+              "change": "/feature/scenarios/2/fixtures",
+              "to": [
+                "No evidence"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-number",
+          "say": "Our last fixture sends the ticker as a number. It expects to be caught at the analysis's request, before the analysis is ever called.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "A ticker sent as a number"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\":42}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{}"
+            },
+            {
+              "type": "input:fx-step",
+              "text": "analyze"
+            },
+            {
+              "click": "opt:fx-side:request"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "example": {
+                "label": "A ticker sent as a number",
+                "given": {
+                  "ticker": 42
+                },
+                "answers": {},
+                "expect": {
+                  "caught": {
+                    "step": "analyze",
+                    "side": "request"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run the fixtures. Every request is held to its provider's contract and every mocked answer to its own. Three end where their scenarios say, and the number is caught at the analysis's request.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
+            }
+          ]
+        },
+        {
+          "id": "fx-caught",
+          "say": "Open the one that was caught. The circuit lights up to the analysis's port in red, and the analysis stays dark, because it was never called.",
+          "do": [
+            {
+              "click": "fx:a-ticker-sent-as-a-number"
+            },
+            {
+              "wait": 2200
             }
           ]
         }

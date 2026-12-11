@@ -356,7 +356,7 @@
         },
         {
           "id": "spec",
-          "say": "Paste its spec as Gherkin and resolve it. Its source input, the call to the platform's compiler and all three outcomes land on the circuit, scaffolded from the spec. The request carries the source the compiler takes, and the outcomes are left to write.",
+          "say": "Paste its spec as Gherkin and resolve it. Its source input, the call to the platform's compiler and all three outcomes land on the circuit, scaffolded from the spec. The request already carries the source the compiler takes, so that call is whole. The outcomes are left to write.",
           "do": [
             {
               "paste": "input:spec",
@@ -912,43 +912,12 @@
       "title": "Write its expressions",
       "beats": [
         {
-          "id": "compile",
-          "say": "Now the first expression. Pasting the request to the platform's compiler changes the call the spec scaffolded, so the step stays on its invocation slot, reading the source it was given.",
+          "id": "operators",
+          "say": "The first expression to write asks whether every operator is one the kernels evaluate. It reads the compiler's answer, so a wire runs from the compile step to a new step on a transformation slot.",
           "do": [
             {
               "click": "decl:tab:write"
             },
-            {
-              "paste": "input:expr",
-              "text": "{\n \"name\": \"compile\",\n \"calls\": \"sda-semantic-execution-graph-compilation-port.v1\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"source\": {\n    \"op\": \"path\",\n    \"path\": \"source\"\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "compose-declaration",
-              "step": {
-                "name": "compile",
-                "provider": "sda-semantic-execution-graph-compilation-port.v1",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "source": {
-                      "op": "path",
-                      "path": "source"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "operators",
-          "say": "Next is the expression that asks whether every operator is one the kernels evaluate. It reads the compiler's answer, so a wire runs from the compile step to a new step. It lands on a transformation slot.",
-          "do": [
             {
               "paste": "input:expr",
               "text": "{\n \"name\": \"operators\",\n \"expression\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"compile.operators\"\n  },\n  \"as\": \"o\",\n  \"where\": {\n   \"op\": \"includes\",\n   \"in\": {\n    \"op\": \"literal\",\n    \"value\": [\n     \"literal\",\n     \"bind-path\",\n     \"path\",\n     \"object\",\n     \"array\",\n     \"object-values\",\n     \"merge\",\n     \"map\",\n     \"flat-map\",\n     \"filter\",\n     \"find\",\n     \"some\",\n     \"every\",\n     \"includes\",\n     \"intersects\",\n     \"equals\",\n     \"length\",\n     \"greater-than\",\n     \"add\",\n     \"subtract\",\n     \"multiply\",\n     \"divide\",\n     \"modulo\",\n     \"if\",\n     \"unique\",\n     \"join\",\n     \"format\",\n     \"trim\",\n     \"lower-case\",\n     \"escape-html\",\n     \"sha256\",\n     \"base64-decode-utf8\",\n     \"json-stringify\",\n     \"canonicalize\",\n     \"directed-graph-closure\",\n     \"parse-json\",\n     \"try-parse-json\",\n     \"let\",\n     \"structural-equals\",\n     \"lookup\",\n     \"call\",\n     \"refuse\",\n     \"matches\",\n     \"type\",\n     \"object-entries\",\n     \"object-from-entries\",\n     \"json-canonical\",\n     \"document-select\"\n    ]\n   },\n   \"value\": {\n    \"op\": \"path\",\n    \"from\": \"o\",\n    \"path\": \"\"\n   }\n  }\n }\n}"

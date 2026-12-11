@@ -7,7 +7,7 @@ export const partOf = (at) => {
   const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);
   return !m ? 'then' : m[1] === 'operations' || m[1] === 'steps' ? 'operation:' + m[2] : 'variant:' + m[2];
 };
-const specOf = (x) => x?.feature ?? (x?.story ? x : null);
+const specOf = (d, x) => (x?.source ? (d.specs[x.source] ?? null) : x?.story ? x : null);
 // The scene and a person's selections share the same state transitions.
 export const beatsOf = (d) => d.scene.chapters.flatMap((c) => c.beats.map((b) => ({ ...b, chapter: c.id })));
 export const main = (d) => d.lifecycle.circuit.split('/').pop().slice(0, -5);
@@ -369,9 +369,9 @@ export function viewOf(d, s) {
     tile('spec', F.spec, 'contract', d.specs[U.subject.id].title, [fact(F.subject, U.subject.id, 'contract')], 'spec:' + U.subject.id, 'blue');
   const fx = (kind === 'stage' || kind === 'state') && active ? active.invoked.map((k) => R.work.find((w) => w.key === k && w.fixtures)).find(Boolean) : null;
   if (fx)
-    tile('fixtures', F.fixtures, 'fixture', String(fx.fixtures.reduce((n, x) => n + x.examples.length, 0)), fx.fixtures.map((x) => fact(x.id, x.examples.map((y) => y.label).join(' · '), 'fixture')), 'fixtures:' + fx.key, 'green');
+    tile('fixtures', F.fixtures, 'fixture', String(fx.fixtures.reduce((n, x) => n + d.sources[x.source].examples.length, 0)), fx.fixtures.map(({ source }) => d.sources[source]).map((x) => fact(x.id, x.examples.map((y) => y.label).join(' · '), 'fixture')), 'fixtures:' + fx.key, 'green');
   const inspected = kind === 'capability' ? id : kind === 'use' ? U.subject.id : null;
-  if (d.specs[inspected]) {
+  if (d.specs[inspected] && d.sources[inspected]) {
     const found = findingsOf(d, inspected),
       words = d.engine.surface.panels.feature.rules;
     tile('findings', F.findings, found.length ? 'finding' : 'verified', String(found.length), found.length ? found.map((x) => fact(d.engine.sej.feature.rules[x.rule].level, words[x.rule].replace(/\{(\w+)\}/g, (_, k) => x.vars[k] ?? ''), 'finding')) : [fact(F.findings, W.empty.findings, 'verified')], undefined, found.some((x) => d.engine.sej.feature.rules[x.rule].level === 'block') ? 'amber' : 'green');
@@ -442,11 +442,11 @@ export function viewOf(d, s) {
     });
   // The feature spec a work begins from or changes, upstream, and the telemetry that follows it, downstream, for the strip's own blocks.
   function specChange(list = []) {
-    const lines = (x) => (specOf(x) ? gherkinOf(specOf(x)).split('\n').filter(Boolean) : []),
-      names = (x) => (specOf(x) ? telemetryOf(specOf(x), d.sources[specOf(x).id] ?? x).signals.map((y) => y.name + (y.labels ? '{' + Object.values(y.labels).join(',') + '}' : '')) : []);
+    const lines = (x) => (specOf(d, x) ? gherkinOf(specOf(d, x)).split('\n').filter(Boolean) : []),
+      names = (x) => (specOf(d, x) ? telemetryOf(specOf(d, x), d.sources[specOf(d, x).id]).signals.map((y) => y.name + (y.labels ? '{' + Object.values(y.labels).join(',') + '}' : '')) : []);
     const diff = (f) => list.map(({ before, after }) => [f(before), f(after)]).reduce((a, [b, c]) => ({ removed: [...a.removed, ...b.filter((l) => !c.includes(l))], added: [...a.added, ...c.filter((l) => !b.includes(l))] }), { removed: [], added: [] });
     const sp = diff(lines), tm = diff(names);
-    return { spec: sp.added.length + sp.removed.length ? { ...sp, isNew: list.every((x) => !specOf(x.before)) } : null, telemetry: tm.added.length + tm.removed.length ? { ...tm, broken: [] } : null };
+    return { spec: sp.added.length + sp.removed.length ? { ...sp, isNew: list.every((x) => !specOf(d, x.before)) } : null, telemetry: tm.added.length + tm.removed.length ? { ...tm, broken: [] } : null };
   }
   const doing = R.work.find((w) => w.key === s.through),
     strip =
@@ -517,7 +517,7 @@ export function viewOf(d, s) {
   }
   if (s.modal?.startsWith('fixtures:')) {
     const w = R.work.find((x) => x.key === s.modal.slice(9));
-    dialog = { is: 'fixtures', work: w.key, word: w.word, runs: w.fixtures.flatMap((src) => src.examples.map((x) => ({ cap: src.id, run: fixtureRunOf(src, x) }))) };
+    dialog = { is: 'fixtures', work: w.key, word: w.word, runs: w.fixtures.map((x) => d.sources[x.source]).flatMap((src) => src.examples.map((x) => ({ cap: src.id, run: fixtureRunOf(src, x) }))) };
   }
   if (s.modal?.startsWith('receipt:')) {
     const list = steps.filter((x) => x.receipt),

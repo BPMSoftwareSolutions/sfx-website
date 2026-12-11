@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-repinned",
   "use": "verifier",
-  "digest": "sha256:53e4d4b63213ac73ec1b3e548992077e2dbf3f536c057f6ba07332a3e35aa2ed",
+  "digest": "sha256:d772eacf6aeba7ba9a88577f07a29dcab5ff51b84bd28919c2d37cbaaba28616",
   "follows": {
     "run": "verifier-held",
     "from": "evolve",
-    "digest": "sha256:8514ba773873493845c961e3d23c86c83ec9d2653a4394230023f2152237f17c"
+    "digest": "sha256:7bc3c33e9e16e3da5b8ba77f8e46f2f8ea49f1e7ceb25ba45fc0c167730f00f0"
   },
   "subject": {
     "kind": "capability",
@@ -66,8 +66,8 @@
       "receipt": {
         "id": "r-repin",
         "kind": "repin-receipt.v1",
-        "digest": "sha256:cb3498b18442a98a0efa3c3c8e8959bdf4fd0e21ac4dc2921d5670ed7be2a128",
-        "previous": "sha256:fdc6dee55c4e78deac1ae0d33efffc6989eade31596debd3050dd47ca2c0bc1d"
+        "digest": "sha256:9edae5aad9a77a03ceec2b8ba901905b68584f43a5450435fe7cbc4d2147315d",
+        "previous": "sha256:6a5ef2adc8502bd6324aeea0d5c9c951758a853edaa6af7d8350c72039e6fa7e"
       }
     },
     {
@@ -84,8 +84,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "answer-observation.v1",
-        "digest": "sha256:231171e4d9365df55e8eb2be79b58096c862dbda70917c942d178df781ba4657",
-        "previous": "sha256:cb3498b18442a98a0efa3c3c8e8959bdf4fd0e21ac4dc2921d5670ed7be2a128"
+        "digest": "sha256:e05d6bf8e9983b078cc13d37ab59883c2c5199d238852e170ce3f02c49cb2d10",
+        "previous": "sha256:9edae5aad9a77a03ceec2b8ba901905b68584f43a5450435fe7cbc4d2147315d"
       }
     },
     {
@@ -103,8 +103,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:59432e374d662a88237acbe401a242e1c8d527d4f1910fc985c33df22701e35a",
-        "previous": "sha256:231171e4d9365df55e8eb2be79b58096c862dbda70917c942d178df781ba4657"
+        "digest": "sha256:a9879f833e0824f24f607586cbe4792450f8b483aaaa6a4ee6fdb5072dc6dc93",
+        "previous": "sha256:e05d6bf8e9983b078cc13d37ab59883c2c5199d238852e170ce3f02c49cb2d10"
       }
     }
   ],

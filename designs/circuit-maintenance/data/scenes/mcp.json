@@ -4,7 +4,15 @@
   "short": "MCP catalogue",
   "title": "The MCP catalogue, and how a model chooses from it",
   "about": "The MCP catalogue as the estate declares it (model 34): its circuits, the registry from search to verified, two connected servers and their sixteen tools, and the estate's own 290. A server's mis-decoded words read again as UTF-8; a scenario declared for geocode, which nothing verified. Then OV3's selection role tries an objective: nothing matches, so keywords are declared on call-mcp-tool and the role names both servers' verified tools to its model. A weather forecast called through call-mcp-tool, and the change set submitted.",
-  "covers": ["mcp", "server", "tool", "entry", "model", "run", "changes"],
+  "covers": [
+    "mcp",
+    "server",
+    "tool",
+    "entry",
+    "model",
+    "run",
+    "changes"
+  ],
   "start": {},
   "chapters": [
     {
@@ -14,17 +22,29 @@
         {
           "id": "open-mcp",
           "say": "Let's open the MCP catalogue, which is everything the estate offers its models as tools. On top are its three circuits. Below them sit the registry, the connected servers, the estate's own 290 tools and the models that choose.",
-          "do": [{ "click": "view:mcp" }]
+          "do": [
+            {
+              "click": "view:mcp"
+            }
+          ]
         },
         {
           "id": "overview",
           "say": "Beneath that, the catalogue offers 285 tools to models and holds back five orchestrators. It also has two servers and 47 findings to clean up.",
-          "do": [{ "hover": "tile:ov-found" }]
+          "do": [
+            {
+              "hover": "tile:ov-found"
+            }
+          ]
         },
         {
           "id": "connected",
           "say": "In the registry's connected stage, two of the 21 surfaces its searches found are connected. Both are weather servers over a streaming web connection.",
-          "do": [{ "click": "stage:connections" }]
+          "do": [
+            {
+              "click": "stage:connections"
+            }
+          ]
         }
       ]
     },
@@ -35,17 +55,29 @@
         {
           "id": "nws",
           "say": "Let's open the National Weather Service server. It shows amber because its instructions were stored garbled, so an arrow reads as noise, and six tool descriptions have the same problem.",
-          "do": [{ "click": "server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0" }]
+          "do": [
+            {
+              "click": "server:mcp-registry/io.github.cyanheads/nws-weather-mcp-server/remote-0"
+            }
+          ]
         },
         {
           "id": "reread",
           "say": "We read each text again as the server sent it, turning the text back to bytes and decoding those properly. You see before and after side by side.",
-          "do": [{ "click": "act:mcp-reread" }]
+          "do": [
+            {
+              "click": "act:mcp-reread"
+            }
+          ]
         },
         {
           "id": "reread-done",
           "say": "That fixes seven texts, and each one is staged in the change set.",
-          "do": [{ "click": "ok" }]
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -56,22 +88,41 @@
         {
           "id": "geocode",
           "say": "Next is the geocode tool on the weather intel server, which its own instructions say to call first. Nothing verifies it yet.",
-          "do": [{ "click": "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode" }]
+          "do": [
+            {
+              "click": "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#geocode"
+            }
+          ]
         },
         {
           "id": "scenario",
           "say": "So we declare a scenario for it. Given the connection, when the estate asks for the White House, the server answers with its coordinates.",
           "do": [
-            { "click": "act:mcp-scenario" },
-            { "type": "input:title", "text": "Geocode the White House" },
-            { "type": "input:args", "text": "{\"address\": \"1600 Pennsylvania Ave NW, Washington DC\"}" },
-            { "type": "input:then", "text": "the server answers a latitude and longitude near 38.90, -77.04" }
+            {
+              "click": "act:mcp-scenario"
+            },
+            {
+              "type": "input:title",
+              "text": "Geocode the White House"
+            },
+            {
+              "type": "input:args",
+              "text": "{\"address\": \"1600 Pennsylvania Ave NW, Washington DC\"}"
+            },
+            {
+              "type": "input:then",
+              "text": "the server answers a latitude and longitude near 38.90, -77.04"
+            }
           ]
         },
         {
           "id": "declared",
           "say": "That's declared, and the tool's pip turns blue, which means it's verified once the registry's verify stage runs it.",
-          "do": [{ "click": "ok" }]
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -82,45 +133,79 @@
         {
           "id": "role",
           "say": "Open OV3's selection role, where System One decides which tool fits an objective. It's offered every MCP tool except the orchestrators, ranked by the objective and 64 to a page. It doesn't name any server's tools.",
-          "do": [{ "click": "model:objective-selection" }]
+          "do": [
+            {
+              "click": "model:objective-selection"
+            }
+          ]
         },
         {
           "id": "try",
           "say": "Let's try a weather forecast for Washington. Nothing matches, because a tool matches on its keywords or the words in its name, and none declares keywords. So the first page falls back to name order, and nothing points the model at a weather tool.",
-          "do": [{ "type": "input:objective", "text": "weather forecast for Washington, DC" }]
+          "do": [
+            {
+              "type": "input:objective",
+              "text": "weather forecast for Washington, DC"
+            }
+          ]
         },
         {
           "id": "call-tool",
           "say": "Here's the estate's tool for calling MCP servers. It only sits at number 60 on the first page because of its name.",
-          "do": [{ "click": "tile:try-call" }]
+          "do": [
+            {
+              "click": "tile:try-call"
+            }
+          ]
         },
         {
           "id": "keywords",
           "say": "So we give it keywords drawn from what its servers do. Those are weather, forecast, alert and geocode.",
           "do": [
-            { "click": "act:mcp-keywords" },
-            { "type": "input:keywords", "text": "weather, forecast, alert, geocode" },
-            { "click": "ok" }
+            {
+              "click": "act:mcp-keywords"
+            },
+            {
+              "type": "input:keywords",
+              "text": "weather, forecast, alert, geocode"
+            },
+            {
+              "click": "ok"
+            }
           ]
         },
         {
           "id": "ranked",
           "say": "Back on the role with the same objective, the calling tool now leads the first page, matched on weather and forecast.",
-          "do": [{ "click": "tile:en-offer:objective-selection" }]
+          "do": [
+            {
+              "click": "tile:en-offer:objective-selection"
+            }
+          ]
         },
         {
           "id": "servers",
           "say": "Then we pick its tools by naming both connected servers to the model, with verified tools only. A tool nobody has verified doesn't get offered.",
           "do": [
-            { "click": "act:mcp-tools" },
-            { "click": "opt:srv:us-weather-forecast-alerts:yes" },
-            { "click": "opt:srv:nws-weather-mcp-server:yes" }
+            {
+              "click": "act:mcp-tools"
+            },
+            {
+              "click": "opt:srv:us-weather-forecast-alerts:yes"
+            },
+            {
+              "click": "opt:srv:nws-weather-mcp-server:yes"
+            }
           ]
         },
         {
           "id": "named",
           "say": "Saved, and the role now reaches two verified tools through the calling tool. The objective names both of them, the weather forecast and the National Weather Service forecast, while geocode waits until its scenario passes.",
-          "do": [{ "click": "ok" }]
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -131,17 +216,38 @@
         {
           "id": "forecast",
           "say": "Now open the weather forecast tool, which its Washington scenario has verified, with all four expectations holding.",
-          "do": [{ "click": "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast" }]
+          "do": [
+            {
+              "click": "tool:mcp-registry/com.datakoot/us-weather-forecast-alerts/remote-0#weather_forecast"
+            }
+          ]
         },
         {
           "id": "go",
           "say": "Now we call it through its circuit, and the calling tool runs with the staged changes. It admits the call, reaches the server over the public web exchange, and answers.",
-          "do": [{ "click": "act:mcp-call" }, { "wait": 9000 }]
+          "do": [
+            {
+              "click": "act:mcp-call"
+            },
+            {
+              "wait": 9000
+            }
+          ]
         },
         {
           "id": "reveal-lift",
-          "say": "Click a step of the circuit and it opens what it holds. The lift step holds one expression, and it reads the result's value out of what the tool answered. The preview shows what it answers.",
-          "do": [{ "click": "operation:lift" }]
+          "say": "Click a step of the circuit and it opens what it holds. The lift step holds one expression, and it reads the result's value out of what the tool answered. Beside it is the piece of the spec the step comes from.",
+          "do": [
+            {
+              "click": "operation:lift"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
         }
       ]
     },
@@ -152,12 +258,20 @@
         {
           "id": "changes",
           "say": "The change set holds the texts we read again, the geocode scenario and the new keywords, plus what the selection role offers its model.",
-          "do": [{ "click": "top:changes" }]
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
         },
         {
           "id": "submitted",
           "say": "Now we submit it all, and the API's catalogue authors each change.",
-          "do": [{ "click": "changes:submit" }]
+          "do": [
+            {
+              "click": "changes:submit"
+            }
+          ]
         }
       ]
     }

@@ -31,7 +31,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "It reads the file, and the code's returns become the outcomes' expressions. Each one puts an outcome on the circuit, though nothing it reads is written yet.",
+          "say": "It reads the file and writes the capability's feature spec first. The SEJ is scaffolded from that spec: the call it makes, and each outcome's selection from the answer that decides it, so each outcome is on the circuit.",
           "do": [{ "clock": 2 }],
           "sej": [{"source":"triage-ticket","feature":{"id":"triage-support-ticket","title":"Support ticket triage","story":{"as":"a support lead","want":"every ticket routed the moment it arrives","soThat":"an outage pages someone and the rest reach the right team"},"purpose":"Send a customer support ticket where it belongs: page whoever is on call, put it in its team's queue, or hand it to a person.","input":{"contract":"triage-support-ticket-request.v1","fields":[{"name":"subject","type":"string","says":"The ticket's subject line; it can't be blank."},{"name":"body","type":"string","says":"What the customer wrote."},{"name":"tier","type":"enum","says":"The customer's support tier."}]},"event":{"id":"triage-support-ticket-requested","responsibility":"Ask a model what a ticket is about, how urgent it is and how sure it is, then choose its route by the team's rules."},"outcomes":[{"id":"PAGE_ON_CALL","classification":"success","says":"An outage, or an enterprise customer's urgent ticket.","decidedBy":{"step":"route-ticket","path":"route","is":"PAGE_ON_CALL"}},{"id":"QUEUE","classification":"success","says":"Any other ticket the model is sure of, in its team's queue.","decidedBy":{"step":"route-ticket","path":"route","is":"QUEUE"}},{"id":"MANUAL","classification":"success","says":"The model is less than 60% sure, or doesn't answer.","decidedBy":{"step":"route-ticket","path":"route","is":"MANUAL"}}],"outcomeContract":"triage-support-ticket-result.v1","providers":[{"id":"ask-model","step":"classify-ticket","kind":"model","takes":["modelRequest","modelRole"],"spec":"ask-model","says":"Reads the ticket and says its category, its urgency and how sure it is."}],"scenarios":[{"id":"an-outage-pages-whoever-is-on-call","title":"An outage pages whoever is on call","given":["a ticket the model reads as an outage"],"when":["the ticket is triaged"],"then":["it pages whoever is on call","it ends at PAGE_ON_CALL"]},{"id":"an-enterprise-customer-s-urgent-ticket-pages-too","title":"An enterprise customer's urgent ticket pages too","given":["an enterprise customer's ticket the model reads as high urgency"],"when":["the ticket is triaged"],"then":["it pages whoever is on call","it ends at PAGE_ON_CALL"]},{"id":"everything-else-goes-to-its-team-s-queue","title":"Everything else goes to its team's queue","given":["a ticket the model reads as billing"],"when":["the ticket is triaged"],"then":["it goes to the BILLING queue","a category no team owns goes to SUPPORT","it ends at QUEUE"],"fixtures":["Invoice export fails, standard","Charged twice","A W-9, please"]},{"id":"a-person-decides-when-the-model-isn-t-sure","title":"A person decides when the model isn't sure","given":["the model is less than 60% sure, or doesn't answer"],"when":["the ticket is triaged"],"then":["a person routes it","it ends at MANUAL"],"fixtures":["Something looks off","The model doesn't answer"]}],"levels":[]}},{"source":"triage-ticket","example":{"label":"Checkout is down","given":{"subject":"Checkout is down for every customer","body":"Since 09:40 every card payment fails with a 502.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"outage","urgency":"high","confidence":0.94}}}},"expect":{"outcome":"PAGE_ON_CALL"}}},{"source":"triage-ticket","example":{"label":"Invoice export fails, enterprise","given":{"subject":"Invoice export fails for our finance team","body":"Every export since Monday stops at 40% and our month end is Friday.","tier":"enterprise"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"bug","urgency":"high","confidence":0.81}}}},"expect":{"outcome":"PAGE_ON_CALL"}}},{"source":"triage-ticket","example":{"label":"Invoice export fails, standard","given":{"subject":"Invoice export fails","body":"Every export stops at 40%.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"bug","urgency":"high","confidence":0.86}}}},"expect":{"outcome":"QUEUE"}}},{"source":"triage-ticket","example":{"label":"Charged twice","given":{"subject":"Charged twice for March","body":"Two identical charges on the 3rd.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"billing","urgency":"normal","confidence":0.9}}}},"expect":{"outcome":"QUEUE"}}},{"source":"triage-ticket","example":{"label":"A W-9, please","given":{"subject":"Can you send us your W-9?","body":"Our accounts team needs it on file.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"other","urgency":"low","confidence":0.77}}}},"expect":{"outcome":"QUEUE"}}},{"source":"triage-ticket","example":{"label":"Something looks off","given":{"subject":"Something looks off","body":"Not sure what happened, but the numbers seem wrong.","tier":"standard"},"answers":{"classify-ticket":{"status":"RETURNED","normalizedResponse":{"structuredValue":{"category":"bug","urgency":"normal","confidence":0.41}}}},"expect":{"outcome":"MANUAL"}}},{"source":"triage-ticket","example":{"label":"The model doesn't answer","given":{"subject":"Password reset email never arrives","body":"Tried three times today.","tier":"standard"},"answers":{"classify-ticket":{"status":"PROVIDER_UNAVAILABLE"}},"expect":{"outcome":"MANUAL"}}},{"source":"triage-ticket","example":{"label":"A blank subject","given":{"subject":"   ","body":"Please help","tier":"standard"},"answers":{}}}]
         },
@@ -39,6 +39,11 @@
           "id": "code",
           "say": "The engineer opens the file: as attached, numbered, every line the agent read marked.",
           "do": [{ "click": "open:c1.1/read" }]
+        },
+        {
+          "id": "spec",
+          "say": "Then the feature spec, the first thing the agent wrote from the code. It says who it's for, what it takes, how it can end and what decides each ending, the call it makes, and which examples prove each scenario.",
+          "do": [{ "click": "open:c1.1/read/spec" }]
         },
         {
           "id": "mapped",
@@ -106,7 +111,7 @@
         },
         {
           "id": "reveal-outcome",
-          "say": "Then they click the page on call outcome. The expression that selects it opens, and it answers true on this example, so the circuit ends there.",
+          "say": "Then they click the page on call outcome. The expression that selects it opens, and it answers true on this example, so the circuit ends there. Beside it, linked, is the row of the feature spec it comes from, and the scenarios that end there.",
           "do": [{"click":"variant:PAGE_ON_CALL"}]
         },
         {
@@ -145,6 +150,11 @@
           "id": "same",
           "say": "It runs both again, and all eight are the same. It asks before running live.",
           "do": [{ "clock": 3.4 }]
+        },
+        {
+          "id": "fixtures",
+          "say": "The engineer opens the fixtures: every example run through the circuit with the call answered by the example, never by the provider. Each request shows at its port, the answer is marked as mocked, and each run ends where the code does.",
+          "do": [{ "click": "open:c1.1/parity2" }, { "click": "open:c1.1/parity2/fixtures" }]
         }
       ]
     },

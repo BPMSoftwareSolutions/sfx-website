@@ -44,7 +44,11 @@ export function declStatus(S, id) {
 }
 
 /** What a person writes, in order, as the flow says (data/flow.json writings): each a part of the capability's source, named by what it is. @param {any} F the flow @param {any} dec @returns {Record<string, any>[]} */
-export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) => [].concat(dec.source[w.from] ?? []).filter((/** @type {any} */ x) => !w.only || (dec[w.only] ?? []).includes(x.label)).map((/** @type {any} */ x) => ({ [w.as]: x })));
+export function writingsOf(F, dec) {
+  // A step its feature spec already scaffolds as it is kept is nothing to write.
+  const kept = dec.source.feature ? applySejEdits({}, [{ source: dec.id, feature: dec.source.feature }])[dec.id].steps.map(canonical) : [];
+  return F.writings.flatMap((/** @type {any} */ w) => [].concat(dec.source[w.from] ?? []).filter((/** @type {any} */ x) => (!w.only || (dec[w.only] ?? []).includes(x.label)) && !kept.includes(canonical(x))).map((/** @type {any} */ x) => ({ [w.as]: x })));
+}
 
 /**
  * The SEJ sources on the editor's screen once the first k expressions are resolved: the capability created with its inputs and examples, then

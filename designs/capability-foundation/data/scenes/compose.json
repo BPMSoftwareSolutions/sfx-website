@@ -53,6 +53,23 @@
           "display": "circuit"
         },
         {
+          "id": "spec",
+          "say": "It begins from the feature spec, written in Gherkin with the story, the ticker and both outcomes. Its first expressions and the circuit are scaffolded from it.",
+          "through": {
+            "run": "compose-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "stage:specify"
+            },
+            {
+              "click": "spec:assess-capital-intensity"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "request",
           "say": "The engineer starts with nothing but the ticker. Writing the request to the statements reader as an expression, from the ticker, is what puts the first step on the circuit.",
           "through": {
@@ -332,7 +349,7 @@
         },
         {
           "id": "verified",
-          "say": "Every fixture ends where it’s declared, the one at exactly forty percent included, and Verified lights.",
+          "say": "Every fixture ends where it’s declared, the one at exactly forty percent included, and Verified lights. Each fixture runs with every provider mocked, and each payload is held to its contract.",
           "through": {
             "run": "compose-declared",
             "execution": "fixtures"
@@ -340,6 +357,9 @@
           "do": [
             {
               "click": "state:verified"
+            },
+            {
+              "click": "fixtures:fixtures"
             }
           ],
           "display": "circuit"

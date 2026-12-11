@@ -213,7 +213,7 @@
             "type": "array",
             "minItems": 1,
             "description": "The SEJ sources whose fixtures this work runs virtually, each by reference to where it's kept, resolved when the data loads: every example run with every provider mocked (circuit maintenance's fixtureRunOf), each payload held to its provider's contract.",
-            "items": { "type": "object", "required": ["id", "examples"] }
+            "items": { "type": "object", "description": "{\"$ref\": \"designs/<design>/data/sej/<id>.json\"}, named by the source once it loads ({\"source\": <id>})." }
           },
           "resolution": {
             "type": "object",

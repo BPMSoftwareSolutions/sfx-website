@@ -54,7 +54,7 @@
         },
         {
           "id": "author",
-          "say": "Next the agent weighs 265 functions across 23 modules, and twelve of them become capabilities. The rest stay code because they draw, call out or read the clock.",
+          "say": "Next the agent weighs 265 functions across 23 modules, and twelve of them become capabilities. The rest stay code because they draw, call out or read the clock. It begins from its feature spec, and its first expressions and the circuit are scaffolded from it.",
           "through": {
             "run": "source-held",
             "execution": "author"
@@ -62,6 +62,9 @@
           "do": [
             {
               "click": "stage:specify"
+            },
+            {
+              "click": "spec:run-executed"
             }
           ],
           "display": "circuit"

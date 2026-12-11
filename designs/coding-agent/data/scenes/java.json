@@ -31,7 +31,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "It reads the class, and the code's returns become the outcomes' expressions. Each one puts an outcome on the circuit, though nothing it reads is written yet.",
+          "say": "It reads the class and writes the capability's feature spec first. The SEJ is scaffolded from that spec: the call it makes, and each outcome's selection from the answer that decides it, so each outcome is on the circuit.",
           "do": [{ "clock": 2 }],
           "sej": [{"source":"stock-reorder","feature":{"id":"advise-stock-reorder","title":"Stock reorder","story":{"as":"a buyer","want":"to know which SKUs to reorder and how much","soThat":"we don't run out before the next delivery"},"purpose":"Tell whether a SKU needs reordering, and how many units to order in whole cases.","input":{"contract":"advise-stock-reorder-request.v1","fields":[{"name":"sku","type":"string","says":"The SKU as the warehouse writes it."},{"name":"safetyDays","type":"integer","says":"The days of demand kept as safety stock."},{"name":"coverDays","type":"integer","says":"The days of demand an order covers beyond the reorder point."}]},"event":{"id":"advise-stock-reorder-requested","responsibility":"Read one SKU's stock from the warehouse database, compare what's available with its reorder point, and say how many whole cases bring it back up to its target."},"outcomes":[{"id":"WAREHOUSE_UNAVAILABLE","classification":"failure","says":"The read failed.","decidedBy":{"step":"read-stock","path":"status","is":"FAILED"}},{"id":"UNKNOWN_SKU","classification":"failure","says":"The warehouse holds no row for the SKU.","decidedBy":{"step":"work-reorder","path":"decision","is":"UNKNOWN_SKU"}},{"id":"DISCONTINUED","classification":"success","says":"The warehouse marks it discontinued, in any case.","decidedBy":{"step":"work-reorder","path":"decision","is":"DISCONTINUED"}},{"id":"IN_STOCK","classification":"success","says":"More is available than its reorder point.","decidedBy":{"step":"work-reorder","path":"decision","is":"IN_STOCK"}},{"id":"REORDER","classification":"success","says":"What's available is at or below its reorder point.","decidedBy":{"step":"work-reorder","path":"decision","is":"REORDER"}}],"outcomeContract":"advise-stock-reorder-result.v1","providers":[{"id":"sql-database-reader","step":"read-stock","kind":"capability","spec":"sql-database-reader","says":"Reads the SKU's stock row from the warehouse database."}],"scenarios":[{"id":"at-or-below-the-reorder-point","title":"At or below the reorder point","given":["a SKU with 90 available and a reorder point of 120"],"when":["its stock is checked"],"then":["it is REORDER for enough whole cases to reach its target","it ends at REORDER"],"fixtures":["Espresso beans, 1 kg","Cups, 12 oz, oversold","Espresso beans, a day's safety and a week's cover"]},{"id":"above-the-reorder-point","title":"Above the reorder point","given":["more available than its reorder point"],"when":["its stock is checked"],"then":["it is IN_STOCK","it ends at IN_STOCK"],"fixtures":["Paper filters, 100"]},{"id":"discontinued-whatever-its-case","title":"Discontinued, whatever its case","given":["a SKU the warehouse marks DISCONTINUED or discontinued"],"when":["its stock is checked"],"then":["it is DISCONTINUED and nothing is ordered","it ends at DISCONTINUED"],"fixtures":["Decaf beans, 1 kg","Vanilla syrup, a legacy row"]},{"id":"a-sku-the-warehouse-doesn-t-hold","title":"A SKU the warehouse doesn't hold","given":["a SKU with no row"],"when":["its stock is checked"],"then":["it is UNKNOWN_SKU","it ends at UNKNOWN_SKU"],"fixtures":["A SKU the warehouse doesn't hold"]},{"id":"the-warehouse-database-fails","title":"The warehouse database fails","given":["the read fails"],"when":["its stock is checked"],"then":["the outcome is WAREHOUSE_UNAVAILABLE","it ends at WAREHOUSE_UNAVAILABLE"],"fixtures":["The warehouse database down"]}],"levels":[]}},{"source":"stock-reorder","example":{"label":"Espresso beans, 1 kg","given":{"sku":"CAF-10442","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"READ","value":[{"status":"ACTIVE","on_hand":130,"reserved":40,"daily_demand":12,"lead_time_days":7,"case_pack":24}]}},"expect":{"outcome":"REORDER"}}},{"source":"stock-reorder","example":{"label":"Paper filters, 100","given":{"sku":"CAF-20117","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"READ","value":[{"status":"ACTIVE","on_hand":900,"reserved":120,"daily_demand":30,"lead_time_days":10,"case_pack":100}]}},"expect":{"outcome":"IN_STOCK"}}},{"source":"stock-reorder","example":{"label":"Decaf beans, 1 kg","given":{"sku":"CAF-10450","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"READ","value":[{"status":"DISCONTINUED","on_hand":30,"reserved":0,"daily_demand":4,"lead_time_days":7,"case_pack":12}]}},"expect":{"outcome":"DISCONTINUED"}}},{"source":"stock-reorder","example":{"label":"Vanilla syrup, a legacy row","given":{"sku":"SYR-00318","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"READ","value":[{"status":"discontinued","on_hand":18,"reserved":0,"daily_demand":2,"lead_time_days":14,"case_pack":6}]}},"expect":{"outcome":"DISCONTINUED"}}},{"source":"stock-reorder","example":{"label":"Cups, 12 oz, oversold","given":{"sku":"CUP-30012","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"READ","value":[{"status":"ACTIVE","on_hand":200,"reserved":260,"daily_demand":50,"lead_time_days":5,"case_pack":50}]}},"expect":{"outcome":"REORDER"}}},{"source":"stock-reorder","example":{"label":"Espresso beans, a day's safety and a week's cover","given":{"sku":"CAF-10442","safetyDays":1,"coverDays":7},"answers":{"read-stock":{"status":"READ","value":[{"status":"ACTIVE","on_hand":130,"reserved":40,"daily_demand":12,"lead_time_days":7,"case_pack":24}]}},"expect":{"outcome":"REORDER"}}},{"source":"stock-reorder","example":{"label":"A SKU the warehouse doesn't hold","given":{"sku":"CAF-99999","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"READ","value":null}},"expect":{"outcome":"UNKNOWN_SKU"}}},{"source":"stock-reorder","example":{"label":"The warehouse database down","given":{"sku":"CAF-10442","safetyDays":3,"coverDays":14},"answers":{"read-stock":{"status":"FAILED","refusal":{"code":"SQL_CONNECTION_FAILED"}}},"expect":{"outcome":"WAREHOUSE_UNAVAILABLE"}}},{"source":"stock-reorder","example":{"label":"A SKU in lowercase","given":{"sku":"caf-10442","safetyDays":3,"coverDays":14},"answers":{}}}]
         },
@@ -39,6 +39,11 @@
           "id": "code",
           "say": "The engineer opens the file: numbered, every line the agent read marked.",
           "do": [{ "click": "open:c1.1/read" }]
+        },
+        {
+          "id": "spec",
+          "say": "Then the feature spec, the first thing the agent wrote from the code. It says who it's for, what it takes, how it can end and what decides each ending, the call it makes, and which examples prove each scenario.",
+          "do": [{ "click": "open:c1.1/read/spec" }]
         },
         {
           "id": "mapped",
@@ -106,7 +111,7 @@
         },
         {
           "id": "reveal-outcome",
-          "say": "Then they click the reorder outcome. The expression that selects it opens, and it answers true on this example, so the circuit ends there.",
+          "say": "Then they click the reorder outcome. The expression that selects it opens, and it answers true on this example, so the circuit ends there. Beside it, linked, is the row of the feature spec it comes from, and the scenarios that end there.",
           "do": [{"click":"variant:REORDER"}]
         },
         {
@@ -145,6 +150,11 @@
           "id": "same",
           "say": "It runs both again, and all nine are the same. It asks before running live.",
           "do": [{ "clock": 3.4 }]
+        },
+        {
+          "id": "fixtures",
+          "say": "The engineer opens the fixtures: every example run through the circuit with the call answered by the example, never by the provider. Each request shows at its port, the answer is marked as mocked, and each run ends where the code does.",
+          "do": [{ "click": "open:c1.1/parity2" }, { "click": "open:c1.1/parity2/fixtures" }]
         }
       ]
     },

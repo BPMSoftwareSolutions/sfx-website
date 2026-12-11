@@ -161,7 +161,7 @@
         },
         {
           "id": "staged",
-          "say": "Staged. The command leaves with every step it held, and none of them held an expression of its own. Its chip stays drawn, marked, until the change set is published.",
+          "say": "Staged. The command leaves with every step it held, and none of them held an expression of its own. Its feature spec leaves with it. Its chip stays drawn, marked, until the change set is published.",
           "do": [
             {
               "click": "ok"

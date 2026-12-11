@@ -165,7 +165,7 @@
         },
         {
           "id": "route",
-          "say": "GET /mcp/catalogue instead, for people signed in and for machines. Nothing would refuse it. The SEJ of the new circuit stays open beside the fields, worked out on an example.",
+          "say": "GET /mcp/catalogue instead, for people signed in and for machines. Nothing would refuse it. Its feature spec is written from its template and what was typed, and the SEJ the template creates stays open beside it.",
           "do": [
             {
               "click": "opt:method:GET"
@@ -181,7 +181,7 @@
         },
         {
           "id": "added",
-          "say": "Added. Its expressions are written first, the request handed on whole and the answer it returns, and its circuit is drawn from them as a chip of its own.",
+          "say": "Added. Its spec comes first, then the expressions the template writes from it. The request is handed on whole, the answer returned, and its circuit is drawn from them as a chip of its own.",
           "do": [
             {
               "click": "ok"

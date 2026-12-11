@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "repository-repinned",
   "use": "repository",
-  "digest": "sha256:689fbef33ce5824cc47578b5e837902f2cf7101b4a15fd97778c410084473123",
+  "digest": "sha256:77016558086efc9a1cbf4b621afe59f8ceaadefc177992006a691276a42d7f18",
   "follows": {
     "run": "repository-held",
     "from": "verify",
-    "digest": "sha256:af321e116d7c8ca4eaea1c38f0adfc0e03ef5bbdc4b2256259d23da1d752a845"
+    "digest": "sha256:e692365151889e2a62defee26e30ba77cbab5eb513ae415281601dc37cd72d71"
   },
   "subject": {
     "kind": "capability",
@@ -68,8 +68,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:58bfe5abc388835b7846841dcf87cc9b26c1aa35c603ffd1399fdadce1942639",
-        "previous": "sha256:d6c480eecd18ab49b8719026e9d581348925ef4e6d6e39bb4909d24e3b1f0aab"
+        "digest": "sha256:feef672d3ea2a65b6c619fccf1ff645880c1bfc27ce34cc336650e86ab2bb7a3",
+        "previous": "sha256:cc667e02b65305f6f8cb0c395b5831a7a81f730aa7fc28eec34577f0f624fa2d"
       },
       "beat": "coding-agent/repository#mended"
     },
@@ -88,8 +88,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:7df2109aceae2610ad6c61c1d8d6652d1ad29f74c7c44645ba34375d77285a89",
-        "previous": "sha256:58bfe5abc388835b7846841dcf87cc9b26c1aa35c603ffd1399fdadce1942639"
+        "digest": "sha256:b3377a60a410d079738e32b1d8621dde0aa1f980e56920f653babd26b6dca0e0",
+        "previous": "sha256:feef672d3ea2a65b6c619fccf1ff645880c1bfc27ce34cc336650e86ab2bb7a3"
       }
     },
     {
@@ -106,8 +106,8 @@
       "receipt": {
         "id": "r-evolve",
         "kind": "re-pin-receipt.v1",
-        "digest": "sha256:af55744f7820c6f1002e5c14669f4b535d5ae762a7488e60949c79517bc5da1b",
-        "previous": "sha256:7df2109aceae2610ad6c61c1d8d6652d1ad29f74c7c44645ba34375d77285a89"
+        "digest": "sha256:93de01fcd255a6838b78b6876624a3e91e0bfb7868055ada483bdfd7c5a2234d",
+        "previous": "sha256:b3377a60a410d079738e32b1d8621dde0aa1f980e56920f653babd26b6dca0e0"
       }
     }
   ],

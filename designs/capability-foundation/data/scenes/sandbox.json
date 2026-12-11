@@ -248,7 +248,7 @@
         },
         {
           "id": "verified",
-          "say": "The fixtures end as expected against what the code returned or raised. That gives us the verification receipt.",
+          "say": "The fixtures end as expected against what the code returned or raised. That gives us the verification receipt. Each fixture runs with every provider mocked, and each payload is held to its contract.",
           "through": {
             "run": "sandbox-declared",
             "execution": "fixtures"
@@ -256,6 +256,9 @@
           "do": [
             {
               "click": "state:verified"
+            },
+            {
+              "click": "fixtures:fixtures"
             }
           ],
           "display": "circuit"

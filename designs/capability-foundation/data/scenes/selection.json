@@ -317,6 +317,23 @@
           "display": "circuit"
         },
         {
+          "id": "fixtures",
+          "say": "Its fixtures run with every provider mocked. Every request and answer is held to its contract, and each fixture ends where it’s declared.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            },
+            {
+              "click": "fixtures:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "closed",
           "say": "The answer’s obligation is met, so OV3 stops. The engineer reads it, and the request is fulfilled.",
           "through": {

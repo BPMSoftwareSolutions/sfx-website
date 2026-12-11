@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-derived",
   "use": "groups",
-  "digest": "sha256:1a0e44b74f36b7f6dbd54565e19fb2f472896ad18cd4e19d479d8452d8bbd64e",
+  "digest": "sha256:a53c0106a57f2fcfb8b7b5022c8930754353b5acc49a60bdb17f8d0afe45c99d",
   "follows": {
     "run": "groups-held",
     "from": "execute",
@@ -107,7 +107,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:02b331e071e4ea2ccaffeea2a40616f469210e34421716ee3b8a7be992ba7b98",
+        "digest": "sha256:cd6b6af8e21bbd47bf7b1105ebd6561cd86347f79e7fb4aa2646a367aa2c7c4c",
         "previous": "sha256:928f619e03f9e642e612cb7311ee5c5a700c7691c3906357158ed9135dd681f7"
       }
     },
@@ -124,8 +124,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:787cd9e1292afd9c5b27ee1c9c348472ffe2cfa27043e12a542783312620b205",
-        "previous": "sha256:02b331e071e4ea2ccaffeea2a40616f469210e34421716ee3b8a7be992ba7b98"
+        "digest": "sha256:5ef45f2d7875340e470dad881a004a3a13c5f941734d247de5ef4825bd77f4d1",
+        "previous": "sha256:cd6b6af8e21bbd47bf7b1105ebd6561cd86347f79e7fb4aa2646a367aa2c7c4c"
       }
     },
     {
@@ -141,8 +141,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:2db46c434dbc9dba0b9171afed87ee5099f6cdd496b1221423f9ce8e7750dca5",
-        "previous": "sha256:787cd9e1292afd9c5b27ee1c9c348472ffe2cfa27043e12a542783312620b205"
+        "digest": "sha256:ea82d05668d2d13ea17074470f83ba975a13b1d5c0c9f1de9bf33336e1a89793",
+        "previous": "sha256:5ef45f2d7875340e470dad881a004a3a13c5f941734d247de5ef4825bd77f4d1"
       }
     },
     {
@@ -158,8 +158,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:3d91dfbe9ab2969d383ab9154e1ff2477c9d8dfaac0fbfe3c0e93a028c964198",
-        "previous": "sha256:2db46c434dbc9dba0b9171afed87ee5099f6cdd496b1221423f9ce8e7750dca5"
+        "digest": "sha256:d305d45a9748554b38477cca18cea4d81bcaa304bc3710b1d4097e003aa38da1",
+        "previous": "sha256:ea82d05668d2d13ea17074470f83ba975a13b1d5c0c9f1de9bf33336e1a89793"
       }
     },
     {
@@ -211,8 +211,8 @@
       "receipt": {
         "id": "r-verify",
         "kind": "verification-receipt.v1",
-        "digest": "sha256:bc603efd32eb04192e74fe6ce9e67fbe2152149dba2713a83e4801ede0bf64a4",
-        "previous": "sha256:3d91dfbe9ab2969d383ab9154e1ff2477c9d8dfaac0fbfe3c0e93a028c964198",
+        "digest": "sha256:86aff152d6dc10995f5fc4b79c1b839f32d512df9115bb1e10021adc5ea9695c",
+        "previous": "sha256:d305d45a9748554b38477cca18cea4d81bcaa304bc3710b1d4097e003aa38da1",
         "proves": "verified"
       }
     },
@@ -229,8 +229,8 @@
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
-        "digest": "sha256:5d6f8ae08f26708d166a19c727fa16e121847aca9af9ecb7adb9e22bae1eafd6",
-        "previous": "sha256:bc603efd32eb04192e74fe6ce9e67fbe2152149dba2713a83e4801ede0bf64a4",
+        "digest": "sha256:84511dd76e16a07ee14f005d75e22d47d77a0c9c0933d9563b933d798f1b7a3e",
+        "previous": "sha256:86aff152d6dc10995f5fc4b79c1b839f32d512df9115bb1e10021adc5ea9695c",
         "proves": "fulfilled"
       }
     }

@@ -616,7 +616,16 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   cAjv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
   const circuitOk = cAjv.compile(JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/circuit.draft.schema.json'), 'utf8')));
   const isNode = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x) && D.cm.kernel.sej.operators.some((/** @type {any} */ o) => o.op === x.op);
-  const found = [], made = [], drawn = [], kept = [];
+  const found = [], made = [], drawn = [], kept = [], specced = [];
+  const { findingsHtml } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { gherkinOf, featureOfGherkin } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const specOk = ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json');
+  // Every program's feature file is the spec its source carries, reads back as itself, and holds the feature-spec contract.
+  for (const P of Object.values(D.programs)) {
+    const spec = D.sej.programs[P.id][P.revisions.at(-1).n].feature, file = path.join(DESIGN, 'data/features', `${P.id}.feature`), text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const back = featureOfGherkin(text);
+    if (text !== gherkinOf(spec) || !('spec' in back) || gherkinOf(back.spec) !== text || !specOk?.(spec)) specced.push(`${P.id}: data/features/${P.id}.feature is not its source's spec, doesn't read back as itself or doesn't hold feature-spec (node designs/coding-agent/scripts/sej-sources.mjs)`);
+  }
   let edited = 0, sources = 0;
   for (const [id, scene] of Object.entries(D.scenes)) {
     const beats = beatsOf(scene);
@@ -625,6 +634,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
     if (JSON.stringify(want.world) !== JSON.stringify(scene.sejWorld ?? {}) && want.edits.some((/** @type {any[]} */ e) => e.length)) made.push(`${id}: its starting world is not what its history built (node designs/coding-agent/scripts/sej-sources.mjs ${id})`);
     let w = scene.sejWorld ?? {};
     for (const [k, b] of beats.entries()) {
+      for (const e of b.sej ?? []) if (e.create && D.programs[e.source]) specced.push(`${id}#${b.id}: ${e.source} is created without the feature spec it begins from`);
       if (JSON.stringify(b.sej ?? []) !== JSON.stringify(want.edits[k])) made.push(`${id}#${b.id}: its edits are not what the occurrences landing in it make (node designs/coding-agent/scripts/sej-sources.mjs ${id})`);
       const w0 = w;
       try { w = applySejEdits(w, b.sej ?? []); } catch (e) { found.push(`${id}#${b.id}: its edits don't apply: ${/** @type {Error} */ (e).message}`); continue; }
@@ -648,6 +658,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
         const rev = P.revisions.at(-1);
         for (const [step, x] of Object.entries(rev.sej)) { const st = src.steps.find((/** @type {any} */ y) => y.name === step); if (!st || JSON.stringify(st.expression) !== JSON.stringify(x)) kept.push(`${id}: ${key}'s ${step} is not its revision ${rev.n}`); }
         for (const c of P.calls) if (src.steps.find((/** @type {any} */ y) => y.name === c.step)?.provider !== c.capability) kept.push(`${id}: ${key}'s ${c.step} is not bound to ${c.capability}`);
+        if (/data-level="block"/.test(findingsHtml({ D }, P, rev.n))) specced.push(`${id}: ends with ${key}'s spec and SEJ disagreeing at a block`);
       }
       if (key === D.sources.pickup.doc.id) { const r = D.sources.pickup.doc.revisions.filter((/** @type {any} */ x) => JSON.stringify(src.steps.at(-1)?.expression?.value) === JSON.stringify(x.selection)); if (!r.length) kept.push(`${id}: ${key}'s decision is none of its revisions' selections`); }
       // The SEJ creates the circuit: the document it resolves into holds circuit maintenance's circuit contract.
@@ -659,6 +670,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   report(`every beat's edits hold circuit maintenance's contracts and apply, and each beat that carries them shows circuit maintenance's shared strip of what it did under its work, no other`, found);
   report(`the ${sources} sources the scenes leave are the capabilities as the design keeps them, at their last revision`, kept);
   report('the circuit each source resolves into holds circuit maintenance\'s circuit contract', drawn);
+  report(`each of the ${Object.keys(D.programs).length} programs' feature specs is its feature file, every capability begins from its spec, and no scene ends with a block between a spec and its SEJ`, specced);
 }
 
 // ------------------------------------------------------------------ every component of every drawn circuit reveals what it holds

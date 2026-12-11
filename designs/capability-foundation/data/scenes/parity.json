@@ -285,7 +285,7 @@
         },
         {
           "id": "verified",
-          "say": "The command ends at its declared outcome on the new generation. That gives us the verification receipt.",
+          "say": "The command ends at its declared outcome on the new generation. That gives us the verification receipt. Each fixture runs with every provider mocked, and each payload is held to its contract.",
           "through": {
             "run": "parity-proposed",
             "execution": "fixtures"
@@ -293,6 +293,9 @@
           "do": [
             {
               "click": "state:verified"
+            },
+            {
+              "click": "fixtures:fixtures"
             }
           ],
           "display": "circuit"

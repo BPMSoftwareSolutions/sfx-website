@@ -22,7 +22,7 @@
       "beats": [
         {
           "id": "new",
-          "say": "Every week an account manager at a coffee supplier reviews one cafe chain customer. We'll author that review as a capability.",
+          "say": "Every week an account manager at a coffee supplier reviews one cafe chain customer. We'll author that review as a capability, and it begins with its feature spec.",
           "do": [
             {
               "click": "top:new"
@@ -30,50 +30,217 @@
           ]
         },
         {
-          "id": "name",
-          "say": "We name it with the five things the review reads. The scaffold writes them as its inputs, and the expression puts each one on the circuit's input contract.",
+          "id": "paste",
+          "say": "We paste its feature spec. It names the five things the review reads, four providers and two outcomes, and it proposes a service level. The editor lays out the Gherkin in colour, with its outline beside it.",
           "do": [
             {
-              "type": "input:id",
-              "text": "review-customer-account"
+              "type": "input:feature",
+              "text": "@capability:review-customer-account @status:proposed-for-review\nFeature: A cafe chain customer is reviewed as a priority account or a standard one\n  As an account manager at a coffee supplier\n  I want one cafe chain customer reviewed each week, from their ticket, their invoice, their stock and their parent company's earnings\n  So that I know which customers need attention this week\n\n  It triages the customer's ticket, works out the fee their overdue invoice owes, asks whether the beans they buy need reordering and grades their parent company's earnings, each answered by a provider in its own language.\n\n  Background:\n    Given the input review-customer-account-request.v1\n      | field     | type   | what it is                                     | schema                                                           |\n      | subject   | string | The ticket's subject line                      | {\"description\":\"The ticket's subject line\"}                      |\n      | body      | string | What the customer wrote                        | {\"description\":\"What the customer wrote\"}                        |\n      | invoiceId | string | The customer's overdue invoice                 | {\"description\":\"The customer's overdue invoice\"}                 |\n      | sku       | string | The beans they buy, by stock number            | {\"description\":\"The beans they buy, by stock number\"}            |\n      | ticker    | string | Their parent company, as its exchange lists it | {\"description\":\"Their parent company, as its exchange lists it\"} |\n    When the ticket is triaged, the invoice's fee worked out, the stock checked and the parent company's earnings graded\n",
+              "paste": true
             },
             {
-              "type": "input:inputs",
-              "text": "subject, body, invoiceId, sku, ticker"
+              "type": "input:feature",
+              "text": "    Then it ends at one of its outcomes in review-customer-account-result.v1\n      | outcome          | classification | what it means                                                             | decided by |\n      | PRIORITY_ACCOUNT | success        | A billing ticket, a fee due, beans to reorder and a strong parent company |            |\n      | STANDARD         | success        | Any other account                                                         |            |\n    And it calls its providers\n      | step     | provider         | kind       | takes                                            | spec             | what it is asked for                                             |\n      | triage   | triage-ticket    | capability | subject, body, tier                              | triage-ticket    | where the ticket should go, answered in Node                     |\n      | late-fee | invoice-late-fee | capability | invoiceId, annualRateBps, graceDays, maxFeeCents | invoice-late-fee | the fee the overdue invoice owes, answered in C#                 |\n      | reorder  | stock-reorder    | capability | sku, safetyDays, coverDays                       | stock-reorder    | whether the beans need reordering, answered in Java              |\n      | credit   | earnings-quality | capability | ticker, strongAtPct, weakBelowPct                | earnings-quality | how strong the parent company's earnings are, answered in Python |\n\n",
+              "paste": true,
+              "append": true
             },
+            {
+              "type": "input:feature",
+              "text": "  @scenario:priority @status:proposed-for-review\n  Scenario: A billing ticket with a fee due and beans to reorder is a priority account\n    Given a ticket about a double charge\n    And an overdue invoice past its grace days\n    And beans running below their safety stock\n    And a parent company with strong earnings\n    When the four providers answer\n    Then it ends PRIORITY_ACCOUNT\n\n  @scenario:standard @status:proposed-for-review\n  Scenario: A customer with nothing due is a standard account\n    Given a ticket about a delivery\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "type": "input:feature",
+              "text": "    And an invoice that is not yet due\n    When the four providers answer\n    Then it ends STANDARD\n\n  @slo:review\n  Scenario: its review service level is met\n    Given the service level:\n      | SLI                                                  | SLO target | baseline | measures |\n      | p95 time of the run, from the request to its outcome | under 5 s  | proposed | run      |\n",
+              "paste": true,
+              "append": true
+            },
+            {
+              "wait": 1500
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Resolving it scaffolds the first expressions from the spec. The circuit appears with its five inputs, a call to each provider, and the two outcomes it still has to decide.",
+          "do": [
             {
               "click": "ok"
+            },
+            {
+              "wait": 900
             }
           ],
           "sej": [
             {
               "source": "review-customer-account",
-              "scaffold": {
+              "feature": {
                 "id": "review-customer-account",
-                "given": [
+                "title": "A cafe chain customer is reviewed as a priority account or a standard one",
+                "story": {
+                  "as": "an account manager at a coffee supplier",
+                  "want": "one cafe chain customer reviewed each week, from their ticket, their invoice, their stock and their parent company's earnings",
+                  "soThat": "I know which customers need attention this week"
+                },
+                "input": {
+                  "contract": "review-customer-account-request.v1",
+                  "fields": [
+                    {
+                      "name": "subject",
+                      "type": "string",
+                      "says": "The ticket's subject line",
+                      "schema": {
+                        "description": "The ticket's subject line"
+                      }
+                    },
+                    {
+                      "name": "body",
+                      "type": "string",
+                      "says": "What the customer wrote",
+                      "schema": {
+                        "description": "What the customer wrote"
+                      }
+                    },
+                    {
+                      "name": "invoiceId",
+                      "type": "string",
+                      "says": "The customer's overdue invoice",
+                      "schema": {
+                        "description": "The customer's overdue invoice"
+                      }
+                    },
+                    {
+                      "name": "sku",
+                      "type": "string",
+                      "says": "The beans they buy, by stock number",
+                      "schema": {
+                        "description": "The beans they buy, by stock number"
+                      }
+                    },
+                    {
+                      "name": "ticker",
+                      "type": "string",
+                      "says": "Their parent company, as its exchange lists it",
+                      "schema": {
+                        "description": "Their parent company, as its exchange lists it"
+                      }
+                    }
+                  ]
+                },
+                "event": {
+                  "id": "review-customer-account-requested",
+                  "responsibility": "the ticket is triaged, the invoice's fee worked out, the stock checked and the parent company's earnings graded"
+                },
+                "outcomes": [
                   {
-                    "name": "subject",
-                    "type": "string"
+                    "id": "PRIORITY_ACCOUNT",
+                    "classification": "success",
+                    "says": "A billing ticket, a fee due, beans to reorder and a strong parent company"
                   },
                   {
-                    "name": "body",
-                    "type": "string"
-                  },
-                  {
-                    "name": "invoiceId",
-                    "type": "string"
-                  },
-                  {
-                    "name": "sku",
-                    "type": "string"
-                  },
-                  {
-                    "name": "ticker",
-                    "type": "string"
+                    "id": "STANDARD",
+                    "classification": "success",
+                    "says": "Any other account"
                   }
                 ],
-                "calls": [],
-                "outcomes": []
+                "providers": [
+                  {
+                    "step": "triage",
+                    "id": "triage-ticket",
+                    "kind": "capability",
+                    "takes": [
+                      "subject",
+                      "body",
+                      "tier"
+                    ],
+                    "spec": "triage-ticket",
+                    "says": "where the ticket should go, answered in Node"
+                  },
+                  {
+                    "step": "late-fee",
+                    "id": "invoice-late-fee",
+                    "kind": "capability",
+                    "takes": [
+                      "invoiceId",
+                      "annualRateBps",
+                      "graceDays",
+                      "maxFeeCents"
+                    ],
+                    "spec": "invoice-late-fee",
+                    "says": "the fee the overdue invoice owes, answered in C#"
+                  },
+                  {
+                    "step": "reorder",
+                    "id": "stock-reorder",
+                    "kind": "capability",
+                    "takes": [
+                      "sku",
+                      "safetyDays",
+                      "coverDays"
+                    ],
+                    "spec": "stock-reorder",
+                    "says": "whether the beans need reordering, answered in Java"
+                  },
+                  {
+                    "step": "credit",
+                    "id": "earnings-quality",
+                    "kind": "capability",
+                    "takes": [
+                      "ticker",
+                      "strongAtPct",
+                      "weakBelowPct"
+                    ],
+                    "spec": "earnings-quality",
+                    "says": "how strong the parent company's earnings are, answered in Python"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "priority",
+                    "title": "A billing ticket with a fee due and beans to reorder is a priority account",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "a ticket about a double charge",
+                      "an overdue invoice past its grace days",
+                      "beans running below their safety stock",
+                      "a parent company with strong earnings"
+                    ],
+                    "when": [
+                      "the four providers answer"
+                    ],
+                    "then": [
+                      "it ends PRIORITY_ACCOUNT"
+                    ]
+                  },
+                  {
+                    "id": "standard",
+                    "title": "A customer with nothing due is a standard account",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "a ticket about a delivery",
+                      "an invoice that is not yet due"
+                    ],
+                    "when": [
+                      "the four providers answer"
+                    ],
+                    "then": [
+                      "it ends STANDARD"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "review",
+                    "sli": "p95 time of the run, from the request to its outcome",
+                    "slo": "under 5 s",
+                    "baseline": "proposed",
+                    "measures": "run"
+                  }
+                ],
+                "status": "proposed-for-review",
+                "outcomeContract": "review-customer-account-result.v1",
+                "purpose": "It triages the customer's ticket, works out the fee their overdue invoice owes, asks whether the beans they buy need reordering and grades their parent company's earnings, each answered by a provider in its own language."
               }
             }
           ]
@@ -86,132 +253,16 @@
       "beats": [
         {
           "id": "ticket",
-          "say": "Each input says what it means to a caller. The expression keeps its inputs as they were, and first come the ticket's subject and body.",
+          "say": "Each input says what it means to a caller, right in the spec. Click the subject, and its row of the spec opens beside the input the expression keeps.",
           "do": [
             {
               "click": "field:subject"
             },
             {
-              "click": "act:edit-field"
+              "wait": 1500
             },
             {
-              "type": "input:description",
-              "text": "The ticket's subject line"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "click": "field:body"
-            },
-            {
-              "click": "act:edit-field"
-            },
-            {
-              "type": "input:description",
-              "text": "What the customer wrote"
-            },
-            {
-              "click": "ok"
-            }
-          ],
-          "sej": [
-            {
-              "source": "review-customer-account",
-              "given": {
-                "name": "subject",
-                "type": "string",
-                "schema": {
-                  "description": "The ticket's subject line"
-                }
-              }
-            },
-            {
-              "source": "review-customer-account",
-              "given": {
-                "name": "body",
-                "type": "string",
-                "schema": {
-                  "description": "What the customer wrote"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "rest",
-          "say": "Then come their overdue invoice, the beans they buy and the parent company. None of this changes an expression.",
-          "do": [
-            {
-              "click": "field:invoiceId"
-            },
-            {
-              "click": "act:edit-field"
-            },
-            {
-              "type": "input:description",
-              "text": "The customer's overdue invoice"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "click": "field:sku"
-            },
-            {
-              "click": "act:edit-field"
-            },
-            {
-              "type": "input:description",
-              "text": "The beans they buy, by stock number"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "click": "field:ticker"
-            },
-            {
-              "click": "act:edit-field"
-            },
-            {
-              "type": "input:description",
-              "text": "Their parent company, as its exchange lists it"
-            },
-            {
-              "click": "ok"
-            }
-          ],
-          "sej": [
-            {
-              "source": "review-customer-account",
-              "given": {
-                "name": "invoiceId",
-                "type": "string",
-                "schema": {
-                  "description": "The customer's overdue invoice"
-                }
-              }
-            },
-            {
-              "source": "review-customer-account",
-              "given": {
-                "name": "sku",
-                "type": "string",
-                "schema": {
-                  "description": "The beans they buy, by stock number"
-                }
-              }
-            },
-            {
-              "source": "review-customer-account",
-              "given": {
-                "name": "ticker",
-                "type": "string",
-                "schema": {
-                  "description": "Their parent company, as its exchange lists it"
-                }
-              }
+              "hover": "reveal-spec"
             }
           ]
         }
@@ -223,21 +274,16 @@
       "beats": [
         {
           "id": "triage",
-          "say": "The first question is where the customer's ticket should go. The expression we type composes the triage request from the subject and the body. It puts the call on the circuit and binds the Node capability into its slot through its port.",
+          "say": "The first question is where the customer's ticket should go. The scaffold sent the subject and the body, and left the tier open. We write the request whole, and the Node capability is bound into its slot through its port.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:triage-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "triage"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "triage-ticket"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -263,53 +309,23 @@
           "sej": [
             {
               "source": "review-customer-account",
-              "step": {
-                "name": "triage",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "subject": {
-                      "op": "path",
-                      "path": "subject"
-                    },
-                    "body": {
-                      "op": "path",
-                      "path": "body"
-                    },
-                    "tier": {
-                      "op": "literal",
-                      "value": "standard"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "source": "review-customer-account",
-              "bind": {
-                "step": "triage",
-                "provider": "triage-ticket"
-              }
+              "change": "/steps/triage/expression/fields/tier/value",
+              "to": "standard"
             }
           ]
         },
         {
           "id": "late-fee",
-          "say": "The second asks what their overdue invoice owes in fees. Its expression carries the invoice with the rate and the grace days. It binds a C sharp method into the new call's slot.",
+          "say": "The second asks what their overdue invoice owes in fees. The scaffold sent the invoice, and we write the rate and the grace days it left open. A C sharp method is bound into the call's slot.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:late-fee-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "late-fee"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "invoice-late-fee"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -335,57 +351,33 @@
           "sej": [
             {
               "source": "review-customer-account",
-              "step": {
-                "name": "late-fee",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "invoiceId": {
-                      "op": "path",
-                      "path": "invoiceId"
-                    },
-                    "annualRateBps": {
-                      "op": "literal",
-                      "value": 1800
-                    },
-                    "graceDays": {
-                      "op": "literal",
-                      "value": 10
-                    },
-                    "maxFeeCents": {
-                      "op": "literal",
-                      "value": 5000
-                    }
-                  }
-                }
-              }
+              "change": "/steps/late-fee/expression/fields/annualRateBps/value",
+              "to": 1800
             },
             {
               "source": "review-customer-account",
-              "bind": {
-                "step": "late-fee",
-                "provider": "invoice-late-fee"
-              }
+              "change": "/steps/late-fee/expression/fields/graceDays/value",
+              "to": 10
+            },
+            {
+              "source": "review-customer-account",
+              "change": "/steps/late-fee/expression/fields/maxFeeCents/value",
+              "to": 5000
             }
           ]
         },
         {
           "id": "reorder",
-          "say": "Next we ask whether the beans they buy need reordering. The expression hands the stock number to a Java class that reads the warehouse, bound into its own slot.",
+          "say": "Next we ask whether the beans they buy need reordering. The scaffold sent the stock number, and we write the days it left open, for a Java class that reads the warehouse.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:reorder-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "reorder"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "stock-reorder"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -411,53 +403,28 @@
           "sej": [
             {
               "source": "review-customer-account",
-              "step": {
-                "name": "reorder",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "sku": {
-                      "op": "path",
-                      "path": "sku"
-                    },
-                    "safetyDays": {
-                      "op": "literal",
-                      "value": 3
-                    },
-                    "coverDays": {
-                      "op": "literal",
-                      "value": 14
-                    }
-                  }
-                }
-              }
+              "change": "/steps/reorder/expression/fields/safetyDays/value",
+              "to": 3
             },
             {
               "source": "review-customer-account",
-              "bind": {
-                "step": "reorder",
-                "provider": "stock-reorder"
-              }
+              "change": "/steps/reorder/expression/fields/coverDays/value",
+              "to": 14
             }
           ]
         },
         {
           "id": "credit",
-          "say": "Last we ask how strong the parent company's earnings are. The expression sends the ticker to a Python function and binds it in. The circuit now stands on four providers in four languages.",
+          "say": "Last we ask how strong the parent company's earnings are. The scaffold sent the ticker, and we write the two thresholds, for a Python function bound into its slot. The circuit now stands on four providers in four languages.",
           "do": [
             {
-              "click": "capability"
+              "click": "operation:credit-request"
             },
             {
-              "click": "act:write-step"
+              "click": "act:sej"
             },
             {
-              "type": "input:stepName",
-              "text": "credit"
-            },
-            {
-              "type": "input:stepCall",
-              "text": "earnings-quality"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -483,33 +450,13 @@
           "sej": [
             {
               "source": "review-customer-account",
-              "step": {
-                "name": "credit",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "ticker": {
-                      "op": "path",
-                      "path": "ticker"
-                    },
-                    "strongAtPct": {
-                      "op": "literal",
-                      "value": 100
-                    },
-                    "weakBelowPct": {
-                      "op": "literal",
-                      "value": 80
-                    }
-                  }
-                }
-              }
+              "change": "/steps/credit/expression/fields/strongAtPct/value",
+              "to": 100
             },
             {
               "source": "review-customer-account",
-              "bind": {
-                "step": "credit",
-                "provider": "earnings-quality"
-              }
+              "change": "/steps/credit/expression/fields/weakBelowPct/value",
+              "to": 80
             }
           ]
         }
@@ -521,20 +468,19 @@
       "beats": [
         {
           "id": "priority",
-          "say": "The expression that selects a priority account reads all four answers. The ticket is about billing and a fee is due. The beans need reordering and the parent company is strong, and the outcome is wired from each step.",
+          "say": "The spec names a priority account, and nothing selects it yet. Its selection reads all four answers. The ticket is about billing and a fee is due, the beans need reordering and the parent company is strong.",
           "do": [
             {
-              "click": "capability"
+              "click": "variant:PRIORITY_ACCOUNT"
             },
             {
-              "click": "act:write-outcome"
+              "wait": 500
             },
             {
-              "type": "input:outcomeId",
-              "text": "PRIORITY_ACCOUNT"
+              "click": "act:sej"
             },
             {
-              "click": "opt:classification:success"
+              "wait": 600
             },
             {
               "type": "input:sej",
@@ -545,7 +491,7 @@
               "text": "{\"triage\":{\"route\":\"QUEUE\",\"queue\":\"BILLING\",\"category\":\"billing\",\"urgency\":\"normal\"},\"late-fee\":{\"Status\":\"FeeDue\",\"Fee\":15.45,\"Owed\":1858.05},\"reorder\":{\"decision\":\"REORDER\",\"orderUnits\":216,\"available\":90},\"credit\":{\"quality\":\"STRONG\",\"conversion\":1.17,\"free_cash_flow\":7000000000}}"
             },
             {
-              "wait": 1200
+              "wait": 1000
             },
             {
               "hover": "sej-result"
@@ -560,10 +506,112 @@
           "sej": [
             {
               "source": "review-customer-account",
-              "outcome": {
-                "id": "PRIORITY_ACCOUNT",
-                "classification": "success",
-                "when": {
+              "change": "/outcomes/PRIORITY_ACCOUNT/when",
+              "to": {
+                "op": "every",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "triage.queue"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "BILLING"
+                      }
+                    },
+                    {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "late-fee.Status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "FeeDue"
+                      }
+                    },
+                    {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "reorder.decision"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "REORDER"
+                      }
+                    },
+                    {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "credit.quality"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "STRONG"
+                      }
+                    }
+                  ]
+                },
+                "as": "test",
+                "where": {
+                  "op": "path",
+                  "from": "test",
+                  "path": ""
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "standard",
+          "say": "The selection for standard reads the same four answers the other way, and that decides the second outcome.",
+          "do": [
+            {
+              "click": "variant:STANDARD"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"every\",\"from\":{\"op\":\"array\",\"items\":[{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"triage.queue\"},\"right\":{\"op\":\"literal\",\"value\":\"BILLING\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"late-fee.Status\"},\"right\":{\"op\":\"literal\",\"value\":\"FeeDue\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"reorder.decision\"},\"right\":{\"op\":\"literal\",\"value\":\"REORDER\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"credit.quality\"},\"right\":{\"op\":\"literal\",\"value\":\"STRONG\"}}]},\"as\":\"test\",\"where\":{\"op\":\"path\",\"from\":\"test\",\"path\":\"\"}},\"right\":{\"op\":\"literal\",\"value\":false}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"triage\":{\"queue\":\"SUPPORT\"},\"late-fee\":{\"Status\":\"FeeDue\"},\"reorder\":{\"decision\":\"REORDER\"},\"credit\":{\"quality\":\"STRONG\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "change": "/outcomes/STANDARD/when",
+              "to": {
+                "op": "equals",
+                "left": {
                   "op": "every",
                   "from": {
                     "op": "array",
@@ -620,119 +668,10 @@
                     "from": "test",
                     "path": ""
                   }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "standard",
-          "say": "The expression for standard reads the same four answers the other way, and it puts the second outcome on the circuit.",
-          "do": [
-            {
-              "click": "capability"
-            },
-            {
-              "click": "act:write-outcome"
-            },
-            {
-              "type": "input:outcomeId",
-              "text": "STANDARD"
-            },
-            {
-              "click": "opt:classification:success"
-            },
-            {
-              "type": "input:sej",
-              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"every\",\"from\":{\"op\":\"array\",\"items\":[{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"triage.queue\"},\"right\":{\"op\":\"literal\",\"value\":\"BILLING\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"late-fee.Status\"},\"right\":{\"op\":\"literal\",\"value\":\"FeeDue\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"reorder.decision\"},\"right\":{\"op\":\"literal\",\"value\":\"REORDER\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"credit.quality\"},\"right\":{\"op\":\"literal\",\"value\":\"STRONG\"}}]},\"as\":\"test\",\"where\":{\"op\":\"path\",\"from\":\"test\",\"path\":\"\"}},\"right\":{\"op\":\"literal\",\"value\":false}}"
-            },
-            {
-              "type": "input:sejInput",
-              "text": "{\"triage\":{\"queue\":\"SUPPORT\"},\"late-fee\":{\"Status\":\"FeeDue\"},\"reorder\":{\"decision\":\"REORDER\"},\"credit\":{\"quality\":\"STRONG\"}}"
-            },
-            {
-              "wait": 1200
-            },
-            {
-              "hover": "sej-result"
-            },
-            {
-              "click": "ok"
-            },
-            {
-              "wait": 900
-            }
-          ],
-          "sej": [
-            {
-              "source": "review-customer-account",
-              "outcome": {
-                "id": "STANDARD",
-                "classification": "success",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "every",
-                    "from": {
-                      "op": "array",
-                      "items": [
-                        {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "triage.queue"
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "BILLING"
-                          }
-                        },
-                        {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "late-fee.Status"
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "FeeDue"
-                          }
-                        },
-                        {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "reorder.decision"
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "REORDER"
-                          }
-                        },
-                        {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "credit.quality"
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "STRONG"
-                          }
-                        }
-                      ]
-                    },
-                    "as": "test",
-                    "where": {
-                      "op": "path",
-                      "from": "test",
-                      "path": ""
-                    }
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": false
-                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
                 }
               }
             }
@@ -907,8 +846,522 @@
       "title": "Run it",
       "beats": [
         {
+          "id": "contracts",
+          "say": "Before we run it for real, we test it virtually. The source takes in the contracts of its four providers. Each request contract is the provider's own input, and each answer is what its code returned on the kept run.",
+          "do": [
+            {
+              "click": "provider:triage-ticket"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "provider:invoice-late-fee"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "provider:stock-reorder"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "provider:earnings-quality"
+            },
+            {
+              "wait": 400
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 500
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "provider": {
+                "id": "triage-ticket",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "subject",
+                    "body",
+                    "tier"
+                  ],
+                  "properties": {
+                    "subject": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "route",
+                    "queue",
+                    "category",
+                    "urgency"
+                  ],
+                  "properties": {
+                    "route": {
+                      "type": "string"
+                    },
+                    "queue": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "urgency": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "provider": {
+                "id": "invoice-late-fee",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "invoiceId",
+                    "annualRateBps",
+                    "graceDays",
+                    "maxFeeCents"
+                  ],
+                  "properties": {
+                    "invoiceId": {
+                      "type": "string"
+                    },
+                    "annualRateBps": {
+                      "type": "integer"
+                    },
+                    "graceDays": {
+                      "type": "integer"
+                    },
+                    "maxFeeCents": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "Status",
+                    "Fee",
+                    "Owed"
+                  ],
+                  "properties": {
+                    "Status": {
+                      "type": "string"
+                    },
+                    "Fee": {
+                      "type": "number"
+                    },
+                    "Owed": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "provider": {
+                "id": "stock-reorder",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "sku",
+                    "safetyDays",
+                    "coverDays"
+                  ],
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "safetyDays": {
+                      "type": "integer"
+                    },
+                    "coverDays": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "decision",
+                    "orderUnits",
+                    "available"
+                  ],
+                  "properties": {
+                    "decision": {
+                      "type": "string"
+                    },
+                    "orderUnits": {
+                      "type": "number"
+                    },
+                    "available": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "provider": {
+                "id": "earnings-quality",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "ticker",
+                    "strongAtPct",
+                    "weakBelowPct"
+                  ],
+                  "properties": {
+                    "ticker": {
+                      "type": "string"
+                    },
+                    "strongAtPct": {
+                      "type": "integer"
+                    },
+                    "weakBelowPct": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "quality",
+                    "conversion",
+                    "free_cash_flow"
+                  ],
+                  "properties": {
+                    "quality": {
+                      "type": "string"
+                    },
+                    "conversion": {
+                      "type": "number"
+                    },
+                    "free_cash_flow": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-priority",
+          "say": "Fixtures test the circuit with all four languages mocked, so no kernel runs. The first gives the kept run's inputs and what Node, C sharp, Java and Python answered. It proves the priority scenario.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "The kept review"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"subject\":\"Charged twice for March\",\"body\":\"Two identical charges on the 3rd.\",\"invoiceId\":\"in_3QvB8nTx2LkP\",\"sku\":\"CAF-10442\",\"ticker\":\"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"triage\":{\"route\":\"QUEUE\",\"queue\":\"BILLING\",\"category\":\"billing\",\"urgency\":\"normal\"},\"late-fee\":{\"Status\":\"FeeDue\",\"Fee\":15.45,\"Owed\":1858.05},\"reorder\":{\"decision\":\"REORDER\",\"orderUnits\":216,\"available\":90},\"credit\":{\"quality\":\"STRONG\",\"conversion\":1.17,\"free_cash_flow\":7000000000}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "PRIORITY_ACCOUNT"
+            },
+            {
+              "click": "opt:fx-proves:priority"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "example": {
+                "label": "The kept review",
+                "given": {
+                  "subject": "Charged twice for March",
+                  "body": "Two identical charges on the 3rd.",
+                  "invoiceId": "in_3QvB8nTx2LkP",
+                  "sku": "CAF-10442",
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "triage": {
+                    "route": "QUEUE",
+                    "queue": "BILLING",
+                    "category": "billing",
+                    "urgency": "normal"
+                  },
+                  "late-fee": {
+                    "Status": "FeeDue",
+                    "Fee": 15.45,
+                    "Owed": 1858.05
+                  },
+                  "reorder": {
+                    "decision": "REORDER",
+                    "orderUnits": 216,
+                    "available": 90
+                  },
+                  "credit": {
+                    "quality": "STRONG",
+                    "conversion": 1.17,
+                    "free_cash_flow": 7000000000
+                  }
+                },
+                "expect": {
+                  "outcome": "PRIORITY_ACCOUNT"
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "The kept review"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-standard",
+          "say": "The second is a delivery ticket on an invoice that isn't due, with the beans in stock. It proves the standard scenario.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "Nothing due"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"subject\":\"Late delivery\",\"body\":\"The beans came a day late.\",\"invoiceId\":\"in_3QvB8nTx2LkP\",\"sku\":\"CAF-10442\",\"ticker\":\"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"triage\":{\"route\":\"QUEUE\",\"queue\":\"DELIVERY\",\"category\":\"delivery\",\"urgency\":\"normal\"},\"late-fee\":{\"Status\":\"NotDue\",\"Fee\":0,\"Owed\":0},\"reorder\":{\"decision\":\"IN_STOCK\",\"orderUnits\":0,\"available\":400},\"credit\":{\"quality\":\"STRONG\",\"conversion\":1.17,\"free_cash_flow\":7000000000}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "STANDARD"
+            },
+            {
+              "click": "opt:fx-proves:standard"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "example": {
+                "label": "Nothing due",
+                "given": {
+                  "subject": "Late delivery",
+                  "body": "The beans came a day late.",
+                  "invoiceId": "in_3QvB8nTx2LkP",
+                  "sku": "CAF-10442",
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "triage": {
+                    "route": "QUEUE",
+                    "queue": "DELIVERY",
+                    "category": "delivery",
+                    "urgency": "normal"
+                  },
+                  "late-fee": {
+                    "Status": "NotDue",
+                    "Fee": 0,
+                    "Owed": 0
+                  },
+                  "reorder": {
+                    "decision": "IN_STOCK",
+                    "orderUnits": 0,
+                    "available": 400
+                  },
+                  "credit": {
+                    "quality": "STRONG",
+                    "conversion": 1.17,
+                    "free_cash_flow": 7000000000
+                  }
+                },
+                "expect": {
+                  "outcome": "STANDARD"
+                }
+              }
+            },
+            {
+              "source": "review-customer-account",
+              "change": "/feature/scenarios/1/fixtures",
+              "to": [
+                "Nothing due"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-sku",
+          "say": "The third sends the stock number as a number. It expects to be caught at the Java provider's request, so that class is never called.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "A stock number sent as a number"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"subject\":\"Charged twice for March\",\"body\":\"Two identical charges on the 3rd.\",\"invoiceId\":\"in_3QvB8nTx2LkP\",\"sku\":10442,\"ticker\":\"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"triage\":{\"route\":\"QUEUE\",\"queue\":\"BILLING\",\"category\":\"billing\",\"urgency\":\"normal\"},\"late-fee\":{\"Status\":\"FeeDue\",\"Fee\":15.45,\"Owed\":1858.05}}"
+            },
+            {
+              "type": "input:fx-step",
+              "text": "reorder"
+            },
+            {
+              "click": "opt:fx-side:request"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "review-customer-account",
+              "example": {
+                "label": "A stock number sent as a number",
+                "given": {
+                  "subject": "Charged twice for March",
+                  "body": "Two identical charges on the 3rd.",
+                  "invoiceId": "in_3QvB8nTx2LkP",
+                  "sku": 10442,
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "triage": {
+                    "route": "QUEUE",
+                    "queue": "BILLING",
+                    "category": "billing",
+                    "urgency": "normal"
+                  },
+                  "late-fee": {
+                    "Status": "FeeDue",
+                    "Fee": 15.45,
+                    "Owed": 1858.05
+                  }
+                },
+                "expect": {
+                  "caught": {
+                    "step": "reorder",
+                    "side": "request"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run the fixtures. Every request is held to its provider's contract and every mocked answer to its own. Two end where their scenarios say, and the third is caught at the Java request.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
+            }
+          ]
+        },
+        {
+          "id": "fx-caught",
+          "say": "Open the one that was caught. The circuit lights up to the Java provider's port in red, and the provider stays dark.",
+          "do": [
+            {
+              "click": "fx:a-stock-number-sent-as-a-number"
+            },
+            {
+              "wait": 2200
+            }
+          ]
+        },
+        {
           "id": "run",
-          "say": "Now we run it once. The dot goes out through each call step to its provider. Then it goes on into that provider's kernel, which lights while it runs the code and stays lit after.",
+          "say": "Now we run it once for real. The dot goes out through each call step to its provider. Then it goes on into that provider's kernel, which lights while it runs the code and stays lit after.",
           "do": [
             {
               "click": "top:run"
@@ -1000,7 +1453,7 @@
       "beats": [
         {
           "id": "step",
-          "say": "Click a step and its expression opens, in colour. This one is the Python provider's request.",
+          "say": "Click a step and its expression opens in colour, beside the spec's line for the provider it calls. This one is the Python provider's request.",
           "do": [
             {
               "click": "operation:credit-request"

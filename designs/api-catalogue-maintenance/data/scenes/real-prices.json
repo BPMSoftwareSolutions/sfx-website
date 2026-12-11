@@ -67,7 +67,7 @@
         },
         {
           "id": "route",
-          "say": "It’s a Google Cloud command, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it. The circuit's SEJ is written as the name is typed, and the change in it shows before and after.",
+          "say": "It’s a Google Cloud command, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it. Its feature spec is written as the name is typed, and so is the circuit's SEJ, the change showing before and after.",
           "do": [
             {
               "click": "opt:domain:cloud"

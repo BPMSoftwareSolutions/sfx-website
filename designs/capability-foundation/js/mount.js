@@ -4,7 +4,9 @@ import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { drawCircuit, esc as e } from '../../circuit-maintenance/js/draw.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
-import { stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
+import { stripHtmlOf, fixtureHtmlOf, linkedRevealHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
+import { specOfPart } from '../../circuit-maintenance/js/feature.js';
+import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
 import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
@@ -93,6 +95,8 @@ function startPlayer(at, play) {
         if (t === 'act:decision') return 'stage:' + d.uses.uses.find((u) => u.id === d.scene.use).decision.stage;
         if (t.startsWith('sej:')) return 'execution:' + t.slice(4);
         if (t.startsWith('opsej:')) return L.stages.some((x) => x.id === t.slice(6)) ? 'stage:' + t.slice(6) : null;
+        if (t.startsWith('spec:')) return 'stage:specify';
+        if (t.startsWith('fixtures:')) return 'stage:' + d.runs[s.run].stages.find((x) => x.invoked.includes(t.slice(9)))?.stage;
         if (!t.startsWith('frame:')) return null;
         const run = d.runs[s.run], source = t.slice(6),
           work = run.work.find((x) => x.source === source),
@@ -347,6 +351,9 @@ function lens() {
 // The step's transformation of the expressions, under the step's own line at every step that builds or updates a circuit, drawn by the
 // shared strip (circuit maintenance's js/sej-strip.js) with its words; every expression the step names opens from it.
 const stripOf = (view) => stripHtmlOf(view, { D: d.engine, W: d.engine.surface.panels.strip, paint: (l, t) => paintOf(d, l, t) });
+// A part's piece of its capability's feature spec, revealed beside its SEJ and linked to it (circuit maintenance's linkedRevealHtmlOf).
+const linked = (cap, part, html) =>
+  linkedRevealHtmlOf(d.specs[cap] ? specOfPart(d.specs[cap], part) : null, html, { D: d.engine, W: d.engine.surface.panels.feature, paint: (l, x) => paintOf(d, l, x), icon });
 function strip() {
   const z = v.strip;
   return z ? '<section class="lc-strip">' + stripOf(z.view) + btn('sej:' + z.work, 'expand', F.stripAll) + '</section>' : '';
@@ -639,7 +646,24 @@ function showModal() {
     return;
   }
   if (z?.is === 'sej') {
-    modal(F.sej + ' · ' + z.word, z.sources.map((x) => btn('frame:' + x, 'external', openWord(W, x))).join('') + stripOf(z.view));
+    modal(F.sej + ' · ' + z.word, z.sources.map((x) => btn('frame:' + x, 'external', openWord(W, x))).join('') + linked(z.reveal.cap, z.reveal.part, stripOf(z.view)));
+    return;
+  }
+  // The spec authoring begins from: its Gherkin in colour beside its outline, then the SEJ scaffolded from it and the circuit that SEJ draws.
+  if (z?.is === 'spec') {
+    const doc = circuitDocOfSej(z.scaffold, { derives: d.engine.sej.derives });
+    modal(
+      F.spec + ' · ' + z.cap,
+      '<div class="lc-spec"><ol class="lc-outline" aria-label="' + e(F.outline) + '">' + z.outline.map((x) => '<li style="margin-left:' + x.depth + 'em">' + e(x.title) + '</li>').join('') + '</ol>' +
+        codeOf(d, z.gherkin, 'gherkin') + '</div><h3>' + e(F.scaffold) + '</h3>' +
+        drawCircuit(layoutCircuit(doc, [], d.engine.look.layout, { edit: false }), { D: d.engine, c: doc, cap: z.cap, mini: false, lights: new Map(), models: [] }) +
+        codeOf(d, z.scaffold),
+    );
+    return;
+  }
+  if (z?.is === 'fixtures') {
+    const W2 = d.engine.surface.panels.fixture;
+    modal(F.fixtures + ' · ' + z.word, '<p>' + e(W2.about) + '</p>' + z.runs.map((x) => fixtureHtmlOf(x.run, { D: d.engine, W: W2, paint: (l, y) => paintOf(d, l, y), icon })).join(''));
     return;
   }
   if (z?.is === 'decision') {
@@ -724,7 +748,7 @@ function showModal() {
     return;
   }
   if (m === 'part') {
-    modal(s.part.title, codeOf(d, s.part.value));
+    modal(s.part.title, /^(operation|variant|provider|field):|^event$/.test(s.part.title) ? linked(s.cap, s.part.title, codeOf(d, s.part.value)) : codeOf(d, s.part.value));
     return;
   }
   if (m === 'notice') modal(W.top.simulation, '<p>' + e(notice) + '</p>');
@@ -865,7 +889,7 @@ async function act(t) {
     }
     dialog.querySelector('[role=status]').textContent = notice;
     return;
-  } else if (['keys', 'find'].includes(t) || /^(receipt|detail|sej|opsej):/.test(t)) s.modal = t;
+  } else if (['keys', 'find'].includes(t) || /^(receipt|detail|sej|opsej|spec|fixtures):/.test(t)) s.modal = t;
   else {
     if (t.startsWith('use:') && t.slice(4) !== u.id && d.scenes[t.slice(4)]) {
       full = false;

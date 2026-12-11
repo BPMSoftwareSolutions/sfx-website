@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "source-mended",
   "use": "source",
-  "digest": "sha256:88e34bcf27f59154164f5c1c4d329a18e3443de5176afbc4a8e8c59e7439a7fd",
+  "digest": "sha256:146f2b719df92e9f89d0435996e3507392970b6c79a726896901627e43464f62",
   "follows": {
     "run": "source-held",
     "from": "validate",
-    "digest": "sha256:cb46742c26ef33cb188eb46f468fa2b8933a87c82094e68bffbc033417dfe794"
+    "digest": "sha256:c4696823033c3fc4dd28daf31f1273662504292a73d509ee0d235f5237974395"
   },
   "subject": {
     "kind": "capability",
@@ -102,8 +102,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:9effd1345cf625074e45b3abc2a9b5476df8754a81706a51c0e43782304a3e7f",
-        "previous": "sha256:708cb3eab310cbea7a2bf7333d586aba188eb96fca5a23980b85025e019dde0f"
+        "digest": "sha256:98decc3d677a3f4bd96e356badb43ff67bcc283da8aef051a80a91e31626ee97",
+        "previous": "sha256:1d2920b9e08ac31baed2081178bde098d8b822c7861f6b22691a388b6d9a4ba2"
       },
       "beat": "coding-agent/reuse#mended"
     },
@@ -121,8 +121,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:fed44cc6c784867e0e457856f8f9bf5a0ba7a03c9fff1270d71ef826a42b33d9",
-        "previous": "sha256:9effd1345cf625074e45b3abc2a9b5476df8754a81706a51c0e43782304a3e7f"
+        "digest": "sha256:5497e8eab94db5773360ef67a828f8a0b4e08bf1836068a06b8b14d863f5a1b3",
+        "previous": "sha256:98decc3d677a3f4bd96e356badb43ff67bcc283da8aef051a80a91e31626ee97"
       }
     },
     {
@@ -140,8 +140,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:b6e1ac1e6b0329e84ca6fe6873d08f6ea6b81cc2c137a78bedae6b8bc486415c",
-        "previous": "sha256:fed44cc6c784867e0e457856f8f9bf5a0ba7a03c9fff1270d71ef826a42b33d9"
+        "digest": "sha256:1e36f14f602d3b40d0d56f0ae7b67ae6940ba625da4f732cc42f4ce65c0f13d8",
+        "previous": "sha256:5497e8eab94db5773360ef67a828f8a0b4e08bf1836068a06b8b14d863f5a1b3"
       }
     },
     {
@@ -159,8 +159,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:6073e7e0bb482a4fbdd5c46561d16a6cdbe5f85b5f43fe016a2d60ac1edfd3ac",
-        "previous": "sha256:b6e1ac1e6b0329e84ca6fe6873d08f6ea6b81cc2c137a78bedae6b8bc486415c"
+        "digest": "sha256:996a04bc3330a8691e5e4eed0fed9ec9db8b59193bdca0a727b614ac11f40123",
+        "previous": "sha256:1e36f14f602d3b40d0d56f0ae7b67ae6940ba625da4f732cc42f4ce65c0f13d8"
       }
     },
     {
@@ -188,8 +188,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:c9174ee7932c5f7a90611224fa44d40b7a22190d0b8e8216b6a1dd68a9a63425",
-        "previous": "sha256:6073e7e0bb482a4fbdd5c46561d16a6cdbe5f85b5f43fe016a2d60ac1edfd3ac"
+        "digest": "sha256:93be51e2adac08cef326dc09fba7b3753d0db64934658042f361175fc4ae48bd",
+        "previous": "sha256:996a04bc3330a8691e5e4eed0fed9ec9db8b59193bdca0a727b614ac11f40123"
       }
     },
     {
@@ -208,8 +208,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:61f908f78cb0cd2ac08098384c65da94d70f1deb95e3e56c6cfbf96de9494e9b",
-        "previous": "sha256:c9174ee7932c5f7a90611224fa44d40b7a22190d0b8e8216b6a1dd68a9a63425"
+        "digest": "sha256:d64b73d3f9cb053fea4f487bc68a81099dac3cea4dd66715b3eed82152d70a19",
+        "previous": "sha256:93be51e2adac08cef326dc09fba7b3753d0db64934658042f361175fc4ae48bd"
       }
     },
     {
@@ -227,8 +227,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:d7338f3f8fb5ce5277ad73eb69ec61255c07c3a71b024ca996d0e2d2b707b6d7",
-        "previous": "sha256:61f908f78cb0cd2ac08098384c65da94d70f1deb95e3e56c6cfbf96de9494e9b"
+        "digest": "sha256:61d063e9c2363bca4863308429fe7c93d86da21943149befe6d31ac5b5519458",
+        "previous": "sha256:d64b73d3f9cb053fea4f487bc68a81099dac3cea4dd66715b3eed82152d70a19"
       },
       "beat": "coding-agent/reuse#pr"
     }

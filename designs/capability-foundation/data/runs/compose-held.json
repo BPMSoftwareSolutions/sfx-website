@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-held",
   "use": "compose",
-  "digest": "sha256:8ac3d590eed129e6b055c438113de3828467d7fc22d1e266a100ee90f18e5511",
+  "digest": "sha256:dc032dd695428b224f46c752d31d9d1f649f6b4ede99a554064f9f9204fc2c3d",
   "follows": null,
   "subject": {
     "kind": "capability",

@@ -959,7 +959,7 @@
         },
         {
           "id": "spec-pr",
-          "say": "Paste its spec as Gherkin and resolve it. The call to the proof of parity and the call to the exchange land on the circuit, scaffolded from the spec, with all three outcomes left to write.",
+          "say": "Paste its spec as Gherkin and resolve it. The call to the proof of parity and the call to the exchange land on the circuit, scaffolded from the spec. The proof call carries what the parity spec takes, so it's whole. The exchange's request still needs its method, path and body, and all three outcomes are left to write.",
           "do": [
             {
               "paste": "input:spec",
@@ -1478,7 +1478,7 @@
         },
         {
           "id": "spec-reveal-pr",
-          "say": "Click the proof step. Its piece of the spec names the parity spec we just wrote, and the request carries exactly what that spec takes.",
+          "say": "Click the proof step. Its piece of the spec names the parity capability we just wrote, and the request carries exactly the inputs that one takes.",
           "do": [
             {
               "click": "operation:proof"
@@ -1557,54 +1557,8 @@
           ]
         },
         {
-          "id": "proof",
-          "say": "Pasting the call to the proof of parity changes the request the spec scaffolded. It hands over the repository, the folder, the base and the tests.",
-          "do": [
-            {
-              "click": "decl:tab:write"
-            },
-            {
-              "paste": "input:expr",
-              "text": "{\n \"name\": \"proof\",\n \"calls\": \"show-behavioral-parity\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"repository\": {\n    \"op\": \"path\",\n    \"path\": \"repository\"\n   },\n   \"folder\": {\n    \"op\": \"path\",\n    \"path\": \"folder\"\n   },\n   \"base\": {\n    \"op\": \"path\",\n    \"path\": \"base\"\n   },\n   \"tests\": {\n    \"op\": \"path\",\n    \"path\": \"tests\"\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "step": {
-                "name": "proof",
-                "provider": "show-behavioral-parity",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "repository": {
-                      "op": "path",
-                      "path": "repository"
-                    },
-                    "folder": {
-                      "op": "path",
-                      "path": "folder"
-                    },
-                    "base": {
-                      "op": "path",
-                      "path": "base"
-                    },
-                    "tests": {
-                      "op": "path",
-                      "path": "tests"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
           "id": "request",
-          "say": "Pasting the pull request's request to the estate's exchange capability puts the open step on the circuit. It carries the vault's credential and reads the proof to decide whether it's a draft.",
+          "say": "Pasting the pull request's request to the exchange changes the call the spec scaffolded. It fills in the method, the path and the body. It carries the vault's credential and reads the proof to decide whether it's a draft.",
           "do": [
             {
               "paste": "input:expr",
@@ -2063,7 +2017,7 @@
         },
         {
           "id": "checks-pr",
-          "say": "Every check runs again for the pull request. The spec and its expressions agree, the pasted fixture is caught where it should be, and the operators, providers and contracts hold.",
+          "say": "Every check runs again for the pull request. The spec and its expressions agree, and the pasted fixture is caught where it should be. The operators, providers and contracts hold.",
           "do": [
             {
               "click": "decl:tab:checks"

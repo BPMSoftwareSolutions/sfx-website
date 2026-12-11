@@ -179,7 +179,7 @@
         },
         {
           "id": "spec",
-          "say": "Paste its spec as Gherkin and resolve it. The zip and the profiles, the call to the model that reads the code and both outcomes land on the circuit, scaffolded from the spec. The outcomes are left to write.",
+          "say": "Paste its spec as Gherkin and resolve it. The zip, the profiles and the call to the model that reads the code land on the circuit, scaffolded from the spec. Both outcomes land too, left to write.",
           "do": [
             {
               "paste": "input:spec",

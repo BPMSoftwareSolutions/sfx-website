@@ -589,7 +589,7 @@
         },
         {
           "id": "spec-sel",
-          "say": "Paste its spec as Gherkin and resolve it. The call to fulfillment and all three outcomes land on the circuit, scaffolded from the spec, the objective already wired into the request.",
+          "say": "Paste its spec as Gherkin and resolve it. The call to fulfillment and all three outcomes land on the circuit, scaffolded from the spec. The objective is already wired into the request, so that call is whole.",
           "do": [
             {
               "paste": "input:spec",
@@ -988,39 +988,8 @@
           ]
         },
         {
-          "id": "close",
-          "say": "Pasting the call to fulfillment keeps the request the spec scaffolded. The objective is wired in, and the provider is the capability we just authored.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"name\": \"close\",\n \"calls\": \"establish-fulfillment\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"objective\": {\n    \"op\": \"path\",\n    \"path\": \"objective\"\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "select-capability-for-objective",
-              "step": {
-                "name": "close",
-                "provider": "establish-fulfillment",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "objective": {
-                      "op": "path",
-                      "path": "objective"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
           "id": "held",
-          "say": "Next is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit.",
+          "say": "The first expression to write is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit.",
           "do": [
             {
               "paste": "input:expr",
@@ -1481,7 +1450,7 @@
         },
         {
           "id": "checks-sel",
-          "say": "Every check runs again for the selection. The spec and its expressions agree, the pasted fixture is caught where it should be, and the operators, providers and contracts hold.",
+          "say": "Every check runs again for the selection. The spec and its expressions agree, and the pasted fixture is caught where it should be. The operators, providers and contracts hold.",
           "do": [
             {
               "click": "decl:tab:checks"

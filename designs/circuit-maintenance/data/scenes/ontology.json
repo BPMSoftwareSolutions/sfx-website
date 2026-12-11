@@ -42,6 +42,21 @@
           ]
         },
         {
+          "id": "spec",
+          "say": "One row holds every circuit's feature spec to its expressions. Most of what it finds is what only a person can say, like an outcome nobody has described yet. Each is a warning, and none of them blocks.",
+          "do": [
+            {
+              "hover": "spec-check:spec-outcome-unsaid"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "spec-check:spec-field-unsaid"
+            }
+          ]
+        },
+        {
           "id": "template",
           "say": "Now let's open a check. Template text means 40 of the catalogue's 862 entries still say what the hello-world template says. It lists the four circuits here that carry it.",
           "do": [
@@ -183,10 +198,16 @@
         },
         {
           "id": "reveal-step",
-          "say": "A step of this circuit opens the same way. Click the third step and the lens shows its expression, which passes the result up unchanged.",
+          "say": "A step of this circuit opens the same way. Click the third step and the lens shows its expression, which passes the result up unchanged. Beside it is the piece of the spec the step comes from.",
           "do": [
             {
               "click": "operation:operation.3"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "reveal-spec"
             }
           ]
         },

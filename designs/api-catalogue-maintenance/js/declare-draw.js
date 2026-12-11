@@ -108,6 +108,7 @@ const PANELS = {
   'fixture-pick': ({ W, ed, w, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${w.examples.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.expect?.outcome ?? fill(W.fixtures.caught, x.expect?.caught ?? {}) }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
   // The circuit lit along the picked fixture's run: each call's port and provider as its request and mocked answer held, a break lit where it was caught.
   'fixture-circuit': ({ D, W, w, ed }) => {
+    if (!w) return '';
     const ex = w.examples[ed.fx] ?? w.examples[0], r = fixtureRunOf(w, ex), doc = circuitDocOfSej(w), L = D.flow.fixtureLights, lit = new Map();
     for (const st of r.steps) {
       const op = doc.operations.find((/** @type {any} */ o) => o.name === st.name && o.kind === 'invocation'), side = r.caught?.step === st.name ? r.caught.side : null;
@@ -118,7 +119,7 @@ const PANELS = {
     if (r.outcome) lit.set(`variant:${r.outcome}`, L.holds);
     return `<div class="fld ac-circuit" data-fixture-circuit="${esc(ex.label)}"><span>${esc(fill(W.fixtures.circuit, { label: ex.label }))}</span>${engineSvg(D, doc, lit)}</div>`;
   },
-  fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${w.examples.map((/** @type {any} */ ex) => fixtureHtmlOf(fixtureRunOf(w, ex), { D: D.engine, W: D.surface.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('')}`,
+  fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${(w?.examples ?? []).map((/** @type {any} */ ex) => fixtureHtmlOf(fixtureRunOf(w, ex), { D: D.engine, W: D.surface.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('')}`,
   checks: ({ W, checks }) => `<p class="ed-note">${esc(W.checks.note)}</p><ul class="cn-proves">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${icon(c.ok ? 'check-circle' : 'alert', c.ok ? 'tone-ok' : 'tone-warn')}<span>${esc(fill(W.checks[c.id][c.ok ? 'ok' : 'no'], c.found))}</span></li>`).join('')}</ul>`,
   'note-bind': ({ W, dec }) => `<p class="ed-note">${esc(dec.bind ? fill(W.bind.note, { command: dec.command, id: dec.id }) : fill(W.bind.noteProvider, { id: dec.id, by: dec.providerOf.declaration, step: dec.providerOf.step }))}</p>`,
   digest: ({ D, W, dec }) => `<div class="fld"><span>${esc(W.bind.digest)}</span>${inlineOf(D, digestOf(dec))}</div>`,

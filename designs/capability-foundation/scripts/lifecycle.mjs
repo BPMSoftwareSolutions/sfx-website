@@ -68,18 +68,24 @@ export function data() {
     for (const w of r.work) {
       const cap = /data\/sej\/([a-z0-9-]+)\.json/.exec(JSON.stringify(w.sej ?? []))?.[1];
       if (cap) d.capOf[r.id + '/' + w.key] = cap;
-      for (const k of ['sej', 'spec', 'fixtures']) if (w[k]) w[k] = resolve(w[k]);
+      // A spec or fixtures kept in an SEJ source are named by the source, read once into d.sources; a .feature is read whole.
+      const byId = (v) => (/data\/sej\/[a-z0-9-]+\.json$/.test(v?.$ref ?? '') ? { source: at(v.$ref).id } : resolve(v));
+      if (w.sej) w.sej = resolve(w.sej);
+      if (w.spec) w.spec = w.spec.map((x) => ({ before: byId(x.before), after: byId(x.after) }));
+      if (w.fixtures) w.fixtures = w.fixtures.map(byId);
     }
   // Every capability's feature spec, read where it's kept: its SEJ source's own, else the API catalogue's, this design's or circuit
   // maintenance's data/features/<id>.feature. Its SEJ is the kept source, else the one its spec scaffolds, each outcome selected as the
   // runs wrote it (a selection of its own, or the whole selection answering the outcome).
-  d.sources = Object.fromEntries([...kept].flatMap(([f, x]) => (/data\/sej\/[a-z0-9-]+\.json$/.test(f) ? [[x.id, x]] : [])));
+  const own = Object.fromEntries([...kept].flatMap(([f, x]) => (/data\/sej\/[a-z0-9-]+\.json$/.test(f) ? [[x.id, x]] : [])));
+  // Each source is carried once, its spec in d.specs.
+  d.sources = Object.fromEntries(Object.entries(own).map(([id, { feature, ...x }]) => [id, x]));
   d.specs = {};
   for (const id of new Set([...d.uses.uses.map((u) => u.subject.id), ...Object.keys(d.sources), 'capability-lifecycle'])) {
     const file = ['api-catalogue-maintenance', 'capability-foundation', 'circuit-maintenance']
       .map((x) => '../' + x + '/data/features/' + id + '.feature')
       .find((p) => fs.existsSync(new URL(p, root)));
-    const spec = d.sources[id]?.feature ?? (file && featureOfGherkin(fs.readFileSync(new URL(file, root), 'utf8')).spec);
+    const spec = own[id]?.feature ?? (file && featureOfGherkin(fs.readFileSync(new URL(file, root), 'utf8')).spec);
     if (!spec) continue;
     d.specs[id] = spec;
     if (d.sources[id]) continue;
@@ -87,11 +93,13 @@ export function data() {
         id === 'capability-lifecycle'
           ? Object.entries(d.lifecycle.selects).map(([k, after]) => ({ at: '/outcomes/' + k + '/when', after }))
           : Object.values(d.runs).flatMap((r) => (r.subject.id === id ? r.work.flatMap((w) => w.sej ?? []) : [])),
-      src = undecidedOf(spec, scaffoldSej(scaffoldOfFeature(spec))).source,
+      src = written.length && undecidedOf(spec, scaffoldSej(scaffoldOfFeature(spec))).source,
       whole = written.findLast((x) => x.at === '/then/selection')?.after;
+    // A capability no run writes SEJ for keeps none here, and nothing is said of where its spec and its SEJ disagree.
+    if (!src) continue;
     for (const o of src.outcomes)
       o.when = written.findLast((x) => x.at.endsWith('/' + o.id + '/when'))?.after ?? (whole && spec.outcomes.every((y) => !y.decidedBy) ? { op: 'equals', left: whole, right: { op: 'literal', value: o.id } } : o.when);
-    d.sources[id] = { ...src, feature: spec };
+    d.sources[id] = src;
   }
   d.paths = Object.fromEntries(
     [

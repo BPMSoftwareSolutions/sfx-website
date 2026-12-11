@@ -2,7 +2,7 @@
 //   Plays every beat of each scene (all of them, or the use cases named) in the scene player, pressing Next at double speed, so the
 //   cursor has to find and press every part each beat names as a person would. Reports a beat whose part the cursor can't find, a page
 //   error, and how each scene ends; exits 1 on any. With --out it keeps a screenshot of each scene's third beat and of every beat that
-//   stuck. One browser, one local server, both stopped at the end.
+//   stuck (--at <n>: the nth beat instead of the third). One browser, one local server, both stopped at the end.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,8 @@ import { review } from './serve.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2),
   out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null,
-  named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--out');
+  at = args.includes('--at') ? +args[args.indexOf('--at') + 1] : 3,
+  named = args.filter((a, i) => !a.startsWith('--') && !['--out', '--at'].includes(args[i - 1]));
 if (out) fs.mkdirSync(out, { recursive: true });
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const ids = named.length ? named : read('data/uses.json').uses.map((u) => u.id);
@@ -50,7 +51,7 @@ try {
       const ok = await p
         .until(`document.querySelector('.player').dataset.at==='${k + 1}' && !document.querySelector('.player').dataset.busy`, 20000)
         .catch(() => false);
-      if (k === 2) await shot(p, id + '-3');
+      if (k === at - 1) await shot(p, id + '-' + at);
       if (!ok || p.errors.length > before) {
         bad++;
         console.log('  ', id, 'beat', k + 1, ok ? '' : 'stuck', p.errors.slice(before).join(' | ').slice(0, 300));

@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-held",
   "use": "pickup",
-  "digest": "sha256:707ceea2114ee06bb97948e99f7ba41d192586ad853b84e76b252ba4c300639d",
+  "digest": "sha256:2b66b28ad01a087f9074d24205682675c51aa79710cf5d981ab931cb8e20bc16",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -80,7 +80,7 @@
       "receipt": {
         "id": "r-specify",
         "kind": "specification-receipt.v1",
-        "digest": "sha256:c838a63238fa99a185413d39c2525199978b77d7e33fa7b43c120aec04fdfb1b",
+        "digest": "sha256:28efa669c2aef856a7c83446670da7334276641f85c9c7cebb6e68649c887f6a",
         "previous": "sha256:7273c75e86e7d52ac12dae1dd2fe9c78da0228a9bd40a8b5e1a71a9720cb851b"
       }
     },
@@ -98,8 +98,8 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:117017d6c75c14b2c7bd461c5734b0b4350858481841648e1eb841fd6c7f5ca2",
-        "previous": "sha256:c838a63238fa99a185413d39c2525199978b77d7e33fa7b43c120aec04fdfb1b"
+        "digest": "sha256:241a7db6e62bc91086968e2d3254aa7f334f3c8e6dc636c780361c74825688e0",
+        "previous": "sha256:28efa669c2aef856a7c83446670da7334276641f85c9c7cebb6e68649c887f6a"
       }
     },
     {

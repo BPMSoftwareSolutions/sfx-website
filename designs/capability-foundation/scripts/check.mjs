@@ -10,13 +10,16 @@ import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { data, read, validator } from './lifecycle.mjs';
 import { fold } from '../js/fold.js';
-import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf, useScene } from '../js/view.js';
+import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf, useScene, findingsOf } from '../js/view.js';
+import { gherkinOf, featureOfGherkin, specOfPart } from '../../circuit-maintenance/js/feature.js';
+import fs from 'node:fs';
 const d = data(),
   L = d.lifecycle,
   V = validator(),
   s = initial(d),
   root = main(d),
   c = d.circuits[root];
+const R0 = (r, key) => r.work.find((w) => w.key === key);
 const check = (name, x) => {
   const test = V(name);
   assert(test(x), name + ' ' + JSON.stringify(test.errors));
@@ -185,6 +188,20 @@ for (const r of Object.values(d.runs)) {
     assert.equal(r.answer.digest, d.answers[r.id].digest);
   }
 }
+// The specs this design keeps (data/features) read back from their own Gherkin and hold the feature-spec contract; every capability a run
+// specifies has one; every fixture a work runs ends where it's declared; every revealed part has its piece of the spec.
+for (const f of fs.readdirSync(new URL('../data/features/', import.meta.url))) {
+  const text = fs.readFileSync(new URL('../data/features/' + f, import.meta.url), 'utf8'),
+    { spec } = featureOfGherkin(text);
+  assert.equal(gherkinOf(spec), text, f);
+}
+for (const r of Object.values(d.runs)) {
+  if (r.stages.some((x) => x.stage === 'specify')) assert(d.specs[r.subject.id], r.id + ' specifies a capability with no spec');
+  for (const w of r.work) {
+    for (const x of w.fixtures ?? []) for (const run of viewOf(d, { ...initial(d), run: r.id, through: w.key, modal: 'fixtures:' + w.key }).dialog.runs) assert(run.run.holds, r.id + '/' + w.key + ' ' + run.run.label);
+    for (const x of w.spec ?? []) assert(x.after.source ? d.specs[x.after.source] : x.after.story, r.id + '/' + w.key + ' changes a spec it cannot read');
+  }
+}
 const digest = new Map(),
   encountered = new Set(),
   speech = read('../../src/policy/video-production.json').speech.rules;
@@ -234,10 +251,14 @@ for (let i = 0; i <= beats.length; i++) {
       lit.map((x) => x.id),
       r.end.states,
     );
+  if (v.dialog?.reveal && d.specs[v.dialog.reveal.cap]) assert(specOfPart(d.specs[v.dialog.reveal.cap], v.dialog.reveal.part), u.id + ' beat ' + i + ' reveals no spec');
+  if (v.dialog?.is === 'spec') assert.equal(v.dialog.gherkin, gherkinOf(d.specs[v.dialog.cap]));
+  if (v.strip && R0(r, s.through)?.spec) assert(v.strip.view.spec || v.strip.view.telemetry || R0(r, s.through).spec.every((x) => JSON.stringify(x.before) === JSON.stringify(x.after)), u.id + ' beat ' + i + ' changes a spec the strip doesn’t show');
   digest.set(u.id + '#' + v.player.beat, 'sha256:' + sha256(JSON.stringify(v)));
 }
 assert(endedRun(d, s), u.id);
 assert.equal(d.runs[s.run].end.outcome, 'FULFILLED', u.id);
+if (d.specs[u.subject.id] && d.sources[u.subject.id]) assert(!findingsOf(d, u.subject.id).some((x) => d.engine.sej.feature.rules[x.rule].level === 'block'), u.id + ' ends with a block-level spec finding');
 }
 for (const r of Object.values(d.runs))
   for (const x of r.executions.slice(1))

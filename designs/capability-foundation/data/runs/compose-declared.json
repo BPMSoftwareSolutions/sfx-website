@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-declared",
   "use": "compose",
-  "digest": "sha256:a2f02c1573087de97de42349c172e49a58727ba6268ad45a183b252fadcdc1d4",
+  "digest": "sha256:eb3e98282a1ab42383221ea3fbe4e8f7165ee43bf1f91320bd67080ec69f79b9",
   "follows": {
     "run": "compose-held",
     "from": "validate",
-    "digest": "sha256:8ac3d590eed129e6b055c438113de3828467d7fc22d1e266a100ee90f18e5511"
+    "digest": "sha256:dc032dd695428b224f46c752d31d9d1f649f6b4ede99a554064f9f9204fc2c3d"
   },
   "subject": {
     "kind": "capability",
@@ -247,7 +247,7 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:eb29da414020e5753f7922f1b61005190e98275f9ad748af29b46313b12f0566",
+        "digest": "sha256:07c3ef3021ce43cfe3f179e700e783365b71e8f6244f439b1108ebff3017839c",
         "previous": "sha256:7da938d4aa5ad016fe63fb29d68e8f98a314611a5abeeb3c2603bd36024ff79b"
       }
     },
@@ -265,8 +265,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:6cc7b52b03afe60bb9547da76b39d20efc7e0cea5287c0bfcfd08ed8e0b58aa1",
-        "previous": "sha256:eb29da414020e5753f7922f1b61005190e98275f9ad748af29b46313b12f0566"
+        "digest": "sha256:1d8498f11d9851a5f5548c0be5063f32f47c0c2d9713b5d9bbc94abd9dd02e7a",
+        "previous": "sha256:07c3ef3021ce43cfe3f179e700e783365b71e8f6244f439b1108ebff3017839c"
       }
     }
   ],

@@ -71,7 +71,7 @@
       "beats": [
         {
           "id": "author",
-          "say": "author-capability is how OV3 declares what it builds. The editor fills in the authoring shape: compile, compose, mint the digests, check it's complete, then store-declaration. Nothing in it calls an estate writer. The SEJ of its circuit is open. It composes the declaration, works out its digest from the canonical form, and checks it names itself.",
+          "say": "author-capability is how OV3 declares what it builds. The editor fills in the authoring shape and writes its feature spec from the template. It compiles and composes the declaration, mints the digests and checks it's complete, then hands it to the store. Nothing in it calls an estate writer.",
           "do": [
             {
               "click": "need:author-capability"
@@ -593,7 +593,7 @@
         },
         {
           "id": "authoring",
-          "say": "The declaration, whole: what it's given, what it answers and the port it runs through. The writer's own SEJ is stored in the declaration. It composes the write request from what it is given, and the first outcome whose test holds is chosen. The example selects written.",
+          "say": "The writer begins from its feature spec, with four inputs, the write port and three outcomes. Then the declaration comes whole, with the writer's own expressions stored in it. It composes the write request from what it's given, and the first outcome whose test holds is chosen. The example selects written.",
           "do": [
             {
               "click": "act:author"

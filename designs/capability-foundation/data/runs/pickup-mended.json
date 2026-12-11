@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-mended",
   "use": "pickup",
-  "digest": "sha256:6a9b9e9c8d114f4c5dd41fdf69261ce1074a343f960f5a7a3d1cb204bbdc9e15",
+  "digest": "sha256:c4e53763a42c7a4818f12bd46cccbbc7e434c8a0efd1479ed73e83fd78ba6c3d",
   "follows": {
     "run": "pickup-held",
     "from": "validate",
-    "digest": "sha256:707ceea2114ee06bb97948e99f7ba41d192586ad853b84e76b252ba4c300639d"
+    "digest": "sha256:2b66b28ad01a087f9074d24205682675c51aa79710cf5d981ab931cb8e20bc16"
   },
   "subject": {
     "kind": "capability",
@@ -102,8 +102,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:712fcf2379c19460ce20d3ed2bb484c30442bd26831a5b7315631dbbf0f3c3a9",
-        "previous": "sha256:117017d6c75c14b2c7bd461c5734b0b4350858481841648e1eb841fd6c7f5ca2"
+        "digest": "sha256:5e01f83c401707358c6f96a5f7520a983b066b4c2974cf2e1c28f0b693f4a782",
+        "previous": "sha256:241a7db6e62bc91086968e2d3254aa7f334f3c8e6dc636c780361c74825688e0"
       },
       "beat": "coding-agent/pickup#edited"
     },
@@ -121,8 +121,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:fc1ed125c74b36844269fee37b5cf3d517878730f6f30fc0b0576a6a535c1194",
-        "previous": "sha256:712fcf2379c19460ce20d3ed2bb484c30442bd26831a5b7315631dbbf0f3c3a9"
+        "digest": "sha256:0191b2ec8a0d4cafabf364ff031b8286314d1c51ec17bc9efcfa4b84bf528301",
+        "previous": "sha256:5e01f83c401707358c6f96a5f7520a983b066b4c2974cf2e1c28f0b693f4a782"
       }
     },
     {
@@ -140,8 +140,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:3968994965a92c1d9df0f456646c18f9e18693fa491ab42e2c7d48cbef243c00",
-        "previous": "sha256:fc1ed125c74b36844269fee37b5cf3d517878730f6f30fc0b0576a6a535c1194"
+        "digest": "sha256:962cfee8212bfd51fd19ec77fda8333413c94fcf5dbf0d472d0523b6aa8742c8",
+        "previous": "sha256:0191b2ec8a0d4cafabf364ff031b8286314d1c51ec17bc9efcfa4b84bf528301"
       }
     },
     {
@@ -159,8 +159,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:09735fc8a235d440094eb0027ca92dd9c8f67d6c65a116496f2f0ea8e2f3f3f2",
-        "previous": "sha256:3968994965a92c1d9df0f456646c18f9e18693fa491ab42e2c7d48cbef243c00"
+        "digest": "sha256:985dfcc25622a00c82ae5a49b5a43e39e0dfb0d82018dd4caacee885114dfdcf",
+        "previous": "sha256:962cfee8212bfd51fd19ec77fda8333413c94fcf5dbf0d472d0523b6aa8742c8"
       }
     },
     {
@@ -188,8 +188,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:ae71f9c66625334d65e0003c58e27136c5908c5e5d0720692914a0ac034512c7",
-        "previous": "sha256:09735fc8a235d440094eb0027ca92dd9c8f67d6c65a116496f2f0ea8e2f3f3f2"
+        "digest": "sha256:e3329c628278cb30ae7c2e75986dfdc1e1910f27e40e296d882fcdf5b226c7f0",
+        "previous": "sha256:985dfcc25622a00c82ae5a49b5a43e39e0dfb0d82018dd4caacee885114dfdcf"
       }
     },
     {
@@ -208,8 +208,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:11c62cb9df80cdb85a14328b68802765439335bb4246656f6ee729790a910306",
-        "previous": "sha256:ae71f9c66625334d65e0003c58e27136c5908c5e5d0720692914a0ac034512c7"
+        "digest": "sha256:071f998fce5076ac3cc11a24eb8f07d215a20914c531c4d2e0d28cdfba1ccd32",
+        "previous": "sha256:e3329c628278cb30ae7c2e75986dfdc1e1910f27e40e296d882fcdf5b226c7f0"
       }
     },
     {
@@ -227,8 +227,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:8d50c8da8cab9540fda946fed32426be85f7aaabcea3dcdce13d0a7e19a30839",
-        "previous": "sha256:11c62cb9df80cdb85a14328b68802765439335bb4246656f6ee729790a910306"
+        "digest": "sha256:e27328f22ed6a9cff60ce8d5d974a50b89202ca3c3ba54b175bfc3933108af6b",
+        "previous": "sha256:071f998fce5076ac3cc11a24eb8f07d215a20914c531c4d2e0d28cdfba1ccd32"
       },
       "beat": "coding-agent/pickup#ran"
     }

@@ -13,7 +13,7 @@
  */
 import { esc, cut } from './draw.js';
 import { fill, itemOf, findingsOf, blankOf, apply, stage } from './model.js';
-import { btn, icon } from './lens.js';
+import { btn, gherkinFileOf, icon } from './lens.js';
 import { configurationOf } from './declaration.js';
 import { preview } from './sej.js';
 import { codeOf } from '../../coding-agent/js/syntax.js';
@@ -205,12 +205,8 @@ function reuseOf(S, D, s) {
   }).join('')}</div>`;
 }
 
-/** The feature, written up in Gherkin as the specification holds it. @param {any} D @param {any} spec */
-function featureOf(D, spec) {
-  const G = D.surface.agent.gherkin, f = spec.feature;
-  const step = (/** @type {string} */ line) => { const [k, ...rest] = line.split(' '); return `<p class="gk-step"><b class="gk-k">${esc(k)}</b> ${esc(rest.join(' '))}</p>`; };
-  return `<div class="ag-feature"><p class="gk-head"><b class="gk-k">${esc(G.feature)}:</b> ${esc(f.title)}</p>${f.narrative.map((/** @type {string} */ l) => `<p class="gk-say">${esc(l)}</p>`).join('')}${f.scenarios.map((/** @type {any} */ sc) => `<div class="gk-sc"><p class="gk-head"><b class="gk-k">${esc(G.scenario)}:</b> ${esc(sc.title)}${sc.outcome ? ` <span class="gk-out">${esc(sc.outcome)}</span>` : ''}</p>${sc.steps.map(step).join('')}</div>`).join('')}</div>`;
-}
+/** The feature the agent writes first, in Gherkin: the capability's canonical spec (data/features), in colour beside its outline. @param {any} D @param {any} spec */
+const featureOf = (D, spec) => `<div class="ag-feature">${gherkinFileOf(D, D.features?.[spec.capability.id] ?? '')}</div>`;
 
 /** Each step's provider binding: what it calls, through which kind, with what its request is composed from. @param {any} D @param {any} spec */
 function bindingsOf(S, D, s, spec) {

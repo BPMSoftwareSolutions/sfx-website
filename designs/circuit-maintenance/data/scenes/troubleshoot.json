@@ -394,6 +394,21 @@
               "click": "cancel"
             }
           ]
+        },
+        {
+          "id": "spec-link",
+          "say": "Its selection opens beside its new row in the spec. The spec now names all seven outcomes the circuit declares, and it flags that none of them says what it means. Only the model capability's owner can say that, so each stays a warning for them.",
+          "do": [
+            {
+              "click": "variant:RESPONSE_FORMAT_NOT_SATISFIED"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
         }
       ]
     },
