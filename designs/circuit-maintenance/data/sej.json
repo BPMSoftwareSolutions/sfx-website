@@ -272,6 +272,7 @@
     "provider-library",
     "provider-scraper",
     "provider-service",
-    "kernels"
+    "kernels",
+    "agent"
   ]
 }

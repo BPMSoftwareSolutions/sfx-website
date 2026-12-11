@@ -8,7 +8,7 @@
  * by its digest; a command is retired by activating a catalogue without it; each answers a receipt. Edits, staging and runs are the circuit
  * maintenance design's own (its js/model.js), so a change here is the same datum as a change there. Pure; nothing here names a command.
  */
-import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../circuit-maintenance/js/model.js';
+import { apply, estateOf, fillAll, get, live, runOf, settle, stage } from '../../circuit-maintenance/js/model.js';
 import { sha256 } from './sha256.js';
 import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { commandRun, declOf, digestOf, fixtureRun } from './declare.js';
@@ -126,10 +126,10 @@ export function edit(S, edits, D) {
 /** A new command from a template: its circuit, named by the digest of what it holds, and its record. @param {any} D @param {any} v the form: id, target, domain, method, path, callers, and the fixtures it comes with */
 export function newCommandOf(D, v) {
   const T = D.kinds.templates.find((/** @type {any} */ t) => t.id === v.template) ?? D.kinds.templates[0];
-  // A template kept as SEJ (its source) is the command's source filled; its circuit is what circuit maintenance's circuitDocOfSej resolves it into.
-  const source = T.source ? fillAll(clone(T.source), { id: v.id, target: v.target }) : null;
-  const c = source ? circuitDocOfSej(source, { derives: D.engine.sej.derives, ...D.kinds.engine.drawn }) : fillAll(clone(T.circuit), { id: v.id, target: v.target });
-  if (!source) c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
+  // A template is the command's source, filled; its circuit is what circuit maintenance's circuitDocOfSej resolves it into.
+  // Only its {id} and {target}: an expression's own placeholders (a format's {h}) are the expression's, kept as written.
+  const source = JSON.parse(JSON.stringify(T.source).replaceAll('{id}', v.id).replaceAll('{target}', v.target));
+  const c = circuitDocOfSej(source, { derives: D.engine.sej.derives, ...D.kinds.engine.drawn });
   const file = fillAll(D.kinds.document, { id: v.id, domain: v.domain });
   const record = {
     id: v.id, domain: v.domain, route: v.path ? { method: v.method, path: v.path } : null, callers: v.callers, meaning: c.words.intent, telemetry: null, timeout: null,

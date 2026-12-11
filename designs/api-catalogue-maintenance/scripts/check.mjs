@@ -116,9 +116,9 @@ const K = D.kinds;
     if (!v(circuit)) for (const e of v.errors ?? []) found.push(`template ${t.id}${e.instancePath}: ${e.message}`);
     const vs = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json'));
     const { source } = newCommandOf(D, { template: t.id, id: 'a-new-command', target: D.estate[0], domain: Object.keys(K.domains)[0], method: K.methods[0], path: '/a/new/command', callers: ['user'] });
-    if (source && !vs(source)) for (const e of vs.errors ?? []) found.push(`template ${t.id}'s source${e.instancePath}: ${e.message}`);
+    if (!vs(source)) for (const e of vs.errors ?? []) found.push(`template ${t.id}'s source${e.instancePath}: ${e.message}`);
   }
-  report(`a new command's circuit, from each of the ${K.templates.length} templates, holds the circuit contract, and a template kept as SEJ holds the sej-source contract once filled`, found);
+  report(`a new command's circuit, from each of the ${K.templates.length} templates, holds the circuit contract, and its source holds the sej-source contract once filled`, found);
 }
 
 // ------------------------------------------------------------------ glyphs
@@ -236,7 +236,7 @@ const K = D.kinds;
         const T = K.templates.find((/** @type {any} */ x) => x.id === m.template), target = m.target ?? T.calls;
         if (!D.estate.includes(target) && !D.needed.includes(target)) found.push(`${C.id}: ${m.id} answers from ${target}, which neither the estate nor a need declares`);
         if (!K.domains[m.domain] || !C.domains.includes(m.domain)) found.push(`${C.id}: ${m.id}'s domain ${m.domain} is not one of its domains in kinds.json`);
-        const variants = (T.source?.outcomes ?? T.circuit?.then.variants ?? []).map((/** @type {any} */ v) => v.id);
+        const variants = T.source.outcomes.map((/** @type {any} */ v) => v.id);
         for (const f of m.fixtures) if (!variants.includes(f.outcome)) found.push(`${C.id}: ${m.id}'s fixture ends at ${f.outcome}, which its template's circuit cannot`);
       }
       if (m.kind === 'foundation' && !C.contracts[m.contract]) found.push(`${C.id}: ${m.id} adds to no contract ${m.contract}`);
@@ -409,12 +409,17 @@ const createdBy = (source) => {
         const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text), written = b.sej.filter((/** @type {any} */ e) => e.step || e.outcome).map(typed);
         if (texts.join('\u0000') !== written.join('\u0000')) bad.push(`beat ${b.id}: what it types or pastes is not its edits' expressions`);
       }
+      // A source a scene starts from for a circuit read from sfx-api is that circuit's operations as read: each naming the port it calls, holding no expression.
+      for (const [k, src] of Object.entries(scene.sejWorld ?? {})) {
+        const c = D.circuits[k];
+        if (c && JSON.stringify(/** @type {any} */ (src).steps) !== JSON.stringify(c.operations.map((/** @type {any} */ o) => ({ name: o.name, provider: o.provider })))) bad.push(`its source for ${k} is not that circuit's operations as read`);
+      }
       // Every circuit a beat adds from a template kept as SEJ is written first: the beat creates its source, and the circuit the screens hold is
       // exactly what circuitDocOfSej resolves that source into.
       for (const [i, b] of beats.entries()) {
         const was = i ? after[beats[i - 1].id] : startOf(D, scene), now = after[b.id], world = worldAt(scene, i + 1);
         for (const k of Object.keys(now.E.circuits).filter((x) => !was.E.circuits[x])) {
-          const tpl = K.templates.find((/** @type {any} */ t) => t.source && templateOf(D, now.E.circuits[k]) === t);
+          const tpl = templateOf(D, now.E.circuits[k]);
           if (!tpl) continue;
           if (!b.sej?.some((/** @type {any} */ e) => e.source === k && e.create)) { bad.push(`beat ${b.id} adds ${k} and creates no source for it`); continue; }
           const held = JSON.stringify(now.E.circuits[k], (key, v) => (key === '_state' || key === '_edits' ? undefined : v));

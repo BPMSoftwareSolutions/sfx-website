@@ -83,7 +83,7 @@
         },
         {
           "id": "author-added",
-          "say": "Its two fixtures author the dividend check and the run-executed capability, and each ends AUTHORED. Add it. On the fixture the SEJ selects the authored outcome, and what selects each outcome is shown.",
+          "say": "Add the authoring command, with its two fixtures. Its expressions are written first, and the circuit is drawn from them. The two requests, the composer, the estate's store and the steps that mint and check the digest all come from those expressions.",
           "do": [
             {
               "click": "ok"
@@ -131,7 +131,7 @@
                         },
                         "digest": {
                           "op": "format",
-                          "template": "sha256:",
+                          "template": "sha256:{h}",
                           "values": {
                             "h": {
                               "op": "sha256",

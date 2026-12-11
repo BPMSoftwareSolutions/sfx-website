@@ -315,7 +315,18 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     }
     return v;
   };
-  const declOf = (/** @type {any} */ E, /** @type {string} */ cap) => { try { return E.circuits[cap] && live(E.circuits[cap]) ? sejView(withNamed(declarationOf(E, D, cap), E.circuits[cap]), D) : null; } catch { return null; } };
+  // A declaration is worked out from its circuit and the estate's roles (js/declaration.js), and an edit replaces only what it changes, so each
+  // is worked out once for each circuit and roles it is read from, not again on every action of every scene.
+  /** @type {WeakMap<any, WeakMap<any, any>>} */ const declared = new WeakMap(), NO_ROLES = {};
+  const declOf = (/** @type {any} */ E, /** @type {string} */ cap) => {
+    const c = E.circuits[cap];
+    if (!c) return null;
+    let m = declared.get(c);
+    if (!m) declared.set(c, (m = new WeakMap()));
+    const k = E.roles ?? NO_ROLES;
+    if (!m.has(k)) { let v = null; try { v = live(c) ? sejView(withNamed(declarationOf(E, D, cap), c), D) : null; } catch { v = null; } m.set(k, v); }
+    return m.get(k);
+  };
   const wordsOfChange = /\b(expression|request|selection|selects|reads)\b[^.]*\b(now|changes?|changed|rewritten|becomes|swap(?:ped)?|mended|replaced|cut down)\b|\bnow (reads|selects|answers|carries|calls)\b/i;
   for (const id of D.story.scenes) {
     const found = [];
@@ -327,7 +338,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       for (const a of b.do) {
         const S0 = S;
         S = act(S0, a, D);
-        const caps = Object.keys(S.E.circuits).filter((c) => { const x = declOf(S0.E, c), y = declOf(S.E, c); return y && JSON.stringify(x) !== JSON.stringify(y); });
+        const caps = S.E === S0.E ? [] : Object.keys(S.E.circuits).filter((c) => { const x = declOf(S0.E, c), y = declOf(S.E, c); return y && x !== y && JSON.stringify(x) !== JSON.stringify(y); });
         if (!caps.length) { if (S.strip !== S0.strip) found.push(`beat ${i + 1} (${b.id}): the strip changed with no declaration changed`); continue; }
         changed = true;
         const strip = S.strip;
@@ -443,7 +454,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 // ------------------------------------------------------------------ the expressions come first: they create the circuit
 {
   const { circuitOfSej, circuitDocOfSej, bindAsProvider, scaffoldSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
-  const { writtenOf, sourceOfWritten, newScaffoldOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+  const { writtenOf, sourceOfWritten, newScaffoldOf, circuitOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
   // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
   const FIRST = ['sej', 'kernels', 'compose', 'provider-cloud', 'provider-library', 'provider-scraper', 'provider-service', 'troubleshoot'];
@@ -460,7 +471,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   for (const id of FIRST) {
     const found = [];
     let S = initial(D, D.scenes[id].start);
-    let made = 0, drawn_ = 0, bindings_ = 0;
+    let made = 0, drawn_ = 0, bindings_ = 0, kerneled_ = 0;
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) {
         const S0 = S;
@@ -528,11 +539,19 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
           }
           bindings_ += bound;
           const html = view(S, D);
+          // A provider whose port declares an entry in a language is drawn wired to that language's kernel.
+          for (const pt of (S.E.providers?.ports ?? []).filter(live).filter((/** @type {any} */ x) => x.entries?.length && want.providers.some((/** @type {any} */ p) => p.id === x.provider))) {
+            const k = D.kernels.kernels.find((/** @type {any} */ x) => x.language === pt.entries[0].language);
+            if (!k) { found.push(`beat ${i + 1} (${b.id}): provider ${pt.provider} runs in ${pt.entries[0].language}, which no kernel runs`); continue; }
+            kerneled_ += 1;
+            const lay = circuitOf(S, D).lay;
+            if (!html.includes(`data-t="kernel:${k.id}"`) || !lay.wires.some((/** @type {any} */ w) => w.kind === 'kernel' && w.from === `provider:${pt.provider}` && w.to === `kernel:${k.id}`)) found.push(`beat ${i + 1} (${b.id}): provider ${pt.provider} is not drawn wired to the ${k.id} kernel its ${pt.entries[0].language} entry names`);
+          }
           for (const t of [...want.operations.map((/** @type {any} */ o) => `operation:${o.name}`), ...want.slots.map((/** @type {any} */ s) => `slot:${s.id}`), ...want.providers.map((/** @type {any} */ p) => `provider:${p.id}`), ...want.then.variants.map((/** @type {any} */ v) => `variant:${v.id}`)]) if (!html.includes(`data-t="${t}"`)) found.push(`beat ${i + 1} (${b.id}): ${t} is not drawn`);
         }
       }
     }
-    report(`scene ${id}: the circuit drawn is circuitDocOfSej of what is saved (${drawn_} drawings, ${bindings_} bindings each as bindAsProvider makes it), every step, slot, provider and outcome of it a part on the screen`, found);
+    report(`scene ${id}: the circuit drawn is circuitDocOfSej of what is saved (${drawn_} drawings, ${bindings_} bindings each as bindAsProvider makes it, ${kerneled_} providers wired to the kernel their language names), every step, slot, provider and outcome of it a part on the screen`, found);
     report(`scene ${id}: the expressions come first, ${made} steps and outcomes each made by saving the expression that writes it, and the circuit is what circuitOfSej draws from them`, [...found, ...(made ? [] : ['it makes no step or outcome'])]);
   }
 }

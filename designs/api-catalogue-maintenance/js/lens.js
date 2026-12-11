@@ -276,8 +276,7 @@ export function editorOf(S, D, o = {}) {
     if (draft) {
       // A template kept as SEJ: what the last thing typed or chosen did to the new command's source, by the shared strip (its source before it, against now).
       const was = (() => { try { const w = JSON.parse(f['#was'] ?? 'null'); return w ? newCommandOf(D, { template: w.template, id: String(w.id ?? '').trim(), target: String(w.target ?? '').trim(), domain: f.domain, method: f.method, path: '', callers: [] }).source : null; } catch { return null; } })();
-      const trial = trialOfCircuit(D, draft.circuit);
-      body.push(draft.source ? `<div class="fld sej" data-sej>${stripsOf(D, was ? { [draft.record.id]: was } : {}, { [draft.record.id]: draft.source })}</div>` : sejOf(D, { program: programOfCircuit(draft.circuit), input: trial.input, answers: trial.answers, handed: tpl.handed }));
+      body.push(`<div class="fld sej" data-sej>${stripsOf(D, was ? { [draft.record.id]: was } : {}, { [draft.record.id]: draft.source })}</div>`);
     }
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
     if (would.length) body.push(`<p class="ed-note">${icon('alert')}${esc(W.new.found)}</p>`, wouldList(D, would));

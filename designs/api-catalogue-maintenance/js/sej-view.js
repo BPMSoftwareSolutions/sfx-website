@@ -47,7 +47,7 @@ export function programOfDeclaration(d) {
 }
 
 /** The template a circuit stands on: the one whose steps carry its step names, in order. @param {any} D @param {any} c */
-export const templateOf = (D, c) => D.kinds.templates.find((/** @type {any} */ t) => (t.circuit ?? circuitDocOfSej(t.source, { derives: D.engine.sej.derives })).operations.map((/** @type {any} */ o) => o.name).join() === (c?.operations ?? []).map((/** @type {any} */ o) => o.name).join()) ?? null;
+export const templateOf = (D, c) => D.kinds.templates.find((/** @type {any} */ t) => circuitDocOfSej(t.source, { derives: D.engine.sej.derives }).operations.map((/** @type {any} */ o) => o.name).join() === (c?.operations ?? []).map((/** @type {any} */ o) => o.name).join()) ?? null;
 
 /** A template's trial with the circuit's own id and target filled. @param {any} D @param {any} c */
 export function trialOfCircuit(D, c) {

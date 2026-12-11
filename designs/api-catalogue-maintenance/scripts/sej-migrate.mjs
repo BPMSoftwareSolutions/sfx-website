@@ -20,7 +20,8 @@
  * The other scenes are replayed through the screens (js/scene.js act, the code the player runs), and each beat that adds a command made
  * from a template kept as SEJ (data/kinds.json templates[].source) carries a `create` of that command's source, filled as the screens fill
  * it (js/model.js newCommandOf, from the editor's own commit); a beat that authors a capability whole through the catalogue (an authored
- * make) carries a `create` of its source. With --move, an authored make's SEJ moves into data/sej too: an invocation step written with no
+ * make) carries a `create` of its source; a beat that retires a command read from sfx-api carries its `drop`, the scene starting with
+ * the command's source as read (each operation, naming the port it calls, with no expression: nothing is invented). With --move, an authored make's SEJ moves into data/sej too: an invocation step written with no
  * request takes the expression of the step before it that composes it, the example is its trial with each answer worked out as the value
  * the call returns, and the make keeps a reference. A template still kept as a circuit becomes its source: each call step's request is the
  * dispatchRequest its request step composes, each other step its own expression, each outcome its selection, its example the template's
@@ -184,6 +185,7 @@ const more = [];
 for (const f of fs.readdirSync(at('data/scenes')).filter((x) => !x.startsWith('declare-'))) {
   const p = `data/scenes/${f}`, scene = read(p), beats = scene.chapters.flatMap((/** @type {any} */ c) => c.beats);
   let S = startOf(D, scene), n = 0;
+  const world = /** @type {Record<string, any>} */ ({});
   for (const b of beats) {
     delete b.sej;
     const edits = [];
@@ -193,13 +195,19 @@ for (const f of fs.readdirSync(at('data/scenes')).filter((x) => !x.startsWith('d
         const r = commitOf(S, D), src = r.add ? newCommandOf(D, r.add).source : null;
         if (src) edits.push({ source: src.id, create: src, note: 'Adding the command writes its source from its template, and its circuit is what that source creates.' });
       }
+      // Retiring a command read from sfx-api: its source is its operations as read, each naming the port it calls and holding no expression.
+      if (a.click === 'ok' && S.editor?.id === 'retire' && D.circuits[S.editor.key]) {
+        const c = D.circuits[S.editor.key];
+        world[c.id] = { id: c.id, given: c.given.fields.map((/** @type {any} */ x) => ({ name: x.name, type: x.type })), steps: c.operations.map((/** @type {any} */ o) => ({ name: o.name, provider: o.provider })), outcomes: [] };
+        edits.push({ source: c.id, drop: true, note: 'Retired: the command leaves the catalogue, and every step it held goes with it.' });
+      }
       if (a.click === 'ok' && m?.kind === 'authored' && m.source) edits.push({ source: m.id, create: m.source, note: 'Authored whole through the catalogue: every expression is written at once.' });
       S = act(S, a, D);
     }
     if (edits.length) { b.sej = edits; n += 1; }
   }
   const { $schema, id, short, title, about, covers, start, chapters, sejWorld: _was, ...rest } = scene;
-  if (n || _was) write(p, { $schema, id, short, title, about, covers, start, ...(n ? { sejWorld: {} } : {}), chapters, ...rest });
+  if (n || _was) write(p, { $schema, id, short, title, about, covers, start, ...(n ? { sejWorld: world } : {}), chapters, ...rest });
   more.push(`${f}: ${n} of ${beats.length} beats carry edits`);
 }
 console.log(more.join('\n'));

@@ -559,8 +559,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "word", "glyph", "about", "calls", "handed", "trial"],
-        "oneOf": [{ "required": ["source"] }, { "required": ["circuit"] }],
+        "required": ["id", "word", "glyph", "about", "calls", "handed", "source", "trial"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
           "word": { "type": "string" },
@@ -582,12 +581,7 @@
           "source": {
             "type": "object",
             "required": ["id", "shape", "given", "steps", "outcomes", "examples"],
-            "description": "What a new command is written as: its SEJ source, its {id} and {target} filled from what is typed; once filled it holds circuit maintenance's sej-source contract (shape `command`), and scripts/check.mjs fills it and holds it. Its circuit is what circuit maintenance's circuitDocOfSej resolves it into with data/sej.json derives, never drawn by this design; creating the command is a `create` edit of it in a scene."
-          },
-          "circuit": {
-            "type": "object",
-            "description": "A template whose SEJ no shape in circuit maintenance's data/sej.json derives draws (author-declaration: two calls, each request composed by a step of its own name): the circuit a new command starts as, its {id}, {name}, {target} and the like filled from what is typed; once filled it holds the circuit maintenance design's circuit contract (scripts/check.mjs fills it and holds it).",
-            "required": ["id", "given", "operations", "providers", "slots", "then"]
+            "description": "What a new command is written as: its SEJ source, its {id} and {target} filled from what is typed; once filled it holds circuit maintenance's sej-source contract (in a shape of its data/sej.json derives: `command` or `author`), and scripts/check.mjs fills it and holds it. Its circuit is what circuit maintenance's circuitDocOfSej resolves it into with data/sej.json derives, never drawn by this design; creating the command is a `create` edit of it in a scene."
           }
         }
       }

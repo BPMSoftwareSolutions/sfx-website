@@ -555,13 +555,26 @@ function foundOf(S, D) {
   return m;
 }
 
+/**
+ * The kernels a circuit is drawn with: data/kernels.json, and for every provider whose port declares an entry in a language, a profile naming
+ * the kernel of that language (its first entry's, when it declares several). @param {any} E @param {any} D
+ */
+export function kernelsOf(E, D) {
+  const K = D.kernels, profiles = { ...K.profiles };
+  for (const p of (E.providers?.ports ?? []).filter(live)) {
+    const e = (p.entries ?? [])[0], k = e && K.kernels.find((/** @type {any} */ x) => x.language === e.language);
+    if (k && !profiles[p.provider]) profiles[p.provider] = { kernel: k.id, entry: e };
+  }
+  return { ...K, profiles };
+}
+
 /** The circuit as drawn now: its layout and its svg. @param {any} S @param {any} D */
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
   const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === S.cap);
   // A capability written as its expressions is drawn as the circuit those expressions create (js/from-sej.js writtenOf).
   const written = writtenOf(S.E, D, S.cap);
-  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true, kernels: D.kernels });
+  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true, kernels: kernelsOf(S.E, D) });
   const last = S.last[S.cap];
   const lights = last ? lightsOf(S.E, D, S.cap, last, null) : new Map();
   const W = D.surface.circuit;

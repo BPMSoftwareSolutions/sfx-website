@@ -1188,7 +1188,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command's circuit and click its compose step. Its expression is revealed in colour, worked out on the fixture, with the call to the capability that isn't served yet.",
+          "say": "Open the command's circuit and click its compose step. It holds no expression of its own, so what it's bound with is revealed in colour, the call to the capability that isn't served yet.",
           "do": [
             {
               "click": "act:open"
@@ -1254,7 +1254,7 @@
         },
         {
           "id": "reveal-pinned",
-          "say": "Open the circuit and click its compose step again. Its call now answers what the declared capability answers on the fixture, revealed in colour, and the digest it's pinned to sits in its binding.",
+          "say": "Open the circuit and click its compose step again. Its binding is revealed in colour, and the digest it's pinned to now sits in it.",
           "do": [
             {
               "click": "act:open"

@@ -13,6 +13,43 @@
     "changes"
   ],
   "start": {},
+  "sejWorld": {
+    "read-api-retained-content-asset": {
+      "id": "read-api-retained-content-asset",
+      "given": [],
+      "steps": [
+        {
+          "name": "prepare",
+          "provider": "sfx-api-content-selection-port.v1"
+        },
+        {
+          "name": "source",
+          "provider": "generic-capability-invocation"
+        },
+        {
+          "name": "receipts",
+          "provider": "sfx-api-content-receipts-port.v1"
+        },
+        {
+          "name": "receipt-source",
+          "provider": "generic-capability-invocation"
+        },
+        {
+          "name": "retained",
+          "provider": "sfx-api-content-retained-reference-port.v1"
+        },
+        {
+          "name": "retained-source",
+          "provider": "generic-capability-invocation"
+        },
+        {
+          "name": "project",
+          "provider": "sfx-api-content-projection-port.v1"
+        }
+      ],
+      "outcomes": []
+    }
+  },
   "chapters": [
     {
       "id": "retire",
@@ -38,10 +75,17 @@
         },
         {
           "id": "staged",
-          "say": "Staged. Its chip stays drawn, marked, until the change set is published.",
+          "say": "Staged. The command leaves with every step it held, and none of them held an expression of its own. Its chip stays drawn, marked, until the change set is published.",
           "do": [
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-api-retained-content-asset",
+              "drop": true,
+              "note": "Retired: the command leaves the catalogue, and every step it held goes with it."
             }
           ]
         },

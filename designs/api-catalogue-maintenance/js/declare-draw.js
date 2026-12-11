@@ -14,10 +14,11 @@ import { codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { picHtml } from './art.js';
-import { commandOf, edit, short } from './model.js';
-import { programOfCircuit, sejOf, trialOfCircuit } from './sej-view.js';
+import { edit, short } from './model.js';
+import { sejOf } from './sej-view.js';
+import { revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
-import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, declBehind, checksOf, commandRun, declOf, declStatus, digestOf, fixtureRun, providersOf } from './declare.js';
+import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, fixtureRun, providersOf } from './declare.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);
@@ -136,19 +137,14 @@ export function runBlockOf(S, D, dec) {
 // ------------------------------------------------------------------ a component of a circuit, opened
 
 /**
- * The SEJ of the circuit component the person clicked (a step, with the steps before it that its preview needs, or an outcome, with its
- * selection), in colour, worked out on the command's fixture the way the kernels evaluate it.
+ * What the circuit component the person clicked holds (a step's expression, an outcome's selection), read from the circuit document itself
+ * by circuit maintenance's revealOfDoc, in colour; a part that holds no expression shows what it is bound with, and says so.
  * @param {any} S @param {any} D @param {string} kind @param {string | null} key
  */
 export function componentSejOf(S, D, kind, key) {
-  const c = S.E.circuits[S.cap], dec = declBehind(D, S.cap), P = programOfCircuit(c), W = D.surface.consumer.declare.component;
-  const trial = trialOfCircuit(D, c);
-  const R = dec ? commandRun(D, c, dec, declStatus(S, dec.id) === 'served') : null;
-  const input = dec ? dec.run.input : commandOf(S.E, S.cap)?.fixtures[0]?.input ?? trial?.input ?? {};
-  const answers = R ? R.answers : trial?.answers ?? {};
-  const at = P.steps.findIndex((s) => s.name === key);
-  const program = kind === 'operation' ? { steps: P.steps.slice(0, at + 1), outcomes: [] } : { steps: P.steps, outcomes: P.outcomes.filter((o) => o.id === key) };
-  return sejOf(D, { program, input, answers, handed: 'run', title: fill(W.title, { part: key ?? '', command: S.cap }) });
+  const W = D.surface.consumer.declare.component, r = revealOfDoc(S.E.circuits[S.cap], `${kind}:${key ?? ''}`);
+  const body = r.expression ? codeOf(D, r.expression) : `${r.binding ? codeOf(D, r.binding) : ''}<p class="ed-note">${icon('info')}${esc(W.none)}</p>`;
+  return `<div class="fld sej" data-sej data-part="${esc(`${kind}:${key ?? ''}`)}"><span>${esc(fill(W.title, { part: key ?? '', command: S.cap }))}</span>${body}</div>`;
 }
 
 // ------------------------------------------------------------------ the circuit the expressions resolve into

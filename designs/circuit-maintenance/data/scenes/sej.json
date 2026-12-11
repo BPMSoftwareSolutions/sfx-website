@@ -122,7 +122,7 @@
     },
     {
       "id": "steps",
-      "title": "Its steps, written in S E J",
+      "title": "Its steps, written as expressions",
       "beats": [
         {
           "id": "read",
@@ -261,7 +261,7 @@
     },
     {
       "id": "outcomes",
-      "title": "Its outcomes, selected by S E J",
+      "title": "Its outcomes, selected by expressions",
       "beats": [
         {
           "id": "light-add",

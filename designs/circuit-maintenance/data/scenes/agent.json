@@ -206,7 +206,7 @@
       "beats": [
         {
           "id": "start",
-          "say": "From here the agent works on its own, the way a coding assistant does. Its panel lists its tasks, what it's working on and every call it makes, and the workbench follows it.",
+          "say": "From here the agent works on its own, the way a coding assistant does. Its first expression creates the capability, with nothing in it yet. Its panel lists its tasks and every call it makes, and the workbench follows it.",
           "do": [
             {
               "turn": "agent"
@@ -215,11 +215,22 @@
               "wait": 1800
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "create": {
+                "id": "check-dividend-safety",
+                "given": [],
+                "steps": [],
+                "outcomes": []
+              }
+            }
+          ]
         },
         {
           "id": "inputs",
-          "say": "It creates the two input fields, the ticker and the list of peers, each from its line of the blueprint.",
+          "say": "Its next expressions add the two inputs, the ticker and the list of peers. Each comes from its line of the blueprint and lands on the input contract.",
           "do": [
             {
               "turn": "agent"
@@ -234,11 +245,37 @@
               "wait": 900
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "given": {
+                "name": "ticker",
+                "type": "string",
+                "schema": {
+                  "pattern": "^[A-Z][A-Z.]{0,9}$",
+                  "description": "The stock symbol as its exchange lists it."
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "given": {
+                "name": "peers",
+                "type": "array",
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Up to ten peer tickers, checked when the verdict is watch or at risk."
+                }
+              }
+            }
+          ]
         },
         {
           "id": "operations",
-          "say": "Then it creates the five operations and binds their providers. That covers the statements reader, a model for the explanation and System One to check it.",
+          "say": "Then its expressions write the five steps. Each one puts a step on the circuit, and the calls bind the statements reader and System One into their slots. A model writes the explanation.",
           "do": [
             {
               "turn": "agent"
@@ -271,7 +308,161 @@
               "wait": 700
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "step": {
+                "name": "fetch-statements",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "executionTarget": {
+                      "op": "literal",
+                      "value": "read-yahoo-financial-statements"
+                    },
+                    "executionNamespace": {
+                      "op": "literal",
+                      "value": "sidefx:capabilities"
+                    },
+                    "executionScenario": {
+                      "op": "literal",
+                      "value": "read-yahoo-financial-statements"
+                    },
+                    "inputType": {
+                      "op": "literal",
+                      "value": "json"
+                    },
+                    "dispatchRequest": {
+                      "op": "object",
+                      "fields": {
+                        "ticker": {
+                          "op": "path",
+                          "from": "input",
+                          "path": "ticker"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "bind": {
+                "step": "fetch-statements",
+                "provider": "read-yahoo-financial-statements"
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "step": {
+                "name": "work-ratios",
+                "expression": {
+                  "op": "object",
+                  "fields": {}
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "step": {
+                "name": "classify-dividend",
+                "expression": {
+                  "op": "object",
+                  "fields": {}
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "step": {
+                "name": "explain-verdict",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "executionTarget": {
+                      "op": "literal",
+                      "value": "ask-model"
+                    },
+                    "executionNamespace": {
+                      "op": "literal",
+                      "value": "sidefx:capabilities"
+                    },
+                    "executionScenario": {
+                      "op": "literal",
+                      "value": "ask-model"
+                    },
+                    "inputType": {
+                      "op": "literal",
+                      "value": "json"
+                    },
+                    "dispatchRequest": {
+                      "op": "object",
+                      "fields": {
+                        "modelRequest": {
+                          "op": "literal",
+                          "value": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
+                        },
+                        "modelRole": {
+                          "op": "literal",
+                          "value": "explain-verdict"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "step": {
+                "name": "grounding-check",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "executionTarget": {
+                      "op": "literal",
+                      "value": "ask-system-one"
+                    },
+                    "executionNamespace": {
+                      "op": "literal",
+                      "value": "sidefx:capabilities"
+                    },
+                    "executionScenario": {
+                      "op": "literal",
+                      "value": "ask-system-one"
+                    },
+                    "inputType": {
+                      "op": "literal",
+                      "value": "json"
+                    },
+                    "dispatchRequest": {
+                      "op": "object",
+                      "fields": {
+                        "state": {
+                          "op": "path",
+                          "from": "input",
+                          "path": ""
+                        },
+                        "questions": {
+                          "op": "literal",
+                          "value": "Is every figure in the explanation one of the ratios it was given?"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "bind": {
+                "step": "grounding-check",
+                "provider": "ask-system-one"
+              }
+            }
+          ]
         }
       ]
     },
@@ -281,7 +472,7 @@
       "beats": [
         {
           "id": "ratios",
-          "say": "It writes the expression that works out the ratios, and runs it on McDonald's statements in the guided editor.",
+          "say": "It rewrites the expression that works out the ratios, and runs it on McDonald's statements in the guided editor.",
           "do": [
             {
               "turn": "agent"
@@ -290,7 +481,357 @@
               "wait": 2600
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "change": "/steps/work-ratios/expression",
+              "to": {
+                "op": "let",
+                "bindings": {
+                  "ni": {
+                    "op": "path",
+                    "path": "fetch-statements.income.netIncome.0"
+                  },
+                  "cfo": {
+                    "op": "path",
+                    "path": "fetch-statements.cashFlow.operatingCashFlow.0"
+                  },
+                  "capex": {
+                    "op": "path",
+                    "path": "fetch-statements.cashFlow.capitalExpenditure.0"
+                  },
+                  "paid": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "literal",
+                      "value": 0
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "fetch-statements.cashFlow.dividendsPaid.0"
+                    }
+                  },
+                  "fcf": {
+                    "op": "subtract",
+                    "left": {
+                      "op": "path",
+                      "from": "cfo",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "capex",
+                      "path": ""
+                    }
+                  },
+                  "payout": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "ni",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "divide",
+                      "left": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "path",
+                          "from": "paid",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 10000
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "ni",
+                        "path": ""
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "cover": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "from": "paid",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "divide",
+                      "left": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "path",
+                          "from": "fcf",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 100
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "paid",
+                        "path": ""
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": null
+                    }
+                  },
+                  "bn": {
+                    "op": "divide",
+                    "left": {
+                      "op": "path",
+                      "from": "fcf",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 10000000
+                    }
+                  }
+                },
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "fiscalYear": {
+                      "op": "path",
+                      "path": "fetch-statements.periods.0"
+                    },
+                    "dividendsPaid": {
+                      "op": "path",
+                      "from": "paid",
+                      "path": ""
+                    },
+                    "payoutBp": {
+                      "op": "path",
+                      "from": "payout",
+                      "path": ""
+                    },
+                    "coverX100": {
+                      "op": "path",
+                      "from": "cover",
+                      "path": ""
+                    },
+                    "payoutRatio": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "payout",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "format",
+                        "template": "{w}.{f}%",
+                        "values": {
+                          "w": {
+                            "op": "divide",
+                            "left": {
+                              "op": "path",
+                              "from": "payout",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 100
+                            }
+                          },
+                          "f": {
+                            "op": "divide",
+                            "left": {
+                              "op": "modulo",
+                              "left": {
+                                "op": "path",
+                                "from": "payout",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 100
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 10
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    },
+                    "fcfCoverage": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "cover",
+                        "path": ""
+                      },
+                      "then": {
+                        "op": "format",
+                        "template": "{w}.{p}{f}×",
+                        "values": {
+                          "w": {
+                            "op": "divide",
+                            "left": {
+                              "op": "path",
+                              "from": "cover",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 100
+                            }
+                          },
+                          "p": {
+                            "op": "if",
+                            "when": {
+                              "op": "greater-than",
+                              "left": {
+                                "op": "literal",
+                                "value": 10
+                              },
+                              "right": {
+                                "op": "modulo",
+                                "left": {
+                                  "op": "path",
+                                  "from": "cover",
+                                  "path": ""
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 100
+                                }
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "0"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": ""
+                            }
+                          },
+                          "f": {
+                            "op": "modulo",
+                            "left": {
+                              "op": "path",
+                              "from": "cover",
+                              "path": ""
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": 100
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    },
+                    "freeCashFlow": {
+                      "op": "format",
+                      "template": "${w}.{p}{f}B",
+                      "values": {
+                        "w": {
+                          "op": "divide",
+                          "left": {
+                            "op": "path",
+                            "from": "bn",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 100
+                          }
+                        },
+                        "p": {
+                          "op": "if",
+                          "when": {
+                            "op": "greater-than",
+                            "left": {
+                              "op": "literal",
+                              "value": 10
+                            },
+                            "right": {
+                              "op": "modulo",
+                              "left": {
+                                "op": "path",
+                                "from": "bn",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 100
+                              }
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "0"
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": ""
+                          }
+                        },
+                        "f": {
+                          "op": "modulo",
+                          "left": {
+                            "op": "path",
+                            "from": "bn",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 100
+                          }
+                        }
+                      }
+                    },
+                    "sources": {
+                      "op": "join",
+                      "value": {
+                        "op": "path",
+                        "path": "fetch-statements.sources"
+                      },
+                      "separator": " · "
+                    }
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "id": "caught",
@@ -313,11 +854,18 @@
               "wait": 2600
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "change": "/steps/work-ratios/expression/bindings/fcf/op",
+              "to": "add"
+            }
+          ]
         },
         {
           "id": "verdict",
-          "say": "Then it writes the expression that gives the verdict, the worse one winning. On McDonald's figures it says watch.",
+          "say": "Then it rewrites the expression that gives the verdict, the worse one winning. On McDonald's figures it says watch.",
           "do": [
             {
               "turn": "agent"
@@ -326,7 +874,164 @@
               "wait": 2400
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "change": "/steps/classify-dividend/expression",
+              "to": {
+                "op": "let",
+                "bindings": {
+                  "r": {
+                    "op": "path",
+                    "path": "work-ratios"
+                  }
+                },
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "verdict": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": "dividendsPaid"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "NO_DIVIDEND"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "r",
+                            "path": "payoutBp"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": null
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "PARTIAL"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "equals",
+                            "left": {
+                              "op": "path",
+                              "from": "r",
+                              "path": "coverX100"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": null
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "PARTIAL"
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
+                              "op": "greater-than",
+                              "left": {
+                                "op": "path",
+                                "from": "r",
+                                "path": "payoutBp"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 9000
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "AT_RISK"
+                            },
+                            "else": {
+                              "op": "if",
+                              "when": {
+                                "op": "greater-than",
+                                "left": {
+                                  "op": "literal",
+                                  "value": 100
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "from": "r",
+                                  "path": "coverX100"
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": "AT_RISK"
+                              },
+                              "else": {
+                                "op": "if",
+                                "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "r",
+                                    "path": "payoutBp"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": 5999
+                                  }
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": "WATCH"
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "greater-than",
+                                    "left": {
+                                      "op": "literal",
+                                      "value": 151
+                                    },
+                                    "right": {
+                                      "op": "path",
+                                      "from": "r",
+                                      "path": "coverX100"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "literal",
+                                    "value": "WATCH"
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": "SAFE"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -336,7 +1041,7 @@
       "beats": [
         {
           "id": "ends",
-          "say": "The agent creates the eight ways the capability can end. Each is selected by the answer of the step that decides it.",
+          "say": "The agent writes eight expressions, one for each way the capability can end. Each puts its outcome on the circuit, wired from the step whose answer selects it.",
           "do": [
             {
               "turn": "agent"
@@ -387,7 +1092,161 @@
               "wait": 450
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "NO_STATEMENTS",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "fetch-statements.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "NO_STATEMENTS"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "STATEMENTS_PARTIAL",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "fetch-statements.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "PARTIAL"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "NOT_GROUNDED",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "grounding-check.answers.grounding-check"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "ZERO_PAYOUT",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "classify-dividend.verdict"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "NO_DIVIDEND"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "PARTIAL",
+                "classification": "failure",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "classify-dividend.verdict"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "PARTIAL"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "AT_RISK",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "classify-dividend.verdict"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "AT_RISK"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "WATCH",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "classify-dividend.verdict"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "WATCH"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "outcome": {
+                "id": "SAFE",
+                "classification": "success",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "input",
+                    "path": "classify-dividend.verdict"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "SAFE"
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "id": "ends-selected",
@@ -672,7 +1531,7 @@
         },
         {
           "id": "authored",
-          "say": "Last, it authors the capability through the API catalogue, and the estate stores what the catalogue composed.",
+          "say": "Last, it authors the capability through the API catalogue. Its expressions leave the workbench, and the estate stores what the catalogue composed.",
           "do": [
             {
               "turn": "agent"
@@ -681,7 +1540,13 @@
               "wait": 2600
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "drop": true
+            }
+          ]
         }
       ]
     },
@@ -710,5 +1575,6 @@
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {}
 }

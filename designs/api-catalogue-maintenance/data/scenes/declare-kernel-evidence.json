@@ -723,7 +723,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command’s circuit and click its prepare step. Its request is revealed in colour, worked out on the fixture, and the call after it is still refused.",
+          "say": "Open the command's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
           "do": [
             {
               "click": "act:open"
@@ -789,7 +789,7 @@
         },
         {
           "id": "reveal-pinned",
-          "say": "Open the circuit and click its call step. It answers what the comparison kept on the fixture, revealed in colour, and the digest it’s pinned to sits in its binding.",
+          "say": "Open the circuit and click its call step. It holds no expression of its own, so its binding is revealed in colour, and the digest it's pinned to sits in it.",
           "do": [
             {
               "click": "act:open"

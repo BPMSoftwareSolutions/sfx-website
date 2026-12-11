@@ -1480,7 +1480,7 @@
     "generation": { "word": "Foundations it publishes", "glyph": "basis", "value": "{n} {n|addition|additions}" },
     "changes": { "word": "Foundations", "glyph": "basis", "row": "An addition to {contract}" },
     "declare": {
-      "component": { "title": "{part} of {command}: its SEJ, worked out on the command's fixture" },
+      "component": { "title": "{part} of {command}: the expression it holds", "none": "It holds no expression of its own. What it does is what it is bound with, shown as it is kept." },
       "glyph": "compose",
       "word": "Capabilities declared",
       "row": "Declared behind {command}, pinned by {digest}",

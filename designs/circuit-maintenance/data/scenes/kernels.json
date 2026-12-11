@@ -86,7 +86,7 @@
       "beats": [
         {
           "id": "ticket",
-          "say": "Each input says what it means to a caller. First come the billing ticket's subject and its body.",
+          "say": "Each input says what it means to a caller. The expression keeps its inputs as they were, and first come the ticket's subject and body.",
           "do": [
             {
               "click": "field:subject"
@@ -140,7 +140,7 @@
         },
         {
           "id": "rest",
-          "say": "Then come their overdue invoice, the beans they buy and the parent company they belong to.",
+          "say": "Then come their overdue invoice, the beans they buy and the parent company. None of this changes an expression.",
           "do": [
             {
               "click": "field:invoiceId"
@@ -223,7 +223,7 @@
       "beats": [
         {
           "id": "triage",
-          "say": "The first question is where the customer's ticket should go. We name the step and the capability it calls, and write its request. That capability is code written in Node.",
+          "say": "The first question is where the customer's ticket should go. The expression we type composes the triage request from the subject and the body. It puts the call on the circuit and binds the Node capability into its slot through its port.",
           "do": [
             {
               "click": "capability"
@@ -295,7 +295,7 @@
         },
         {
           "id": "late-fee",
-          "say": "The second asks what their overdue invoice owes in fees. Its capability is a C sharp method, and its request carries the rate and the grace days.",
+          "say": "The second asks what their overdue invoice owes in fees. Its expression carries the invoice with the rate and the grace days. It binds a C sharp method into the new call's slot.",
           "do": [
             {
               "click": "capability"
@@ -371,7 +371,7 @@
         },
         {
           "id": "reorder",
-          "say": "Next we ask whether the beans they buy need reordering. Its capability is a Java class that reads the warehouse.",
+          "say": "Next we ask whether the beans they buy need reordering. The expression hands the stock number to a Java class that reads the warehouse, bound into its own slot.",
           "do": [
             {
               "click": "capability"
@@ -443,7 +443,7 @@
         },
         {
           "id": "credit",
-          "say": "Last we ask how strong the parent company's earnings are. Its capability is a Python function. The circuit now stands on four providers in four languages.",
+          "say": "Last we ask how strong the parent company's earnings are. The expression sends the ticker to a Python function and binds it in. The circuit now stands on four providers in four languages.",
           "do": [
             {
               "click": "capability"
@@ -521,7 +521,7 @@
       "beats": [
         {
           "id": "priority",
-          "say": "An account is a priority when all four answers agree. The ticket is about billing and a fee is due. The beans need reordering and the parent company is strong.",
+          "say": "The expression that selects a priority account reads all four answers. The ticket is about billing and a fee is due. The beans need reordering and the parent company is strong, and the outcome is wired from each step.",
           "do": [
             {
               "click": "capability"
@@ -627,7 +627,7 @@
         },
         {
           "id": "standard",
-          "say": "Every other account is standard, selected by the same four answers read the other way.",
+          "say": "The expression for standard reads the same four answers the other way, and it puts the second outcome on the circuit.",
           "do": [
             {
               "click": "capability"
@@ -1012,7 +1012,7 @@
         },
         {
           "id": "declare",
-          "say": "The declaration is composed whole with every expression in it, and Submit hands it to the catalogue. The review is authored, and four kernels run it.",
+          "say": "The declaration is composed whole from every expression, and Submit hands it to the catalogue. The review is authored, and four kernels run it.",
           "do": [
             {
               "click": "top:changes"
