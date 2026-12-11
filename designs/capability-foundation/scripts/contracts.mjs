@@ -1,8 +1,6 @@
 // Holds the transformation's contracts (see ../transformation.md): compiles every contract under contracts/ together
 // with the sibling contracts they reference by $id (circuit maintenance's circuit, run and scene; API catalogue
 // maintenance's story), checks each $id names its file, and validates each contract's examples against it.
-// The first version's three contracts (contracts/first-*.draft.schema.json) are held by its own scripts/check.mjs
-// until the new screens replace them. scripts/check.mjs takes this over when the screens are built.
 //
 //   node designs/capability-foundation/scripts/contracts.mjs        seconds, no browser, reads nothing outside the repository
 import fs from 'node:fs';
@@ -25,7 +23,7 @@ for (const f of [
 ]) ajv.addSchema(json(path.join(ROOT, f)));
 
 const dir = path.join(DESIGN, 'contracts');
-const files = fs.readdirSync(dir).filter((f) => f.endsWith('.draft.schema.json') && !f.startsWith('first-'));
+const files = fs.readdirSync(dir).filter((f) => f.endsWith('.draft.schema.json'));
 const schemas = files.map((f) => [f, json(path.join(dir, f))]);
 for (const [, s] of schemas) ajv.addSchema(s);
 

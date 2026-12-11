@@ -1,0 +1,13 @@
+/* The review page's screens: the prototype itself in a frame, at the pinned desktop width, scaled by js/review.js. The rest of the
+   page is the review layout circuit maintenance's stylesheet already draws for every design built on it. */
+.shot .frame { aspect-ratio: 1360 / 900; }
+.shot iframe.screen { width: 1360px; height: 900px; border: 0; }
+/* On a phone the header's brand takes its own line and each part's row stacks, so nothing pushes the page wider than the screen. */
+@media (max-width: 600px) {
+  .rv { padding-left: 16px; padding-right: 16px; }
+  .rv-top { flex-wrap: wrap; }
+  .rv-top .brand { flex-basis: 100%; }
+  .parts, .parts tbody, .parts tr, .parts td { display: block; }
+  .parts tr { margin-bottom: 8px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+  .parts td, .parts td:first-child, .parts td:last-child { border: 0; border-radius: 0; background: none; }
+}

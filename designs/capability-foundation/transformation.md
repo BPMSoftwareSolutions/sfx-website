@@ -2,7 +2,7 @@
 
 ## Review checkpoint, 2026-12-10
 
-Steps 1 and 2 are ready for the owner's walk. [Start the design](README.md#review-the-lifecycle-canvas-and-the-lease-question). The remaining eleven cases, needs register, review page and retirement of the first version follow the owner's review.
+Steps 1 and 2 are ready for the owner's walk. [Start the design](README.md#open-it). The first version is removed (step 4), and the review page and the prototype stand at this design's own address, so Workbench › Designs serves them. The remaining eleven cases and the needs register follow the owner's review.
 
 The SELECT read found all 32 candidates in model 34. [The read](data/candidates.json) pins versions and installed definition digests. [Lifecycle](data/lifecycle.json) places 15 estate providers in the lanes for the parts they perform. The read records why the other 17 stay outside. The 19 estate writers remain excluded separately. Served here means the installed declaration supplies the named part. This read did not execute the providers.
 
@@ -14,19 +14,19 @@ The circuit wraps its operations and keeps the outcome and observation visible. 
 
 All six proposed additions remain. For example, catalogue search finds declarations, while resolution for Availability must show what the named caller can select. Publication delivery can check bytes, while the lease request needs the engineer's read in the original conversation. The circuit binds proposed work by its design digest. A requirement without a retained circuit shows its standing. The two host responsibilities use the installed image digest.
 
-The review server reads the catalogue shell and circuit engine where they live. The additional Lifecycle bundle measures about 303 KB before compression, including the blueprint projections. The host shell, shared assets and framed coding agent load separately. Playback uses local simulation data. The original lease and screen records keep their paths until retirement, so the replacement uses [playback/lease.json](data/playback/lease.json) and [lifecycle-screens.json](data/lifecycle-screens.json) during review.
+The review server reads the catalogue shell and circuit engine where they live. The additional Lifecycle bundle measures about 303 KB before compression, including the blueprint projections. The host shell, shared assets and framed coding agent load separately. Playback uses local simulation data. The lease scene is [scenes/lease.json](data/scenes/lease.json) and its pinned screens are [screens.json](data/screens.json).
 
 From the repository root run the following checks.
 
 ```
 node designs/capability-foundation/scripts/contracts.mjs
-node designs/capability-foundation/scripts/check-lifecycle.mjs
-node designs/capability-foundation/scripts/look-lifecycle.mjs
+node designs/capability-foundation/scripts/check.mjs
+node designs/capability-foundation/scripts/look.mjs
 ```
 
 The last command uses real pointer input at both widths in both themes. To refresh the source comparison, `scripts/read.mjs --check` compares the installed identities and digests and `scripts/blueprints.mjs --check` compares the 15 lane projections and the nested turn using circuit maintenance's own SELECT reader. Both need the local estate sign-in. `scripts/derive.mjs` materializes the design circuits and simulation digests from Lifecycle, the bindings and the runs. Its check runs inside the local contract check.
 
-The first version of this design (commit `ef775770`) is being replaced. The owner, 2026-12-10: “The UX/UI design seems rigid and very generic, and appears to have deviated from our more in-depth, engineering design approach.”
+The first version of this design (commit `ef775770`) was replaced, and is removed. The owner, 2026-12-10: “The UX/UI design seems rigid and very generic, and appears to have deviated from our more in-depth, engineering design approach.”
 
 This is the plan for what replaces it. It's built the way the [coding agent](../coding-agent/README.md), [API catalogue maintenance](../api-catalogue-maintenance/README.md) and [Run Analysis](../run-analysis/README.md) are built. The commission hasn't changed: [reusable-foundational-capabilities.md](reusable-foundational-capabilities.md). The contracts are drafted in [contracts/](contracts/), and they hold now:
 
@@ -34,7 +34,6 @@ This is the plan for what replaces it. It's built the way the [coding agent](../
 node designs/capability-foundation/scripts/contracts.mjs      every contract compiles with the sibling contracts it references, and its examples hold
 ```
 
-Until the new screens land, the first version still runs on its own contracts, which are renamed `contracts/first-*.draft.schema.json`. The build removes them ([below](#what-the-first-version-leaves)).
 
 ## What the first version got wrong
 
@@ -237,16 +236,12 @@ The page loads one bundle of about 0.5 MB, made once per load. No read and no ru
    - the `lease` scene, played to its end: Verified without Fulfilled, the decision, the request resumed, and the cited answer read.
 
    You try both. Nothing more is built until you say so.
-3. **On your word:** the other eleven use cases as data under the approved contracts (five referenced, six scenes of their own), `needs.json` and the review page.
-4. **Remove the first version** (below).
-5. **Rewrite the README** from this document, which then folds into it.
+3. **On your word:** the other eleven use cases as data under the approved contracts (five referenced, six scenes of their own) and `needs.json`, each shown on the review page.
+4. **Remove the first version** (below). Done on 2026-12-10, with the review page.
+5. **Fold this document into the README** once the twelve use cases stand.
 
-## What the first version leaves
+## What the first version left
 
-The build removes these in step 4:
+It was removed on 2026-12-10, as soon as its replacement's first screens stood, so the two are never side by side. The owner: “What about all the design pages that were originally implemented for the foundation? Isn't that confusing?” Removed: its review page and workspace (`index.html`, `prototype.html`), `js/model.js`, `js/page.js`, `styles/foundation.css`, `data/foundation.json`, its `data/screens.json` and its twelve scenes in `data/scenes/`, its three contracts (`contracts/first-*`) and its scripts `check.mjs`, `look.mjs` and `scene.mjs`.
 
-- `js/model.js`, `js/page.js` and `styles/foundation.css`;
-- `data/foundation.json`, `data/screens.json` and `data/scenes/` (its twelve scenes);
-- `contracts/first-foundation.draft.schema.json`, `contracts/first-scene.draft.schema.json` and `contracts/first-view.draft.schema.json`.
-
-`index.html`, `prototype.html` and the scripts `check.mjs`, `look.mjs`, `scene.mjs` and `serve.mjs` are rewritten for the new screens, and none of the first version's code is carried into them. The commission and this document stay.
+`index.html` is now the review page, built from `data/story.json`. `prototype.html` is served by `scripts/serve.mjs` at this design's own address: API catalogue maintenance's page, read where that design keeps it, with the Lifecycle view mounted. `scripts/check.mjs` and `scripts/look.mjs` are the new screens' checks, and none of the first version's code is carried into them. The commission and this document stay.

@@ -1,2564 +1,326 @@
 {
-  "pickup": [
-    {
-      "scene": "pickup",
-      "at": 0,
-      "heading": "Build a pickup promise",
-      "action": "Compare existing routes",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 1,
-      "heading": "The stock read returns a count",
-      "action": "Keep the promise",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q401 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 2,
-      "heading": "The original criteria are fixed",
-      "action": "Try the stock binding",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q401 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 3,
-      "heading": "The units do not agree",
-      "action": "Map individual units",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q401 · R03",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 4,
-      "heading": "The input now carries units",
-      "action": "Run the boundary example",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q401 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 5,
-      "heading": "The strict comparison fails at equality",
-      "action": "Include equality",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q401 · R05",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 6,
-      "heading": "Two units satisfy a request for two",
-      "action": "Store the declaration",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q401 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 7,
-      "heading": "The complete document has an identity",
-      "action": "Check completeness",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q401 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 8,
-      "heading": "The selected profile passes",
-      "action": "Check authority",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q401 · R08",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 9,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q401 · R09",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 10,
-      "heading": "The candidate is immutable",
-      "action": "Activate candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q401 · R10",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 11,
-      "heading": "The conditional selection succeeded",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q401 · R11",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 12,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q401 · R12",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 13,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q401 · R13",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 14,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q401 · R14",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 15,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q401 · R15",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "pickup",
-      "at": 16,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q401 · R16",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "reuse": [
-    {
-      "scene": "reuse",
-      "at": 0,
-      "heading": "Reuse a capability in a second product",
-      "action": "Search as Checkout",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 1,
-      "heading": "Two candidates answer similar questions",
-      "action": "Inspect the caller binding",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q402 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 2,
-      "heading": "Checkout cannot read store 17 yet",
-      "action": "Apply the checkout delegation",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q402 · R02",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 3,
-      "heading": "Checkout can read store 17",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q402 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 4,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q402 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 5,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q402 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 6,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q402 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 7,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q402 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "reuse",
-      "at": 8,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q402 · R08",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "invoice": [
-    {
-      "scene": "invoice",
-      "at": 0,
-      "heading": "Repair a dependency across languages",
-      "action": "Resolve the request",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 1,
-      "heading": "One obligation needs composition",
-      "action": "Keep the promise",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q403 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 2,
-      "heading": "The original criteria are fixed",
-      "action": "Inspect the dependency",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q403 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 3,
-      "heading": "The decimal policy needs a grammar and a library",
-      "action": "Compare three trials",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q403 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 4,
-      "heading": "C# rounds the tie upward",
-      "action": "Bind the even rounding policy",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q403 · R04",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 5,
-      "heading": "All three profiles now agree",
-      "action": "Store the declaration",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q403 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 6,
-      "heading": "The complete document has an identity",
-      "action": "Check completeness",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q403 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 7,
-      "heading": "The selected profile passes",
-      "action": "Check authority",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q403 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 8,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q403 · R08",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 9,
-      "heading": "The candidate is immutable",
-      "action": "Activate candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q403 · R09",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 10,
-      "heading": "The conditional selection succeeded",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q403 · R10",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 11,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q403 · R11",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 12,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q403 · R12",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 13,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q403 · R13",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 14,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q403 · R14",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "invoice",
-      "at": 15,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q403 · R15",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "grant": [
-    {
-      "scene": "grant",
-      "at": 0,
-      "heading": "Narrow an effect to one warehouse",
-      "action": "Resolve the request",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 1,
-      "heading": "One obligation needs composition",
-      "action": "Keep the promise",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q404 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 2,
-      "heading": "The original criteria are fixed",
-      "action": "Store the declaration",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q404 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 3,
-      "heading": "The complete document has an identity",
-      "action": "Check completeness",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q404 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 4,
-      "heading": "The selected profile passes",
-      "action": "Inspect proposed effects",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q404 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 5,
-      "heading": "The proposed grant covers every store",
-      "action": "Limit the request",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q404 · R05",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 6,
-      "heading": "The reviewer can authorize one effect",
-      "action": "Check authority",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q404 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 7,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q404 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 8,
-      "heading": "The candidate is immutable",
-      "action": "Activate candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q404 · R08",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 9,
-      "heading": "The conditional selection succeeded",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q404 · R09",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 10,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q404 · R10",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 11,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q404 · R11",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 12,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q404 · R12",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 13,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q404 · R13",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "grant",
-      "at": 14,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q404 · R14",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "lost": [
-    {
-      "scene": "lost",
-      "at": 0,
-      "heading": "Recover a write with a lost reply",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 1,
-      "heading": "The intended caller can select the route",
-      "action": "Submit the hold",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q405 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 2,
-      "heading": "The reply was lost after admission",
-      "action": "Check retry eligibility",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q405 · R02",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 3,
-      "heading": "A second write is withheld",
-      "action": "Reconcile the effect",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q405 · R03",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 4,
-      "heading": "The store already holds two units",
-      "action": "Resume after the hold",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q405 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 5,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q405 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 6,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q405 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 7,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q405 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lost",
-      "at": 8,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q405 · R08",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "conflict": [
-    {
-      "scene": "conflict",
-      "at": 0,
-      "heading": "Rebase a competing publication",
-      "action": "Review the change",
-      "selected": 7,
-      "revision": 8,
-      "claims": [],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 1,
-      "heading": "The prior basis is retained",
-      "action": "Resolve the request",
-      "selected": 7,
-      "revision": 8,
-      "claims": [],
-      "receipt": "Q406 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 2,
-      "heading": "One obligation needs composition",
-      "action": "Keep the promise",
-      "selected": 7,
-      "revision": 8,
-      "claims": [],
-      "receipt": "Q406 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 3,
-      "heading": "The original criteria are fixed",
-      "action": "Store the declaration",
-      "selected": 7,
-      "revision": 8,
-      "claims": [],
-      "receipt": "Q406 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 4,
-      "heading": "The complete document has an identity",
-      "action": "Check completeness",
-      "selected": 7,
-      "revision": 8,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q406 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 5,
-      "heading": "The selected profile passes",
-      "action": "Check authority",
-      "selected": 7,
-      "revision": 8,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q406 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 6,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 7,
-      "revision": 8,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q406 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 7,
-      "heading": "The candidate is immutable",
-      "action": "Check the active parent",
-      "selected": 7,
-      "revision": 8,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q406 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 8,
-      "heading": "Another operator selected revision 8",
-      "action": "Compare both changes",
-      "selected": 8,
-      "revision": 8,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q406 · R08",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 9,
-      "heading": "The rules touch different decisions",
-      "action": "Store the declaration",
-      "selected": 8,
-      "revision": 9,
-      "claims": [],
-      "receipt": "Q406 · R09",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 10,
-      "heading": "The complete document has an identity",
-      "action": "Check completeness",
-      "selected": 8,
-      "revision": 9,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q406 · R10",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 11,
-      "heading": "The selected profile passes",
-      "action": "Check authority",
-      "selected": 8,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q406 · R11",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 12,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 8,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q406 · R12",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 13,
-      "heading": "The candidate is immutable",
-      "action": "Activate candidate",
-      "selected": 8,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q406 · R13",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 14,
-      "heading": "The conditional selection succeeded",
-      "action": "Resolve as caller",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q406 · R14",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 15,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q406 · R15",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 16,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q406 · R16",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 17,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q406 · R17",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 18,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q406 · R18",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "conflict",
-      "at": 19,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q406 · R19",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "lease": [
-    {
+  "$schema": "../contracts/screens.draft.schema.json",
+  "about": "The lease held and completed in both themes and at both widths.",
+  "screens": [
+    {
+      "id": "unfulfilled-1360-dark",
       "scene": "lease",
-      "at": 0,
-      "heading": "Finish an unanswered question",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": null,
-      "warning": false,
-      "done": false
+      "beat": "unfulfilled",
+      "width": 1360,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "done",
+          "execute": "held",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "verified"
+        ],
+        "estate": 6,
+        "tiles": 7,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
+      }
     },
     {
+      "id": "read-1360-dark",
       "scene": "lease",
-      "at": 1,
-      "heading": "The intended caller can select the route",
-      "action": "Read the checkpoint",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q407 · R01",
-      "warning": false,
-      "done": false
+      "beat": "read",
+      "width": 1360,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "available",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 8,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
+      }
     },
     {
+      "id": "unfulfilled-390-light",
       "scene": "lease",
-      "at": 2,
-      "heading": "The question is still unanswered",
-      "action": "Inspect the selection",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q407 · R02",
-      "warning": true,
-      "done": false
+      "beat": "unfulfilled",
+      "width": 390,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "done",
+          "execute": "held",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "verified"
+        ],
+        "estate": 6,
+        "tiles": 7,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
+      }
     },
     {
+      "id": "read-390-light",
       "scene": "lease",
-      "at": 3,
-      "heading": "Another catalogue page adds no evidence",
-      "action": "Read the two sources",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q407 · R03",
-      "warning": false,
-      "done": false
+      "beat": "read",
+      "width": 390,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "available",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 8,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
+      }
     },
     {
+      "id": "unfulfilled-390-dark",
       "scene": "lease",
-      "at": 4,
-      "heading": "Both definitions have an owner",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q407 · R04",
-      "warning": false,
-      "done": false
+      "beat": "unfulfilled",
+      "width": 390,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "done",
+          "execute": "held",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "verified"
+        ],
+        "estate": 6,
+        "tiles": 7,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
+      }
     },
     {
+      "id": "read-390-dark",
       "scene": "lease",
-      "at": 5,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q407 · R05",
-      "warning": false,
-      "done": false
+      "beat": "read",
+      "width": 390,
+      "theme": "dark",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "available",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 8,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
+      }
     },
     {
+      "id": "unfulfilled-1360-light",
       "scene": "lease",
-      "at": 6,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q407 · R06",
-      "warning": false,
-      "done": false
+      "beat": "unfulfilled",
+      "width": 1360,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "done",
+          "execute": "held",
+          "verify": "done",
+          "fulfill": "held"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "verified"
+        ],
+        "estate": 6,
+        "tiles": 7,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:1c10c62f8dca049529aa009a54a1c2d64e6a949aa5701c13c57bdc19b359c7b7"
+      }
     },
     {
+      "id": "read-1360-light",
       "scene": "lease",
-      "at": 7,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q407 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "lease",
-      "at": 8,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q407 · R08",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "delivery": [
-    {
-      "scene": "delivery",
-      "at": 0,
-      "heading": "Prove the recipient can open the result",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 1,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q408 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 2,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q408 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 3,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q408 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 4,
-      "heading": "The observations meet the expectation",
-      "action": "Open as the analyst",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q408 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 5,
-      "heading": "The report exists but access fails",
-      "action": "Apply the named grant",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q408 · R05",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 6,
-      "heading": "Only the intended analyst gains access",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q408 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "delivery",
-      "at": 7,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q408 · R07",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "rollback": [
-    {
-      "scene": "rollback",
-      "at": 0,
-      "heading": "Restore service and retire a revision",
-      "action": "Trace the regression",
-      "selected": 8,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 1,
-      "heading": "Revision 8 routes billing to General",
-      "action": "Inspect dependent pins",
-      "selected": 8,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q409 · R01",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 2,
-      "heading": "One caller follows the pointer and one pins r8",
-      "action": "Restore and move the pin",
-      "selected": 8,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q409 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 3,
-      "heading": "Both callers resolve the qualified digest",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q409 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 4,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q409 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 5,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q409 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 6,
-      "heading": "The result traces to both members",
-      "action": "Retire revision 8",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q409 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 7,
-      "heading": "The old run still opens at its original digest",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q409 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 8,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q409 · R08",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "rollback",
-      "at": 9,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q409 · R09",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "foundation": [
-    {
-      "scene": "foundation",
-      "at": 0,
-      "heading": "Revise the verifier through the catalogue",
-      "action": "Follow the shared dependency",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 1,
-      "heading": "Three workflows rely on this verifier",
-      "action": "Replay the counterexample",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q410 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 2,
-      "heading": "The previous verifier accepts kilograms as pounds",
-      "action": "Resolve the request",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q410 · R02",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 3,
-      "heading": "One obligation needs composition",
-      "action": "Keep the promise",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q410 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 4,
-      "heading": "The original criteria are fixed",
-      "action": "Store the declaration",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q410 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 5,
-      "heading": "The complete document has an identity",
-      "action": "Check against independent vectors",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q410 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 6,
-      "heading": "The candidate cannot certify itself",
-      "action": "Check completeness",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q410 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 7,
-      "heading": "The selected profile passes",
-      "action": "Check authority",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q410 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 8,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q410 · R08",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 9,
-      "heading": "The candidate is immutable",
-      "action": "Activate candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q410 · R09",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 10,
-      "heading": "The conditional selection succeeded",
-      "action": "Check the dependants",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q410 · R10",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 11,
-      "heading": "All three consumers resolve the new comparison",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q410 · R11",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 12,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q410 · R12",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 13,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q410 · R13",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 14,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q410 · R14",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 15,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q410 · R15",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "foundation",
-      "at": 16,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q410 · R16",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "absent": [
-    {
-      "scene": "absent",
-      "at": 0,
-      "heading": "Retry only after proving absence",
-      "action": "Resolve as caller",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 1,
-      "heading": "The intended caller can select the route",
-      "action": "Recover the checkpoint",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q411 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 2,
-      "heading": "The writer stopped before its reply",
-      "action": "Read the writer and store",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q411 · R02",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 3,
-      "heading": "The writer proves the attempt aborted",
-      "action": "Retry with the same key",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q411 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 4,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q411 · R04",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 5,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q411 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 6,
-      "heading": "The observations meet the expectation",
-      "action": "Confirm delivery",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q411 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "absent",
-      "at": 7,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 9,
-      "revision": 9,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q411 · R07",
-      "warning": false,
-      "done": true
-    }
-  ],
-  "source": [
-    {
-      "scene": "source",
-      "at": 0,
-      "heading": "Derive a circuit from source",
-      "action": "Resolve the request",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": null,
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 1,
-      "heading": "One obligation needs composition",
-      "action": "Read the pinned source",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q412 · R01",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 2,
-      "heading": "One branch depends on missing priority",
-      "action": "Keep the promise",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q412 · R02",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 3,
-      "heading": "The original criteria are fixed",
-      "action": "Compare all eight examples",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q412 · R03",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 4,
-      "heading": "The missing priority takes the wrong branch",
-      "action": "Bind the fallback and rerun",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q412 · R04",
-      "warning": true,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 5,
-      "heading": "All eight pairs agree",
-      "action": "Store the declaration",
-      "selected": 6,
-      "revision": 7,
-      "claims": [],
-      "receipt": "Q412 · R05",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 6,
-      "heading": "The complete document has an identity",
-      "action": "Check completeness",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared"
-      ],
-      "receipt": "Q412 · R06",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 7,
-      "heading": "The selected profile passes",
-      "action": "Check authority",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q412 · R07",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 8,
-      "heading": "The reviewed effects are in scope",
-      "action": "Publish candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete"
-      ],
-      "receipt": "Q412 · R08",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 9,
-      "heading": "The candidate is immutable",
-      "action": "Activate candidate",
-      "selected": 6,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published"
-      ],
-      "receipt": "Q412 · R09",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 10,
-      "heading": "The conditional selection succeeded",
-      "action": "Resolve as caller",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active"
-      ],
-      "receipt": "Q412 · R10",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 11,
-      "heading": "The intended caller can select the route",
-      "action": "Run the scenario",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q412 · R11",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 12,
-      "heading": "The run returned a result",
-      "action": "Read the observations",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q412 · R12",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 13,
-      "heading": "The result traces to both members",
-      "action": "Compare every criterion",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available"
-      ],
-      "receipt": "Q412 · R13",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 14,
-      "heading": "The observations meet the expectation",
-      "action": "Inspect the proposed replacement",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q412 · R14",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 15,
-      "heading": "The change is ready for the repository owner",
-      "action": "Authorize the proposal",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q412 · R15",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 16,
-      "heading": "The review branch contains the verified change",
-      "action": "Confirm delivery",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified"
-      ],
-      "receipt": "Q412 · R16",
-      "warning": false,
-      "done": false
-    },
-    {
-      "scene": "source",
-      "at": 17,
-      "heading": "The original request is fulfilled",
-      "action": "Review receipts",
-      "selected": 7,
-      "revision": 7,
-      "claims": [
-        "Declared",
-        "Complete",
-        "Published",
-        "Active",
-        "Available",
-        "Verified",
-        "Fulfilled"
-      ],
-      "receipt": "Q412 · R17",
-      "warning": false,
-      "done": true
+      "beat": "read",
+      "width": 1360,
+      "theme": "light",
+      "facts": {
+        "rows": {
+          "circuit": 13,
+          "states": 7,
+          "foundations": 9,
+          "uses": 1,
+          "components": 5
+        },
+        "lit": {
+          "declare": "prior",
+          "validate": "prior",
+          "publish": "prior",
+          "activate": "prior",
+          "resolve": "done",
+          "execute": "done",
+          "observe": "done",
+          "verify": "prior",
+          "fulfill": "done"
+        },
+        "states": [
+          "declared",
+          "complete",
+          "published",
+          "active",
+          "available",
+          "verified",
+          "fulfilled"
+        ],
+        "estate": 8,
+        "tiles": 6,
+        "popups": "every",
+        "prose": 0,
+        "fits": true,
+        "view": "sha256:d69d770ee064d251cbb896664a15afa4d37661e99b2bc106c1b5429f338818b6"
+      }
     }
   ]
 }

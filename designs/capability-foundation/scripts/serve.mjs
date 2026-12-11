@@ -1,95 +1,117 @@
+// The capability foundation design's server: its review page and its prototype, the Lifecycle view of API catalogue maintenance.
+//
+//   node designs/capability-foundation/scripts/serve.mjs [--port 4397]
+//     /designs/capability-foundation/                     the review page (index.html)
+//     /designs/capability-foundation/prototype.html       API catalogue maintenance's page with the Lifecycle view beside Consumers:
+//                                                         that design's own page, its addresses read from its folder (<base>), with
+//                                                         js/mount.js in place of its script; ?view=lifecycle&step=<n>&theme=<dark|light>
+//     /designs/capability-foundation/lifecycle.json       the view's data, assembled and held to its contracts (scripts/lifecycle.mjs)
+//
+// Everything else under the designs folder is answered by the sibling designs' own servers (API catalogue maintenance, and the
+// coding agent for its conversation and Run Analysis), so their pages and data are read where they are kept, never copied. The
+// prototype lives at this design's own address, so Workbench › Designs serves it as published (scripts/designs/publish.mjs).
+// review() starts it on a free port for scripts/look.mjs.
 import fs from 'node:fs';
 import http from 'node:http';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import Ajv from 'ajv';
-import standalone from 'ajv/dist/standalone/index.js';
-import { iconSprite } from '../../../src/views/workbench/icons.js';
+import { fileURLToPath } from 'node:url';
+import { start as catalogue } from '../../api-catalogue-maintenance/scripts/serve.mjs';
+import { start as agent } from '../../coding-agent/scripts/serve.mjs';
+import { data, validator } from './lifecycle.mjs';
 
 const root = new URL('../', import.meta.url),
-  base = '/designs/capability-foundation/';
-const read = (p) => fs.readFileSync(new URL(p, root), 'utf8');
-const json = (p) => JSON.parse(read(p));
-const schema = (k) => json('contracts/first-' + k + '.draft.schema.json');
-const compiler = () => new Ajv({ allErrors: true, code: { source: true, esm: true }, unicodeRegExp: true });
-function checked(check, value, key) {
-  if (!check(value)) throw Error(key + ' ' + JSON.stringify(check.errors));
-  return value;
-}
-export function bundle() {
-  const a = compiler(),
-    meta = checked(a.compile(schema('foundation')), json('data/foundation.json'), 'foundation');
-  const validate = a.compile(schema('scene'));
-  const scenes = meta.order.map((id) => checked(validate, json('data/scenes/' + id + '.json'), id));
-  return { ...meta, scenes };
-}
-export function validator() {
-  const a = compiler();
-  return standalone(a, a.compile(schema('scene').$defs.declaration));
-}
-export const sprite = () =>
-  String(iconSprite().value ?? iconSprite()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-const shared = {
-  'js/sha256.js': '../api-catalogue-maintenance/js/sha256.js',
-  'styles/tokens.css': '../circuit-maintenance/styles/circuit.css',
+  base = '/designs/capability-foundation/',
+  shell = '/designs/api-catalogue-maintenance/';
+const types = {
+  html: 'text/html',
+  js: 'text/javascript',
+  css: 'text/css',
+  json: 'application/json',
+  svg: 'image/svg+xml',
+  md: 'text/plain',
 };
-function serve(req, res) {
-  const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/' || url.pathname === base.slice(0, -1)) {
-    res.writeHead(302, { location: base + url.search });
-    return res.end();
-  }
-  const p =
-    url.pathname === '/designs/api-catalogue-maintenance/js/sha256.js'
-      ? 'js/sha256.js'
-      : url.pathname.startsWith(base)
-        ? url.pathname.slice(base.length) || 'index.html'
-        : '';
-  const mime = {
-    html: 'text/html',
-    js: 'text/javascript',
-    css: 'text/css',
-    json: 'application/json',
-    svg: 'image/svg+xml',
-    md: 'text/plain',
-  }[p.split('.').at(-1)];
-  if (req.method !== 'GET' || !mime || !/^([a-z0-9-]+\/)*[a-z0-9.-]+$/.test(p)) {
-    res.writeHead(404);
-    return res.end();
-  }
-  try {
-    let body =
-      p === 'bundle.json'
-        ? JSON.stringify(bundle())
-        : p === 'icons.svg'
-          ? sprite()
-          : p === 'js/validate.js'
-            ? validator()
-            : read(shared[p] ?? p);
-    if (p === 'styles/tokens.css')
-      body = body.slice(body.indexOf(':root'), body.indexOf('}', body.indexOf('[data-theme="light"]')) + 1);
-    res.writeHead(200, { 'content-type': mime + '; charset=utf-8', 'cache-control': 'no-store' });
-    res.end(body);
-  } catch (e) {
-    res.writeHead(e.code === 'ENOENT' ? 404 : 500);
-    res.end(e.message);
-  }
-}
-export function start(port = 0) {
-  return new Promise((resolve, reject) => {
-    const server = http.createServer(serve);
-    server
-      .on('error', reject)
-      .listen(port, '127.0.0.1', () =>
-        resolve({ url: 'http://127.0.0.1:' + server.address().port + base, close: () => server.close() }),
+/** API catalogue maintenance's page, as that design keeps it, with the Lifecycle view mounted on it. */
+const prototype = () =>
+  fs
+    .readFileSync(new URL('../api-catalogue-maintenance/prototype.html', root), 'utf8')
+    .replace('<head>', '<head>\n<base href="' + shell + '">')
+    .replace('src="js/prototype.js"', 'src="' + base + 'js/mount.js"')
+    .replace('</head>', '<link rel="stylesheet" href="' + base + 'styles/lifecycle.css">\n</head>');
+
+export async function review(port = 0) {
+  const cat = await catalogue(0),
+    coding = await agent(0);
+  const server = http.createServer((req, res) => {
+    try {
+      const url = new URL(req.url, 'http://localhost'),
+        p = url.pathname;
+      const send = (type, body) => {
+        res.writeHead(200, { 'content-type': type + '; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(body);
+      };
+      if (p === '/' || p === base.slice(0, -1)) {
+        res.writeHead(302, { location: base + url.search });
+        return res.end();
+      }
+      if (p === base || p === base + 'index.html') return send('text/html', fs.readFileSync(new URL('index.html', root)));
+      if (p === base + 'prototype.html') return send('text/html', prototype());
+      if (p === base + 'lifecycle.json') return send('application/json', JSON.stringify(data()));
+      if (p === base + 'js/validate-circuit.js') return send('text/javascript', validator().module('circuit'));
+      if (p.startsWith(base)) {
+        const file = p.slice(base.length),
+          type = types[file.split('.').at(-1)];
+        if (req.method !== 'GET' || !type || !/^([a-z0-9-]+\/)*[a-z0-9.-]+$/.test(file)) {
+          res.writeHead(404);
+          return res.end();
+        }
+        return send(type, fs.readFileSync(new URL(file, root)));
+      }
+      const upstream = new URL(
+        p.startsWith('/designs/coding-agent/') ||
+        p.startsWith('/designs/run-analysis/') ||
+        p.startsWith('/fonts/') ||
+        p.startsWith('/css/') ||
+        p.startsWith('/src/')
+          ? coding.url
+          : cat.url,
       );
+      const up = http.request(
+        {
+          hostname: upstream.hostname,
+          port: upstream.port,
+          path: req.url,
+          method: req.method,
+          headers: { ...req.headers, host: upstream.host },
+        },
+        (r) => {
+          res.writeHead(r.statusCode, r.headers);
+          r.pipe(res);
+        },
+      );
+      up.on('error', (e) => {
+        res.statusCode = 502;
+        res.end(e.message);
+      });
+      req.pipe(up);
+    } catch (e) {
+      res.statusCode = e.code === 'ENOENT' ? 404 : 500;
+      res.end(e.message);
+    }
   });
-}
-import { preview } from './lifecycle.mjs';
-export function review(port = 0) {
-  return preview(serve, port);
+  await new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  return {
+    origin,
+    url: origin + base + 'prototype.html?view=lifecycle',
+    close: async () => {
+      server.closeAllConnections();
+      server.close();
+      await Promise.all([cat.close(), coding.close()]);
+    },
+  };
 }
 if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
-  const i = process.argv.indexOf('--port');
-  console.log((await review(i < 0 ? 4197 : Number(process.argv[i + 1]))).url);
+  const i = process.argv.indexOf('--port'),
+    h = await review(i < 0 ? 4397 : Number(process.argv[i + 1]));
+  console.log(h.origin + base);
 }

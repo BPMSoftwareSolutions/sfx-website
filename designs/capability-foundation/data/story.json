@@ -1,0 +1,152 @@
+{
+  "$schema": "../contracts/story.draft.schema.json",
+  "about": "The review page's words and what it shows: the lease scene and its chapters, the screens it passes through (the prototype itself at that beat, never a picture), what you maintain on the Lifecycle view and where, and what is read where it is kept and what is simulated.",
+  "title": "Capability foundation",
+  "lede": "The Lifecycle view of API catalogue maintenance, beside Consumers. One request is followed through the thirteen stages of a capability's life, drawn as a scenario circuit that the run lights. The seven readiness states each light from their own receipt, and the nine foundational capabilities are lanes of the estate's own declarations.",
+  "how": [
+    {
+      "glyph": "stages",
+      "text": "Start from the lifecycle's scenario circuit. Each of the thirteen stages is an operation bound to the capability that performs it, and the run lights each one as it passes."
+    },
+    {
+      "glyph": "verified",
+      "text": "Readiness keeps the seven states apart. Each one lights from its own receipt, and a state proved by an earlier run says Prior."
+    },
+    {
+      "glyph": "route",
+      "text": "Open Invocations to see every capability the run called, each a chip holding its own circuit blueprint, with an arrow from its caller."
+    },
+    {
+      "glyph": "layers",
+      "text": "The nine foundational capabilities are lanes. Each lane groups the estate declarations that perform it, its host responsibilities and what the backend must add."
+    },
+    {
+      "glyph": "question",
+      "text": "A use case is played on the screen itself. When Verified lights and Fulfilled doesn't, the request is carried on from where it stopped."
+    },
+    {
+      "glyph": "chat",
+      "text": "The coding agent's own conversation opens in place, so the answer is read where the engineer asked for it."
+    }
+  ],
+  "sections": {
+    "scenes": "The use case",
+    "scenesSub": "Played on the Lifecycle view, from the held request to the cited answer the engineer reads. Open a chapter to start there.",
+    "screens": "Screens",
+    "screensSub": "The prototype at that moment of the scene, live. Select one to open it there.",
+    "parts": "What you look after, and where",
+    "partsSub": "Each part of the Lifecycle view, with the moments in the scene that work on it.",
+    "real": "What's real and what's simulated",
+    "open": "Open the Lifecycle view",
+    "play": "Play",
+    "steps": "{n} steps",
+    "chapters": "{n} chapters",
+    "at": "step {n}",
+    "theme": "Theme"
+  },
+  "scenes": ["lease"],
+  "screens": [
+    {
+      "scene": "lease",
+      "after": "activate",
+      "title": "Generation 49 is active",
+      "note": "Declared, Complete and Published came in before this run, so they say Prior. The activation receipt lights Active."
+    },
+    {
+      "scene": "lease",
+      "after": "checkpoint",
+      "title": "Where the turn stopped",
+      "note": "Invocations shows the turn stopping before it could ask OV3, and the checkpoint that keeps the question."
+    },
+    {
+      "scene": "lease",
+      "after": "unfulfilled",
+      "title": "Verified without Fulfilled",
+      "note": "All 66 fixtures passed and the question is still unanswered. HELD lights, and the first unmet obligation is the answer."
+    },
+    {
+      "scene": "lease",
+      "after": "choose",
+      "title": "What carries it on",
+      "note": "Publishing generation 50 and running every fixture again wouldn't answer it. Resuming the saved turn would."
+    },
+    {
+      "scene": "lease",
+      "after": "produce",
+      "title": "OV3 produces the answer",
+      "note": "The resumed turn continues at its call to OV3, which explains both mechanisms and cites each one's source."
+    },
+    {
+      "scene": "lease",
+      "after": "read",
+      "title": "Fulfilled",
+      "note": "The engineer's read receipt lights Fulfilled. All seven states are proved, and the earlier ones keep their own runs."
+    }
+  ],
+  "parts": [
+    {
+      "glyph": "stages",
+      "word": "The lifecycle",
+      "tone": "blue",
+      "does": "Thirteen stages, from discover to evolve, each bound to the capability that performs it, and the outcome it ends in: FULFILLED or HELD.",
+      "beats": [["lease", "activate"], ["lease", "unfulfilled"], ["lease", "read"]]
+    },
+    {
+      "glyph": "verified",
+      "word": "Readiness",
+      "tone": "green",
+      "does": "Declared, Complete, Published, Active, Available, Verified and Fulfilled, each proved by its own receipt and traced back to it.",
+      "beats": [["lease", "verified"], ["lease", "available"], ["lease", "read"]]
+    },
+    {
+      "glyph": "route",
+      "word": "Invocations",
+      "tone": "plain",
+      "does": "Every capability the run called, nested under its caller, each with its own circuit blueprint.",
+      "beats": [["lease", "checkpoint"], ["lease", "restore"], ["lease", "turn"], ["lease", "produce"]]
+    },
+    {
+      "glyph": "layers",
+      "word": "Foundational capabilities",
+      "tone": "plain",
+      "does": "Nine lanes of estate declarations, each with its standing: served today, or what the backend must add.",
+      "beats": [["lease", "resume"], ["lease", "observe"]]
+    },
+    {
+      "glyph": "gap",
+      "word": "The decision",
+      "tone": "amber",
+      "does": "When every check holds and the request is still open, the person chooses what carries it on, and sees why the other choice wouldn't.",
+      "beats": [["lease", "choose"]]
+    },
+    {
+      "glyph": "chat",
+      "word": "The conversation",
+      "tone": "plain",
+      "does": "The coding agent's own conversation, opened in place, where the answer and its citations are read.",
+      "beats": [["lease", "answered"], ["lease", "source"]]
+    }
+  ],
+  "real": [
+    {
+      "glyph": "database",
+      "text": "The declarations are the estate's own, read from estate model 34 with a SELECT and kept as versions and digests in data/candidates.json. 32 candidates were found: 15 are placed in the lanes and 17 stay outside, with the reason for each."
+    },
+    {
+      "glyph": "catalog",
+      "text": "The catalogue's commands and generations are API catalogue maintenance's, read where that design keeps them. The conversation and its cited passages are the coding agent's and Run Analysis's."
+    },
+    {
+      "glyph": "play",
+      "text": "The runs, their receipts and the checkpoint are simulated. Playing the scene calls no model, admits no run and writes nothing."
+    },
+    {
+      "glyph": "gap",
+      "text": "Six additions are recorded for the backend: the lifecycle circuit, resolving as the caller, a scoped grant, reconciling an effect, resuming an obligation and establishing fulfilment."
+    },
+    {
+      "glyph": "question",
+      "text": "This is the first of twelve use cases. The other eleven are built as data under the same contracts once you've reviewed this one."
+    }
+  ]
+}

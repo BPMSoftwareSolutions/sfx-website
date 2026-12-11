@@ -1,185 +1,252 @@
 {
+  "$schema": "../../contracts/scene.draft.schema.json",
   "id": "lease",
-  "title": "Finish an unanswered question",
-  "icon": "chat",
-  "group": "Recover",
-  "request": "Q407",
-  "promise": "What distinguishes an application lease from a database lock?",
-  "audience": "Conversation owner",
-  "declaration": {
-    "id": "explain-concurrency",
-    "revision": 7,
-    "parent": 6,
-    "intent": "Explain who enforces each mechanism and cite both sources",
-    "scenario": "explain-concurrency.decision",
-    "when": "Input conforms to Question and the caller holds the scoped grant",
-    "input": "Question",
-    "event": "Explanation requested",
-    "output": "Answer",
-    "profiles": [
-      "Python"
-    ],
-    "effect": "Read engineering references",
-    "steps": [
-      {
-        "member": "find-sources@3",
-        "input": "Question",
-        "output": "QuestionFacts"
-      },
-      {
-        "member": "cite-answer@2",
-        "input": "QuestionFacts",
-        "output": "Answer"
-      }
-    ],
-    "edges": [
-      "request → 1.input",
-      "1.output → 2.input",
-      "2.output → outcome"
-    ],
-    "vectors": [
-      {
-        "given": "Lease versus lock",
-        "expect": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4."
-      }
-    ]
-  },
-  "prior": true,
-  "focus": 2,
-  "steps": [
-    {
-      "stage": "Resolve",
-      "action": "Resolve as caller",
-      "title": "The intended caller can select the route",
-      "detail": "Read the route through the caller’s grants and check the selected revision, input contract and bindings.",
-      "facts": {
-        "Caller": "Conversation owner",
-        "Route": "explain-concurrency",
-        "Input": "Question",
-        "Bindings": "find-sources@3 → cite-answer@2"
-      },
-      "state": "ok",
-      "establish": "Resolve",
-      "id": "resolve-as-caller-1"
-    },
-    {
-      "stage": "Execute",
-      "action": "Read the checkpoint",
-      "title": "The question is still unanswered",
-      "detail": "The historical activation matched 66 fixtures. The objective advanced from turn 32 to 64 with only one catalogue call. Inspect what the next turn needs.",
-      "facts": {
-        "Turn 32": "Continuation retained",
-        "Turn 64": "No cited answer",
-        "Open": "Enforcement and expiry"
-      },
-      "state": "warn",
-      "id": "read-the-checkpoint-2"
-    },
-    {
-      "stage": "Execute",
-      "action": "Inspect the selection",
-      "title": "Another catalogue page adds no evidence",
-      "detail": "The retained question needs two cited definitions. A typed decision selects the engineering references and preserves the original wording.",
-      "facts": {
-        "Already done": "Interpret question",
-        "Missing": "Lease and lock definitions",
-        "Selected action": "Read two pinned sections",
-        "Turn 65": "Select a source read under the existing grant"
-      },
-      "state": "ok",
-      "id": "inspect-the-selection-3",
-      "decision": {
-        "question": "Which unfinished obligation should turn 65 address?",
-        "right": "Find both definitions",
-        "wrong": "Read another catalogue page",
-        "reason": "The last segment paged 25 times without adding a source. Choose an operation that supplies the missing evidence."
-      }
-    },
-    {
-      "stage": "Execute",
-      "action": "Read the two sources",
-      "title": "Both definitions have an owner",
-      "detail": "The application checks expiry and renewal. The database controls conflicts according to lock mode and duration.",
-      "facts": {
-        "Lease §2": "Cooperating clients · expiry and renewal",
-        "Lock §4": "Database · conflict and release",
-        "Next": "Compose the answer with citations",
-        "Turn 66": "Retain the two sections as evidence"
-      },
-      "state": "ok",
-      "id": "read-the-two-sources-4"
-    },
-    {
-      "stage": "Execute",
-      "action": "Run the scenario",
-      "title": "The run returned a result",
-      "detail": "Check the pinned revision and effect scope at admission. Keep both member observations with the flight.",
-      "facts": {
-        "Input": "Lease versus lock",
-        "Result": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4.",
-        "Effect key": "Q407/1",
-        "Turn 67": "Compose from the retained text",
-        "Retained runs": "1"
-      },
-      "state": "ok",
-      "establish": "Execute",
-      "id": "run-the-scenario-5"
-    },
-    {
-      "stage": "Observe",
-      "action": "Read the observations",
-      "title": "The result traces to both members",
-      "detail": "The independent read opens the original input, selected bindings and returned value. The caller can follow each observation to this run.",
-      "facts": {
-        "Input": "Lease versus lock",
-        "First member": "find-sources@3",
-        "Second member": "cite-answer@2",
-        "Observed": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4."
-      },
-      "state": "ok",
-      "establish": "Observe",
-      "id": "read-the-observations-6"
-    },
-    {
-      "stage": "Verify",
-      "action": "Compare every criterion",
-      "title": "The observations meet the expectation",
-      "detail": "Check each declared example for each selected language. A negative verdict can be the correct result when the expectation requires rejection.",
-      "facts": {
-        "Criterion": "Explain who enforces each mechanism and cite both sources",
-        "Expected": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4.",
-        "Observed": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4.",
-        "Passed": "1 of 1",
-        "Turn 68": "Check both claims against their sections"
-      },
-      "state": "ok",
-      "establish": "Verify",
-      "id": "compare-every-criterion-7"
-    },
-    {
-      "stage": "Fulfill",
-      "action": "Confirm delivery",
-      "title": "The original request is fulfilled",
-      "detail": "The intended recipient opened the result. The retained request, criterion, run and delivery receipt agree. All required obligations are closed.",
-      "facts": {
-        "Original request": "Q407",
-        "Opened by": "Conversation owner",
-        "Delivered": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4.",
-        "Outstanding": "0",
-        "Turn 69": "Read the cited answer in the original conversation"
-      },
-      "state": "ok",
-      "establish": "Fulfill",
-      "id": "confirm-delivery-8"
-    }
+  "use": "lease",
+  "short": "Lease",
+  "title": "Finish a question that every fixture said was ready",
+  "about": "Generation 49 passed all 66 activation fixtures and the engineer's question about a lease was never answered. The lifecycle keeps Verified and Fulfilled apart, finds the first unmet obligation, and carries the same request on until the engineer reads a cited answer.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
   ],
-  "selection": 7,
-  "observations": [
+  "start": {
+    "run": "lease-held"
+  },
+  "chapters": [
     {
-      "language": "Python",
-      "given": "Lease versus lock",
-      "actual": "A lease expires unless renewed and requires cooperating clients. The database enforces conflicting locks until release. See Lease §2 and Lock §4.",
-      "source": "Q407/Python/observation-1"
+      "id": "held",
+      "title": "Where the turn stopped",
+      "beats": [
+        {
+          "id": "activate",
+          "say": "The first three receipts came in before this run. Now the activation receipt tells us that generation 49 is active.",
+          "through": {
+            "run": "lease-held",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "verified",
+          "say": "All 66 activation fixtures passed. We can trace that result to the verification receipt.",
+          "through": {
+            "run": "lease-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "start",
+          "say": "Now the engineer asks how a lease differs from a database lock. The platform starts a turn in that conversation.",
+          "through": {
+            "run": "lease-held",
+            "execution": "start"
+          },
+          "display": "estate",
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ]
+        },
+        {
+          "id": "checkpoint",
+          "say": "The engineer’s question reached the conversation, but the turn stopped before it could ask OV3. The checkpoint keeps the question and the next operation together.",
+          "through": {
+            "run": "lease-held",
+            "execution": "stop"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "unfulfilled",
+          "say": "The engineer still has no answer. We can see exactly where the turn stopped, so we can pick it up there.",
+          "through": {
+            "run": "lease-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We can repeat the checks or carry on from the checkpoint.",
+          "through": {
+            "run": "lease-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "title": "Continue the same turn",
+      "beats": [
+        {
+          "id": "available",
+          "say": "The engineer can resolve the same generation. That gives us a receipt for availability under the engineer’s own grant.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resume",
+          "say": "We follow the missing answer back to the saved turn. The earlier checks stay with their original runs.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "resume"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "restore",
+          "say": "The coding agent reopens the conversation at the checkpoint. You can match the turn and checkpoint to the ones we saved.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "restore"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "turn",
+          "say": "The turn picks up at the call it never made. The original question is already there, so we can continue without sending it again.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "turn"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "produce",
+          "say": "Now OV3 answers the question. It explains the two mechanisms and links each explanation to its source.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "answer"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "observe",
+          "say": "We read the answer back from the conversation and check its citations. We still need evidence that the engineer read it.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "answered",
+          "say": "Here’s the answer in the same conversation. Each paragraph opens onto the passage that supports it.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "frame:answered"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "source",
+          "say": "The engineer opens the lease citation and reads what happens when a second run asks for the same lease.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "frame:source"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "read",
+          "say": "Now we have the engineer’s read receipt. Follow it back to the observed answer and the checks that came before it.",
+          "through": {
+            "run": "lease-resumed",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
     }
   ]
 }

@@ -1,15 +1,11 @@
-// node designs/capability-foundation/scripts/serve.mjs
+// The Lifecycle view's data, assembled and held to its contracts: data() is what the page reads as lifecycle.json, validator()
+// compiles this design's contracts with the sibling contracts they reference. Served by scripts/serve.mjs; checked by scripts/check.mjs.
 import { answerOf } from './answer.mjs';
 import fs from 'node:fs';
 import length from 'ajv/dist/runtime/ucs2length.js';
-import http from 'node:http';
 import Ajv from 'ajv/dist/2020.js';
 import standalone from 'ajv/dist/standalone/index.js';
-import { start as catalogue } from '../../api-catalogue-maintenance/scripts/serve.mjs';
-import { start as agent } from '../../coding-agent/scripts/serve.mjs';
-const root = new URL('../', import.meta.url),
-  base = '/designs/capability-foundation/',
-  api = '/designs/api-catalogue-maintenance/prototype.html';
+const root = new URL('../', import.meta.url);
 export const read = (p) => JSON.parse(fs.readFileSync(new URL(p, root)));
 export function validator() {
   const a = new Ajv({ strict: false, allErrors: true, code: { source: true, esm: true } });
@@ -32,7 +28,7 @@ export function data() {
   const group = (dir, names) => Object.fromEntries(names.map((n) => [n, read(dir + n + '.json')]));
   const d = group('data/', ['lifecycle', 'uses', 'surface', 'kinds', 'look']);
   const u = d.uses.uses[0];
-  d.scene = read('data/playback/' + u.plays.scene + '.json');
+  d.scene = read('data/scenes/' + u.plays.scene + '.json');
   d.runs = group('data/runs/', u.runs);
   d.paths = Object.fromEntries(
     [
@@ -83,74 +79,4 @@ export function data() {
     if (!test(value)) throw Error(name + ' ' + JSON.stringify(test.errors));
   }
   return d;
-}
-export async function preview(legacy, port) {
-  const cat = await catalogue(0),
-    coding = await agent(0);
-  const server = http.createServer(async (req, res) => {
-    try {
-      const url = new URL(req.url, 'http://localhost'),
-        p = url.pathname;
-      const send = (type, s) => {
-        res.setHeader('Content-Type', type + '; charset=utf-8');
-        res.end(s);
-      };
-      if (p === '/' || p === base + 'lifecycle') {
-        res.writeHead(302, { location: api + '?view=lifecycle' + (url.search ? '&' + url.search.slice(1) : '') });
-        return res.end();
-      }
-      if (p === base + 'lifecycle.json') return send('application/json', JSON.stringify(data()));
-      if (p === base + 'js/validate-circuit.js') {
-        return send('text/javascript', validator().module('circuit'));
-      }
-      if (p.startsWith(base)) return legacy(req, res);
-      const upstream = new URL(
-        p.startsWith('/designs/coding-agent/') ||
-        p.startsWith('/designs/run-analysis/') ||
-        p.startsWith('/fonts/') ||
-        p.startsWith('/css/') ||
-        p.startsWith('/src/')
-          ? coding.url
-          : cat.url,
-      );
-      if (p === api)
-        return send(
-          'text/html',
-          fs
-            .readFileSync(new URL('../api-catalogue-maintenance/prototype.html', root), 'utf8')
-            .replace('src="js/prototype.js"', 'src="' + base + 'js/mount.js"')
-            .replace('</head>', '<link rel="stylesheet" href="' + base + 'styles/lifecycle.css"></head>'),
-        );
-      const up = http.request(
-        {
-          hostname: upstream.hostname,
-          port: upstream.port,
-          path: req.url,
-          method: req.method,
-          headers: { ...req.headers, host: upstream.host },
-        },
-        (r) => {
-          res.writeHead(r.statusCode, r.headers);
-          r.pipe(res);
-        },
-      );
-      up.on('error', (e) => {
-        res.statusCode = 502;
-        res.end(e.message);
-      });
-      req.pipe(up);
-    } catch (e) {
-      res.statusCode = 500;
-      res.end(e.message);
-    }
-  });
-  await new Promise((ok, no) => server.once('error', no).listen(port, '127.0.0.1', ok));
-  return {
-    url: 'http://127.0.0.1:' + server.address().port + api + '?view=lifecycle',
-    close: async () => {
-      server.closeAllConnections();
-      server.close();
-      await Promise.all([cat.close(), coding.close()]);
-    },
-  };
 }

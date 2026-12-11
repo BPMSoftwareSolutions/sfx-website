@@ -1,116 +1,235 @@
+// node designs/capability-foundation/scripts/check.mjs
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import { createHash } from 'node:crypto';
-import Ajv from 'ajv';
-import { bundle, sprite, validator } from './serve.mjs';
-import { compare, digest, problems, replay, screenAt } from '../js/model.js';
-const read = (p) => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url)));
-const D = bundle(),
-  svg = sprite(),
-  view = new Ajv().compile(read('contracts/first-view.draft.schema.json'));
-const validate = (await import('data:text/javascript;base64,' + Buffer.from(validator()).toString('base64'))).default;
-const unique = (xs) => assert.equal(new Set(xs).size, xs.length, xs.join(', '));
-unique(D.order);
-unique(D.scenes.map((s) => s.request));
-assert.deepEqual(
-  fs.readdirSync(new URL('../data/scenes/', import.meta.url)).sort(),
-  D.order.map((x) => x + '.json').sort(),
-);
-for (const key of [
-  ...Object.values(D.icons),
-  ...[...D.scenes, ...D.stages, ...D.needs, ...D.proofs].map((x) => x.icon),
-])
-  assert(svg.includes('id="i-' + (D.icons[key] ?? key) + '"'), key);
-for (const x of D.screens)
-  assert(
-    D.scenes.find((s) => s.id === x.scene)?.steps.some((b) => b.id === x.beat),
-    x.title,
-  );
-for (const n of D.needs)
-  assert(
-    D.scenes.some((s) => s.id === n.example && s.steps.some((b) => n.stages.includes(b.stage))),
-    n.name,
-  );
-for (const t of D.stages) {
-  assert(
-    D.needs.some((n) => n.stages.includes(t.id)),
-    t.id,
-  );
-  assert(
-    D.scenes.some((s) => s.steps.some((b) => b.stage === t.id)),
-    t.id,
-  );
-}
-const all = {},
-  docs = new Map();
-for (const s of D.scenes) {
-  unique(s.steps.map((b) => b.id));
-  assert.equal(s.steps.filter((b) => b.decision).length, 1, s.id);
-  assert(compare(s).every((x) => x.passed));
-  assert.equal(compare(s).length, s.observations.length);
-  unique(s.observations.map((o) => o.source));
-  for (const d of [s.declaration, ...Object.values(s.bases ?? {})]) {
-    assert(validate(d));
-    assert.deepEqual(problems(d), []);
-    const id = d.id + '@' + d.revision;
-    if (docs.has(id)) assert.equal(docs.get(id), digest(d), id);
-    docs.set(id, digest(d));
-    assert.equal(digest(d), digest(Object.fromEntries(Object.entries(d).reverse())));
-    assert.notEqual(digest(d), digest({ ...d, effect: 'Different scope' }));
-    const broken = structuredClone(d);
-    broken.steps[1].input = 'Incompatible';
-    assert(problems(broken).length);
-  }
-  all[s.id] = s.steps.map((_, i) => i + 1).reduce((a, i) => [...a, screenAt(D, s, i)], [screenAt(D, s, 0)]);
-  for (const v of all[s.id]) assert(view(v), JSON.stringify(view.errors));
-  const end = replay(D, s, s.steps.length);
-  assert(end.done, s.id);
-  assert.deepEqual(
-    Object.keys(end.proof),
-    D.proofs.map((p) => p.id),
-  );
-  assert.equal(end.selected, end.revision);
-  for (const r of Object.values(end.proof)) assert.equal(r.digest, end.digest);
-  for (const damage of [
-    (x) => x.observations.pop(),
-    (x) => (x.observations[0].actual = 'Wrong'),
-    (x) => (x.steps.at(-1).facts['Opened by'] = 'Someone else'),
-  ]) {
-    const bad = structuredClone(s);
-    damage(bad);
-    assert.throws(() => replay(D, bad, bad.steps.length), /Invalid transition/);
-  }
-}
-assert.equal(digest({ a: 1 }), 'sha256:' + createHash('sha256').update('{"a":1}').digest('hex'));
-const sample = (id, action) => {
-  const s = D.scenes.find((s) => s.id === id);
-  const i = s.steps.findIndex((b) => b.action === action);
-  assert(i >= 0);
-  return replay(D, s, i + 1);
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { iconNames } from '../../../src/views/workbench/icons.js';
+import { measure, said } from '../../../scripts/video/speech.mjs';
+import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
+import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
+import { data, read, validator } from './lifecycle.mjs';
+import { fold } from '../js/fold.js';
+import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf } from '../js/view.js';
+const d = data(),
+  L = d.lifecycle,
+  V = validator(),
+  s = initial(d),
+  beats = beatsOf(d),
+  root = main(d),
+  c = d.circuits[root];
+const check = (name, x) => {
+  const test = V(name);
+  assert(test(x), name + ' ' + JSON.stringify(test.errors));
 };
-const denied = sample('delivery', 'Open as the analyst');
-assert(denied.proof.Verified && !denied.done);
-const revised = sample('conflict', 'Compare both changes');
-assert.equal(revised.selected, 8);
-assert.equal(revised.revision, 9);
-assert.deepEqual(revised.proof, {});
-assert(revised.history.some((b) => b.establish === 'Publish' && b.revision === 8));
-assert.equal(sample('lost', 'Resume after the hold').last.facts['Effect key'], 'A41/hold/1');
-assert.equal(sample('absent', 'Retry with the same key').last.facts['Effect key'], 'B72/hold/1');
-assert.equal(sample('rollback', 'Retire revision 8').selected, 7);
-assert(!sample('lease', 'Read the checkpoint').done);
-const pin = new URL('../data/screens.json', import.meta.url);
-if (process.argv.includes('--record')) fs.writeFileSync(pin, JSON.stringify(all, null, 2) + '\n');
+execFileSync(process.execPath, [fileURLToPath(new URL('derive.mjs', import.meta.url)), '--check']);
+for (const name of ['lifecycle', 'uses', 'scene', 'look', 'surface', 'kinds']) check(name, d[name]);
+const candidates = read('data/candidates.json');
+check('candidates', candidates);
+check('bindings', read('data/bindings.json'));
+const served = L.foundations
+  .flatMap((f) => f.providers)
+  .filter((p) => p.where === 'estate')
+  .map((p) => p.capability);
+assert.deepEqual([...served, ...Object.keys(candidates.outside)].sort(), candidates.candidates.map((x) => x.id).sort());
+assert.equal(L.excluded.length, 19);
+assert.equal(candidates.candidates.length, L.read.declarations.count);
+assert.equal(new Set(L.states.map((x) => x.receipt)).size, L.states.length);
 assert.deepEqual(
-  all,
-  read('data/screens.json'),
-  'A pinned screen changed. Inspect the difference before recording an intentional revision.',
+  c.operations.map((x) => x.name),
+  L.stages.map((x) => x.operation),
 );
+for (const x of Object.values(d.circuits)) check('circuit', x);
+for (const op of c.operations) {
+  const binding = JSON.parse(op.binding);
+  assert.deepEqual(
+    binding.guards.map(([id]) => id),
+    L.guards,
+  );
+  for (const [id, digest] of [binding.provider, ...binding.guards, ...(binding.resume ? [binding.resume] : [])]) {
+    const p = L.foundations.flatMap((f) => f.providers).find((p) => p.capability === id);
+    assert(p);
+    assert.equal(
+      digest,
+      d.circuits[id]?.source.definition ||
+        p.digest ||
+        'sha256:' + sha256(JSON.stringify({ need: p.need, does: p.does })),
+    );
+  }
+}
+for (const f of L.foundations)
+  for (const p of f.providers) {
+    assert(!L.excluded.some((x) => x.capability === p.capability));
+    if (p.standing === 'served' && p.circuit) assert.equal(d.circuits[p.capability].source.definition, p.digest);
+    if (p.where === 'estate')
+      assert(
+        candidates.candidates
+          .find((x) => x.id === p.capability)
+          ?.parts.some((x) => x.kind === 'CAPABILITY' && x.digest === p.digest),
+        p.capability,
+      );
+    if (p.need) {
+      const [design, id] = p.need.split('#');
+      if (design !== 'capability-foundation')
+        assert(
+          read('../' + design + '/data/needs.json').needs.some((x) => x.id === id),
+          p.need,
+        );
+      else assert(d.circuits[id]);
+    }
+  }
+const providers = [...L.foundations.flatMap((f) => f.providers), ...L.nested];
+for (const circuit of Object.values(d.circuits).filter((x) => x.namespace === 'design:catalogue')) {
+  for (const p of circuit.providers) {
+    const source = providers.find((x) => x.capability === p.id);
+    assert(source, p.id);
+    assert.equal(p.declared, source.standing === 'served', p.id);
+  }
+}
+for (const p of L.nested) assert.equal(p.digest, d.circuits[p.capability].source.definition);
+const layout = layoutCircuit(c, [], d.engine.look.layout, { edit: false }),
+  wires = layout.wires;
+for (const r of Object.values(d.runs)) {
+  check('run', r);
+  const prior = inherited(d, r),
+    steps = [...prior, ...r.stages],
+    states = [],
+    receipts = new Set(),
+    seen = new Map();
+  if (r.follows) {
+    const parent = d.runs[r.follows.run];
+    assert.equal(parent.digest, r.follows.digest);
+    assert.deepEqual(parent.subject, r.subject);
+    assert(parent.stages.some((x) => x.stage === r.follows.from && x.light === 'held'));
+  }
+  assert.deepEqual(
+    r.stages.flatMap((x) => x.invoked),
+    r.executions.slice(1).map((x) => x.key),
+  );
+  assert.deepEqual(
+    r.work.map((x) => x.key),
+    r.executions.slice(1).map((x) => x.key),
+  );
+  for (const x of r.executions) {
+    assert(d.circuits[x.capability], x.capability);
+    assert(!seen.has(x.key));
+    if (x.parent) {
+      const parent = seen.get(x.parent);
+      assert(parent);
+      assert.equal(x.depth, parent.depth + 1);
+      const w = r.work.find((w) => w.key === x.key);
+      if (w.operation) assert(d.circuits[x.capability].operations.some((o) => o.name === w.operation));
+      if (w.resume) {
+        const cp = d.runs[w.resume.run].work.find((y) => y.checkpoint?.id === w.resume.checkpoint)?.checkpoint;
+        assert(cp);
+        assert.equal(w.resume.digest, cp.digest);
+        assert.equal(cp.conversation, r.answer.conversation);
+        assert.equal(cp.turn, r.answer.turn);
+        if (w.operation) assert.equal(w.operation, cp.operation);
+      }
+      if (w.source) assert(d.frames[w.source.split('#')[1]]);
+      if (parent.parent && d.circuits[parent.capability].namespace === 'design:catalogue')
+        assert(d.circuits[parent.capability].operations.some((o) => o.name === x.by && o.provider === x.capability));
+    } else assert.equal(x.capability, root);
+    seen.set(x.key, x);
+  }
+  let previous = null;
+  for (const x of steps) {
+    const t = x.receipt;
+    if (t) {
+      assert.equal(t.previous, previous);
+      previous = t.digest;
+      assert(!receipts.has(t.id));
+      receipts.add(t.id);
+      const state = L.states.find((y) => y.receipt === t.kind);
+      assert.equal(state?.id, t.proves);
+      if (state) {
+        assert.equal(state.stage, x.stage);
+        states.push(state.id);
+      }
+    }
+    const direct = r.executions.filter((y) => x.invoked.includes(y.key) && y.parent === r.executions[0].key);
+    assert.deepEqual(
+      direct.map((y) => y.capability),
+      x.calls,
+    );
+    for (const call of direct) assert.equal(call.by, x.stage);
+  }
+  assert.deepEqual([...states].sort(), [...r.end.states].sort());
+  for (const o of r.end.obligations) if (o.met) assert(receipts.has(o.receipt));
+  assert.equal(r.end.outcome, r.end.obligations.every((o) => o.met) ? 'FULFILLED' : 'HELD');
+  if (r.answer) {
+    const order = r.executions.map((x) => x.key),
+      idx = [r.answer.producer, r.answer.observer, r.answer.reader].map((k) => order.indexOf(k));
+    assert(idx[0] >= 0 && idx[0] < idx[1] && idx[1] < idx[2]);
+    assert.equal(r.answer.digest, d.answers[r.id].digest);
+  }
+}
+assert.deepEqual(
+  measure(beats, read('../../src/policy/video-production.json').speech.rules, (x) => said(x, { measured: true })),
+  [],
+);
+const digest = new Map(),
+  encountered = new Set();
+for (let i = 0; i <= beats.length; i++) {
+  seek(d, s, i);
+  const v = viewOf(d, s),
+    r = d.runs[s.run];
+  check('view', v);
+  if (i) {
+    assert.equal(v.estate.chips.at(-1).key, s.through);
+    encountered.add(s.run + '/' + s.through);
+  }
+  JSON.stringify(v, (k, x) => {
+    if (k === 'glyph') assert(iconNames.includes(x), x);
+    return x;
+  });
+  const has = (wires, from, to) =>
+    wires.some((w) => (w.from === from && w.to === to) || (w.to === from && w.from === to));
+  for (const { from, to } of v.circuit.route) assert(has(wires, from, to), from + ' → ' + to);
+  for (const width of [d.look.phone, 1360]) {
+    const last = visible(d, s).at(-1),
+      placed = fold(layout, c, v.circuit.at, last?.calls[0], width - 56, d.look.fold);
+    assert.equal(placed.parts.filter((x) => x.kind === 'operation').length, L.stages.length);
+    for (const part of placed.parts)
+      assert(part.x >= 0 && part.x + part.w <= placed.w && part.y >= 0 && part.y + part.h <= placed.h);
+    for (const edge of placed.wires) assert(has(wires, edge.from, edge.to));
+  }
+  if (s.frame) assert(d.frames[s.frame]);
+  const lit = v.canvas.rows.find((x) => x.id === 'states').chips.filter((x) => x.light !== 'off');
+  if (r.answer && !v.estate.chips.some((x) => x.key === r.answer.reader))
+    assert(!lit.some((x) => x.id === 'fulfilled'));
+  if (endedRun(d, s))
+    assert.deepEqual(
+      lit.map((x) => x.id),
+      r.end.states,
+    );
+  digest.set(v.player.beat, 'sha256:' + sha256(JSON.stringify(v)));
+}
+for (const r of Object.values(d.runs))
+  for (const x of r.executions.slice(1)) assert(encountered.has(r.id + '/' + x.key), 'Missing visible call ' + x.key);
+assert(endedRun(d, s));
+assert.equal(d.runs[s.run].end.outcome, 'FULFILLED');
+const pins = read('data/screens.json');
+check('screens', pins);
+for (const p of pins.screens) assert.equal(p.facts.view, digest.get(p.beat), p.id);
+// The review page (js/review.js): its words, its glyphs, and every scene and beat it opens.
+const story = read('data/story.json');
+check('story', story);
+JSON.stringify(story, (k, x) => {
+  if (k === 'glyph') assert(iconNames.includes(x), x);
+  return x;
+});
+assert.deepEqual(story.scenes, [d.scene.id]);
+for (const [scene, beat] of [...story.screens.map((x) => [x.scene, x.after]), ...story.parts.flatMap((p) => p.beats)])
+  assert(scene === d.scene.id && beats.some((b) => b.id === beat), scene + '#' + beat);
 console.log(
-  D.scenes.length,
-  'scenes,',
-  Object.values(all).flat().length,
-  'screen states,',
-  D.screens.length,
-  'review links. All requests fulfilled.',
+  L.read.declarations.count +
+    ' candidates, ' +
+    Object.keys(d.circuits).length +
+    ' circuits, ' +
+    beats.length +
+    ' beats, ' +
+    pins.screens.length +
+    ' screen pins, ' +
+    Buffer.byteLength(JSON.stringify(d)) +
+    ' bytes in the lifecycle bundle',
 );
